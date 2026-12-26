@@ -22,7 +22,7 @@ public class Blur extends Module {
     public final BooleanSetting darken = new BooleanSetting(this, "Darken", true);
 
     @Subscribe
-    public void onBackground(DisplayEvent var1) {
+    public void onBackground(DisplayEvent displayEvent) {
         if (mc.player != null && mc.currentScreen != null) {
             Unnamed_Ddm.Inner_eb.blur(
                 0.0F,

@@ -11,5 +11,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin({PlayerListEntry.class})
 public interface PlayerListEntryAccessor {
     @Accessor("gameMode")
-    void setGameModeRaw(GameMode var1);
+    void setGameModeRaw(GameMode gameModeRaw);
 }

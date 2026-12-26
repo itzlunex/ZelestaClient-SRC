@@ -25,12 +25,12 @@ import zelesta.hud.render.Paint;
 @Environment(EnvType.CLIENT)
 public final class IslandModule extends HudElement {
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
-    private static final float FLOAT_VALUE = 9.0F;
-    private static final float FLOAT_VALUE_2 = 7.2F;
-    private static final float FLOAT_VALUE_3 = 7.5F;
-    private static final float FLOAT_VALUE_4 = 6.5F;
-    private static final float FLOAT_VALUE_5 = 190.0F;
-    private static final float FLOAT_VALUE_6 = 118.0F;
+    private static final float FLOAT_VALUE_43 = 9.0F;
+    private static final float FLOAT_VALUE_44 = 7.2F;
+    private static final float FLOAT_VALUE_45 = 7.5F;
+    private static final float FLOAT_VALUE_46 = 6.5F;
+    private static final float FLOAT_VALUE_47 = 190.0F;
+    private static final float FLOAT_VALUE_48 = 118.0F;
     private static final MediaTracker.Track ZELESTA = new MediaTracker.Track("zelesta", "Tint Glass", true, "");
     private final HudModeSetting<IslandModule.Mode_cm> idle = this.add(new HudModeSetting<>("idle", IslandModule.Mode_cm.CLOCK_FPS));
     private final HudBooleanSetting notices = this.add(new HudBooleanSetting("notices", true));
@@ -38,26 +38,26 @@ public final class IslandModule extends HudElement {
     private final HudBooleanSetting timer = this.add(new HudBooleanSetting("timer", true));
     private final HudBooleanSetting victories = this.add(new HudBooleanSetting("victories", true));
     private String text = "";
-    private String text2 = "";
-    private int intValue;
-    private int intValue2;
-    private float floatValue = -1.0F;
-    private IslandModule.Mode_da modeDa = IslandModule.Mode_da.IDLE;
     private String text3 = "";
+    private int icon;
+    private int color;
+    private float floatValue7 = -1.0F;
+    private IslandModule.Mode_da idle2 = IslandModule.Mode_da.IDLE;
     private String text4 = "";
     private String text5 = "";
     private String text6 = "";
     private String text7 = "";
-    private int intValue3;
-    private int intValue4;
-    private float floatValue2 = -1.0F;
-    private float floatValue3 = 1.0F;
-    private boolean flag;
-    private boolean flag2;
-    private static final float FLOAT_VALUE_7 = 3.0F;
-    private float floatValue4;
     private String text8 = "";
+    private int icon2;
+    private int color2;
+    private float floatValue8 = -1.0F;
+    private float floatValue9 = 1.0F;
+    private boolean flag5;
+    private boolean flag6;
+    private static final float FLOAT_VALUE_49 = 3.0F;
+    private float startTime;
     private String text9 = "";
+    private String text10 = "";
 
     public IslandModule() {
         super("island", false, HudAnchor.TOP, 0.0F, 5.0F);
@@ -69,55 +69,55 @@ public final class IslandModule extends HudElement {
     }
 
     @Override
-    public void render(HudContext var1, float var2, float var3) {
-        float f = var1.getAlpha;
-        var1.getAlpha = f * this.floatValue3 * this.floatValue3;
-        var1.clip(0.0F, 0.0F, var2, var3);
-        if (this.flag2) {
-            this.flag2 = false;
-            var1.spring("is:scene", 0.0, 0.34, 0.9).snap(0.0);
+    public void render(HudContext context, float innerWidth, float contentHeight) {
+        float getAlpha = context.getAlpha;
+        context.getAlpha = getAlpha * this.floatValue9 * this.floatValue9;
+        context.clip(0.0F, 0.0F, innerWidth, contentHeight);
+        if (this.flag6) {
+            this.flag6 = false;
+            context.spring("is:scene", 0.0, 0.34, 0.9).snap(0.0);
         }
 
-        float f1 = var1.animate("is:scene", 1.0F, 1.0F, 0.34, 0.9);
-        float f2 = this.flag ? -3.0F * (1.0F - this.floatValue3) : 3.0F * (1.0F - f1);
+        float f1 = context.animate("is:scene", 1.0F, 1.0F, 0.34, 0.9);
+        float f2 = this.flag5 ? -3.0F * (1.0F - this.floatValue9) : 3.0F * (1.0F - f1);
         boolean flagx = Math.abs(f2) > 0.01F;
-        Matrix3x2fStack matrix3x2fstack = var1.penalizedPathLength.getMatrices();
+        Matrix3x2fStack matrices = context.penalizedPathLength.getMatrices();
         if (flagx) {
-            matrix3x2fstack.pushMatrix();
-            matrix3x2fstack.translate(0.0F, f2);
+            matrices.pushMatrix();
+            matrices.translate(0.0F, f2);
         }
 
-        switch (this.modeDa) {
+        switch (this.idle2) {
             case IDLE:
-                this.priv_pab(var1, var3);
+                this.drawIdleContent(context, contentHeight);
                 break;
             case MUSIC:
-                this.priv_wab(var1, var2, var3);
+                this.drawMusicContent(context, innerWidth, contentHeight);
                 break;
             case TIMER:
-                this.priv_lab(var1, var3);
+                this.drawTimerContent(context, contentHeight);
                 break;
             case MOMENT:
             case NOTICE:
-                this.priv_mab(var1, var2, var3);
+                this.drawNoticeContent(context, innerWidth, contentHeight);
         }
 
         if (flagx) {
-            matrix3x2fstack.popMatrix();
+            matrices.popMatrix();
         }
 
-        var1.unclip();
-        var1.getAlpha = f;
+        context.unclip();
+        context.getAlpha = getAlpha;
     }
 
-    public float reservedTop(float var1) {
+    public float reservedTop(float scaledWindowWidth) {
         if (!this.isEnabled()) {
             return 0.0F;
         } else {
-            float[] afloat = this.bounds();
-            if (!(afloat[2] <= 0.0F) && !(afloat[1] > 40.0F)) {
-                float f = afloat[0] + afloat[2] / 2.0F;
-                return Math.abs(f - var1 / 2.0F) < 110.0F ? afloat[1] + afloat[3] : 0.0F;
+            float[] bounds = this.bounds();
+            if (!(bounds[2] <= 0.0F) && !(bounds[1] > 40.0F)) {
+                float f = bounds[0] + bounds[2] / 2.0F;
+                return Math.abs(f - scaledWindowWidth / 2.0F) < 110.0F ? bounds[1] + bounds[3] : 0.0F;
             } else {
                 return 0.0F;
             }
@@ -129,222 +129,222 @@ public final class IslandModule extends HudElement {
     }
 
     @Override
-    public Measure measure(HudContext var1) {
-        this.priv_fab(var1);
+    public Measure measure(HudContext context) {
+        this.updateIslandState(context);
 
-        return switch (this.modeDa) {
+        return switch (this.idle2) {
             case IDLE -> {
-                float f2 = var1.textWidth(var1.semibold, this.text6, 7.2F);
-                float f1 = this.text7.isEmpty() ? 0.0F : 9.0F + var1.textWidth(var1.regular, this.text7, 7.2F);
+                float f2 = context.textWidth(context.semibold, this.text7, 7.2F);
+                float f1 = this.text8.isEmpty() ? 0.0F : 9.0F + context.textWidth(context.regular, this.text8, 7.2F);
                 yield new Measure(19.0F + f2 + f1 + 9.0F, 16.0F);
             }
-            case MUSIC -> new Measure(28.0F + Math.min(var1.textWidth(var1.medium, this.text4, 7.2F), 118.0F) + 9.0F, 18.0F);
-            case TIMER -> new Measure(23.0F + var1.textWidth(var1.semibold, this.text4, 7.5F) + 9.0F, 17.0F);
+            case MUSIC -> new Measure(28.0F + Math.min(context.textWidth(context.medium, this.text5, 7.2F), 118.0F) + 9.0F, 18.0F);
+            case TIMER -> new Measure(23.0F + context.textWidth(context.semibold, this.text5, 7.5F) + 9.0F, 17.0F);
             case MOMENT, NOTICE -> {
                 float f = Math.max(
-                    var1.textWidth(var1.semibold, this.text4, 7.5F), this.text5.isEmpty() ? 0.0F : var1.textWidth(var1.regular, this.text5, 6.5F)
+                    context.textWidth(context.semibold, this.text5, 7.5F), this.text6.isEmpty() ? 0.0F : context.textWidth(context.regular, this.text6, 6.5F)
                 );
-                yield new Measure(25.0F + Math.min(f, 190.0F) + 9.0F + 3.0F, this.text5.isEmpty() ? 20.0F : 30.0F);
+                yield new Measure(25.0F + Math.min(f, 190.0F) + 9.0F + 3.0F, this.text6.isEmpty() ? 20.0F : 30.0F);
             }
         };
     }
 
     @Override
     public void onTick() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        String s = LocalTime.now().format(DATE_TIME_FORMATTER);
-        String s1 = minecraftclient.getCurrentFps() + " fps";
+        MinecraftClient client = MinecraftClient.getInstance();
+        String text = LocalTime.now().format(DATE_TIME_FORMATTER);
+        String text2 = client.getCurrentFps() + " fps";
         switch ((IslandModule.Mode_cm)this.idle.get()) {
             case CLOCK_FPS:
-                this.text8 = s;
-                this.text9 = s1;
+                this.text9 = text;
+                this.text10 = text2;
                 break;
             case CLOCK:
-                this.text8 = s;
-                this.text9 = "";
+                this.text9 = text;
+                this.text10 = "";
                 break;
             case FPS_PING:
-                this.text8 = s1;
-                this.text9 = "";
-                if (minecraftclient.getNetworkHandler() != null && minecraftclient.player != null && !minecraftclient.isIntegratedServerRunning()) {
-                    PlayerListEntry playerlistentry = minecraftclient.getNetworkHandler().getPlayerListEntry(minecraftclient.player.getUuid());
-                    if (playerlistentry != null) {
-                        this.text9 = playerlistentry.getLatency() + " " + I18n.translate("zelesta.unit.ms", new Object[0]);
+                this.text9 = text2;
+                this.text10 = "";
+                if (client.getNetworkHandler() != null && client.player != null && !client.isIntegratedServerRunning()) {
+                    PlayerListEntry playerListEntry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+                    if (playerListEntry != null) {
+                        this.text10 = playerListEntry.getLatency() + " " + I18n.translate("zelesta.unit.ms", new Object[0]);
                     }
                 }
                 break;
             case HIDDEN:
-                this.text8 = this.text9 = "";
+                this.text9 = this.text10 = "";
         }
     }
 
-    public void victory(Entity var1) {
-        if (this.isEnabled() && this.victories.isOn() && var1 != null) {
-            this.moment(58036, Paint.positive, I18n.translate("zelesta.island.victory", new Object[0]), var1.getName().getString(), 3.2F);
+    public void victory(Entity entity) {
+        if (this.isEnabled() && this.victories.isOn() && entity != null) {
+            this.moment(58036, Paint.positive, I18n.translate("zelesta.island.victory", new Object[0]), entity.getName().getString(), 3.2F);
         }
     }
 
-    private void priv_fab(HudContext var1) {
-        float f = Paint.startTime();
-        float f1 = Math.min(0.1F, f - this.floatValue4);
-        if (!(f1 < 4.0E-4F)) {
-            this.floatValue4 = f;
-            ModuleToast.Shown moduletoast$shown = this.notices.isOn() && !var1.preview ? ModuleToast.shown() : null;
-            MediaTracker.Track mediatracker$track = !this.music.isOn()
+    private void updateIslandState(HudContext context) {
+        float startTime = Paint.startTime();
+        float deltaStartTime = Math.min(0.1F, startTime - this.startTime);
+        if (!(deltaStartTime < 4.0E-4F)) {
+            this.startTime = startTime;
+            ModuleToast.Shown shown = this.notices.isOn() && !context.preview ? ModuleToast.shown() : null;
+            MediaTracker.Track track = !this.music.isOn()
                 ? MediaTracker.Track.NONE
-                : (var1.preview ? ZELESTA : (HudModules.music() != null ? HudModules.music().track() : MediaTracker.Track.NONE));
-            StopwatchModule stopwatchmodule = HudModules.stopwatch();
-            IslandModule.Mode_da islandmodule$mode_da;
+                : (context.preview ? ZELESTA : (HudModules.music() != null ? HudModules.music().track() : MediaTracker.Track.NONE));
+            StopwatchModule stopwatch = HudModules.stopwatch();
+            IslandModule.Mode_da idle;
             String s;
-            if (moduletoast$shown != null) {
-                islandmodule$mode_da = IslandModule.Mode_da.NOTICE;
-                s = "notice:" + moduletoast$shown.message() + "|" + moduletoast$shown.subtitle();
-            } else if (f < this.floatValue) {
-                islandmodule$mode_da = IslandModule.Mode_da.MOMENT;
-                s = "moment:" + this.text + "|" + this.text2;
-            } else if (this.timer.isOn() && stopwatchmodule != null && stopwatchmodule.isRunning()) {
-                islandmodule$mode_da = IslandModule.Mode_da.TIMER;
+            if (shown != null) {
+                idle = IslandModule.Mode_da.NOTICE;
+                s = "notice:" + shown.message() + "|" + shown.subtitle();
+            } else if (startTime < this.floatValue7) {
+                idle = IslandModule.Mode_da.MOMENT;
+                s = "moment:" + this.text + "|" + this.text3;
+            } else if (this.timer.isOn() && stopwatch != null && stopwatch.isRunning()) {
+                idle = IslandModule.Mode_da.TIMER;
                 s = "timer";
-            } else if (mediatracker$track.present() && mediatracker$track.isPlaying()) {
-                islandmodule$mode_da = IslandModule.Mode_da.MUSIC;
-                s = "music:" + mediatracker$track.message();
+            } else if (track.present() && track.isPlaying()) {
+                idle = IslandModule.Mode_da.MUSIC;
+                s = "music:" + track.message();
             } else {
-                islandmodule$mode_da = IslandModule.Mode_da.IDLE;
+                idle = IslandModule.Mode_da.IDLE;
                 s = "idle";
             }
 
-            boolean flagx = s.equals(this.text3);
-            this.flag = !flagx;
-            this.floatValue3 = MathHelper.clamp(this.floatValue3 + (float)(flagx ? 1 : -1) * f1 / (flagx ? 0.16F : 0.09F), 0.0F, 1.0F);
-            if (!flagx && this.floatValue3 <= 0.001F) {
-                this.modeDa = islandmodule$mode_da;
-                this.text3 = s;
-                this.flag2 = true;
+            boolean flagx = s.equals(this.text4);
+            this.flag5 = !flagx;
+            this.floatValue9 = MathHelper.clamp(this.floatValue9 + (float)(flagx ? 1 : -1) * deltaStartTime / (flagx ? 0.16F : 0.09F), 0.0F, 1.0F);
+            if (!flagx && this.floatValue9 <= 0.001F) {
+                this.idle2 = idle;
+                this.text4 = s;
+                this.flag6 = true;
             }
 
-            switch (this.modeDa) {
+            switch (this.idle2) {
                 case IDLE:
-                    this.text6 = this.text8;
                     this.text7 = this.text9;
-                    this.intValue4 = var1.accent();
+                    this.text8 = this.text10;
+                    this.color2 = context.accent();
                     break;
                 case MUSIC:
-                    if (mediatracker$track.present()) {
-                        this.text4 = mediatracker$track.message();
-                        this.text5 = mediatracker$track.artist();
+                    if (track.present()) {
+                        this.text5 = track.message();
+                        this.text6 = track.artist();
                     }
 
-                    this.intValue4 = var1.accent();
+                    this.color2 = context.accent();
                     break;
                 case TIMER:
-                    this.text4 = stopwatchmodule == null ? "" : stopwatchmodule.delayMs();
-                    this.text5 = "";
-                    this.intValue3 = 57824;
-                    this.intValue4 = var1.accent();
+                    this.text5 = stopwatch == null ? "" : stopwatch.delayMs();
+                    this.text6 = "";
+                    this.icon2 = 57824;
+                    this.color2 = context.accent();
                     break;
                 case MOMENT:
-                    this.text4 = this.text;
-                    this.text5 = this.text2;
-                    this.intValue4 = this.intValue2;
-                    this.intValue3 = this.intValue;
-                    this.floatValue2 = -1.0F;
+                    this.text5 = this.text;
+                    this.text6 = this.text3;
+                    this.color2 = this.color;
+                    this.icon2 = this.icon;
+                    this.floatValue8 = -1.0F;
                     break;
                 case NOTICE:
-                    if (moduletoast$shown != null) {
-                        this.text4 = moduletoast$shown.message();
-                        this.text5 = moduletoast$shown.subtitle();
-                        this.intValue4 = moduletoast$shown.kind();
-                        this.floatValue2 = moduletoast$shown.remaining();
+                    if (shown != null) {
+                        this.text5 = shown.message();
+                        this.text6 = shown.subtitle();
+                        this.color2 = shown.kind();
+                        this.floatValue8 = shown.remaining();
                     }
 
-                    this.intValue3 = 0;
+                    this.icon2 = 0;
             }
         }
     }
 
-    private void priv_mab(HudContext var1, float var2, float var3) {
-        float f = var3 / 2.0F;
-        float f1 = 9.0F;
-        if (this.intValue3 != 0) {
-            var1.icon(this.intValue3, f1 + 4.5F, f, 10.0F, this.intValue4);
+    private void drawNoticeContent(HudContext context, float innerWidth, float contentHeight) {
+        float halfContentHeight = contentHeight / 2.0F;
+        float x = 9.0F;
+        if (this.icon2 != 0) {
+            context.icon(this.icon2, x + 4.5F, halfContentHeight, 10.0F, this.color2);
         } else {
-            var1.fill(f1 + 1.0F, f - 3.5F, 7.0F, 7.0F, 3.5F, this.intValue4);
+            context.fill(x + 1.0F, halfContentHeight - 3.5F, 7.0F, 7.0F, 3.5F, this.color2);
         }
 
-        f1 += 16.0F;
-        if (this.text5.isEmpty()) {
-            var1.centeredText(var1.semibold, this.text4, f1, f, 7.5F, var1.getName);
+        x += 16.0F;
+        if (this.text6.isEmpty()) {
+            context.centeredText(context.semibold, this.text5, x, halfContentHeight, 7.5F, context.getName);
         } else {
-            float f2 = var1.semibold.capHeight(7.0875F);
-            float f3 = var1.regular.capHeight(6.1425F);
+            float f2 = context.semibold.capHeight(7.0875F);
+            float f3 = context.regular.capHeight(6.1425F);
             float f4 = 3.0F;
-            var1.centeredText(var1.semibold, this.text4, f1, f - (f3 + f4) / 2.0F, 7.5F, var1.getName);
-            var1.centeredText(var1.regular, this.text5, f1, f + (f2 + f4) / 2.0F, 6.5F, var1.secondary);
+            context.centeredText(context.semibold, this.text5, x, halfContentHeight - (f3 + f4) / 2.0F, 7.5F, context.getName);
+            context.centeredText(context.regular, this.text6, x, halfContentHeight + (f2 + f4) / 2.0F, 6.5F, context.secondary);
         }
 
-        if (this.floatValue2 >= 0.0F) {
-            var1.fill(var3 / 2.0F, var3 - 2.6F, (var2 - var3) * this.floatValue2, 1.2F, 0.6F, HudColors.withAlpha(this.intValue4, 153));
+        if (this.floatValue8 >= 0.0F) {
+            context.fill(contentHeight / 2.0F, contentHeight - 2.6F, (innerWidth - contentHeight) * this.floatValue8, 1.2F, 0.6F, HudColors.withAlpha(this.color2, 153));
         }
     }
 
-    public void moment(int var1, int var2, String var3, String var4, float var5) {
-        this.intValue = var1;
-        this.intValue2 = var2;
-        this.text = var3;
-        this.text2 = var4 == null ? "" : var4;
-        this.floatValue = Paint.startTime() + var5;
+    public void moment(int icon, int color, String text, String text2, float var5) {
+        this.icon = icon;
+        this.color = color;
+        this.text = text;
+        this.text3 = text2 == null ? "" : text2;
+        this.floatValue7 = Paint.startTime() + var5;
     }
 
-    private void priv_pab(HudContext var1, float var2) {
-        float f = 9.0F;
-        float f1 = var2 / 2.0F;
-        var1.fill(f, (var2 - 5.0F) / 2.0F, 5.0F, 5.0F, 2.5F, this.intValue4);
-        f += 10.0F;
-        if (this.text7.isEmpty()) {
-            var1.centeredText(var1.semibold, this.text6, f, f1, 7.2F, var1.getName);
+    private void drawIdleContent(HudContext context, float contentHeight) {
+        float x = 9.0F;
+        float halfContentHeight = contentHeight / 2.0F;
+        context.fill(x, (contentHeight - 5.0F) / 2.0F, 5.0F, 5.0F, 2.5F, this.color2);
+        x += 10.0F;
+        if (this.text8.isEmpty()) {
+            context.centeredText(context.semibold, this.text7, x, halfContentHeight, 7.2F, context.getName);
         } else {
-            float f2 = 6.804F;
-            float f3 = var1.semibold.centeredBaseline(f1, f2);
-            f += var1.textAtBaseline(var1.semibold, this.text6, f, f3, 7.2F, var1.getName);
-            var1.textAtBaseline(var1.regular, this.text7, f + 9.0F, f3, 7.2F, var1.secondary);
+            float size = 6.804F;
+            float f3 = context.semibold.centeredBaseline(halfContentHeight, size);
+            x += context.textAtBaseline(context.semibold, this.text7, x, f3, 7.2F, context.getName);
+            context.textAtBaseline(context.regular, this.text8, x + 9.0F, f3, 7.2F, context.secondary);
         }
     }
 
-    private void priv_wab(HudContext var1, float var2, float var3) {
-        float f = Paint.startTime();
-        float f1 = var3 / 2.0F + 5.0F;
+    private void drawMusicContent(HudContext context, float innerWidth, float contentHeight) {
+        float startTime = Paint.startTime();
+        float f1 = contentHeight / 2.0F + 5.0F;
 
         for (int i = 0; i < 4; i++) {
-            float f2 = 0.5F + 0.5F * MathHelper.sin((double)(f * (5.2F + (float)i * 1.3F) + (float)i * 1.9F));
-            float f3 = 3.0F + 7.0F * f2 * f2;
-            var1.fill(9.0F + (float)i * 3.4F, f1 - f3, 2.0F, f3, 1.0F, this.intValue4);
+            float f2 = 0.5F + 0.5F * MathHelper.sin((double)(startTime * (5.2F + (float)i * 1.3F) + (float)i * 1.9F));
+            float height = 3.0F + 7.0F * f2 * f2;
+            context.fill(9.0F + (float)i * 3.4F, f1 - height, 2.0F, height, 1.0F, this.color2);
         }
 
-        float f8 = 28.0F;
-        float f9 = var2 - f8 - 9.0F;
-        float f10 = var1.textWidth(var1.medium, this.text4, 7.2F);
+        float x = 28.0F;
+        float innerWidth2 = innerWidth - x - 9.0F;
+        float f10 = context.textWidth(context.medium, this.text5, 7.2F);
         float f4 = 0.0F;
-        if (f10 > f9) {
-            float f5 = f10 - f9;
+        if (f10 > innerWidth2) {
+            float f5 = f10 - innerWidth2;
             float f6 = f5 * 2.0F + 56.0F;
-            float f7 = f * 13.0F % f6;
+            float f7 = startTime * 13.0F % f6;
             f4 = f7 < 28.0F ? 0.0F : (f7 < 28.0F + f5 ? f7 - 28.0F : (f7 < 56.0F + f5 ? f5 : f6 - f7));
         }
 
-        var1.clip(f8, 0.0F, f9, var3);
-        var1.centeredText(var1.medium, this.text4, f8 - f4, var3 / 2.0F, 7.2F, var1.getName);
-        var1.unclip();
+        context.clip(x, 0.0F, innerWidth2, contentHeight);
+        context.centeredText(context.medium, this.text5, x - f4, contentHeight / 2.0F, 7.2F, context.getName);
+        context.unclip();
     }
 
-    private void priv_lab(HudContext var1, float var2) {
-        var1.icon(this.intValue3, 13.5F, var2 / 2.0F, 9.0F, this.intValue4);
-        var1.centeredText(var1.semibold, this.text4, 23.0F, var2 / 2.0F, 7.5F, var1.getName);
+    private void drawTimerContent(HudContext context, float contentHeight) {
+        context.icon(this.icon2, 13.5F, contentHeight / 2.0F, 9.0F, this.color2);
+        context.centeredText(context.semibold, this.text5, 23.0F, contentHeight / 2.0F, 7.5F, context.getName);
     }
 
     @Override
-    public boolean hasEnoughInfo(HudContext var1) {
-        this.priv_fab(var1);
-        return this.modeDa != IslandModule.Mode_da.IDLE || this.idle.get() != IslandModule.Mode_cm.HIDDEN || var1.preview;
+    public boolean hasEnoughInfo(HudContext context) {
+        this.updateIslandState(context);
+        return this.idle2 != IslandModule.Mode_da.IDLE || this.idle.get() != IslandModule.Mode_cm.HIDDEN || context.preview;
     }
 
     @Environment(EnvType.CLIENT)

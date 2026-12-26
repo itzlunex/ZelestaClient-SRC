@@ -12,20 +12,20 @@ public record CornerShape(float radius, float shapeArabic) {
     public static final float SCOOP = -1.0F;
     public static final CornerShape NONE = new CornerShape(0.0F, 2.0F);
 
-    public static CornerShape round(float var0) {
-        return new CornerShape(var0, 2.0F);
+    public static CornerShape round(float radius) {
+        return new CornerShape(radius, 2.0F);
     }
 
-    public static CornerShape scoop(float var0) {
-        return new CornerShape(var0, -1.0F);
+    public static CornerShape scoop(float radius) {
+        return new CornerShape(radius, -1.0F);
     }
 
-    public static CornerShape bevel(float var0) {
-        return new CornerShape(var0, 1.0F);
+    public static CornerShape bevel(float radius) {
+        return new CornerShape(radius, 1.0F);
     }
 
-    public static CornerShape squircle(float var0) {
-        return new CornerShape(var0, 4.0F);
+    public static CornerShape squircle(float radius) {
+        return new CornerShape(radius, 4.0F);
     }
 
     public CornerShape scaled(float var1) {

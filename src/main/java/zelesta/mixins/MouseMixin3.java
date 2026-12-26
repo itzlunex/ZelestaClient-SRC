@@ -37,43 +37,43 @@ public class MouseMixin3 {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onMouseButton(long var1, MouseInput var3, int var4, CallbackInfo var5) {
-        if (InputOverlay.onMouseButton(var3.button(), var4)) {
-            var5.cancel();
+    private void onMouseButton(long var1, MouseInput mouseInput, int action, CallbackInfo ci) {
+        if (InputOverlay.onMouseButton(mouseInput.button(), action)) {
+            ci.cancel();
         } else if (var1 == this.client.getWindow().getHandle()
-            && (var4 == 0 || var4 == 1 && !this.zelesta$hudCaptures())
+            && (action == 0 || action == 1 && !this.zelesta$hudCaptures())
             && HudDragManager.getInstance()
-                .mouseButton(this.client.mouse.getX(), this.client.mouse.getY(), var3.button(), var4 == 1)) {
-            var5.cancel();
+                .mouseButton(this.client.mouse.getX(), this.client.mouse.getY(), mouseInput.button(), action == 1)) {
+            ci.cancel();
         } else {
-            if (var4 == 1 && (this.client.currentScreen == null || this.client.currentScreen instanceof ChatScreen)) {
-                KeyEvent keyevent = new KeyEvent(var3.button());
-                keyevent.hook();
+            if (action == 1 && (this.client.currentScreen == null || this.client.currentScreen instanceof ChatScreen)) {
+                KeyEvent keyEvent = new KeyEvent(mouseInput.button());
+                keyEvent.hook();
                 if (this.client.currentScreen == null) {
-                    HudModules.onKeyPressed(var3.button());
+                    HudModules.onKeyPressed(mouseInput.button());
                 }
             }
 
-            if (var4 == 1 && this.client.currentScreen == null || var4 == 1 && this.client.currentScreen instanceof ChatScreen) {
-                double d5 = this.client.mouse.getX();
-                double d1 = this.client.mouse.getY();
-                double d3 = d5 * (double)this.client.getWindow().getScaledWidth() / (double)this.client.getWindow().getWidth();
-                double d4 = d1 * (double)this.client.getWindow().getScaledHeight() / (double)this.client.getWindow().getHeight();
-                Screen screen = this.client.currentScreen;
-                ScreenMouseClickEvent screenmouseclickevent = new ScreenMouseClickEvent(var3.button(), var4, var3.modifiers(), screen, d3, d4);
-                screenmouseclickevent.hook();
+            if (action == 1 && this.client.currentScreen == null || action == 1 && this.client.currentScreen instanceof ChatScreen) {
+                double x = this.client.mouse.getX();
+                double y = this.client.mouse.getY();
+                double mouseX = x * (double)this.client.getWindow().getScaledWidth() / (double)this.client.getWindow().getWidth();
+                double mouseY = y * (double)this.client.getWindow().getScaledHeight() / (double)this.client.getWindow().getHeight();
+                Screen currentScreen = this.client.currentScreen;
+                ScreenMouseClickEvent screenMouseClickEvent = new ScreenMouseClickEvent(mouseInput.button(), action, mouseInput.modifiers(), currentScreen, mouseX, mouseY);
+                screenMouseClickEvent.hook();
             }
 
-            if (var4 == 0) {
-                MinecraftClient minecraftclient = MinecraftClient.getInstance();
-                if (minecraftclient.currentScreen != null) {
-                    double d0 = minecraftclient.mouse.getX()
-                        * (double)minecraftclient.getWindow().getScaledWidth()
-                        / (double)minecraftclient.getWindow().getWidth();
-                    double d2 = minecraftclient.mouse.getY()
-                        * (double)minecraftclient.getWindow().getScaledHeight()
-                        / (double)minecraftclient.getWindow().getHeight();
-                    new ScreenMouseReleaseEvent(d0, d2, var3.button(), minecraftclient.currentScreen).hook();
+            if (action == 0) {
+                MinecraftClient client = MinecraftClient.getInstance();
+                if (client.currentScreen != null) {
+                    double mouseX = client.mouse.getX()
+                        * (double)client.getWindow().getScaledWidth()
+                        / (double)client.getWindow().getWidth();
+                    double mouseY = client.mouse.getY()
+                        * (double)client.getWindow().getScaledHeight()
+                        / (double)client.getWindow().getHeight();
+                    new ScreenMouseReleaseEvent(mouseX, mouseY, mouseInput.button(), client.currentScreen).hook();
                 }
             }
         }
@@ -84,15 +84,15 @@ public class MouseMixin3 {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$mouseScroll(long var1, double var3, double var5, CallbackInfo var7) {
-        FreeCam freecam = FreeCam.get();
-        if (freecam != null && var1 == this.client.getWindow().getHandle() && freecam.onMouseScroll(var5)) {
-            var7.cancel();
+    private void zelesta$mouseScroll(long var1, double var3, double var5, CallbackInfo ci) {
+        FreeCam freeCam = FreeCam.get();
+        if (freeCam != null && var1 == this.client.getWindow().getHandle() && freeCam.onMouseScroll(var5)) {
+            ci.cancel();
         } else if (var1 == this.client.getWindow().getHandle()
             && this.client.currentScreen instanceof ChatScreen
             && !this.zelesta$hudCaptures()
             && HudDragManager.getInstance().mouseScrolled(this.client.mouse.getX(), this.client.mouse.getY(), var5)) {
-            var7.cancel();
+            ci.cancel();
         }
     }
 
@@ -100,7 +100,7 @@ public class MouseMixin3 {
         method = {"onCursorPos"},
         at = {@At("TAIL")}
     )
-    private void onEditorCursorPos(long var1, double var3, double var5, CallbackInfo var7) {
+    private void onEditorCursorPos(long var1, double var3, double var5, CallbackInfo ci) {
         if (var1 == this.client.getWindow().getHandle()) {
             HudDragManager.getInstance().mouseMoved(var3, var5);
         }
@@ -108,9 +108,9 @@ public class MouseMixin3 {
 
     @Unique
     private boolean zelesta$hudCaptures() {
-        HudEditorScreen hudeditorscreen = HudEditorScreen.chat();
-        return hudeditorscreen != null
-            && hudeditorscreen.captures(
+        HudEditorScreen chat = HudEditorScreen.chat();
+        return chat != null
+            && chat.captures(
                 this.client.mouse.getScaledX(this.client.getWindow()),
                 this.client.mouse.getScaledY(this.client.getWindow())
             );
@@ -125,16 +125,16 @@ public class MouseMixin3 {
         locals = LocalCapture.CAPTURE_FAILHARD,
         cancellable = true
     )
-    private void onLook(double var1, CallbackInfo var3, double var4, double var6) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient != null && minecraftclient.player != null) {
-            LookEvent lookevent = new LookEvent(var4, var6);
-            lookevent.hook();
-            if (!lookevent.isCancelled()) {
-                minecraftclient.player.changeLookDirection(lookevent.yaw, lookevent.pitch);
+    private void onLook(double var1, CallbackInfo ci, double yaw, double pitch) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null && client.player != null) {
+            LookEvent lookEvent = new LookEvent(yaw, pitch);
+            lookEvent.hook();
+            if (!lookEvent.isCancelled()) {
+                client.player.changeLookDirection(lookEvent.yaw, lookEvent.pitch);
             }
 
-            var3.cancel();
+            ci.cancel();
         }
     }
 }

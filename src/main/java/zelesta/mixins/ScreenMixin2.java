@@ -52,7 +52,7 @@ public abstract class ScreenMixin2 {
         at = {@At("HEAD")},
         require = 1
     )
-    private void zelesta$markFirstInit(int var1, int var2, CallbackInfo var3) {
+    private void zelesta$markFirstInit(int var1, int var2, CallbackInfo ci) {
         this.zelesta$firstInit = !this.screenInitialized;
     }
 
@@ -61,7 +61,7 @@ public abstract class ScreenMixin2 {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$animateOpen(int var1, int var2, CallbackInfo var3) {
+    private void zelesta$animateOpen(int var1, int var2, CallbackInfo ci) {
         if (this.zelesta$firstInit && VanillaScreenRestyle.styled()) {
             Screen screen = (Screen)(Object)this;
             FadeAnimation.fadeIn(screen.children());
@@ -74,11 +74,11 @@ public abstract class ScreenMixin2 {
         at = {@At("HEAD")},
         require = 1
     )
-    private void zelesta$beginFrame(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$beginFrame(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         FadeAnimation.update();
         this.zelesta$framedRender = MenuFrame.active((Screen)(Object)this);
         if (this.zelesta$framedRender) {
-            MenuFrame.begin((Screen)(Object)this, var1, var4);
+            MenuFrame.begin((Screen)(Object)this, context, var4);
         }
     }
 
@@ -109,9 +109,9 @@ public abstract class ScreenMixin2 {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$endFrame(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$endFrame(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if (this.zelesta$framedRender) {
-            MenuFrame.end(var1);
+            MenuFrame.end(context);
         }
     }
 }

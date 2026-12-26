@@ -38,25 +38,25 @@ public class AntiBed extends Module {
     private final BooleanSetting stringMiddle = new BooleanSetting(this, "String middle", true);
     private final BooleanSetting stringBottom = new BooleanSetting(this, "String bottom", false);
     private final BooleanSetting onlyInHole = new BooleanSetting(this, "Only in hole", true);
-    private boolean flag;
+    private boolean flag3;
 
     public static AntiBed get() {
         return Modules.get(AntiBed.class);
     }
 
-    private void priv_zcj(BlockPos var1, Runnable var2) {
-        Vec3d vec3d = Vec3d.ofCenter(var1);
-        Vec3d vec3d1 = vec3d.subtract(mc.player.getEyePos());
-        float f = (float)Math.toDegrees(Math.atan2(vec3d1.z, vec3d1.x)) - 90.0F;
-        float f1 = (float)MathHelper.clamp(-Math.toDegrees(Math.atan2(vec3d1.y, Math.hypot(vec3d1.x, vec3d1.z))), -90.0, 90.0);
-        RotationComponent.update(new Rotation(MathHelper.wrapDegrees(f), f1), 180.0F, 180.0F, 0, 3);
-        var2.run();
+    private void rotateAndRun(BlockPos pos, Runnable action) {
+        Vec3d vec = Vec3d.ofCenter(pos);
+        Vec3d vec2 = vec.subtract(mc.player.getEyePos());
+        float f = (float)Math.toDegrees(Math.atan2(vec2.z, vec2.x)) - 90.0F;
+        float clamped = (float)MathHelper.clamp(-Math.toDegrees(Math.atan2(vec2.y, Math.hypot(vec2.x, vec2.z))), -90.0, 90.0);
+        RotationComponent.update(new Rotation(MathHelper.wrapDegrees(f), clamped), 180.0F, 180.0F, 0, 3);
+        action.run();
     }
 
-    private int priv_xcj() {
+    private int findStringSlot() {
         for (int i = 0; i < 9; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (!itemstack.isEmpty() && itemstack.isOf(Items.STRING)) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (!stack.isEmpty() && stack.isOf(Items.STRING)) {
                 return i;
             }
         }
@@ -64,30 +64,30 @@ public class AntiBed extends Module {
         return -1;
     }
 
-    private void priv_ecj(BlockPos var1) {
-        InventoryUtil.sendSequencedPacket(var1xx -> new PlayerActionC2SPacket(Action.START_DESTROY_BLOCK, var1, Direction.UP, var1xx));
-        InventoryUtil.sendSequencedPacket(var1xx -> new PlayerActionC2SPacket(Action.STOP_DESTROY_BLOCK, var1, Direction.UP, var1xx));
+    private void startBreaking(BlockPos pos) {
+        InventoryUtil.sendSequencedPacket(var1xx -> new PlayerActionC2SPacket(Action.START_DESTROY_BLOCK, pos, Direction.UP, var1xx));
+        InventoryUtil.sendSequencedPacket(var1xx -> new PlayerActionC2SPacket(Action.STOP_DESTROY_BLOCK, pos, Direction.UP, var1xx));
     }
 
-    private void priv_icj(BlockPos var1) {
-        mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.ABORT_DESTROY_BLOCK, var1, Direction.UP));
+    private void abortBreaking(BlockPos pos) {
+        mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.ABORT_DESTROY_BLOCK, pos, Direction.UP));
         mc.player.networkHandler.sendPacket(new HandSwingC2SPacket(Hand.MAIN_HAND));
     }
 
-    private void priv_scj(BlockPos var1) {
-        if (mc.world.getBlockState(var1).getBlock().asItem() != Items.STRING) {
-            int i = this.priv_xcj();
-            if (i != -1) {
-                BlockHitResult blockhitresult = CrystalUtil.buildPlacementHit(var1);
-                if (blockhitresult != null) {
-                    CrystalUtil.place(blockhitresult, i, true);
+    private void placeString(BlockPos blockPos) {
+        if (mc.world.getBlockState(blockPos).getBlock().asItem() != Items.STRING) {
+            int stringSlot = this.findStringSlot();
+            if (stringSlot != -1) {
+                BlockHitResult placementHit = CrystalUtil.buildPlacementHit(blockPos);
+                if (placementHit != null) {
+                    CrystalUtil.place(placementHit, stringSlot, true);
                 }
             }
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
             boolean flagx = true;
 
@@ -99,26 +99,26 @@ public class AntiBed extends Module {
             }
 
             if (!this.onlyInHole.getValue() || flagx) {
-                BlockPos blockpos = mc.player.getBlockPos().up();
-                boolean flag1 = mc.world.getBlockState(blockpos).getBlock() instanceof BedBlock;
-                if (flag1 && !this.flag) {
-                    this.priv_zcj(blockpos, () -> this.priv_ecj(blockpos));
-                    this.flag = true;
-                } else if (!flag1 && this.flag) {
-                    this.priv_zcj(blockpos, () -> this.priv_icj(blockpos));
-                    this.flag = false;
+                BlockPos pos = mc.player.getBlockPos().up();
+                boolean flag1 = mc.world.getBlockState(pos).getBlock() instanceof BedBlock;
+                if (flag1 && !this.flag3) {
+                    this.rotateAndRun(pos, () -> this.startBreaking(pos));
+                    this.flag3 = true;
+                } else if (!flag1 && this.flag3) {
+                    this.rotateAndRun(pos, () -> this.abortBreaking(pos));
+                    this.flag3 = false;
                 }
 
                 if (this.stringTop.getValue()) {
-                    this.priv_scj(mc.player.getBlockPos().up(2));
+                    this.placeString(mc.player.getBlockPos().up(2));
                 }
 
                 if (this.stringMiddle.getValue()) {
-                    this.priv_scj(mc.player.getBlockPos().up());
+                    this.placeString(mc.player.getBlockPos().up());
                 }
 
                 if (this.stringBottom.getValue()) {
-                    this.priv_scj(mc.player.getBlockPos());
+                    this.placeString(mc.player.getBlockPos());
                 }
             }
         }
@@ -127,6 +127,6 @@ public class AntiBed extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag = false;
+        this.flag3 = false;
     }
 }

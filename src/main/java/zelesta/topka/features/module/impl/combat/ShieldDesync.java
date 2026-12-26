@@ -55,23 +55,23 @@ import zelesta.topka.other.utils.player.TeamUtil;
 @Environment(EnvType.CLIENT)
 public class ShieldDesync extends Module {
     private static volatile boolean nativeModuleGate = true;
-    private static final int INT_VALUE = 10;
-    private static final int INT_VALUE_2 = 600;
-    private static final int INT_VALUE_3 = 700;
-    private static final int INT_VALUE_4 = 4;
-    private static final int INT_VALUE_5 = 8;
-    private static final int INT_VALUE_6 = 3;
-    private static final int INT_VALUE_7 = 60;
-    private static final int INT_VALUE_8 = 20;
-    private static final int INT_VALUE_9 = 3;
-    private static final double DOUBLE_VALUE = 0.6;
-    private static final double DOUBLE_VALUE_2 = 20.0;
-    private static final double DOUBLE_VALUE_3 = 15.0;
-    private static final double DOUBLE_VALUE_4 = 0.5;
-    private static final double DOUBLE_VALUE_5 = 1.4;
-    private static final double DOUBLE_VALUE_6 = 1.5;
-    private static final double DOUBLE_VALUE_7 = Math.cos(Math.toRadians(60.0));
-    private static final double DOUBLE_VALUE_8 = 4.0;
+    private static final int INT_VALUE_37 = 10;
+    private static final int INT_VALUE_38 = 600;
+    private static final int INT_VALUE_39 = 700;
+    private static final int INT_VALUE_40 = 4;
+    private static final int INT_VALUE_41 = 8;
+    private static final int INT_VALUE_42 = 3;
+    private static final int INT_VALUE_43 = 60;
+    private static final int INT_VALUE_44 = 20;
+    private static final int INT_VALUE_45 = 3;
+    private static final double DOUBLE_VALUE_43 = 0.6;
+    private static final double DOUBLE_VALUE_44 = 20.0;
+    private static final double DOUBLE_VALUE_45 = 15.0;
+    private static final double DOUBLE_VALUE_46 = 0.5;
+    private static final double DOUBLE_VALUE_47 = 1.4;
+    private static final double DOUBLE_VALUE_48 = 1.5;
+    private static final double COS = Math.cos(Math.toRadians(60.0));
+    private static final double DOUBLE_VALUE_49 = 4.0;
     public final ModeSetting mode = new ModeSetting(this, "Mode", "Between hits", "Stay down")
         .alias("Smart", "Between hits")
         .alias("Reactive", "Between hits")
@@ -85,85 +85,85 @@ public class ShieldDesync extends Module {
         new BooleanSetting("Friends", false),
         new BooleanSetting("Teammates", false)
     );
-    private final Queue<Integer> queue = new ConcurrentLinkedQueue<>();
-    private final Queue<Integer> queue2 = new ConcurrentLinkedQueue<>();
-    private final Map<Integer, ShieldDesync.Inner_kh> map = new HashMap<>();
-    private int intValue;
-    private boolean flag;
-    private boolean flag2;
-    private boolean flag3;
-    private Hand hand = Hand.OFF_HAND;
+    private final Queue<Integer> queue4 = new ConcurrentLinkedQueue<>();
+    private final Queue<Integer> queue5 = new ConcurrentLinkedQueue<>();
+    private final Map<Integer, ShieldDesync.Inner_kh> map10 = new HashMap<>();
+    private int lastAxe2;
+    private boolean flag36;
+    private boolean flag37;
+    private boolean flag38;
+    private Hand offHand2 = Hand.OFF_HAND;
 
     public static ShieldDesync get() {
         return Modules.get(ShieldDesync.class);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (nativeModuleGate) {
             if (mc.player != null && mc.world != null && mc.interactionManager != null) {
-                this.intValue++;
+                this.lastAxe2++;
 
                 while (true) {
-                    Object object = this.queue.poll();
-                    if (object == null) {
+                    Object id = this.queue4.poll();
+                    if (id == null) {
                         while (true) {
-                            Object object1 = this.queue2.poll();
-                            if (object1 == null) {
-                                this.map.values().removeIf(var1x -> this.intValue - Math.max(var1x.lastSwing, var1x.lastAxe) > 700);
+                            Object id2 = this.queue5.poll();
+                            if (id2 == null) {
+                                this.map10.values().removeIf(inner -> this.lastAxe2 - Math.max(inner.lastSwing, inner.lastAxe) > 700);
                                 boolean flagx;
-                                if (mc.player.isUsingItem() && priv_hdw(mc.player.getActiveItem())) {
+                                if (mc.player.isUsingItem() && isShield(mc.player.getActiveItem())) {
                                     flagx = true;
                                 } else {
                                     flagx = false;
                                 }
 
-                                if (this.flag3 && this.priv_gdv()) {
-                                    this.priv_fdv();
+                                if (this.flag38 && this.isShieldReady()) {
+                                    this.updateThreats();
                                 }
 
                                 boolean flag1;
-                                if (!flagx && !this.flag) {
+                                if (!flagx && !this.flag36) {
                                     flag1 = false;
                                 } else {
                                     flag1 = true;
                                 }
 
-                                this.flag3 = flag1;
+                                this.flag38 = flag1;
                                 if (mc.currentScreen != null || !mc.options.useKey.isPressed() || mc.player.isUsingItem() && !flagx) {
-                                    this.flag = false;
-                                } else if (flagx || this.flag) {
+                                    this.flag36 = false;
+                                } else if (flagx || this.flag36) {
                                     if (flagx) {
-                                        this.hand = mc.player.getActiveHand();
+                                        this.offHand2 = mc.player.getActiveHand();
                                     }
 
-                                    if (!this.priv_ldv(mc.player.getStackInHand(this.hand))) {
-                                        if (this.flag) {
-                                            this.flag = false;
-                                            ItemStack itemstack = mc.player.getStackInHand(this.hand);
-                                            if (priv_hdw(itemstack) && !mc.player.getItemCooldownManager().isCoolingDown(itemstack)) {
-                                                this.flag2 = true;
+                                    if (!this.canBlockImmediately(mc.player.getStackInHand(this.offHand2))) {
+                                        if (this.flag36) {
+                                            this.flag36 = false;
+                                            ItemStack stackInHand = mc.player.getStackInHand(this.offHand2);
+                                            if (isShield(stackInHand) && !mc.player.getItemCooldownManager().isCoolingDown(stackInHand)) {
+                                                this.flag37 = true;
 
-                                                MinecraftClient minecraftclient1;
-                                                ClientPlayerInteractionManager clientplayerinteractionmanager;
+                                                MinecraftClient client;
+                                                ClientPlayerInteractionManager interactionManager;
                                                 try {
-                                                    MinecraftClient minecraftclient = mc;
-                                                    clientplayerinteractionmanager = minecraftclient.interactionManager;
-                                                    minecraftclient1 = mc;
-                                                } catch (Throwable var10) {
-                                                    this.flag2 = false;
-                                                    throw var10;
+                                                    MinecraftClient client2 = mc;
+                                                    interactionManager = client2.interactionManager;
+                                                    client = mc;
+                                                } catch (Throwable throwable) {
+                                                    this.flag37 = false;
+                                                    throw throwable;
                                                 }
 
-                                                clientplayerinteractionmanager.interactItem(minecraftclient1.player, this.hand);
-                                                this.flag2 = false;
+                                                interactionManager.interactItem(client.player, this.offHand2);
+                                                this.flag37 = false;
                                             }
 
                                             return;
                                         }
                                     } else if (flagx) {
                                         mc.interactionManager.stopUsingItem(mc.player);
-                                        this.flag = true;
+                                        this.flag36 = true;
                                         return;
                                     }
 
@@ -173,32 +173,32 @@ public class ShieldDesync extends Module {
                                 return;
                             }
 
-                            this.priv_odv((Integer)object1).lastAxe = this.intValue;
+                            this.attackTrackerFor((Integer)id2).lastAxe = this.lastAxe2;
                         }
                     }
 
-                    this.priv_odv((Integer)object).swing(this.intValue);
+                    this.attackTrackerFor((Integer)id).swing(this.lastAxe2);
                 }
             }
 
-            this.priv_vdv();
+            this.resetState();
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (nativeModuleGate && !var1.isSend()) {
-            Packet packet = var1.getPacket();
+    public void onPacket(PacketEvent packetEvent) {
+        if (nativeModuleGate && !packetEvent.isSend()) {
+            Packet packet = packetEvent.getPacket();
             if (packet instanceof EntityAnimationS2CPacket) {
                 if (((EntityAnimationS2CPacket)packet).getAnimationId() == 0) {
-                    this.queue.add(((EntityAnimationS2CPacket)packet).getEntityId());
+                    this.queue4.add(((EntityAnimationS2CPacket)packet).getEntityId());
                 }
             } else {
-                Packet packet1 = var1.getPacket();
-                if (packet1 instanceof EntityEquipmentUpdateS2CPacket) {
-                    for (Object object : ((EntityEquipmentUpdateS2CPacket)packet1).getEquipmentList()) {
-                        if (((Pair)object).getFirst() == EquipmentSlot.MAINHAND && priv_kdw((ItemStack)((Pair)object).getSecond())) {
-                            this.queue2.add(((EntityEquipmentUpdateS2CPacket)packet1).getEntityId());
+                Packet packet2 = packetEvent.getPacket();
+                if (packet2 instanceof EntityEquipmentUpdateS2CPacket) {
+                    for (Object object : ((EntityEquipmentUpdateS2CPacket)packet2).getEquipmentList()) {
+                        if (((Pair)object).getFirst() == EquipmentSlot.MAINHAND && disablesShield((ItemStack)((Pair)object).getSecond())) {
+                            this.queue5.add(((EntityEquipmentUpdateS2CPacket)packet2).getEntityId());
                         }
                     }
                 }
@@ -206,23 +206,23 @@ public class ShieldDesync extends Module {
         }
     }
 
-    private boolean priv_ldv(ItemStack var1) {
-        Object object = var1.get(DataComponentTypes.BLOCKS_ATTACKS);
-        int i;
+    private boolean canBlockImmediately(ItemStack stackInHand) {
+        Object object = stackInHand.get(DataComponentTypes.BLOCKS_ATTACKS);
+        int blockDelayTicks;
         if (object != null) {
-            i = ((BlocksAttacksComponent)object).getBlockDelayTicks();
+            blockDelayTicks = ((BlocksAttacksComponent)object).getBlockDelayTicks();
         } else {
-            i = 5;
+            blockDelayTicks = 5;
         }
 
-        int j = priv_aadv();
-        Iterator iterator = this.priv_pdv().iterator();
+        int latencyTicks = latencyTicks();
+        Iterator iterator = this.nearbyThreats().iterator();
 
         boolean flagx;
         while (true) {
             if (iterator.hasNext()) {
-                Object object1 = iterator.next();
-                if (!this.priv_mdv((LivingEntity)object1) || !priv_bbdv((LivingEntity)object1, j) || this.priv_ndv((LivingEntity)object1, i, j)) {
+                Object target = iterator.next();
+                if (!this.isShieldBreaker((LivingEntity)target) || !willHitUs((LivingEntity)target, latencyTicks) || this.isBetweenHits((LivingEntity)target, blockDelayTicks, latencyTicks)) {
                     continue;
                 }
 
@@ -237,10 +237,10 @@ public class ShieldDesync extends Module {
         return flagx;
     }
 
-    private boolean priv_gdv() {
-        ItemStack itemstack = mc.player.getStackInHand(this.hand);
+    private boolean isShieldReady() {
+        ItemStack stackInHand = mc.player.getStackInHand(this.offHand2);
         boolean flagx;
-        if (priv_hdw(itemstack) && mc.player.getItemCooldownManager().isCoolingDown(itemstack)) {
+        if (isShield(stackInHand) && mc.player.getItemCooldownManager().isCoolingDown(stackInHand)) {
             flagx = true;
         } else {
             flagx = false;
@@ -249,13 +249,13 @@ public class ShieldDesync extends Module {
         return flagx;
     }
 
-    private boolean priv_ndv(LivingEntity var1, int var2, int var3) {
-        Object object = this.map.get(var1.getId());
+    private boolean isBetweenHits(LivingEntity target, int blockDelayTicks, int latencyTicks) {
+        Object object = this.map10.get(target.getId());
         boolean flag1;
         if (object != null && this.mode.is("Between hits")) {
-            int i = priv_ydv(var1, (ShieldDesync.Inner_kh)object);
+            int i = attackInterval(target, (ShieldDesync.Inner_kh)object);
             boolean flagx;
-            if (i - var3 >= var2 + 3 && this.intValue - ((ShieldDesync.Inner_kh)object).lastSwing < i - var3) {
+            if (i - latencyTicks >= blockDelayTicks + 3 && this.lastAxe2 - ((ShieldDesync.Inner_kh)object).lastSwing < i - latencyTicks) {
                 flagx = true;
             } else {
                 flagx = false;
@@ -269,9 +269,9 @@ public class ShieldDesync extends Module {
         return flag1;
     }
 
-    private static boolean priv_adw(LivingEntity var0, Vec3d var1) {
+    private static boolean isLineOfSightClear(LivingEntity target, Vec3d eyePos) {
         boolean flagx;
-        if (!priv_bdw(var0, var1, mc.player.getEyePos()) && !priv_bdw(var0, var1, mc.player.getBoundingBox().getCenter())) {
+        if (!isUnobstructed(target, eyePos, mc.player.getEyePos()) && !isUnobstructed(target, eyePos, mc.player.getBoundingBox().getCenter())) {
             flagx = false;
         } else {
             flagx = true;
@@ -280,63 +280,63 @@ public class ShieldDesync extends Module {
         return flagx;
     }
 
-    private static int priv_ydv(LivingEntity var0, ShieldDesync.Inner_kh var1) {
-        int i = var1.interval;
+    private static int attackInterval(LivingEntity target, ShieldDesync.Inner_kh inner) {
+        int interval = inner.interval;
         int k;
-        if (var0 instanceof PlayerEntity) {
-            double d0 = Math.max(0.1, ((PlayerEntity)var0).getAttributeValue(EntityAttributes.ATTACK_SPEED));
+        if (target instanceof PlayerEntity) {
+            double attributeValue = Math.max(0.1, ((PlayerEntity)target).getAttributeValue(EntityAttributes.ATTACK_SPEED));
             double d1;
-            if (!(20.0 / d0 > 15.0)) {
-                if (20.0 / d0 != 15.0) {
-                    if (15.0 > 20.0 / d0) {
-                        if (!priv_kdw(((PlayerEntity)var0).getMainHandStack())) {
-                            d1 = 20.0 / d0;
+            if (!(20.0 / attributeValue > 15.0)) {
+                if (20.0 / attributeValue != 15.0) {
+                    if (15.0 > 20.0 / attributeValue) {
+                        if (!disablesShield(((PlayerEntity)target).getMainHandStack())) {
+                            d1 = 20.0 / attributeValue;
                         } else {
                             d1 = 20.0;
                         }
                     } else {
-                        d1 = 20.0 / d0;
+                        d1 = 20.0 / attributeValue;
                     }
                 } else {
-                    d1 = 20.0 / d0;
+                    d1 = 20.0 / attributeValue;
                 }
             } else {
-                d1 = 20.0 / d0;
+                d1 = 20.0 / attributeValue;
             }
 
             int j;
-            if (var1.interval == 0) {
+            if (inner.interval == 0) {
                 j = (int)(d1 * 0.6);
             } else {
-                j = Math.min((int)(d1 * 0.6), i + -3);
+                j = Math.min((int)(d1 * 0.6), interval + -3);
             }
 
             k = j;
         } else {
-            k = Math.min(17, i + -3);
+            k = Math.min(17, interval + -3);
         }
 
         return k;
     }
 
-    private static double priv_jdw(Box var0, Box var1) {
-        double d0 = Math.max(0.0, Math.max(var0.minX - var1.maxX, var1.minX - var0.maxX));
-        double d1 = Math.max(0.0, Math.max(var0.minY - var1.maxY, var1.minY - var0.maxY));
-        double d2 = Math.max(0.0, Math.max(var0.minZ - var1.maxZ, var1.minZ - var0.maxZ));
+    private static double boxDistance(Box box2, Box box) {
+        double d0 = Math.max(0.0, Math.max(box2.minX - box.maxX, box.minX - box2.maxX));
+        double d1 = Math.max(0.0, Math.max(box2.minY - box.maxY, box.minY - box2.maxY));
+        double d2 = Math.max(0.0, Math.max(box2.minZ - box.maxZ, box.minZ - box2.maxZ));
         return Math.sqrt(d1 * d1 + d0 * d0 + d2 * d2);
     }
 
-    private boolean priv_wdv(LivingEntity var1) {
-        if (var1 != mc.player && var1.isAlive() && !var1.isSpectator()) {
-            if (var1 instanceof MobEntity) {
+    private boolean isValidThreat(LivingEntity target) {
+        if (target != mc.player && target.isAlive() && !target.isSpectator()) {
+            if (target instanceof MobEntity) {
                 return this.threats.getValue("Mobs");
             }
 
-            if (var1 instanceof PlayerEntity
+            if (target instanceof PlayerEntity
                 && this.threats.getValue("Players")
-                && (this.threats.getValue("Friends") || !Client.get().friendManager().isFriend(((PlayerEntity)var1).getName().getString()))) {
+                && (this.threats.getValue("Friends") || !Client.get().friendManager().isFriend(((PlayerEntity)target).getName().getString()))) {
                 boolean flagx;
-                if (!this.threats.getValue("Teammates") && TeamUtil.isTeammate(mc.player, (PlayerEntity)var1)) {
+                if (!this.threats.getValue("Teammates") && TeamUtil.isTeammate(mc.player, (PlayerEntity)target)) {
                     flagx = false;
                 } else {
                     flagx = true;
@@ -349,78 +349,78 @@ public class ShieldDesync extends Module {
         return false;
     }
 
-    private static int priv_aadv() {
-        PlayerListEntry playerlistentry = mc.player.networkHandler.getPlayerListEntry(mc.player.getUuid());
-        int i;
-        if (playerlistentry != null) {
-            i = Math.max(0, playerlistentry.getLatency());
+    private static int latencyTicks() {
+        PlayerListEntry playerListEntry = mc.player.networkHandler.getPlayerListEntry(mc.player.getUuid());
+        int latency;
+        if (playerListEntry != null) {
+            latency = Math.max(0, playerListEntry.getLatency());
         } else {
-            i = 0;
+            latency = 0;
         }
 
-        return Math.min(8, MathHelper.ceil((float)i / 50.0F) + 1);
+        return Math.min(8, MathHelper.ceil((float)latency / 50.0F) + 1);
     }
 
-    private void priv_fdv() {
-        Iterator iterator = this.priv_pdv().iterator();
+    private void updateThreats() {
+        Iterator iterator = this.nearbyThreats().iterator();
         Object object = null;
 
         while (iterator.hasNext()) {
-            Object object1 = iterator.next();
-            Object object2 = this.map.get(((LivingEntity)object1).getId());
-            Object object3;
-            if (object2 != null) {
-                if (this.intValue - ((ShieldDesync.Inner_kh)object2).lastSwing > 4) {
-                    object3 = object;
+            Object object2 = iterator.next();
+            Object object3 = this.map10.get(((LivingEntity)object2).getId());
+            Object object4;
+            if (object3 != null) {
+                if (this.lastAxe2 - ((ShieldDesync.Inner_kh)object3).lastSwing > 4) {
+                    object4 = object;
                 } else {
-                    Object object4;
+                    Object object5;
                     label34: {
                         if (object != null) {
-                            double d0 = ((LivingEntity)object1).squaredDistanceTo(mc.player);
-                            double d1 = ((LivingEntity)object).squaredDistanceTo(mc.player);
-                            if (d0 > d1) {
-                                object4 = object;
+                            double squaredDistance = ((LivingEntity)object2).squaredDistanceTo(mc.player);
+                            double squaredDistance2 = ((LivingEntity)object).squaredDistanceTo(mc.player);
+                            if (squaredDistance > squaredDistance2) {
+                                object5 = object;
                                 break label34;
                             }
 
-                            if (d0 == d1) {
-                                object4 = object;
+                            if (squaredDistance == squaredDistance2) {
+                                object5 = object;
                                 break label34;
                             }
 
-                            if (!(d1 > d0)) {
-                                object4 = object;
+                            if (!(squaredDistance2 > squaredDistance)) {
+                                object5 = object;
                                 break label34;
                             }
                         }
 
-                        object4 = object1;
+                        object5 = object2;
                     }
 
-                    object3 = object4;
+                    object4 = object5;
                 }
             } else {
-                object3 = object;
+                object4 = object;
             }
 
-            object = object3;
+            object = object4;
         }
 
         if (object != null) {
-            this.priv_odv(((LivingEntity)object).getId()).lastAxe = this.intValue;
+            this.attackTrackerFor(((LivingEntity)object).getId()).lastAxe = this.lastAxe2;
         }
     }
 
-    private Iterable<LivingEntity> priv_pdv() {
-        return mc.world.getEntitiesByClass(LivingEntity.class, mc.player.getBoundingBox().expand(10.0), this::priv_wdv);
+    private Iterable<LivingEntity> nearbyThreats() {
+        return mc.world.getEntitiesByClass(LivingEntity.class, mc.player.getBoundingBox().expand(10.0), this::isValidThreat);
     }
 
-    private static boolean priv_bbdv(LivingEntity var0, int var1) {
+    private static boolean willHitUs(LivingEntity target, int latencyTicks) {
         Box box = mc.player.getBoundingBox();
-        Vec3d vec3d = priv_tdw(var0).subtract(priv_tdw(mc.player));
-        Box box1 = AttackAura.serverBox(var0);
+        Vec3d vec = motionOf(target).subtract(motionOf(mc.player));
+        Box box1 = AttackAura.serverBox(target);
         boolean flagx;
-        if (var0 instanceof PlayerEntity) {
+        if (target instanceof PlayerEntity) {
             flagx = false;
         } else {
             flagx = true;
@@ -428,53 +428,53 @@ public class ShieldDesync extends Module {
 
         double d0;
         if (!flagx) {
-            d0 = ((PlayerEntity)var0).getAttributeValue(EntityAttributes.ENTITY_INTERACTION_RANGE) + 0.5;
+            d0 = ((PlayerEntity)target).getAttributeValue(EntityAttributes.ENTITY_INTERACTION_RANGE) + 0.5;
         } else {
             d0 = 1.4;
         }
 
-        double d1;
-        if (var1 + 1 < 0) {
-            d1 = Double.MAX_VALUE;
+        double maxValue;
+        if (latencyTicks + 1 < 0) {
+            maxValue = Double.MAX_VALUE;
         } else {
-            double d2 = Double.MAX_VALUE;
+            double maxValue2 = Double.MAX_VALUE;
             int i = 0;
 
             while (true) {
-                Box box2 = box1.offset(vec3d.multiply((double)i));
-                Vec3d vec3d1 = new Vec3d(box2.getCenter().x, box2.minY + (double)var0.getStandingEyeHeight(), box2.getCenter().z);
-                double d3;
+                Box box2 = box1.offset(vec.multiply((double)i));
+                Vec3d eyePos = new Vec3d(box2.getCenter().x, box2.minY + (double)target.getStandingEyeHeight(), box2.getCenter().z);
+                double distance;
                 if (!flagx) {
-                    d3 = priv_cdw(vec3d1, box).distanceTo(vec3d1);
+                    distance = closestPoint(eyePos, box).distanceTo(eyePos);
                 } else {
-                    d3 = priv_jdw(box2, box);
+                    distance = boxDistance(box2, box);
                 }
 
-                double d4 = Math.min(d2, d3);
-                if (i + 1 > var1 + 1) {
-                    d1 = d4;
+                double maxValue3 = Math.min(maxValue2, distance);
+                if (i + 1 > latencyTicks + 1) {
+                    maxValue = maxValue3;
                     break;
                 }
 
                 int j = i + 1;
-                d2 = d4;
+                maxValue2 = maxValue3;
                 i = j;
             }
         }
 
         boolean flag2x;
-        if (d1 > d0) {
+        if (maxValue > d0) {
             flag2x = false;
         } else {
-            Vec3d vec3d2 = var0.getEyePos();
-            Vec3d vec3d3 = priv_cdw(vec3d2, box).subtract(vec3d2);
+            Vec3d eyePos = target.getEyePos();
+            Vec3d vec2 = closestPoint(eyePos, box).subtract(eyePos);
             if (!flagx) {
-                double d5 = vec3d3.length();
-                if (d5 > 1.5 || d5 == 1.5 || !(1.5 > d5)) {
-                    double d6 = Vec3d.fromPolar(var0.getPitch(), var0.getHeadYaw()).dotProduct(vec3d3.normalize());
-                    double d7 = DOUBLE_VALUE_7;
+                double length = vec2.length();
+                if (length > 1.5 || length == 1.5 || !(1.5 > length)) {
+                    double dot = Vec3d.fromPolar(target.getPitch(), target.getHeadYaw()).dotProduct(vec2.normalize());
+                    double cos = COS;
                     boolean flag1;
-                    if ((d6 > d7 || d6 == d7) && priv_adw(var0, vec3d2)) {
+                    if ((dot > cos || dot == cos) && isLineOfSightClear(target, eyePos)) {
                         flag1 = true;
                     } else {
                         flag1 = false;
@@ -490,8 +490,8 @@ public class ShieldDesync extends Module {
         return flag2x;
     }
 
-    private static boolean priv_kdw(ItemStack var0) {
-        Object object = var0.get(DataComponentTypes.WEAPON);
+    private static boolean disablesShield(ItemStack mainHandStack) {
+        Object object = mainHandStack.get(DataComponentTypes.WEAPON);
         boolean flagx;
         if (object != null && ((WeaponComponent)object).disableBlockingForSeconds() > 0.0F) {
             flagx = true;
@@ -502,28 +502,28 @@ public class ShieldDesync extends Module {
         return flagx;
     }
 
-    private ShieldDesync.Inner_kh priv_odv(int var1) {
-        return this.map.computeIfAbsent(var1, var0 -> new ShieldDesync.Inner_kh());
+    private ShieldDesync.Inner_kh attackTrackerFor(int id) {
+        return this.map10.computeIfAbsent(id, var0 -> new ShieldDesync.Inner_kh());
     }
 
-    private void priv_vdv() {
-        this.queue.clear();
-        this.queue2.clear();
-        this.map.clear();
-        this.flag = false;
-        this.flag3 = false;
+    private void resetState() {
+        this.queue4.clear();
+        this.queue5.clear();
+        this.map10.clear();
+        this.flag36 = false;
+        this.flag38 = false;
     }
 
-    private boolean priv_mdv(LivingEntity var1) {
+    private boolean isShieldBreaker(LivingEntity target) {
         boolean flag1;
-        if (!(var1.getWeaponDisableBlockingForSeconds() > 0.0F) && !priv_kdw(var1.getMainHandStack())) {
+        if (!(target.getWeaponDisableBlockingForSeconds() > 0.0F) && !disablesShield(target.getMainHandStack())) {
             boolean flagx;
             label20: {
-                Object object = this.map.get(var1.getId());
-                if (this.rememberAxeSwaps.getValue() && var1 instanceof PlayerEntity && object != null) {
-                    int i = this.intValue;
-                    int j = ((ShieldDesync.Inner_kh)object).lastAxe;
-                    if (i - j <= 600) {
+                Object object = this.map10.get(target.getId());
+                if (this.rememberAxeSwaps.getValue() && target instanceof PlayerEntity && object != null) {
+                    int lastAxe = this.lastAxe2;
+                    int lastAxe2 = ((ShieldDesync.Inner_kh)object).lastAxe;
+                    if (lastAxe - lastAxe2 <= 600) {
                         flagx = true;
                         break label20;
                     }
@@ -540,9 +540,9 @@ public class ShieldDesync extends Module {
         return flag1;
     }
 
-    private static boolean priv_bdw(LivingEntity var0, Vec3d var1, Vec3d var2) {
+    private static boolean isUnobstructed(LivingEntity target, Vec3d eyePos, Vec3d eyePos2) {
         boolean flagx;
-        if (mc.world.raycast(new RaycastContext(var1, var2, ShapeType.COLLIDER, FluidHandling.NONE, var0)).getType() != Type.MISS) {
+        if (mc.world.raycast(new RaycastContext(eyePos, eyePos2, ShapeType.COLLIDER, FluidHandling.NONE, target)).getType() != Type.MISS) {
             flagx = false;
         } else {
             flagx = true;
@@ -551,51 +551,51 @@ public class ShieldDesync extends Module {
         return flagx;
     }
 
-    private static Vec3d priv_tdw(LivingEntity var0) {
-        Vec3d vec3d = new Vec3d(var0.getX() - var0.lastX, 0.0, var0.getZ() - var0.lastZ);
-        Vec3d vec3d1;
-        if (!(vec3d.lengthSquared() > 4.0)) {
-            vec3d1 = vec3d;
+    private static Vec3d motionOf(LivingEntity target) {
+        Vec3d zero = new Vec3d(target.getX() - target.lastX, 0.0, target.getZ() - target.lastZ);
+        Vec3d zero2;
+        if (!(zero.lengthSquared() > 4.0)) {
+            zero2 = zero;
         } else {
-            vec3d1 = Vec3d.ZERO;
+            zero2 = Vec3d.ZERO;
         }
 
-        return vec3d1;
+        return zero2;
     }
 
-    private static boolean priv_hdw(ItemStack var0) {
-        return var0.contains(DataComponentTypes.BLOCKS_ATTACKS);
+    private static boolean isShield(ItemStack stackInHand) {
+        return stackInHand.contains(DataComponentTypes.BLOCKS_ATTACKS);
     }
 
-    private static Vec3d priv_cdw(Vec3d var0, Box var1) {
+    private static Vec3d closestPoint(Vec3d eyePos, Box box) {
         return new Vec3d(
-            MathHelper.clamp(var0.x, var1.minX, var1.maxX),
-            MathHelper.clamp(var0.y, var1.minY, var1.maxY),
-            MathHelper.clamp(var0.z, var1.minZ, var1.maxZ)
+            MathHelper.clamp(eyePos.x, box.minX, box.maxX),
+            MathHelper.clamp(eyePos.y, box.minY, box.maxY),
+            MathHelper.clamp(eyePos.z, box.minZ, box.maxZ)
         );
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_vdv();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUsingItem(UseItemEvent var1) {
-        if (var1.getType() == -1
-            && this.flag
-            && !this.flag2
+    public void onUsingItem(UseItemEvent useItemEvent) {
+        if (useItemEvent.getType() == -1
+            && this.flag36
+            && !this.flag37
             && mc.player != null
-            && var1.getHand() != null
-            && priv_hdw(mc.player.getStackInHand(var1.getHand()))) {
-            var1.cancel();
+            && useItemEvent.getHand() != null
+            && isShield(mc.player.getStackInHand(useItemEvent.getHand()))) {
+            useItemEvent.cancel();
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_vdv();
+        this.resetState();
     }
 
     static {
@@ -608,18 +608,18 @@ public class ShieldDesync extends Module {
         public int lastAxe = -1073741824;
         public int interval;
 
-        public void swing(int var1) {
-            int i = this.lastSwing;
-            if (var1 - i >= 2) {
-                int j;
-                if (var1 - i <= 60) {
-                    j = var1 - i;
+        public void swing(int lastSwing) {
+            int lastSwing2 = this.lastSwing;
+            if (lastSwing - lastSwing2 >= 2) {
+                int interval;
+                if (lastSwing - lastSwing2 <= 60) {
+                    interval = lastSwing - lastSwing2;
                 } else {
-                    j = 0;
+                    interval = 0;
                 }
 
-                this.interval = j;
-                this.lastSwing = var1;
+                this.interval = interval;
+                this.lastSwing = lastSwing;
             }
         }
     }

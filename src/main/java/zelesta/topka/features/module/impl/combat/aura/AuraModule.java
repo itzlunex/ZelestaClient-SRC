@@ -67,16 +67,16 @@ import zelesta.topka.other.utils.combat.CrystalUtil;
 @Environment(EnvType.CLIENT)
 public abstract class AuraModule extends Module {
     private static volatile boolean nativeModuleGate = true;
-    private static final int INT_VALUE = 3;
-    private static final int INT_VALUE_2 = 1;
-    private static final long LONG_VALUE = 1500L;
+    private static final int INT_VALUE_13 = 3;
+    private static final int INT_VALUE_14 = 1;
+    private static final long LONG_VALUE_2 = 1500L;
     private static final double[] DOUBLE_VALUES = new double[]{0.2, 0.8};
-    public final ModeSetting timing = new ModeSetting(this, "Timing", "Vanilla", "Instant").onAction(this::priv_vdg);
-    public final NumberSetting blocksPerAction = new NumberSetting(this, "Blocks per action", 6.0F, 2.0F, 20.0F, 1.0F).setVisible(this::priv_idg);
-    public final NumberSetting delayPerAction = new NumberSetting(this, "Delay per action", 0.0F, 0.0F, 10.0F, 1.0F).setVisible(this::priv_idg);
-    public final BooleanSetting rotate = new BooleanSetting(this, "Rotate", true).onAction(this::priv_vdg);
+    public final ModeSetting timing = new ModeSetting(this, "Timing", "Vanilla", "Instant").onAction(this::clearPreview);
+    public final NumberSetting blocksPerAction = new NumberSetting(this, "Blocks per action", 6.0F, 2.0F, 20.0F, 1.0F).setVisible(this::isInstant);
+    public final NumberSetting delayPerAction = new NumberSetting(this, "Delay per action", 0.0F, 0.0F, 10.0F, 1.0F).setVisible(this::isInstant);
+    public final BooleanSetting rotate = new BooleanSetting(this, "Rotate", true).onAction(this::clearPreview);
     public final ModeSetting placeMode = new ModeSetting(this, "Place mode", "Packet", "Normal").set("Normal");
-    public final ModeSetting interactMode = new ModeSetting(this, "Interact", "Vanilla", "Strict", "Air Place", "Grim").set("Strict").onAction(this::priv_vdg);
+    public final ModeSetting interactMode = new ModeSetting(this, "Interact", "Vanilla", "Strict", "Air Place", "Grim").set("Strict").onAction(this::clearPreview);
     public final ModeSetting switchMode = new ModeSetting(this, "Switch", "Silent", "Normal", "Alternative");
     public final NumberSetting range = new NumberSetting(this, "Range", 4.0F, 2.0F, 10.0F, 0.1F).setVisible(this::showRange);
     public final NumberSetting wallRange = new NumberSetting(this, "Wall range", 4.0F, 0.0F, 10.0F, 0.1F).setVisible(this::showRange);
@@ -90,10 +90,10 @@ public abstract class AuraModule extends Module {
     );
     public final ModeSetting render = new ModeSetting(this, "Render", "Shader", "Fill", "Line", "Both", "None").set("Both");
     public final ModeSetting animation = new ModeSetting(this, "Animation", "Fade", "Hover", "Decrease", "Static", "Flash", "Grow", "Fill", "TNT", "Pull")
-        .setVisible(this::priv_udg);
-    public final BooleanSetting syncColors = new BooleanSetting(this, "Sync colors", false).setVisible(this::priv_udg);
-    public final ColorSetting fillColor = new ColorSetting(this, "Fill color", -1).setVisible(() -> this.priv_udg() && !this.syncColors.getValue());
-    public final ColorSetting outlineColor = new ColorSetting(this, "Outline color", -1).setVisible(() -> this.priv_udg() && !this.syncColors.getValue());
+        .setVisible(this::isRenderEnabled);
+    public final BooleanSetting syncColors = new BooleanSetting(this, "Sync colors", false).setVisible(this::isRenderEnabled);
+    public final ColorSetting fillColor = new ColorSetting(this, "Fill color", -1).setVisible(() -> this.isRenderEnabled() && !this.syncColors.getValue());
+    public final ColorSetting outlineColor = new ColorSetting(this, "Outline color", -1).setVisible(() -> this.isRenderEnabled() && !this.syncColors.getValue());
     public final BooleanSetting useInventory = new BooleanSetting(this, "Use inventory", true).setVisible(() -> !this.switchMode.is("Normal"));
     public final BooleanSetting cancelInScreens = new BooleanSetting(this, "Cancel in screens", false);
     public final BooleanSetting ignoreFriends = new BooleanSetting(this, "Ignore friends", true);
@@ -102,12 +102,12 @@ public abstract class AuraModule extends Module {
     public final BooleanSetting ignoreMoving = new BooleanSetting(this, "Ignore moving", false);
     public final BooleanSetting swing = new BooleanSetting(this, "Swing", true);
     private final BlockEffects blockEffects = new BlockEffects();
-    private final Map<BlockPos, Integer> map = new ConcurrentHashMap<>();
-    private final Map<BlockPos, AuraModule.Data_qu> map2 = new ConcurrentHashMap<>();
-    private final Map<BlockPos, AuraModule.Data_ru> map3 = new ConcurrentHashMap<>();
-    private volatile boolean flag;
+    private final Map<BlockPos, Integer> map4 = new ConcurrentHashMap<>();
+    private final Map<BlockPos, AuraModule.Data_qu> map5 = new ConcurrentHashMap<>();
+    private final Map<BlockPos, AuraModule.Data_ru> map6 = new ConcurrentHashMap<>();
+    private volatile boolean flag7;
     private AuraModule.Data_or dataOr;
-    private int intValue = -1000;
+    private int age2 = -1000;
 
     public final boolean ready() {
         return mc.player != null
@@ -126,70 +126,70 @@ public abstract class AuraModule extends Module {
         return this.isEnabled() && mc.player != null && this.dataOr != null;
     }
 
-    public final int latency(PlayerEntity var1) {
-        ClientPlayNetworkHandler clientplaynetworkhandler = mc.getNetworkHandler();
-        PlayerListEntry playerlistentry = clientplaynetworkhandler == null ? null : clientplaynetworkhandler.getPlayerListEntry(var1.getUuid());
-        return playerlistentry == null ? 0 : playerlistentry.getLatency();
+    public final int latency(PlayerEntity player) {
+        ClientPlayNetworkHandler networkHandler = mc.getNetworkHandler();
+        PlayerListEntry playerListEntry = networkHandler == null ? null : networkHandler.getPlayerListEntry(player.getUuid());
+        return playerListEntry == null ? 0 : playerListEntry.getLatency();
     }
 
-    private void priv_gdg(int var1, long var2) {
-        this.map.values().removeIf(var1xx -> var1xx <= var1);
-        this.map3.values().removeIf(var2xx -> var2 - var2xx.timeMs() > 1500L);
+    private void expirePlacements(int age, long now) {
+        this.map4.values().removeIf(var1xx -> var1xx <= age);
+        this.map6.values().removeIf(data -> now - data.timeMs() > 1500L);
         long i = (long)this.latency(mc.player);
-        long j = Math.clamp(i + 50L, 50L, 160L);
-        long k = Math.clamp(i * 2L + 50L, 120L, 450L);
-        Iterator iterator = this.map2.entrySet().iterator();
+        long clamped = Math.clamp(i + 50L, 50L, 160L);
+        long clamped2 = Math.clamp(i * 2L + 50L, 120L, 450L);
+        Iterator iterator = this.map5.entrySet().iterator();
 
         while (iterator.hasNext()) {
             Entry entry = (Entry)iterator.next();
-            BlockPos blockpos = (BlockPos)entry.getKey();
-            AuraModule.Data_qu auramodule$data_qu = (AuraModule.Data_qu)entry.getValue();
-            long l = auramodule$data_qu.seenSolid() ? k : j;
-            if (var2 - auramodule$data_qu.timeMs() > l) {
+            BlockPos pos = (BlockPos)entry.getKey();
+            AuraModule.Data_qu data = (AuraModule.Data_qu)entry.getValue();
+            long clamped3 = data.seenSolid() ? clamped2 : clamped;
+            if (now - data.timeMs() > clamped3) {
                 iterator.remove();
             } else {
-                boolean flagx = mc.world.getBlockState(blockpos).isReplaceable();
-                if (!flagx) {
-                    if (!auramodule$data_qu.seenSolid()) {
-                        entry.setValue(new AuraModule.Data_qu(auramodule$data_qu.timeMs(), true));
+                boolean isReplaceable = mc.world.getBlockState(pos).isReplaceable();
+                if (!isReplaceable) {
+                    if (!data.seenSolid()) {
+                        entry.setValue(new AuraModule.Data_qu(data.timeMs(), true));
                     }
-                } else if (auramodule$data_qu.seenSolid()) {
+                } else if (data.seenSolid()) {
                     iterator.remove();
-                    this.map.remove(blockpos);
+                    this.map4.remove(pos);
                 }
             }
         }
     }
 
     public final Comparator<PlayerEntity> byView() {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = Vec3d.fromPolar(mc.player.getPitch(), mc.player.getYaw());
-        return Comparator.comparingDouble(var2x -> -vec3d1.dotProduct(var2x.getBoundingBox().getCenter().subtract(vec3d).normalize()));
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d vec = Vec3d.fromPolar(mc.player.getPitch(), mc.player.getYaw());
+        return Comparator.comparingDouble(player -> -vec.dotProduct(player.getBoundingBox().getCenter().subtract(eyePos).normalize()));
     }
 
-    private void priv_odg(BlockPos var1, BlockState var2) {
-        if (var2.isReplaceable()) {
-            boolean flag1 = this.map2.remove(var1) != null;
-            boolean flagx = this.map.remove(var1) != null;
+    private void onBlockUpdate(BlockPos pos, BlockState state) {
+        if (state.isReplaceable()) {
+            boolean flag1 = this.map5.remove(pos) != null;
+            boolean flagx = this.map4.remove(pos) != null;
             if (flag1 || flagx) {
-                this.flag = true;
+                this.flag7 = true;
             }
         } else {
-            AuraModule.Data_qu auramodule$data_qu = this.map2.get(var1);
-            if (auramodule$data_qu != null && !auramodule$data_qu.seenSolid()) {
-                this.map2.put(var1.toImmutable(), new AuraModule.Data_qu(auramodule$data_qu.timeMs(), true));
+            AuraModule.Data_qu data = this.map5.get(pos);
+            if (data != null && !data.seenSolid()) {
+                this.map5.put(pos.toImmutable(), new AuraModule.Data_qu(data.timeMs(), true));
             }
         }
     }
 
-    public abstract boolean usable(ItemStack var1);
+    public abstract boolean usable(ItemStack stackInHand);
 
-    private int priv_bdh() {
-        int i = mc.player.getInventory().getSelectedSlot();
+    private int findBlockSlot() {
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
         if (this.usable(mc.player.getMainHandStack())) {
-            return i;
+            return selectedSlot;
         } else {
-            int j = this.useInventory.getValue() && this.priv_tdh() ? 36 : 9;
+            int j = this.useInventory.getValue() && this.canUseInventory() ? 36 : 9;
 
             for (int k = 0; k < j; k++) {
                 if (this.usable(mc.player.getInventory().getStack(k))) {
@@ -201,68 +201,68 @@ public abstract class AuraModule extends Module {
         }
     }
 
-    private boolean priv_fdg(BlockPos var1, BlockItem var2) {
-        return this.priv_pdg(var1) && mc.world.canPlace(var2.getBlock().getDefaultState(), var1, ShapeContext.absent());
+    private boolean canPlaceBlock(BlockPos cell, BlockItem blockItem) {
+        return this.isReplaceable(cell) && mc.world.canPlace(blockItem.getBlock().getDefaultState(), cell, ShapeContext.absent());
     }
 
-    private BlockHitResult priv_wdg(BlockPos var1, Set<BlockPos> var2, boolean var3) {
-        Vec3d vec3d = mc.player.getEyePos();
+    private BlockHitResult findPlacementHit(BlockPos trapPosition, Set<BlockPos> set, boolean packetMode) {
+        Vec3d eyePos = mc.player.getEyePos();
         double d0 = Math.min((double)this.range.getValue().floatValue(), mc.player.getBlockInteractionRange());
         double d1 = d0 * d0;
         double d2 = Math.min(d0, (double)this.wallRange.getValue().floatValue());
         double d3 = d2 * d2;
         boolean flagx = this.interactMode.is("Vanilla");
-        BlockHitResult blockhitresult = null;
-        double d4 = Double.POSITIVE_INFINITY;
+        BlockHitResult hit = null;
+        double positiveInfinity = Double.POSITIVE_INFINITY;
 
         for (Direction direction : Direction.values()) {
-            BlockPos blockpos = var1.offset(direction.getOpposite());
-            boolean flag1 = !mc.world.getBlockState(blockpos).isReplaceable();
-            boolean flag2 = !flag1 && var3 && var2.contains(blockpos);
+            BlockPos enemyAnchor = trapPosition.offset(direction.getOpposite());
+            boolean flag1 = !mc.world.getBlockState(enemyAnchor).isReplaceable();
+            boolean flag2 = !flag1 && packetMode && set.contains(enemyAnchor);
             if (flag1 || flag2) {
                 if (flag2) {
-                    Vec3d vec3d1 = CrystalUtil.faceCenter(blockpos, direction);
-                    double d5 = vec3d.squaredDistanceTo(vec3d1);
-                    if (!(d5 > d1) && !(d5 >= d4) && (flagx || priv_ydg(blockpos, direction, vec3d))) {
-                        BlockHitResult blockhitresult1 = mc.world
-                            .raycast(new RaycastContext(vec3d, vec3d1, ShapeType.OUTLINE, FluidHandling.NONE, mc.player));
-                        if (blockhitresult1.getType() == Type.MISS) {
-                            blockhitresult = new BlockHitResult(vec3d1, direction, blockpos, false);
-                            d4 = d5;
+                    Vec3d vec = CrystalUtil.faceCenter(enemyAnchor, direction);
+                    double squaredDistance = eyePos.squaredDistanceTo(vec);
+                    if (!(squaredDistance > d1) && !(squaredDistance >= positiveInfinity) && (flagx || isFaceVisible(enemyAnchor, direction, eyePos))) {
+                        BlockHitResult hit2 = mc.world
+                            .raycast(new RaycastContext(eyePos, vec, ShapeType.OUTLINE, FluidHandling.NONE, mc.player));
+                        if (hit2.getType() == Type.MISS) {
+                            hit = new BlockHitResult(vec, direction, enemyAnchor, false);
+                            positiveInfinity = squaredDistance;
                         }
                     }
                 } else {
-                    BlockHitResult blockhitresult2 = this.priv_ldg(vec3d, blockpos, direction, d1, d4);
-                    if (blockhitresult2 != null) {
-                        double d7 = vec3d.squaredDistanceTo(blockhitresult2.getPos());
-                        blockhitresult = blockhitresult2;
-                        d4 = d7;
+                    BlockHitResult hit2 = this.closestVisibleHit(eyePos, enemyAnchor, direction, d1, positiveInfinity);
+                    if (hit2 != null) {
+                        double squaredDistance = eyePos.squaredDistanceTo(hit2.getPos());
+                        hit = hit2;
+                        positiveInfinity = squaredDistance;
                     } else {
-                        Vec3d vec3d2 = CrystalUtil.faceCenter(blockpos, direction);
-                        double d6 = vec3d.squaredDistanceTo(vec3d2);
-                        if (d6 <= d3 && d2 > 0.0 && d6 < d4 && (flagx || priv_ydg(blockpos, direction, vec3d))) {
-                            blockhitresult = new BlockHitResult(vec3d2, direction, blockpos, false);
-                            d4 = d6;
+                        Vec3d vec = CrystalUtil.faceCenter(enemyAnchor, direction);
+                        double squaredDistance = eyePos.squaredDistanceTo(vec);
+                        if (squaredDistance <= d3 && d2 > 0.0 && squaredDistance < positiveInfinity && (flagx || isFaceVisible(enemyAnchor, direction, eyePos))) {
+                            hit = new BlockHitResult(vec, direction, enemyAnchor, false);
+                            positiveInfinity = squaredDistance;
                         }
                     }
                 }
             }
         }
 
-        return blockhitresult == null && this.interactMode.is("Air Place") && vec3d.squaredDistanceTo(var1.toCenterPos()) <= d1
-            ? new BlockHitResult(var1.toCenterPos(), Direction.UP, var1, false)
-            : blockhitresult;
+        return hit == null && this.interactMode.is("Air Place") && eyePos.squaredDistanceTo(trapPosition.toCenterPos()) <= d1
+            ? new BlockHitResult(trapPosition.toCenterPos(), Direction.UP, trapPosition, false)
+            : hit;
     }
 
-    private boolean priv_idg() {
+    private boolean isInstant() {
         return this.timing.is("Instant");
     }
 
-    private void priv_vdg() {
+    private void clearPreview() {
         this.dataOr = null;
     }
 
-    private boolean priv_udg() {
+    private boolean isRenderEnabled() {
         return !this.render.is("None");
     }
 
@@ -270,114 +270,114 @@ public abstract class AuraModule extends Module {
         return true;
     }
 
-    private boolean priv_pdg(BlockPos var1) {
-        return mc.world.isInBuildLimit(var1) && mc.world.getWorldBorder().contains(var1) && mc.world.getBlockState(var1).isReplaceable();
+    private boolean isReplaceable(BlockPos cell) {
+        return mc.world.isInBuildLimit(cell) && mc.world.getWorldBorder().contains(cell) && mc.world.getBlockState(cell).isReplaceable();
     }
 
-    public final boolean hasSupport(BlockPos var1, Set<BlockPos> var2) {
-        return this.priv_wdg(var1, var2, this.placeMode.is("Packet")) != null;
+    public final boolean hasSupport(BlockPos cell, Set<BlockPos> set) {
+        return this.findPlacementHit(cell, set, this.placeMode.is("Packet")) != null;
     }
 
-    public final boolean hasSupport(BlockPos var1) {
-        return this.priv_wdg(var1, Set.of(), this.placeMode.is("Packet")) != null;
+    public final boolean hasSupport(BlockPos cell) {
+        return this.findPlacementHit(cell, Set.of(), this.placeMode.is("Packet")) != null;
     }
 
-    private BlockHitResult priv_ldg(Vec3d var1, BlockPos var2, Direction var3, double var4, double var6) {
-        Vec3d vec3d = CrystalUtil.faceCenter(var2, var3);
-        double d0 = var1.squaredDistanceTo(vec3d);
-        if (d0 <= var4 && d0 < var6) {
-            BlockHitResult blockhitresult = priv_mdg(var1, var2, var3, vec3d);
-            if (blockhitresult != null) {
-                return blockhitresult;
+    private BlockHitResult closestVisibleHit(Vec3d eyePos, BlockPos enemyAnchor, Direction direction, double var4, double squaredDistance) {
+        Vec3d vec = CrystalUtil.faceCenter(enemyAnchor, direction);
+        double squaredDistance2 = eyePos.squaredDistanceTo(vec);
+        if (squaredDistance2 <= var4 && squaredDistance2 < squaredDistance) {
+            BlockHitResult hit = visibleHitAt(eyePos, enemyAnchor, direction, vec);
+            if (hit != null) {
+                return hit;
             }
         }
 
-        BlockHitResult blockhitresult2 = null;
-        double d1 = Math.min(var6, var4 + 1.0E-6);
-        Axis axis = var3.getAxis();
+        BlockHitResult hit = null;
+        double squaredDistance3 = Math.min(squaredDistance, var4 + 1.0E-6);
+        Axis axis = direction.getAxis();
 
         for (double d2 : DOUBLE_VALUES) {
             for (double d3 : DOUBLE_VALUES) {
-                Vec3d vec3d1 = switch (axis) {
+                Vec3d vec2 = switch (axis) {
                     case X -> new Vec3d(
-                    (double)var2.getX() + (var3 == Direction.EAST ? 1.0 : 0.0),
-                    (double)var2.getY() + d2,
-                    (double)var2.getZ() + d3
+                    (double)enemyAnchor.getX() + (direction == Direction.EAST ? 1.0 : 0.0),
+                    (double)enemyAnchor.getY() + d2,
+                    (double)enemyAnchor.getZ() + d3
                 );
                     case Y -> new Vec3d(
-                    (double)var2.getX() + d2,
-                    (double)var2.getY() + (var3 == Direction.UP ? 1.0 : 0.0),
-                    (double)var2.getZ() + d3
+                    (double)enemyAnchor.getX() + d2,
+                    (double)enemyAnchor.getY() + (direction == Direction.UP ? 1.0 : 0.0),
+                    (double)enemyAnchor.getZ() + d3
                 );
                     case Z -> new Vec3d(
-                    (double)var2.getX() + d2,
-                    (double)var2.getY() + d3,
-                    (double)var2.getZ() + (var3 == Direction.SOUTH ? 1.0 : 0.0)
+                    (double)enemyAnchor.getX() + d2,
+                    (double)enemyAnchor.getY() + d3,
+                    (double)enemyAnchor.getZ() + (direction == Direction.SOUTH ? 1.0 : 0.0)
                 );
                     default -> throw new MatchException(null, null);
                 };
-                double d4 = var1.squaredDistanceTo(vec3d1);
-                if (!(d4 > var4) && !(d4 >= d1)) {
-                    BlockHitResult blockhitresult1 = priv_mdg(var1, var2, var3, vec3d1);
-                    if (blockhitresult1 != null) {
-                        blockhitresult2 = blockhitresult1;
-                        d1 = d4;
+                double squaredDistance4 = eyePos.squaredDistanceTo(vec2);
+                if (!(squaredDistance4 > var4) && !(squaredDistance4 >= squaredDistance3)) {
+                    BlockHitResult hit2 = visibleHitAt(eyePos, enemyAnchor, direction, vec2);
+                    if (hit2 != null) {
+                        hit = hit2;
+                        squaredDistance3 = squaredDistance4;
                     }
                 }
             }
         }
 
-        return blockhitresult2;
+        return hit;
     }
 
-    private boolean priv_tdh() {
+    private boolean canUseInventory() {
         return mc.player.currentScreenHandler == mc.player.playerScreenHandler && mc.player.playerScreenHandler.getCursorStack().isEmpty();
     }
 
-    private void priv_jdh(int var1) {
-        if (mc.player.getInventory().getSelectedSlot() != var1) {
-            mc.player.getInventory().setSelectedSlot(var1);
+    private void selectSlot(int slot) {
+        if (mc.player.getInventory().getSelectedSlot() != slot) {
+            mc.player.getInventory().setSelectedSlot(slot);
             mc.interactionManager.syncSelectedSlot();
         }
     }
 
-    private boolean priv_ndg(BlockHitResult var1) {
-        return !(this.wallRange.getValue() > 0.0F) && !mc.world.getBlockState(var1.getBlockPos()).isReplaceable()
-            ? CrystalUtil.verifySentRotation(var1)
-            : CrystalUtil.sentLookHits(var1.getBlockPos());
+    private boolean isRotationVerified(BlockHitResult placementHit) {
+        return !(this.wallRange.getValue() > 0.0F) && !mc.world.getBlockState(placementHit.getBlockPos()).isReplaceable()
+            ? CrystalUtil.verifySentRotation(placementHit)
+            : CrystalUtil.sentLookHits(placementHit.getBlockPos());
     }
 
-    private static BlockHitResult priv_mdg(Vec3d var0, BlockPos var1, Direction var2, Vec3d var3) {
-        Vec3d vec3d = var3.subtract(Vec3d.of(var2.getVector()).multiply(0.001));
-        BlockHitResult blockhitresult = mc.world.raycast(new RaycastContext(var0, vec3d, ShapeType.OUTLINE, FluidHandling.NONE, mc.player));
-        return blockhitresult.getType() == Type.BLOCK && blockhitresult.getBlockPos().equals(var1) && blockhitresult.getSide() == var2
-            ? blockhitresult
+    private static BlockHitResult visibleHitAt(Vec3d eyePos, BlockPos enemyAnchor, Direction direction, Vec3d vec) {
+        Vec3d vec2 = vec.subtract(Vec3d.of(direction.getVector()).multiply(0.001));
+        BlockHitResult hit = mc.world.raycast(new RaycastContext(eyePos, vec2, ShapeType.OUTLINE, FluidHandling.NONE, mc.player));
+        return hit.getType() == Type.BLOCK && hit.getBlockPos().equals(enemyAnchor) && hit.getSide() == direction
+            ? hit
             : null;
     }
 
-    private void priv_cdh(int var1, int var2) {
-        mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, var1, var2, SlotActionType.SWAP, mc.player);
+    private void swapSlots(int screenSlot, int originalSelected) {
+        mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, screenSlot, originalSelected, SlotActionType.SWAP, mc.player);
     }
 
-    private static boolean priv_ydg(BlockPos var0, Direction var1, Vec3d var2) {
-        Vec3d vec3d = var2.subtract(CrystalUtil.faceCenter(var0, var1));
-        return vec3d.dotProduct(Vec3d.of(var1.getVector())) >= 0.0;
+    private static boolean isFaceVisible(BlockPos enemyAnchor, Direction direction, Vec3d eyePos) {
+        Vec3d vec = eyePos.subtract(CrystalUtil.faceCenter(enemyAnchor, direction));
+        return vec.dotProduct(Vec3d.of(direction.getVector())) >= 0.0;
     }
 
-    private void priv_bbdg(float var1, float var2) {
-        mc.player.networkHandler.sendPacket(new LookAndOnGround(var1, var2, mc.player.isOnGround(), mc.player.horizontalCollision));
+    private void sendRotation(float originalYaw, float originalPitch) {
+        mc.player.networkHandler.sendPacket(new LookAndOnGround(originalYaw, originalPitch, mc.player.isOnGround(), mc.player.horizontalCollision));
     }
 
-    private boolean priv_adh(AuraModule.Inner_re var1, BlockPos var2, BlockHitResult var3, long var4) {
-        if (!var1.ensureSlot()) {
+    private boolean tryPlace(AuraModule.Inner_re inner, BlockPos cell, BlockHitResult placementHit, long now) {
+        if (!inner.ensureSlot()) {
             return false;
-        } else if (!this.usable(mc.player.getStackInHand(var1.hand))) {
+        } else if (!this.usable(mc.player.getStackInHand(inner.placementHand))) {
             return false;
         } else {
-            var1.ensureLook(var3);
+            inner.ensureLook(placementHit);
             boolean flagx = !mc.player.isSneaking()
-                && !var3.getBlockPos().equals(var2)
-                && priv_aadg(mc.world.getBlockState(var3.getBlockPos()).getBlock());
+                && !placementHit.getBlockPos().equals(cell)
+                && isInteractive(mc.world.getBlockState(placementHit.getBlockPos()).getBlock());
             if (flagx) {
                 CrystalUtil.sendSneak(true);
             }
@@ -386,11 +386,11 @@ public abstract class AuraModule extends Module {
 
             try {
                 CrystalUtil.withPlacer(this, () -> {
-                    if (var1.packetMode) {
-                        mc.interactionManager.sendSequencedPacket(mc.world, var2xx -> new PlayerInteractBlockC2SPacket(var1.hand, var3, var2xx));
+                    if (inner.packetMode) {
+                        mc.interactionManager.sendSequencedPacket(mc.world, var2xx -> new PlayerInteractBlockC2SPacket(inner.placementHand, placementHit, var2xx));
                         aboolean[0] = true;
                     } else {
-                        aboolean[0] = mc.interactionManager.interactBlock(mc.player, var1.hand, var3).isAccepted();
+                        aboolean[0] = mc.interactionManager.interactBlock(mc.player, inner.placementHand, placementHit).isAccepted();
                     }
                 });
             } finally {
@@ -399,21 +399,21 @@ public abstract class AuraModule extends Module {
                 }
             }
 
-            BlockPos blockpos = var2.toImmutable();
+            BlockPos cell2 = cell.toImmutable();
             if (!aboolean[0]) {
-                this.map.put(blockpos, mc.player.age + 1);
+                this.map4.put(cell2, mc.player.age + 1);
                 return false;
             } else {
-                boolean flag1 = !var1.packetMode && !mc.world.getBlockState(blockpos).isReplaceable();
-                this.map2.put(blockpos, new AuraModule.Data_qu(var4, flag1));
-                this.map.remove(blockpos);
-                this.intValue = mc.player.age;
+                boolean seenSolid = !inner.packetMode && !mc.world.getBlockState(cell2).isReplaceable();
+                this.map5.put(cell2, new AuraModule.Data_qu(now, seenSolid));
+                this.map4.remove(cell2);
+                this.age2 = mc.player.age;
                 if (this.swing.getValue()) {
-                    mc.player.swingHand(var1.hand);
+                    mc.player.swingHand(inner.placementHand);
                 }
 
-                if (this.priv_udg()) {
-                    this.blockEffects.add(blockpos);
+                if (this.isRenderEnabled()) {
+                    this.blockEffects.add(cell2);
                 }
 
                 return true;
@@ -421,221 +421,221 @@ public abstract class AuraModule extends Module {
         }
     }
 
-    private static boolean priv_aadg(Block var0) {
-        return var0 instanceof BlockWithEntity
-            || var0 == Blocks.CRAFTING_TABLE
-            || var0 instanceof DoorBlock
-            || var0 instanceof TrapdoorBlock
-            || var0 instanceof FenceGateBlock
-            || var0 instanceof LeverBlock
-            || var0 instanceof ButtonBlock
-            || var0 instanceof NoteBlock
-            || var0 instanceof AnvilBlock;
+    private static boolean isInteractive(Block block) {
+        return block instanceof BlockWithEntity
+            || block == Blocks.CRAFTING_TABLE
+            || block instanceof DoorBlock
+            || block instanceof TrapdoorBlock
+            || block instanceof FenceGateBlock
+            || block instanceof LeverBlock
+            || block instanceof ButtonBlock
+            || block instanceof NoteBlock
+            || block instanceof AnvilBlock;
     }
 
     public final void resetPlacement() {
-        this.priv_vdg();
-        this.map.clear();
-        this.map2.clear();
-        this.map3.clear();
-        this.flag = false;
+        this.clearPreview();
+        this.map4.clear();
+        this.map5.clear();
+        this.map6.clear();
+        this.flag7 = false;
         this.blockEffects.clear();
-        this.intValue = -1000;
+        this.age2 = -1000;
     }
 
-    public final int miningProgressByOther(BlockPos var1) {
+    public final int miningProgressByOther(BlockPos pos) {
         if (mc.player == null) {
             return -1;
         } else {
-            AuraModule.Data_ru auramodule$data_ru = this.map3.get(var1);
-            if (auramodule$data_ru == null) {
+            AuraModule.Data_ru data = this.map6.get(pos);
+            if (data == null) {
                 return -1;
-            } else if (System.currentTimeMillis() - auramodule$data_ru.timeMs() > 1500L) {
-                this.map3.remove(var1);
+            } else if (System.currentTimeMillis() - data.timeMs() > 1500L) {
+                this.map6.remove(pos);
                 return -1;
             } else {
-                return auramodule$data_ru.entityId() == mc.player.getId() ? -1 : auramodule$data_ru.progress();
+                return data.entityId() == mc.player.getId() ? -1 : data.progress();
             }
         }
     }
 
-    public final boolean isBeingMinedByOther(BlockPos var1) {
-        return this.miningProgressByOther(var1) >= 0;
+    public final boolean isBeingMinedByOther(BlockPos pos) {
+        return this.miningProgressByOther(pos) >= 0;
     }
 
     public final Set<BlockPos> recentPlacedPositions() {
-        return (Set<BlockPos>)(this.map2.isEmpty() ? Set.of() : new LinkedHashSet<>(this.map2.keySet()));
+        return (Set<BlockPos>)(this.map5.isEmpty() ? Set.of() : new LinkedHashSet<>(this.map5.keySet()));
     }
 
     public final boolean consumeUrgentChange() {
-        if (!this.flag) {
+        if (!this.flag7) {
             return false;
         } else {
-            this.flag = false;
+            this.flag7 = false;
             return true;
         }
     }
 
-    public final void trackPacket(PacketEvent var1) {
-        if (!var1.isSend()) {
-            if (var1.getPacket() instanceof BlockBreakingProgressS2CPacket blockbreakingprogresss2cpacket) {
-                BlockPos blockpos = blockbreakingprogresss2cpacket.getPos().toImmutable();
-                int i = blockbreakingprogresss2cpacket.getProgress();
-                if (i >= 0 && i <= 9) {
-                    this.map3.put(blockpos, new AuraModule.Data_ru(blockbreakingprogresss2cpacket.getEntityId(), i, System.currentTimeMillis()));
+    public final void trackPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend()) {
+            if (packetEvent.getPacket() instanceof BlockBreakingProgressS2CPacket blockBreakingProgressS2CPacket) {
+                BlockPos pos = blockBreakingProgressS2CPacket.getPos().toImmutable();
+                int progress = blockBreakingProgressS2CPacket.getProgress();
+                if (progress >= 0 && progress <= 9) {
+                    this.map6.put(pos, new AuraModule.Data_ru(blockBreakingProgressS2CPacket.getEntityId(), progress, System.currentTimeMillis()));
                 } else {
-                    this.map3.remove(blockpos);
+                    this.map6.remove(pos);
                 }
-            } else if (var1.getPacket() instanceof BlockUpdateS2CPacket blockupdates2cpacket) {
-                this.priv_odg(blockupdates2cpacket.getPos(), blockupdates2cpacket.getState());
-            } else if (var1.getPacket() instanceof ChunkDeltaUpdateS2CPacket chunkdeltaupdates2cpacket) {
-                chunkdeltaupdates2cpacket.visitUpdates(this::priv_odg);
+            } else if (packetEvent.getPacket() instanceof BlockUpdateS2CPacket blockUpdateS2CPacket) {
+                this.onBlockUpdate(blockUpdateS2CPacket.getPos(), blockUpdateS2CPacket.getState());
+            } else if (packetEvent.getPacket() instanceof ChunkDeltaUpdateS2CPacket chunkDeltaUpdateS2CPacket) {
+                chunkDeltaUpdateS2CPacket.visitUpdates(this::onBlockUpdate);
             }
         }
     }
 
     public abstract List<BlockPos> plannedCells();
 
-    public final boolean validTarget(PlayerEntity var1) {
-        double d0 = (double)this.range.getValue().floatValue();
-        return var1 != mc.player
-            && var1.isAlive()
-            && mc.player.squaredDistanceTo(var1) <= d0 * d0
-            && (!this.ignoreSpectators.getValue() || !var1.isSpectator())
-            && (this.includeInvisibles.getValue() || !var1.isInvisible())
-            && (!this.ignoreMoving.getValue() || var1.getEntityPos().squaredDistanceTo(var1.lastX, var1.lastY, var1.lastZ) < 0.0025)
-            && (!this.ignoreFriends.getValue() || !Client.get().friendManager().isFriend(var1.getName().getString()));
+    public final boolean validTarget(PlayerEntity player) {
+        double range = (double)this.range.getValue().floatValue();
+        return player != mc.player
+            && player.isAlive()
+            && mc.player.squaredDistanceTo(player) <= range * range
+            && (!this.ignoreSpectators.getValue() || !player.isSpectator())
+            && (this.includeInvisibles.getValue() || !player.isInvisible())
+            && (!this.ignoreMoving.getValue() || player.getEntityPos().squaredDistanceTo(player.lastX, player.lastY, player.lastZ) < 0.0025)
+            && (!this.ignoreFriends.getValue() || !Client.get().friendManager().isFriend(player.getName().getString()));
     }
 
     public Hand placementHand() {
         return Hand.MAIN_HAND;
     }
 
-    public final void updatePlacement(boolean var1) {
+    public final void updatePlacement(boolean busy) {
         if (nativeModuleGate) {
-            if (!var1 && this.ready()) {
-                Hand hand = this.placementHand();
-                int i = hand == Hand.MAIN_HAND ? this.priv_bdh() : -1;
-                ItemStack itemstack = hand == Hand.OFF_HAND
+            if (!busy && this.ready()) {
+                Hand placementHand = this.placementHand();
+                int blockSlot = placementHand == Hand.MAIN_HAND ? this.findBlockSlot() : -1;
+                ItemStack stackInHand = placementHand == Hand.OFF_HAND
                     ? mc.player.getOffHandStack()
-                    : (i >= 0 ? mc.player.getInventory().getStack(i) : ItemStack.EMPTY);
-                if (this.usable(itemstack) && itemstack.getItem() instanceof BlockItem blockitem) {
-                    int i1 = mc.player.age;
-                    long j = System.currentTimeMillis();
-                    this.priv_gdg(i1, j);
-                    int k = this.priv_idg() ? this.delayPerAction.getValue().intValue() : 0;
-                    if (k <= 0 || i1 - this.intValue > k) {
-                        List list = this.plannedCells();
-                        if (list.isEmpty()) {
-                            this.priv_vdg();
+                    : (blockSlot >= 0 ? mc.player.getInventory().getStack(blockSlot) : ItemStack.EMPTY);
+                if (this.usable(stackInHand) && stackInHand.getItem() instanceof BlockItem blockItem) {
+                    int age = mc.player.age;
+                    long now = System.currentTimeMillis();
+                    this.expirePlacements(age, now);
+                    int delayPerAction = this.isInstant() ? this.delayPerAction.getValue().intValue() : 0;
+                    if (delayPerAction <= 0 || age - this.age2 > delayPerAction) {
+                        List plannedCells = this.plannedCells();
+                        if (plannedCells.isEmpty()) {
+                            this.clearPreview();
                         } else {
-                            int l = this.priv_idg() ? Math.clamp((long)this.blocksPerAction.getValue().intValue(), 1, 20) : 1;
+                            int blocksPerAction = this.isInstant() ? Math.clamp((long)this.blocksPerAction.getValue().intValue(), 1, 20) : 1;
                             if (!mc.player.getAbilities().creativeMode) {
-                                l = Math.min(l, itemstack.getCount());
+                                blocksPerAction = Math.min(blocksPerAction, stackInHand.getCount());
                             }
 
-                            boolean flagx = this.placeMode.is("Packet");
-                            boolean flag1 = this.rotate.getValue() && this.priv_idg();
-                            boolean flag2 = this.rotate.getValue() && !this.priv_idg();
-                            LinkedHashSet linkedhashset = new LinkedHashSet<>(this.map2.keySet());
+                            boolean packetMode = this.placeMode.is("Packet");
+                            boolean useTempLook = this.rotate.getValue() && this.isInstant();
+                            boolean flag2 = this.rotate.getValue() && !this.isInstant();
+                            LinkedHashSet linkedHashSet = new LinkedHashSet<>(this.map5.keySet());
                             if (this.dataOr != null) {
-                                AuraModule.Data_or auramodule$data_or = this.dataOr;
-                                this.priv_vdg();
-                                BlockHitResult blockhitresult = list.contains(auramodule$data_or.cell()) && this.priv_fdg(auramodule$data_or.cell(), blockitem)
-                                    ? this.priv_wdg(auramodule$data_or.cell(), linkedhashset, flagx)
+                                AuraModule.Data_or data = this.dataOr;
+                                this.clearPreview();
+                                BlockHitResult placementHit = plannedCells.contains(data.cell()) && this.canPlaceBlock(data.cell(), blockItem)
+                                    ? this.findPlacementHit(data.cell(), linkedHashSet, packetMode)
                                     : null;
-                                if (blockhitresult != null && flag2) {
-                                    if (this.priv_ndg(blockhitresult)) {
-                                        AuraModule.Inner_re auramodule$inner_re = new AuraModule.Inner_re(hand, i, flag1, flagx);
+                                if (placementHit != null && flag2) {
+                                    if (this.isRotationVerified(placementHit)) {
+                                        AuraModule.Inner_re inner = new AuraModule.Inner_re(placementHand, blockSlot, useTempLook, packetMode);
 
                                         try {
-                                            if (this.priv_adh(auramodule$inner_re, auramodule$data_or.cell(), blockhitresult, j)) {
-                                                linkedhashset.add(auramodule$data_or.cell().toImmutable());
-                                                l--;
+                                            if (this.tryPlace(inner, data.cell(), placementHit, now)) {
+                                                linkedHashSet.add(data.cell().toImmutable());
+                                                blocksPerAction--;
                                             }
                                         } finally {
-                                            auramodule$inner_re.close();
+                                            inner.close();
                                         }
                                     } else {
-                                        if (i1 - auramodule$data_or.age() < 3) {
-                                            this.dataOr = auramodule$data_or;
-                                            CrystalUtil.aimAt(blockhitresult.getPos());
+                                        if (age - data.age() < 3) {
+                                            this.dataOr = data;
+                                            CrystalUtil.aimAt(placementHit.getPos());
                                             return;
                                         }
 
-                                        this.map.put(auramodule$data_or.cell(), i1 + 1);
+                                        this.map4.put(data.cell(), age + 1);
                                     }
                                 }
                             }
 
-                            int j1 = this.priv_idg() ? 6 : 1;
-                            AuraModule.Inner_re auramodule$inner_re1 = new AuraModule.Inner_re(hand, i, flag1, flagx);
+                            int j1 = this.isInstant() ? 6 : 1;
+                            AuraModule.Inner_re inner = new AuraModule.Inner_re(placementHand, blockSlot, useTempLook, packetMode);
 
                             try {
-                                for (int k1 = 0; k1 < j1 && l > 0; k1++) {
+                                for (int k1 = 0; k1 < j1 && blocksPerAction > 0; k1++) {
                                     boolean flag3 = false;
-                                    Iterator iterator = list.iterator();
+                                    Iterator iterator = plannedCells.iterator();
 
                                     while (true) {
                                         if (iterator.hasNext()) {
-                                            BlockPos blockpos = (BlockPos)iterator.next();
-                                            if (l > 0) {
-                                                if (this.map.containsKey(blockpos) || !this.priv_pdg(blockpos)) {
+                                            BlockPos cell = (BlockPos)iterator.next();
+                                            if (blocksPerAction > 0) {
+                                                if (this.map4.containsKey(cell) || !this.isReplaceable(cell)) {
                                                     continue;
                                                 }
 
-                                                AuraModule.Data_qu auramodule$data_qu = this.map2.get(blockpos);
-                                                if (auramodule$data_qu != null && !auramodule$data_qu.seenSolid()) {
+                                                AuraModule.Data_qu data = this.map5.get(cell);
+                                                if (data != null && !data.seenSolid()) {
                                                     continue;
                                                 }
 
-                                                BlockHitResult blockhitresult1 = this.priv_wdg(blockpos, linkedhashset, flagx);
-                                                if (blockhitresult1 == null) {
+                                                BlockHitResult placementHit = this.findPlacementHit(cell, linkedHashSet, packetMode);
+                                                if (placementHit == null) {
                                                     continue;
                                                 }
 
-                                                List list1 = mc.world.getEntitiesByClass(EndCrystalEntity.class, new Box(blockpos), Entity::isAlive);
-                                                if (!list1.isEmpty()) {
-                                                    EndCrystalEntity endcrystalentity = (EndCrystalEntity)list1.getFirst();
-                                                    if (!(mc.player.squaredDistanceTo(endcrystalentity) <= 9.0) || !this.canBreakCrystal(endcrystalentity)) {
+                                                List entitiesByClass = mc.world.getEntitiesByClass(EndCrystalEntity.class, new Box(cell), Entity::isAlive);
+                                                if (!entitiesByClass.isEmpty()) {
+                                                    EndCrystalEntity endCrystalEntity = (EndCrystalEntity)entitiesByClass.getFirst();
+                                                    if (!(mc.player.squaredDistanceTo(endCrystalEntity) <= 9.0) || !this.canBreakCrystal(endCrystalEntity)) {
                                                         continue;
                                                     }
 
-                                                    mc.interactionManager.attackEntity(mc.player, endcrystalentity);
+                                                    mc.interactionManager.attackEntity(mc.player, endCrystalEntity);
                                                     if (this.swing.getValue()) {
                                                         mc.player.swingHand(Hand.MAIN_HAND);
                                                     }
 
-                                                    this.intValue = i1;
+                                                    this.age2 = age;
                                                 }
 
-                                                if (!this.priv_fdg(blockpos, blockitem)) {
+                                                if (!this.canPlaceBlock(cell, blockItem)) {
                                                     continue;
                                                 }
 
                                                 if (this.rotate.getValue()) {
-                                                    if (flag2 && !this.priv_ndg(blockhitresult1)) {
-                                                        if (this.intValue != i1) {
-                                                            this.dataOr = new AuraModule.Data_or(blockpos, i1);
-                                                            CrystalUtil.aimAt(blockhitresult1.getPos());
+                                                    if (flag2 && !this.isRotationVerified(placementHit)) {
+                                                        if (this.age2 != age) {
+                                                            this.dataOr = new AuraModule.Data_or(cell, age);
+                                                            CrystalUtil.aimAt(placementHit.getPos());
                                                             return;
                                                         }
                                                         continue;
                                                     }
 
-                                                    if (!flag1) {
-                                                        CrystalUtil.aimAt(blockhitresult1.getPos());
+                                                    if (!useTempLook) {
+                                                        CrystalUtil.aimAt(placementHit.getPos());
                                                     }
                                                 }
 
-                                                if (this.priv_adh(auramodule$inner_re1, blockpos, blockhitresult1, j)) {
-                                                    linkedhashset.add(blockpos.toImmutable());
-                                                    l--;
+                                                if (this.tryPlace(inner, cell, placementHit, now)) {
+                                                    linkedHashSet.add(cell.toImmutable());
+                                                    blocksPerAction--;
                                                     flag3 = true;
                                                     continue;
                                                 }
 
-                                                if (this.priv_idg()) {
+                                                if (this.isInstant()) {
                                                     continue;
                                                 }
                                             }
@@ -650,51 +650,51 @@ public abstract class AuraModule extends Module {
 
                                 return;
                             } finally {
-                                auramodule$inner_re1.close();
+                                inner.close();
                             }
                         }
                     }
                 } else {
-                    this.priv_vdg();
+                    this.clearPreview();
                 }
             } else {
-                this.priv_vdg();
+                this.clearPreview();
             }
         }
     }
 
-    public boolean canBreakCrystal(EndCrystalEntity var1) {
+    public boolean canBreakCrystal(EndCrystalEntity endCrystalEntity) {
         return true;
     }
 
-    public final void tryPrePlaceFloor(List<BlockPos> var1) {
-        if (!var1.isEmpty() && this.ready()) {
-            Hand hand = this.placementHand();
-            int i = hand == Hand.MAIN_HAND ? this.priv_bdh() : -1;
-            ItemStack itemstack = hand == Hand.OFF_HAND
+    public final void tryPrePlaceFloor(List<BlockPos> trapPositions) {
+        if (!trapPositions.isEmpty() && this.ready()) {
+            Hand placementHand = this.placementHand();
+            int blockSlot = placementHand == Hand.MAIN_HAND ? this.findBlockSlot() : -1;
+            ItemStack stackInHand = placementHand == Hand.OFF_HAND
                 ? mc.player.getOffHandStack()
-                : (i >= 0 ? mc.player.getInventory().getStack(i) : ItemStack.EMPTY);
-            if (this.usable(itemstack) && itemstack.getItem() instanceof BlockItem) {
-                boolean flagx = this.rotate.getValue();
-                AuraModule.Inner_re auramodule$inner_re = new AuraModule.Inner_re(hand, i, flagx, true);
+                : (blockSlot >= 0 ? mc.player.getInventory().getStack(blockSlot) : ItemStack.EMPTY);
+            if (this.usable(stackInHand) && stackInHand.getItem() instanceof BlockItem) {
+                boolean rotate = this.rotate.getValue();
+                AuraModule.Inner_re inner = new AuraModule.Inner_re(placementHand, blockSlot, rotate, true);
 
                 try {
-                    for (BlockPos blockpos : var1) {
-                        if (!mc.world.getBlockState(blockpos).isReplaceable()
-                            && mc.world.getEntitiesByClass(PlayerEntity.class, new Box(blockpos), LivingEntity::isAlive).isEmpty()) {
-                            BlockHitResult blockhitresult = this.priv_wdg(blockpos, Set.of(), false);
-                            if (blockhitresult != null && !blockhitresult.getBlockPos().equals(blockpos)) {
-                                if (!auramodule$inner_re.ensureSlot()) {
+                    for (BlockPos trapPosition : trapPositions) {
+                        if (!mc.world.getBlockState(trapPosition).isReplaceable()
+                            && mc.world.getEntitiesByClass(PlayerEntity.class, new Box(trapPosition), LivingEntity::isAlive).isEmpty()) {
+                            BlockHitResult placementHit = this.findPlacementHit(trapPosition, Set.of(), false);
+                            if (placementHit != null && !placementHit.getBlockPos().equals(trapPosition)) {
+                                if (!inner.ensureSlot()) {
                                     return;
                                 }
 
-                                if (!this.usable(mc.player.getStackInHand(auramodule$inner_re.hand))) {
+                                if (!this.usable(mc.player.getStackInHand(inner.placementHand))) {
                                     return;
                                 }
 
-                                auramodule$inner_re.ensureLook(blockhitresult);
+                                inner.ensureLook(placementHit);
                                 boolean flag1 = !mc.player.isSneaking()
-                                    && priv_aadg(mc.world.getBlockState(blockhitresult.getBlockPos()).getBlock());
+                                    && isInteractive(mc.world.getBlockState(placementHit.getBlockPos()).getBlock());
                                 if (flag1) {
                                     CrystalUtil.sendSneak(true);
                                 }
@@ -703,7 +703,7 @@ public abstract class AuraModule extends Module {
                                     CrystalUtil.withPlacer(
                                         this,
                                         () -> mc.interactionManager
-                                                .sendSequencedPacket(mc.world, var2x -> new PlayerInteractBlockC2SPacket(auramodule$inner_re.hand, blockhitresult, var2x))
+                                                .sendSequencedPacket(mc.world, var2x -> new PlayerInteractBlockC2SPacket(inner.placementHand, placementHit, var2x))
                                     );
                                 } finally {
                                     if (flag1) {
@@ -716,19 +716,19 @@ public abstract class AuraModule extends Module {
 
                     return;
                 } finally {
-                    auramodule$inner_re.close();
+                    inner.close();
                 }
             }
         }
     }
 
-    public final void renderPlacement(RenderEvent var1) {
-        if (!this.priv_udg()) {
+    public final void renderPlacement(RenderEvent renderEvent) {
+        if (!this.isRenderEnabled()) {
             this.blockEffects.clear();
         } else {
             int i = this.syncColors.getValue() ? ThemeColors.getColor1() : this.fillColor.getValue();
             int j = this.syncColors.getValue() ? ThemeColors.getColor1() : this.outlineColor.getValue();
-            this.blockEffects.render(var1, this.render.getValue(), this.animation.getValue(), i, j);
+            this.blockEffects.render(renderEvent, this.render.getValue(), this.animation.getValue(), i, j);
         }
     }
 
@@ -762,7 +762,7 @@ public abstract class AuraModule extends Module {
 
     @Environment(EnvType.CLIENT)
     private final class Inner_re {
-        public final Hand hand;
+        public final Hand placementHand;
         public final int slot;
         public final boolean useTempLook;
         public final boolean packetMode;
@@ -776,11 +776,11 @@ public abstract class AuraModule extends Module {
         public float lastTempYaw;
         public float lastTempPitch;
 
-        public Inner_re(Hand var2, int var3, boolean var4, boolean var5) {
-            this.hand = var2;
-            this.slot = var3;
-            this.useTempLook = var4;
-            this.packetMode = var5;
+        public Inner_re(Hand placementHand, int slot, boolean useTempLook, boolean packetMode) {
+            this.placementHand = placementHand;
+            this.slot = slot;
+            this.useTempLook = useTempLook;
+            this.packetMode = packetMode;
             this.originalSelected = IMinecraft.mc.player.getInventory().getSelectedSlot();
             this.originalYaw = IMinecraft.mc.player.lastYawClient;
             this.originalPitch = IMinecraft.mc.player.lastPitchClient;
@@ -788,25 +788,25 @@ public abstract class AuraModule extends Module {
 
         public void close() {
             if (this.tempLookActive) {
-                AuraModule.this.priv_bbdg(this.originalYaw, this.originalPitch);
+                AuraModule.this.sendRotation(this.originalYaw, this.originalPitch);
                 this.tempLookActive = false;
             }
 
             if (this.slotAcquired) {
                 if (this.inventorySwap) {
-                    AuraModule.this.priv_cdh(this.screenSlot, this.originalSelected);
-                } else if (this.hand == Hand.MAIN_HAND && !AuraModule.this.switchMode.is("Normal")) {
-                    AuraModule.this.priv_jdh(this.originalSelected);
+                    AuraModule.this.swapSlots(this.screenSlot, this.originalSelected);
+                } else if (this.placementHand == Hand.MAIN_HAND && !AuraModule.this.switchMode.is("Normal")) {
+                    AuraModule.this.selectSlot(this.originalSelected);
                 }
 
                 this.slotAcquired = false;
             }
         }
 
-        public void ensureLook(BlockHitResult var1) {
-            if (this.useTempLook && (!this.tempLookActive || !CrystalUtil.rayHitsBlock(var1.getBlockPos(), this.lastTempYaw, this.lastTempPitch))) {
-                float[] afloat = CrystalUtil.snappedAnglesTo(var1.getPos());
-                AuraModule.this.priv_bbdg(afloat[0], afloat[1]);
+        public void ensureLook(BlockHitResult placementHit) {
+            if (this.useTempLook && (!this.tempLookActive || !CrystalUtil.rayHitsBlock(placementHit.getBlockPos(), this.lastTempYaw, this.lastTempPitch))) {
+                float[] afloat = CrystalUtil.snappedAnglesTo(placementHit.getPos());
+                AuraModule.this.sendRotation(afloat[0], afloat[1]);
                 this.lastTempYaw = afloat[0];
                 this.lastTempPitch = afloat[1];
                 this.tempLookActive = true;
@@ -817,17 +817,17 @@ public abstract class AuraModule extends Module {
             if (this.slotAcquired) {
                 return true;
             } else {
-                if (this.hand == Hand.MAIN_HAND && this.slot != this.originalSelected) {
+                if (this.placementHand == Hand.MAIN_HAND && this.slot != this.originalSelected) {
                     this.inventorySwap = this.slot >= 9 || AuraModule.this.switchMode.is("Alternative");
                     this.screenSlot = this.slot < 9 ? this.slot + 36 : this.slot;
                     if (this.inventorySwap) {
-                        if (!AuraModule.this.priv_tdh()) {
+                        if (!AuraModule.this.canUseInventory()) {
                             return false;
                         }
 
-                        AuraModule.this.priv_cdh(this.screenSlot, this.originalSelected);
+                        AuraModule.this.swapSlots(this.screenSlot, this.originalSelected);
                     } else {
-                        AuraModule.this.priv_jdh(this.slot);
+                        AuraModule.this.selectSlot(this.slot);
                     }
                 }
 

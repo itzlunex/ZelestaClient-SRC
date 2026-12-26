@@ -14,32 +14,32 @@ import zelesta.topka.other.config.ConfigPaths;
 public final class Lang {
     private static final Path PATH = ConfigPaths.ROOT.resolve("language.txt");
     private static final Map<String, String> MAP = TargetEspSettings.build();
-    private static Lang.Language language = priv_hoe();
+    private static Lang.Language language = loadLanguage();
 
     private Lang() {
     }
 
     public static void init() {
-        PrintStream printstream = System.out;
+        PrintStream out = System.out;
         int j = MAP.size();
-        String s = tag();
-        printstream.println("[Lang] translations in dictionary: " + j + ", language: " + s);
+        String tag = tag();
+        out.println("[Lang] translations in dictionary: " + j + ", language: " + tag);
     }
 
-    public static String pick(String var0, String var1) {
-        return language == Lang.Language.ENGLISH ? var1 : var0;
+    public static String pick(String text, String text2) {
+        return language == Lang.Language.ENGLISH ? text2 : text;
     }
 
     public static Lang.Language getLanguage() {
         return language;
     }
 
-    public static String tr(String var0) {
-        if (var0 != null && language == Lang.Language.ENGLISH) {
-            String s = MAP.get(var0);
-            return s != null ? s : var0;
+    public static String tr(String text) {
+        if (text != null && language == Lang.Language.ENGLISH) {
+            String s = MAP.get(text);
+            return s != null ? s : text;
         } else {
-            return var0;
+            return text;
         }
     }
 
@@ -47,14 +47,14 @@ public final class Lang {
         return language == Lang.Language.ENGLISH ? "EN" : "RU";
     }
 
-    public static void setLanguage(Lang.Language var0) {
-        if (var0 != null && var0 != language) {
-            language = var0;
-            priv_koe();
+    public static void setLanguage(Lang.Language language2) {
+        if (language2 != null && language2 != language) {
+            language = language2;
+            saveLanguage();
         }
     }
 
-    private static Lang.Language priv_hoe() {
+    private static Lang.Language loadLanguage() {
         try {
             if (Files.exists(PATH)) {
                 String s = Files.readString(PATH, StandardCharsets.UTF_8).trim();
@@ -62,17 +62,17 @@ public final class Lang {
                     return Lang.Language.ENGLISH;
                 }
             }
-        } catch (Exception var1) {
+        } catch (Exception exception) {
         }
 
         return Lang.Language.RUSSIAN;
     }
 
-    private static void priv_koe() {
+    private static void saveLanguage() {
         try {
             Files.createDirectories(PATH.getParent());
             Files.writeString(PATH, language == Lang.Language.ENGLISH ? "EN" : "RU", StandardCharsets.UTF_8);
-        } catch (Exception var1) {
+        } catch (Exception exception) {
         }
     }
 

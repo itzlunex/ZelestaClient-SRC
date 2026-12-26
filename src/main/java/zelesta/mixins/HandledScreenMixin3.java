@@ -23,18 +23,18 @@ public abstract class HandledScreenMixin3<T extends ScreenHandler> extends Scree
     @Nullable
     protected Slot focusedSlot;
 
-    protected HandledScreenMixin3(Text var1) {
-        super(var1);
+    protected HandledScreenMixin3(Text text) {
+        super(text);
     }
 
     @Inject(
         method = {"renderMain"},
         at = {@At("TAIL")}
     )
-    private void zelesta$renderShulkerPreview(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
-        ShulkerPreview shulkerpreview = ShulkerPreview.get();
-        if (shulkerpreview != null && this.client != null) {
-            shulkerpreview.renderHover(var1, this.focusedSlot, var2, var3);
+    private void zelesta$renderShulkerPreview(DrawContext drawContext, int x, int var3, float var4, CallbackInfo ci) {
+        ShulkerPreview shulkerPreview = ShulkerPreview.get();
+        if (shulkerPreview != null && this.client != null) {
+            shulkerPreview.renderHover(drawContext, this.focusedSlot, x, var3);
         }
     }
 }

@@ -85,255 +85,255 @@ public class ElytraFly extends Module {
     private final NumberSetting hoverDistance = new NumberSetting(this, "Hover distance", 1.0F, 0.1F, 3.0F, 0.1F).setVisible(this.hoverAssist::getValue);
     private final NumberSetting verticalHover = new NumberSetting(this, "Vertical hover", 0.02F, -0.05F, 0.1F, 0.01F).setVisible(this.hoverAssist::getValue);
     private final BooleanSetting stopHorizontal = new BooleanSetting(this, "Stop horizontal", true).setVisible(this.hoverAssist::getValue);
-    private boolean flag;
-    private boolean flag2;
-    private long longValue;
-    private int intValue;
-    private boolean flag3;
-    private boolean flag4;
-    private int intValue2;
-    private int intValue3 = -1;
-    private float floatValue = 0.0F;
-    private boolean flag5;
+    private boolean flag47;
+    private boolean flag48;
+    private long lastTime14;
+    private int intValue37;
+    private boolean flag49;
+    private boolean flag50;
+    private int intValue38;
+    private int intValue39 = -1;
+    private float pitch3 = 0.0F;
+    private boolean flag51;
 
     public static ElytraFly get() {
         return Modules.get(ElytraFly.class);
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
         if (mc.player != null && mc.world != null && this.mode.is("Up")) {
             if (!mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
                 return;
             }
 
             if (mc.player.isOnGround()) {
-                PlayerInput playerinput = var1.getInput();
-                if (!playerinput.jump()) {
-                    var1.setInput(
+                PlayerInput input = moveInputEvent.getInput();
+                if (!input.jump()) {
+                    moveInputEvent.setInput(
                         new PlayerInput(
-                            playerinput.forward(),
-                            playerinput.backward(),
-                            playerinput.left(),
-                            playerinput.right(),
+                            input.forward(),
+                            input.backward(),
+                            input.left(),
+                            input.right(),
                             true,
-                            playerinput.sneak(),
-                            playerinput.sprint()
+                            input.sneak(),
+                            input.sprint()
                         )
                     );
                 }
 
-                this.flag = true;
+                this.flag47 = true;
             } else if (!mc.player.isGliding()) {
-                if (!this.flag) {
+                if (!this.flag47) {
                     if (mc.player.networkHandler != null) {
                         mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_FALL_FLYING));
                     }
 
                     mc.player.startGliding();
                 } else {
-                    this.flag = false;
+                    this.flag47 = false;
                 }
             } else {
-                this.flag = false;
+                this.flag47 = false;
             }
         }
     }
 
-    private void priv_hfg() {
+    private void restorePitch() {
         if (mc.player != null) {
-            mc.player.setPitch(this.floatValue);
+            mc.player.setPitch(this.pitch3);
         }
     }
 
-    private void priv_cfg() {
-        Vec3d vec3d = mc.player.getVelocity();
-        boolean flagx = vec3d.y > 0.08 || mc.player.fallDistance > 0.1F;
-        boolean flag1 = Math.abs(vec3d.x) <= 0.01 && Math.abs(vec3d.z) <= 0.01;
+    private void tickPitchCycle() {
+        Vec3d velocity = mc.player.getVelocity();
+        boolean flagx = velocity.y > 0.08 || mc.player.fallDistance > 0.1F;
+        boolean flag1 = Math.abs(velocity.x) <= 0.01 && Math.abs(velocity.z) <= 0.01;
         if (flagx && flag1) {
-            mc.player.setVelocity(0.0, vec3d.y, 0.0);
-            if (!this.flag2) {
-                this.longValue = System.currentTimeMillis();
-                this.flag2 = true;
+            mc.player.setVelocity(0.0, velocity.y, 0.0);
+            if (!this.flag48) {
+                this.lastTime14 = System.currentTimeMillis();
+                this.flag48 = true;
             }
 
-            float f = Math.min((float)(System.currentTimeMillis() - this.longValue) / this.rampTime.getValue(), 1.0F);
+            float f = Math.min((float)(System.currentTimeMillis() - this.lastTime14) / this.rampTime.getValue(), 1.0F);
             float f1 = mc.player.getPitch() / 90.0F;
             double d0 = (double)(this.boostSpeed.getValue() * f + this.pitchBoost.getValue() * f1 * f1);
-            double d1 = Math.min(vec3d.y + d0, (double)this.maxVerticalSpeed.getValue().floatValue());
+            double d1 = Math.min(velocity.y + d0, (double)this.maxVerticalSpeed.getValue().floatValue());
             mc.player.setVelocity(0.0, d1, 0.0);
         } else {
-            this.flag2 = false;
+            this.flag48 = false;
         }
     }
 
-    private double priv_bfg() {
+    private double horizontalBps() {
         double d0 = mc.player.getX() - mc.player.lastX;
         double d1 = mc.player.getZ() - mc.player.lastZ;
         return (double)Math.round(Math.sqrt(d0 * d0 + d1 * d1) * 2000.0) / 100.0;
     }
 
-    private boolean priv_jfg() {
-        ItemStack itemstack = mc.player.getEquippedStack(EquipmentSlot.CHEST);
-        if (!itemstack.isOf(Items.ELYTRA)) {
+    private boolean hasUsableElytra() {
+        ItemStack equippedStack = mc.player.getEquippedStack(EquipmentSlot.CHEST);
+        if (!equippedStack.isOf(Items.ELYTRA)) {
             return false;
         } else {
-            return itemstack.isDamageable() && itemstack.getMaxDamage() - itemstack.getDamage() <= 1 ? this.allowBroken.getValue() : true;
+            return equippedStack.isDamageable() && equippedStack.getMaxDamage() - equippedStack.getDamage() <= 1 ? this.allowBroken.getValue() : true;
         }
     }
 
-    private int priv_kfg() {
+    private int unbreakingLevel() {
         var optional = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getEntry(Enchantments.RIPTIDE.getValue());
-        return optional.<Integer>map(var0 -> EnchantmentHelper.getLevel(var0, mc.player.getMainHandStack())).orElse(0);
+        return optional.<Integer>map(reference -> EnchantmentHelper.getLevel(reference, mc.player.getMainHandStack())).orElse(0);
     }
 
-    private void priv_afg() {
+    private void tickReallyWorld() {
         if (!mc.player.isGliding()) {
-            this.flag4 = false;
+            this.flag50 = false;
         } else {
-            if (this.intValue > 0) {
-                this.intValue--;
+            if (this.intValue37 > 0) {
+                this.intValue37--;
             }
 
             if (this.grimMode.is("ReallyWorld")) {
-                if (this.intValue == 0) {
+                if (this.intValue37 == 0) {
                     TimerSpeedImpl.setSpeed(mc.player.age % 2 == 0 ? 1.6F : 0.35F);
                 } else {
                     TimerSpeedImpl.resetSpeed();
                 }
             } else if (this.grimMode.is("RWFlag")) {
-                this.intValue2++;
-                if (this.intValue2 % 4 == 0) {
-                    double d0 = this.priv_bfg();
+                this.intValue38++;
+                if (this.intValue38 % 4 == 0) {
+                    double horizontalBps = this.horizontalBps();
                     float f = 50.0F;
-                    double d1 = d0 >= (double)f ? 0.0 : 0.01;
-                    float f1 = mc.player.getYaw();
-                    double d2 = -Math.sin(Math.toRadians((double)f1)) * d1 * 0.8;
-                    double d4 = Math.cos(Math.toRadians((double)f1)) * d1 * 0.8;
+                    double d1 = horizontalBps >= (double)f ? 0.0 : 0.01;
+                    float yaw = mc.player.getYaw();
+                    double d2 = -Math.sin(Math.toRadians((double)yaw)) * d1 * 0.8;
+                    double d4 = Math.cos(Math.toRadians((double)yaw)) * d1 * 0.8;
                     mc.player.setVelocity(d2, mc.player.getVelocity().y - 0.01, d4);
                 }
             } else {
-                Vec3d vec3d1 = mc.player.getVelocity();
-                Vec3d vec3d = mc.player.getRotationVector();
+                Vec3d velocity = mc.player.getVelocity();
+                Vec3d rotationVector = mc.player.getRotationVector();
                 float f2 = mc.player.getPitch() * (float) (Math.PI / 180.0);
-                double d10 = Math.sqrt(vec3d.x * vec3d.x + vec3d.z * vec3d.z);
-                double d11 = Math.sqrt(vec3d1.x * vec3d1.x + vec3d1.z * vec3d1.z);
-                double d3 = vec3d1.y <= 0.0 && mc.player.hasStatusEffect(StatusEffects.SLOW_FALLING) ? 0.01 : 0.08;
-                double d5 = (double)MathHelper.cos((double)f2);
-                d5 *= d5;
-                vec3d1 = vec3d1.add(0.0, d3 * (-1.0 + d5 * 0.75), 0.0);
-                if (vec3d1.y < 0.0 && d10 > 0.0) {
-                    double d6 = vec3d1.y * -0.1 * d5;
-                    vec3d1 = vec3d1.add(vec3d.x * d6 / d10, d6, vec3d.z * d6 / d10);
+                double length = Math.sqrt(rotationVector.x * rotationVector.x + rotationVector.z * rotationVector.z);
+                double length2 = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+                double d3 = velocity.y <= 0.0 && mc.player.hasStatusEffect(StatusEffects.SLOW_FALLING) ? 0.01 : 0.08;
+                double cos = (double)MathHelper.cos((double)f2);
+                cos *= cos;
+                velocity = velocity.add(0.0, d3 * (-1.0 + cos * 0.75), 0.0);
+                if (velocity.y < 0.0 && length > 0.0) {
+                    double d6 = velocity.y * -0.1 * cos;
+                    velocity = velocity.add(rotationVector.x * d6 / length, d6, rotationVector.z * d6 / length);
                 }
 
-                if (f2 < 0.0F && d10 > 0.0) {
-                    double d12 = d11 * (double)(-MathHelper.sin((double)f2)) * 0.04;
-                    vec3d1 = vec3d1.add(-vec3d.x * d12 / d10, d12 * 3.2, -vec3d.z * d12 / d10);
+                if (f2 < 0.0F && length > 0.0) {
+                    double d12 = length2 * (double)(-MathHelper.sin((double)f2)) * 0.04;
+                    velocity = velocity.add(-rotationVector.x * d12 / length, d12 * 3.2, -rotationVector.z * d12 / length);
                 }
 
-                if (d10 > 0.0) {
-                    vec3d1 = vec3d1.add(
-                        (vec3d.x / d10 * d11 - vec3d1.x) * 0.1, 0.0, (vec3d.z / d10 * d11 - vec3d1.z) * 0.1
+                if (length > 0.0) {
+                    velocity = velocity.add(
+                        (rotationVector.x / length * length2 - velocity.x) * 0.1, 0.0, (rotationVector.z / length * length2 - velocity.z) * 0.1
                     );
                 }
 
-                double d13 = Math.toRadians((double)mc.player.getYaw());
-                double d7 = -Math.sin(d13);
-                double d8 = Math.cos(d13);
-                if (this.intValue >= 1) {
-                    mc.player.setVelocity(vec3d1.multiply(0.99, 0.98, 0.99).add(d7 * 0.09, 0.03, d8 * 0.09));
+                double yaw = Math.toRadians((double)mc.player.getYaw());
+                double d7 = -Math.sin(yaw);
+                double cos2 = Math.cos(yaw);
+                if (this.intValue37 >= 1) {
+                    mc.player.setVelocity(velocity.multiply(0.99, 0.98, 0.99).add(d7 * 0.09, 0.03, cos2 * 0.09));
                 } else {
-                    mc.player.setVelocity(vec3d1.multiply(0.3, 0.3, 0.3));
+                    mc.player.setVelocity(velocity.multiply(0.3, 0.3, 0.3));
                 }
             }
 
             if (this.grimClimb.getValue()) {
                 boolean flagx = this.climbTrigger.is("Always") || mc.options.jumpKey.isPressed();
                 if (flagx) {
-                    double d9 = this.priv_bfg();
-                    if (this.flag4) {
-                        if (d9 >= 18.9) {
-                            this.flag4 = false;
+                    double horizontalBps = this.horizontalBps();
+                    if (this.flag50) {
+                        if (horizontalBps >= 18.9) {
+                            this.flag50 = false;
                         }
-                    } else if (d9 < 14.0) {
-                        this.flag4 = true;
+                    } else if (horizontalBps < 14.0) {
+                        this.flag50 = true;
                     }
 
-                    float f3 = !this.flag4 && mc.player.getY() >= 320.0 ? 0.0F : (this.flag4 ? 60.0F : -60.0F);
-                    RotationComponent.update(new Rotation(mc.player.getYaw(), f3), 25.0F, 25.0F, 0, 3);
+                    float pitch = !this.flag50 && mc.player.getY() >= 320.0 ? 0.0F : (this.flag50 ? 60.0F : -60.0F);
+                    RotationComponent.update(new Rotation(mc.player.getYaw(), pitch), 25.0F, 25.0F, 0, 3);
                 }
             }
         }
     }
 
-    private void priv_tfg() {
-        AttackAura attackaura = AttackAura.get();
-        if (attackaura != null && attackaura.isEnabled()) {
-            LivingEntity livingentity = AttackAura.target;
-            if (livingentity != null && livingentity.isAlive()) {
+    private void tickFollowTarget() {
+        AttackAura attackAura = AttackAura.get();
+        if (attackAura != null && attackAura.isEnabled()) {
+            LivingEntity target = AttackAura.target;
+            if (target != null && target.isAlive()) {
                 double d0 = Math.max(1.0, 3.0 - (double)this.hoverDistance.getValue().floatValue());
-                if ((double)mc.player.distanceTo(livingentity) < d0) {
-                    Vec3d vec3d = mc.player.getVelocity();
-                    double d1 = this.stopHorizontal.getValue() ? 0.0 : vec3d.x * 0.5;
-                    double d2 = this.stopHorizontal.getValue() ? 0.0 : vec3d.z * 0.5;
-                    mc.player.setVelocity(d1, (double)this.verticalHover.getValue().floatValue(), d2);
+                if ((double)mc.player.distanceTo(target) < d0) {
+                    Vec3d velocity = mc.player.getVelocity();
+                    double halfX = this.stopHorizontal.getValue() ? 0.0 : velocity.x * 0.5;
+                    double halfZ = this.stopHorizontal.getValue() ? 0.0 : velocity.z * 0.5;
+                    mc.player.setVelocity(halfX, (double)this.verticalHover.getValue().floatValue(), halfZ);
                 }
             }
         }
     }
 
-    private void priv_aaff() {
+    private void tickCreativeFlight() {
         if (mc.player.getAbilities().flying || mc.player.isGliding()) {
-            float f = mc.player.forwardSpeed;
-            float f1 = mc.player.sidewaysSpeed;
+            float forwardSpeed = mc.player.forwardSpeed;
+            float sidewaysSpeed = mc.player.sidewaysSpeed;
             float f2 = this.speed.getValue() / 3.0F;
             double d0 = 0.0;
             double d1 = 0.0;
-            if (f != 0.0F || f1 != 0.0F) {
+            if (forwardSpeed != 0.0F || sidewaysSpeed != 0.0F) {
                 float f3 = mc.player.getYaw() * (float) (Math.PI / 180.0);
-                d0 = (double)(-MathHelper.sin((double)f3) * f2 * f + MathHelper.cos((double)f3) * f2 * f1);
-                d1 = (double)(MathHelper.cos((double)f3) * f2 * f + MathHelper.sin((double)f3) * f2 * f1);
+                d0 = (double)(-MathHelper.sin((double)f3) * f2 * forwardSpeed + MathHelper.cos((double)f3) * f2 * sidewaysSpeed);
+                d1 = (double)(MathHelper.cos((double)f3) * f2 * forwardSpeed + MathHelper.sin((double)f3) * f2 * sidewaysSpeed);
             }
 
-            double d2 = 0.0;
+            double verticalSpeed = 0.0;
             if (this.verticalControl.getValue()) {
                 if (mc.options.jumpKey.isPressed()) {
-                    d2 = (double)this.verticalSpeed.getValue().floatValue();
+                    verticalSpeed = (double)this.verticalSpeed.getValue().floatValue();
                 } else if (mc.options.sneakKey.isPressed()) {
-                    d2 = (double)(-this.verticalSpeed.getValue());
+                    verticalSpeed = (double)(-this.verticalSpeed.getValue());
                 }
             }
 
-            mc.player.setVelocity(d0, d2, d1);
+            mc.player.setVelocity(d0, verticalSpeed, d1);
         }
     }
 
-    private void priv_bbff() {
+    private void tickVanillaBoost() {
         if (mc.player.isGliding()) {
-            Vec3d vec3d = mc.player.getRotationVec(1.0F);
-            double d0 = Math.sqrt(vec3d.x * vec3d.x + vec3d.z * vec3d.z);
-            double d1 = (double)this.speed.getValue().floatValue();
-            double d2 = d0 > 1.0E-4 ? vec3d.x / d0 * d1 * 0.4 : 0.0;
-            double d3 = d0 > 1.0E-4 ? vec3d.z / d0 * d1 * 0.4 : 0.0;
-            double d4 = mc.options.jumpKey.isPressed() ? d1 * 0.6 : 0.2;
+            Vec3d rotationVec = mc.player.getRotationVec(1.0F);
+            double length = Math.sqrt(rotationVec.x * rotationVec.x + rotationVec.z * rotationVec.z);
+            double speed = (double)this.speed.getValue().floatValue();
+            double d2 = length > 1.0E-4 ? rotationVec.x / length * speed * 0.4 : 0.0;
+            double d3 = length > 1.0E-4 ? rotationVec.z / length * speed * 0.4 : 0.0;
+            double d4 = mc.options.jumpKey.isPressed() ? speed * 0.6 : 0.2;
             mc.player.setVelocity(d2, d4, d3);
             mc.player.fallDistance = 0.0;
         }
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null && mc.player.isAlive() && this.recast.getValue()) {
             if (this.chestplateOnLand.getValue()) {
-                boolean flagx = mc.player.isGliding();
-                if (flagx) {
-                    this.flag5 = true;
-                } else if (this.flag5 && mc.player.isOnGround() && ArmorSwapUtil.releaseChest(Items.ELYTRA)) {
-                    this.flag5 = false;
+                boolean isGliding = mc.player.isGliding();
+                if (isGliding) {
+                    this.flag51 = true;
+                } else if (this.flag51 && mc.player.isOnGround() && ArmorSwapUtil.releaseChest(Items.ELYTRA)) {
+                    this.flag51 = false;
                 }
             } else {
-                this.flag5 = false;
+                this.flag51 = false;
             }
 
             if (this.recastMethod.is("Packet")) {
@@ -343,77 +343,77 @@ public class ElytraFly extends Module {
 
                 if (!mc.player.isGliding()) {
                     if (mc.player.isOnGround()) {
-                        this.intValue3 = -1;
+                        this.intValue39 = -1;
                         return;
                     }
 
-                    if (!this.priv_jfg() || mc.player.getVelocity().y >= 0.0 || this.priv_kfg() > 0) {
-                        this.intValue3 = -1;
+                    if (!this.hasUsableElytra() || mc.player.getVelocity().y >= 0.0 || this.unbreakingLevel() > 0) {
+                        this.intValue39 = -1;
                         return;
                     }
 
-                    if (this.intValue3 == -1) {
-                        this.intValue3 = 0;
+                    if (this.intValue39 == -1) {
+                        this.intValue39 = 0;
                         return;
                     }
 
-                    this.intValue3++;
-                    if (this.intValue3 == 1) {
-                        this.floatValue = mc.player.getPitch();
+                    this.intValue39++;
+                    if (this.intValue39 == 1) {
+                        this.pitch3 = mc.player.getPitch();
                         mc.player.setPitch(this.recastPitch.getValue());
-                    } else if (this.intValue3 == 2) {
+                    } else if (this.intValue39 == 2) {
                         mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_FALL_FLYING));
-                    } else if (this.intValue3 > 4) {
-                        this.priv_hfg();
-                        this.intValue3 = -1;
+                    } else if (this.intValue39 > 4) {
+                        this.restorePitch();
+                        this.intValue39 = -1;
                     }
-                } else if (this.intValue3 != -1) {
-                    this.priv_hfg();
-                    this.intValue3 = -1;
+                } else if (this.intValue39 != -1) {
+                    this.restorePitch();
+                    this.intValue39 = -1;
                 }
             } else if (!mc.player.getInventory().getStack(38).isOf(Items.ELYTRA)) {
-                this.intValue3 = -1;
+                this.intValue39 = -1;
             } else if (mc.player.isGliding()) {
-                this.intValue3 = -1;
+                this.intValue39 = -1;
             } else if (!mc.player.isOnGround() || !MovementUtil.isMoving()) {
-                this.intValue3 = -1;
-            } else if (this.intValue3 == -1) {
-                this.intValue3 = 0;
+                this.intValue39 = -1;
+            } else if (this.intValue39 == -1) {
+                this.intValue39 = 0;
             } else {
-                this.intValue3++;
-                if (this.intValue3 == 1) {
+                this.intValue39++;
+                if (this.intValue39 == 1) {
                     mc.options.jumpKey.setPressed(true);
-                } else if (this.intValue3 == 2) {
+                } else if (this.intValue39 == 2) {
                     mc.options.jumpKey.setPressed(false);
-                    this.intValue3 = -1;
+                    this.intValue39 = -1;
                 }
             }
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (mc.player != null && mc.world != null) {
-            if (var1.isSend()) {
+            if (packetEvent.isSend()) {
                 if (this.mode.is("GrimGlide")
                     && this.grimMode.is("Normal")
-                    && var1.getPacket() instanceof PlayerMoveC2SPacket
+                    && packetEvent.getPacket() instanceof PlayerMoveC2SPacket
                     && mc.player.isGliding()
-                    && this.intValue == 0
-                    && !this.flag3) {
-                    this.flag3 = true;
+                    && this.intValue37 == 0
+                    && !this.flag49) {
+                    this.flag49 = true;
 
                     try {
                         mc.player.networkHandler.sendPacket(new OnGroundOnly(true, true));
                     } finally {
-                        this.flag3 = false;
+                        this.flag49 = false;
                     }
 
-                    var1.cancel();
+                    packetEvent.cancel();
                 }
-            } else if (var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-                this.intValue = 2;
-                this.flag3 = true;
+            } else if (packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+                this.intValue37 = 2;
+                this.flag49 = true;
                 if (this.mode.is("GrimGlide") && this.grimMode.is("ReallyWorld")) {
                     TimerSpeedImpl.resetSpeed();
                 }
@@ -422,65 +422,65 @@ public class ElytraFly extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.flag2 = false;
-        this.intValue = 0;
-        this.flag3 = false;
-        this.flag4 = false;
-        this.intValue2 = 0;
-        this.intValue3 = -1;
-        this.flag5 = false;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.flag48 = false;
+        this.intValue37 = 0;
+        this.flag49 = false;
+        this.flag50 = false;
+        this.intValue38 = 0;
+        this.intValue39 = -1;
+        this.flag51 = false;
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.player.isAlive()) {
             if (this.hoverAssist.getValue() && mc.player.isGliding()) {
-                this.priv_tfg();
+                this.tickFollowTarget();
             }
 
             if (this.mode.is("Vertical")) {
-                this.priv_cfg();
+                this.tickPitchCycle();
             } else if (this.mode.is("Dragon")) {
-                this.priv_aaff();
+                this.tickCreativeFlight();
             } else if (this.mode.is("GrimGlide")) {
-                this.priv_afg();
+                this.tickReallyWorld();
             } else if (this.mode.is("Climb")) {
-                this.priv_bbff();
+                this.tickVanillaBoost();
             } else if (mc.player.isGliding()) {
                 if (this.mode.is("Up")) {
                     mc.player.setPitch(0.0F);
-                    Vec3d vec3d3 = mc.player.getVelocity();
-                    mc.player.setVelocity(vec3d3.x, vec3d3.y + (double)this.upSpeed.getValue().floatValue(), vec3d3.z);
+                    Vec3d velocity = mc.player.getVelocity();
+                    mc.player.setVelocity(velocity.x, velocity.y + (double)this.upSpeed.getValue().floatValue(), velocity.z);
                 } else if (this.mode.is("Pitch40")) {
                     mc.player.setPitch(-this.pitchAngle.getValue());
-                    Vec3d vec3d2 = mc.player.getRotationVec(1.0F);
-                    mc.player.setVelocity(vec3d2.multiply((double)this.speed.getValue().floatValue()));
+                    Vec3d rotationVec = mc.player.getRotationVec(1.0F);
+                    mc.player.setVelocity(rotationVec.multiply((double)this.speed.getValue().floatValue()));
                     mc.player.fallDistance = 0.0;
                 } else if (this.mode.is("Bounce")) {
-                    Vec3d vec3d1 = mc.player.getRotationVec(1.0F);
-                    double d4 = (double)this.speed.getValue().floatValue();
-                    Vec3d vec3d4 = mc.player.getVelocity();
+                    Vec3d rotationVec = mc.player.getRotationVec(1.0F);
+                    double speed = (double)this.speed.getValue().floatValue();
+                    Vec3d velocity = mc.player.getVelocity();
                     if (mc.player.isOnGround()) {
-                        mc.player.setVelocity(vec3d4.x * d4, (double)this.bounceHeight.getValue().floatValue(), vec3d4.z * d4);
+                        mc.player.setVelocity(velocity.x * speed, (double)this.bounceHeight.getValue().floatValue(), velocity.z * speed);
                     } else {
-                        mc.player.setVelocity(vec3d1.multiply(d4).x, vec3d4.y, vec3d1.multiply(d4).z);
+                        mc.player.setVelocity(rotationVec.multiply(speed).x, velocity.y, rotationVec.multiply(speed).z);
                     }
 
                     mc.player.fallDistance = 0.0;
                 } else {
-                    Vec3d vec3d = mc.player.getRotationVec(1.0F);
-                    double d0 = (double)this.speed.getValue().floatValue();
-                    double d1 = vec3d.x * d0;
-                    double d2 = vec3d.y * d0;
-                    double d3 = vec3d.z * d0;
+                    Vec3d rotationVec = mc.player.getRotationVec(1.0F);
+                    double speed = (double)this.speed.getValue().floatValue();
+                    double d1 = rotationVec.x * speed;
+                    double verticalSpeed = rotationVec.y * speed;
+                    double d3 = rotationVec.z * speed;
                     if (this.verticalControl.getValue()) {
                         if (mc.options.jumpKey.isPressed()) {
-                            d2 = (double)this.verticalSpeed.getValue().floatValue();
+                            verticalSpeed = (double)this.verticalSpeed.getValue().floatValue();
                         } else if (mc.options.sneakKey.isPressed()) {
-                            d2 = (double)(-this.verticalSpeed.getValue());
+                            verticalSpeed = (double)(-this.verticalSpeed.getValue());
                         } else {
-                            d2 = Math.max(d2, -0.15);
+                            verticalSpeed = Math.max(verticalSpeed, -0.15);
                         }
                     }
 
@@ -488,10 +488,10 @@ public class ElytraFly extends Module {
                     if (!flagx) {
                         d1 *= 0.1;
                         d3 *= 0.1;
-                        d2 = Math.max(d2 * 0.1, -0.05);
+                        verticalSpeed = Math.max(verticalSpeed * 0.1, -0.05);
                     }
 
-                    mc.player.setVelocity(d1, d2, d3);
+                    mc.player.setVelocity(d1, verticalSpeed, d3);
                     mc.player.fallDistance = 0.0;
                 }
             }
@@ -499,13 +499,13 @@ public class ElytraFly extends Module {
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
+    public void onKey(KeyEvent keyEvent) {
         if (mc.player != null
             && mc.world != null
             && mc.currentScreen == null
             && this.recast.getValue()
-            && (var1.getKey() == this.swapElytraKey.get() || var1.getKey() == this.fireworkKey.get())) {
-            if (var1.getKey() == this.fireworkKey.get()) {
+            && (keyEvent.getKey() == this.swapElytraKey.get() || keyEvent.getKey() == this.fireworkKey.get())) {
+            if (keyEvent.getKey() == this.fireworkKey.get()) {
                 if (mc.player.isGliding()) {
                     InventoryUtil.inventorySwapClick(Items.FIREWORK_ROCKET, false);
                 }
@@ -520,16 +520,16 @@ public class ElytraFly extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag = false;
-        this.flag2 = false;
-        this.intValue = 0;
-        this.flag3 = false;
-        this.flag4 = false;
-        this.intValue2 = 0;
-        this.intValue3 = -1;
-        this.flag5 = false;
+        this.flag47 = false;
+        this.flag48 = false;
+        this.intValue37 = 0;
+        this.flag49 = false;
+        this.flag50 = false;
+        this.intValue38 = 0;
+        this.intValue39 = -1;
+        this.flag51 = false;
         TimerSpeedImpl.resetSpeed();
-        this.priv_hfg();
+        this.restorePitch();
         if (mc.player != null) {
             if (this.mode.is("Vertical")) {
                 mc.player.setVelocity(Vec3d.ZERO);
@@ -546,15 +546,15 @@ public class ElytraFly extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        this.flag2 = false;
-        this.intValue = 0;
-        this.flag3 = false;
-        this.flag4 = false;
-        this.intValue2 = 0;
-        this.intValue3 = -1;
-        this.flag5 = false;
+        this.flag48 = false;
+        this.intValue37 = 0;
+        this.flag49 = false;
+        this.flag50 = false;
+        this.intValue38 = 0;
+        this.intValue39 = -1;
+        this.flag51 = false;
         if (mc.player != null) {
-            this.floatValue = mc.player.getPitch();
+            this.pitch3 = mc.player.getPitch();
         }
     }
 }

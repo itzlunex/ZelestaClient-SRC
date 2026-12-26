@@ -35,21 +35,21 @@ public class FboRenderer {
         this.invalidate();
     }
 
-    public void renderFromFbo(Framebuffer var1, int var2, int var3) {
-        if (var1 != null) {
-            this.priv_aasl();
-            GpuTextureView gputextureview = var1.getColorAttachmentView();
-            if (gputextureview != null) {
+    public void renderFromFbo(Framebuffer customFboReference, int textureWidth, int textureHeight) {
+        if (customFboReference != null) {
+            this.ensureOutlinePipeline();
+            GpuTextureView colorAttachmentView = customFboReference.getColorAttachmentView();
+            if (colorAttachmentView != null) {
                 Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
                 if (framebuffer != null && framebuffer.getColorAttachmentView() != null) {
-                    this.shaderEspOutlinePipeline.render(gputextureview, framebuffer.getColorAttachmentView(), var2, var3, this.params);
+                    this.shaderEspOutlinePipeline.render(colorAttachmentView, framebuffer.getColorAttachmentView(), textureWidth, textureHeight, this.params);
                     this.params.resetPattern();
                 }
             }
         }
     }
 
-    private void priv_aasl() {
+    private void ensureOutlinePipeline() {
         if (this.shaderEspOutlinePipeline == null) {
             this.shaderEspOutlinePipeline = new ShaderEspOutlinePipeline();
         }

@@ -32,26 +32,26 @@ public class ThemeStorage {
 
     public void load() {
         this.themes.clear();
-        this.themes.add(priv_kqx("Blue", ThemePalette.rgb(124, 143, 246), ThemePalette.rgb(143, 161, 250)));
-        this.themes.add(priv_kqx("Red", ThemePalette.rgb(246, 124, 126), ThemePalette.rgb(246, 124, 126)));
+        this.themes.add(createBuiltin("Blue", ThemePalette.rgb(124, 143, 246), ThemePalette.rgb(143, 161, 250)));
+        this.themes.add(createBuiltin("Red", ThemePalette.rgb(246, 124, 126), ThemePalette.rgb(246, 124, 126)));
 
         try {
             Files.createDirectories(PATH);
 
-            try (DirectoryStream<Path> directorystream = Files.newDirectoryStream(PATH, "*.json")) {
-                for (Path path : directorystream) {
-                    ThemePalette themepalette = this.priv_dqx(path);
-                    if (themepalette != null && !this.priv_sqx(themepalette.name, null)) {
-                        this.themes.add(themepalette);
+            try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(PATH, "*.json")) {
+                for (Path path : directoryStream) {
+                    ThemePalette theme = this.readTheme(path);
+                    if (theme != null && !this.nameInUse(theme.name, null)) {
+                        this.themes.add(theme);
                     }
                 }
             }
-        } catch (IOException var7) {
-            var7.printStackTrace();
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
         }
 
-        String s = this.priv_rqx();
-        this.active = this.themes.stream().filter(var1x -> var1x.name.equals(s)).findFirst().orElse(this.themes.get(0));
+        String activeName = this.readActiveName();
+        this.active = this.themes.stream().filter(themePalette -> themePalette.name.equals(activeName)).findFirst().orElse(this.themes.get(0));
     }
 
     public static ThemeStorage get() {
@@ -63,60 +63,60 @@ public class ThemeStorage {
         return themeStorage;
     }
 
-    public void deleteTheme(ThemePalette var1) {
-        if (var1 != null && !var1.builtin && this.themes.size() > 1) {
-            this.themes.remove(var1);
+    public void deleteTheme(ThemePalette themePalette) {
+        if (themePalette != null && !themePalette.builtin && this.themes.size() > 1) {
+            this.themes.remove(themePalette);
 
             try {
-                String s = var1.name;
-                Files.deleteIfExists(PATH.resolve(s + ".json"));
-            } catch (IOException var3) {
+                String name = themePalette.name;
+                Files.deleteIfExists(PATH.resolve(name + ".json"));
+            } catch (IOException ioException) {
             }
 
-            if (this.active == var1) {
+            if (this.active == themePalette) {
                 this.active = this.themes.get(0);
-                this.priv_qqx();
+                this.saveActiveName();
             }
         }
     }
 
-    public ThemePalette createTheme(String var1) {
+    public ThemePalette createTheme(String name) {
         if (!this.canCreate()) {
             return this.getActive();
         } else {
-            var1 = this.priv_zqx(var1, null);
-            ThemePalette themepalette = this.getActive();
-            ThemePalette themepalette1 = themepalette.copy(var1);
-            this.themes.add(themepalette1);
-            this.setActive(themepalette1);
-            this.saveTheme(themepalette1);
-            return themepalette1;
+            name = this.uniqueName(name, null);
+            ThemePalette active = this.getActive();
+            ThemePalette active2 = active.copy(name);
+            this.themes.add(active2);
+            this.setActive(active2);
+            this.saveTheme(active2);
+            return active2;
         }
     }
 
-    public void renameTheme(ThemePalette var1, String var2) {
-        if (var1 != null && !var1.builtin) {
-            var2 = var2 == null ? "" : var2.trim();
-            if (!var2.isEmpty() && !var2.equalsIgnoreCase(var1.name)) {
+    public void renameTheme(ThemePalette active, String name) {
+        if (active != null && !active.builtin) {
+            name = name == null ? "" : name.trim();
+            if (!name.isEmpty() && !name.equalsIgnoreCase(active.name)) {
                 try {
-                    String s = var1.name;
-                    Files.deleteIfExists(PATH.resolve(s + ".json"));
-                } catch (IOException var4) {
+                    String name2 = active.name;
+                    Files.deleteIfExists(PATH.resolve(name2 + ".json"));
+                } catch (IOException ioException) {
                 }
 
-                var1.name = this.priv_zqx(var2, var1);
-                this.saveTheme(var1);
-                if (this.active == var1) {
-                    this.priv_qqx();
+                active.name = this.uniqueName(name, active);
+                this.saveTheme(active);
+                if (this.active == active) {
+                    this.saveActiveName();
                 }
             }
         }
     }
 
-    public void setActive(ThemePalette var1) {
-        if (var1 != null) {
-            this.active = var1;
-            this.priv_qqx();
+    public void setActive(ThemePalette active) {
+        if (active != null) {
+            this.active = active;
+            this.saveActiveName();
         }
     }
 
@@ -131,7 +131,7 @@ public class ThemeStorage {
         return this.active;
     }
 
-    private static String priv_xqx(int var0) {
+    private static String colorKey(int var0) {
         return switch (var0) {
             case 0 -> "accent";
             case 1 -> "background";
@@ -145,15 +145,15 @@ public class ThemeStorage {
         };
     }
 
-    private void priv_qqx() {
+    private void saveActiveName() {
         try {
             Files.createDirectories(PATH);
             Files.write(PATH_2, this.getActive().name.getBytes(StandardCharsets.UTF_8));
-        } catch (IOException var2) {
+        } catch (IOException ioException) {
         }
     }
 
-    private static String priv_iqx(int var0) {
+    private static String toggleKey(int var0) {
         return switch (var0) {
             case 0 -> "shadow";
             case 1 -> "distortion";
@@ -161,51 +161,51 @@ public class ThemeStorage {
         };
     }
 
-    private ThemePalette priv_dqx(Path var1) {
+    private ThemePalette readTheme(Path path) {
         try {
-            ThemePalette themepalette1;
-            try (InputStreamReader inputstreamreader = new InputStreamReader(new FileInputStream(var1.toFile()), StandardCharsets.UTF_8)) {
-                JsonObject jsonobject = JsonParser.parseReader(inputstreamreader).getAsJsonObject();
-                String s = jsonobject.has("name") ? jsonobject.get("name").getAsString() : priv_uqx(var1.getFileName().toString());
-                ThemePalette themepalette = new ThemePalette(s);
+            ThemePalette themePalette;
+            try (InputStreamReader inputStreamReader = new InputStreamReader(new FileInputStream(path.toFile()), StandardCharsets.UTF_8)) {
+                JsonObject reader = JsonParser.parseReader(inputStreamReader).getAsJsonObject();
+                String name = reader.has("name") ? reader.get("name").getAsString() : stripExtension(path.getFileName().toString());
+                ThemePalette themePalette2 = new ThemePalette(name);
 
                 for (int i = 0; i < 8; i++) {
-                    String s1 = priv_xqx(i);
-                    if (jsonobject.has(s1)) {
-                        themepalette.colors[i] = jsonobject.get(s1).getAsInt();
+                    String s1 = colorKey(i);
+                    if (reader.has(s1)) {
+                        themePalette2.colors[i] = reader.get(s1).getAsInt();
                     }
                 }
 
-                for (int j = 0; j < themepalette.sliders.length; j++) {
-                    String s2 = priv_eqx(j);
-                    if (jsonobject.has(s2)) {
-                        themepalette.setSlider(j, jsonobject.get(s2).getAsFloat());
+                for (int j = 0; j < themePalette2.sliders.length; j++) {
+                    String s2 = sliderKey(j);
+                    if (reader.has(s2)) {
+                        themePalette2.setSlider(j, reader.get(s2).getAsFloat());
                     }
                 }
 
-                for (int k = 0; k < themepalette.booleans.length; k++) {
-                    String s3 = priv_iqx(k);
-                    if (jsonobject.has(s3)) {
-                        themepalette.setBool(k, jsonobject.get(s3).getAsBoolean());
+                for (int k = 0; k < themePalette2.booleans.length; k++) {
+                    String s3 = toggleKey(k);
+                    if (reader.has(s3)) {
+                        themePalette2.setBool(k, reader.get(s3).getAsBoolean());
                     }
                 }
 
-                themepalette1 = themepalette;
+                themePalette = themePalette2;
             }
 
-            return themepalette1;
-        } catch (Exception var11) {
-            var11.printStackTrace();
+            return themePalette;
+        } catch (Exception exception) {
+            exception.printStackTrace();
             return null;
         }
     }
 
-    private String priv_rqx() {
+    private String readActiveName() {
         try {
             if (Files.exists(PATH_2)) {
                 return new String(Files.readAllBytes(PATH_2), StandardCharsets.UTF_8).trim();
             }
-        } catch (IOException var2) {
+        } catch (IOException ioException) {
         }
 
         return null;
@@ -215,56 +215,56 @@ public class ThemeStorage {
         return this.themes.size() < 9;
     }
 
-    public void saveTheme(ThemePalette var1) {
-        if (var1 != null && !var1.builtin) {
+    public void saveTheme(ThemePalette active) {
+        if (active != null && !active.builtin) {
             try {
                 Files.createDirectories(PATH);
-                JsonObject jsonobject = new JsonObject();
-                jsonobject.addProperty("name", var1.name);
+                JsonObject json = new JsonObject();
+                json.addProperty("name", active.name);
 
                 for (int i = 0; i < 8; i++) {
-                    jsonobject.addProperty(priv_xqx(i), var1.colors[i]);
+                    json.addProperty(colorKey(i), active.colors[i]);
                 }
 
-                for (int j = 0; j < var1.sliders.length; j++) {
-                    jsonobject.addProperty(priv_eqx(j), var1.sliders[j]);
+                for (int j = 0; j < active.sliders.length; j++) {
+                    json.addProperty(sliderKey(j), active.sliders[j]);
                 }
 
-                for (int k = 0; k < var1.booleans.length; k++) {
-                    jsonobject.addProperty(priv_iqx(k), var1.booleans[k]);
+                for (int k = 0; k < active.booleans.length; k++) {
+                    json.addProperty(toggleKey(k), active.booleans[k]);
                 }
 
-                String s = var1.name;
-                Path path = PATH.resolve(s + ".json");
+                String name = active.name;
+                Path path = PATH.resolve(name + ".json");
 
-                try (OutputStreamWriter outputstreamwriter = new OutputStreamWriter(new FileOutputStream(path.toFile()), StandardCharsets.UTF_8)) {
-                    GSON.toJson(jsonobject, outputstreamwriter);
+                try (OutputStreamWriter outputStreamWriter = new OutputStreamWriter(new FileOutputStream(path.toFile()), StandardCharsets.UTF_8)) {
+                    GSON.toJson(json, outputStreamWriter);
                 }
-            } catch (IOException var10) {
-                var10.printStackTrace();
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
             }
         }
     }
 
-    private static ThemePalette priv_kqx(String var0, int var1, int var2) {
-        ThemePalette themepalette = new ThemePalette(var0);
-        themepalette.builtin = true;
-        themepalette.colors[0] = var1;
-        themepalette.colors[5] = var2;
-        themepalette.colors[3] = ThemePalette.rgb(255, 255, 255);
-        themepalette.colors[4] = ThemePalette.rgb(177, 177, 177);
-        themepalette.colors[1] = ThemePalette.rgb(15, 15, 15);
-        themepalette.colors[2] = ColorUtil.getColor(255, 255, 255, 15);
-        themepalette.colors[6] = ColorUtil.getColor(255, 255, 255, 15);
-        themepalette.colors[7] = ColorUtil.getColor(255, 255, 255, 10);
-        themepalette.setSlider(0, 0.9F);
-        themepalette.setSlider(1, 4.0F);
-        themepalette.setBool(0, true);
-        themepalette.setBool(1, false);
-        return themepalette;
+    private static ThemePalette createBuiltin(String name, int var1, int var2) {
+        ThemePalette themePalette = new ThemePalette(name);
+        themePalette.builtin = true;
+        themePalette.colors[0] = var1;
+        themePalette.colors[5] = var2;
+        themePalette.colors[3] = ThemePalette.rgb(255, 255, 255);
+        themePalette.colors[4] = ThemePalette.rgb(177, 177, 177);
+        themePalette.colors[1] = ThemePalette.rgb(15, 15, 15);
+        themePalette.colors[2] = ColorUtil.getColor(255, 255, 255, 15);
+        themePalette.colors[6] = ColorUtil.getColor(255, 255, 255, 15);
+        themePalette.colors[7] = ColorUtil.getColor(255, 255, 255, 10);
+        themePalette.setSlider(0, 0.9F);
+        themePalette.setSlider(1, 4.0F);
+        themePalette.setBool(0, true);
+        themePalette.setBool(1, false);
+        return themePalette;
     }
 
-    private static String priv_eqx(int var0) {
+    private static String sliderKey(int var0) {
         return switch (var0) {
             case 0 -> "opacity";
             case 1 -> "blur";
@@ -272,33 +272,33 @@ public class ThemeStorage {
         };
     }
 
-    private String priv_zqx(String var1, ThemePalette var2) {
-        if (var1 == null || var1.isBlank()) {
-            var1 = "Theme";
+    private String uniqueName(String name, ThemePalette active) {
+        if (name == null || name.isBlank()) {
+            name = "Theme";
         }
 
-        var1 = var1.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
-        if (var1.isEmpty()) {
-            var1 = "Theme";
+        name = name.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+        if (name.isEmpty()) {
+            name = "Theme";
         }
 
-        String s = var1;
+        String name2 = name;
         int i = 1;
 
-        while (this.priv_sqx(s, var2)) {
-            s = var1 + " " + ++i;
+        while (this.nameInUse(name2, active)) {
+            name2 = name + " " + ++i;
         }
 
-        return s;
+        return name2;
     }
 
-    private static String priv_uqx(String var0) {
-        int i = var0.lastIndexOf(46);
-        return i > 0 ? var0.substring(0, i) : var0;
+    private static String stripExtension(String fileName) {
+        int index = fileName.lastIndexOf(46);
+        return index > 0 ? fileName.substring(0, index) : fileName;
     }
 
-    private boolean priv_sqx(String var1, ThemePalette var2) {
-        return this.themes.stream().anyMatch(var2xx -> var2xx != var2 && var2xx.name.equalsIgnoreCase(var1));
+    private boolean nameInUse(String name, ThemePalette active) {
+        return this.themes.stream().anyMatch(themePalette -> themePalette != active && themePalette.name.equalsIgnoreCase(name));
     }
 
     public void saveActive() {

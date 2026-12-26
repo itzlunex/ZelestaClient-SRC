@@ -17,48 +17,48 @@ public final class AutoTotemTask {
     private int intValue2;
     private int intValue3;
 
-    public void stop(MinecraftClient var1) {
+    public void stop(MinecraftClient client) {
         if (this.holding) {
             this.holding = false;
-            var1.options.useKey.setPressed(false);
+            client.options.useKey.setPressed(false);
         }
     }
 
-    public boolean tick(MinecraftClient var1, ClientPlayerEntity var2, Supplies var3, boolean var4) {
+    public boolean tick(MinecraftClient client, ClientPlayerEntity player, Supplies supplies, boolean var4) {
         this.intValue++;
         if (!this.holding) {
-            if (!var4 || this.intValue < this.intValue3 || !this.can(var2, var3) || var1.currentScreen != null) {
+            if (!var4 || this.intValue < this.intValue3 || !this.can(player, supplies) || client.currentScreen != null) {
                 return false;
-            } else if (var3.trident >= 9) {
-                InventoryActions.toHotbar(var1, var2, var3.trident, var3.hotbarRoom(var2));
+            } else if (supplies.trident >= 9) {
+                InventoryActions.toHotbar(client, player, supplies.trident, supplies.hotbarRoom(player));
                 this.intValue3 = this.intValue + 6;
                 return false;
-            } else if (var2.getInventory().getSelectedSlot() != var3.trident) {
-                InventoryActions.select(var2, var3.trident);
+            } else if (player.getInventory().getSelectedSlot() != supplies.trident) {
+                InventoryActions.select(player, supplies.trident);
                 return true;
             } else {
                 this.holding = true;
                 this.intValue2 = 0;
-                var1.options.useKey.setPressed(true);
+                client.options.useKey.setPressed(true);
                 return true;
             }
         } else {
             this.intValue2++;
-            boolean flag = var2.isUsingItem() && var2.getActiveItem().isOf(Items.TRIDENT);
+            boolean flag = player.isUsingItem() && player.getActiveItem().isOf(Items.TRIDENT);
             if (!flag && this.intValue2 > 4) {
-                this.stop(var1);
+                this.stop(client);
                 this.intValue3 = this.intValue + 24;
                 return true;
-            } else if (this.intValue2 >= 13 && var2.isTouchingWaterOrRain()) {
-                this.stop(var1);
+            } else if (this.intValue2 >= 13 && player.isTouchingWaterOrRain()) {
+                this.stop(client);
                 this.intValue3 = this.intValue + 24;
                 return true;
             } else if (this.intValue2 > 80) {
-                this.stop(var1);
+                this.stop(client);
                 this.intValue3 = this.intValue + 80;
                 return false;
             } else {
-                var1.options.useKey.setPressed(true);
+                client.options.useKey.setPressed(true);
                 return true;
             }
         }
@@ -68,7 +68,7 @@ public final class AutoTotemTask {
         return this.holding;
     }
 
-    public boolean can(ClientPlayerEntity var1, Supplies var2) {
-        return var2.trident != -1 && var2.riptide > 0 && var1.isTouchingWaterOrRain() && !var1.hasVehicle();
+    public boolean can(ClientPlayerEntity player, Supplies supplies) {
+        return supplies.trident != -1 && supplies.riptide > 0 && player.isTouchingWaterOrRain() && !player.hasVehicle();
     }
 }

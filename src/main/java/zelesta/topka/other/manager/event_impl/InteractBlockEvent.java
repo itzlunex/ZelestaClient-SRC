@@ -25,21 +25,21 @@ public class InteractBlockEvent extends CancellableEvent {
         return this.hitResult;
     }
 
-    public void setPlayer(ClientPlayerEntity var1) {
-        this.player = var1;
+    public void setPlayer(ClientPlayerEntity player) {
+        this.player = player;
     }
 
-    public void setHand(Hand var1) {
-        this.hand = var1;
+    public void setHand(Hand hand) {
+        this.hand = hand;
     }
 
-    public void setHitResult(BlockHitResult var1) {
-        this.hitResult = var1;
+    public void setHitResult(BlockHitResult hitResult) {
+        this.hitResult = hitResult;
     }
 
-    public InteractBlockEvent(ClientPlayerEntity var1, Hand var2, BlockHitResult var3) {
-        this.player = var1;
-        this.hand = var2;
-        this.hitResult = var3;
+    public InteractBlockEvent(ClientPlayerEntity player, Hand hand, BlockHitResult hitResult) {
+        this.player = player;
+        this.hand = hand;
+        this.hitResult = hitResult;
     }
 }

@@ -22,12 +22,12 @@ public class XCarry extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (var1.isSend()
+    public void onPacket(PacketEvent packetEvent) {
+        if (packetEvent.isSend()
             && mc.player != null
-            && var1.getPacket() instanceof CloseHandledScreenC2SPacket closehandledscreenc2spacket
-            && closehandledscreenc2spacket.getSyncId() == 0) {
-            var1.cancel();
+            && packetEvent.getPacket() instanceof CloseHandledScreenC2SPacket closeHandledScreenC2SPacket
+            && closeHandledScreenC2SPacket.getSyncId() == 0) {
+            packetEvent.cancel();
         }
     }
 }

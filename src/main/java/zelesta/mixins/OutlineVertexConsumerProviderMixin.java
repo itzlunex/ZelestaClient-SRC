@@ -26,11 +26,11 @@ public class OutlineVertexConsumerProviderMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$addModelPattern(RenderLayer var1, CallbackInfoReturnable<VertexConsumer> var2) {
-        if (!var1.isOutline()) {
-            VertexConsumer vertexconsumer = ShaderEspArmorRenderer.consumerFor(var1, this.OUTLINE_COLOR);
-            if (vertexconsumer != null) {
-                var2.setReturnValue(VertexConsumers.union((VertexConsumer)var2.getReturnValue(), vertexconsumer));
+    private void zelesta$addModelPattern(RenderLayer renderLayer, CallbackInfoReturnable<VertexConsumer> cir) {
+        if (!renderLayer.isOutline()) {
+            VertexConsumer consumer = ShaderEspArmorRenderer.consumerFor(renderLayer, this.OUTLINE_COLOR);
+            if (consumer != null) {
+                cir.setReturnValue(VertexConsumers.union((VertexConsumer)cir.getReturnValue(), consumer));
             }
         }
     }
@@ -40,7 +40,7 @@ public class OutlineVertexConsumerProviderMixin {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$flushModelPattern(CallbackInfo var1) {
+    private void zelesta$flushModelPattern(CallbackInfo ci) {
         ShaderEspArmorRenderer.flush();
     }
 }

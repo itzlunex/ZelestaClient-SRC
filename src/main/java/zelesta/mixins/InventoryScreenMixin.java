@@ -22,15 +22,15 @@ public abstract class InventoryScreenMixin {
         require = 0
     )
     private void zelesta$movePlayerPreview(
-        DrawContext var1, int var2, int var3, int var4, int var5, int var6, float var7, float var8, float var9, LivingEntity var10
+        DrawContext context, int var2, int var3, int var4, int var5, int var6, float var7, float var8, float var9, LivingEntity living
     ) {
         if (!PanelTransform.active()) {
-            InventoryScreen.drawEntity(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10);
+            InventoryScreen.drawEntity(context, var2, var3, var4, var5, var6, var7, var8, var9, living);
         } else {
             float[] afloat = PanelTransform.transform((float)var2, (float)var3);
             float[] afloat1 = PanelTransform.transform((float)var4, (float)var5);
             InventoryScreen.drawEntity(
-                var1, Math.round(afloat[0]), Math.round(afloat[1]), Math.round(afloat1[0]), Math.round(afloat1[1]), var6, var7, var8, var9, var10
+                context, Math.round(afloat[0]), Math.round(afloat[1]), Math.round(afloat1[0]), Math.round(afloat1[1]), var6, var7, var8, var9, living
             );
         }
     }

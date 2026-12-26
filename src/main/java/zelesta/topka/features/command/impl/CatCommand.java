@@ -20,16 +20,16 @@ public class CatCommand extends Command {
     }
 
     @Override
-    public void execute(String[] var1) {
-        AnimatedPet animatedpet = AnimatedPet.get();
-        if (animatedpet != null && animatedpet.cat()) {
-            CatBehavior.Mode_nm catbehavior$mode_nm = var1.length == 0 ? null : MAP.get(var1[0].toLowerCase());
-            if (catbehavior$mode_nm == null) {
+    public void execute(String[] texts) {
+        AnimatedPet animatedPet = AnimatedPet.get();
+        if (animatedPet != null && animatedPet.cat()) {
+            CatBehavior.Mode_nm state = texts.length == 0 ? null : MAP.get(texts[0].toLowerCase());
+            if (state == null) {
                 String s = String.join(" §8| §7", MAP.keySet());
                 ChatUtil.addChatMessage("§7.kot " + s);
             } else {
-                animatedpet.triggerCat(catbehavior$mode_nm);
-                String s1 = var1[0].toLowerCase();
+                animatedPet.triggerCat(state);
+                String s1 = texts[0].toLowerCase();
                 ChatUtil.addChatMessage("§7Cat: §f" + s1);
             }
         } else {
@@ -38,8 +38,8 @@ public class CatCommand extends Command {
     }
 
     @Override
-    public List<String> getSuggestions(String var1) {
-        return MAP.keySet().stream().filter(var1xx -> var1xx.startsWith(var1.toLowerCase())).collect(Collectors.toList());
+    public List<String> getSuggestions(String text) {
+        return MAP.keySet().stream().filter(text2 -> text2.startsWith(text.toLowerCase())).collect(Collectors.toList());
     }
 
     static {

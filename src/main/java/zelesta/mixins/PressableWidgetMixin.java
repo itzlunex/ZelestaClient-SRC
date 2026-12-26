@@ -19,8 +19,8 @@ public abstract class PressableWidgetMixin extends ClickableWidget {
     @Unique
     private float zelesta$highlight;
 
-    protected PressableWidgetMixin(int var1, int var2, int var3, int var4, Text var5) {
-        super(var1, var2, var3, var4, var5);
+    protected PressableWidgetMixin(int var1, int var2, int var3, int var4, Text text) {
+        super(var1, var2, var3, var4, text);
     }
 
     @Inject(
@@ -29,12 +29,12 @@ public abstract class PressableWidgetMixin extends ClickableWidget {
         cancellable = true,
         require = 1
     )
-    private void zelesta$drawGlassButton(DrawContext var1, CallbackInfo var2) {
+    private void zelesta$drawGlassButton(DrawContext context, CallbackInfo ci) {
         if (GlassWidgets.enabled()) {
             this.zelesta$highlight = this.zelesta$highlight
                 + ((GlassWidgets.highlighted(this) && this.active ? 1.0F : 0.0F) - this.zelesta$highlight) * 0.25F;
             GlassWidgets.panel(
-                var1,
+                context,
                 (float)this.getX(),
                 (float)this.getY(),
                 (float)this.getWidth(),
@@ -43,7 +43,7 @@ public abstract class PressableWidgetMixin extends ClickableWidget {
                 this.active,
                 this.alpha
             );
-            var2.cancel();
+            ci.cancel();
         }
     }
 }

@@ -13,7 +13,7 @@ public final class PanelTransform {
     private static float floatValue = -1.0F;
     private static float floatValue2 = -1.0F;
 
-    private static Animations priv_qqy() {
+    private static Animations animations() {
         return Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
     }
 
@@ -33,25 +33,25 @@ public final class PanelTransform {
     }
 
     public static float[] transform(float var0, float var1) {
-        float f = scale();
-        float f1 = slideY();
-        float f2 = centerX();
-        float f3 = centerY();
-        return new float[]{f2 + (var0 - f2) * f, f3 + (var1 - f3) * f + f1};
+        float scale = scale();
+        float slideY = slideY();
+        float centerX = centerX();
+        float centerY = centerY();
+        return new float[]{centerX + (var0 - centerX) * scale, centerY + (var1 - centerY) * scale + slideY};
     }
 
     public static boolean active() {
-        Animations animations = priv_qqy();
+        Animations animations = animations();
         if (animations != null && animations.isEnabled() && animations.inventory.getValue()) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            return minecraftclient != null && minecraftclient.world != null;
+            MinecraftClient client = MinecraftClient.getInstance();
+            return client != null && client.world != null;
         } else {
             return false;
         }
     }
 
     public static float eased() {
-        Animations animations = priv_qqy();
+        Animations animations = animations();
         return animations != null ? animations.inventory() : 0.0F;
     }
 

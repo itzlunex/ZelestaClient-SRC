@@ -41,28 +41,28 @@ public final class SkinClips {
     private SkinClips() {
     }
 
-    public static SkinClips parse(String var0) {
-        JsonObject jsonobject = JsonParser.parseString(var0).getAsJsonObject();
-        if (!jsonobject.has("clips")) {
+    public static SkinClips parse(String text) {
+        JsonObject json = JsonParser.parseString(text).getAsJsonObject();
+        if (!json.has("clips")) {
             return null;
         } else {
-            SkinClips skinclips = new SkinClips();
-            if (jsonobject.has("autoplay") && jsonobject.get("autoplay").isJsonArray()) {
-                for (JsonElement jsonelement : jsonobject.getAsJsonArray("autoplay")) {
-                    skinclips.set.add(jsonelement.getAsString());
+            SkinClips skinClips = new SkinClips();
+            if (json.has("autoplay") && json.get("autoplay").isJsonArray()) {
+                for (JsonElement jsonElement : json.getAsJsonArray("autoplay")) {
+                    skinClips.set.add(jsonElement.getAsString());
                 }
             }
 
-            for (Entry entry : jsonobject.getAsJsonObject("clips").entrySet()) {
+            for (Entry entry : json.getAsJsonObject("clips").entrySet()) {
                 if (((JsonElement)entry.getValue()).isJsonObject()) {
-                    SkinClips.Blink skinclips$blink = SkinClips.Blink.parse((String)entry.getKey(), ((JsonElement)entry.getValue()).getAsJsonObject());
-                    if (skinclips$blink != null) {
-                        skinclips.priv_jby(skinclips$blink);
+                    SkinClips.Blink blink = SkinClips.Blink.parse((String)entry.getKey(), ((JsonElement)entry.getValue()).getAsJsonObject());
+                    if (blink != null) {
+                        skinClips.addBlink(blink);
                     }
                 }
             }
 
-            return skinclips.ambient.isEmpty() && skinclips.blink == null && skinclips.map.isEmpty() ? null : skinclips;
+            return skinClips.ambient.isEmpty() && skinClips.blink == null && skinClips.map.isEmpty() ? null : skinClips;
         }
     }
 
@@ -70,71 +70,71 @@ public final class SkinClips {
         return this.ambient;
     }
 
-    public SkinClips.Blink forState(SkinState var1) {
-        return this.map.get(var1);
+    public SkinClips.Blink forState(SkinState skinState) {
+        return this.map.get(skinState);
     }
 
-    private static int priv_hby(String var0, String var1) {
-        if (var0.equals(var1)) {
+    private static int matchScore(String name, String text) {
+        if (name.equals(text)) {
             return 3;
-        } else if (var0.startsWith(var1)) {
+        } else if (name.startsWith(text)) {
             return 2;
         } else {
-            return var0.contains(var1) ? 1 : 0;
+            return name.contains(text) ? 1 : 0;
         }
     }
 
-    private static boolean priv_kby(String var0) {
-        if (var0.length() >= 2 && var0.charAt(0) == 'i') {
-            char c0 = var0.charAt(1);
+    private static boolean isNumberedIdle(String name) {
+        if (name.length() >= 2 && name.charAt(0) == 'i') {
+            char c0 = name.charAt(1);
             return c0 == '_' || c0 >= '0' && c0 <= '9';
         } else {
             return false;
         }
     }
 
-    private void priv_jby(SkinClips.Blink var1) {
-        if (this.set.contains(var1.name)) {
-            this.ambient.add(var1);
+    private void addBlink(SkinClips.Blink blink) {
+        if (this.set.contains(blink.name)) {
+            this.ambient.add(blink);
         } else {
-            String s = var1.name.toLowerCase(Locale.ROOT);
-            int i = priv_hby(s, "blink");
+            String name = blink.name.toLowerCase(Locale.ROOT);
+            int i = matchScore(name, "blink");
             if (i > 0) {
                 if (i > this.intValue) {
-                    this.blink = var1;
+                    this.blink = blink;
                     this.intValue = i;
                 }
             } else {
-                SkinState[] askinstate = SkinState.values();
+                SkinState[] skinStates = SkinState.values();
 
                 for (int j = 0; j < TEXTS_2.length; j++) {
                     int k = 0;
 
                     for (int l = 0; l < TEXTS_2[j].length; l++) {
-                        int i1 = priv_hby(s, TEXTS_2[j][l]);
+                        int i1 = matchScore(name, TEXTS_2[j][l]);
                         k = Math.max(k, i1 == 0 ? 0 : i1 * 10 - l);
                     }
 
                     if (k > 0) {
-                        if (k > this.map2.getOrDefault(askinstate[j], 0)) {
-                            this.map.put(askinstate[j], var1);
-                            this.map2.put(askinstate[j], k);
+                        if (k > this.map2.getOrDefault(skinStates[j], 0)) {
+                            this.map.put(skinStates[j], blink);
+                            this.map2.put(skinStates[j], k);
                         }
 
                         return;
                     }
                 }
 
-                if (this.set.isEmpty() && var1.looping) {
-                    for (String s1 : TEXTS) {
-                        if (s.contains(s1)) {
-                            this.ambient.add(var1);
+                if (this.set.isEmpty() && blink.looping) {
+                    for (String text : TEXTS) {
+                        if (name.contains(text)) {
+                            this.ambient.add(blink);
                             return;
                         }
                     }
 
-                    if (priv_kby(s)) {
-                        this.ambient.add(var1);
+                    if (isNumberedIdle(name)) {
+                        this.ambient.add(blink);
                     }
                 }
             }
@@ -150,39 +150,39 @@ public final class SkinClips {
         public final String name;
         public final boolean looping;
         public final float length;
-        private final Map<String, float[][][]> map;
+        private final Map<String, float[][][]> map3;
 
-        private Blink(String var1, boolean var2, float var3, Map<String, float[][][]> var4) {
-            this.name = var1;
-            this.looping = var2;
-            this.length = var3;
-            this.map = var4;
+        private Blink(String name, boolean looping, float length, Map<String, float[][][]> map) {
+            this.name = name;
+            this.looping = looping;
+            this.length = length;
+            this.map3 = map;
         }
 
-        public void apply(GeoModel var1, float var2, float[] var3, float var4) {
-            for (Entry entry : this.map.entrySet()) {
-                GeoBone geobone = var1.bone((String)entry.getKey());
-                if (geobone != null) {
+        public void apply(GeoModel model, float var2, float[] var3, float var4) {
+            for (Entry entry : this.map3.entrySet()) {
+                GeoBone geoBone = model.bone((String)entry.getKey());
+                if (geoBone != null) {
                     float[][][] afloat = (float[][][])entry.getValue();
                     if (afloat[0] != null) {
-                        priv_lbx(afloat[0], var2, var3);
-                        geobone.rotX = geobone.rotX - (float)Math.toRadians((double)var3[0]) * var4;
-                        geobone.rotY = geobone.rotY - (float)Math.toRadians((double)var3[1]) * var4;
-                        geobone.rotZ = geobone.rotZ + (float)Math.toRadians((double)var3[2]) * var4;
+                        sampleKeyframes(afloat[0], var2, var3);
+                        geoBone.rotX = geoBone.rotX - (float)Math.toRadians((double)var3[0]) * var4;
+                        geoBone.rotY = geoBone.rotY - (float)Math.toRadians((double)var3[1]) * var4;
+                        geoBone.rotZ = geoBone.rotZ + (float)Math.toRadians((double)var3[2]) * var4;
                     }
 
                     if (afloat[1] != null) {
-                        priv_lbx(afloat[1], var2, var3);
-                        geobone.offsetX = geobone.offsetX + var3[0] * var4;
-                        geobone.offsetY = geobone.offsetY + var3[1] * var4;
-                        geobone.offsetZ = geobone.offsetZ + var3[2] * var4;
+                        sampleKeyframes(afloat[1], var2, var3);
+                        geoBone.offsetX = geoBone.offsetX + var3[0] * var4;
+                        geoBone.offsetY = geoBone.offsetY + var3[1] * var4;
+                        geoBone.offsetZ = geoBone.offsetZ + var3[2] * var4;
                     }
 
                     if (afloat[2] != null) {
-                        priv_lbx(afloat[2], var2, var3);
-                        geobone.scaleX = geobone.scaleX * (1.0F + (var3[0] - 1.0F) * var4);
-                        geobone.scaleY = geobone.scaleY * (1.0F + (var3[1] - 1.0F) * var4);
-                        geobone.scaleZ = geobone.scaleZ * (1.0F + (var3[2] - 1.0F) * var4);
+                        sampleKeyframes(afloat[2], var2, var3);
+                        geoBone.scaleX = geoBone.scaleX * (1.0F + (var3[0] - 1.0F) * var4);
+                        geoBone.scaleY = geoBone.scaleY * (1.0F + (var3[1] - 1.0F) * var4);
+                        geoBone.scaleZ = geoBone.scaleZ * (1.0F + (var3[2] - 1.0F) * var4);
                     }
                 }
             }
@@ -192,43 +192,43 @@ public final class SkinClips {
             return this.looping ? var1 % this.length : Math.min(var1, this.length);
         }
 
-        public static SkinClips.Blink parse(String var0, JsonObject var1) {
-            boolean flag = var1.has("loop") && "loop".equals(var1.get("loop").getAsString());
-            float f = var1.has("length") ? var1.get("length").getAsFloat() : 0.0F;
-            if (!(f < 0.05F) && var1.has("bones") && var1.get("bones").isJsonObject()) {
-                HashMap hashmap = new HashMap();
+        public static SkinClips.Blink parse(String name, JsonObject json) {
+            boolean looping = json.has("loop") && "loop".equals(json.get("loop").getAsString());
+            float length = json.has("length") ? json.get("length").getAsFloat() : 0.0F;
+            if (!(length < 0.05F) && json.has("bones") && json.get("bones").isJsonObject()) {
+                HashMap map = new HashMap();
 
-                for (Entry entry : var1.getAsJsonObject("bones").entrySet()) {
+                for (Entry entry : json.getAsJsonObject("bones").entrySet()) {
                     if (((JsonElement)entry.getValue()).isJsonObject()) {
-                        JsonObject jsonobject = ((JsonElement)entry.getValue()).getAsJsonObject();
-                        float[][] afloat = priv_wbx(jsonobject, "rotation");
-                        float[][] afloat1 = priv_wbx(jsonobject, "position");
-                        float[][] afloat2 = priv_wbx(jsonobject, "scale");
-                        if (afloat != null || afloat1 != null || afloat2 != null) {
-                            hashmap.put((String)entry.getKey(), new float[][][]{afloat, afloat1, afloat2});
+                        JsonObject json2 = ((JsonElement)entry.getValue()).getAsJsonObject();
+                        float[][] keyframes = parseKeyframes(json2, "rotation");
+                        float[][] keyframes2 = parseKeyframes(json2, "position");
+                        float[][] keyframes3 = parseKeyframes(json2, "scale");
+                        if (keyframes != null || keyframes2 != null || keyframes3 != null) {
+                            map.put((String)entry.getKey(), new float[][][]{keyframes, keyframes2, keyframes3});
                         }
                     }
                 }
 
-                return hashmap.isEmpty() ? null : new SkinClips.Blink(var0, flag, f, hashmap);
+                return map.isEmpty() ? null : new SkinClips.Blink(name, looping, length, map);
             } else {
                 return null;
             }
         }
 
-        private static float[][] priv_wbx(JsonObject var0, String var1) {
-            if (var0.has(var1) && var0.get(var1).isJsonArray()) {
-                JsonArray jsonarray = var0.getAsJsonArray(var1);
-                if (jsonarray.isEmpty()) {
+        private static float[][] parseKeyframes(JsonObject json, String text) {
+            if (json.has(text) && json.get(text).isJsonArray()) {
+                JsonArray asJsonArray = json.getAsJsonArray(text);
+                if (asJsonArray.isEmpty()) {
                     return null;
                 } else {
-                    float[][] afloat = new float[jsonarray.size()][4];
+                    float[][] afloat = new float[asJsonArray.size()][4];
 
-                    for (int i = 0; i < jsonarray.size(); i++) {
-                        JsonArray jsonarray1 = jsonarray.get(i).getAsJsonArray();
+                    for (int i = 0; i < asJsonArray.size(); i++) {
+                        JsonArray jsonArray = asJsonArray.get(i).getAsJsonArray();
 
                         for (int j = 0; j < 4; j++) {
-                            afloat[i][j] = jsonarray1.size() > j ? jsonarray1.get(j).getAsFloat() : 0.0F;
+                            afloat[i][j] = jsonArray.size() > j ? jsonArray.get(j).getAsFloat() : 0.0F;
                         }
                     }
 
@@ -239,12 +239,12 @@ public final class SkinClips {
             }
         }
 
-        private static void priv_lbx(float[][] var0, float var1, float[] var2) {
+        private static void sampleKeyframes(float[][] var0, float var1, float[] var2) {
             int i = var0.length - 1;
             if (var1 <= var0[0][0]) {
-                priv_mbx(var0[0], var2);
+                copyKeyframe(var0[0], var2);
             } else if (var1 >= var0[i][0]) {
-                priv_mbx(var0[i], var2);
+                copyKeyframe(var0[i], var2);
             } else {
                 int j = 0;
 
@@ -262,7 +262,7 @@ public final class SkinClips {
             }
         }
 
-        private static void priv_mbx(float[] var0, float[] var1) {
+        private static void copyKeyframe(float[] var0, float[] var1) {
             var1[0] = var0[1];
             var1[1] = var0[2];
             var1[2] = var0[3];

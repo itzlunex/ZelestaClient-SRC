@@ -17,9 +17,9 @@ public abstract class MouseMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$skinWheelScroll(long var1, double var3, double var5, CallbackInfo var7) {
+    private void zelesta$skinWheelScroll(long var1, double var3, double var5, CallbackInfo ci) {
         if (OmnitrixState.INSTANCE.onScroll(var5)) {
-            var7.cancel();
+            ci.cancel();
         }
     }
 }

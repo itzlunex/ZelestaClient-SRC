@@ -19,7 +19,7 @@ public abstract class GameRendererMixin3 {
         method = {"render"},
         at = {@At("HEAD")}
     )
-    private void zelesta$cars_frame(RenderTickCounter var1, boolean var2, CallbackInfo var3) {
+    private void zelesta$cars_frame(RenderTickCounter renderTickCounter, boolean var2, CallbackInfo ci) {
         FovProvider.frame();
     }
 
@@ -28,9 +28,9 @@ public abstract class GameRendererMixin3 {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$cars_fov(Camera var1, float var2, boolean var3, CallbackInfoReturnable<Float> var4) {
+    private void zelesta$cars_fov(Camera camera, float var2, boolean var3, CallbackInfoReturnable<Float> cir) {
         if (var3) {
-            var4.setReturnValue(FovProvider.fov(var4.getReturnValueF()));
+            cir.setReturnValue(FovProvider.fov(cir.getReturnValueF()));
         }
     }
 }

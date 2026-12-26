@@ -84,32 +84,32 @@ public class BurnGlowPipeline {
     private static final Vector3f VECTOR3F = new Vector3f(0.0F, 0.0F, 0.0F);
     private static final Matrix4f MATRIX4F = new Matrix4f();
     private static final int INT_VALUE = 64;
-    private GpuBuffer gpuBuffer;
-    private GpuBuffer gpuBuffer2;
+    private GpuBuffer buffer;
+    private GpuBuffer buffer2;
     private ByteBuffer byteBuffer;
     private boolean flag = false;
 
-    private void priv_bbri() {
+    private void ensureInitialized() {
         if (!this.flag) {
             this.byteBuffer = MemoryUtil.memAlloc(64);
-            ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-            bytebuffer.putInt(0);
-            bytebuffer.flip();
-            this.gpuBuffer2 = RenderSystem.getDevice().createBuffer(() -> "minecraft:burn_dummy_vertex", 32, bytebuffer);
-            MemoryUtil.memFree(bytebuffer);
+            ByteBuffer buffer = MemoryUtil.memAlloc(4);
+            buffer.putInt(0);
+            buffer.flip();
+            this.buffer2 = RenderSystem.getDevice().createBuffer(() -> "minecraft:burn_dummy_vertex", 32, buffer);
+            MemoryUtil.memFree(buffer);
             this.flag = true;
         }
     }
 
     public void close() {
-        if (this.gpuBuffer != null) {
-            this.gpuBuffer.close();
-            this.gpuBuffer = null;
+        if (this.buffer != null) {
+            this.buffer.close();
+            this.buffer = null;
         }
 
-        if (this.gpuBuffer2 != null) {
-            this.gpuBuffer2.close();
-            this.gpuBuffer2 = null;
+        if (this.buffer2 != null) {
+            this.buffer2.close();
+            this.buffer2 = null;
         }
 
         if (this.byteBuffer != null) {
@@ -120,150 +120,150 @@ public class BurnGlowPipeline {
         this.flag = false;
     }
 
-    public void composite(GpuTextureView var1, GpuTextureView var2, GpuTextureView var3, GpuTextureView var4) {
-        GpuSampler gpusampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
-        CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-        GpuBufferSlice gpubufferslice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
-        RenderPass renderpass = commandencoder.createRenderPass(() -> "minecraft:burn_composite_pass", var1, OptionalInt.empty());
+    public void composite(GpuTextureView colorAttachmentView, GpuTextureView textureView, GpuTextureView textureView2, GpuTextureView gpuTextureView) {
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
+        RenderPass renderPass = commandEncoder.createRenderPass(() -> "minecraft:burn_composite_pass", colorAttachmentView, OptionalInt.empty());
 
         try {
-            renderpass.setPipeline(RENDER_PIPELINE_3);
-            renderpass.setVertexBuffer(0, this.gpuBuffer2);
-            renderpass.bindTexture("MaskSampler", var2, gpusampler);
-            renderpass.bindTexture("GlowSampler", var3, gpusampler);
-            renderpass.bindTexture("TrailSampler", var4, gpusampler);
-            RenderSystem.bindDefaultUniforms(renderpass);
-            renderpass.setUniform("DynamicTransforms", gpubufferslice);
-            renderpass.setUniform("BurnData", this.gpuBuffer);
-            renderpass.draw(0, 6);
-        } catch (Throwable var12) {
-            if (renderpass != null) {
+            renderPass.setPipeline(RENDER_PIPELINE_3);
+            renderPass.setVertexBuffer(0, this.buffer2);
+            renderPass.bindTexture("MaskSampler", textureView, gpuSampler);
+            renderPass.bindTexture("GlowSampler", textureView2, gpuSampler);
+            renderPass.bindTexture("TrailSampler", gpuTextureView, gpuSampler);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.setUniform("BurnData", this.buffer);
+            renderPass.draw(0, 6);
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var11) {
-                    var12.addSuppressed(var11);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var12;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 
-    public void renderTrail(GpuTextureView var1, GpuTextureView var2, GpuTextureView var3, GpuTextureView var4, GpuTextureView var5) {
-        GpuSampler gpusampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
-        CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-        GpuBufferSlice gpubufferslice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
-        RenderPass renderpass = commandencoder.createRenderPass(() -> "minecraft:burn_trail_pass", var1, OptionalInt.of(0));
+    public void renderTrail(GpuTextureView gpuTextureView, GpuTextureView gpuTextureView2, GpuTextureView textureView, GpuTextureView textureView2, GpuTextureView textureView3) {
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
+        RenderPass renderPass = commandEncoder.createRenderPass(() -> "minecraft:burn_trail_pass", gpuTextureView, OptionalInt.of(0));
 
         try {
-            renderpass.setPipeline(RENDER_PIPELINE_2);
-            renderpass.setVertexBuffer(0, this.gpuBuffer2);
-            renderpass.bindTexture("TrailSampler", var2, gpusampler);
-            renderpass.bindTexture("GlowSampler", var3, gpusampler);
-            renderpass.bindTexture("HandSampler", var4, gpusampler);
-            renderpass.bindTexture("MaskSampler", var5, gpusampler);
-            RenderSystem.bindDefaultUniforms(renderpass);
-            renderpass.setUniform("DynamicTransforms", gpubufferslice);
-            renderpass.setUniform("BurnData", this.gpuBuffer);
-            renderpass.draw(0, 6);
-        } catch (Throwable var13) {
-            if (renderpass != null) {
+            renderPass.setPipeline(RENDER_PIPELINE_2);
+            renderPass.setVertexBuffer(0, this.buffer2);
+            renderPass.bindTexture("TrailSampler", gpuTextureView2, gpuSampler);
+            renderPass.bindTexture("GlowSampler", textureView, gpuSampler);
+            renderPass.bindTexture("HandSampler", textureView2, gpuSampler);
+            renderPass.bindTexture("MaskSampler", textureView3, gpuSampler);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.setUniform("BurnData", this.buffer);
+            renderPass.draw(0, 6);
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var12) {
-                    var13.addSuppressed(var12);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var13;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 
     public void updateUniforms(
-        int var1,
-        int var2,
-        boolean var3,
-        float var4,
-        float var5,
-        float var6,
-        float var7,
+        int textureWidth,
+        int textureHeight,
+        boolean fireFillMode,
+        float fireRadius,
+        float fireStrength,
+        float fireSpeed,
+        float fireColorMix,
         float var8,
-        float var9,
-        float var10,
-        float var11,
-        int var12,
-        float var13
+        float fireHeight,
+        float fireSpeed2,
+        float fireTrailStrength,
+        int fireColor,
+        float fireStrength2
     ) {
-        this.priv_bbri();
+        this.ensureInitialized();
         this.byteBuffer.clear();
         float f = (float)(System.currentTimeMillis() % 100000L) / 1000.0F;
-        this.byteBuffer.putFloat((float)var1);
-        this.byteBuffer.putFloat((float)var2);
+        this.byteBuffer.putFloat((float)textureWidth);
+        this.byteBuffer.putFloat((float)textureHeight);
         this.byteBuffer.putFloat(f);
-        this.byteBuffer.putFloat(var3 ? 1.0F : 0.0F);
-        this.byteBuffer.putFloat(var4);
-        this.byteBuffer.putFloat(var5);
-        this.byteBuffer.putFloat(var6);
-        this.byteBuffer.putFloat(var7);
+        this.byteBuffer.putFloat(fireFillMode ? 1.0F : 0.0F);
+        this.byteBuffer.putFloat(fireRadius);
+        this.byteBuffer.putFloat(fireStrength);
+        this.byteBuffer.putFloat(fireSpeed);
+        this.byteBuffer.putFloat(fireColorMix);
         this.byteBuffer.putFloat(var8);
-        this.byteBuffer.putFloat(var9);
-        this.byteBuffer.putFloat(var10);
-        this.byteBuffer.putFloat(var11);
-        this.byteBuffer.putFloat((float)(var12 >> 16 & 0xFF) / 255.0F);
-        this.byteBuffer.putFloat((float)(var12 >> 8 & 0xFF) / 255.0F);
-        this.byteBuffer.putFloat((float)(var12 & 0xFF) / 255.0F);
-        this.byteBuffer.putFloat(var13);
+        this.byteBuffer.putFloat(fireHeight);
+        this.byteBuffer.putFloat(fireSpeed2);
+        this.byteBuffer.putFloat(fireTrailStrength);
+        this.byteBuffer.putFloat((float)(fireColor >> 16 & 0xFF) / 255.0F);
+        this.byteBuffer.putFloat((float)(fireColor >> 8 & 0xFF) / 255.0F);
+        this.byteBuffer.putFloat((float)(fireColor & 0xFF) / 255.0F);
+        this.byteBuffer.putFloat(fireStrength2);
         this.byteBuffer.flip();
         int i = this.byteBuffer.remaining();
-        if (this.gpuBuffer == null || this.gpuBuffer.size() < (long)i) {
-            if (this.gpuBuffer != null) {
-                this.gpuBuffer.close();
+        if (this.buffer == null || this.buffer.size() < (long)i) {
+            if (this.buffer != null) {
+                this.buffer.close();
             }
 
-            this.gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:burn_uniform", 136, (long)i);
+            this.buffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:burn_uniform", 136, (long)i);
         }
 
-        CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-        commandencoder.writeToBuffer(this.gpuBuffer.slice(), this.byteBuffer);
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        commandEncoder.writeToBuffer(this.buffer.slice(), this.byteBuffer);
     }
 
-    public void renderGlow(GpuTextureView var1, GpuTextureView var2, GpuTextureView var3) {
-        GpuSampler gpusampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
-        CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-        GpuBufferSlice gpubufferslice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
-        RenderPass renderpass = commandencoder.createRenderPass(() -> "minecraft:burn_glow_pass", var1, OptionalInt.of(0));
+    public void renderGlow(GpuTextureView textureView, GpuTextureView textureView2, GpuTextureView textureView3) {
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
+        RenderPass renderPass = commandEncoder.createRenderPass(() -> "minecraft:burn_glow_pass", textureView, OptionalInt.of(0));
 
         try {
-            renderpass.setPipeline(RENDER_PIPELINE);
-            renderpass.setVertexBuffer(0, this.gpuBuffer2);
-            renderpass.bindTexture("HandSampler", var2, gpusampler);
-            renderpass.bindTexture("MaskSampler", var3, gpusampler);
-            RenderSystem.bindDefaultUniforms(renderpass);
-            renderpass.setUniform("DynamicTransforms", gpubufferslice);
-            renderpass.setUniform("BurnData", this.gpuBuffer);
-            renderpass.draw(0, 6);
-        } catch (Throwable var11) {
-            if (renderpass != null) {
+            renderPass.setPipeline(RENDER_PIPELINE);
+            renderPass.setVertexBuffer(0, this.buffer2);
+            renderPass.bindTexture("HandSampler", textureView2, gpuSampler);
+            renderPass.bindTexture("MaskSampler", textureView3, gpuSampler);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.setUniform("BurnData", this.buffer);
+            renderPass.draw(0, 6);
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var10) {
-                    var11.addSuppressed(var10);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var11;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 }

@@ -26,16 +26,16 @@ public class NeuroController implements AuraRotation {
     }
 
     @Override
-    public boolean canHit(AttackAura var1) {
+    public boolean canHit(AttackAura attackAura) {
         boolean flagx;
-        if (priv_wen() && !mc.player.isOnGround() && RotationMathUtil.canCritEnvironment() && !RotationMathUtil.canCrit()) {
+        if (isMovingForwardJump() && !mc.player.isOnGround() && RotationMathUtil.canCritEnvironment() && !RotationMathUtil.canCrit()) {
             flagx = true;
         } else {
             flagx = false;
         }
 
         boolean flag1;
-        if (!flagx && var1.cursorOnTarget(mc.player.getYaw(), mc.player.getPitch())) {
+        if (!flagx && attackAura.cursorOnTarget(mc.player.getYaw(), mc.player.getPitch())) {
             flag1 = true;
         } else {
             flag1 = false;
@@ -44,10 +44,10 @@ public class NeuroController implements AuraRotation {
         return flag1;
     }
 
-    private static boolean priv_wen() {
-        PlayerInput playerinput = mc.player.input.playerInput;
+    private static boolean isMovingForwardJump() {
+        PlayerInput playerInput = mc.player.input.playerInput;
         boolean flagx;
-        if (playerinput.forward() && playerinput.jump()) {
+        if (playerInput.forward() && playerInput.jump()) {
             flagx = true;
         } else {
             flagx = false;
@@ -56,25 +56,25 @@ public class NeuroController implements AuraRotation {
         return flagx;
     }
 
-    private static float priv_len(Box var0) {
-        Vec3d vec3d = mc.player.getEyePos();
+    private static float pitchTo(Box boundingBox) {
+        Vec3d eyePos = mc.player.getEyePos();
         return (float)(
             -Math.toDegrees(
                 Math.atan2(
-                    var0.minY + var0.getLengthY() * 0.85F - vec3d.y,
-                    Math.hypot(var0.getCenter().x - vec3d.x, var0.getCenter().z - vec3d.z)
+                    boundingBox.minY + boundingBox.getLengthY() * 0.85F - eyePos.y,
+                    Math.hypot(boundingBox.getCenter().x - eyePos.x, boundingBox.getCenter().z - eyePos.z)
                 )
             )
         );
     }
 
     @Override
-    public boolean allowsAttack(AttackAura var1, LivingEntity var2) {
+    public boolean allowsAttack(AttackAura attackAura, LivingEntity target) {
         return this.neuroRotation.allowsAttack();
     }
 
     @Override
-    public void onRotation(AttackAura var1, LivingEntity var2, Vec3d var3, boolean var4) {
+    public void onRotation(AttackAura attackAura, LivingEntity target, Vec3d predictedAimPoint, boolean isOutOfReach) {
         if (!this.flag && NeuroManager.brain() == null) {
             this.flag = true;
             ChatUtil.addChatMessage(
@@ -82,11 +82,11 @@ public class NeuroController implements AuraRotation {
             );
         }
 
-        if (!priv_wen()) {
-            this.neuroRotation.rotate(var1, var2, var4);
+        if (!isMovingForwardJump()) {
+            this.neuroRotation.rotate(attackAura, target, isOutOfReach);
         } else {
-            var1.aimPitch = priv_len(var2.getBoundingBox());
-            this.predictRotation.onRotation(var1, var2, var3, var4);
+            attackAura.aimPitch = pitchTo(target.getBoundingBox());
+            this.predictRotation.onRotation(attackAura, target, predictedAimPoint, isOutOfReach);
         }
     }
 

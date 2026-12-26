@@ -25,25 +25,25 @@ public abstract class FramePage {
     public static final float GROUP_PAD = 2.5F;
     public static final float GAP = 7.0F;
     private final List<FramePage.Data_fk> list = new ArrayList<>();
-    private final Map<Object, FramePage.Inner_gf> map = new HashMap<>();
-    private WindowFrame windowFrame;
-    private WindowFrame windowFrame2;
-    private WindowFrame windowFrame3;
+    private final Map<Object, FramePage.Inner_gf> map3 = new HashMap<>();
+    private WindowFrame window2;
+    private WindowFrame main2;
+    private WindowFrame frame;
     private FramePage.Callback_hs callbackHs;
-    private Object field;
-    private float floatValue;
-    private FramePage.Inner_ez innerEz;
-    private Runnable runnable;
-    private float floatValue2;
+    private Object text3;
     private float floatValue3;
+    private FramePage.Inner_ez innerEz2;
+    private Runnable runnable;
     private float floatValue4;
-    private long longValue;
-    private long longValue2 = System.nanoTime();
-    private int intValue;
     private float floatValue5;
     private float floatValue6;
+    private long lastFrame2;
+    private long lastTime5 = System.nanoTime();
+    private int intValue4;
+    private float floatValue7;
+    private float height;
     public String status = "";
-    private long longValue3;
+    private long lastTime6;
     public boolean error;
     public boolean inert;
     public float step;
@@ -58,146 +58,146 @@ public abstract class FramePage {
 
     public final WindowFrame footer(int var1, int var2) {
         float f = 4.0F * this.s;
-        WindowFrame windowframe = new WindowFrame(
+        WindowFrame windowFrame = new WindowFrame(
             this.side.x() + 8.0F * this.s, this.side.bottom() - 25.4F * this.s, this.side.w() - 16.0F * this.s, 17.0F * this.s
         );
-        float f1 = (windowframe.w() - f * (float)(var2 - 1)) / (float)var2;
-        return new WindowFrame(windowframe.x() + (f1 + f) * (float)var1, windowframe.y(), f1, windowframe.h());
+        float w = (windowFrame.w() - f * (float)(var2 - 1)) / (float)var2;
+        return new WindowFrame(windowFrame.x() + (w + f) * (float)var1, windowFrame.y(), w, windowFrame.h());
     }
 
-    public final void segmented(Object var1, WindowFrame var2, List<String> var3, int var4, float var5, IntConsumer var6) {
-        FramePage.Inner_gf framepage$inner_gf = this.priv_vqi(var1, false, false);
-        if (framepage$inner_gf.segment == null) {
-            framepage$inner_gf.segment = new Spring((double)var4, 0.25, 1.0);
+    public final void segmented(Object text, WindowFrame frame, List<String> list, int index, float var5, IntConsumer intConsumer) {
+        FramePage.Inner_gf inner = this.fieldState(text, false, false);
+        if (inner.segment == null) {
+            inner.segment = new Spring((double)index, 0.25, 1.0);
         }
 
-        float f = Math.clamp(framepage$inner_gf.segment.setOwner((double)var4).getFloat(), 0.0F, (float)var3.size() - 1.0F);
+        float clamped = Math.clamp(inner.segment.setOwner((double)index).getFloat(), 0.0F, (float)list.size() - 1.0F);
         float f1 = 1.1F * this.s;
-        float f2 = (var2.w() - 2.0F * f1) / (float)var3.size();
-        ScrollBar.track(var2, this.s, this.a);
-        ScrollBar.thumb(new WindowFrame(var2.x() + f1 + f * f2, var2.y() + f1, f2, var2.h() - 2.0F * f1), this.s, this.a);
+        float w = (frame.w() - 2.0F * f1) / (float)list.size();
+        ScrollBar.track(frame, this.s, this.a);
+        ScrollBar.thumb(new WindowFrame(frame.x() + f1 + clamped * w, frame.y() + f1, w, frame.h() - 2.0F * f1), this.s, this.a);
 
-        for (int i = 0; i < var3.size(); i++) {
+        for (int i = 0; i < list.size(); i++) {
             int j = i;
-            WindowFrame windowframe = new WindowFrame(var2.x() + f1 + (float)i * f2, var2.y(), f2, var2.h());
-            float f3 = Math.max(this.hovered(windowframe) ? 0.6F : 0.0F, 1.0F - Math.abs((float)i - f));
-            String sx = FontRegistry.sf_bold.fit(var3.get(i), var5 * this.s, f2 - 4.0F * this.s);
+            WindowFrame frame2 = new WindowFrame(frame.x() + f1 + (float)i * w, frame.y(), w, frame.h());
+            float progress = Math.max(this.hovered(frame2) ? 0.6F : 0.0F, 1.0F - Math.abs((float)i - clamped));
+            String text2 = FontRegistry.sf_bold.fit(list.get(i), var5 * this.s, w - 4.0F * this.s);
             ScrollBar.center(
-                FontRegistry.sf_bold, sx, windowframe.cx(), windowframe.cy(), var5 * this.s, ScrollBar.tint(ScrollBar.mix(-1962934273, -1, f3), this.a)
+                FontRegistry.sf_bold, text2, frame2.cx(), frame2.cy(), var5 * this.s, ScrollBar.tint(ScrollBar.mix(-1962934273, -1, progress), this.a)
             );
-            if (j != var4) {
-                this.action(windowframe, () -> {
+            if (j != index) {
+                this.action(frame2, () -> {
                     UiSoundPlayer.button();
-                    var6.accept(j);
+                    intConsumer.accept(j);
                 });
             }
         }
     }
 
-    public final void segmented(Object var1, WindowFrame var2, List<String> var3, int var4, IntConsumer var5) {
-        this.segmented(var1, var2, var3, var4, 8.0F, var5);
+    public final void segmented(Object text, WindowFrame frame, List<String> list, int index, IntConsumer intConsumer) {
+        this.segmented(text, frame, list, index, 8.0F, intConsumer);
     }
 
     public final float enter(int var1) {
-        float f = (float)(System.nanoTime() - this.longValue2) / 1000000.0F - (float)var1 * 40.0F;
-        float f1 = Math.clamp(f / 260.0F, 0.0F, 1.0F);
-        float f2 = 1.0F - f1;
-        return 1.0F - f2 * f2 * f2;
+        float f = (float)(System.nanoTime() - this.lastTime5) / 1000000.0F - (float)var1 * 40.0F;
+        float clamped = Math.clamp(f / 260.0F, 0.0F, 1.0F);
+        float inverseClamped = 1.0F - clamped;
+        return 1.0F - inverseClamped * inverseClamped * inverseClamped;
     }
 
-    public final void field(WindowFrame var1, FramePage.Inner_ez var2, String var3, String var4, Runnable var5) {
-        boolean flag = this.innerEz == var2;
-        var2.focus = var2.focus + ((flag ? 1.0F : (this.hovered(var1) ? 0.35F : 0.0F)) - var2.focus) * this.step;
-        int i = ScrollBar.mix(352321535, ScrollBar.accent(), flag ? 0.85F * var2.focus : 0.0F);
-        ScrollBar.card(var1, ScrollBar.mix(-1946157056, 184549375, 0.25F * var2.focus), i, this.s, this.a);
-        float f = var1.x() + (var4 == null ? 6.0F : 16.0F) * this.s;
-        if (var4 != null) {
-            Unnamed_Dcx.draw(var4, var1.x() + 8.5F * this.s, var1.cy(), 7.5F * this.s, ScrollBar.tint(flag ? -1 : -1962934273, this.a));
+    public final void field(WindowFrame frame, FramePage.Inner_ez inner, String text, String icon, Runnable action) {
+        boolean flag = this.innerEz2 == inner;
+        inner.focus = inner.focus + ((flag ? 1.0F : (this.hovered(frame) ? 0.35F : 0.0F)) - inner.focus) * this.step;
+        int outline = ScrollBar.mix(352321535, ScrollBar.accent(), flag ? 0.85F * inner.focus : 0.0F);
+        ScrollBar.card(frame, ScrollBar.mix(-1946157056, 184549375, 0.25F * inner.focus), outline, this.s, this.a);
+        float x = frame.x() + (icon == null ? 6.0F : 16.0F) * this.s;
+        if (icon != null) {
+            Unnamed_Dcx.draw(icon, frame.x() + 8.5F * this.s, frame.cy(), 7.5F * this.s, ScrollBar.tint(flag ? -1 : -1962934273, this.a));
         }
 
-        float f1 = var1.right() - 6.0F * this.s - f;
-        float f2 = 8.0F * this.s;
+        float maxWidth = frame.right() - 6.0F * this.s - x;
+        float size = 8.0F * this.s;
         Font font = FontRegistry.sf_regular;
-        if (var2.text.isEmpty() && !flag) {
-            ScrollBar.label(font, var3, f, var1.cy(), f2, f1, ScrollBar.tint(1728053247, this.a));
+        if (inner.text.isEmpty() && !flag) {
+            ScrollBar.label(font, text, x, frame.cy(), size, maxWidth, ScrollBar.tint(1728053247, this.a));
         } else {
-            float f3 = font.getWidth(var2.text.substring(0, var2.cursor), f2);
-            float f4 = Math.max(0.0F, (flag ? f3 : font.getWidth(var2.text, f2)) - f1 + this.s);
-            RenderStateGuard.enable(f, var1.y() + this.s, f1, var1.h() - 2.0F * this.s);
-            if (flag && var2.selected) {
+            float width = font.getWidth(inner.text.substring(0, inner.cursor), size);
+            float f4 = Math.max(0.0F, (flag ? width : font.getWidth(inner.text, size)) - maxWidth + this.s);
+            RenderStateGuard.enable(x, frame.y() + this.s, maxWidth, frame.h() - 2.0F * this.s);
+            if (flag && inner.selected) {
                 Draw.rect(
-                    f, var1.cy() - 4.5F * this.s, Math.min(f1, font.getWidth(var2.text, f2)), 9.0F * this.s, ScrollBar.tint(1090519039, this.a), 1.5F * this.s
+                    x, frame.cy() - 4.5F * this.s, Math.min(maxWidth, font.getWidth(inner.text, size)), 9.0F * this.s, ScrollBar.tint(1090519039, this.a), 1.5F * this.s
                 );
             }
 
-            font.draw(var2.text, f - f4, ScrollBar.capY(font, var1.cy(), f2), f2, ScrollBar.tint(-1, this.a));
-            if (flag && !var2.selected && (System.nanoTime() - var2.changed) / 500000000L % 2L == 0L) {
-                Draw.rect(f + f3 - f4, var1.cy() - 4.5F * this.s, 0.7F * this.s, 9.0F * this.s, ScrollBar.tint(-1, this.a), 0.35F * this.s);
+            font.draw(inner.text, x - f4, ScrollBar.capY(font, frame.cy(), size), size, ScrollBar.tint(-1, this.a));
+            if (flag && !inner.selected && (System.nanoTime() - inner.changed) / 500000000L % 2L == 0L) {
+                Draw.rect(x + width - f4, frame.cy() - 4.5F * this.s, 0.7F * this.s, 9.0F * this.s, ScrollBar.tint(-1, this.a), 0.35F * this.s);
             }
 
             RenderStateGuard.disable();
         }
 
-        this.action(var1, () -> {
-            this.innerEz = var2;
-            this.runnable = var5;
-            var2.cursor = var2.text.length();
-            var2.selected = !var2.text.isEmpty();
-            var2.changed = System.nanoTime();
+        this.action(frame, () -> {
+            this.innerEz2 = inner;
+            this.runnable = action;
+            inner.cursor = inner.text.length();
+            inner.selected = !inner.text.isEmpty();
+            inner.changed = System.nanoTime();
             UiSoundPlayer.editStart();
         });
     }
 
-    public final void action(WindowFrame var1, Runnable var2) {
+    public final void action(WindowFrame frame, Runnable action) {
         if (!this.inert) {
-            float f = Math.max(var1.x(), this.windowFrame.x());
-            float f1 = Math.max(var1.y(), this.windowFrame.y());
-            float f2 = Math.min(var1.right(), this.windowFrame.right()) - f;
-            float f3 = Math.min(var1.bottom(), this.windowFrame.bottom()) - f1;
-            if (f2 > 0.0F && f3 > 0.0F) {
-                this.list.add(new FramePage.Data_fk(new WindowFrame(f, f1, f2, f3), var2));
+            float x = Math.max(frame.x(), this.window2.x());
+            float y = Math.max(frame.y(), this.window2.y());
+            float w = Math.min(frame.right(), this.window2.right()) - x;
+            float h = Math.min(frame.bottom(), this.window2.bottom()) - y;
+            if (w > 0.0F && h > 0.0F) {
+                this.list.add(new FramePage.Data_fk(new WindowFrame(x, y, w, h), action));
             }
         }
     }
 
     public static boolean controlDown() {
-        long i = MinecraftClient.getInstance().getWindow().getHandle();
-        return GLFW.glfwGetKey(i, 341) == 1 || GLFW.glfwGetKey(i, 345) == 1;
+        long handle = MinecraftClient.getInstance().getWindow().getHandle();
+        return GLFW.glfwGetKey(handle, 341) == 1 || GLFW.glfwGetKey(handle, 345) == 1;
     }
 
     public final float groupHeight(int var1) {
         return (22.0F + 19.5F * (float)var1 + 2.5F) * this.s;
     }
 
-    public final void sectionLabel(String var1, float var2, float var3, float var4) {
-        ScrollBar.label(FontRegistry.sf_bold, var1, var2, var3, 6.4F * this.s, var4, ScrollBar.tint(-1962934273, this.a));
+    public final void sectionLabel(String text, float x, float y, float w) {
+        ScrollBar.label(FontRegistry.sf_bold, text, x, y, 6.4F * this.s, w, ScrollBar.tint(-1962934273, this.a));
     }
 
     public String icon() {
         return "E";
     }
 
-    public final void render(WindowFrame var1, WindowFrame var2, WindowFrame var3, WindowFrame var4, float var5, float var6, float var7, float var8, float var9) {
-        this.window = var1;
-        this.main = var2;
-        this.side = var3;
-        this.head = var4;
-        this.mx = var5;
-        this.my = var6;
-        this.s = var7;
-        this.a = var8;
-        this.floatValue5 = var8;
-        this.step = var9;
-        this.intValue = 0;
-        this.longValue++;
-        if ((this.longValue & 63L) == 0L) {
-            this.map.values().removeIf(var1x -> this.longValue - var1x.lastFrame > 120L);
+    public final void render(WindowFrame window, WindowFrame main, WindowFrame side, WindowFrame head, float mx, float my, float scale, float a, float step) {
+        this.window = window;
+        this.main = main;
+        this.side = side;
+        this.head = head;
+        this.mx = mx;
+        this.my = my;
+        this.s = scale;
+        this.a = a;
+        this.floatValue7 = a;
+        this.step = step;
+        this.intValue4 = 0;
+        this.lastFrame2++;
+        if ((this.lastFrame2 & 63L) == 0L) {
+            this.map3.values().removeIf(inner -> this.lastFrame2 - inner.lastFrame > 120L);
         }
 
-        this.floatValue2 = this.floatValue2 + (this.floatValue3 - this.floatValue2) * ScrollBar.glide(var9);
+        this.floatValue4 = this.floatValue4 + (this.floatValue5 - this.floatValue4) * ScrollBar.glide(step);
         this.list.clear();
-        this.windowFrame2 = null;
-        this.windowFrame = var1;
+        this.main2 = null;
+        this.window2 = window;
         this.draw();
     }
 
@@ -209,29 +209,29 @@ public abstract class FramePage {
         this.list.clear();
         this.status = "";
         this.error = false;
-        this.map.clear();
-        this.longValue2 = System.nanoTime();
+        this.map3.clear();
+        this.lastTime5 = System.nanoTime();
     }
 
-    public boolean mouseClicked(float var1, float var2, int var3) {
-        if (var3 != 0) {
+    public boolean mouseClicked(float mx, float my, int boardKey) {
+        if (boardKey != 0) {
             return false;
         } else {
             this.blur();
 
             for (int i = this.list.size() - 1; i >= 0; i--) {
-                FramePage.Data_fk framepage$data_fk = this.list.get(i);
-                if (framepage$data_fk.hit().contains(var1, var2)) {
-                    float f = this.mx;
-                    float f1 = this.my;
-                    this.mx = var1;
-                    this.my = var2;
+                FramePage.Data_fk data = this.list.get(i);
+                if (data.hit().contains(mx, my)) {
+                    float mx2 = this.mx;
+                    float my2 = this.my;
+                    this.mx = mx;
+                    this.my = my;
 
                     try {
-                        framepage$data_fk.run().run();
+                        data.run().run();
                     } finally {
-                        this.mx = f;
-                        this.my = f1;
+                        this.mx = mx2;
+                        this.my = my2;
                     }
 
                     return true;
@@ -242,320 +242,320 @@ public abstract class FramePage {
         }
     }
 
-    public boolean mouseDragged(float var1, float var2) {
+    public boolean mouseDragged(float mx, float my) {
         if (this.callbackHs == null) {
             return false;
         } else {
-            this.priv_gqi(var1, var2);
+            this.updateDrag(mx, my);
             return true;
         }
     }
 
     public boolean wantsKeyboard() {
-        return this.innerEz != null;
+        return this.innerEz2 != null;
     }
 
     public void mouseReleased(int var1) {
         if (var1 == 0) {
-            if (this.field != null) {
+            if (this.text3 != null) {
                 UiSoundPlayer.sliderRelease();
             }
 
-            this.priv_fqi();
+            this.endDrag();
         }
     }
 
     public abstract void draw();
 
     public void blur() {
-        this.innerEz = null;
+        this.innerEz2 = null;
         this.runnable = null;
-        this.priv_fqi();
+        this.endDrag();
     }
 
-    public final float hover(Object var1, WindowFrame var2) {
-        return this.priv_vqi(var1, this.hovered(var2), false).hover;
+    public final float hover(Object text, WindowFrame main) {
+        return this.fieldState(text, this.hovered(main), false).hover;
     }
 
-    public final void draggable(WindowFrame var1, FramePage.Callback_hs var2) {
-        this.action(var1, () -> this.priv_oqi(var1, var2));
+    public final void draggable(WindowFrame frame, FramePage.Callback_hs callback) {
+        this.action(frame, () -> this.beginDrag(frame, callback));
     }
 
-    public final void button(Object var1, WindowFrame var2, String var3, String var4, FramePage.Mode_er var5, Runnable var6) {
-        FramePage.Inner_gf framepage$inner_gf = this.priv_vqi(var1, var6 != null && this.hovered(var2), false);
-        float f = this.a * (var6 == null ? 0.45F : 1.0F);
+    public final void button(Object text, WindowFrame frame, String icon, String text2, FramePage.Mode_er normal, Runnable action) {
+        FramePage.Inner_gf inner = this.fieldState(text, action != null && this.hovered(frame), false);
+        float alpha = this.a * (action == null ? 0.45F : 1.0F);
 
-        int i = switch (var5) {
-            case NORMAL -> ScrollBar.mix(-1107296257, -1, framepage$inner_gf.hover);
+        int color = switch (normal) {
+            case NORMAL -> ScrollBar.mix(-1107296257, -1, inner.hover);
             case PRIMARY -> ScrollBar.onAccent();
             case DANGER -> -38045;
         };
-        if (var5 == FramePage.Mode_er.PRIMARY) {
-            ScrollBar.lit(var2.x(), var2.y(), var2.w(), var2.h(), 6.0F * this.s, f);
-            ScrollBar.lift(var2.x(), var2.y(), var2.w(), var2.h(), 6.0F * this.s, 0.14F * framepage$inner_gf.hover, f);
-            ScrollBar.rim(var2.x(), var2.y(), var2.w(), var2.h(), 6.0F * this.s, 352321535, f);
+        if (normal == FramePage.Mode_er.PRIMARY) {
+            ScrollBar.lit(frame.x(), frame.y(), frame.w(), frame.h(), 6.0F * this.s, alpha);
+            ScrollBar.lift(frame.x(), frame.y(), frame.w(), frame.h(), 6.0F * this.s, 0.14F * inner.hover, alpha);
+            ScrollBar.rim(frame.x(), frame.y(), frame.w(), frame.h(), 6.0F * this.s, 352321535, alpha);
         } else {
-            ScrollBar.card(var2, ScrollBar.mix(285212671, 536870911, framepage$inner_gf.hover), 352321535, this.s, f);
+            ScrollBar.card(frame, ScrollBar.mix(285212671, 536870911, inner.hover), 352321535, this.s, alpha);
         }
 
         Font font = FontRegistry.sf_bold;
-        float f1 = 8.2F * this.s;
-        float f2 = var3 == null ? 0.0F : 9.4F * this.s;
-        float f3 = var3 != null && !var4.isEmpty() ? 3.6F * this.s : 0.0F;
-        String sx = font.fit(var4, f1, var2.w() - f2 - f3 - 8.0F * this.s);
-        float f4 = f2 + f3 + font.getWidth(sx, f1);
-        float f5 = var2.cx() - f4 / 2.0F;
-        if (var3 != null) {
-            Unnamed_Dcx.draw(var3, f5 + f2 / 2.0F, var2.cy(), f2, ScrollBar.tint(i, f));
+        float size = 8.2F * this.s;
+        float size2 = icon == null ? 0.0F : 9.4F * this.s;
+        float f3 = icon != null && !text2.isEmpty() ? 3.6F * this.s : 0.0F;
+        String text3 = font.fit(text2, size, frame.w() - size2 - f3 - 8.0F * this.s);
+        float f4 = size2 + f3 + font.getWidth(text3, size);
+        float f5 = frame.cx() - f4 / 2.0F;
+        if (icon != null) {
+            Unnamed_Dcx.draw(icon, f5 + size2 / 2.0F, frame.cy(), size2, ScrollBar.tint(color, alpha));
         }
 
-        font.draw(sx, f5 + f2 + f3, ScrollBar.capY(font, var2.cy(), f1), f1, ScrollBar.tint(i, f));
-        if (var6 != null) {
-            this.action(var2, () -> {
+        font.draw(text3, f5 + size2 + f3, ScrollBar.capY(font, frame.cy(), size), size, ScrollBar.tint(color, alpha));
+        if (action != null) {
+            this.action(frame, () -> {
                 UiSoundPlayer.button();
-                var6.run();
+                action.run();
             });
         }
     }
 
-    public final void setStatus(String var1, boolean var2) {
-        this.status = var1;
-        this.error = var2;
-        this.longValue3 = System.nanoTime();
+    public final void setStatus(String status, boolean error) {
+        this.status = status;
+        this.error = error;
+        this.lastTime6 = System.nanoTime();
     }
 
-    public final void emptyCard(WindowFrame var1, String var2, String var3, String var4) {
-        WindowFrame windowframe = this.groupBody(var1);
-        Unnamed_Dcx.draw(var2, windowframe.cx(), windowframe.y() + 13.0F * this.s, 11.0F * this.s, ScrollBar.tint(-1962934273, 0.8F * this.a));
+    public final void emptyCard(WindowFrame windowFrame, String icon, String text, String text2) {
+        WindowFrame windowFrame2 = this.groupBody(windowFrame);
+        Unnamed_Dcx.draw(icon, windowFrame2.cx(), windowFrame2.y() + 13.0F * this.s, 11.0F * this.s, ScrollBar.tint(-1962934273, 0.8F * this.a));
         ScrollBar.center(
             FontRegistry.sf_medium,
-            FontRegistry.sf_medium.fit(var3, 8.4F * this.s, windowframe.w() - 8.0F * this.s),
-            windowframe.cx(),
-            windowframe.y() + 28.0F * this.s,
+            FontRegistry.sf_medium.fit(text, 8.4F * this.s, windowFrame2.w() - 8.0F * this.s),
+            windowFrame2.cx(),
+            windowFrame2.y() + 28.0F * this.s,
             8.4F * this.s,
             ScrollBar.tint(-1107296257, this.a)
         );
         ScrollBar.center(
             FontRegistry.sf_regular,
-            FontRegistry.sf_regular.fit(var4, 7.8F * this.s, windowframe.w() - 8.0F * this.s),
-            windowframe.cx(),
-            windowframe.y() + 39.0F * this.s,
+            FontRegistry.sf_regular.fit(text2, 7.8F * this.s, windowFrame2.w() - 8.0F * this.s),
+            windowFrame2.cx(),
+            windowFrame2.y() + 39.0F * this.s,
             7.8F * this.s,
             ScrollBar.tint(-1962934273, this.a)
         );
     }
 
-    private void priv_fqi() {
+    private void endDrag() {
         this.callbackHs = null;
-        this.field = null;
+        this.text3 = null;
     }
 
-    public final WindowFrame groupBody(WindowFrame var1) {
-        return new WindowFrame(var1.x() + 2.5F * this.s, var1.y() + 22.0F * this.s, var1.w() - 5.0F * this.s, var1.h() - 24.5F * this.s);
+    public final WindowFrame groupBody(WindowFrame windowFrame) {
+        return new WindowFrame(windowFrame.x() + 2.5F * this.s, windowFrame.y() + 22.0F * this.s, windowFrame.w() - 5.0F * this.s, windowFrame.h() - 24.5F * this.s);
     }
 
-    public final void infoRow(String var1, String var2, WindowFrame var3) {
-        ScrollBar.label(FontRegistry.sf_regular, var1, var3.x(), var3.cy(), 8.6F * this.s, var3.w() * 0.5F, ScrollBar.tint(-1107296257, this.a));
-        String sx = FontRegistry.sf_medium.fit(var2, 8.4F * this.s, var3.w() * 0.5F - 4.0F * this.s);
-        ScrollBar.right(FontRegistry.sf_medium, sx, var3.right(), var3.cy(), 8.4F * this.s, ScrollBar.tint(-1, this.a));
+    public final void infoRow(String text, String serverName, WindowFrame windowFrame) {
+        ScrollBar.label(FontRegistry.sf_regular, text, windowFrame.x(), windowFrame.cy(), 8.6F * this.s, windowFrame.w() * 0.5F, ScrollBar.tint(-1107296257, this.a));
+        String text2 = FontRegistry.sf_medium.fit(serverName, 8.4F * this.s, windowFrame.w() * 0.5F - 4.0F * this.s);
+        ScrollBar.right(FontRegistry.sf_medium, text2, windowFrame.right(), windowFrame.cy(), 8.4F * this.s, ScrollBar.tint(-1, this.a));
     }
 
-    private void priv_oqi(WindowFrame var1, FramePage.Callback_hs var2) {
-        this.windowFrame3 = var1;
-        this.callbackHs = var2;
-        this.priv_gqi(this.mx, this.my);
+    private void beginDrag(WindowFrame frame, FramePage.Callback_hs callback) {
+        this.frame = frame;
+        this.callbackHs = callback;
+        this.updateDrag(this.mx, this.my);
     }
 
-    private void priv_gqi(float var1, float var2) {
+    private void updateDrag(float mx, float my) {
         this.callbackHs
             .update(
-                Math.clamp((var1 - this.windowFrame3.x()) / this.windowFrame3.w(), 0.0F, 1.0F),
-                Math.clamp((var2 - this.windowFrame3.y()) / this.windowFrame3.h(), 0.0F, 1.0F)
+                Math.clamp((mx - this.frame.x()) / this.frame.w(), 0.0F, 1.0F),
+                Math.clamp((my - this.frame.y()) / this.frame.h(), 0.0F, 1.0F)
             );
     }
 
-    public final void showStatus(WindowFrame var1) {
+    public final void showStatus(WindowFrame windowFrame) {
         if (!this.status.isEmpty()) {
-            float f = (float)(System.nanoTime() - this.longValue3) / 1000000.0F;
+            float f = (float)(System.nanoTime() - this.lastTime6) / 1000000.0F;
             if (f > 4000.0F) {
                 this.status = "";
             } else {
-                float f1 = Math.clamp((4000.0F - f) / 400.0F, 0.0F, 1.0F);
+                float clamped = Math.clamp((4000.0F - f) / 400.0F, 0.0F, 1.0F);
                 ScrollBar.label(
                     FontRegistry.sf_medium,
                     this.status,
-                    var1.x(),
-                    var1.cy(),
+                    windowFrame.x(),
+                    windowFrame.cy(),
                     7.8F * this.s,
-                    var1.w(),
-                    ScrollBar.tint(this.error ? -38045 : -10826874, this.a * f1)
+                    windowFrame.w(),
+                    ScrollBar.tint(this.error ? -38045 : -10826874, this.a * clamped)
                 );
             }
         }
     }
 
-    public final void tile(Object var1, WindowFrame var2, boolean var3) {
-        FramePage.Inner_gf framepage$inner_gf = this.priv_vqi(var1, this.hovered(var2), var3);
-        int i = ScrollBar.mix(ScrollBar.mix(1241513984, 184549375, framepage$inner_gf.hover), 402653183, framepage$inner_gf.selection);
-        int j = ScrollBar.mix(352321535, 1040187391, framepage$inner_gf.selection);
-        ScrollBar.card(var2, i, j, this.s, this.a);
+    public final void tile(Object text, WindowFrame frame, boolean listening) {
+        FramePage.Inner_gf inner = this.fieldState(text, this.hovered(frame), listening);
+        int fill = ScrollBar.mix(ScrollBar.mix(1241513984, 184549375, inner.hover), 402653183, inner.selection);
+        int outline = ScrollBar.mix(352321535, 1040187391, inner.selection);
+        ScrollBar.card(frame, fill, outline, this.s, this.a);
     }
 
-    public final boolean hovered(WindowFrame var1) {
-        return !this.inert && var1.contains(this.mx, this.my) && this.windowFrame.contains(this.mx, this.my);
+    public final boolean hovered(WindowFrame frame) {
+        return !this.inert && frame.contains(this.mx, this.my) && this.window2.contains(this.mx, this.my);
     }
 
-    private FramePage.Inner_gf priv_vqi(Object var1, boolean var2, boolean var3) {
-        FramePage.Inner_gf framepage$inner_gf = this.map.computeIfAbsent(var1, var0 -> new FramePage.Inner_gf());
-        framepage$inner_gf.hover = framepage$inner_gf.hover + ((var2 ? 1.0F : 0.0F) - framepage$inner_gf.hover) * this.step;
-        framepage$inner_gf.selection = framepage$inner_gf.selection + ((var3 ? 1.0F : 0.0F) - framepage$inner_gf.selection) * this.step;
-        framepage$inner_gf.lastFrame = this.longValue;
-        return framepage$inner_gf;
+    private FramePage.Inner_gf fieldState(Object text, boolean var2, boolean listening) {
+        FramePage.Inner_gf ifAbsent = this.map3.computeIfAbsent(text, object -> new FramePage.Inner_gf());
+        ifAbsent.hover = ifAbsent.hover + ((var2 ? 1.0F : 0.0F) - ifAbsent.hover) * this.step;
+        ifAbsent.selection = ifAbsent.selection + ((listening ? 1.0F : 0.0F) - ifAbsent.selection) * this.step;
+        ifAbsent.lastFrame = this.lastFrame2;
+        return ifAbsent;
     }
 
-    public final WindowFrame groupRow(WindowFrame var1, int var2) {
-        return new WindowFrame(var1.x() + 2.5F * this.s, var1.y() + (22.0F + 19.5F * (float)var2) * this.s, var1.w() - 5.0F * this.s, 19.5F * this.s);
+    public final WindowFrame groupRow(WindowFrame windowFrame, int var2) {
+        return new WindowFrame(windowFrame.x() + 2.5F * this.s, windowFrame.y() + (22.0F + 19.5F * (float)var2) * this.s, windowFrame.w() - 5.0F * this.s, 19.5F * this.s);
     }
 
-    public final void rowFill(Object var1, WindowFrame var2, boolean var3) {
-        FramePage.Inner_gf framepage$inner_gf = this.priv_vqi(var1, this.hovered(var2), var3);
-        float f = Math.max(framepage$inner_gf.selection, framepage$inner_gf.hover * 0.8F);
+    public final void rowFill(Object text, WindowFrame frame, boolean listening) {
+        FramePage.Inner_gf inner = this.fieldState(text, this.hovered(frame), listening);
+        float f = Math.max(inner.selection, inner.hover * 0.8F);
         if (!(f < 0.02F)) {
-            int i = ScrollBar.mix(184549375, 402653183, framepage$inner_gf.selection);
-            Draw.roundedWidget(var2.x(), var2.y() + 0.8F * this.s, var2.w(), var2.h() - 1.6F * this.s, 3.5F * this.s, ScrollBar.tint(i, this.a * f), 0);
+            int color = ScrollBar.mix(184549375, 402653183, inner.selection);
+            Draw.roundedWidget(frame.x(), frame.y() + 0.8F * this.s, frame.w(), frame.h() - 1.6F * this.s, 3.5F * this.s, ScrollBar.tint(color, this.a * f), 0);
         }
     }
 
-    public final void rowLabel(String var1, WindowFrame var2, boolean var3, float var4) {
+    public final void rowLabel(String text, WindowFrame frame, boolean isToggled, float var4) {
         ScrollBar.label(
             FontRegistry.sf_medium,
-            var1,
-            var2.x() + 4.2F * this.s,
-            var2.cy(),
+            text,
+            frame.x() + 4.2F * this.s,
+            frame.cy(),
             8.6F * this.s,
-            var4 - var2.x() - 9.0F * this.s,
-            ScrollBar.tint(var3 ? -1 : -1107296257, this.a)
+            var4 - frame.x() - 9.0F * this.s,
+            ScrollBar.tint(isToggled ? -1 : -1107296257, this.a)
         );
     }
 
-    public final WindowFrame rowToggle(Object var1, WindowFrame var2, boolean var3, Runnable var4) {
-        FramePage.Inner_gf framepage$inner_gf = this.priv_vqi(var1, this.hovered(var2), false);
-        if (framepage$inner_gf.toggle == null) {
-            framepage$inner_gf.toggle = ScrollBar.switchSpring(var3);
+    public final WindowFrame rowToggle(Object text, WindowFrame frame, boolean isToggled, Runnable action) {
+        FramePage.Inner_gf inner = this.fieldState(text, this.hovered(frame), false);
+        if (inner.toggle == null) {
+            inner.toggle = ScrollBar.switchSpring(isToggled);
         }
 
-        WindowFrame windowframe = new WindowFrame(var2.right() - 20.5F * this.s, var2.cy() - 4.75F * this.s, 16.5F * this.s, 9.5F * this.s);
+        WindowFrame frame2 = new WindowFrame(frame.right() - 20.5F * this.s, frame.cy() - 4.75F * this.s, 16.5F * this.s, 9.5F * this.s);
         ScrollBar.toggle(
-            windowframe.x(),
-            windowframe.y(),
-            windowframe.w(),
-            windowframe.h(),
-            framepage$inner_gf.toggle.setOwner(var3 ? 1.0 : 0.0).getFloat(),
-            framepage$inner_gf.hover,
+            frame2.x(),
+            frame2.y(),
+            frame2.w(),
+            frame2.h(),
+            inner.toggle.setOwner(isToggled ? 1.0 : 0.0).getFloat(),
+            inner.hover,
             this.s,
             this.a
         );
-        if (var4 != null) {
-            this.action(windowframe, () -> {
-                var4.run();
-                UiSoundPlayer.toggle(!var3);
+        if (action != null) {
+            this.action(frame2, () -> {
+                action.run();
+                UiSoundPlayer.toggle(!isToggled);
             });
         }
 
-        return windowframe;
+        return frame2;
     }
 
-    public final void toggleRow(WindowFrame var1, String var2, boolean var3, Runnable var4) {
-        this.rowFill(var2 + "#row", var1, false);
-        WindowFrame windowframe = this.rowToggle(var2, var1, var3, null);
-        this.rowLabel(var2, var1, var3, windowframe.x());
-        this.action(var1, () -> {
-            var4.run();
-            UiSoundPlayer.toggle(!var3);
+    public final void toggleRow(WindowFrame frame, String text, boolean isToggled, Runnable action) {
+        this.rowFill(text + "#row", frame, false);
+        WindowFrame windowFrame = this.rowToggle(text, frame, isToggled, null);
+        this.rowLabel(text, frame, isToggled, windowFrame.x());
+        this.action(frame, () -> {
+            action.run();
+            UiSoundPlayer.toggle(!isToggled);
         });
     }
 
-    public final void iconButton(Object var1, WindowFrame var2, String var3, Runnable var4) {
-        FramePage.Inner_gf framepage$inner_gf = this.priv_vqi(var1, var4 != null && this.hovered(var2), false);
-        float f = this.a * (var4 == null ? 0.45F : 1.0F);
-        ScrollBar.card(var2, ScrollBar.mix(285212671, 536870911, framepage$inner_gf.hover), 352321535, this.s, f);
+    public final void iconButton(Object text, WindowFrame frame, String icon, Runnable action) {
+        FramePage.Inner_gf inner = this.fieldState(text, action != null && this.hovered(frame), false);
+        float alpha = this.a * (action == null ? 0.45F : 1.0F);
+        ScrollBar.card(frame, ScrollBar.mix(285212671, 536870911, inner.hover), 352321535, this.s, alpha);
         Unnamed_Dcx.draw(
-            var3, var2.cx(), var2.cy(), Math.min(9.0F * this.s, 0.55F * var2.h()), ScrollBar.tint(ScrollBar.mix(-1107296257, -1, framepage$inner_gf.hover), f)
+            icon, frame.cx(), frame.cy(), Math.min(9.0F * this.s, 0.55F * frame.h()), ScrollBar.tint(ScrollBar.mix(-1107296257, -1, inner.hover), alpha)
         );
-        if (var4 != null) {
-            this.action(var2, () -> {
+        if (action != null) {
+            this.action(frame, () -> {
                 UiSoundPlayer.button();
-                var4.run();
+                action.run();
             });
         }
     }
 
-    public final void sideTitle(String var1, String var2) {
-        float f = this.side.x() + 10.0F * this.s;
-        float f1 = this.side.w() - 20.0F * this.s;
-        ScrollBar.label(FontRegistry.sf_bold, var1, f, this.side.y() + 13.0F * this.s, 9.0F * this.s, f1, ScrollBar.tint(-1, this.a));
-        if (var2 != null) {
-            ScrollBar.label(FontRegistry.sf_regular, var2, f, this.side.y() + 24.0F * this.s, 7.8F * this.s, f1, ScrollBar.tint(-1962934273, this.a));
+    public final void sideTitle(String text, String text2) {
+        float x = this.side.x() + 10.0F * this.s;
+        float maxWidth = this.side.w() - 20.0F * this.s;
+        ScrollBar.label(FontRegistry.sf_bold, text, x, this.side.y() + 13.0F * this.s, 9.0F * this.s, maxWidth, ScrollBar.tint(-1, this.a));
+        if (text2 != null) {
+            ScrollBar.label(FontRegistry.sf_regular, text2, x, this.side.y() + 24.0F * this.s, 7.8F * this.s, maxWidth, ScrollBar.tint(-1962934273, this.a));
         }
     }
 
     public final void endClip() {
         RenderStateGuard.disable();
-        this.windowFrame = this.window;
+        this.window2 = this.window;
     }
 
-    public final float listOffset(WindowFrame var1, float var2) {
-        this.windowFrame2 = var1;
-        this.floatValue4 = Math.max(0.0F, var2 - var1.h());
-        this.floatValue3 = Math.min(this.floatValue3, this.floatValue4);
-        this.floatValue2 = Math.min(this.floatValue2, this.floatValue4);
-        ScrollBar.scrollbar(var1, var2, this.floatValue2, this.floatValue4, this.s, this.a);
-        return this.floatValue2;
+    public final float listOffset(WindowFrame main, float height) {
+        this.main2 = main;
+        this.floatValue6 = Math.max(0.0F, height - main.h());
+        this.floatValue5 = Math.min(this.floatValue5, this.floatValue6);
+        this.floatValue4 = Math.min(this.floatValue4, this.floatValue6);
+        ScrollBar.scrollbar(main, height, this.floatValue4, this.floatValue6, this.s, this.a);
+        return this.floatValue4;
     }
 
-    public final void endMain(float var1) {
-        this.floatValue6 = var1;
+    public final void endMain(float height) {
+        this.height = height;
         this.endClip();
     }
 
-    public final void beginClip(WindowFrame var1) {
-        this.windowFrame = var1;
-        RenderStateGuard.enable(var1.x(), var1.y(), var1.w(), var1.h());
+    public final void beginClip(WindowFrame window) {
+        this.window2 = window;
+        RenderStateGuard.enable(window.x(), window.y(), window.w(), window.h());
     }
 
-    public final WindowFrame openGroup(WindowFrame var1, String var2, String var3, String var4, float var5) {
-        this.a = this.floatValue5 * var5;
-        WindowFrame windowframe = new WindowFrame(var1.x(), var1.y() + (1.0F - var5) * 8.0F * this.s, var1.w(), var1.h());
-        ScrollBar.panel(windowframe, 0.0F, 0.0F, this.s, this.a);
-        float f = windowframe.y() + 22.0F * this.s / 2.0F + 0.5F * this.s;
-        ScrollBar.accentIcon(var2, windowframe.x() + 11.0F * this.s, f, 9.4F * this.s, -1107296257, 0.55F, this.a);
-        float f1 = var4 == null ? 0.0F : FontRegistry.sf_medium.getWidth(var4, 7.8F * this.s);
+    public final WindowFrame openGroup(WindowFrame windowFrame, String icon, String text, String text2, float var5) {
+        this.a = this.floatValue7 * var5;
+        WindowFrame main = new WindowFrame(windowFrame.x(), windowFrame.y() + (1.0F - var5) * 8.0F * this.s, windowFrame.w(), windowFrame.h());
+        ScrollBar.panel(main, 0.0F, 0.0F, this.s, this.a);
+        float centerY = main.y() + 22.0F * this.s / 2.0F + 0.5F * this.s;
+        ScrollBar.accentIcon(icon, main.x() + 11.0F * this.s, centerY, 9.4F * this.s, -1107296257, 0.55F, this.a);
+        float width = text2 == null ? 0.0F : FontRegistry.sf_medium.getWidth(text2, 7.8F * this.s);
         ScrollBar.label(
-            FontRegistry.sf_bold, var3, windowframe.x() + 21.0F * this.s, f, 9.4F * this.s, windowframe.w() - f1 - 32.0F * this.s, ScrollBar.tint(-1, this.a)
+            FontRegistry.sf_bold, text, main.x() + 21.0F * this.s, centerY, 9.4F * this.s, main.w() - width - 32.0F * this.s, ScrollBar.tint(-1, this.a)
         );
-        if (var4 != null) {
-            ScrollBar.right(FontRegistry.sf_medium, var4, windowframe.right() - 8.0F * this.s, f, 7.8F * this.s, ScrollBar.tint(-1962934273, this.a));
+        if (text2 != null) {
+            ScrollBar.right(FontRegistry.sf_medium, text2, main.right() - 8.0F * this.s, centerY, 7.8F * this.s, ScrollBar.tint(-1962934273, this.a));
         }
 
-        return windowframe;
+        return main;
     }
 
-    public final WindowFrame openGroup(WindowFrame var1, String var2, String var3, String var4) {
-        return this.openGroup(var1, var2, var3, var4, this.enter(this.intValue++));
+    public final WindowFrame openGroup(WindowFrame windowFrame, String text, String text2, String text3) {
+        return this.openGroup(windowFrame, text, text2, text3, this.enter(this.intValue4++));
     }
 
     public final float beginMain() {
-        float f = this.listOffset(this.main, this.floatValue6);
+        float f = this.listOffset(this.main, this.height);
         this.beginClip(this.main);
         return this.main.y() - f;
     }
 
     public final void toTop() {
-        this.floatValue2 = this.floatValue3 = 0.0F;
+        this.floatValue4 = this.floatValue5 = 0.0F;
     }
 
     public final void closeGroup() {
-        this.a = this.floatValue5;
+        this.a = this.floatValue7;
     }
 
     public final WindowFrame sideBody() {
@@ -578,47 +578,47 @@ public abstract class FramePage {
         return true;
     }
 
-    public final float slider(WindowFrame var1, String var2, String var3, float var4, DoubleConsumer var5) {
+    public final float slider(WindowFrame frame, String text, String text2, float index, DoubleConsumer doubleConsumer) {
         ScrollBar.label(
-            FontRegistry.sf_regular, var2, var1.x(), var1.y() + 6.5F * this.s, 8.6F * this.s, var1.w() - 40.0F * this.s, ScrollBar.tint(-1107296257, this.a)
+            FontRegistry.sf_regular, text, frame.x(), frame.y() + 6.5F * this.s, 8.6F * this.s, frame.w() - 40.0F * this.s, ScrollBar.tint(-1107296257, this.a)
         );
-        ScrollBar.right(FontRegistry.sf_medium, var3, var1.right(), var1.y() + 6.5F * this.s, 8.4F * this.s, ScrollBar.tint(-1, this.a));
-        WindowFrame windowframe = new WindowFrame(var1.x() + 3.5F * this.s, var1.y() + 14.0F * this.s, var1.w() - 7.0F * this.s, 9.0F * this.s);
-        boolean flag = var2.equals(this.field);
-        FramePage.Inner_gf framepage$inner_gf = this.priv_vqi(var2, this.hovered(var1), false);
-        if (framepage$inner_gf.slider == null) {
-            framepage$inner_gf.slider = new Spring((double)var4, 0.2, 1.0);
+        ScrollBar.right(FontRegistry.sf_medium, text2, frame.right(), frame.y() + 6.5F * this.s, 8.4F * this.s, ScrollBar.tint(-1, this.a));
+        WindowFrame frame2 = new WindowFrame(frame.x() + 3.5F * this.s, frame.y() + 14.0F * this.s, frame.w() - 7.0F * this.s, 9.0F * this.s);
+        boolean flag = text.equals(this.text3);
+        FramePage.Inner_gf inner = this.fieldState(text, this.hovered(frame), false);
+        if (inner.slider == null) {
+            inner.slider = new Spring((double)index, 0.2, 1.0);
         }
 
-        float f = Math.clamp(framepage$inner_gf.slider.setOwner(flag ? (double)this.floatValue : (double)var4).getFloat(), 0.0F, 1.0F);
-        if (framepage$inner_gf.grab == null) {
-            framepage$inner_gf.grab = ScrollBar.grabSpring();
+        float clamped = Math.clamp(inner.slider.setOwner(flag ? (double)this.floatValue3 : (double)index).getFloat(), 0.0F, 1.0F);
+        if (inner.grab == null) {
+            inner.grab = ScrollBar.grabSpring();
         }
 
         ScrollBar.sliderTrack(
-            windowframe.x(),
-            windowframe.cy(),
-            windowframe.w(),
-            f,
-            framepage$inner_gf.hover,
-            framepage$inner_gf.grab.setOwner(flag ? 1.0 : 0.0).getFloat(),
+            frame2.x(),
+            frame2.cy(),
+            frame2.w(),
+            clamped,
+            inner.hover,
+            inner.grab.setOwner(flag ? 1.0 : 0.0).getFloat(),
             this.s,
             this.a
         );
-        this.action(windowframe, () -> {
-            this.field = var2;
+        this.action(frame2, () -> {
+            this.text3 = text;
             UiSoundPlayer.sliderGrab();
-            this.priv_oqi(windowframe, (var2xx, var3xx) -> {
-                this.floatValue = var2xx;
-                var5.accept((double)var2xx);
+            this.beginDrag(frame2, (var2xx, var3xx) -> {
+                this.floatValue3 = var2xx;
+                doubleConsumer.accept((double)var2xx);
             });
         });
-        return f;
+        return clamped;
     }
 
-    public boolean charTyped(CharInput var1) {
-        if (this.innerEz != null && var1.isValidChar()) {
-            this.innerEz.insert(var1.asString());
+    public boolean charTyped(CharInput charInput) {
+        if (this.innerEz2 != null && charInput.isValidChar()) {
+            this.innerEz2.insert(charInput.asString());
             UiSoundPlayer.type();
             return true;
         } else {
@@ -627,15 +627,15 @@ public abstract class FramePage {
     }
 
     public boolean keyPressed(int var1) {
-        FramePage.Inner_ez framepage$inner_ez = this.innerEz;
-        if (framepage$inner_ez == null) {
+        FramePage.Inner_ez inner = this.innerEz2;
+        if (inner == null) {
             return false;
         } else {
-            boolean flag = controlDown();
-            if (flag && var1 == 65) {
-                framepage$inner_ez.selected = true;
-            } else if (flag && var1 == 86) {
-                framepage$inner_ez.insert(MinecraftClient.getInstance().keyboard.getClipboard());
+            boolean controlDown = controlDown();
+            if (controlDown && var1 == 65) {
+                inner.selected = true;
+            } else if (controlDown && var1 == 86) {
+                inner.insert(MinecraftClient.getInstance().keyboard.getClipboard());
             } else {
                 switch (var1) {
                     case 256:
@@ -643,60 +643,60 @@ public abstract class FramePage {
                         break;
                     case 257:
                     case 335:
-                        Runnable runnablex = this.runnable;
+                        Runnable action = this.runnable;
                         this.blur();
-                        if (runnablex != null) {
-                            runnablex.run();
+                        if (action != null) {
+                            action.run();
                         }
                         break;
                     case 259:
                     case 261:
-                        if (framepage$inner_ez.selected) {
-                            framepage$inner_ez.set("");
-                        } else if (var1 == 259 && framepage$inner_ez.cursor > 0) {
-                            int i = framepage$inner_ez.text.offsetByCodePoints(framepage$inner_ez.cursor, -1);
-                            framepage$inner_ez.text = framepage$inner_ez.text.substring(0, i) + framepage$inner_ez.text.substring(framepage$inner_ez.cursor);
-                            framepage$inner_ez.cursor = i;
-                        } else if (var1 == 261 && framepage$inner_ez.cursor < framepage$inner_ez.text.length()) {
-                            framepage$inner_ez.text = framepage$inner_ez.text.substring(0, framepage$inner_ez.cursor)
-                                + framepage$inner_ez.text.substring(framepage$inner_ez.text.offsetByCodePoints(framepage$inner_ez.cursor, 1));
+                        if (inner.selected) {
+                            inner.set("");
+                        } else if (var1 == 259 && inner.cursor > 0) {
+                            int cursor = inner.text.offsetByCodePoints(inner.cursor, -1);
+                            inner.text = inner.text.substring(0, cursor) + inner.text.substring(inner.cursor);
+                            inner.cursor = cursor;
+                        } else if (var1 == 261 && inner.cursor < inner.text.length()) {
+                            inner.text = inner.text.substring(0, inner.cursor)
+                                + inner.text.substring(inner.text.offsetByCodePoints(inner.cursor, 1));
                         }
 
                         UiSoundPlayer.erase();
                         break;
                     case 262:
-                        framepage$inner_ez.cursor = framepage$inner_ez.cursor < framepage$inner_ez.text.length()
-                            ? framepage$inner_ez.text.offsetByCodePoints(framepage$inner_ez.cursor, 1)
-                            : framepage$inner_ez.cursor;
+                        inner.cursor = inner.cursor < inner.text.length()
+                            ? inner.text.offsetByCodePoints(inner.cursor, 1)
+                            : inner.cursor;
                         break;
                     case 263:
-                        framepage$inner_ez.cursor = framepage$inner_ez.cursor > 0
-                            ? framepage$inner_ez.text.offsetByCodePoints(framepage$inner_ez.cursor, -1)
+                        inner.cursor = inner.cursor > 0
+                            ? inner.text.offsetByCodePoints(inner.cursor, -1)
                             : 0;
                         break;
                     case 268:
-                        framepage$inner_ez.cursor = 0;
+                        inner.cursor = 0;
                         break;
                     case 269:
-                        framepage$inner_ez.cursor = framepage$inner_ez.text.length();
+                        inner.cursor = inner.text.length();
                         break;
                     default:
                         return true;
                 }
             }
 
-            if (!flag) {
-                framepage$inner_ez.selected = false;
+            if (!controlDown) {
+                inner.selected = false;
             }
 
-            framepage$inner_ez.changed = System.nanoTime();
+            inner.changed = System.nanoTime();
             return true;
         }
     }
 
-    public boolean scroll(float var1, float var2, float var3) {
-        if (this.windowFrame2 != null && this.windowFrame2.contains(var1, var2)) {
-            this.floatValue3 = Math.clamp(this.floatValue3 - var3 * 40.0F * this.s, 0.0F, this.floatValue4);
+    public boolean scroll(float lastMouseX, float lastMouseY, float var3) {
+        if (this.main2 != null && this.main2.contains(lastMouseX, lastMouseY)) {
+            this.floatValue5 = Math.clamp(this.floatValue5 - var3 * 40.0F * this.s, 0.0F, this.floatValue6);
             return true;
         } else {
             return false;
@@ -722,14 +722,14 @@ public abstract class FramePage {
         public long changed;
         public float focus;
 
-        public Inner_ez(int var1) {
-            this.limit = var1;
+        public Inner_ez(int limit) {
+            this.limit = limit;
         }
 
-        public void insert(String var1) {
+        public void insert(String clipboard) {
             String s = this.selected ? "" : this.text.substring(0, this.cursor);
             String s1 = this.selected ? "" : this.text.substring(this.cursor);
-            String s2 = var1.replaceAll("[\\p{Cntrl}]", "");
+            String s2 = clipboard.replaceAll("[\\p{Cntrl}]", "");
             int i = this.limit - s.codePointCount(0, s.length()) - s1.codePointCount(0, s1.length());
             int j = Math.min(i, s2.codePointCount(0, s2.length()));
             if (j >= 1) {
@@ -741,54 +741,54 @@ public abstract class FramePage {
             }
         }
 
-        public void set(String var1) {
-            this.text = var1;
-            this.cursor = var1.length();
+        public void set(String text) {
+            this.text = text;
+            this.cursor = text.length();
             this.selected = false;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public final class Inner_ge {
-        private final float floatValue;
-        private final float floatValue2;
-        private final float floatValue3;
-        private final float floatValue4;
-        private final float floatValue5;
-        private float floatValue6;
-        private float floatValue7;
+        private final float floatValue8;
+        private final float floatValue9;
+        private final float floatValue10;
+        private final float floatValue11;
+        private final float beginMain;
+        private float floatValue12;
+        private float beginMain2;
 
-        public Inner_ge(FramePage var1, WindowFrame var2, float var3) {
-            this.floatValue4 = 7.0F * var1.s;
-            this.floatValue = var2.x();
-            this.floatValue3 = (var2.w() - this.floatValue4) / 2.0F;
-            this.floatValue2 = this.floatValue + this.floatValue3 + this.floatValue4;
-            this.floatValue5 = var3;
-            this.floatValue6 = this.floatValue7 = var3;
+        public Inner_ge(FramePage framePage, WindowFrame main, float beginMain) {
+            this.floatValue11 = 7.0F * framePage.s;
+            this.floatValue8 = main.x();
+            this.floatValue10 = (main.w() - this.floatValue11) / 2.0F;
+            this.floatValue9 = this.floatValue8 + this.floatValue10 + this.floatValue11;
+            this.beginMain = beginMain;
+            this.floatValue12 = this.beginMain2 = beginMain;
         }
 
-        public WindowFrame next(float var1) {
-            boolean flag = this.floatValue6 <= this.floatValue7;
-            WindowFrame windowframe = new WindowFrame(
-                flag ? this.floatValue : this.floatValue2, flag ? this.floatValue6 : this.floatValue7, this.floatValue3, var1
+        public WindowFrame next(float h) {
+            boolean flag = this.floatValue12 <= this.beginMain2;
+            WindowFrame windowFrame = new WindowFrame(
+                flag ? this.floatValue8 : this.floatValue9, flag ? this.floatValue12 : this.beginMain2, this.floatValue10, h
             );
             if (flag) {
-                this.floatValue6 = this.floatValue6 + var1 + this.floatValue4;
+                this.floatValue12 = this.floatValue12 + h + this.floatValue11;
             } else {
-                this.floatValue7 = this.floatValue7 + var1 + this.floatValue4;
+                this.beginMain2 = this.beginMain2 + h + this.floatValue11;
             }
 
-            return windowframe;
+            return windowFrame;
         }
 
-        public WindowFrame full(float var1) {
-            float f = Math.max(this.floatValue6, this.floatValue7);
-            this.floatValue6 = this.floatValue7 = f + var1 + this.floatValue4;
-            return new WindowFrame(this.floatValue, f, this.floatValue3 * 2.0F + this.floatValue4, var1);
+        public WindowFrame full(float h) {
+            float y = Math.max(this.floatValue12, this.beginMain2);
+            this.floatValue12 = this.beginMain2 = y + h + this.floatValue11;
+            return new WindowFrame(this.floatValue8, y, this.floatValue10 * 2.0F + this.floatValue11, h);
         }
 
         public float height() {
-            return Math.max(0.0F, Math.max(this.floatValue6, this.floatValue7) - this.floatValue5 - this.floatValue4);
+            return Math.max(0.0F, Math.max(this.floatValue12, this.beginMain2) - this.beginMain - this.floatValue11);
         }
     }
 

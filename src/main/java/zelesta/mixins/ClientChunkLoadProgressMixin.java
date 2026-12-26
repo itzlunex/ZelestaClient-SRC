@@ -33,20 +33,20 @@ public class ClientChunkLoadProgressMixin {
         method = {"startWorldLoading"},
         at = {@At("HEAD")}
     )
-    private void zelesta$resetFailsafe(ClientPlayerEntity var1, ClientWorld var2, WorldRenderer var3, CallbackInfo var4) {
+    private void zelesta$resetFailsafe(ClientPlayerEntity player, ClientWorld world, WorldRenderer worldRenderer, CallbackInfo ci) {
         this.zelesta$worldStarted = true;
         this.zelesta$firstDoneCheck = System.currentTimeMillis();
         this.zelesta$failsafeLogged = false;
-        ZELESTA$LOG.info("World loading started (world={}, player={})", var2 != null, var1 != null);
+        ZELESTA$LOG.info("World loading started (world={}, player={})", world != null, player != null);
     }
 
     @Inject(
         method = {"initialChunksComing"},
         at = {@At("HEAD")}
     )
-    private void zelesta$logInitialChunks(CallbackInfo var1) {
-        long i = this.zelesta$firstDoneCheck > 0L ? System.currentTimeMillis() - this.zelesta$firstDoneCheck : -1L;
-        ZELESTA$LOG.info("Initial chunks coming signal received ({} ms after start)", i);
+    private void zelesta$logInitialChunks(CallbackInfo ci) {
+        long elapsed = this.zelesta$firstDoneCheck > 0L ? System.currentTimeMillis() - this.zelesta$firstDoneCheck : -1L;
+        ZELESTA$LOG.info("Initial chunks coming signal received ({} ms after start)", elapsed);
     }
 
     @Inject(
@@ -54,31 +54,31 @@ public class ClientChunkLoadProgressMixin {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$loadingScreenFailsafe(CallbackInfoReturnable<Boolean> var1) {
-        if (var1.getReturnValueZ()) {
+    private void zelesta$loadingScreenFailsafe(CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ()) {
             if (this.zelesta$worldStarted) {
-                long j = this.zelesta$firstDoneCheck > 0L ? System.currentTimeMillis() - this.zelesta$firstDoneCheck : -1L;
-                ZELESTA$LOG.info("World loading finished normally ({} ms)", j);
+                long elapsed = this.zelesta$firstDoneCheck > 0L ? System.currentTimeMillis() - this.zelesta$firstDoneCheck : -1L;
+                ZELESTA$LOG.info("World loading finished normally ({} ms)", elapsed);
             }
 
             this.zelesta$worldStarted = false;
             this.zelesta$firstDoneCheck = 0L;
             this.zelesta$failsafeLogged = false;
         } else if (this.zelesta$worldStarted) {
-            long i = System.currentTimeMillis();
+            long now = System.currentTimeMillis();
             if (this.zelesta$firstDoneCheck == 0L) {
-                this.zelesta$firstDoneCheck = i;
-            } else if (i - this.zelesta$firstDoneCheck >= 45000L) {
+                this.zelesta$firstDoneCheck = now;
+            } else if (now - this.zelesta$firstDoneCheck >= 45000L) {
                 if (!this.zelesta$failsafeLogged) {
                     this.zelesta$failsafeLogged = true;
-                    ClientChunkLoadProgress clientchunkloadprogress = (ClientChunkLoadProgress)(Object)this;
+                    ClientChunkLoadProgress clientChunkLoadProgress = (ClientChunkLoadProgress)(Object)this;
                     ZELESTA$LOG.warn(
                         "Loading screen stuck for over {} ms (hasProgress={}, progress={}), forcing it closed",
-                        new Object[]{45000L, clientchunkloadprogress.hasProgress(), clientchunkloadprogress.getLoadProgress()}
+                        new Object[]{45000L, clientChunkLoadProgress.hasProgress(), clientChunkLoadProgress.getLoadProgress()}
                     );
                 }
 
-                var1.setReturnValue(true);
+                cir.setReturnValue(true);
             }
         }
     }

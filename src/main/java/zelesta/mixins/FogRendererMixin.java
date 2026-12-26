@@ -20,14 +20,14 @@ public class FogRendererMixin {
         method = {"getFogColor"},
         at = {@At("RETURN")}
     )
-    private Vector4f tintFogColor(Vector4f var1) {
-        Vector4f vector4f = ShaderSkyRenderer.shaderFogColor(var1);
-        CustomFog customfog = CustomFog.get();
-        if (customfog != null && customfog.overridesColor()) {
-            vector4f = customfog.applyToVanilla(var1);
+    private Vector4f tintFogColor(Vector4f vector4f) {
+        Vector4f vector4f2 = ShaderSkyRenderer.shaderFogColor(vector4f);
+        CustomFog customFog = CustomFog.get();
+        if (customFog != null && customFog.overridesColor()) {
+            vector4f2 = customFog.applyToVanilla(vector4f);
         }
 
-        return vector4f;
+        return vector4f2;
     }
 
     @WrapOperation(
@@ -38,25 +38,25 @@ public class FogRendererMixin {
         )}
     )
     private void scaleFogDistance(
-        FogRenderer var1,
-        ByteBuffer var2,
+        FogRenderer fogRenderer,
+        ByteBuffer buffer,
         int var3,
-        Vector4f var4,
+        Vector4f vector4f,
         float var5,
         float var6,
         float var7,
-        float var8,
+        float environmentalEnd,
         float var9,
         float var10,
-        Operation<Void> var11
+        Operation<Void> operation
     ) {
-        CustomFog customfog = CustomFog.get();
-        if (customfog != null && customfog.paintsVanilla()) {
-            float f = customfog.distance.getValue();
-            var8 = Math.min(var8, Math.max(4.0F, f));
-            var7 = Math.min(customfog.fogStart(var8, f), var8 - 1.0F);
+        CustomFog customFog = CustomFog.get();
+        if (customFog != null && customFog.paintsVanilla()) {
+            float distance = customFog.distance.getValue();
+            environmentalEnd = Math.min(environmentalEnd, Math.max(4.0F, distance));
+            var7 = Math.min(customFog.fogStart(environmentalEnd, distance), environmentalEnd - 1.0F);
         }
 
-        var11.call(new Object[]{var1, var2, var3, var4, var5, var6, var7, var8, var9, var10});
+        operation.call(new Object[]{fogRenderer, buffer, var3, vector4f, var5, var6, var7, environmentalEnd, var9, var10});
     }
 }

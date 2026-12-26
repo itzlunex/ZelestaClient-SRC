@@ -26,7 +26,7 @@ public class Sprint extends Module {
     }
 
     @Subscribe
-    public void onEvent(UpdateEvent var1) {
+    public void onEvent(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             if (!mc.player.isAlive()) {
                 this.tick += 2;
@@ -55,7 +55,7 @@ public class Sprint extends Module {
     }
 
     @Subscribe
-    public void onEvent(WorldLoadEvent var1) {
+    public void onEvent(WorldLoadEvent worldLoadEvent) {
         this.tick += 4;
     }
 

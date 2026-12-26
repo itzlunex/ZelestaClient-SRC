@@ -10,13 +10,13 @@ public class ScreenMouseReleaseEvent extends Event {
     private final double mouseX;
     private final double mouseY;
     private final int button;
-    private final Screen screen;
+    private final Screen screen3;
 
-    public ScreenMouseReleaseEvent(double var1, double var3, int var5, Screen var6) {
-        this.mouseX = var1;
-        this.mouseY = var3;
-        this.button = var5;
-        this.screen = var6;
+    public ScreenMouseReleaseEvent(double mouseX, double mouseY, int button, Screen screen) {
+        this.mouseX = mouseX;
+        this.mouseY = mouseY;
+        this.button = button;
+        this.screen3 = screen;
     }
 
     public double getMouseX() {
@@ -32,6 +32,6 @@ public class ScreenMouseReleaseEvent extends Event {
     }
 
     public Screen getScreen() {
-        return this.screen;
+        return this.screen3;
     }
 }

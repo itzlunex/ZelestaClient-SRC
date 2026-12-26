@@ -13,24 +13,24 @@ public class BootFarewellOverlay extends Overlay {
     private final BootBackground.Inner_cg innerCg = new BootBackground.Inner_cg(2000000000L);
     private boolean flag;
 
-    public BootFarewellOverlay(MinecraftClient var1) {
-        this.minecraftClient = var1;
+    public BootFarewellOverlay(MinecraftClient client) {
+        this.minecraftClient = client;
     }
 
-    public void render(DrawContext var1, int var2, int var3, float var4) {
+    public void render(DrawContext context, int var2, int var3, float var4) {
         if (this.minecraftClient.isPaused()) {
             this.minecraftClient.getSoundManager().resumeAll();
         }
 
-        float f = this.innerCg.advance();
-        if (!this.flag && f >= 150.0F) {
+        float advance = this.innerCg.advance();
+        if (!this.flag && advance >= 150.0F) {
             this.flag = true;
             BootManager.playIntro("boot_farewell");
         }
 
-        BootBackground.background(var1, BootBackground.smooth(f / 260.0F));
-        BootBackground.farewell(var1, f);
-        if (f >= 2450.0F || BootManager.shouldSkipFarewell()) {
+        BootBackground.background(context, BootBackground.smooth(advance / 260.0F));
+        BootBackground.farewell(context, advance);
+        if (advance >= 2450.0F || BootManager.shouldSkipFarewell()) {
             BootManager.finishFarewell();
             if (this.minecraftClient.getOverlay() == this) {
                 this.minecraftClient.setOverlay(null);

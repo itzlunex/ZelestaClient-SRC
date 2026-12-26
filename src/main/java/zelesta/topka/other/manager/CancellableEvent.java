@@ -9,8 +9,8 @@ public class CancellableEvent extends Event implements Cancellable {
     private boolean cancelled;
 
     @Override
-    public void setCancelled(boolean var1) {
-        this.cancelled = var1;
+    public void setCancelled(boolean cancelled) {
+        this.cancelled = cancelled;
     }
 
     @Override

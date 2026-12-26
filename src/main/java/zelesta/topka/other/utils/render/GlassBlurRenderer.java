@@ -47,24 +47,24 @@ public final class GlassBlurRenderer {
     private static RenderPipeline renderPipeline;
     private static RenderPipeline renderPipeline2;
     private static final List<GpuBuffer> LIST = new ArrayList<>();
-    private static GpuBuffer gpuBuffer;
-    private static GpuBuffer gpuBuffer2;
-    private static GpuBuffer gpuBuffer3;
+    private static GpuBuffer buffer;
+    private static GpuBuffer buffer2;
+    private static GpuBuffer buffer3;
     private static ByteBuffer byteBuffer;
-    private static GpuTexture gpuTexture;
-    private static GpuTextureView gpuTextureView;
-    private static GpuTexture gpuTexture2;
-    private static GpuTextureView gpuTextureView2;
+    private static GpuTexture texture;
+    private static GpuTextureView textureView;
+    private static GpuTexture texture2;
+    private static GpuTextureView textureView2;
     private static int intValue;
     private static int intValue2;
-    private static int intValue3;
-    private static int intValue4;
+    private static int halfTextureWidth;
+    private static int halfTextureHeight;
     private static boolean flag;
-    private static long longValue = -1L;
+    private static long frameToken = -1L;
     private static float floatValue;
     private static final List<GlassBlurRenderer.Data_kx> LIST_2 = new ArrayList<>();
 
-    private static GpuBuffer priv_osr(int var0) {
+    private static GpuBuffer uniformBuffer(int var0) {
         while (LIST.size() <= var0) {
             int i = LIST.size();
             LIST.add(RenderSystem.getDevice().createBuffer(() -> "client:tint_glass_uniforms_" + i, 136, 4256L));
@@ -73,69 +73,69 @@ public final class GlassBlurRenderer {
         return LIST.get(var0);
     }
 
-    private static void priv_ysr(
-        CommandEncoder var0, GpuTextureView var1, GpuSampler var2, int var3, int var4, float var5, List<GlassBlurRenderer.Inner_jg> var6, float var7
+    private static void drawBlurPass(
+        CommandEncoder commandEncoder, GpuTextureView textureView3, GpuSampler gpuSampler, int halfTextureWidth, int halfTextureHeight, float var5, List<GlassBlurRenderer.Inner_jg> list, float var7
     ) {
-        if (renderPipeline2 != null && gpuBuffer != null && gpuBuffer2 != null && gpuTextureView != null && gpuTextureView2 != null) {
-            float f = Math.max(var5, 0.0F) / 2.0F * (priv_guiScale() / 2.0F);
+        if (renderPipeline2 != null && buffer != null && buffer2 != null && textureView != null && textureView2 != null) {
+            float f = Math.max(var5, 0.0F) / 2.0F * (guiScale() / 2.0F);
             if (f < 0.5F) {
                 f = 0.5F;
             }
 
             int i = (int)Math.ceil((double)f) + 1;
-            priv_aasr(var0, var1, gpuTextureView, var2, var3, var4, f, 1.0F, 0.0F, gpuBuffer, var6, var7, i);
-            priv_aasr(var0, gpuTextureView, gpuTextureView2, var2, var3, var4, f, 0.0F, 1.0F, gpuBuffer2, var6, var7, 0);
+            drawCopyPass(commandEncoder, textureView3, textureView, gpuSampler, halfTextureWidth, halfTextureHeight, f, 1.0F, 0.0F, buffer, list, var7, i);
+            drawCopyPass(commandEncoder, textureView, textureView2, gpuSampler, halfTextureWidth, halfTextureHeight, f, 0.0F, 1.0F, buffer2, list, var7, 0);
         }
     }
 
-    private static List<GlassBlurRenderer.Inner_jg> priv_vsr(List<GlassBlurRenderer.Data_kx> var0, float var1) {
-        ArrayList arraylist = new ArrayList();
+    private static List<GlassBlurRenderer.Inner_jg> mergeRegions(List<GlassBlurRenderer.Data_kx> list, float var1) {
+        ArrayList list2 = new ArrayList();
 
-        for (int i = 0; i < var0.size(); i++) {
-            GlassBlurRenderer.Inner_jg glassblurrenderer$inner_jg = new GlassBlurRenderer.Inner_jg(i, var0.get(i));
+        for (int i = 0; i < list.size(); i++) {
+            GlassBlurRenderer.Inner_jg inner = new GlassBlurRenderer.Inner_jg(i, list.get(i));
             boolean flagx = true;
 
             while (flagx) {
                 flagx = false;
 
-                for (int j = arraylist.size() - 1; j >= 0; j--) {
-                    if (glassblurrenderer$inner_jg.priv_nsp((GlassBlurRenderer.Inner_jg)arraylist.get(j), var1)) {
-                        glassblurrenderer$inner_jg.priv_ysp((GlassBlurRenderer.Inner_jg)arraylist.remove(j));
+                for (int j = list2.size() - 1; j >= 0; j--) {
+                    if (inner.overlaps((GlassBlurRenderer.Inner_jg)list2.get(j), var1)) {
+                        inner.merge((GlassBlurRenderer.Inner_jg)list2.remove(j));
                         flagx = true;
                     }
                 }
             }
 
-            arraylist.add(glassblurrenderer$inner_jg);
+            list2.add(inner);
         }
 
-        return arraylist;
+        return list2;
     }
 
-    private static void priv_usr(int var0, float var1) {
+    private static void renderPanels(int to, float var1) {
         if (!LIST_2.isEmpty()) {
             Batch2D.flushPending();
-            priv_bbsr();
-            if (renderPipeline != null && renderPipeline2 != null && gpuBuffer != null && gpuBuffer2 != null && gpuBuffer3 != null) {
-                MinecraftClient minecraftclient = MinecraftClient.getInstance();
-                Framebuffer framebuffer = minecraftclient.getFramebuffer();
+            ensurePipelines();
+            if (renderPipeline != null && renderPipeline2 != null && buffer != null && buffer2 != null && buffer3 != null) {
+                MinecraftClient client = MinecraftClient.getInstance();
+                Framebuffer framebuffer = client.getFramebuffer();
                 if (framebuffer != null && framebuffer.getColorAttachment() != null) {
-                    int i = framebuffer.textureWidth;
-                    int j = framebuffer.textureHeight;
-                    if (i > 0 && j > 0) {
-                        GpuTextureView gputextureview = SceneSnapshot.ensureSnapshot(minecraftclient);
-                        if (gputextureview == null) {
+                    int textureWidth = framebuffer.textureWidth;
+                    int textureHeight = framebuffer.textureHeight;
+                    if (textureWidth > 0 && textureHeight > 0) {
+                        GpuTextureView textureView = SceneSnapshot.ensureSnapshot(client);
+                        if (textureView == null) {
                             LIST_2.clear();
                         } else {
-                            int k = Math.max(1, i / 2);
-                            int l = Math.max(1, j / 2);
-                            priv_msr(k, l);
-                            float guiScale = priv_guiScale();
-                            float i1 = (float)i / guiScale;
-                            float j1 = (float)j / guiScale;
-                            Matrix4f matrix4f = new Matrix4f().setOrtho(0.0F, i1, j1, 0.0F, -1000.0F, 1000.0F);
-                            GpuSampler gpusampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
-                            CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
+                            int halfTextureWidth = Math.max(1, textureWidth / 2);
+                            int halfTextureHeight = Math.max(1, textureHeight / 2);
+                            ensureTextures(halfTextureWidth, halfTextureHeight);
+                            float guiScale = guiScale();
+                            float i1 = (float)textureWidth / guiScale;
+                            float j1 = (float)textureHeight / guiScale;
+                            Matrix4f matrix = new Matrix4f().setOrtho(0.0F, i1, j1, 0.0F, -1000.0F, 1000.0F);
+                            GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
+                            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                             try {
                                 float f = 0.0F;
@@ -147,30 +147,30 @@ public final class GlassBlurRenderer {
                                 }
 
                                 float f2 = f + 4.0F;
-                                List<GlassBlurRenderer.Inner_jg> list = priv_vsr(LIST_2, 2.0F * (f2 + f1));
-                                GpuTextureView gputextureview1 = gputextureview;
+                                List<GlassBlurRenderer.Inner_jg> list = mergeRegions(LIST_2, 2.0F * (f2 + f1));
+                                GpuTextureView textureView3 = textureView;
                                 if (f > 0.5F) {
-                                    if (longValue != SceneSnapshot.getFrameToken()) {
+                                    if (frameToken != SceneSnapshot.getFrameToken()) {
                                         floatValue = f;
-                                        longValue = SceneSnapshot.getFrameToken();
+                                        frameToken = SceneSnapshot.getFrameToken();
                                     }
 
-                                    priv_ysr(commandencoder, gputextureview, gpusampler, k, l, floatValue, list, f2 + 32.0F);
-                                    if (gpuTextureView2 != null) {
-                                        gputextureview1 = gpuTextureView2;
+                                    drawBlurPass(commandEncoder, textureView, gpuSampler, halfTextureWidth, halfTextureHeight, floatValue, list, f2 + 32.0F);
+                                    if (textureView2 != null) {
+                                        textureView3 = textureView2;
                                     }
                                 }
 
                                 int l1 = 0;
 
-                                for (GlassBlurRenderer.Inner_jg glassblurrenderer$inner_jg : list) {
-                                    if (priv_gsr(commandencoder, priv_osr(l1), matrix4f, i1, j1, LIST_2, glassblurrenderer$inner_jg, f2, f1, var0, var1)) {
+                                for (GlassBlurRenderer.Inner_jg inner : list) {
+                                    if (drawPanels(commandEncoder, uniformBuffer(l1), matrix, i1, j1, LIST_2, inner, f2, f1, to, var1)) {
                                         l1++;
                                     }
                                 }
 
-                                priv_fsr(commandencoder, framebuffer, gputextureview1, gpusampler, l1);
-                            } catch (Exception var25) {
+                                drawFullscreen(commandEncoder, framebuffer, textureView3, gpuSampler, l1);
+                            } catch (Exception exception) {
                             } finally {
                                 LIST_2.clear();
                             }
@@ -187,202 +187,202 @@ public final class GlassBlurRenderer {
         }
     }
 
-    private static void priv_wsr(ByteBuffer var0, float var1, float var2, float var3, float var4) {
-        var0.putFloat(var1).putFloat(var2).putFloat(var3).putFloat(var4);
+    private static void putVector(ByteBuffer buffer, float var1, float var2, float var3, float var4) {
+        buffer.putFloat(var1).putFloat(var2).putFloat(var3).putFloat(var4);
     }
 
     public static void drawWindow(
-        float var0, float var1, float var2, float var3, float var4, float var5, float var6, int var7, int var8, float var9, float var10
+        float x, float y, float width, float height, float radius, float blur, float alpha, int surface, int to, float tintAlpha, float var10
     ) {
         flush();
         requestOverlayGlass(
-            var0,
-            var1,
-            var2,
-            var3,
-            var4,
-            var5,
-            var6,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            blur,
+            alpha,
             0.0F,
-            (float)(var7 >> 16 & 0xFF) / 255.0F,
-            (float)(var7 >> 8 & 0xFF) / 255.0F,
-            (float)(var7 & 0xFF) / 255.0F,
-            var9
+            (float)(surface >> 16 & 0xFF) / 255.0F,
+            (float)(surface >> 8 & 0xFF) / 255.0F,
+            (float)(surface & 0xFF) / 255.0F,
+            tintAlpha
         );
-        priv_usr(var8, var10 * priv_overlayToGui());
+        renderPanels(to, var10 * guiUnit());
     }
 
-    private static void priv_msr(int var0, int var1) {
-        if (gpuTexture == null || gpuTexture2 == null || var0 != intValue3 || var1 != intValue4) {
-            priv_nsr();
+    private static void ensureTextures(int halfTextureWidth2, int halfTextureHeight2) {
+        if (texture == null || texture2 == null || halfTextureWidth2 != halfTextureWidth || halfTextureHeight2 != halfTextureHeight) {
+            closeTextures();
             byte b0 = 12;
-            gpuTexture = RenderSystem.getDevice().createTexture(() -> "client:tint_blur_sep_a", b0, TextureFormat.RGBA8, var0, var1, 1, 1);
-            gpuTextureView = RenderSystem.getDevice().createTextureView(gpuTexture);
-            gpuTexture2 = RenderSystem.getDevice().createTexture(() -> "client:tint_blur_sep_b", b0, TextureFormat.RGBA8, var0, var1, 1, 1);
-            gpuTextureView2 = RenderSystem.getDevice().createTextureView(gpuTexture2);
-            intValue3 = var0;
-            intValue4 = var1;
+            texture = RenderSystem.getDevice().createTexture(() -> "client:tint_blur_sep_a", b0, TextureFormat.RGBA8, halfTextureWidth2, halfTextureHeight2, 1, 1);
+            textureView = RenderSystem.getDevice().createTextureView(texture);
+            texture2 = RenderSystem.getDevice().createTexture(() -> "client:tint_blur_sep_b", b0, TextureFormat.RGBA8, halfTextureWidth2, halfTextureHeight2, 1, 1);
+            textureView2 = RenderSystem.getDevice().createTextureView(texture2);
+            halfTextureWidth = halfTextureWidth2;
+            halfTextureHeight = halfTextureHeight2;
         }
     }
 
-    private static boolean priv_gsr(
-        CommandEncoder var0,
-        GpuBuffer var1,
-        Matrix4f var2,
+    private static boolean drawPanels(
+        CommandEncoder commandEncoder,
+        GpuBuffer gpuBuffer,
+        Matrix4f matrix,
         float var3,
         float var4,
-        List<GlassBlurRenderer.Data_kx> var5,
-        GlassBlurRenderer.Inner_jg var6,
+        List<GlassBlurRenderer.Data_kx> list,
+        GlassBlurRenderer.Inner_jg inner,
         float var7,
         float var8,
-        int var9,
+        int to,
         float var10
     ) {
-        float f = Math.max(0.0F, var6.floatValue - var7);
-        float f1 = Math.max(0.0F, var6.floatValue2 - var7);
-        float f2 = Math.min(var3, var6.floatValue3 + var7) - f;
-        float f3 = Math.min(var4, var6.floatValue4 + var7) - f1;
+        float f = Math.max(0.0F, inner.floatValue2 - var7);
+        float f1 = Math.max(0.0F, inner.floatValue3 - var7);
+        float f2 = Math.min(var3, inner.floatValue4 + var7) - f;
+        float f3 = Math.min(var4, inner.floatValue5 + var7) - f1;
         if (!(f2 <= 0.0F) && !(f3 <= 0.0F)) {
-            ByteBuffer bytebuffer = priv_lsr(4256);
-            bytebuffer.clear();
-            var2.get(bytebuffer);
-            bytebuffer.position(64);
-            bytebuffer.putFloat(f).putFloat(f1).putFloat(f2).putFloat(f3);
-            bytebuffer.putFloat(var3).putFloat(var4).putFloat(1.0F / var3).putFloat(1.0F / var4);
-            boolean flagx = GlassUi.isSmokeGlass();
-            boolean flag1 = !flagx && GlassUi.hasGlassOutline();
-            bytebuffer.putFloat(flagx ? 0.35F : 1.0F).putFloat(var8).putFloat(0.0F).putFloat(9.0F);
-            bytebuffer.putFloat((float)Long.bitCount(var6.longValue)).putFloat(1.0F).putFloat(0.0F).putFloat(flag1 ? 1.0F : 0.0F);
-            bytebuffer.putFloat(1.0F).putFloat(1.0F).putFloat(flagx ? 0.0F : 0.35F).putFloat(flagx ? 1.5F : 0.0F);
-            priv_wsr(bytebuffer, (float)(var9 >> 16 & 0xFF) / 255.0F, (float)(var9 >> 8 & 0xFF) / 255.0F, (float)(var9 & 0xFF) / 255.0F, var10);
-            long i = var6.longValue;
-            priv_psr(bytebuffer, var5, i, var1x -> priv_wsr(bytebuffer, var1x.x(), var1x.y(), var1x.width(), var1x.height()));
-            priv_psr(bytebuffer, var5, i, var1x -> priv_wsr(bytebuffer, var1x.multiply(), var1x.blurRadius(), var1x.alpha(), var1x.smoothing()));
-            priv_psr(bytebuffer, var5, i, var1x -> priv_wsr(bytebuffer, var1x.red(), var1x.green(), var1x.blue(), var1x.tintAlpha()));
-            priv_psr(bytebuffer, var5, i, var1x -> priv_wsr(bytebuffer, var1x.topLeft(), var1x.topRight(), var1x.bottomRight(), var1x.bottomLeft()));
-            bytebuffer.flip();
-            var0.writeToBuffer(var1.slice(0L, (long)bytebuffer.remaining()), bytebuffer);
+            ByteBuffer buffer = uniformData(4256);
+            buffer.clear();
+            matrix.get(buffer);
+            buffer.position(64);
+            buffer.putFloat(f).putFloat(f1).putFloat(f2).putFloat(f3);
+            buffer.putFloat(var3).putFloat(var4).putFloat(1.0F / var3).putFloat(1.0F / var4);
+            boolean isSmokeGlass = GlassUi.isSmokeGlass();
+            boolean flag1 = !isSmokeGlass && GlassUi.hasGlassOutline();
+            buffer.putFloat(isSmokeGlass ? 0.35F : 1.0F).putFloat(var8).putFloat(0.0F).putFloat(9.0F);
+            buffer.putFloat((float)Long.bitCount(inner.longValue)).putFloat(1.0F).putFloat(0.0F).putFloat(flag1 ? 1.0F : 0.0F);
+            buffer.putFloat(1.0F).putFloat(1.0F).putFloat(isSmokeGlass ? 0.0F : 0.35F).putFloat(isSmokeGlass ? 1.5F : 0.0F);
+            putVector(buffer, (float)(to >> 16 & 0xFF) / 255.0F, (float)(to >> 8 & 0xFF) / 255.0F, (float)(to & 0xFF) / 255.0F, var10);
+            long i = inner.longValue;
+            forEachSelected(buffer, list, i, data -> putVector(buffer, data.x(), data.y(), data.width(), data.height()));
+            forEachSelected(buffer, list, i, data -> putVector(buffer, data.multiply(), data.blurRadius(), data.alpha(), data.smoothing()));
+            forEachSelected(buffer, list, i, data -> putVector(buffer, data.red(), data.green(), data.blue(), data.tintAlpha()));
+            forEachSelected(buffer, list, i, data -> putVector(buffer, data.topLeft(), data.topRight(), data.bottomRight(), data.bottomLeft()));
+            buffer.flip();
+            commandEncoder.writeToBuffer(gpuBuffer.slice(0L, (long)buffer.remaining()), buffer);
             return true;
         } else {
             return false;
         }
     }
 
-    private static void priv_fsr(CommandEncoder var0, Framebuffer var1, GpuTextureView var2, GpuSampler var3, int var4) {
+    private static void drawFullscreen(CommandEncoder commandEncoder, Framebuffer framebuffer, GpuTextureView textureView, GpuSampler gpuSampler, int var4) {
         if (var4 != 0) {
-            RenderPass renderpass = var0.createRenderPass(
-                () -> "client:tint_glass_pass", var1.getColorAttachmentView(), OptionalInt.empty(), var1.getDepthAttachmentView(), OptionalDouble.empty()
+            RenderPass renderPass = commandEncoder.createRenderPass(
+                () -> "client:tint_glass_pass", framebuffer.getColorAttachmentView(), OptionalInt.empty(), framebuffer.getDepthAttachmentView(), OptionalDouble.empty()
             );
 
             try {
-                RenderStateGuard.apply(renderpass);
-                renderpass.setPipeline(renderPipeline);
-                renderpass.setVertexBuffer(0, gpuBuffer3);
-                renderpass.bindTexture("Sampler0", var2, var3);
+                RenderStateGuard.apply(renderPass);
+                renderPass.setPipeline(renderPipeline);
+                renderPass.setVertexBuffer(0, buffer3);
+                renderPass.bindTexture("Sampler0", textureView, gpuSampler);
 
                 for (int i = 0; i < var4; i++) {
-                    renderpass.setUniform("Uniforms", LIST.get(i));
-                    renderpass.draw(0, 6);
+                    renderPass.setUniform("Uniforms", LIST.get(i));
+                    renderPass.draw(0, 6);
                 }
-            } catch (Throwable var9) {
-                if (renderpass != null) {
+            } catch (Throwable throwable) {
+                if (renderPass != null) {
                     try {
-                        renderpass.close();
-                    } catch (Throwable var8) {
-                        var9.addSuppressed(var8);
+                        renderPass.close();
+                    } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                     }
                 }
 
-                throw var9;
+                throw throwable;
             }
 
-            if (renderpass != null) {
-                renderpass.close();
+            if (renderPass != null) {
+                renderPass.close();
             }
         }
     }
 
-    private static void priv_nsr() {
-        if (gpuTextureView != null) {
-            gpuTextureView.close();
-            gpuTextureView = null;
+    private static void closeTextures() {
+        if (textureView != null) {
+            textureView.close();
+            textureView = null;
         }
 
-        if (gpuTextureView2 != null) {
-            gpuTextureView2.close();
-            gpuTextureView2 = null;
+        if (textureView2 != null) {
+            textureView2.close();
+            textureView2 = null;
         }
 
-        if (gpuTexture != null) {
-            gpuTexture.close();
-            gpuTexture = null;
+        if (texture != null) {
+            texture.close();
+            texture = null;
         }
 
-        if (gpuTexture2 != null) {
-            gpuTexture2.close();
-            gpuTexture2 = null;
+        if (texture2 != null) {
+            texture2.close();
+            texture2 = null;
         }
     }
 
-    private static void priv_aasr(
-        CommandEncoder var0,
-        GpuTextureView var1,
-        GpuTextureView var2,
-        GpuSampler var3,
-        int var4,
-        int var5,
+    private static void drawCopyPass(
+        CommandEncoder commandEncoder,
+        GpuTextureView textureView,
+        GpuTextureView textureView2,
+        GpuSampler gpuSampler,
+        int halfTextureWidth,
+        int halfTextureHeight,
         float var6,
         float var7,
         float var8,
-        GpuBuffer var9,
-        List<GlassBlurRenderer.Inner_jg> var10,
+        GpuBuffer buffer,
+        List<GlassBlurRenderer.Inner_jg> list,
         float var11,
         int var12
     ) {
-        ByteBuffer bytebuffer = priv_lsr(256);
-        bytebuffer.clear();
-        bytebuffer.putFloat(1.0F / (float)var4).putFloat(1.0F / (float)var5).putFloat(var7).putFloat(var8);
-        bytebuffer.putFloat(var6).putFloat(0.0F).putFloat(0.0F).putFloat(0.0F);
-        bytebuffer.flip();
-        var0.writeToBuffer(var9.slice(0L, (long)bytebuffer.remaining()), bytebuffer);
-        RenderPass renderpass = var0.createRenderPass(() -> "client:tint_separable_blur", var2, OptionalInt.empty());
+        ByteBuffer buffer2 = uniformData(256);
+        buffer2.clear();
+        buffer2.putFloat(1.0F / (float)halfTextureWidth).putFloat(1.0F / (float)halfTextureHeight).putFloat(var7).putFloat(var8);
+        buffer2.putFloat(var6).putFloat(0.0F).putFloat(0.0F).putFloat(0.0F);
+        buffer2.flip();
+        commandEncoder.writeToBuffer(buffer.slice(0L, (long)buffer2.remaining()), buffer2);
+        RenderPass renderPass = commandEncoder.createRenderPass(() -> "client:tint_separable_blur", textureView2, OptionalInt.empty());
 
         try {
-            renderpass.setPipeline(renderPipeline2);
-            renderpass.setVertexBuffer(0, gpuBuffer3);
-            renderpass.setUniform("Uniforms", var9);
-            renderpass.bindTexture("Sampler0", var1, var3);
+            renderPass.setPipeline(renderPipeline2);
+            renderPass.setVertexBuffer(0, buffer3);
+            renderPass.setUniform("Uniforms", buffer);
+            renderPass.bindTexture("Sampler0", textureView, gpuSampler);
 
-            float scale = priv_guiScale() / 2.0F;
+            float scale = guiScale() / 2.0F;
 
-            for (GlassBlurRenderer.Inner_jg glassblurrenderer$inner_jg : var10) {
-                int i = Math.clamp((long)((int)Math.floor((double)((glassblurrenderer$inner_jg.floatValue - var11) * scale))), 0, var4);
-                int j = Math.clamp((long)((int)Math.ceil((double)((glassblurrenderer$inner_jg.floatValue3 + var11) * scale))), 0, var4);
-                int k = Math.clamp((long)((int)Math.floor((double)((glassblurrenderer$inner_jg.floatValue2 - var11) * scale)) - var12), 0, var5);
-                int l = Math.clamp((long)((int)Math.ceil((double)((glassblurrenderer$inner_jg.floatValue4 + var11) * scale)) + var12), 0, var5);
-                if (j > i && l > k) {
-                    renderpass.enableScissor(i, var5 - l, j - i, l - k);
-                    renderpass.draw(0, 6);
+            for (GlassBlurRenderer.Inner_jg inner : list) {
+                int clamped = Math.clamp((long)((int)Math.floor((double)((inner.floatValue2 - var11) * scale))), 0, halfTextureWidth);
+                int clamped2 = Math.clamp((long)((int)Math.ceil((double)((inner.floatValue4 + var11) * scale))), 0, halfTextureWidth);
+                int clamped3 = Math.clamp((long)((int)Math.floor((double)((inner.floatValue3 - var11) * scale)) - var12), 0, halfTextureHeight);
+                int clamped4 = Math.clamp((long)((int)Math.ceil((double)((inner.floatValue5 + var11) * scale)) + var12), 0, halfTextureHeight);
+                if (clamped2 > clamped && clamped4 > clamped3) {
+                    renderPass.enableScissor(clamped, halfTextureHeight - clamped4, clamped2 - clamped, clamped4 - clamped3);
+                    renderPass.draw(0, 6);
                 }
             }
-        } catch (Throwable var22) {
-            if (renderpass != null) {
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var21) {
-                    var22.addSuppressed(var21);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var22;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 
-    private static void priv_bbsr() {
+    private static void ensurePipelines() {
         if (!flag) {
             try {
                 renderPipeline2 = RenderPipelines.register(
@@ -413,21 +413,21 @@ public final class GlassBlurRenderer {
                         .withCull(false)
                         .build()
                 );
-                gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:tint_separable_blur_h", 136, 256L);
-                gpuBuffer2 = RenderSystem.getDevice().createBuffer(() -> "client:tint_separable_blur_v", 136, 256L);
-                ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-                bytebuffer.putInt(0);
-                bytebuffer.flip();
-                gpuBuffer3 = RenderSystem.getDevice().createBuffer(() -> "client:tint_dummy_vertex", 32, bytebuffer);
-                MemoryUtil.memFree(bytebuffer);
-                priv_lsr(4256);
+                buffer = RenderSystem.getDevice().createBuffer(() -> "client:tint_separable_blur_h", 136, 256L);
+                buffer2 = RenderSystem.getDevice().createBuffer(() -> "client:tint_separable_blur_v", 136, 256L);
+                ByteBuffer buffer = MemoryUtil.memAlloc(4);
+                buffer.putInt(0);
+                buffer.flip();
+                buffer3 = RenderSystem.getDevice().createBuffer(() -> "client:tint_dummy_vertex", 32, buffer);
+                MemoryUtil.memFree(buffer);
+                uniformData(4256);
                 flag = true;
-            } catch (Exception var1) {
+            } catch (Exception exception) {
             }
         }
     }
 
-    private static ByteBuffer priv_lsr(int var0) {
+    private static ByteBuffer uniformData(int var0) {
         if (byteBuffer == null || byteBuffer.capacity() < var0) {
             if (byteBuffer != null) {
                 MemoryUtil.memFree(byteBuffer);
@@ -439,16 +439,16 @@ public final class GlassBlurRenderer {
         return byteBuffer;
     }
 
-    private static void priv_psr(ByteBuffer var0, List<GlassBlurRenderer.Data_kx> var1, long var2, Consumer<GlassBlurRenderer.Data_kx> var4) {
+    private static void forEachSelected(ByteBuffer buffer, List<GlassBlurRenderer.Data_kx> list, long var2, Consumer<GlassBlurRenderer.Data_kx> consumer) {
         int i = 0;
 
         for (long j = var2; j != 0L; j &= j - 1L) {
-            var4.accept(var1.get(Long.numberOfTrailingZeros(j)));
+            consumer.accept(list.get(Long.numberOfTrailingZeros(j)));
             i++;
         }
 
         while (i < 64) {
-            priv_wsr(var0, 0.0F, 0.0F, 0.0F, 0.0F);
+            putVector(buffer, 0.0F, 0.0F, 0.0F, 0.0F);
             i++;
         }
     }
@@ -456,43 +456,43 @@ public final class GlassBlurRenderer {
     private GlassBlurRenderer() {
     }
 
-    private static float priv_guiScale() {
+    private static float guiScale() {
         return Math.max(1.0F, (float)MinecraftClient.getInstance().getWindow().getScaleFactor());
     }
 
-    private static float priv_overlayToGui() {
-        return 2.0F / priv_guiScale();
+    private static float guiUnit() {
+        return 2.0F / guiScale();
     }
 
     public static void requestOverlayGlass(
         float x, float y, float width, float height, float radius, float blur, float alpha, float smoothing, float red, float green, float blue, float tintAlpha
     ) {
-        float f = priv_overlayToGui();
-        requestGlass(x * f, y * f, width * f, height * f, radius * f, blur * f, alpha, smoothing * f, red, green, blue, tintAlpha);
+        float guiUnit = guiUnit();
+        requestGlass(x * guiUnit, y * guiUnit, width * guiUnit, height * guiUnit, radius * guiUnit, blur * guiUnit, alpha, smoothing * guiUnit, red, green, blue, tintAlpha);
     }
 
     public static void shutdown() {
-        for (GpuBuffer gpubuffer : LIST) {
-            gpubuffer.close();
+        for (GpuBuffer gpuBuffer : LIST) {
+            gpuBuffer.close();
         }
 
         LIST.clear();
-        if (gpuBuffer != null) {
-            gpuBuffer.close();
-            gpuBuffer = null;
+        if (buffer != null) {
+            buffer.close();
+            buffer = null;
         }
 
-        if (gpuBuffer2 != null) {
-            gpuBuffer2.close();
-            gpuBuffer2 = null;
+        if (buffer2 != null) {
+            buffer2.close();
+            buffer2 = null;
         }
 
-        if (gpuBuffer3 != null) {
-            gpuBuffer3.close();
-            gpuBuffer3 = null;
+        if (buffer3 != null) {
+            buffer3.close();
+            buffer3 = null;
         }
 
-        priv_nsr();
+        closeTextures();
         if (byteBuffer != null) {
             MemoryUtil.memFree(byteBuffer);
             byteBuffer = null;
@@ -501,13 +501,13 @@ public final class GlassBlurRenderer {
         LIST_2.clear();
         intValue = 0;
         intValue2 = 0;
-        intValue3 = 0;
-        intValue4 = 0;
+        halfTextureWidth = 0;
+        halfTextureHeight = 0;
         flag = false;
     }
 
     public static void flush() {
-        priv_usr(0, 0.0F);
+        renderPanels(0, 0.0F);
     }
 
     public static boolean hasPending() {
@@ -515,43 +515,43 @@ public final class GlassBlurRenderer {
     }
 
     public static void requestMultiplyGlass(
-        float var0,
-        float var1,
-        float var2,
-        float var3,
+        float x,
+        float y,
+        float width,
+        float height,
         float var4,
         float var5,
         float var6,
         float var7,
-        float var8,
-        float var9,
-        float var10,
-        float var11,
-        float var12,
-        float var13
+        float blurRadius,
+        float alpha,
+        float smoothing,
+        float red,
+        float green,
+        float blue
     ) {
-        if (!(var9 <= 0.001F) && !(var2 <= 0.0F) && !(var3 <= 0.0F)) {
+        if (!(alpha <= 0.001F) && !(width <= 0.0F) && !(height <= 0.0F)) {
             if (LIST_2.size() >= 64) {
                 flush();
             }
 
-            float f = Math.min(var2, var3) * 0.5F;
+            float f = Math.min(width, height) * 0.5F;
             LIST_2.add(
                 new GlassBlurRenderer.Data_kx(
-                    var0,
-                    var1,
-                    var2,
-                    var3,
+                    x,
+                    y,
+                    width,
+                    height,
                     Math.min(var4, f),
                     Math.min(var5, f),
                     Math.min(var6, f),
                     Math.min(var7, f),
-                    var8,
-                    var9,
-                    var10,
-                    var11,
-                    var12,
-                    var13,
+                    blurRadius,
+                    alpha,
+                    smoothing,
+                    red,
+                    green,
+                    blue,
                     1.0F,
                     1.0F
                 )
@@ -564,45 +564,45 @@ public final class GlassBlurRenderer {
     }
 
     public static void requestGlass(
-        float var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, float var10, float var11
+        float x, float y, float width, float height, float radius, float blurRadius, float alpha, float smoothing, float red, float green, float blue, float tintAlpha
     ) {
-        if (!(var6 <= 0.001F) && !(var2 <= 0.0F) && !(var3 <= 0.0F)) {
+        if (!(alpha <= 0.001F) && !(width <= 0.0F) && !(height <= 0.0F)) {
             if (LIST_2.size() >= 64) {
                 flush();
             }
 
-            float f = Math.min(var4, Math.min(var2, var3) * 0.5F);
-            LIST_2.add(new GlassBlurRenderer.Data_kx(var0, var1, var2, var3, f, f, f, f, var5, var6, var7, var8, var9, var10, var11, 0.0F));
+            float f = Math.min(radius, Math.min(width, height) * 0.5F);
+            LIST_2.add(new GlassBlurRenderer.Data_kx(x, y, width, height, f, f, f, f, blurRadius, alpha, smoothing, red, green, blue, tintAlpha, 0.0F));
         }
     }
 
-    public static void requestGlass(float var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        requestGlass(var0, var1, var2, var3, var4, var5, var6, var7, 0.0F, 0.0F, 0.0F, var8);
+    public static void requestGlass(float x, float y, float width, float height, float radius, float blurRadius, float getAlpha, float smoothing, float tintAlpha) {
+        requestGlass(x, y, width, height, radius, blurRadius, getAlpha, smoothing, 0.0F, 0.0F, 0.0F, tintAlpha);
     }
 
     public static void requestGlass(
-        float var0,
-        float var1,
-        float var2,
-        float var3,
-        float var4,
-        float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        float var11,
-        float var12,
-        float var13,
-        float var14
+        float x,
+        float y,
+        float width,
+        float height,
+        float topLeft,
+        float topRight,
+        float bottomRight,
+        float bottomLeft,
+        float blurRadius,
+        float alpha,
+        float smoothing,
+        float red,
+        float green,
+        float blue,
+        float tintAlpha
     ) {
-        if (!(var9 <= 0.001F) && !(var2 <= 0.0F) && !(var3 <= 0.0F)) {
+        if (!(alpha <= 0.001F) && !(width <= 0.0F) && !(height <= 0.0F)) {
             if (LIST_2.size() >= 64) {
                 flush();
             }
 
-            LIST_2.add(new GlassBlurRenderer.Data_kx(var0, var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, var13, var14, 0.0F));
+            LIST_2.add(new GlassBlurRenderer.Data_kx(x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, blurRadius, alpha, smoothing, red, green, blue, tintAlpha, 0.0F));
         }
     }
 
@@ -630,32 +630,32 @@ public final class GlassBlurRenderer {
     @Environment(EnvType.CLIENT)
     private static final class Inner_jg {
         private long longValue;
-        private float floatValue;
         private float floatValue2;
         private float floatValue3;
         private float floatValue4;
+        private float floatValue5;
 
-        private void priv_ysp(GlassBlurRenderer.Inner_jg var1) {
-            this.longValue = this.longValue | var1.longValue;
-            this.floatValue = Math.min(this.floatValue, var1.floatValue);
-            this.floatValue2 = Math.min(this.floatValue2, var1.floatValue2);
-            this.floatValue3 = Math.max(this.floatValue3, var1.floatValue3);
-            this.floatValue4 = Math.max(this.floatValue4, var1.floatValue4);
+        private void merge(GlassBlurRenderer.Inner_jg inner) {
+            this.longValue = this.longValue | inner.longValue;
+            this.floatValue2 = Math.min(this.floatValue2, inner.floatValue2);
+            this.floatValue3 = Math.min(this.floatValue3, inner.floatValue3);
+            this.floatValue4 = Math.max(this.floatValue4, inner.floatValue4);
+            this.floatValue5 = Math.max(this.floatValue5, inner.floatValue5);
         }
 
-        private boolean priv_nsp(GlassBlurRenderer.Inner_jg var1, float var2) {
-            return this.floatValue - var2 < var1.floatValue3
-                && var1.floatValue - var2 < this.floatValue3
-                && this.floatValue2 - var2 < var1.floatValue4
-                && var1.floatValue2 - var2 < this.floatValue4;
+        private boolean overlaps(GlassBlurRenderer.Inner_jg inner, float var2) {
+            return this.floatValue2 - var2 < inner.floatValue4
+                && inner.floatValue2 - var2 < this.floatValue4
+                && this.floatValue3 - var2 < inner.floatValue5
+                && inner.floatValue3 - var2 < this.floatValue5;
         }
 
-        private Inner_jg(int var1, GlassBlurRenderer.Data_kx var2) {
+        private Inner_jg(int var1, GlassBlurRenderer.Data_kx data) {
             this.longValue = 1L << var1;
-            this.floatValue = var2.x();
-            this.floatValue2 = var2.y();
-            this.floatValue3 = var2.x() + var2.width();
-            this.floatValue4 = var2.y() + var2.height();
+            this.floatValue2 = data.x();
+            this.floatValue3 = data.y();
+            this.floatValue4 = data.x() + data.width();
+            this.floatValue5 = data.y() + data.height();
         }
     }
 }

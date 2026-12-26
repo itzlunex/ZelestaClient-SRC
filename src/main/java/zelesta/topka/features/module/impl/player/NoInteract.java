@@ -64,16 +64,16 @@ public class NoInteract extends Module {
     );
     private final ModeSetting when = new ModeSetting(this, "When", "Holding item", "Aura target", "Always");
 
-    public ActionResult interact(ClientPlayerEntity var1, Hand var2, BlockHitResult var3, Supplier<ActionResult> var4) {
-        if (mc.world != null && this.priv_lgr(mc.world.getBlockState(var3.getBlockPos()).getBlock()) && this.priv_pgr(var1)) {
-            ItemStack itemstack = var1.getStackInHand(var2);
-            if (!itemstack.isEmpty() && !this.priv_wgr(itemstack)) {
-                return var1.isSneaking() ? var4.get() : this.priv_fgr(var1, var4);
+    public ActionResult interact(ClientPlayerEntity player, Hand hand, BlockHitResult hit, Supplier<ActionResult> supplier) {
+        if (mc.world != null && this.isProtectedBlock(mc.world.getBlockState(hit.getBlockPos()).getBlock()) && this.isConditionMet(player)) {
+            ItemStack stackInHand = player.getStackInHand(hand);
+            if (!stackInHand.isEmpty() && !this.isProtectedItem(stackInHand)) {
+                return player.isSneaking() ? supplier.get() : this.interactWhileSneaking(player, supplier);
             } else {
                 return ActionResult.PASS;
             }
         } else {
-            return var4.get();
+            return supplier.get();
         }
     }
 
@@ -81,64 +81,64 @@ public class NoInteract extends Module {
         return Modules.get(NoInteract.class);
     }
 
-    private boolean priv_wgr(ItemStack var1) {
-        return var1.contains(DataComponentTypes.CONSUMABLE)
-            || var1.isOf(Items.ENDER_PEARL)
-            || var1.isOf(Items.SPLASH_POTION)
-            || var1.isOf(Items.LINGERING_POTION);
+    private boolean isProtectedItem(ItemStack stack) {
+        return stack.contains(DataComponentTypes.CONSUMABLE)
+            || stack.isOf(Items.ENDER_PEARL)
+            || stack.isOf(Items.SPLASH_POTION)
+            || stack.isOf(Items.LINGERING_POTION);
     }
 
-    private ActionResult priv_fgr(ClientPlayerEntity var1, Supplier<ActionResult> var2) {
-        PlayerInput playerinput = var1.input.playerInput;
-        PlayerInput playerinput1 = new PlayerInput(
-            playerinput.forward(),
-            playerinput.backward(),
-            playerinput.left(),
-            playerinput.right(),
-            playerinput.jump(),
+    private ActionResult interactWhileSneaking(ClientPlayerEntity player, Supplier<ActionResult> supplier) {
+        PlayerInput playerInput = player.input.playerInput;
+        PlayerInput playerInput2 = new PlayerInput(
+            playerInput.forward(),
+            playerInput.backward(),
+            playerInput.left(),
+            playerInput.right(),
+            playerInput.jump(),
             true,
-            playerinput.sprint()
+            playerInput.sprint()
         );
-        var1.networkHandler.sendPacket(new PlayerInputC2SPacket(playerinput1));
-        var1.input.playerInput = playerinput1;
+        player.networkHandler.sendPacket(new PlayerInputC2SPacket(playerInput2));
+        player.input.playerInput = playerInput2;
 
-        ActionResult actionresult;
+        ActionResult actionResult;
         try {
-            actionresult = var2.get();
+            actionResult = supplier.get();
         } finally {
-            var1.input.playerInput = playerinput;
-            var1.networkHandler.sendPacket(new PlayerInputC2SPacket(playerinput));
+            player.input.playerInput = playerInput;
+            player.networkHandler.sendPacket(new PlayerInputC2SPacket(playerInput));
         }
 
-        return actionresult;
+        return actionResult;
     }
 
-    private boolean priv_lgr(Block var1) {
-        if (var1 instanceof AbstractChestBlock
-            || var1 instanceof BarrelBlock
-            || var1 instanceof ShulkerBoxBlock
-            || var1 instanceof HopperBlock
-            || var1 instanceof DispenserBlock
-            || var1 instanceof AbstractFurnaceBlock
-            || var1 instanceof BrewingStandBlock
-            || var1 instanceof CrafterBlock) {
+    private boolean isProtectedBlock(Block block) {
+        if (block instanceof AbstractChestBlock
+            || block instanceof BarrelBlock
+            || block instanceof ShulkerBoxBlock
+            || block instanceof HopperBlock
+            || block instanceof DispenserBlock
+            || block instanceof AbstractFurnaceBlock
+            || block instanceof BrewingStandBlock
+            || block instanceof CrafterBlock) {
             return this.blocks.getValue("Containers");
-        } else if (var1 instanceof DoorBlock || var1 instanceof TrapdoorBlock || var1 instanceof FenceGateBlock) {
+        } else if (block instanceof DoorBlock || block instanceof TrapdoorBlock || block instanceof FenceGateBlock) {
             return this.blocks.getValue("Doors");
-        } else if (!(var1 instanceof ButtonBlock)
-            && !(var1 instanceof LeverBlock)
-            && !(var1 instanceof RepeaterBlock)
-            && !(var1 instanceof ComparatorBlock)
-            && !(var1 instanceof NoteBlock)
-            && !(var1 instanceof DaylightDetectorBlock)) {
-            return !(var1 instanceof CraftingTableBlock)
-                    && !(var1 instanceof AnvilBlock)
-                    && !(var1 instanceof EnchantingTableBlock)
-                    && !(var1 instanceof GrindstoneBlock)
-                    && !(var1 instanceof LoomBlock)
-                    && !(var1 instanceof CartographyTableBlock)
-                    && !(var1 instanceof StonecutterBlock)
-                    && !(var1 instanceof BeaconBlock)
+        } else if (!(block instanceof ButtonBlock)
+            && !(block instanceof LeverBlock)
+            && !(block instanceof RepeaterBlock)
+            && !(block instanceof ComparatorBlock)
+            && !(block instanceof NoteBlock)
+            && !(block instanceof DaylightDetectorBlock)) {
+            return !(block instanceof CraftingTableBlock)
+                    && !(block instanceof AnvilBlock)
+                    && !(block instanceof EnchantingTableBlock)
+                    && !(block instanceof GrindstoneBlock)
+                    && !(block instanceof LoomBlock)
+                    && !(block instanceof CartographyTableBlock)
+                    && !(block instanceof StonecutterBlock)
+                    && !(block instanceof BeaconBlock)
                 ? false
                 : this.blocks.getValue("Workstations");
         } else {
@@ -146,13 +146,13 @@ public class NoInteract extends Module {
         }
     }
 
-    private boolean priv_pgr(ClientPlayerEntity var1) {
+    private boolean isConditionMet(ClientPlayerEntity player) {
         if (this.when.is("Always")) {
             return true;
         } else {
             return this.when.is("Aura target")
                 ? AttackAura.get().isEnabled() && AttackAura.target != null
-                : this.priv_wgr(var1.getMainHandStack()) || this.priv_wgr(var1.getOffHandStack());
+                : this.isProtectedItem(player.getMainHandStack()) || this.isProtectedItem(player.getOffHandStack());
         }
     }
 }

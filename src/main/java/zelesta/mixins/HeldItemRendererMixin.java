@@ -27,12 +27,12 @@ public abstract class HeldItemRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$beginMeleeHands(float var1, MatrixStack var2, OrderedRenderCommandQueue var3, ClientPlayerEntity var4, int var5, CallbackInfo var6) {
-        if (OmnitrixState.rendersHands() && (HandEffectsPipeline.isRenderingMask() || OmnitrixRenderer.INSTANCE.render(var4, var2, var3, var5))) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            minecraftclient.gameRenderer.getEntityRenderDispatcher().render();
-            minecraftclient.getBufferBuilders().getEntityVertexConsumers().draw();
-            var6.cancel();
+    private void zelesta$beginMeleeHands(float var1, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, ClientPlayerEntity player, int var5, CallbackInfo ci) {
+        if (OmnitrixState.rendersHands() && (HandEffectsPipeline.isRenderingMask() || OmnitrixRenderer.INSTANCE.render(player, matrices, orderedRenderCommandQueue, var5))) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            client.gameRenderer.getEntityRenderDispatcher().render();
+            client.getBufferBuilders().getEntityVertexConsumers().draw();
+            ci.cancel();
         } else {
             MeleeRenderer.beginHands();
         }
@@ -46,8 +46,8 @@ public abstract class HeldItemRendererMixin {
         )},
         require = 1
     )
-    private void zelesta$endMeleeHands(float var1, MatrixStack var2, OrderedRenderCommandQueue var3, ClientPlayerEntity var4, int var5, CallbackInfo var6) {
-        MeleeRenderer.flushHandItem((HeldItemRenderer)(Object)this, var4, var2, var3, var5);
+    private void zelesta$endMeleeHands(float var1, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, ClientPlayerEntity player, int var5, CallbackInfo ci) {
+        MeleeRenderer.flushHandItem((HeldItemRenderer)(Object)this, player, matrices, orderedRenderCommandQueue, var5);
     }
 
     @Inject(
@@ -56,28 +56,28 @@ public abstract class HeldItemRendererMixin {
         cancellable = true
     )
     private void zelesta$renderMeleeSkin(
-        AbstractClientPlayerEntity var1,
+        AbstractClientPlayerEntity player,
         float var2,
         float var3,
-        Hand var4,
+        Hand offHand,
         float var5,
-        ItemStack var6,
+        ItemStack stackInHand,
         float var7,
-        MatrixStack var8,
-        OrderedRenderCommandQueue var9,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int var10,
-        CallbackInfo var11
+        CallbackInfo ci
     ) {
-        if (!var1.isUsingSpyglass()) {
-            if (MeleeRenderer.hidesEmptyMainHand(var1, var4, var6)) {
-                var11.cancel();
-            } else if (MeleeRenderer.rendersFirstPerson(var6)) {
-                float f = MeleeRenderer.holdsSkinnedItem(var4) ? 0.0F : var7;
-                if (MeleeRenderer.renderFirstPerson(var1, var4, var8, var9, var10, f)) {
-                    var11.cancel();
+        if (!player.isUsingSpyglass()) {
+            if (MeleeRenderer.hidesEmptyMainHand(player, offHand, stackInHand)) {
+                ci.cancel();
+            } else if (MeleeRenderer.rendersFirstPerson(stackInHand)) {
+                float f = MeleeRenderer.holdsSkinnedItem(offHand) ? 0.0F : var7;
+                if (MeleeRenderer.renderFirstPerson(player, offHand, matrices, orderedRenderCommandQueue, var10, f)) {
+                    ci.cancel();
                 }
-            } else if (MeleeRenderer.attachesHandItem(var1, var4, var6) && MeleeRenderer.deferHandItem(var6, var4, var7)) {
-                var11.cancel();
+            } else if (MeleeRenderer.attachesHandItem(player, offHand, stackInHand) && MeleeRenderer.deferHandItem(stackInHand, offHand, var7)) {
+                ci.cancel();
             }
         }
     }

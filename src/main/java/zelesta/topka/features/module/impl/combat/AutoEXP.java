@@ -29,19 +29,19 @@ public class AutoEXP extends Module {
     public final NumberSetting delay = new NumberSetting(this, "Delay ticks", 1.0F, 0.0F, 5.0F, 1.0F);
     public final BooleanSetting onlyGround = new BooleanSetting(this, "Only on ground", false);
     public final BooleanSetting silentRotate = new BooleanSetting(this, "Rotate", true);
-    private int intValue;
+    private int delay2;
 
     public static AutoEXP get() {
         return Modules.get(AutoEXP.class);
     }
 
-    private boolean priv_dcu() {
-        EquipmentSlot[] aequipmentslot = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    private boolean needsRepair() {
+        EquipmentSlot[] equipmentSlots = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-        for (EquipmentSlot equipmentslot : aequipmentslot) {
-            ItemStack itemstack = mc.player.getEquippedStack(equipmentslot);
-            if (itemstack != null && !itemstack.isEmpty() && itemstack.isDamageable()) {
-                float f = (1.0F - (float)itemstack.getDamage() / (float)itemstack.getMaxDamage()) * 100.0F;
+        for (EquipmentSlot equipmentSlot : equipmentSlots) {
+            ItemStack equippedStack = mc.player.getEquippedStack(equipmentSlot);
+            if (equippedStack != null && !equippedStack.isEmpty() && equippedStack.isDamageable()) {
+                float f = (1.0F - (float)equippedStack.getDamage() / (float)equippedStack.getMaxDamage()) * 100.0F;
                 if (f < this.durabilityThreshold.getValue()) {
                     return true;
                 }
@@ -51,23 +51,23 @@ public class AutoEXP extends Module {
         return false;
     }
 
-    private void priv_rcu(int var1) {
-        Hand hand = var1 == 40 ? Hand.OFF_HAND : Hand.MAIN_HAND;
-        int i = mc.player.getInventory().getSelectedSlot();
-        boolean flag = hand == Hand.MAIN_HAND && i != var1;
+    private void throwBottle(int bottleSlot) {
+        Hand hand = bottleSlot == 40 ? Hand.OFF_HAND : Hand.MAIN_HAND;
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        boolean flag = hand == Hand.MAIN_HAND && selectedSlot != bottleSlot;
         if (flag) {
-            mc.player.getInventory().setSelectedSlot(var1);
+            mc.player.getInventory().setSelectedSlot(bottleSlot);
             mc.interactionManager.syncSelectedSlot();
         }
 
         mc.interactionManager.interactItem(mc.player, hand);
         if (flag) {
-            mc.player.getInventory().setSelectedSlot(i);
+            mc.player.getInventory().setSelectedSlot(selectedSlot);
             mc.interactionManager.syncSelectedSlot();
         }
     }
 
-    private int priv_qcu() {
+    private int findBottleSlot() {
         if (mc.player.getOffHandStack().isOf(Items.EXPERIENCE_BOTTLE)) {
             return 40;
         } else {
@@ -88,26 +88,26 @@ public class AutoEXP extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null && (!this.onlyGround.getValue() || mc.player.isOnGround())) {
-            if (this.intValue > 0) {
-                this.intValue--;
-            } else if (this.priv_dcu()) {
-                int i = this.priv_qcu();
-                if (i != -1) {
-                    if (i >= 9 && i < 36) {
-                        int j = mc.player.getInventory().getSelectedSlot();
-                        int k = mc.player.playerScreenHandler.syncId;
-                        mc.interactionManager.clickSlot(k, i, j, SlotActionType.SWAP, mc.player);
-                        i = j;
+            if (this.delay2 > 0) {
+                this.delay2--;
+            } else if (this.needsRepair()) {
+                int bottleSlot = this.findBottleSlot();
+                if (bottleSlot != -1) {
+                    if (bottleSlot >= 9 && bottleSlot < 36) {
+                        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+                        int syncId = mc.player.playerScreenHandler.syncId;
+                        mc.interactionManager.clickSlot(syncId, bottleSlot, selectedSlot, SlotActionType.SWAP, mc.player);
+                        bottleSlot = selectedSlot;
                     }
 
                     if (this.silentRotate.getValue()) {
                         RotationComponent.update(new Rotation(mc.player.getYaw(), 90.0F), 360.0F, 360.0F, 5, 4);
                     }
 
-                    this.priv_rcu(i);
-                    this.intValue = this.delay.getValue().intValue();
+                    this.throwBottle(bottleSlot);
+                    this.delay2 = this.delay.getValue().intValue();
                 }
             }
         }
@@ -116,6 +116,6 @@ public class AutoEXP extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        this.intValue = 0;
+        this.delay2 = 0;
     }
 }

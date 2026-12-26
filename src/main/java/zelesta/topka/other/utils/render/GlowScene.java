@@ -17,23 +17,23 @@ public final class GlowScene {
     private final MaskPipeline maskPipeline = new MaskPipeline(true);
     private final ShaderEspOutlinePipeline shaderEspOutlinePipeline = new ShaderEspOutlinePipeline();
     private final ShaderEspOutlinePipeline.Params params = new ShaderEspOutlinePipeline.Params();
-    private GpuTexture gpuTexture;
-    private GpuTextureView gpuTextureView;
-    private GpuTexture gpuTexture2;
-    private GpuTextureView gpuTextureView2;
-    private GpuTexture gpuTexture3;
-    private GpuTextureView gpuTextureView3;
-    private GpuTexture gpuTexture4;
-    private GpuTextureView gpuTextureView4;
-    private GpuTexture gpuTexture5;
-    private GpuTextureView gpuTextureView5;
-    private int intValue = 0;
-    private int intValue2 = 0;
+    private GpuTexture texture;
+    private GpuTextureView textureView;
+    private GpuTexture texture2;
+    private GpuTextureView textureView2;
+    private GpuTexture texture3;
+    private GpuTextureView textureView3;
+    private GpuTexture texture4;
+    private GpuTextureView textureView4;
+    private GpuTexture texture5;
+    private GpuTextureView textureView5;
+    private int textureWidth = 0;
+    private int textureHeight = 0;
     private boolean flag = false;
 
     public void invalidate() {
         this.flag = false;
-        this.priv_erv();
+        this.closeTextures();
         this.maskPipeline.close();
         this.shaderEspOutlinePipeline.close();
     }
@@ -49,12 +49,12 @@ public final class GlowScene {
         return glowScene;
     }
 
-    public void finish(int var1, float var2, float var3, float var4, float var5) {
-        this.priv_zrv(var1, var2, var3, var4, var5, 0.55F, false, 1.0F);
+    public void finish(int var1, float glowRadius, float glowStrength, float glowFalloff, float opacity) {
+        this.renderGlow(var1, glowRadius, glowStrength, glowFalloff, opacity, 0.55F, false, 1.0F);
     }
 
-    public void finishMixed(float var1, float var2, float var3, float var4, float var5) {
-        this.priv_zrv(0, var1, var2, var3, var4, var5, false, 0.0F);
+    public void finishMixed(float glowRadius, float glowStrength, float glowFalloff, float opacity, float insideFade) {
+        this.renderGlow(0, glowRadius, glowStrength, glowFalloff, opacity, insideFade, false, 0.0F);
     }
 
     public boolean captureBefore() {
@@ -62,13 +62,13 @@ public final class GlowScene {
         if (framebuffer == null || framebuffer.getColorAttachment() == null) {
             return false;
         } else if (framebuffer.textureWidth > 0 && framebuffer.textureHeight > 0) {
-            this.priv_srv(framebuffer.textureWidth, framebuffer.textureHeight);
+            this.ensureTextures(framebuffer.textureWidth, framebuffer.textureHeight);
             if (framebuffer.getDepthAttachment() == null) {
                 return false;
             } else {
-                CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-                commandencoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.gpuTexture, 0, 0, 0, 0, 0, this.intValue, this.intValue2);
-                commandencoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.gpuTexture3, 0, 0, 0, 0, 0, this.intValue, this.intValue2);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                commandEncoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.texture, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
+                commandEncoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.texture3, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
                 this.flag = true;
                 return true;
             }
@@ -77,49 +77,49 @@ public final class GlowScene {
         }
     }
 
-    public void finishSolid(int var1, float var2, float var3, float var4, float var5, float var6) {
-        this.priv_zrv(var1, var2, var3, var4, var5, var6, true, 1.0F);
+    public void finishSolid(int color, float glowRadius, float glowStrength, float glowFalloff, float opacity, float insideFade) {
+        this.renderGlow(color, glowRadius, glowStrength, glowFalloff, opacity, insideFade, true, 1.0F);
     }
 
-    public void finishSolid(int var1, float var2, float var3, float var4, float var5) {
-        this.finishSolid(var1, var2, var3, var4, var5, 0.55F);
+    public void finishSolid(int color, float glowRadius, float glowStrength, float glowFalloff, float opacity) {
+        this.finishSolid(color, glowRadius, glowStrength, glowFalloff, opacity, 0.55F);
     }
 
-    private void priv_zrv(int var1, float var2, float var3, float var4, float var5, float var6, boolean var7, float var8) {
+    private void renderGlow(int color, float glowRadius, float glowStrength, float glowFalloff, float opacity, float insideFade, boolean solidColor, float var8) {
         if (this.flag) {
             this.flag = false;
             Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
             if (framebuffer != null && framebuffer.getColorAttachment() != null && framebuffer.getColorAttachmentView() != null) {
-                CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-                commandencoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.gpuTexture2, 0, 0, 0, 0, 0, this.intValue, this.intValue2);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                commandEncoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.texture2, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
                 if (framebuffer.getDepthAttachment() != null) {
-                    commandencoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.gpuTexture4, 0, 0, 0, 0, 0, this.intValue, this.intValue2);
+                    commandEncoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.texture4, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
                 }
 
                 this.maskPipeline
                     .createMask(
-                        this.gpuTextureView5,
-                        this.gpuTextureView,
-                        this.gpuTextureView2,
-                        this.gpuTextureView3,
-                        this.gpuTextureView4,
-                        this.intValue,
-                        this.intValue2,
-                        var1,
-                        var7,
+                        this.textureView5,
+                        this.textureView,
+                        this.textureView2,
+                        this.textureView3,
+                        this.textureView4,
+                        this.textureWidth,
+                        this.textureHeight,
+                        color,
+                        solidColor,
                         var8
                     );
-                this.params.color = GlowSprites.vivid(var1);
+                this.params.color = GlowSprites.vivid(color);
                 this.params.friendEnabled = false;
                 this.params.sourceColor = true;
-                this.params.solidColor = var7;
-                this.params.insideFade = var6;
-                this.params.opacity = var5;
+                this.params.solidColor = solidColor;
+                this.params.insideFade = insideFade;
+                this.params.opacity = opacity;
                 this.params.saturation = 1.0F;
                 this.params.glowEnabled = true;
-                this.params.glowRadius = var2;
-                this.params.glowStrength = var3;
-                this.params.glowFalloff = var4;
+                this.params.glowRadius = glowRadius;
+                this.params.glowStrength = glowStrength;
+                this.params.glowFalloff = glowFalloff;
                 this.params.fillEnabled = false;
                 this.params.fillOpacity = 0.0F;
                 this.params.innerGlow = 0.0F;
@@ -135,85 +135,85 @@ public final class GlowScene {
                 this.params.shimmerWidth = 0.04F;
                 this.params.shimmerPeriodSec = 5.0F;
                 this.params.shimmerBrightness = 0.0F;
-                this.shaderEspOutlinePipeline.render(this.gpuTextureView5, framebuffer.getColorAttachmentView(), this.intValue, this.intValue2, this.params);
+                this.shaderEspOutlinePipeline.render(this.textureView5, framebuffer.getColorAttachmentView(), this.textureWidth, this.textureHeight, this.params);
             }
         }
     }
 
-    private void priv_srv(int var1, int var2) {
-        if (var1 != this.intValue || var2 != this.intValue2 || this.gpuTexture == null) {
-            this.priv_erv();
-            this.gpuTexture = priv_xrv("glow_scene_before", TextureFormat.RGBA8, var1, var2);
-            this.gpuTextureView = RenderSystem.getDevice().createTextureView(this.gpuTexture);
-            this.gpuTexture2 = priv_xrv("glow_scene_after", TextureFormat.RGBA8, var1, var2);
-            this.gpuTextureView2 = RenderSystem.getDevice().createTextureView(this.gpuTexture2);
-            this.gpuTexture3 = priv_xrv("glow_depth_before", TextureFormat.DEPTH32, var1, var2);
-            this.gpuTextureView3 = RenderSystem.getDevice().createTextureView(this.gpuTexture3);
-            this.gpuTexture4 = priv_xrv("glow_depth_after", TextureFormat.DEPTH32, var1, var2);
-            this.gpuTextureView4 = RenderSystem.getDevice().createTextureView(this.gpuTexture4);
-            this.gpuTexture5 = priv_xrv("glow_mask", TextureFormat.RGBA8, var1, var2);
-            this.gpuTextureView5 = RenderSystem.getDevice().createTextureView(this.gpuTexture5);
-            this.intValue = var1;
-            this.intValue2 = var2;
+    private void ensureTextures(int textureWidth, int textureHeight) {
+        if (textureWidth != this.textureWidth || textureHeight != this.textureHeight || this.texture == null) {
+            this.closeTextures();
+            this.texture = createTexture("glow_scene_before", TextureFormat.RGBA8, textureWidth, textureHeight);
+            this.textureView = RenderSystem.getDevice().createTextureView(this.texture);
+            this.texture2 = createTexture("glow_scene_after", TextureFormat.RGBA8, textureWidth, textureHeight);
+            this.textureView2 = RenderSystem.getDevice().createTextureView(this.texture2);
+            this.texture3 = createTexture("glow_depth_before", TextureFormat.DEPTH32, textureWidth, textureHeight);
+            this.textureView3 = RenderSystem.getDevice().createTextureView(this.texture3);
+            this.texture4 = createTexture("glow_depth_after", TextureFormat.DEPTH32, textureWidth, textureHeight);
+            this.textureView4 = RenderSystem.getDevice().createTextureView(this.texture4);
+            this.texture5 = createTexture("glow_mask", TextureFormat.RGBA8, textureWidth, textureHeight);
+            this.textureView5 = RenderSystem.getDevice().createTextureView(this.texture5);
+            this.textureWidth = textureWidth;
+            this.textureHeight = textureHeight;
         }
     }
 
-    private static GpuTexture priv_xrv(String var0, TextureFormat var1, int var2, int var3) {
-        return RenderSystem.getDevice().createTexture(() -> "minecraft:" + var0, 13, var1, var2, var3, 1, 1);
+    private static GpuTexture createTexture(String text, TextureFormat rgba8, int textureWidth, int textureHeight) {
+        return RenderSystem.getDevice().createTexture(() -> "minecraft:" + text, 13, rgba8, textureWidth, textureHeight, 1, 1);
     }
 
-    private void priv_erv() {
-        if (this.gpuTextureView != null) {
-            this.gpuTextureView.close();
-            this.gpuTextureView = null;
+    private void closeTextures() {
+        if (this.textureView != null) {
+            this.textureView.close();
+            this.textureView = null;
         }
 
-        if (this.gpuTexture != null) {
-            this.gpuTexture.close();
-            this.gpuTexture = null;
+        if (this.texture != null) {
+            this.texture.close();
+            this.texture = null;
         }
 
-        if (this.gpuTextureView2 != null) {
-            this.gpuTextureView2.close();
-            this.gpuTextureView2 = null;
+        if (this.textureView2 != null) {
+            this.textureView2.close();
+            this.textureView2 = null;
         }
 
-        if (this.gpuTexture2 != null) {
-            this.gpuTexture2.close();
-            this.gpuTexture2 = null;
+        if (this.texture2 != null) {
+            this.texture2.close();
+            this.texture2 = null;
         }
 
-        if (this.gpuTextureView3 != null) {
-            this.gpuTextureView3.close();
-            this.gpuTextureView3 = null;
+        if (this.textureView3 != null) {
+            this.textureView3.close();
+            this.textureView3 = null;
         }
 
-        if (this.gpuTexture3 != null) {
-            this.gpuTexture3.close();
-            this.gpuTexture3 = null;
+        if (this.texture3 != null) {
+            this.texture3.close();
+            this.texture3 = null;
         }
 
-        if (this.gpuTextureView4 != null) {
-            this.gpuTextureView4.close();
-            this.gpuTextureView4 = null;
+        if (this.textureView4 != null) {
+            this.textureView4.close();
+            this.textureView4 = null;
         }
 
-        if (this.gpuTexture4 != null) {
-            this.gpuTexture4.close();
-            this.gpuTexture4 = null;
+        if (this.texture4 != null) {
+            this.texture4.close();
+            this.texture4 = null;
         }
 
-        if (this.gpuTextureView5 != null) {
-            this.gpuTextureView5.close();
-            this.gpuTextureView5 = null;
+        if (this.textureView5 != null) {
+            this.textureView5.close();
+            this.textureView5 = null;
         }
 
-        if (this.gpuTexture5 != null) {
-            this.gpuTexture5.close();
-            this.gpuTexture5 = null;
+        if (this.texture5 != null) {
+            this.texture5.close();
+            this.texture5 = null;
         }
 
-        this.intValue = 0;
-        this.intValue2 = 0;
+        this.textureWidth = 0;
+        this.textureHeight = 0;
     }
 }

@@ -36,73 +36,73 @@ public final class PresenceManager {
     private static PresenceManager presenceManager;
     private final String text;
     private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3L)).build();
-    private ClientWorld clientWorld;
+    private ClientWorld world;
     private boolean flag;
     private UUID uuid;
-    private Set<UUID> set = Set.of();
+    private Set<UUID> now = Set.of();
     private long longValue;
-    private long longValue2;
+    private long lastTime;
     private long longValue3;
-    private long longValue4;
-    private long longValue5;
+    private long viewVersion2;
+    private long lastTime2;
     private PresenceManager.Data_dv dataDv;
 
-    private PresenceManager(String var1) {
-        this.text = var1;
-        this.longValue5 = System.nanoTime();
+    private PresenceManager(String text) {
+        this.text = text;
+        this.lastTime2 = System.nanoTime();
     }
 
     public static void register() {
-        String s = System.getenv("ZLS_PRESENCE_SESSION");
-        if (s != null && !s.isBlank()) {
-            presenceManager = new PresenceManager(s);
-            ClientTickEvents.END_CLIENT_TICK.register(presenceManager::priv_joj);
+        String text = System.getenv("ZLS_PRESENCE_SESSION");
+        if (text != null && !text.isBlank()) {
+            presenceManager = new PresenceManager(text);
+            ClientTickEvents.END_CLIENT_TICK.register(presenceManager::update);
         }
     }
 
-    private CompletableFuture<Set<UUID>> priv_hoj(MinecraftClient var1) {
-        JsonArray jsonarray = new JsonArray();
-        if (this.flag && var1.getNetworkHandler() != null) {
-            this.clientWorld
+    private CompletableFuture<Set<UUID>> queryOnline(MinecraftClient client) {
+        JsonArray nearby = new JsonArray();
+        if (this.flag && client.getNetworkHandler() != null) {
+            this.world
                 .getPlayers()
                 .stream()
-                .filter(var1xx -> var1xx != var1.player && var1.getNetworkHandler().getPlayerListEntry(var1xx.getUuid()) != null)
-                .sorted(Comparator.comparingDouble(var1xx -> var1xx.squaredDistanceTo(var1.player)))
+                .filter(player -> player != client.player && client.getNetworkHandler().getPlayerListEntry(player.getUuid()) != null)
+                .sorted(Comparator.comparingDouble(player -> player.squaredDistanceTo(client.player)))
                 .limit(128L)
-                .forEach(var1x -> jsonarray.add(var1x.getUuid().toString()));
+                .forEach(player -> nearby.add(player.getUuid().toString()));
         }
 
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("sequence", ++this.longValue3);
+        JsonObject json = new JsonObject();
+        json.addProperty("sequence", ++this.longValue3);
         if (this.uuid == null) {
-            jsonobject.add("publish", JsonNull.INSTANCE);
+            json.add("publish", JsonNull.INSTANCE);
         } else {
-            jsonobject.addProperty("publish", this.uuid.toString());
+            json.addProperty("publish", this.uuid.toString());
         }
 
-        jsonobject.add("nearby", jsonarray);
+        json.add("nearby", nearby);
         Builder builder = HttpRequest.newBuilder(URI).timeout(Duration.ofSeconds(4L)).header("Content-Type", "application/json");
-        String s = this.text;
-        HttpRequest httprequest = builder.header("Authorization", "Bearer " + s).POST(BodyPublishers.ofString(jsonobject.toString())).build();
-        return this.httpClient.sendAsync(httprequest, BodyHandlers.ofString()).thenApply(PresenceManager::priv_koj).exceptionally(var0 -> null);
+        String text = this.text;
+        HttpRequest request = builder.header("Authorization", "Bearer " + text).POST(BodyPublishers.ofString(json.toString())).build();
+        return this.httpClient.sendAsync(request, BodyHandlers.ofString()).thenApply(PresenceManager::parseResponse).exceptionally(throwable -> null);
     }
 
-    private void priv_joj(MinecraftClient var1) {
-        NameTag nametag = NameTag.get();
-        boolean flagx = var1.world != null && var1.player != null && nametag.isEnabled() && nametag.zelestaBadges.getValue();
-        UUID uuidx = flagx && !nametag.anonymous.getValue() ? var1.player.getUuid() : null;
-        long i = System.nanoTime();
-        if (this.clientWorld != var1.world || this.flag != flagx) {
-            this.clientWorld = var1.world;
+    private void update(MinecraftClient client) {
+        NameTag nameTag = NameTag.get();
+        boolean flagx = client.world != null && client.player != null && nameTag.isEnabled() && nameTag.zelestaBadges.getValue();
+        UUID uuid = flagx && !nameTag.anonymous.getValue() ? client.player.getUuid() : null;
+        long lastTime = System.nanoTime();
+        if (this.world != client.world || this.flag != flagx) {
+            this.world = client.world;
             this.flag = flagx;
-            this.set = Set.of();
-            this.longValue4++;
-            this.longValue2 = i;
+            this.now = Set.of();
+            this.viewVersion2++;
+            this.lastTime = lastTime;
         }
 
-        if (!Objects.equals(this.uuid, uuidx)) {
-            this.uuid = uuidx;
-            this.longValue2 = i;
+        if (!Objects.equals(this.uuid, uuid)) {
+            this.uuid = uuid;
+            this.lastTime = lastTime;
         }
 
         if (this.dataDv != null) {
@@ -110,48 +110,48 @@ public final class PresenceManager {
                 return;
             }
 
-            Set setx = this.dataDv.response().getNow(null);
-            if (setx != null) {
+            Set now = this.dataDv.response().getNow(null);
+            if (now != null) {
                 if (!this.dataDv.published()) {
-                    this.longValue5 = i;
+                    this.lastTime2 = lastTime;
                 }
 
-                if (this.dataDv.viewVersion() == this.longValue4) {
-                    this.set = setx;
-                    this.longValue = i + LONG_VALUE_2;
+                if (this.dataDv.viewVersion() == this.viewVersion2) {
+                    this.now = now;
+                    this.longValue = lastTime + LONG_VALUE_2;
                 }
             }
 
             this.dataDv = null;
         }
 
-        if ((this.flag || i - this.longValue5 < 0L) && i - this.longValue2 >= 0L) {
-            this.longValue2 = i + LONG_VALUE;
-            this.dataDv = new PresenceManager.Data_dv(this.longValue4, this.uuid != null, this.priv_hoj(var1));
+        if ((this.flag || lastTime - this.lastTime2 < 0L) && lastTime - this.lastTime >= 0L) {
+            this.lastTime = lastTime + LONG_VALUE;
+            this.dataDv = new PresenceManager.Data_dv(this.viewVersion2, this.uuid != null, this.queryOnline(client));
             if (this.uuid != null) {
-                this.longValue5 = i + LONG_VALUE_3;
+                this.lastTime2 = lastTime + LONG_VALUE_3;
             }
         }
     }
 
-    public static boolean isOnline(UUID var0) {
-        return presenceManager != null && System.nanoTime() - presenceManager.longValue < 0L && presenceManager.set.contains(var0);
+    public static boolean isOnline(UUID uuid) {
+        return presenceManager != null && System.nanoTime() - presenceManager.longValue < 0L && presenceManager.now.contains(uuid);
     }
 
-    private static Set<UUID> priv_koj(HttpResponse<String> var0) {
-        if (var0.statusCode() != 200) {
+    private static Set<UUID> parseResponse(HttpResponse<String> response) {
+        if (response.statusCode() != 200) {
             return null;
         } else {
             try {
-                JsonArray jsonarray = JsonParser.parseString(var0.body()).getAsJsonObject().getAsJsonArray("online");
-                if (jsonarray != null && jsonarray.size() <= 128) {
-                    HashSet hashset = new HashSet();
-                    jsonarray.forEach(var1x -> hashset.add(UUID.fromString(var1x.getAsString())));
-                    return hashset;
+                JsonArray online = JsonParser.parseString(response.body()).getAsJsonObject().getAsJsonArray("online");
+                if (online != null && online.size() <= 128) {
+                    HashSet set = new HashSet();
+                    online.forEach(jsonElement -> set.add(UUID.fromString(jsonElement.getAsString())));
+                    return set;
                 } else {
                     return null;
                 }
-            } catch (IllegalArgumentException | UnsupportedOperationException | JsonParseException | IllegalStateException var3) {
+            } catch (IllegalArgumentException | UnsupportedOperationException | JsonParseException | IllegalStateException runtimeException) {
                 return null;
             }
         }

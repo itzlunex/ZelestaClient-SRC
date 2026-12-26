@@ -8,9 +8,9 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public final class CarBodyPose {
-    private static final Vector3f VECTOR3F = new Vector3f(0.0F, 0.3798F, -0.9251F);
-    private static final NamesHelper.Crank CRANK = new NamesHelper.Crank(new Vector3f(0.4843F, 1.1083F, 0.6564F), VECTOR3F, -3.274F);
-    private static final NamesHelper.Crank CRANK_2 = new NamesHelper.Crank(new Vector3f(0.3052F, 1.1083F, 0.6564F), VECTOR3F, 3.274F);
+    private static final Vector3f AXIS = new Vector3f(0.0F, 0.3798F, -0.9251F);
+    private static final NamesHelper.Crank CRANK = new NamesHelper.Crank(new Vector3f(0.4843F, 1.1083F, 0.6564F), AXIS, -3.274F);
+    private static final NamesHelper.Crank CRANK_2 = new NamesHelper.Crank(new Vector3f(0.3052F, 1.1083F, 0.6564F), AXIS, 3.274F);
     private static final float FLOAT_VALUE = 60.0F;
     public float yaw;
     public float groundPitch;
@@ -36,70 +36,70 @@ public final class CarBodyPose {
     private final Matrix4f matrix4f = new Matrix4f();
     private final Vector3f vector3f = new Vector3f();
 
-    private void priv_rkz(Matrix4f var1, Matrix4f var2) {
-        this.parts[5].set(var1);
-        this.parts[7].set(var2);
+    private void attachSwingArms(Matrix4f chassis, Matrix4f part) {
+        this.parts[5].set(chassis);
+        this.parts[7].set(part);
     }
 
-    private void priv_zkz(int var1, NamesHelper.Crank var2, NamesHelper.Spec var3, float var4) {
-        Matrix4f matrix4fx = this.parts[var1].set(this.body);
-        Vector3f vector3fx = var3.grip() != null ? var3.grip() : new Vector3f(0.0F, 0.0F, 0.0F);
-        float f = this.crank;
-        float f1 = var1 == 13 ? vector3fx.y : -vector3fx.y;
-        float f2 = var1 == 13 ? vector3fx.z : -vector3fx.z;
-        float f3 = (float)Math.cos((double)f);
-        float f4 = (float)Math.sin((double)f);
-        float f5 = f1 * f3 - f2 * f4 - f1;
-        float f6 = f1 * f4 + f2 * f3 - f2;
-        matrix4fx.translate(0.0F, f5, f6);
+    private void updateCrankPart(int var1, NamesHelper.Crank crank, NamesHelper.Spec spec, float pi) {
+        Matrix4f matrix = this.parts[var1].set(this.body);
+        Vector3f vector3f = spec.grip() != null ? spec.grip() : new Vector3f(0.0F, 0.0F, 0.0F);
+        float crank2 = this.crank;
+        float y = var1 == 13 ? vector3f.y : -vector3f.y;
+        float z = var1 == 13 ? vector3f.z : -vector3f.z;
+        float cos = (float)Math.cos((double)crank2);
+        float sin = (float)Math.sin((double)crank2);
+        float f5 = y * cos - z * sin - y;
+        float f6 = y * sin + z * cos - z;
+        matrix.translate(0.0F, f5, f6);
     }
 
-    private Matrix4f priv_xkz(Matrix4f var1, NamesHelper.Crank var2, float var3) {
-        Vector3f vector3fx = var2.pivot();
-        Vector3f vector3f1 = var2.axis();
-        return var1.translate(vector3fx.x, vector3fx.y, vector3fx.z)
-            .rotate(var3, vector3f1.x, vector3f1.y, vector3f1.z)
-            .translate(-vector3fx.x, -vector3fx.y, -vector3fx.z);
+    private Matrix4f rotateAround(Matrix4f part, NamesHelper.Crank crank, float swing) {
+        Vector3f vector3f = crank.pivot();
+        Vector3f vector3f2 = crank.axis();
+        return part.translate(vector3f.x, vector3f.y, vector3f.z)
+            .rotate(swing, vector3f2.x, vector3f2.y, vector3f2.z)
+            .translate(-vector3f.x, -vector3f.y, -vector3f.z);
     }
 
-    private void priv_skz(Matrix4f var1, NamesHelper.Spec var2, int var3, float var4, boolean var5, NamesHelper.Crank var6) {
-        NamesHelper.Wheel nameshelper$wheel = var2.wheels()[var3];
-        if (nameshelper$wheel != null) {
-            Vector3f vector3fx = nameshelper$wheel.center();
-            Matrix4f matrix4fx = this.parts[1 + var3];
-            Matrix4f matrix4f1 = this.parts[5 + var3];
-            if (var6 != null) {
-                matrix4fx.set(var1)
-                    .translate(var6.axis().x * -this.travel[var3], var6.axis().y * -this.travel[var3], var6.axis().z * -this.travel[var3])
-                    .translate(vector3fx.x, vector3fx.y, vector3fx.z)
-                    .rotate(this.spin[var3], nameshelper$wheel.axle().x, nameshelper$wheel.axle().y, nameshelper$wheel.axle().z)
-                    .translate(-vector3fx.x, -vector3fx.y, -vector3fx.z);
-                matrix4f1.set(var1).translate(var6.axis().x * -this.travel[var3], var6.axis().y * -this.travel[var3], var6.axis().z * -this.travel[var3]);
+    private void updateWheel(Matrix4f chassis, NamesHelper.Spec spec, int var3, float wheelAngle, boolean var5, NamesHelper.Crank crank) {
+        NamesHelper.Wheel wheel = spec.wheels()[var3];
+        if (wheel != null) {
+            Vector3f vector3f = wheel.center();
+            Matrix4f part = this.parts[1 + var3];
+            Matrix4f part2 = this.parts[5 + var3];
+            if (crank != null) {
+                part.set(chassis)
+                    .translate(crank.axis().x * -this.travel[var3], crank.axis().y * -this.travel[var3], crank.axis().z * -this.travel[var3])
+                    .translate(vector3f.x, vector3f.y, vector3f.z)
+                    .rotate(this.spin[var3], wheel.axle().x, wheel.axle().y, wheel.axle().z)
+                    .translate(-vector3f.x, -vector3f.y, -vector3f.z);
+                part2.set(chassis).translate(crank.axis().x * -this.travel[var3], crank.axis().y * -this.travel[var3], crank.axis().z * -this.travel[var3]);
             } else {
-                matrix4fx.set(var1).translate(vector3fx.x, vector3fx.y + this.travel[var3], vector3fx.z);
-                if (var4 != 0.0F) {
-                    matrix4fx.rotateY(var4);
+                part.set(chassis).translate(vector3f.x, vector3f.y + this.travel[var3], vector3f.z);
+                if (wheelAngle != 0.0F) {
+                    part.rotateY(wheelAngle);
                 }
 
-                matrix4f1.set(matrix4fx);
-                matrix4fx.rotate(this.spin[var3], nameshelper$wheel.axle().x, nameshelper$wheel.axle().y, nameshelper$wheel.axle().z);
-                matrix4fx.translate(-vector3fx.x, -vector3fx.y, -vector3fx.z);
-                matrix4f1.translate(-vector3fx.x, -vector3fx.y, -vector3fx.z);
+                part2.set(part);
+                part.rotate(this.spin[var3], wheel.axle().x, wheel.axle().y, wheel.axle().z);
+                part.translate(-vector3f.x, -vector3f.y, -vector3f.z);
+                part2.translate(-vector3f.x, -vector3f.y, -vector3f.z);
             }
         }
     }
 
-    public void compute(Matrix4fc var1, NamesHelper.Spec var2) {
-        this.chassis.set(var1).scale(CarController.scale(var2)).rotateY((float)Math.toRadians((double)(-this.yaw)));
+    public void compute(Matrix4fc matrix4fc, NamesHelper.Spec spec) {
+        this.chassis.set(matrix4fc).scale(CarController.scale(spec)).rotateY((float)Math.toRadians((double)(-this.yaw)));
         this.chassis.rotateX(-this.groundPitch).rotateZ(this.groundRoll);
-        if (var2.bike() && this.lean != 0.0F) {
+        if (spec.bike() && this.lean != 0.0F) {
             this.chassis.rotateZ(-this.lean);
         }
 
         if (this.wheelie != 0.0F) {
-            float f = var2.wheels()[2].center().z;
+            float z = spec.wheels()[2].center().z;
             float f1 = 0.0F;
-            this.chassis.translate(0.0F, f1, f).rotateX(-this.wheelie).translate(0.0F, -f1, -f);
+            this.chassis.translate(0.0F, f1, z).rotateX(-this.wheelie).translate(0.0F, -f1, -z);
         }
 
         this.body
@@ -110,78 +110,78 @@ public final class CarBodyPose {
             .rotateZ(this.bodyRoll)
             .translate(0.0F, -0.45F, 0.0F);
 
-        for (Matrix4f matrix4fx : this.parts) {
-            matrix4fx.set(this.body);
+        for (Matrix4f part : this.parts) {
+            part.set(this.body);
         }
 
-        NamesHelper.Crank nameshelper$crank = var2.steer();
-        NamesHelper.Crank nameshelper$crank1 = var2.fork();
-        NamesHelper.Crank nameshelper$crank2 = var2.swing();
-        if (var2.bike()) {
-            Matrix4f matrix4f2 = this.priv_xkz(
+        NamesHelper.Crank crank = spec.steer();
+        NamesHelper.Crank crank2 = spec.fork();
+        NamesHelper.Crank crank3 = spec.swing();
+        if (spec.bike()) {
+            Matrix4f chassis = this.rotateAround(
                 new Matrix4f(this.body),
-                nameshelper$crank1 != null ? nameshelper$crank1 : nameshelper$crank,
-                this.wheelAngle * (nameshelper$crank1 != null ? nameshelper$crank1.ratio() : 1.0F)
+                crank2 != null ? crank2 : crank,
+                this.wheelAngle * (crank2 != null ? crank2.ratio() : 1.0F)
             );
-            if (nameshelper$crank1 != null) {
+            if (crank2 != null) {
                 this.parts[10]
-                    .set(matrix4f2)
+                    .set(chassis)
                     .translate(
-                        nameshelper$crank1.axis().x * -this.travel[0],
-                        nameshelper$crank1.axis().y * -this.travel[0],
-                        nameshelper$crank1.axis().z * -this.travel[0]
+                        crank2.axis().x * -this.travel[0],
+                        crank2.axis().y * -this.travel[0],
+                        crank2.axis().z * -this.travel[0]
                     );
             }
 
-            if (nameshelper$crank != null) {
-                this.priv_xkz(this.parts[9].set(this.body), nameshelper$crank, this.wheelAngle * nameshelper$crank.ratio());
+            if (crank != null) {
+                this.rotateAround(this.parts[9].set(this.body), crank, this.wheelAngle * crank.ratio());
             }
 
-            this.priv_skz(matrix4f2, var2, 0, 0.0F, true, nameshelper$crank1);
-            Matrix4f matrix4f1 = new Matrix4f(this.body);
-            if (nameshelper$crank2 != null) {
-                this.priv_xkz(matrix4f1, nameshelper$crank2, this.swing);
-                this.parts[11].set(matrix4f1);
+            this.updateWheel(chassis, spec, 0, 0.0F, true, crank2);
+            Matrix4f part = new Matrix4f(this.body);
+            if (crank3 != null) {
+                this.rotateAround(part, crank3, this.swing);
+                this.parts[11].set(part);
             }
 
-            this.priv_skz(matrix4f1, var2, 2, 0.0F, false, null);
-            this.priv_rkz(matrix4f2, matrix4f1);
+            this.updateWheel(part, spec, 2, 0.0F, false, null);
+            this.attachSwingArms(chassis, part);
         } else {
-            if (nameshelper$crank != null) {
-                this.priv_xkz(this.parts[9].set(this.body), nameshelper$crank, this.steer * nameshelper$crank.ratio());
+            if (crank != null) {
+                this.rotateAround(this.parts[9].set(this.body), crank, this.steer * crank.ratio());
             }
 
             for (int i = 0; i < 4; i++) {
-                float f4 = i < 2 ? this.wheelAngle : 0.0F;
-                if (f4 != 0.0F && var2.car()) {
-                    float f2 = (float)Math.tan((double)f4) / var2.wheelbase();
-                    f4 = (float)Math.atan2((double)(f2 * var2.wheelbase()), (double)(1.0F - var2.wheels()[i].center().x * f2));
+                float wheelAngle = i < 2 ? this.wheelAngle : 0.0F;
+                if (wheelAngle != 0.0F && spec.car()) {
+                    float f2 = (float)Math.tan((double)wheelAngle) / spec.wheelbase();
+                    wheelAngle = (float)Math.atan2((double)(f2 * spec.wheelbase()), (double)(1.0F - spec.wheels()[i].center().x * f2));
                 }
 
-                this.priv_skz(this.chassis, var2, i, f4, false, null);
+                this.updateWheel(this.chassis, spec, i, wheelAngle, false, null);
             }
         }
 
-        if (var2.x5()) {
+        if (spec.x5()) {
             float f3 = Math.copySign(0.949F, this.door);
             this.parts[this.door > 0.0F ? 18 : 19].translate(f3, 0.0F, 0.907F).rotateY(-this.door * 0.98F).translate(-f3, 0.0F, -0.907F);
-            this.priv_xkz(this.parts[16], CRANK, Math.clamp(this.needleSpeed / 60.0F, 0.0F, 1.0F) * CRANK.ratio());
-            this.priv_xkz(this.parts[17], CRANK_2, Math.clamp(this.needleRpm, 0.0F, 1.0F) * CRANK_2.ratio());
+            this.rotateAround(this.parts[16], CRANK, Math.clamp(this.needleSpeed / 60.0F, 0.0F, 1.0F) * CRANK.ratio());
+            this.rotateAround(this.parts[17], CRANK_2, Math.clamp(this.needleRpm, 0.0F, 1.0F) * CRANK_2.ratio());
         }
 
-        if (var2.kind() == NamesHelper.CarKind.BICYCLE && var2.swing() != null) {
-            this.priv_xkz(this.parts[15].set(this.body), var2.swing(), this.spin[2] * var2.swing().ratio());
+        if (spec.kind() == NamesHelper.CarKind.BICYCLE && spec.swing() != null) {
+            this.rotateAround(this.parts[15].set(this.body), spec.swing(), this.spin[2] * spec.swing().ratio());
         }
 
-        NamesHelper.Crank nameshelper$crank3 = var2.crank();
-        if (nameshelper$crank3 != null) {
-            this.priv_xkz(this.parts[12].set(this.body), nameshelper$crank3, this.crank);
-            this.priv_zkz(13, nameshelper$crank3, var2, 0.0F);
-            this.priv_zkz(14, nameshelper$crank3, var2, (float) Math.PI);
+        NamesHelper.Crank crank4 = spec.crank();
+        if (crank4 != null) {
+            this.rotateAround(this.parts[12].set(this.body), crank4, this.crank);
+            this.updateCrankPart(13, crank4, spec, 0.0F);
+            this.updateCrankPart(14, crank4, spec, (float) Math.PI);
         }
     }
 
-    public Vector3f bodyPoint(float var1, float var2, float var3, Vector3f var4) {
-        return this.body.transformPosition(var1, var2, var3, var4);
+    public Vector3f bodyPoint(float x, float y, float z, Vector3f vector3f) {
+        return this.body.transformPosition(x, y, z, vector3f);
     }
 }

@@ -25,11 +25,11 @@ public final class GeoBone {
     public float scaleY = 1.0F;
     public float scaleZ = 1.0F;
 
-    public GeoBone(String var1, float var2, float var3, float var4) {
-        this.name = var1;
-        this.pivotX = var2;
-        this.pivotY = var3;
-        this.pivotZ = var4;
+    public GeoBone(String name, float pivotX, float pivotY, float pivotZ) {
+        this.name = name;
+        this.pivotX = pivotX;
+        this.pivotY = pivotY;
+        this.pivotZ = pivotZ;
     }
 
     public float[] capture() {

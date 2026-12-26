@@ -16,66 +16,66 @@ public final class BlockListFile {
     private static final int INT_VALUE = 4000;
     private final Path path;
 
-    public BlockListFile(Path var1) {
-        this.path = var1;
+    public BlockListFile(Path path) {
+        this.path = path;
     }
 
-    public List<Vec3d> load(String var1) {
-        ArrayList arraylist = new ArrayList();
+    public List<Vec3d> load(String worldKey) {
+        ArrayList list = new ArrayList();
         if (!Files.isRegularFile(this.path)) {
-            return arraylist;
+            return list;
         } else {
             try {
-                for (String s : Files.readAllLines(this.path)) {
-                    String[] astring = s.split("\\|");
-                    if (astring.length == 4 && astring[0].equals(var1)) {
+                for (String allLine : Files.readAllLines(this.path)) {
+                    String[] astring = allLine.split("\\|");
+                    if (astring.length == 4 && astring[0].equals(worldKey)) {
                         try {
-                            arraylist.add(new Vec3d(Double.parseDouble(astring[1]), Double.parseDouble(astring[2]), Double.parseDouble(astring[3])));
-                        } catch (NumberFormatException var8) {
+                            list.add(new Vec3d(Double.parseDouble(astring[1]), Double.parseDouble(astring[2]), Double.parseDouble(astring[3])));
+                        } catch (NumberFormatException numberFormatException) {
                             continue;
                         }
 
-                        if (arraylist.size() >= 4000) {
+                        if (list.size() >= 4000) {
                             break;
                         }
                     }
                 }
-            } catch (IOException var9) {
-                PrintStream printstream = System.err;
+            } catch (IOException ioException) {
+                PrintStream err = System.err;
                 String s3 = String.valueOf(this.path.getFileName());
-                String s2 = var9.getMessage();
-                printstream.println("[zelesta] Could not read " + s3 + ": " + s2);
+                String message = ioException.getMessage();
+                err.println("[zelesta] Could not read " + s3 + ": " + message);
             }
 
-            return arraylist;
+            return list;
         }
     }
 
     public void clear() {
         try {
             Files.deleteIfExists(this.path);
-        } catch (IOException var6) {
-            PrintStream printstream = System.err;
+        } catch (IOException ioException) {
+            PrintStream err = System.err;
             String s2 = String.valueOf(this.path.getFileName());
-            String s1 = var6.getMessage();
-            printstream.println("[zelesta] Could not clear " + s2 + ": " + s1);
+            String message = ioException.getMessage();
+            err.println("[zelesta] Could not clear " + s2 + ": " + message);
         }
     }
 
-    public void add(String var1, Vec3d var2) {
+    public void add(String worldKey, Vec3d vec) {
         try {
             Files.createDirectories(this.path.getParent());
-            Path pathx = this.path;
-            long l = Math.round(var2.x);
-            long i1 = Math.round(var2.y);
-            long j1 = Math.round(var2.z);
+            Path path = this.path;
+            long x = Math.round(vec.x);
+            long y = Math.round(vec.y);
+            long z = Math.round(vec.z);
             String s = System.lineSeparator();
-            Files.writeString(pathx, var1 + "|" + l + "|" + i1 + "|" + j1 + s, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-        } catch (IOException var17) {
-            PrintStream printstream = System.err;
+            Files.writeString(path, worldKey + "|" + x + "|" + y + "|" + z + s, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException ioException) {
+            PrintStream err = System.err;
             String s3 = String.valueOf(this.path.getFileName());
-            String s2 = var17.getMessage();
-            printstream.println("[zelesta] Could not write " + s3 + ": " + s2);
+            String message = ioException.getMessage();
+            err.println("[zelesta] Could not write " + s3 + ": " + message);
         }
     }
 }

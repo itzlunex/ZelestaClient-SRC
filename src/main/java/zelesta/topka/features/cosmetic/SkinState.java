@@ -17,24 +17,24 @@ public enum SkinState {
     WALK_BACK,
     WALK;
 
-    public static SkinState of(AbstractClientPlayerEntity var0) {
-        if (var0.isGliding()) {
+    public static SkinState of(AbstractClientPlayerEntity player) {
+        if (player.isGliding()) {
             return GLIDE;
-        } else if (var0.isSwimming() || var0.isTouchingWater()) {
+        } else if (player.isSwimming() || player.isTouchingWater()) {
             return SWIM;
-        } else if (var0.isInSneakingPose()) {
+        } else if (player.isInSneakingPose()) {
             return CROUCH;
         } else {
-            Vec3d vec3d = var0.getVelocity();
-            if (!var0.isOnGround()) {
-                return vec3d.y < -0.12F ? FALL : JUMP;
-            } else if (vec3d.x * vec3d.x + vec3d.z * vec3d.z < 0.0025F) {
+            Vec3d velocity = player.getVelocity();
+            if (!player.isOnGround()) {
+                return velocity.y < -0.12F ? FALL : JUMP;
+            } else if (velocity.x * velocity.x + velocity.z * velocity.z < 0.0025F) {
                 return null;
-            } else if (var0.isSprinting()) {
+            } else if (player.isSprinting()) {
                 return SPRINT;
             } else {
-                float f = var0.getBodyYaw() * (float) (Math.PI / 180.0);
-                double d0 = -vec3d.x * (double)MathHelper.sin((double)f) + vec3d.z * (double)MathHelper.cos((double)f);
+                float f = player.getBodyYaw() * (float) (Math.PI / 180.0);
+                double d0 = -velocity.x * (double)MathHelper.sin((double)f) + velocity.z * (double)MathHelper.cos((double)f);
                 return d0 < -0.02F ? WALK_BACK : WALK;
             }
         }

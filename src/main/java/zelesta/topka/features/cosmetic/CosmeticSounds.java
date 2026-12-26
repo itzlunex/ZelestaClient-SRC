@@ -14,41 +14,41 @@ public final class CosmeticSounds {
     private CosmeticSounds() {
     }
 
-    public static void stop(SoundInstance var0) {
-        if (var0 != null) {
-            MinecraftClient.getInstance().getSoundManager().stop(var0);
+    public static void stop(SoundInstance soundInstance) {
+        if (soundInstance != null) {
+            MinecraftClient.getInstance().getSoundManager().stop(soundInstance);
         }
     }
 
-    public static SoundInstance play(String var0, float var1, float var2, double var3, double var5, double var7) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        Identifier identifier = CosmeticResources.id(var0);
-        if (minecraftclient.player != null && minecraftclient.getSoundManager().get(identifier) != null) {
-            PositionedSoundInstance positionedsoundinstance = new PositionedSoundInstance(
-                SoundEvent.of(identifier), SoundCategory.PLAYERS, var1, var2, minecraftclient.player.getRandom(), var3, var5, var7
+    public static SoundInstance play(String text, float var1, float var2, double x, double y, double z) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        Identifier id = CosmeticResources.id(text);
+        if (client.player != null && client.getSoundManager().get(id) != null) {
+            PositionedSoundInstance positionedSoundInstance = new PositionedSoundInstance(
+                SoundEvent.of(id), SoundCategory.PLAYERS, var1, var2, client.player.getRandom(), x, y, z
             );
-            minecraftclient.getSoundManager().play(positionedsoundinstance);
-            return positionedsoundinstance;
+            client.getSoundManager().play(positionedSoundInstance);
+            return positionedSoundInstance;
         } else {
             return null;
         }
     }
 
-    public static SoundInstance play(String var0, float var1, float var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        return minecraftclient.player == null
+    public static SoundInstance play(String text, float var1, float var2) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client.player == null
             ? null
             : play(
-                var0,
+                text,
                 var1,
                 var2,
-                minecraftclient.player.getX(),
-                minecraftclient.player.getY(),
-                minecraftclient.player.getZ()
+                client.player.getX(),
+                client.player.getY(),
+                client.player.getZ()
             );
     }
 
-    public static boolean isPlaying(SoundInstance var0) {
-        return MinecraftClient.getInstance().getSoundManager().isPlaying(var0);
+    public static boolean isPlaying(SoundInstance soundInstance) {
+        return MinecraftClient.getInstance().getSoundManager().isPlaying(soundInstance);
     }
 }

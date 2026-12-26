@@ -28,55 +28,55 @@ import zelesta.topka.unsorted.Unnamed_Sbw;
 )
 @Environment(EnvType.CLIENT)
 public final class PotionEffects extends Module {
-    private static final int INT_VALUE = 32;
+    private static final int INT_VALUE_157 = 32;
     public final BooleanSetting inFlight = new BooleanSetting(this, "In flight", true);
     public final BooleanSetting onSplash = new BooleanSetting(this, "On splash", true);
     public final NumberSetting range = new NumberSetting(this, "Range", 64.0F, 8.0F, 128.0F, 1.0F);
     private final Unnamed_Sbw unnamedSbw = new Unnamed_Sbw();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(65536);
-    private final Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
+    private final BufferAllocator bufferAllocator37 = new BufferAllocator(65536);
+    private final Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator37);
 
     public static PotionEffects get() {
         return Modules.get(PotionEffects.class);
     }
 
-    public void onPotionSplash(BlockPos var1, int var2) {
+    public void onPotionSplash(BlockPos pos, int var2) {
         if (this.isEnabled() && this.onSplash.getValue() && mc.player != null && mc.world != null) {
-            Vec3d vec3d = Vec3d.ofBottomCenter(var1).add(0.0, 0.1, 0.0);
-            if (vec3d.squaredDistanceTo(mc.player.getEntityPos()) <= this.priv_djh()) {
-                this.unnamedSbw.add(vec3d, var2 & 16777215);
+            Vec3d center = Vec3d.ofBottomCenter(pos).add(0.0, 0.1, 0.0);
+            if (center.squaredDistanceTo(mc.player.getEntityPos()) <= this.rangeSquared()) {
+                this.unnamedSbw.add(center, var2 & 16777215);
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.unnamedSbw.clear();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null) {
-            long i = System.currentTimeMillis();
-            boolean flag = this.unnamedSbw.active(i) && this.onSplash.getValue();
-            boolean flag1 = this.inFlight.getValue();
-            if (flag || flag1) {
-                Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-                Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
+            long now = System.currentTimeMillis();
+            boolean flag = this.unnamedSbw.active(now) && this.onSplash.getValue();
+            boolean inFlight = this.inFlight.getValue();
+            if (flag || inFlight) {
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
                 if (flag) {
-                    this.unnamedSbw.render(this.immediate, matrix4f, vec3d, i);
+                    this.unnamedSbw.render(this.consumers, positionMatrix, cameraPos, now);
                 }
 
-                if (flag1) {
-                    Vec3d vec3d1 = mc.player.getEntityPos();
-                    double d0 = this.priv_djh();
+                if (inFlight) {
+                    Vec3d entityPos = mc.player.getEntityPos();
+                    double rangeSquared = this.rangeSquared();
                     int j = 0;
 
                     for (Entity entity : mc.world.getEntities()) {
                         if (entity instanceof PotionEntity) {
-                            PotionEntity potionentity = (PotionEntity)entity;
-                            if (!potionentity.isRemoved() && !(potionentity.getEntityPos().squaredDistanceTo(vec3d1) > d0)) {
-                                Unnamed_Sbw.flight(this.immediate, matrix4f, vec3d, potionentity, var1.getTickDelta(), i);
+                            PotionEntity entity2 = (PotionEntity)entity;
+                            if (!entity2.isRemoved() && !(entity2.getEntityPos().squaredDistanceTo(entityPos) > rangeSquared)) {
+                                Unnamed_Sbw.flight(this.consumers, positionMatrix, cameraPos, entity2, renderEvent.getTickDelta(), now);
                                 if (++j >= 32) {
                                     break;
                                 }
@@ -85,7 +85,7 @@ public final class PotionEffects extends Module {
                     }
                 }
 
-                this.immediate.draw();
+                this.consumers.draw();
             }
         }
     }
@@ -95,8 +95,8 @@ public final class PotionEffects extends Module {
         this.unnamedSbw.clear();
     }
 
-    private double priv_djh() {
-        double d0 = (double)this.range.getValue().floatValue();
-        return d0 * d0;
+    private double rangeSquared() {
+        double range = (double)this.range.getValue().floatValue();
+        return range * range;
     }
 }

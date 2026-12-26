@@ -16,15 +16,15 @@ import zelesta.hud.module.setting.HudBooleanSetting;
 @Environment(EnvType.CLIENT)
 public final class CoordinatesModule extends HudElement implements Dockable {
     private final HudBooleanSetting showIcon = this.add(new HudBooleanSetting("show_icon", true));
-    private final PieceLayout pieceLayout;
-    private int intValue = Integer.MIN_VALUE;
-    private int intValue2 = Integer.MIN_VALUE;
-    private int intValue3 = Integer.MIN_VALUE;
+    private final PieceLayout pieceLayout4;
+    private int minValue = Integer.MIN_VALUE;
+    private int minValue2 = Integer.MIN_VALUE;
+    private int minValue3 = Integer.MIN_VALUE;
     private String text = "211, 62, 137";
 
     public CoordinatesModule() {
         super("coordinates", false, HudAnchor.TOP_LEFT, 8.0F, 54.0F);
-        this.pieceLayout = this.pieces().icon(PieceLayout.IconSide.LEFT).build();
+        this.pieceLayout4 = this.pieces().icon(PieceLayout.IconSide.LEFT).build();
     }
 
     @Override
@@ -33,21 +33,21 @@ public final class CoordinatesModule extends HudElement implements Dockable {
     }
 
     @Override
-    public void render(HudContext var1, float var2, float var3) {
-        float f = var1.animate("coords:side", this.pieceLayout.iconRight() ? 1.0F : 0.0F, 0.34, 0.9);
-        PieceStyle.Cell piecestyle$cell = this.priv_ux(f);
-        piecestyle$cell.w = var2;
-        PieceStyle.el(var1.penalizedPathLength, var1, piecestyle$cell);
+    public void render(HudContext context, float innerWidth, float contentHeight) {
+        float f = context.animate("coords:side", this.pieceLayout4.iconRight() ? 1.0F : 0.0F, 0.34, 0.9);
+        PieceStyle.Cell cell = this.createCell(f);
+        cell.w = innerWidth;
+        PieceStyle.el(context.penalizedPathLength, context, cell);
         if (this.showIcon.isOn()) {
-            float f1 = 6.0F + (var2 - 12.0F - 12.0F) * f;
-            PieceStyle.ico(var1.penalizedPathLength, var1, PieceStyle.Icon.lucide(57617, 12.0F, PieceStyle.A()), f1, var3 / 2.0F, 12.0F);
-            this.pieceLayout.piece(var1, "icon", f1 - 3.0F, 0.0F, 18.0F, var3);
+            float x = 6.0F + (innerWidth - 12.0F - 12.0F) * f;
+            PieceStyle.ico(context.penalizedPathLength, context, PieceStyle.Icon.lucide(57617, 12.0F, PieceStyle.A()), x, contentHeight / 2.0F, 12.0F);
+            this.pieceLayout4.piece(context, "icon", x - 3.0F, 0.0F, 18.0F, contentHeight);
         }
     }
 
     @Override
-    public Measure measure(HudContext var1) {
-        return PieceStyle.el(null, var1, this.priv_ux(0.0F));
+    public Measure measure(HudContext context) {
+        return PieceStyle.el(null, context, this.createCell(0.0F));
     }
 
     @Override
@@ -56,44 +56,44 @@ public final class CoordinatesModule extends HudElement implements Dockable {
     }
 
     @Override
-    public String dockText(HudContext var1) {
-        return this.priv_ix();
+    public String dockText(HudContext hud) {
+        return this.coordinatesText();
     }
 
-    private String priv_ix() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        ClientPlayerEntity clientplayerentity = minecraftclient.player;
-        if (clientplayerentity == null) {
+    private String coordinatesText() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientPlayerEntity player = client.player;
+        if (player == null) {
             return "211, 62, 137";
         } else {
-            int i = (int)Math.floor(clientplayerentity.getX());
-            int j = (int)Math.floor(clientplayerentity.getY());
-            int k = (int)Math.floor(clientplayerentity.getZ());
-            if (i != this.intValue || j != this.intValue2 || k != this.intValue3) {
-                this.intValue = i;
-                this.intValue2 = j;
-                this.intValue3 = k;
-                this.text = i + ", " + j + ", " + k;
+            int x = (int)Math.floor(player.getX());
+            int y = (int)Math.floor(player.getY());
+            int z = (int)Math.floor(player.getZ());
+            if (x != this.minValue || y != this.minValue2 || z != this.minValue3) {
+                this.minValue = x;
+                this.minValue2 = y;
+                this.minValue3 = z;
+                this.text = x + ", " + y + ", " + z;
             }
 
             return this.text;
         }
     }
 
-    private PieceStyle.Cell priv_ux(float var1) {
+    private PieceStyle.Cell createCell(float var1) {
         float f = this.showIcon.isOn() ? 18.0F : 0.0F;
-        PieceStyle.Cell piecestyle$cell = new PieceStyle.Cell();
-        piecestyle$cell.x = 0.0F;
-        piecestyle$cell.y = 0.0F;
-        piecestyle$cell.h = 20.0F;
-        piecestyle$cell.r = 8.0F;
-        piecestyle$cell.fill = -16777216;
-        piecestyle$cell.text = this.priv_ix();
-        piecestyle$cell.color = -1250062;
-        piecestyle$cell.padL = 6.0F + f * (1.0F - var1);
-        piecestyle$cell.padR = 6.0F + f * var1;
-        piecestyle$cell.fontSize = 15.0F;
-        return piecestyle$cell;
+        PieceStyle.Cell cell = new PieceStyle.Cell();
+        cell.x = 0.0F;
+        cell.y = 0.0F;
+        cell.h = 20.0F;
+        cell.r = 8.0F;
+        cell.fill = -16777216;
+        cell.text = this.coordinatesText();
+        cell.color = -1250062;
+        cell.padL = 6.0F + f * (1.0F - var1);
+        cell.padR = 6.0F + f * var1;
+        cell.fontSize = 15.0F;
+        return cell;
     }
 
     @Override

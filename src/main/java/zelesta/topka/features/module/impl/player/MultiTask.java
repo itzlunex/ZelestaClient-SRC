@@ -20,8 +20,8 @@ public class MultiTask extends Module {
     }
 
     public static boolean active() {
-        MultiTask multitask = get();
-        return multitask != null && multitask.isEnabled();
+        MultiTask multiTask = get();
+        return multiTask != null && multiTask.isEnabled();
     }
 
     public static boolean keepsAttackInput() {

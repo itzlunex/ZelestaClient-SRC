@@ -28,14 +28,14 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
         cancellable = true
     )
     private void zelesta$renderMeleeSkin(
-        PlayerEntityRenderState var1, ItemRenderState var2, ItemStack var3, Arm var4, MatrixStack var5, OrderedRenderCommandQueue var6, int var7, CallbackInfo var8
+        PlayerEntityRenderState playerEntityRenderState, ItemRenderState itemRenderState, ItemStack stackInHand, Arm arm, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var7, CallbackInfo ci
     ) {
-        AbstractClientPlayerEntity abstractclientplayerentity = CosmeticFeatureRenderer.cosmeticOwner(var1);
-        if (MeleeRenderer.rendersThirdPerson(var3)
-            && abstractclientplayerentity != null
-            && ((FeatureRenderer)(Object)this).getContextModel() instanceof PlayerEntityModel playerentitymodel
-            && MeleeRenderer.renderThirdPerson(abstractclientplayerentity, playerentitymodel, var1, var4, var5, var6, var7)) {
-            var8.cancel();
+        AbstractClientPlayerEntity player = CosmeticFeatureRenderer.cosmeticOwner(playerEntityRenderState);
+        if (MeleeRenderer.rendersThirdPerson(stackInHand)
+            && player != null
+            && ((FeatureRenderer)(Object)this).getContextModel() instanceof PlayerEntityModel playerEntityModel
+            && MeleeRenderer.renderThirdPerson(player, playerEntityModel, playerEntityRenderState, arm, matrices, orderedRenderCommandQueue, var7)) {
+            ci.cancel();
         }
     }
 }

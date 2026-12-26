@@ -20,7 +20,7 @@ public abstract class GlCommandEncoderMixin {
         at = {@At("HEAD")},
         require = 1
     )
-    private void zelesta$drawQueuedLayersBeforePass(CallbackInfoReturnable<RenderPass> var1) {
+    private void zelesta$drawQueuedLayersBeforePass(CallbackInfoReturnable<RenderPass> cir) {
         Batch2D.flushRuns();
     }
 
@@ -41,7 +41,7 @@ public abstract class GlCommandEncoderMixin {
         at = {@At("HEAD")},
         require = 6
     )
-    private void zelesta$drawQueuedLayers(CallbackInfo var1) {
+    private void zelesta$drawQueuedLayers(CallbackInfo ci) {
         Batch2D.flushRuns();
     }
 }

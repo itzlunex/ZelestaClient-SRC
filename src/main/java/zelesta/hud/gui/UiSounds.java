@@ -10,64 +10,64 @@ import zelesta.topka.features.module.impl.utils.Panic;
 @Environment(EnvType.CLIENT)
 public final class UiSounds {
     private static final Random RANDOM = new Random();
-    private static long longValue;
-    private static long longValue2;
-    private static long longValue3;
-    private static long longValue4;
+    private static long lastTime;
+    private static long lastTime2;
+    private static long lastTime3;
+    private static long lastTime4;
 
     private UiSounds() {
     }
 
-    public static void play(UiSounds.Mode_b var0) {
-        play(var0, 1.0F);
+    public static void play(UiSounds.Mode_b mode) {
+        play(mode, 1.0F);
     }
 
-    public static void play(UiSounds.Mode_b var0, float var1) {
-        float f = priv_kj(var0.category);
+    public static void play(UiSounds.Mode_b mode, float var1) {
+        float f = categoryVolume(mode.menu);
         if (!(f <= 0.001F)) {
-            long i = System.currentTimeMillis();
-            if (var0 == UiSounds.Mode_b.HOVER) {
-                if (i - longValue < 70L) {
+            long lastTime5 = System.currentTimeMillis();
+            if (mode == UiSounds.Mode_b.HOVER) {
+                if (lastTime5 - lastTime < 70L) {
                     return;
                 }
 
-                longValue = i;
-            } else if (var0 == UiSounds.Mode_b.SLIDER || var0 == UiSounds.Mode_b.CREAM_SLIDER) {
-                if (i - longValue2 < 18L) {
+                lastTime = lastTime5;
+            } else if (mode == UiSounds.Mode_b.SLIDER || mode == UiSounds.Mode_b.CREAM_SLIDER) {
+                if (lastTime5 - lastTime2 < 18L) {
                     return;
                 }
 
-                longValue2 = i;
-            } else if (var0 == UiSounds.Mode_b.SCROLL || var0 == UiSounds.Mode_b.CREAM_SCROLL) {
-                if (i - longValue3 < 55L) {
+                lastTime2 = lastTime5;
+            } else if (mode == UiSounds.Mode_b.SCROLL || mode == UiSounds.Mode_b.CREAM_SCROLL) {
+                if (lastTime5 - lastTime3 < 55L) {
                     return;
                 }
 
-                longValue3 = i;
-            } else if (var0.category == UiSounds.Category.CHARACTER) {
-                if (i - longValue4 < 12L) {
+                lastTime3 = lastTime5;
+            } else if (mode.menu == UiSounds.Category.CHARACTER) {
+                if (lastTime5 - lastTime4 < 12L) {
                     return;
                 }
 
-                longValue4 = i;
+                lastTime4 = lastTime5;
             }
 
-            float f1 = Math.min(1.0F, var0.gain * f);
-            float f2 = var0.basePitch * var1 * var0.pitchVariance(RANDOM);
-            SoundPlayer.play(var0.id, f1, f2);
+            float f1 = Math.min(1.0F, mode.gain * f);
+            float f2 = mode.basePitch * var1 * mode.pitchVariance(RANDOM);
+            SoundPlayer.play(mode.id, f1, f2);
         }
     }
 
-    public static boolean muted(UiSounds.Category var0) {
-        return priv_kj(var0) <= 0.001F;
+    public static boolean muted(UiSounds.Category menu) {
+        return categoryVolume(menu) <= 0.001F;
     }
 
-    private static float priv_kj(UiSounds.Category var0) {
+    private static float categoryVolume(UiSounds.Category menu) {
         if (Panic.isPanicActive()) {
             return 0.0F;
         } else {
-            SoundsModule soundsmodule = HudModules.sounds();
-            return soundsmodule == null ? 0.6F : soundsmodule.volume(var0);
+            SoundsModule sounds = HudModules.sounds();
+            return sounds == null ? 0.6F : sounds.volume(menu);
         }
     }
 
@@ -119,30 +119,30 @@ public final class UiSounds {
         CREAM_ERASE(UiSounds.Category.CHARACTER, UiSound.CREAM_ERASE, 0.42F, 1.0F, 0.04F),
         CREAM_SCROLL(UiSounds.Category.HOVER, UiSound.CREAM_TICK, 0.22F, 0.94F, 0.03F);
 
-        public final UiSounds.Category category;
+        public final UiSounds.Category menu;
         public final String id;
         public final float gain;
         public final float basePitch;
         private final float floatValue;
 
-        private Mode_b(UiSounds.Category var3, UiSound var4, float var5, float var6, float var7) {
-            this(var3, var4.id(), var5, var6, var7);
+        private Mode_b(UiSounds.Category menu, UiSound uiSound, float gain, float basePitch, float var7) {
+            this(menu, uiSound.id(), gain, basePitch, var7);
         }
 
-        private Mode_b(UiSounds.Category var3, HitSounds var4, float var5, float var6, float var7) {
-            this(var3, var4.id(), var5, var6, var7);
+        private Mode_b(UiSounds.Category menu, HitSounds hitSounds, float gain, float basePitch, float var7) {
+            this(menu, hitSounds.id(), gain, basePitch, var7);
         }
 
-        private Mode_b(UiSounds.Category var3, String var4, float var5, float var6, float var7) {
-            this.category = var3;
-            this.id = var4;
-            this.gain = var5;
-            this.basePitch = var6;
+        private Mode_b(UiSounds.Category menu, String id, float gain, float basePitch, float var7) {
+            this.menu = menu;
+            this.id = id;
+            this.gain = gain;
+            this.basePitch = basePitch;
             this.floatValue = var7;
         }
 
-        public float pitchVariance(Random var1) {
-            return 1.0F + (var1.nextFloat() * 2.0F - 1.0F) * Math.max(this.floatValue, 0.03F);
+        public float pitchVariance(Random random) {
+            return 1.0F + (random.nextFloat() * 2.0F - 1.0F) * Math.max(this.floatValue, 0.03F);
         }
     }
 }

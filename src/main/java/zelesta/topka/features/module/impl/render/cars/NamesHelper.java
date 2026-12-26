@@ -21,164 +21,164 @@ public final class NamesHelper {
     private static final Map<String, NamesHelper.Spec> MAP = new LinkedHashMap<>();
     private static boolean flag;
 
-    private static NamesHelper.Spec priv_vlc(JsonObject var0) {
-        Vector3f vector3f = priv_flc(var0, "lo");
-        Vector3f vector3f1 = priv_flc(var0, "hi");
-        JsonObject jsonobject = var0.getAsJsonObject("wheels");
-        NamesHelper.Wheel[] anameshelper$wheel = new NamesHelper.Wheel[4];
+    private static NamesHelper.Spec parseSpec(JsonObject asJsonObject) {
+        Vector3f vector = readVector(asJsonObject, "lo");
+        Vector3f vector2 = readVector(asJsonObject, "hi");
+        JsonObject wheels = asJsonObject.getAsJsonObject("wheels");
+        NamesHelper.Wheel[] wheels2 = new NamesHelper.Wheel[4];
         String[] astring = new String[]{"fl", "fr", "rl", "rr"};
 
         for (int i = 0; i < 4; i++) {
-            JsonObject jsonobject1 = jsonobject.getAsJsonObject(astring[i]);
-            if (jsonobject1 != null) {
-                anameshelper$wheel[i] = new NamesHelper.Wheel(
-                    priv_flc(jsonobject1, "c"),
-                    jsonobject1.get("r").getAsFloat(),
-                    jsonobject1.get("w").getAsFloat(),
-                    jsonobject1.has("a") ? priv_flc(jsonobject1, "a").normalize() : new Vector3f(1.0F, 0.0F, 0.0F)
+            JsonObject asJsonObject2 = wheels.getAsJsonObject(astring[i]);
+            if (asJsonObject2 != null) {
+                wheels2[i] = new NamesHelper.Wheel(
+                    readVector(asJsonObject2, "c"),
+                    asJsonObject2.get("r").getAsFloat(),
+                    asJsonObject2.get("w").getAsFloat(),
+                    asJsonObject2.has("a") ? readVector(asJsonObject2, "a").normalize() : new Vector3f(1.0F, 0.0F, 0.0F)
                 );
             }
         }
 
-        NamesHelper.Wheel nameshelper$wheel = anameshelper$wheel[0];
-        NamesHelper.Wheel nameshelper$wheel1 = anameshelper$wheel[2];
-        float f = Math.abs(nameshelper$wheel.center().z - nameshelper$wheel1.center().z);
-        float f1 = anameshelper$wheel[1] == null ? 0.0F : Math.abs(anameshelper$wheel[0].center().x - anameshelper$wheel[1].center().x);
-        NamesHelper.Screen nameshelper$screen = null;
-        if (var0.has("screen")) {
-            JsonObject jsonobject2 = var0.getAsJsonObject("screen");
-            nameshelper$screen = new NamesHelper.Screen(priv_flc(jsonobject2, "tl"), priv_flc(jsonobject2, "tr"), priv_flc(jsonobject2, "bl"));
+        NamesHelper.Wheel wheel = wheels2[0];
+        NamesHelper.Wheel wheel2 = wheels2[2];
+        float deltaZ = Math.abs(wheel.center().z - wheel2.center().z);
+        float deltaX = wheels2[1] == null ? 0.0F : Math.abs(wheels2[0].center().x - wheels2[1].center().x);
+        NamesHelper.Screen screen = null;
+        if (asJsonObject.has("screen")) {
+            JsonObject screen2 = asJsonObject.getAsJsonObject("screen");
+            screen = new NamesHelper.Screen(readVector(screen2, "tl"), readVector(screen2, "tr"), readVector(screen2, "bl"));
         }
 
-        ArrayList arraylist = new ArrayList();
-        if (var0.has("mirrors")) {
-            for (JsonElement jsonelement : var0.getAsJsonArray("mirrors")) {
-                JsonObject jsonobject3 = jsonelement.getAsJsonObject();
-                arraylist.add(
+        ArrayList mirrors = new ArrayList();
+        if (asJsonObject.has("mirrors")) {
+            for (JsonElement mirror : asJsonObject.getAsJsonArray("mirrors")) {
+                JsonObject asJsonObject2 = mirror.getAsJsonObject();
+                mirrors.add(
                     new NamesHelper.Mirror(
-                        priv_flc(jsonobject3, "c"),
-                        jsonobject3.get("w").getAsFloat(),
-                        jsonobject3.get("h").getAsFloat(),
-                        jsonobject3.get("yaw").getAsFloat(),
-                        jsonobject3.get("fov").getAsFloat(),
-                        jsonobject3.has("inner") && jsonobject3.get("inner").getAsBoolean(),
-                        jsonobject3.has("tl") ? priv_flc(jsonobject3, "tl") : null,
-                        jsonobject3.has("tl") ? priv_flc(jsonobject3, "tr") : null,
-                        jsonobject3.has("tl") ? priv_flc(jsonobject3, "bl") : null
+                        readVector(asJsonObject2, "c"),
+                        asJsonObject2.get("w").getAsFloat(),
+                        asJsonObject2.get("h").getAsFloat(),
+                        asJsonObject2.get("yaw").getAsFloat(),
+                        asJsonObject2.get("fov").getAsFloat(),
+                        asJsonObject2.has("inner") && asJsonObject2.get("inner").getAsBoolean(),
+                        asJsonObject2.has("tl") ? readVector(asJsonObject2, "tl") : null,
+                        asJsonObject2.has("tl") ? readVector(asJsonObject2, "tr") : null,
+                        asJsonObject2.has("tl") ? readVector(asJsonObject2, "bl") : null
                     )
                 );
             }
         }
 
-        List list = priv_glc(var0, "exhaust");
-        List list1 = priv_glc(var0, "tails");
-        ArrayList arraylist1 = new ArrayList();
-        if (var0.has("head")) {
-            for (JsonElement jsonelement1 : var0.getAsJsonArray("head")) {
-                JsonObject jsonobject4 = jsonelement1.getAsJsonObject();
-                arraylist1.add(
+        List vectorList = readVectorList(asJsonObject, "exhaust");
+        List vectorList2 = readVectorList(asJsonObject, "tails");
+        ArrayList headlights = new ArrayList();
+        if (asJsonObject.has("head")) {
+            for (JsonElement jsonElement : asJsonObject.getAsJsonArray("head")) {
+                JsonObject asJsonObject2 = jsonElement.getAsJsonObject();
+                headlights.add(
                     new NamesHelper.Headlight(
-                        priv_flc(jsonobject4, "p"),
-                        priv_flc(jsonobject4, "d"),
-                        jsonobject4.has("color") ? Integer.parseInt(jsonobject4.get("color").getAsString(), 16) : 16773856
+                        readVector(asJsonObject2, "p"),
+                        readVector(asJsonObject2, "d"),
+                        asJsonObject2.has("color") ? Integer.parseInt(asJsonObject2.get("color").getAsString(), 16) : 16773856
                     )
                 );
             }
         }
 
-        ArrayList arraylist2 = new ArrayList();
+        ArrayList paints = new ArrayList();
 
-        for (JsonElement jsonelement2 : var0.getAsJsonArray("paints")) {
-            JsonObject jsonobject5 = jsonelement2.getAsJsonObject();
-            arraylist2.add(
-                new NamesHelper.Paint(jsonobject5.get("name").getAsString(), 0xFF000000 | Integer.parseInt(jsonobject5.get("color").getAsString(), 16))
+        for (JsonElement paint : asJsonObject.getAsJsonArray("paints")) {
+            JsonObject paint2 = paint.getAsJsonObject();
+            paints.add(
+                new NamesHelper.Paint(paint2.get("name").getAsString(), 0xFF000000 | Integer.parseInt(paint2.get("color").getAsString(), 16))
             );
         }
 
-        NamesHelper.CarKind nameshelper$carkind = NamesHelper.CarKind.valueOf(var0.get("kind").getAsString().toUpperCase(Locale.ROOT));
+        NamesHelper.CarKind kind = NamesHelper.CarKind.valueOf(asJsonObject.get("kind").getAsString().toUpperCase(Locale.ROOT));
         return new NamesHelper.Spec(
-            var0.get("id").getAsString(),
-            var0.get("name").getAsString(),
-            var0.get("line").getAsString(),
-            nameshelper$carkind,
-            vector3f,
-            vector3f1,
-            anameshelper$wheel,
-            f,
-            f1,
-            priv_flc(var0, "seat"),
-            priv_flc(var0, "eye"),
-            priv_olc(var0, "steer"),
-            priv_olc(var0, "fork"),
-            priv_olc(var0, "swing"),
-            priv_olc(var0, "crank"),
-            nameshelper$screen,
-            arraylist,
-            list,
-            arraylist1,
-            list1,
-            var0.get("engine").getAsString(),
-            arraylist2,
-            var0.has("turn") ? var0.get("turn").getAsFloat() : 32.0F,
-            var0.has("camera") ? var0.get("camera").getAsFloat() : 1.0F,
-            var0.has("reach") ? var0.get("reach").getAsFloat() : -0.7F,
-            var0.has("grip") ? priv_flc(var0, "grip") : null,
-            var0.has("steer_vis") ? var0.get("steer_vis").getAsFloat() : 30.0F,
-            var0.has("rider") ? var0.get("rider").getAsFloat() : 1.0F,
-            var0.has("rim") ? var0.get("rim").getAsFloat() : 0.18F,
-            var0.has("grip_l") ? priv_flc(var0, "grip_l") : null,
-            var0.has("grip_r") ? priv_flc(var0, "grip_r") : null,
-            var0.has("credit") ? var0.get("credit").getAsString() : ""
+            asJsonObject.get("id").getAsString(),
+            asJsonObject.get("name").getAsString(),
+            asJsonObject.get("line").getAsString(),
+            kind,
+            vector,
+            vector2,
+            wheels2,
+            deltaZ,
+            deltaX,
+            readVector(asJsonObject, "seat"),
+            readVector(asJsonObject, "eye"),
+            readCrank(asJsonObject, "steer"),
+            readCrank(asJsonObject, "fork"),
+            readCrank(asJsonObject, "swing"),
+            readCrank(asJsonObject, "crank"),
+            screen,
+            mirrors,
+            vectorList,
+            headlights,
+            vectorList2,
+            asJsonObject.get("engine").getAsString(),
+            paints,
+            asJsonObject.has("turn") ? asJsonObject.get("turn").getAsFloat() : 32.0F,
+            asJsonObject.has("camera") ? asJsonObject.get("camera").getAsFloat() : 1.0F,
+            asJsonObject.has("reach") ? asJsonObject.get("reach").getAsFloat() : -0.7F,
+            asJsonObject.has("grip") ? readVector(asJsonObject, "grip") : null,
+            asJsonObject.has("steer_vis") ? asJsonObject.get("steer_vis").getAsFloat() : 30.0F,
+            asJsonObject.has("rider") ? asJsonObject.get("rider").getAsFloat() : 1.0F,
+            asJsonObject.has("rim") ? asJsonObject.get("rim").getAsFloat() : 0.18F,
+            asJsonObject.has("grip_l") ? readVector(asJsonObject, "grip_l") : null,
+            asJsonObject.has("grip_r") ? readVector(asJsonObject, "grip_r") : null,
+            asJsonObject.has("credit") ? asJsonObject.get("credit").getAsString() : ""
         );
     }
 
-    private static void priv_ulc() {
+    private static void loadSpecs() {
         if (!flag) {
             flag = true;
 
-            try (InputStream inputstream = NamesHelper.class.getResourceAsStream("/assets/client/garage/vehicles.json")) {
-                if (inputstream == null) {
+            try (InputStream resourceAsStream = NamesHelper.class.getResourceAsStream("/assets/client/garage/vehicles.json")) {
+                if (resourceAsStream == null) {
                     throw new IllegalStateException("vehicles.json is missing");
                 }
 
-                JsonObject jsonobject = (JsonObject)new Gson().fromJson(new InputStreamReader(inputstream, StandardCharsets.UTF_8), JsonObject.class);
+                JsonObject json = (JsonObject)new Gson().fromJson(new InputStreamReader(resourceAsStream, StandardCharsets.UTF_8), JsonObject.class);
 
-                for (JsonElement jsonelement : jsonobject.getAsJsonArray("vehicles")) {
-                    NamesHelper.Spec nameshelper$spec = priv_vlc(jsonelement.getAsJsonObject());
-                    MAP.put(nameshelper$spec.name(), nameshelper$spec);
+                for (JsonElement vehicle : json.getAsJsonArray("vehicles")) {
+                    NamesHelper.Spec spec = parseSpec(vehicle.getAsJsonObject());
+                    MAP.put(spec.name(), spec);
                 }
-            } catch (Exception var7) {
-                CarModels.LOGGER.error("Realistic Cars could not read its catalogue", var7);
+            } catch (Exception exception) {
+                CarModels.LOGGER.error("Realistic Cars could not read its catalogue", exception);
             }
         }
     }
 
-    private static Vector3f priv_flc(JsonObject var0, String var1) {
-        return priv_plc(var0.getAsJsonArray(var1));
+    private static Vector3f readVector(JsonObject json, String text) {
+        return toVector(json.getAsJsonArray(text));
     }
 
-    private static Vector3f priv_plc(JsonArray var0) {
-        return new Vector3f(var0.get(0).getAsFloat(), var0.get(1).getAsFloat(), var0.get(2).getAsFloat());
+    private static Vector3f toVector(JsonArray asJsonArray) {
+        return new Vector3f(asJsonArray.get(0).getAsFloat(), asJsonArray.get(1).getAsFloat(), asJsonArray.get(2).getAsFloat());
     }
 
-    private static List<Vector3f> priv_glc(JsonObject var0, String var1) {
-        ArrayList arraylist = new ArrayList();
-        if (var0.has(var1)) {
-            for (JsonElement jsonelement : var0.getAsJsonArray(var1)) {
-                arraylist.add(priv_plc(jsonelement.getAsJsonArray()));
+    private static List<Vector3f> readVectorList(JsonObject vehicle, String text) {
+        ArrayList list = new ArrayList();
+        if (vehicle.has(text)) {
+            for (JsonElement jsonElement : vehicle.getAsJsonArray(text)) {
+                list.add(toVector(jsonElement.getAsJsonArray()));
             }
         }
 
-        return arraylist;
+        return list;
     }
 
-    private static NamesHelper.Crank priv_olc(JsonObject var0, String var1) {
-        if (!var0.has(var1)) {
+    private static NamesHelper.Crank readCrank(JsonObject vehicle, String text) {
+        if (!vehicle.has(text)) {
             return null;
         } else {
-            JsonObject jsonobject = var0.getAsJsonObject(var1);
+            JsonObject asJsonObject = vehicle.getAsJsonObject(text);
             return new NamesHelper.Crank(
-                priv_flc(jsonobject, "p"), priv_flc(jsonobject, "a"), jsonobject.has("ratio") ? jsonobject.get("ratio").getAsFloat() : 1.0F
+                readVector(asJsonObject, "p"), readVector(asJsonObject, "a"), asJsonObject.has("ratio") ? asJsonObject.get("ratio").getAsFloat() : 1.0F
             );
         }
     }
@@ -186,14 +186,14 @@ public final class NamesHelper {
     private NamesHelper() {
     }
 
-    public static NamesHelper.Spec get(String var0) {
-        priv_ulc();
-        NamesHelper.Spec nameshelper$spec = MAP.get(var0);
-        return nameshelper$spec != null ? nameshelper$spec : MAP.values().iterator().next();
+    public static NamesHelper.Spec get(String style) {
+        loadSpecs();
+        NamesHelper.Spec spec = MAP.get(style);
+        return spec != null ? spec : MAP.values().iterator().next();
     }
 
     public static List<String> names() {
-        priv_ulc();
+        loadSpecs();
         return List.copyOf(MAP.keySet());
     }
 

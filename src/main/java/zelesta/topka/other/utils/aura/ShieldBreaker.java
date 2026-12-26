@@ -39,7 +39,7 @@ public final class ShieldBreaker implements IMinecraft {
     public static boolean shieldBreakArmed = false;
     private static final CooldownTimer COOLDOWN_TIMER = new CooldownTimer();
     private static boolean flag;
-    private static int intValue;
+    private static int axeSwapDelay;
 
     private ShieldBreaker() {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
@@ -68,49 +68,49 @@ public final class ShieldBreaker implements IMinecraft {
         return (float)((double)var0 + (SECURE_RANDOM.nextGaussian() * 0.2F * 2.0 - 0.2F));
     }
 
-    public static Runnable[] hitShieldBreakTaskForUse(LivingEntity var0, boolean var1) {
+    public static Runnable[] hitShieldBreakTaskForUse(LivingEntity target, boolean var1) {
         shieldBreakArmed = false;
-        Runnable[] arunnable = new Runnable[]{() -> {
+        Runnable[] actions = new Runnable[]{() -> {
         }, () -> {
         }};
         if (var1 && MINECRAFT_CLIENT.player != null) {
-            if (var0 instanceof PlayerEntity playerentity) {
-                if (!playerentity.isBlocking()) {
-                    return arunnable;
+            if (target instanceof PlayerEntity player) {
+                if (!player.isBlocking()) {
+                    return actions;
                 }
 
-                ItemStack itemstack = playerentity.getMainHandStack();
-                ItemStack itemstack1 = playerentity.getOffHandStack();
-                Item item = itemstack.isEmpty() ? null : itemstack.getItem();
-                Item item1 = itemstack1.isEmpty() ? null : itemstack1.getItem();
-                if (item == Items.SHIELD || item1 == Items.SHIELD) {
-                    int i = MINECRAFT_CLIENT.player.getInventory().getSelectedSlot();
-                    int j = getAxeSlot();
-                    if (j != -1 && j != i) {
+                ItemStack mainHandStack = player.getMainHandStack();
+                ItemStack offHandStack = player.getOffHandStack();
+                Item item = mainHandStack.isEmpty() ? null : mainHandStack.getItem();
+                Item item2 = offHandStack.isEmpty() ? null : offHandStack.getItem();
+                if (item == Items.SHIELD || item2 == Items.SHIELD) {
+                    int selectedSlot = MINECRAFT_CLIENT.player.getInventory().getSelectedSlot();
+                    int axeSlot = getAxeSlot();
+                    if (axeSlot != -1 && axeSlot != selectedSlot) {
                         shieldBreakArmed = true;
-                        arunnable[0] = () -> {
+                        actions[0] = () -> {
                             if (MINECRAFT_CLIENT.getNetworkHandler() != null) {
-                                MINECRAFT_CLIENT.getNetworkHandler().sendPacket(new UpdateSelectedSlotC2SPacket(j));
+                                MINECRAFT_CLIENT.getNetworkHandler().sendPacket(new UpdateSelectedSlotC2SPacket(axeSlot));
                             }
                         };
-                        arunnable[1] = () -> {
+                        actions[1] = () -> {
                             if (MINECRAFT_CLIENT.getNetworkHandler() != null) {
-                                MINECRAFT_CLIENT.getNetworkHandler().sendPacket(new UpdateSelectedSlotC2SPacket(i));
+                                MINECRAFT_CLIENT.getNetworkHandler().sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
                             }
                         };
-                    } else if (j == -1) {
-                        int k = getAxeInventorySlot();
-                        if (k != -1 && MINECRAFT_CLIENT.player.currentScreenHandler.getCursorStack().isEmpty()) {
+                    } else if (axeSlot == -1) {
+                        int axeInventorySlot = getAxeInventorySlot();
+                        if (axeInventorySlot != -1 && MINECRAFT_CLIENT.player.currentScreenHandler.getCursorStack().isEmpty()) {
                             shieldBreakArmed = true;
-                            ScreenHandler screenhandler = MINECRAFT_CLIENT.player.currentScreenHandler;
-                            int l = 36 + i;
-                            arunnable[0] = () -> {
-                                MINECRAFT_CLIENT.interactionManager.clickSlot(screenhandler.syncId, k, 0, SlotActionType.PICKUP, MINECRAFT_CLIENT.player);
-                                MINECRAFT_CLIENT.interactionManager.clickSlot(screenhandler.syncId, l, 0, SlotActionType.PICKUP, MINECRAFT_CLIENT.player);
+                            ScreenHandler currentScreenHandler = MINECRAFT_CLIENT.player.currentScreenHandler;
+                            int l = 36 + selectedSlot;
+                            actions[0] = () -> {
+                                MINECRAFT_CLIENT.interactionManager.clickSlot(currentScreenHandler.syncId, axeInventorySlot, 0, SlotActionType.PICKUP, MINECRAFT_CLIENT.player);
+                                MINECRAFT_CLIENT.interactionManager.clickSlot(currentScreenHandler.syncId, l, 0, SlotActionType.PICKUP, MINECRAFT_CLIENT.player);
                             };
-                            arunnable[1] = () -> {
-                                MINECRAFT_CLIENT.interactionManager.clickSlot(screenhandler.syncId, l, 0, SlotActionType.PICKUP, MINECRAFT_CLIENT.player);
-                                MINECRAFT_CLIENT.interactionManager.clickSlot(screenhandler.syncId, k, 0, SlotActionType.PICKUP, MINECRAFT_CLIENT.player);
+                            actions[1] = () -> {
+                                MINECRAFT_CLIENT.interactionManager.clickSlot(currentScreenHandler.syncId, l, 0, SlotActionType.PICKUP, MINECRAFT_CLIENT.player);
+                                MINECRAFT_CLIENT.interactionManager.clickSlot(currentScreenHandler.syncId, axeInventorySlot, 0, SlotActionType.PICKUP, MINECRAFT_CLIENT.player);
                             };
                         }
                     } else {
@@ -119,27 +119,27 @@ public final class ShieldBreaker implements IMinecraft {
                 }
             }
 
-            return arunnable;
+            return actions;
         } else {
-            return arunnable;
+            return actions;
         }
     }
 
-    public static void antiMissesHittingUpdate(LivingEntity var0, boolean var1, boolean var2, boolean var3) {
-        if (var0 == null || intValue == 0 || !var3 || var0.hurtTime != 0) {
+    public static void antiMissesHittingUpdate(LivingEntity target, boolean var1, boolean var2, boolean var3) {
+        if (target == null || axeSwapDelay == 0 || !var3 || target.hurtTime != 0) {
             antiMissesHittingReset();
         }
 
-        if (var3 && var0 != null && msCooldownHasMs(cpsBypassTrigger() ? 250L : 150L) && MINECRAFT_CLIENT.player.handSwinging) {
-            if (!flag && intValue == 0 && var0.hurtTime == 0) {
+        if (var3 && target != null && msCooldownHasMs(cpsBypassTrigger() ? 250L : 150L) && MINECRAFT_CLIENT.player.handSwinging) {
+            if (!flag && axeSwapDelay == 0 && target.hurtTime == 0) {
                 flag = true;
-                intValue = priv_zqz();
+                axeSwapDelay = axeSwapDelay();
             }
 
-            if (flag && intValue > 0 && var0 != null && (!var2 || anyEntityOnRay(var0, 6.0)) && useEntity(var0, () -> {
+            if (flag && axeSwapDelay > 0 && target != null && (!var2 || anyEntityOnRay(target, 6.0)) && useEntity(target, () -> {
             }, () -> {
             }, Hand.MAIN_HAND, var1)) {
-                intValue--;
+                axeSwapDelay--;
             }
         }
     }
@@ -154,23 +154,23 @@ public final class ShieldBreaker implements IMinecraft {
 
     public static void antiMissesHittingReset() {
         flag = false;
-        intValue = 0;
+        axeSwapDelay = 0;
     }
 
     public static Runnable[] skipSilentSprintingTaskForUse(boolean var0) {
-        Runnable[] arunnable = new Runnable[]{() -> {
+        Runnable[] actions = new Runnable[]{() -> {
         }, () -> {
         }};
         if (var0 && MINECRAFT_CLIENT.player != null) {
             if (MINECRAFT_CLIENT.player.isSprinting() && !MINECRAFT_CLIENT.player.isOnGround() && !PlayerIntersectionUtil.hasMovementRestrictions()) {
-                arunnable[0] = () -> {
+                actions[0] = () -> {
                     if (MINECRAFT_CLIENT.getNetworkHandler() != null) {
                         MINECRAFT_CLIENT.getNetworkHandler().sendPacket(new ClientCommandC2SPacket(MINECRAFT_CLIENT.player, Mode.STOP_SPRINTING));
                     }
 
                     MINECRAFT_CLIENT.player.setSprinting(false);
                 };
-                arunnable[1] = () -> {
+                actions[1] = () -> {
                     MINECRAFT_CLIENT.player.setSprinting(true);
                     if (MINECRAFT_CLIENT.getNetworkHandler() != null) {
                         MINECRAFT_CLIENT.getNetworkHandler().sendPacket(new ClientCommandC2SPacket(MINECRAFT_CLIENT.player, Mode.START_SPRINTING));
@@ -178,32 +178,32 @@ public final class ShieldBreaker implements IMinecraft {
                 };
             }
 
-            return arunnable;
+            return actions;
         } else {
-            return arunnable;
+            return actions;
         }
     }
 
     public static Runnable[] resetShieldSilentTaskForUse(boolean var0) {
-        Runnable[] arunnable = new Runnable[]{() -> {
+        Runnable[] actions = new Runnable[]{() -> {
         }, () -> {
         }};
         if (var0 && MINECRAFT_CLIENT.player != null) {
             if (MINECRAFT_CLIENT.player.isBlocking()) {
-                Hand hand = MINECRAFT_CLIENT.player.getActiveHand();
-                if (hand == null) {
-                    return arunnable;
+                Hand activeHand = MINECRAFT_CLIENT.player.getActiveHand();
+                if (activeHand == null) {
+                    return actions;
                 }
 
-                arunnable[0] = () -> MINECRAFT_CLIENT.getNetworkHandler()
+                actions[0] = () -> MINECRAFT_CLIENT.getNetworkHandler()
                         .sendPacket(new PlayerActionC2SPacket(Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.DOWN));
-                arunnable[1] = () -> MINECRAFT_CLIENT.getNetworkHandler()
-                        .sendPacket(new PlayerInteractItemC2SPacket(hand, 0, MINECRAFT_CLIENT.player.getYaw(), MINECRAFT_CLIENT.player.getPitch()));
+                actions[1] = () -> MINECRAFT_CLIENT.getNetworkHandler()
+                        .sendPacket(new PlayerInteractItemC2SPacket(activeHand, 0, MINECRAFT_CLIENT.player.getYaw(), MINECRAFT_CLIENT.player.getPitch()));
             }
 
-            return arunnable;
+            return actions;
         } else {
-            return arunnable;
+            return actions;
         }
     }
 
@@ -219,9 +219,9 @@ public final class ShieldBreaker implements IMinecraft {
         return SECURE_RANDOM.nextInt(2) == 1;
     }
 
-    public static boolean resetSprintTick(LivingEntity var0, float[] var1) {
-        return var0 != null
-            && shouldAttack(var0, false, false, -50L, var1)
+    public static boolean resetSprintTick(LivingEntity target, float[] var1) {
+        return target != null
+            && shouldAttack(target, false, false, -50L, var1)
             && !MINECRAFT_CLIENT.player.isOnGround()
             && !MINECRAFT_CLIENT.player.isSubmergedIn(FluidTags.WATER)
             && MINECRAFT_CLIENT.player.getVelocity().y <= 0.0030162615090425808;
@@ -231,8 +231,8 @@ public final class ShieldBreaker implements IMinecraft {
         return Math.min((float)COOLDOWN_TIMER.elapsedTime() / (float)getMsCooldown(), 1.0F);
     }
 
-    public static boolean msCooldownHasMs(long var0) {
-        return COOLDOWN_TIMER.finished((double)var0);
+    public static boolean msCooldownHasMs(long delay) {
+        return COOLDOWN_TIMER.finished((double)delay);
     }
 
     public static float randomFloat() {
@@ -243,10 +243,10 @@ public final class ShieldBreaker implements IMinecraft {
         return SECURE_RANDOM.nextFloat(var0, var1);
     }
 
-    public static boolean anyEntityOnRay(LivingEntity var0, double var1) {
-        return var0 != null
+    public static boolean anyEntityOnRay(LivingEntity target, double var1) {
+        return target != null
             && RayTraceUtil.rayTraceEntity(
-                MathHelper.wrapDegrees(MINECRAFT_CLIENT.player.getYaw()), MINECRAFT_CLIENT.player.getPitch(), (double)((float)var1), var0
+                MathHelper.wrapDegrees(MINECRAFT_CLIENT.player.getYaw()), MINECRAFT_CLIENT.player.getPitch(), (double)((float)var1), target
             );
     }
 
@@ -254,8 +254,8 @@ public final class ShieldBreaker implements IMinecraft {
         if (MINECRAFT_CLIENT.player == null) {
             return 500L;
         } else {
-            double d0 = MINECRAFT_CLIENT.player.getAttributeValue(EntityAttributes.ATTACK_SPEED);
-            return d0 <= 0.0 ? 500L : (long)(1.0 / d0 * 1000.0) + 25L;
+            double attributeValue = MINECRAFT_CLIENT.player.getAttributeValue(EntityAttributes.ATTACK_SPEED);
+            return attributeValue <= 0.0 ? 500L : (long)(1.0 / attributeValue * 1000.0) + 25L;
         }
     }
 
@@ -267,9 +267,9 @@ public final class ShieldBreaker implements IMinecraft {
         return hitCounterCPSBypass % 7L == 3L;
     }
 
-    public static boolean resetSprintTickP(LivingEntity var0, float[] var1) {
-        return var0 != null
-            && shouldAttack(var0, false, false, -20L, var1)
+    public static boolean resetSprintTickP(LivingEntity target, float[] var1) {
+        return target != null
+            && shouldAttack(target, false, false, -20L, var1)
             && !MINECRAFT_CLIENT.player.isOnGround()
             && !MINECRAFT_CLIENT.player.isSubmergedIn(FluidTags.WATER)
             && MINECRAFT_CLIENT.player.getVelocity().y <= 0.0030162615090425808;
@@ -285,28 +285,28 @@ public final class ShieldBreaker implements IMinecraft {
         } else if (PlayerIntersectionUtil.hasMovementRestrictions()) {
             return true;
         } else {
-            String s = AttackAura.get().crits.getValue();
-            if (s.equals("Off")) {
+            String crits = AttackAura.get().crits.getValue();
+            if (crits.equals("Off")) {
                 return true;
             } else {
-                boolean flagx = RotationMathUtil.canCrit();
+                boolean canCrit = RotationMathUtil.canCrit();
                 boolean flag1 = !RotationMathUtil.canCritEnvironment();
-                if (s.equals("Always")) {
-                    return flagx || flag1;
+                if (crits.equals("Always")) {
+                    return canCrit || flag1;
                 } else {
                     boolean flag2 = MINECRAFT_CLIENT.options.jumpKey.isPressed() || !MINECRAFT_CLIENT.player.isOnGround();
                     if (!flag2) {
                         return true;
                     } else {
-                        return !flagx && !flag1 ? msCooldownReached(300L) : true;
+                        return !canCrit && !flag1 ? msCooldownReached(300L) : true;
                     }
                 }
             }
         }
     }
 
-    public static boolean shouldAttack(LivingEntity var0, boolean var1, boolean var2, boolean var3, long var4, float[] var6) {
-        if (var2 && var0 != null && !RotationMathUtil.validDistance(var0, var6[0], true)) {
+    public static boolean shouldAttack(LivingEntity target, boolean var1, boolean var2, boolean var3, long var4, float[] var6) {
+        if (var2 && target != null && !RotationMathUtil.validDistance(target, var6[0], true)) {
             return false;
         } else {
             if (var4 >= 0L) {
@@ -317,17 +317,17 @@ public final class ShieldBreaker implements IMinecraft {
                 return false;
             }
 
-            boolean flagx = isBestMomentToHit(var3);
-            if (flagx && var1 && !anyEntityOnRay(var0, (double)var6[0])) {
-                flagx = false;
+            boolean isBestMomentToHit = isBestMomentToHit(var3);
+            if (isBestMomentToHit && var1 && !anyEntityOnRay(target, (double)var6[0])) {
+                isBestMomentToHit = false;
             }
 
-            return flagx;
+            return isBestMomentToHit;
         }
     }
 
-    public static boolean shouldAttack(LivingEntity var0, boolean var1, boolean var2, long var3, float[] var5) {
-        return shouldAttack(var0, var1, true, var2, var3, var5);
+    public static boolean shouldAttack(LivingEntity target, boolean var1, boolean var2, long var3, float[] var5) {
+        return shouldAttack(target, var1, true, var2, var3, var5);
     }
 
     public static boolean msCooldownReached() {
@@ -360,15 +360,15 @@ public final class ShieldBreaker implements IMinecraft {
         return MINECRAFT_CLIENT.player;
     }
 
-    public static boolean useEntity(LivingEntity var0, Runnable var1, Runnable var2, Hand var3, boolean var4) {
-        if (var1 != null) {
-            var1.run();
+    public static boolean useEntity(LivingEntity target, Runnable action, Runnable action2, Hand mainHand, boolean var4) {
+        if (action != null) {
+            action.run();
         }
 
-        if (var0 != null && MINECRAFT_CLIENT.interactionManager != null && MINECRAFT_CLIENT.player != null) {
-            MINECRAFT_CLIENT.interactionManager.attackEntity(MINECRAFT_CLIENT.player, var0);
-            if (var3 != null) {
-                MINECRAFT_CLIENT.player.swingHand(var3);
+        if (target != null && MINECRAFT_CLIENT.interactionManager != null && MINECRAFT_CLIENT.player != null) {
+            MINECRAFT_CLIENT.interactionManager.attackEntity(MINECRAFT_CLIENT.player, target);
+            if (mainHand != null) {
+                MINECRAFT_CLIENT.player.swingHand(mainHand);
             }
 
             if (var4) {
@@ -380,14 +380,14 @@ public final class ShieldBreaker implements IMinecraft {
             COOLDOWN_TIMER.reset();
         }
 
-        if (var2 != null) {
-            var2.run();
+        if (action2 != null) {
+            action2.run();
         }
 
-        return var0 != null;
+        return target != null;
     }
 
-    private static int priv_zqz() {
+    private static int axeSwapDelay() {
         return 3;
     }
 }

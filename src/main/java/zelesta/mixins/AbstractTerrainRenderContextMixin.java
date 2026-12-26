@@ -33,11 +33,11 @@ public abstract class AbstractTerrainRenderContextMixin {
         )},
         require = 0
     )
-    private VertexConsumer zelesta$tagWindVertices(AbstractTerrainRenderContext var1, BlockRenderLayer var2, Operation<VertexConsumer> var3) {
-        VertexConsumer vertexconsumer = (VertexConsumer)var3.call(new Object[]{var1, var2});
-        BlockRenderInfo blockrenderinfo = this.blockInfo;
-        return blockrenderinfo != null && blockrenderinfo.blockState != null && blockrenderinfo.blockPos != null && blockrenderinfo.blockView != null
-            ? Unnamed_Dee.wrap(vertexconsumer, blockrenderinfo.blockState, blockrenderinfo.blockPos, blockrenderinfo.blockView, var2)
-            : vertexconsumer;
+    private VertexConsumer zelesta$tagWindVertices(AbstractTerrainRenderContext abstractTerrainRenderContext, BlockRenderLayer blockLayer, Operation<VertexConsumer> operation) {
+        VertexConsumer consumer = (VertexConsumer)operation.call(new Object[]{abstractTerrainRenderContext, blockLayer});
+        BlockRenderInfo blockInfo = this.blockInfo;
+        return blockInfo != null && blockInfo.blockState != null && blockInfo.blockPos != null && blockInfo.blockView != null
+            ? Unnamed_Dee.wrap(consumer, blockInfo.blockState, blockInfo.blockPos, blockInfo.blockView, blockLayer)
+            : consumer;
     }
 }

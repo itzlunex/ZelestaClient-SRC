@@ -34,7 +34,7 @@ public abstract class PlayerListHudMixin {
         method = {"render"},
         at = {@At("HEAD")}
     )
-    private void minee$startPanels(DrawContext var1, int var2, Scoreboard var3, @Nullable ScoreboardObjective var4, CallbackInfo var5) {
+    private void minee$startPanels(DrawContext context, int var2, Scoreboard scoreboard, @Nullable ScoreboardObjective scoreboardObjective, CallbackInfo ci) {
         this.minee$panel = 0;
     }
 
@@ -45,16 +45,16 @@ public abstract class PlayerListHudMixin {
             target = "Lnet/minecraft/client/gui/DrawContext;fill(IIIII)V"
         )}
     )
-    private boolean minee$glassPanels(DrawContext var1, int var2, int var3, int var4, int var5, int var6) {
-        GlassTabModule glasstabmodule = HudModules.glassTab();
-        if (glasstabmodule != null && glasstabmodule.isEnabled()) {
+    private boolean minee$glassPanels(DrawContext context, int var2, int var3, int var4, int var5, int var6) {
+        GlassTabModule glassTab = HudModules.glassTab();
+        if (glassTab != null && glassTab.isEnabled()) {
             if (var6 == Integer.MIN_VALUE) {
                 boolean flag = this.header != null;
                 boolean flag1 = this.footer != null;
                 int i = (flag ? 0 : 1) + this.minee$panel++;
                 boolean flag2 = i == 0 || i == 1 && !flag;
                 boolean flag3 = i == 2 || i == 1 && !flag1;
-                glasstabmodule.drawPanel(var1, (float)var2, (float)var3, (float)var4, (float)var5, flag2, flag3);
+                glassTab.drawPanel(context, (float)var2, (float)var3, (float)var4, (float)var5, flag2, flag3);
             }
 
             return false;

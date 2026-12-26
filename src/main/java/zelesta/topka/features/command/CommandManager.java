@@ -30,12 +30,12 @@ public class CommandManager {
     private boolean commandsEnabled = true;
     private final Map<String, Command> map = new LinkedHashMap<>();
 
-    public void setPrefix(char var1) {
-        this.prefix = var1;
+    public void setPrefix(char prefix) {
+        this.prefix = prefix;
     }
 
-    public void register(Command var1) {
-        this.map.put(var1.getName().toLowerCase(), var1);
+    public void register(Command command) {
+        this.map.put(command.getName().toLowerCase(), command);
     }
 
     public void init() {
@@ -55,22 +55,22 @@ public class CommandManager {
         this.register(new NeuroCommand());
     }
 
-    public boolean handleMessage(String var1) {
-        if (this.commandsEnabled && !var1.isEmpty() && var1.charAt(0) == this.prefix) {
-            String[] astring = var1.substring(1).trim().split("\\s+");
+    public boolean handleMessage(String text) {
+        if (this.commandsEnabled && !text.isEmpty() && text.charAt(0) == this.prefix) {
+            String[] astring = text.substring(1).trim().split("\\s+");
             if (astring.length != 0 && !astring[0].isEmpty()) {
                 String s = astring[0].toLowerCase();
                 Command command = this.map.get(s);
                 if (command == null) {
                     ChatUtil.addChatMessage("§cUnknown command: §r" + s);
-                    this.priv_vbf();
+                    this.listCommands();
                     return true;
                 } else {
                     command.execute(Arrays.copyOfRange(astring, 1, astring.length));
                     return true;
                 }
             } else {
-                this.priv_vbf();
+                this.listCommands();
                 return true;
             }
         } else {
@@ -82,24 +82,24 @@ public class CommandManager {
         return this.prefix;
     }
 
-    public List<String> getSuggestions(String var1) {
-        if (this.commandsEnabled && !var1.isEmpty() && var1.charAt(0) == this.prefix) {
-            String s = var1.substring(1);
+    public List<String> getSuggestions(String text) {
+        if (this.commandsEnabled && !text.isEmpty() && text.charAt(0) == this.prefix) {
+            String s = text.substring(1);
             if (!s.contains(" ")) {
                 return this.map
                     .entrySet()
                     .stream()
-                    .filter(var1x -> var1x.getKey().startsWith(s.toLowerCase()))
-                    .map(var1x -> this.prefix + var1x.getKey())
+                    .filter(entry -> entry.getKey().startsWith(s.toLowerCase()))
+                    .map(entry -> this.prefix + entry.getKey())
                     .collect(Collectors.toList());
             } else {
                 String[] astring = s.split(" ", 2);
                 String s1 = astring[0].toLowerCase();
                 String s2 = astring.length > 1 ? astring[1] : "";
                 Command command = this.map.get(s1);
-                return command == null ? Collections.emptyList() : command.getSuggestions(s2).stream().map(var2x -> {
-                    char c0 = this.prefix;
-                    return c0 + s1 + " " + var2x;
+                return command == null ? Collections.emptyList() : command.getSuggestions(s2).stream().map(text2 -> {
+                    char prefix = this.prefix;
+                    return prefix + s1 + " " + text2;
                 }).collect(Collectors.toList());
             }
         } else {
@@ -111,14 +111,14 @@ public class CommandManager {
         return this.commandsEnabled;
     }
 
-    public void setCommandsEnabled(boolean var1) {
-        this.commandsEnabled = var1;
+    public void setCommandsEnabled(boolean commandsEnabled) {
+        this.commandsEnabled = commandsEnabled;
     }
 
-    private void priv_vbf() {
-        String s = this.map.keySet().stream().map(var1x -> {
-            char c0 = this.prefix;
-            return "§a" + c0 + var1x;
+    private void listCommands() {
+        String s = this.map.keySet().stream().map(text -> {
+            char prefix = this.prefix;
+            return "§a" + prefix + text;
         }).collect(Collectors.joining("§7, "));
         ChatUtil.addChatMessage("§7Commands: " + s);
     }

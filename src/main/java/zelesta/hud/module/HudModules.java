@@ -78,68 +78,68 @@ public final class HudModules {
     }
 
     public static void init() {
-        theme = priv_at(new ThemeModule());
-        notifications = priv_at(new NotificationSettingsModule());
-        sounds = priv_at(new SoundsModule());
-        performance = priv_at(new PerformanceModule());
-        hud = priv_at(new HudSettingsModule());
-        WatermarkModule watermarkmodule = priv_at(new WatermarkModule());
+        theme = registerModule(new ThemeModule());
+        notifications = registerModule(new NotificationSettingsModule());
+        sounds = registerModule(new SoundsModule());
+        performance = registerModule(new PerformanceModule());
+        hud = registerModule(new HudSettingsModule());
+        WatermarkModule watermarkModule = registerModule(new WatermarkModule());
 
-        for (String s : WatermarkModule.BUILT_IN_KEYS) {
-            priv_at(new ItemsHudModule(watermarkmodule, s));
+        for (String builtInKey : WatermarkModule.BUILT_IN_KEYS) {
+            registerModule(new ItemsHudModule(watermarkModule, builtInKey));
         }
 
         island = new IslandModule();
-        priv_at(new KeybindsModule());
-        priv_at(new TargetHudModule());
-        potions = priv_at(new PotionsModule());
-        priv_at(new CooldownsModule());
-        priv_at(new ArmorModule());
-        priv_at(new InventoryModule());
-        priv_at(new CoordinatesModule());
-        priv_at(new SpeedModule());
-        priv_at(new CarDashModule());
+        registerModule(new KeybindsModule());
+        registerModule(new TargetHudModule());
+        potions = registerModule(new PotionsModule());
+        registerModule(new CooldownsModule());
+        registerModule(new ArmorModule());
+        registerModule(new InventoryModule());
+        registerModule(new CoordinatesModule());
+        registerModule(new SpeedModule());
+        registerModule(new CarDashModule());
         stopwatch = new StopwatchModule();
-        music = priv_at(new MusicModule());
-        priv_at(new LyricsModule());
-        glassHotbar = priv_at(new GlassHotbarModule());
-        glassTab = priv_at(new GlassTabModule());
-        glassScoreboard = priv_at(new GlassScoreboardModule());
-        glassBossbar = priv_at(new GlassBossbarModule());
-        titles = priv_at(new TitlesModule());
-        priv_at(new BloomModule());
-        crosshair = priv_at(new CrosshairModule());
-        glassTooltips = priv_at(new GlassTooltipsModule());
-        staff = priv_at(new StaffModule());
-        hotbar = priv_at(new HotbarModule());
-        notificationsHud = priv_at(new NotificationsHudModule());
-        priv_at(new ScoreboardModule());
+        music = registerModule(new MusicModule());
+        registerModule(new LyricsModule());
+        glassHotbar = registerModule(new GlassHotbarModule());
+        glassTab = registerModule(new GlassTabModule());
+        glassScoreboard = registerModule(new GlassScoreboardModule());
+        glassBossbar = registerModule(new GlassBossbarModule());
+        titles = registerModule(new TitlesModule());
+        registerModule(new BloomModule());
+        crosshair = registerModule(new CrosshairModule());
+        glassTooltips = registerModule(new GlassTooltipsModule());
+        staff = registerModule(new StaffModule());
+        hotbar = registerModule(new HotbarModule());
+        notificationsHud = registerModule(new NotificationsHudModule());
+        registerModule(new ScoreboardModule());
     }
 
-    public static List<HudModule> in(Category var0) {
-        return ALL.stream().filter(var1 -> var1.category() == var0).toList();
+    public static List<HudModule> in(Category category) {
+        return ALL.stream().filter(hudModule -> hudModule.category() == category).toList();
     }
 
-    public static void fail(HudModule var0, RuntimeException var1) {
-        ZelestaHud.LOGGER.error("[zelesta] module {} crashed and was disabled", var0.id(), var1);
-        var0.setState(false);
-        ModuleToast.show(ModuleToast.Kind.ERROR, var0.name(), I18n.translate("zelesta.notify.error", new Object[0]));
+    public static void fail(HudModule watermark, RuntimeException runtimeException) {
+        ZelestaHud.LOGGER.error("[zelesta] module {} crashed and was disabled", watermark.id(), runtimeException);
+        watermark.setState(false);
+        ModuleToast.show(ModuleToast.Kind.ERROR, watermark.name(), I18n.translate("zelesta.notify.error", new Object[0]));
     }
 
-    public static List<HudModule> search(String var0) {
-        String s = var0.trim().toLowerCase(Locale.ROOT);
+    public static List<HudModule> search(String text) {
+        String s = text.trim().toLowerCase(Locale.ROOT);
         return s.isEmpty()
             ? List.of()
             : ALL.stream()
-                .filter(var1x -> var1x.name().toLowerCase(Locale.ROOT).contains(s) || var1x.description().toLowerCase(Locale.ROOT).contains(s))
+                .filter(hudModule -> hudModule.name().toLowerCase(Locale.ROOT).contains(s) || hudModule.description().toLowerCase(Locale.ROOT).contains(s))
                 .toList();
     }
 
-    public static void guard(HudModule var0, Runnable var1) {
+    public static void guard(HudModule hudModule, Runnable action) {
         try {
-            var1.run();
-        } catch (RuntimeException var3) {
-            fail(var0, var3);
+            action.run();
+        } catch (RuntimeException runtimeException) {
+            fail(hudModule, runtimeException);
         }
     }
 
@@ -160,13 +160,13 @@ public final class HudModules {
     }
 
     public static void onKeyPressed(int var0) {
-        for (HudModule hudmodule : ALL) {
-            if (hudmodule.hasKeybind() && hudmodule.key().get() == var0) {
-                hudmodule.onKeyBind();
+        for (HudModule hudModule : ALL) {
+            if (hudModule.hasKeybind() && hudModule.key().get() == var0) {
+                hudModule.onKeyBind();
             }
 
-            if (hudmodule.isEnabled()) {
-                hudmodule.onRawKey(var0);
+            if (hudModule.isEnabled()) {
+                hudModule.onRawKey(var0);
             }
         }
     }
@@ -179,7 +179,7 @@ public final class HudModules {
         return glassHotbar;
     }
 
-    private static <T extends HudModule> T priv_at(T var0) {
+    private static <T extends HudModule> T registerModule(T var0) {
         if (MAP.putIfAbsent(var0.id(), var0) != null) {
             String s = var0.id();
             throw new IllegalStateException("Duplicate module id: " + s);
@@ -202,20 +202,20 @@ public final class HudModules {
         return titles;
     }
 
-    public static void onHud(DrawContext var0, RenderTickCounter var1) {
+    public static void onHud(DrawContext penalizedPathLength, RenderTickCounter renderTickCounter) {
         Backdrop.capture();
 
-        for (HudModule hudmodule : ALL) {
-            if (hudmodule.isEnabled() && !(hudmodule instanceof HudElement)) {
+        for (HudModule hudModule : ALL) {
+            if (hudModule.isEnabled() && !(hudModule instanceof HudElement)) {
                 try {
-                    hudmodule.onHud(var0, var1);
-                } catch (RuntimeException var5) {
-                    fail(hudmodule, var5);
+                    hudModule.onHud(penalizedPathLength, renderTickCounter);
+                } catch (RuntimeException runtimeException) {
+                    fail(hudModule, runtimeException);
                 }
             }
         }
 
-        HudLayout.renderInGame(var0, var1);
+        HudLayout.renderInGame(penalizedPathLength, renderTickCounter);
     }
 
     public static BloomModule bloom() {
@@ -227,12 +227,12 @@ public final class HudModules {
     }
 
     public static void onTick() {
-        for (HudModule hudmodule : ALL) {
-            if (hudmodule.isEnabled()) {
+        for (HudModule hudModule : ALL) {
+            if (hudModule.isEnabled()) {
                 try {
-                    hudmodule.onTick();
-                } catch (RuntimeException var3) {
-                    fail(hudmodule, var3);
+                    hudModule.onTick();
+                } catch (RuntimeException runtimeException) {
+                    fail(hudModule, runtimeException);
                 }
             }
         }
@@ -255,13 +255,13 @@ public final class HudModules {
     }
 
     public static void onConfigLoaded() {
-        for (HudModule hudmodule : ALL) {
-            hudmodule.onConfigLoaded();
+        for (HudModule hudModule : ALL) {
+            hudModule.onConfigLoaded();
         }
     }
 
-    public static HudModule byId(String var0) {
-        return MAP.get(var0);
+    public static HudModule byId(String text) {
+        return MAP.get(text);
     }
 
     public static PotionsModule potions() {

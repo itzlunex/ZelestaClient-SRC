@@ -16,8 +16,8 @@ import zelesta.topka.other.screen.GlassWidgets;
 @Environment(EnvType.CLIENT)
 @Mixin({NarratedMultilineTextWidget.class})
 public abstract class NarratedMultilineTextWidgetMixin extends ClickableWidget {
-    protected NarratedMultilineTextWidgetMixin(int var1, int var2, int var3, int var4, Text var5) {
-        super(var1, var2, var3, var4, var5);
+    protected NarratedMultilineTextWidgetMixin(int var1, int var2, int var3, int var4, Text text) {
+        super(var1, var2, var3, var4, text);
     }
 
     @Inject(
@@ -25,10 +25,10 @@ public abstract class NarratedMultilineTextWidgetMixin extends ClickableWidget {
         at = {@At("HEAD")},
         require = 1
     )
-    private void zelesta$drawGlassBox(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$drawGlassBox(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if (GlassWidgets.enabled()) {
             GlassWidgets.panel(
-                var1,
+                context,
                 (float)this.getX(),
                 (float)this.getY(),
                 (float)this.getWidth(),
@@ -48,7 +48,7 @@ public abstract class NarratedMultilineTextWidgetMixin extends ClickableWidget {
             target = "Lnet/minecraft/client/gui/DrawContext;fill(IIIII)V"
         )}
     )
-    private boolean zelesta$skipVanillaFill(DrawContext var1, int var2, int var3, int var4, int var5, int var6) {
+    private boolean zelesta$skipVanillaFill(DrawContext context, int var2, int var3, int var4, int var5, int var6) {
         return !GlassWidgets.enabled();
     }
 
@@ -60,7 +60,7 @@ public abstract class NarratedMultilineTextWidgetMixin extends ClickableWidget {
             target = "Lnet/minecraft/client/gui/DrawContext;drawStrokedRectangle(IIIII)V"
         )}
     )
-    private boolean zelesta$skipVanillaBorder(DrawContext var1, int var2, int var3, int var4, int var5, int var6) {
+    private boolean zelesta$skipVanillaBorder(DrawContext context, int var2, int var3, int var4, int var5, int var6) {
         return !GlassWidgets.enabled();
     }
 }

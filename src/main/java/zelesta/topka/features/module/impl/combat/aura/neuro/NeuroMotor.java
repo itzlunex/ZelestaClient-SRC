@@ -15,13 +15,13 @@ public final class NeuroMotor {
     private NeuroMotor() {
     }
 
-    public static float limit(float var0, float var1, float var2, float var3, float var4, float var5) {
+    public static float limit(float capped2, float capped3, float var2, float var3, float lastYawStep, float lastYawAccel) {
         float peakAbs = Math.max(0.5F, var2);
         float accelAbs = Math.max(0.5F, var3);
-        float capped = Math.clamp(var0, var4 - accelAbs, var4 + accelAbs);
+        float capped = Math.clamp(capped2, lastYawStep - accelAbs, lastYawStep + accelAbs);
         capped = Math.clamp(capped, -peakAbs, peakAbs);
-        if (var1 * capped > 0.0F && Math.abs(capped) > Math.abs(var1) * 1.1F) {
-            capped = var1;
+        if (capped3 * capped > 0.0F && Math.abs(capped) > Math.abs(capped3) * 1.1F) {
+            capped = capped3;
         }
 
         return capped;
@@ -31,8 +31,8 @@ public final class NeuroMotor {
         return var1 > 1.0E-5F ? (float)Math.round(var0 / var1) * var1 : var0;
     }
 
-    public static float gridStep(float var0) {
-        float f = Math.clamp(var0, 0.0F, 1.0F) * 0.6F + 0.2F;
+    public static float gridStep(float sensitivity) {
+        float f = Math.clamp(sensitivity, 0.0F, 1.0F) * 0.6F + 0.2F;
         return f * f * f * 8.0F * 0.15F;
     }
 

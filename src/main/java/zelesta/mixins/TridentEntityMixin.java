@@ -18,9 +18,9 @@ public class TridentEntityMixin {
         method = {"onEntityHit"},
         at = {@At("HEAD")}
     )
-    private void zelesta$onTridentEntityHit(EntityHitResult var1, CallbackInfo var2) {
-        if (var1.getEntity() instanceof LivingEntity livingentity) {
-            new TridentHitEvent((TridentEntity)(Object)this, livingentity).hook();
+    private void zelesta$onTridentEntityHit(EntityHitResult entityHit, CallbackInfo ci) {
+        if (entityHit.getEntity() instanceof LivingEntity target) {
+            new TridentHitEvent((TridentEntity)(Object)this, target).hook();
         }
     }
 }

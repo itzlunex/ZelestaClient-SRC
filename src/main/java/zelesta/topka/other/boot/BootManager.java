@@ -31,7 +31,7 @@ public final class BootManager {
     private static final Path PATH = ConfigPaths.ROOT.resolve("intro.properties");
     private static final Identifier IDENTIFIER = Identifier.of("zelesta", "boot.welcome");
     private static final long LONG_VALUE = 100L;
-    private static Boolean booleanValue;
+    private static Boolean introOn;
     private static volatile boolean greeted;
     private static volatile boolean flag;
     private static volatile boolean shouldSkipFarewell;
@@ -43,35 +43,35 @@ public final class BootManager {
     }
 
     public static boolean introOn() {
-        if (booleanValue == null) {
-            booleanValue = priv_knw();
+        if (introOn == null) {
+            introOn = isIntroEnabled();
         }
 
-        return booleanValue;
+        return introOn;
     }
 
-    public static void setIntroOn(boolean var0) {
-        booleanValue = var0;
+    public static void setIntroOn(boolean introOn2) {
+        introOn = introOn2;
         Properties properties = new Properties();
-        properties.setProperty("enabled", Boolean.toString(var0));
+        properties.setProperty("enabled", Boolean.toString(introOn2));
 
-        try (OutputStream outputstream = Files.newOutputStream(PATH)) {
-            properties.store(outputstream, null);
-        } catch (IOException var7) {
-            ZelestaHud.LOGGER.warn("[zelesta] intro.properties not saved: {}", var7.toString());
+        try (OutputStream outputStream = Files.newOutputStream(PATH)) {
+            properties.store(outputStream, null);
+        } catch (IOException ioException) {
+            ZelestaHud.LOGGER.warn("[zelesta] intro.properties not saved: {}", ioException.toString());
         }
     }
 
-    private static boolean priv_knw() {
+    private static boolean isIntroEnabled() {
         if (!Files.isRegularFile(PATH)) {
             return true;
         } else {
             Properties properties = new Properties();
 
-            try (InputStream inputstream = Files.newInputStream(PATH)) {
-                properties.load(inputstream);
-            } catch (IOException var6) {
-                ZelestaHud.LOGGER.warn("[zelesta] intro.properties unreadable: {}", var6.toString());
+            try (InputStream input = Files.newInputStream(PATH)) {
+                properties.load(input);
+            } catch (IOException ioException) {
+                ZelestaHud.LOGGER.warn("[zelesta] intro.properties unreadable: {}", ioException.toString());
                 return true;
             }
 
@@ -83,36 +83,36 @@ public final class BootManager {
         return greeted;
     }
 
-    public static boolean waitingForOnboarding(MinecraftClient var0) {
-        return !flag2 && (var0.options.onboardAccessibility || SharedConstants.FORCE_ONBOARDING_SCREEN || var0.currentScreen instanceof AccessibilityOnboardingScreen);
+    public static boolean waitingForOnboarding(MinecraftClient client) {
+        return !flag2 && (client.options.onboardAccessibility || SharedConstants.FORCE_ONBOARDING_SCREEN || client.currentScreen instanceof AccessibilityOnboardingScreen);
     }
 
-    public static boolean canBeginIntro(MinecraftClient var0) {
-        return !greeted && var0.currentScreen != null && !waitingForOnboarding(var0);
+    public static boolean canBeginIntro(MinecraftClient client) {
+        return !greeted && client.currentScreen != null && !waitingForOnboarding(client);
     }
 
-    public static void finishOnboarding(MinecraftClient var0) {
+    public static void finishOnboarding(MinecraftClient client) {
         flag2 = true;
-        if (var0.getOverlay() == null && canBeginIntro(var0)) {
-            var0.setOverlay(beginIntro(var0));
+        if (client.getOverlay() == null && canBeginIntro(client)) {
+            client.setOverlay(beginIntro(client));
         }
     }
 
-    public static Overlay beginIntro(MinecraftClient var0) {
+    public static Overlay beginIntro(MinecraftClient client) {
         greeted = true;
-        return introOn() ? new BootIntroOverlay(var0) : null;
+        return introOn() ? new BootIntroOverlay(client) : null;
     }
 
-    public static void playWelcome(MinecraftClient var0) {
-        if (!flag3 && introOn() && !((Double)var0.options.getSoundVolumeOption(SoundCategory.MASTER).getValue() <= 0.0)) {
-            long i = Util.getMeasuringTimeMs();
-            if (i >= longValue && var0.getSoundManager().get(IDENTIFIER) != null) {
-                longValue = i + 100L;
-                PositionedSoundInstance positionedsoundinstance = new PositionedSoundInstance(
+    public static void playWelcome(MinecraftClient client) {
+        if (!flag3 && introOn() && !((Double)client.options.getSoundVolumeOption(SoundCategory.MASTER).getValue() <= 0.0)) {
+            long now = Util.getMeasuringTimeMs();
+            if (now >= longValue && client.getSoundManager().get(IDENTIFIER) != null) {
+                longValue = now + 100L;
+                PositionedSoundInstance positionedSoundInstance = new PositionedSoundInstance(
                     IDENTIFIER, SoundCategory.MASTER, 1.0F, 1.0F, SoundInstance.createRandom(), false, 0, AttenuationType.NONE, 0.0, 0.0, 0.0, true
                 );
-                if (var0.getSoundManager().play(positionedsoundinstance) != PlayResult.NOT_STARTED) {
-                    CarEngineSound.start(positionedsoundinstance);
+                if (client.getSoundManager().play(positionedSoundInstance) != PlayResult.NOT_STARTED) {
+                    CarEngineSound.start(positionedSoundInstance);
                     flag3 = true;
                     ZelestaHud.LOGGER.debug("[zelesta] startup welcome queued");
                 }
@@ -120,24 +120,24 @@ public final class BootManager {
         }
     }
 
-    public static void finishWelcome(MinecraftClient var0) {
-        if (!flag3 && (Double)var0.options.getSoundVolumeOption(SoundCategory.MASTER).getValue() > 0.0) {
+    public static void finishWelcome(MinecraftClient client) {
+        if (!flag3 && (Double)client.options.getSoundVolumeOption(SoundCategory.MASTER).getValue() > 0.0) {
             ZelestaHud.LOGGER.warn("[zelesta] startup welcome sound did not start");
         }
 
         ZelestaHud.LOGGER.debug("[zelesta] startup intro finished");
     }
 
-    public static SoundInstance play(String var0) {
-        SoundInstance soundinstance = SoundPlayer.playResource(Identifier.of("zelesta", "sounds/voice/" + var0 + ".ogg"), VoiceAssistant.volume());
-        CarEngineSound.start(soundinstance);
-        return soundinstance;
+    public static SoundInstance play(String text) {
+        SoundInstance soundInstance = SoundPlayer.playResource(Identifier.of("zelesta", "sounds/voice/" + text + ".ogg"), VoiceAssistant.volume());
+        CarEngineSound.start(soundInstance);
+        return soundInstance;
     }
 
-    public static SoundInstance playIntro(String var0) {
-        SoundInstance soundinstance = SoundPlayer.playResource(Identifier.of("zelesta", "sounds/voice/" + var0 + ".ogg"), 1.0F);
-        CarEngineSound.start(soundinstance);
-        return soundinstance;
+    public static SoundInstance playIntro(String text) {
+        SoundInstance soundInstance = SoundPlayer.playResource(Identifier.of("zelesta", "sounds/voice/" + text + ".ogg"), 1.0F);
+        CarEngineSound.start(soundInstance);
+        return soundInstance;
     }
 
     public static void skipFarewell() {
@@ -152,14 +152,14 @@ public final class BootManager {
         flag = true;
     }
 
-    public static boolean holdsMusic(MinecraftClient var0) {
-        return !greeted || var0.getOverlay() instanceof BootIntroOverlay || var0.getOverlay() instanceof BootFarewellOverlay;
+    public static boolean holdsMusic(MinecraftClient client) {
+        return !greeted || client.getOverlay() instanceof BootIntroOverlay || client.getOverlay() instanceof BootFarewellOverlay;
     }
 
-    public static boolean holdStop(MinecraftClient var0) {
+    public static boolean holdStop(MinecraftClient client) {
         if (!flag && !shouldSkipFarewell && greeted && !Panic.isPanicActive() && introOn()) {
-            if (!(var0.getOverlay() instanceof BootFarewellOverlay)) {
-                var0.setOverlay(new BootFarewellOverlay(var0));
+            if (!(client.getOverlay() instanceof BootFarewellOverlay)) {
+                client.setOverlay(new BootFarewellOverlay(client));
             }
 
             return true;

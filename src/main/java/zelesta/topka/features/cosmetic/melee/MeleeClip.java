@@ -21,17 +21,17 @@ public final class MeleeClip {
     private final float[] floatValues;
     private final String[] texts;
 
-    private MeleeClip(String var1, float var2, MeleeClip.Data_fv[] var3, float[] var4, String[] var5) {
-        this.name = var1;
+    private MeleeClip(String name, float var2, MeleeClip.Data_fv[] dataFvs, float[] var4, String[] texts) {
+        this.name = name;
         this.length = var2;
-        this.dataFvs = var3;
+        this.dataFvs = dataFvs;
         this.floatValues = var4;
-        this.texts = var5;
+        this.texts = texts;
     }
 
-    public void evaluate(float var1, float[] var2) {
-        for (MeleeClip.Data_fv meleeclip$data_fv : this.dataFvs) {
-            meleeclip$data_fv.sample(var1, var2);
+    public void evaluate(float progress, float[] var2) {
+        for (MeleeClip.Data_fv dataFv : this.dataFvs) {
+            dataFv.sample(progress, var2);
         }
     }
 
@@ -47,153 +47,153 @@ public final class MeleeClip {
         return this.floatValues.length;
     }
 
-    private static MeleeClip priv_vbq(String var0, JsonObject var1, Map<String, Integer> var2) {
-        ArrayList<MeleeClip.Data_fv> arraylist = new ArrayList<>();
+    private static MeleeClip parseClip(String name, JsonObject json, Map<String, Integer> map) {
+        ArrayList<MeleeClip.Data_fv> list = new ArrayList<>();
         float f = 0.0F;
-        JsonObject jsonobject = var1.getAsJsonObject("bones");
-        if (jsonobject != null) {
-            for (Entry entry : jsonobject.entrySet()) {
-                Integer integer = var2.get(entry.getKey());
-                if (integer != null && ((JsonElement)entry.getValue()).isJsonObject()) {
-                    JsonObject jsonobject1 = ((JsonElement)entry.getValue()).getAsJsonObject();
-                    MeleeClip.Position meleeclip$position = MeleeClip.Position.parse(jsonobject1.get("rotation"), 0.0F);
-                    MeleeClip.Position meleeclip$position1 = MeleeClip.Position.parse(jsonobject1.get("position"), 0.0F);
-                    MeleeClip.Position meleeclip$position2 = MeleeClip.Position.parse(jsonobject1.get("scale"), 1.0F);
-                    if (meleeclip$position != null || meleeclip$position1 != null || meleeclip$position2 != null) {
-                        for (MeleeClip.Position meleeclip$position3 : new MeleeClip.Position[]{meleeclip$position, meleeclip$position1, meleeclip$position2}) {
-                            if (meleeclip$position3 != null) {
-                                f = Math.max(f, meleeclip$position3.lastTime());
+        JsonObject bones = json.getAsJsonObject("bones");
+        if (bones != null) {
+            for (Entry entry : bones.entrySet()) {
+                Integer target = map.get(entry.getKey());
+                if (target != null && ((JsonElement)entry.getValue()).isJsonObject()) {
+                    JsonObject json2 = ((JsonElement)entry.getValue()).getAsJsonObject();
+                    MeleeClip.Position rotation = MeleeClip.Position.parse(json2.get("rotation"), 0.0F);
+                    MeleeClip.Position position = MeleeClip.Position.parse(json2.get("position"), 0.0F);
+                    MeleeClip.Position scale = MeleeClip.Position.parse(json2.get("scale"), 1.0F);
+                    if (rotation != null || position != null || scale != null) {
+                        for (MeleeClip.Position position2 : new MeleeClip.Position[]{rotation, position, scale}) {
+                            if (position2 != null) {
+                                f = Math.max(f, position2.lastTime());
                             }
                         }
 
-                        arraylist.add(new MeleeClip.Data_fv(integer, meleeclip$position, meleeclip$position1, meleeclip$position2));
+                        list.add(new MeleeClip.Data_fv(target, rotation, position, scale));
                     }
                 }
             }
         }
 
-        if (arraylist.isEmpty()) {
+        if (list.isEmpty()) {
             return null;
         } else {
-            float f1 = var1.has("animation_length") ? var1.get("animation_length").getAsFloat() : f;
-            TreeMap<Float, String> treemap = priv_obq(var1);
-            float[] afloat = new float[treemap.size()];
+            float f1 = json.has("animation_length") ? json.get("animation_length").getAsFloat() : f;
+            TreeMap<Float, String> soundEffects = parseSoundEffects(json);
+            float[] afloat = new float[soundEffects.size()];
             int i = 0;
 
-            for (Float f2 : treemap.keySet()) {
+            for (Float f2 : soundEffects.keySet()) {
                 afloat[i++] = f2;
             }
 
-            return new MeleeClip(var0, Math.max(f1, 0.0F), arraylist.toArray(new MeleeClip.Data_fv[0]), afloat, treemap.values().toArray(new String[0]));
+            return new MeleeClip(name, Math.max(f1, 0.0F), list.toArray(new MeleeClip.Data_fv[0]), afloat, soundEffects.values().toArray(new String[0]));
         }
     }
 
-    public static Map<String, MeleeClip> parseAll(String var0, Map<String, Integer> var1) {
-        JsonObject jsonobject = JsonParser.parseString(var0).getAsJsonObject().getAsJsonObject("animations");
-        if (jsonobject == null) {
+    public static Map<String, MeleeClip> parseAll(String text, Map<String, Integer> map) {
+        JsonObject animations = JsonParser.parseString(text).getAsJsonObject().getAsJsonObject("animations");
+        if (animations == null) {
             return Map.of();
         } else {
-            HashMap hashmap = new HashMap();
+            HashMap map2 = new HashMap();
 
-            for (Entry entry : jsonobject.entrySet()) {
+            for (Entry entry : animations.entrySet()) {
                 if (((JsonElement)entry.getValue()).isJsonObject()) {
-                    MeleeClip meleeclip = priv_vbq((String)entry.getKey(), ((JsonElement)entry.getValue()).getAsJsonObject(), var1);
-                    if (meleeclip != null) {
-                        hashmap.put((String)entry.getKey(), meleeclip);
+                    MeleeClip clip = parseClip((String)entry.getKey(), ((JsonElement)entry.getValue()).getAsJsonObject(), map);
+                    if (clip != null) {
+                        map2.put((String)entry.getKey(), clip);
                     }
                 }
             }
 
-            return Map.copyOf(hashmap);
+            return Map.copyOf(map2);
         }
     }
 
-    private static TreeMap<Float, String> priv_obq(JsonObject var0) {
-        TreeMap treemap = new TreeMap();
-        JsonObject jsonobject = var0.getAsJsonObject("sound_effects");
-        if (jsonobject == null) {
-            return treemap;
+    private static TreeMap<Float, String> parseSoundEffects(JsonObject json) {
+        TreeMap treeMap = new TreeMap();
+        JsonObject soundEffects = json.getAsJsonObject("sound_effects");
+        if (soundEffects == null) {
+            return treeMap;
         } else {
-            for (Entry entry : jsonobject.entrySet()) {
-                JsonElement jsonelement = (JsonElement)entry.getValue();
-                String s = jsonelement.isJsonObject() ? jsonelement.getAsJsonObject().get("effect").getAsString() : jsonelement.getAsString();
+            for (Entry entry : soundEffects.entrySet()) {
+                JsonElement jsonElement = (JsonElement)entry.getValue();
+                String s = jsonElement.isJsonObject() ? jsonElement.getAsJsonObject().get("effect").getAsString() : jsonElement.getAsString();
                 if (s != null && !s.isEmpty()) {
-                    treemap.put(Float.parseFloat((String)entry.getKey()), s);
+                    treeMap.put(Float.parseFloat((String)entry.getKey()), s);
                 }
             }
 
-            return treemap;
+            return treeMap;
         }
     }
 
     @Environment(EnvType.CLIENT)
     private static record Data_fv(int target, MeleeClip.Position rotation, MeleeClip.Position position, MeleeClip.Position scale) {
-        public void sample(float var1, float[] var2) {
+        public void sample(float progress, float[] var2) {
             int i = this.target * 9;
             if (this.rotation != null) {
-                this.rotation.sample(var1, var2, i);
+                this.rotation.sample(progress, var2, i);
             }
 
             if (this.position != null) {
-                this.position.sample(var1, var2, i + 3);
+                this.position.sample(progress, var2, i + 3);
             }
 
             if (this.scale != null) {
-                this.scale.sample(var1, var2, i + 6);
+                this.scale.sample(progress, var2, i + 6);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     private static record Position(float[] times, float[] pre, float[] post, boolean[] smooth) {
-        public static MeleeClip.Position parse(JsonElement var0, float var1) {
-            if (var0 != null && !var0.isJsonNull()) {
-                if (!var0.isJsonObject()) {
-                    float[] afloat4 = priv_dbq(var0, var1);
-                    return new MeleeClip.Position(new float[]{0.0F}, afloat4, (float[])afloat4.clone(), new boolean[1]);
+        public static MeleeClip.Position parse(JsonElement jsonElement, float var1) {
+            if (jsonElement != null && !jsonElement.isJsonNull()) {
+                if (!jsonElement.isJsonObject()) {
+                    float[] vector = parseVector(jsonElement, var1);
+                    return new MeleeClip.Position(new float[]{0.0F}, vector, (float[])vector.clone(), new boolean[1]);
                 } else {
-                    TreeMap treemap = new TreeMap();
+                    TreeMap treeMap = new TreeMap();
 
-                    for (Entry entry : var0.getAsJsonObject().entrySet()) {
+                    for (Entry entry : jsonElement.getAsJsonObject().entrySet()) {
                         try {
-                            treemap.put(Float.parseFloat((String)entry.getKey()), (JsonElement)entry.getValue());
-                        } catch (NumberFormatException var15) {
+                            treeMap.put(Float.parseFloat((String)entry.getKey()), (JsonElement)entry.getValue());
+                        } catch (NumberFormatException numberFormatException) {
                             return null;
                         }
                     }
 
-                    if (treemap.isEmpty()) {
+                    if (treeMap.isEmpty()) {
                         return null;
                     } else {
-                        int j = treemap.size();
-                        float[] afloat5 = new float[j];
-                        float[] afloat = new float[j * 3];
-                        float[] afloat1 = new float[j * 3];
-                        boolean[] aboolean = new boolean[j];
+                        int j = treeMap.size();
+                        float[] times = new float[j];
+                        float[] pre = new float[j * 3];
+                        float[] post = new float[j * 3];
+                        boolean[] smooth = new boolean[j];
                         int i = 0;
 
-                        for (Object obj : treemap.entrySet()) {
-                            Entry<?, ?> entry1 = (Entry<?, ?>)obj;
-                            afloat5[i] = (Float)entry1.getKey();
-                            JsonElement jsonelement = (JsonElement)entry1.getValue();
-                            float[] afloat2;
-                            float[] afloat3;
-                            if (jsonelement.isJsonObject()) {
-                                JsonObject jsonobject = jsonelement.getAsJsonObject();
-                                aboolean[i] = jsonobject.has("lerp_mode") && "catmullrom".equals(jsonobject.get("lerp_mode").getAsString());
-                                afloat3 = priv_dbq(jsonobject.has("post") ? jsonobject.get("post") : jsonobject.get("pre"), var1);
-                                afloat2 = jsonobject.has("pre") ? priv_dbq(jsonobject.get("pre"), var1) : afloat3;
+                        for (Object obj : treeMap.entrySet()) {
+                            Entry<?, ?> obj2 = (Entry<?, ?>)obj;
+                            times[i] = (Float)obj2.getKey();
+                            JsonElement obj3 = (JsonElement)obj2.getValue();
+                            float[] vector;
+                            float[] vector2;
+                            if (obj3.isJsonObject()) {
+                                JsonObject obj4 = obj3.getAsJsonObject();
+                                smooth[i] = obj4.has("lerp_mode") && "catmullrom".equals(obj4.get("lerp_mode").getAsString());
+                                vector2 = parseVector(obj4.has("post") ? obj4.get("post") : obj4.get("pre"), var1);
+                                vector = obj4.has("pre") ? parseVector(obj4.get("pre"), var1) : vector2;
                             } else {
-                                afloat2 = priv_dbq(jsonelement, var1);
-                                afloat3 = afloat2;
+                                vector = parseVector(obj3, var1);
+                                vector2 = vector;
                             }
 
-                            System.arraycopy(afloat2, 0, afloat, i * 3, 3);
-                            System.arraycopy(afloat3, 0, afloat1, i * 3, 3);
+                            System.arraycopy(vector, 0, pre, i * 3, 3);
+                            System.arraycopy(vector2, 0, post, i * 3, 3);
                             i++;
                         }
 
-                        return new MeleeClip.Position(afloat5, afloat, afloat1, aboolean);
+                        return new MeleeClip.Position(times, pre, post, smooth);
                     }
                 }
             } else {
@@ -201,7 +201,7 @@ public final class MeleeClip {
             }
         }
 
-        private static float priv_qbq(float var0, float var1, float var2, float var3, float var4) {
+        private static float catmullRom(float var0, float var1, float var2, float var3, float var4) {
             float f = var4 * var4;
             return 0.5F
                 * (
@@ -212,48 +212,48 @@ public final class MeleeClip {
                 );
         }
 
-        private static float[] priv_dbq(JsonElement var0, float var1) {
+        private static float[] parseVector(JsonElement pre, float var1) {
             float[] afloat = new float[]{var1, var1, var1};
-            if (var0 == null || var0.isJsonNull()) {
+            if (pre == null || pre.isJsonNull()) {
                 return afloat;
-            } else if (var0.isJsonPrimitive()) {
-                float f = var0.getAsFloat();
-                return new float[]{f, f, f};
-            } else if (!var0.isJsonArray()) {
+            } else if (pre.isJsonPrimitive()) {
+                float pre2 = pre.getAsFloat();
+                return new float[]{pre2, pre2, pre2};
+            } else if (!pre.isJsonArray()) {
                 return afloat;
             } else {
-                JsonArray jsonarray = var0.getAsJsonArray();
+                JsonArray pre2 = pre.getAsJsonArray();
 
-                for (int i = 0; i < 3 && i < jsonarray.size(); i++) {
-                    JsonElement jsonelement = jsonarray.get(i);
-                    afloat[i] = jsonelement.isJsonPrimitive() && jsonelement.getAsJsonPrimitive().isNumber() ? jsonelement.getAsFloat() : var1;
+                for (int i = 0; i < 3 && i < pre2.size(); i++) {
+                    JsonElement jsonElement = pre2.get(i);
+                    afloat[i] = jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber() ? jsonElement.getAsFloat() : var1;
                 }
 
                 return afloat;
             }
         }
 
-        public void sample(float var1, float[] var2, int var3) {
+        public void sample(float progress, float[] var2, int var3) {
             int i = this.times.length - 1;
-            if (var1 <= this.times[0]) {
+            if (progress <= this.times[0]) {
                 System.arraycopy(this.pre, 0, var2, var3, 3);
-            } else if (var1 >= this.times[i]) {
+            } else if (progress >= this.times[i]) {
                 System.arraycopy(this.post, i * 3, var2, var3, 3);
             } else {
                 int j = 0;
 
-                while (j < i && this.times[j + 1] <= var1) {
+                while (j < i && this.times[j + 1] <= progress) {
                     j++;
                 }
 
-                float f = this.times[j + 1] - this.times[j];
-                float f1 = f <= 0.0F ? 0.0F : (var1 - this.times[j]) / f;
+                float deltaTime = this.times[j + 1] - this.times[j];
+                float f1 = deltaTime <= 0.0F ? 0.0F : (progress - this.times[j]) / deltaTime;
                 if (this.smooth[j]) {
                     int k = Math.max(j - 1, 0);
                     int l = Math.min(j + 2, i);
 
                     for (int i1 = 0; i1 < 3; i1++) {
-                        var2[var3 + i1] = priv_qbq(this.post[k * 3 + i1], this.post[j * 3 + i1], this.pre[(j + 1) * 3 + i1], this.pre[l * 3 + i1], f1);
+                        var2[var3 + i1] = catmullRom(this.post[k * 3 + i1], this.post[j * 3 + i1], this.pre[(j + 1) * 3 + i1], this.pre[l * 3 + i1], f1);
                     }
                 } else {
                     for (int j1 = 0; j1 < 3; j1++) {

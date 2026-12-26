@@ -23,9 +23,9 @@ import zelesta.topka.other.utils.render.Unnamed_Ddy;
 )
 @Environment(EnvType.CLIENT)
 public class ViewModel extends Module implements ItemPose {
-    private static final float FLOAT_VALUE = 0.56F;
-    private static final float FLOAT_VALUE_2 = -0.52F;
-    private static final float FLOAT_VALUE_3 = -0.72F;
+    private static final float FLOAT_VALUE_150 = 0.56F;
+    private static final float FLOAT_VALUE_151 = -0.52F;
+    private static final float FLOAT_VALUE_152 = -0.72F;
     public HeaderSetting rightTitle = new HeaderSetting(this, "Right hand");
     public NumberSetting rx = new NumberSetting(this, "Right X", 0.0F, -2.0F, 2.0F, 0.05F);
     public NumberSetting ry = new NumberSetting(this, "Right Y", 0.0F, -2.0F, 2.0F, 0.05F);
@@ -39,16 +39,16 @@ public class ViewModel extends Module implements ItemPose {
     public NumberSetting lScale = new NumberSetting(this, "Left hand size", 1.0F, 0.1F, 3.0F, 0.05F);
     public ButtonSetting resetLeftButton = new ButtonSetting(this, "Reset left", this::resetLeft);
     public BooleanSetting mirror = new BooleanSetting(this, "Mirror right to left", false);
-    private static final int INT_VALUE = 0;
-    private static final int INT_VALUE_2 = 1;
-    private static final int INT_VALUE_3 = 2;
-    private static final int INT_VALUE_4 = 3;
-    private static final int INT_VALUE_5 = 10;
-    private final Unnamed_Ddy unnamedDdy = new Unnamed_Ddy(20);
+    private static final int INT_VALUE_189 = 0;
+    private static final int INT_VALUE_190 = 1;
+    private static final int INT_VALUE_191 = 2;
+    private static final int INT_VALUE_192 = 3;
+    private static final int INT_VALUE_193 = 10;
+    private final Unnamed_Ddy unnamedDdy2 = new Unnamed_Ddy(20);
 
     @Override
-    public void resetPose(Arm var1) {
-        if (var1 == Arm.RIGHT) {
+    public void resetPose(Arm arm) {
+        if (arm == Arm.RIGHT) {
             this.resetRight();
         } else {
             this.resetLeft();
@@ -61,42 +61,42 @@ public class ViewModel extends Module implements ItemPose {
     }
 
     @Override
-    public NumberSetting poseScale(Arm var1) {
-        return var1 != Arm.RIGHT && !this.mirror.rawValue() ? this.lScale : this.rScale;
+    public NumberSetting poseScale(Arm arm) {
+        return arm != Arm.RIGHT && !this.mirror.rawValue() ? this.lScale : this.rScale;
     }
 
     @Override
-    public NumberSetting poseX(Arm var1) {
-        return var1 != Arm.RIGHT && !this.mirror.rawValue() ? this.lx : this.rx;
+    public NumberSetting poseX(Arm arm) {
+        return arm != Arm.RIGHT && !this.mirror.rawValue() ? this.lx : this.rx;
     }
 
     @Override
-    public NumberSetting poseY(Arm var1) {
-        return var1 != Arm.RIGHT && !this.mirror.rawValue() ? this.ly : this.ry;
+    public NumberSetting poseY(Arm arm) {
+        return arm != Arm.RIGHT && !this.mirror.rawValue() ? this.ly : this.ry;
     }
 
     public static ViewModel get() {
         return Modules.get(ViewModel.class);
     }
 
-    public void applyHmiPose(MatrixStack var1, Arm var2) {
+    public void applyHmiPose(MatrixStack matrices, Arm arm) {
         if (this.isEnabled()) {
-            this.priv_ckk(var1, var2);
-            this.priv_tkk(var1, var2);
+            this.applyTranslation(matrices, arm);
+            this.applyScale(matrices, arm);
         }
     }
 
-    public void applyArmScale(MatrixStack var1, Arm var2) {
+    public void applyArmScale(MatrixStack matrices, Arm arm) {
         if (this.shouldApplyTransforms()) {
-            this.priv_tkk(var1, var2);
+            this.applyScale(matrices, arm);
         }
     }
 
-    public void applyHandScale(MatrixStack var1, Arm var2) {
+    public void applyHandScale(MatrixStack matrices, Arm arm) {
         if (this.shouldApplyTransforms()) {
-            float f = this.priv_bkk(var2, 3, this.rScale, this.lScale);
+            float f = this.armValue(arm, 3, this.rScale, this.lScale);
             if (f != 1.0F) {
-                var1.scale(f, f, f);
+                matrices.scale(f, f, f);
             }
         }
     }
@@ -105,27 +105,27 @@ public class ViewModel extends Module implements ItemPose {
         if (!this.isEnabled()) {
             return false;
         } else {
-            HoldMyItems holdmyitems = HoldMyItems.get();
-            return holdmyitems == null || !holdmyitems.isEnabled();
+            HoldMyItems holdMyItems = HoldMyItems.get();
+            return holdMyItems == null || !holdMyItems.isEnabled();
         }
     }
 
-    public void applyHandTranslation(MatrixStack var1, Arm var2) {
+    public void applyHandTranslation(MatrixStack matrices, Arm arm) {
         if (this.shouldApplyTransforms()) {
-            this.priv_ckk(var1, var2);
+            this.applyTranslation(matrices, arm);
         }
     }
 
     @Override
-    public float poseXDirection(Arm var1) {
-        return var1 == Arm.LEFT && this.mirror.rawValue() ? -1.0F : 1.0F;
+    public float poseXDirection(Arm arm) {
+        return arm == Arm.LEFT && this.mirror.rawValue() ? -1.0F : 1.0F;
     }
 
-    private void priv_ckk(MatrixStack var1, Arm var2) {
-        var1.translate(
-            this.priv_bkk(var2, 0, this.rx, this.lx) * this.poseXDirection(var2),
-            this.priv_bkk(var2, 1, this.ry, this.ly),
-            this.priv_bkk(var2, 2, this.rz, this.lz)
+    private void applyTranslation(MatrixStack matrices, Arm arm) {
+        matrices.translate(
+            this.armValue(arm, 0, this.rx, this.lx) * this.poseXDirection(arm),
+            this.armValue(arm, 1, this.ry, this.ly),
+            this.armValue(arm, 2, this.rz, this.lz)
         );
     }
 
@@ -143,24 +143,24 @@ public class ViewModel extends Module implements ItemPose {
         this.lScale.set(1.0F);
     }
 
-    private float priv_bkk(Arm var1, int var2, NumberSetting var3, NumberSetting var4) {
-        boolean flag = var1 == Arm.LEFT && this.mirror.rawValue();
-        boolean flag1 = var1 == Arm.RIGHT || flag;
-        float f = flag1 ? var3.getValue() : var4.getValue();
-        return this.unnamedDdy.get(var1 == Arm.RIGHT ? var2 : var2 + 10, f, HudDragManager.isEditing());
+    private float armValue(Arm arm, int var2, NumberSetting numberSetting, NumberSetting numberSetting2) {
+        boolean flag = arm == Arm.LEFT && this.mirror.rawValue();
+        boolean flag1 = arm == Arm.RIGHT || flag;
+        float f = flag1 ? numberSetting.getValue() : numberSetting2.getValue();
+        return this.unnamedDdy2.get(arm == Arm.RIGHT ? var2 : var2 + 10, f, HudDragManager.isEditing());
     }
 
-    public float hmiOffsetX(Arm var1) {
-        return !this.isEnabled() ? 0.0F : this.priv_bkk(var1, 0, this.rx, this.lx) * this.poseXDirection(var1);
+    public float hmiOffsetX(Arm arm) {
+        return !this.isEnabled() ? 0.0F : this.armValue(arm, 0, this.rx, this.lx) * this.poseXDirection(arm);
     }
 
-    private void priv_tkk(MatrixStack var1, Arm var2) {
-        float f = this.priv_bkk(var2, 3, this.rScale, this.lScale);
+    private void applyScale(MatrixStack matrices, Arm arm) {
+        float f = this.armValue(arm, 3, this.rScale, this.lScale);
         if (f != 1.0F) {
-            float f1 = var2 == Arm.RIGHT ? 1.0F : -1.0F;
-            var1.translate(f1 * 0.56F, -0.52F, -0.72F);
-            var1.scale(f, f, f);
-            var1.translate(-f1 * 0.56F, 0.52F, 0.72F);
+            float f1 = arm == Arm.RIGHT ? 1.0F : -1.0F;
+            matrices.translate(f1 * 0.56F, -0.52F, -0.72F);
+            matrices.scale(f, f, f);
+            matrices.translate(-f1 * 0.56F, 0.52F, 0.72F);
         }
     }
 }

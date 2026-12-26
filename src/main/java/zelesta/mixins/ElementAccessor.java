@@ -27,9 +27,9 @@ public interface ElementAccessor {
         at = {@At("HEAD")},
         cancellable = true
     )
-    default void zelesta$dialogMouseScrolled(double var1, double var3, double var5, double var7, CallbackInfoReturnable<Boolean> var9) {
+    default void zelesta$dialogMouseScrolled(double var1, double var3, double var5, double var7, CallbackInfoReturnable<Boolean> cir) {
         if (InputOverlay.isActive()) {
-            var9.setReturnValue(true);
+            cir.setReturnValue(true);
         }
     }
 
@@ -38,13 +38,13 @@ public interface ElementAccessor {
         at = {@At("HEAD")},
         cancellable = true
     )
-    default void zelesta$dialogKeyPressed(KeyInput var1, CallbackInfoReturnable<Boolean> var2) {
+    default void zelesta$dialogKeyPressed(KeyInput keyInput, CallbackInfoReturnable<Boolean> cir) {
         if (InputOverlay.isActive()) {
-            if (var1.key() == 256) {
+            if (keyInput.key() == 256) {
                 InputOverlay.onEsc();
             }
 
-            var2.setReturnValue(true);
+            cir.setReturnValue(true);
         }
     }
 
@@ -53,27 +53,27 @@ public interface ElementAccessor {
         at = {@At("HEAD")},
         cancellable = true
     )
-    default void zelesta$dropAllMouseReleased(Click var1, CallbackInfoReturnable<Boolean> var2) {
-        if ((Object)this instanceof InventoryScreen && var1.button() == 0) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (minecraftclient.player != null && minecraftclient.interactionManager != null) {
-                HandledScreenAccessor HandledScreenAccessor = (HandledScreenAccessor)(Object)this;
-                int i = HandledScreenAccessor.getScreenX() + 3;
-                int j = HandledScreenAccessor.getScreenY() - 15;
-                if (!(var1.x() < (double)i)
-                    && !(var1.x() > (double)(i + 52))
-                    && !(var1.y() < (double)j)
-                    && !(var1.y() > (double)(j + 12))) {
-                    int k = minecraftclient.player.currentScreenHandler.syncId;
-                    int l = minecraftclient.player.currentScreenHandler.slots.size();
+    default void zelesta$dropAllMouseReleased(Click click, CallbackInfoReturnable<Boolean> cir) {
+        if ((Object)this instanceof InventoryScreen && click.button() == 0) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player != null && client.interactionManager != null) {
+                HandledScreenAccessor handledScreenAccessor = (HandledScreenAccessor)(Object)this;
+                int i = handledScreenAccessor.getScreenX() + 3;
+                int j = handledScreenAccessor.getScreenY() - 15;
+                if (!(click.x() < (double)i)
+                    && !(click.x() > (double)(i + 52))
+                    && !(click.y() < (double)j)
+                    && !(click.y() > (double)(j + 12))) {
+                    int syncId = client.player.currentScreenHandler.syncId;
+                    int slotCount = client.player.currentScreenHandler.slots.size();
 
-                    for (int i1 = 0; i1 < l; i1++) {
-                        if (((Slot)minecraftclient.player.currentScreenHandler.slots.get(i1)).hasStack()) {
-                            minecraftclient.interactionManager.clickSlot(k, i1, 1, SlotActionType.THROW, minecraftclient.player);
+                    for (int i1 = 0; i1 < slotCount; i1++) {
+                        if (((Slot)client.player.currentScreenHandler.slots.get(i1)).hasStack()) {
+                            client.interactionManager.clickSlot(syncId, i1, 1, SlotActionType.THROW, client.player);
                         }
                     }
 
-                    var2.setReturnValue(true);
+                    cir.setReturnValue(true);
                 }
             }
         }
@@ -84,50 +84,50 @@ public interface ElementAccessor {
         at = {@At("HEAD")},
         cancellable = true
     )
-    default void zelesta$clickPresetUi(Click var1, boolean var2, CallbackInfoReturnable<Boolean> var3) {
-        if ((Object)this instanceof InventoryScreen && MinecraftClient.getInstance() != null && var1.button() == 0 && Client.get() != null) {
-            InventoryPresetManager inventorypresetmanager = Client.get().inventoryPresetManager();
-            if (inventorypresetmanager != null && !inventorypresetmanager.activePreset().isEmpty()) {
-                HandledScreenAccessor HandledScreenAccessor = (HandledScreenAccessor)(Object)this;
-                int i = HandledScreenAccessor.getScreenX();
-                int j = HandledScreenAccessor.getScreenY();
-                double d0 = var1.x();
-                double d1 = var1.y();
-                java.util.Map map = inventorypresetmanager.missingItems();
-                ArrayList arraylist = new ArrayList(map.values());
-                int k = Math.min(8, Math.max(1, arraylist.size()));
-                int l = inventorypresetmanager.missingScroll(arraylist.size(), k);
-                int i1 = i + 182;
-                int j1 = j + 8;
+    default void zelesta$clickPresetUi(Click click, boolean var2, CallbackInfoReturnable<Boolean> cir) {
+        if ((Object)this instanceof InventoryScreen && MinecraftClient.getInstance() != null && click.button() == 0 && Client.get() != null) {
+            InventoryPresetManager inventoryPresetManager = Client.get().inventoryPresetManager();
+            if (inventoryPresetManager != null && !inventoryPresetManager.activePreset().isEmpty()) {
+                HandledScreenAccessor handledScreenAccessor = (HandledScreenAccessor)(Object)this;
+                int screenX = handledScreenAccessor.getScreenX();
+                int screenY = handledScreenAccessor.getScreenY();
+                double d0 = click.x();
+                double d1 = click.y();
+                java.util.Map missingItems = inventoryPresetManager.missingItems();
+                ArrayList list = new ArrayList(missingItems.values());
+                int k = Math.min(8, Math.max(1, list.size()));
+                int l = inventoryPresetManager.missingScroll(list.size(), k);
+                int i1 = screenX + 182;
+                int j1 = screenY + 8;
                 byte b0 = 118;
                 byte b1 = 21;
                 int k1 = j1 + 25;
 
-                for (int l1 = l; l1 < Math.min(arraylist.size(), l + k); l1++) {
-                    InventoryPresetManager.MissingItem inventorypresetmanager$missingitem = (InventoryPresetManager.MissingItem)arraylist.get(l1);
+                for (int l1 = l; l1 < Math.min(list.size(), l + k); l1++) {
+                    InventoryPresetManager.MissingItem missingItem = (InventoryPresetManager.MissingItem)list.get(l1);
                     if (zelesta$inside(d0, d1, i1 + 4, k1, b0 - 8, b1 - 2)) {
-                        inventorypresetmanager.searchAuction(inventorypresetmanager$missingitem);
-                        var3.setReturnValue(true);
+                        inventoryPresetManager.searchAuction(missingItem);
+                        cir.setReturnValue(true);
                         return;
                     }
 
                     k1 += b1;
                 }
 
-                if (map.isEmpty()) {
+                if (missingItems.isEmpty()) {
                     k1 += b1;
                 }
 
                 int i2 = 31 + k * b1 + 27;
                 int j2 = j1 + i2 - 23;
                 if (zelesta$inside(d0, d1, i1 + 5, j2, b0 - 10, 18)) {
-                    if (inventorypresetmanager.isArranging()) {
-                        inventorypresetmanager.cancelArrange(true);
+                    if (inventoryPresetManager.isArranging()) {
+                        inventoryPresetManager.cancelArrange(true);
                     } else {
-                        inventorypresetmanager.startArrange();
+                        inventoryPresetManager.startArrange();
                     }
 
-                    var3.setReturnValue(true);
+                    cir.setReturnValue(true);
                 }
             }
         }
@@ -138,19 +138,19 @@ public interface ElementAccessor {
         at = {@At("HEAD")},
         cancellable = true
     )
-    default void zelesta$scrollPresetMissing(double var1, double var3, double var5, double var7, CallbackInfoReturnable<Boolean> var9) {
+    default void zelesta$scrollPresetMissing(double var1, double var3, double var5, double var7, CallbackInfoReturnable<Boolean> cir) {
         if ((Object)this instanceof InventoryScreen && Client.get() != null) {
-            InventoryPresetManager inventorypresetmanager = Client.get().inventoryPresetManager();
-            if (inventorypresetmanager != null && !inventorypresetmanager.activePreset().isEmpty()) {
-                int i = inventorypresetmanager.missingItems().size();
-                if (i > 8) {
-                    HandledScreenAccessor HandledScreenAccessor = (HandledScreenAccessor)(Object)this;
-                    int j = HandledScreenAccessor.getScreenX() + 182;
-                    int k = HandledScreenAccessor.getScreenY() + 8;
+            InventoryPresetManager inventoryPresetManager = Client.get().inventoryPresetManager();
+            if (inventoryPresetManager != null && !inventoryPresetManager.activePreset().isEmpty()) {
+                int missingItemCount = inventoryPresetManager.missingItems().size();
+                if (missingItemCount > 8) {
+                    HandledScreenAccessor handledScreenAccessor = (HandledScreenAccessor)(Object)this;
+                    int j = handledScreenAccessor.getScreenX() + 182;
+                    int k = handledScreenAccessor.getScreenY() + 8;
                     short short1 = 226;
                     if (zelesta$inside(var1, var3, j, k, 118, short1)) {
-                        inventorypresetmanager.scrollMissing(var7 < 0.0 ? 1 : -1, i, 8);
-                        var9.setReturnValue(true);
+                        inventoryPresetManager.scrollMissing(var7 < 0.0 ? 1 : -1, missingItemCount, 8);
+                        cir.setReturnValue(true);
                     }
                 }
             }

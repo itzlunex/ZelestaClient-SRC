@@ -22,11 +22,11 @@ public class IconsMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$windowIcon(ResourcePack var1, String var2, CallbackInfoReturnable<InputSupplier<InputStream>> var3) {
+    private void zelesta$windowIcon(ResourcePack resourcePack, String text, CallbackInfoReturnable<InputSupplier<InputStream>> cir) {
         if (!Panic.isPanicActive()) {
-            URL url = IconsMixin.class.getResource("/assets/zelesta/window/" + var2);
-            if (url != null) {
-                var3.setReturnValue(url::openStream);
+            URL resource = IconsMixin.class.getResource("/assets/zelesta/window/" + text);
+            if (resource != null) {
+                cir.setReturnValue(resource::openStream);
             }
         }
     }

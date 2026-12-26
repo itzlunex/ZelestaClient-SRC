@@ -28,19 +28,19 @@ public class FullBright extends Module {
     public NumberSetting gammaLevel = new NumberSetting(this, "Gamma level", 4.0F, 1.0F, 8.0F, 0.5F).setVisible(() -> this.visionMode.is("Gamma"));
     public NumberSetting boostLevel = new NumberSetting(this, "Boost level", 1.0F, 0.0F, 1.0F, 0.05F).setVisible(() -> this.visionMode.is("Boost"));
     public BooleanSetting adaptiveBrightness = new BooleanSetting(this, "Adaptive brightness", false).setVisible(() -> this.visionMode.is("Gamma"));
-    private static final int INT_VALUE = 240;
-    private static final float FLOAT_VALUE = 1.2F;
-    private static final float FLOAT_VALUE_2 = 12.0F;
-    private static final float FLOAT_VALUE_3 = 0.3F;
-    private float floatValue = -1.0F;
-    private float floatValue2 = -1.0F;
+    private static final int INT_VALUE_119 = 240;
+    private static final float FLOAT_VALUE_65 = 1.2F;
+    private static final float FLOAT_VALUE_66 = 12.0F;
+    private static final float FLOAT_VALUE_67 = 0.3F;
+    private float increment = -1.0F;
+    private float red = -1.0F;
 
     public static FullBright get() {
         return Modules.get(FullBright.class);
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null) {
             if (this.visionMode.is("Night Vision")) {
                 mc.player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 240, 1, false, false, false));
@@ -50,23 +50,23 @@ public class FullBright extends Module {
 
             boolean flag = this.visionMode.is("Gamma") && this.adaptiveBrightness.getValue();
             if (flag) {
-                if (this.floatValue < 0.0F) {
-                    this.floatValue = this.gammaLevel.getValue();
+                if (this.increment < 0.0F) {
+                    this.increment = this.gammaLevel.getValue();
                 }
 
-                BlockPos blockpos = mc.player.getBlockPos();
-                int i = mc.world.getLightLevel(LightType.BLOCK, blockpos);
-                int j = mc.world.getLightLevel(LightType.SKY, blockpos);
-                int k = Math.max(i, j);
-                float f = 1.2F + (float)Math.pow((double)(1.0F - (float)k / 15.0F), 2.0) * 10.8F;
-                if (this.floatValue2 < 0.0F) {
-                    this.floatValue2 = this.floatValue;
+                BlockPos blockPos = mc.player.getBlockPos();
+                int lightLevel = mc.world.getLightLevel(LightType.BLOCK, blockPos);
+                int lightLevel2 = mc.world.getLightLevel(LightType.SKY, blockPos);
+                int lightLevel3 = Math.max(lightLevel, lightLevel2);
+                float f = 1.2F + (float)Math.pow((double)(1.0F - (float)lightLevel3 / 15.0F), 2.0) * 10.8F;
+                if (this.red < 0.0F) {
+                    this.red = this.increment;
                 }
 
-                this.floatValue2 = this.floatValue2 + (MathHelper.clamp(f, 1.2F, 12.0F) - this.floatValue2) * 0.3F;
-                this.gammaLevel.set(this.floatValue2);
+                this.red = this.red + (MathHelper.clamp(f, 1.2F, 12.0F) - this.red) * 0.3F;
+                this.gammaLevel.set(this.red);
             } else {
-                this.priv_nih();
+                this.restoreGamma();
             }
         }
     }
@@ -78,14 +78,14 @@ public class FullBright extends Module {
             mc.player.removeStatusEffect(StatusEffects.NIGHT_VISION);
         }
 
-        this.priv_nih();
+        this.restoreGamma();
     }
 
-    private void priv_nih() {
-        if (!(this.floatValue < 0.0F)) {
-            this.gammaLevel.set(this.floatValue);
-            this.floatValue = -1.0F;
-            this.floatValue2 = -1.0F;
+    private void restoreGamma() {
+        if (!(this.increment < 0.0F)) {
+            this.gammaLevel.set(this.increment);
+            this.increment = -1.0F;
+            this.red = -1.0F;
         }
     }
 }

@@ -20,9 +20,9 @@ public class EntityRenderManagerMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$hideKillVictim(Entity var1, Frustum var2, double var3, double var5, double var7, CallbackInfoReturnable<Boolean> var9) {
-        if (KillEffect.hidesEntity(var1)) {
-            var9.setReturnValue(false);
+    private void zelesta$hideKillVictim(Entity entity, Frustum frustum, double var3, double var5, double var7, CallbackInfoReturnable<Boolean> cir) {
+        if (KillEffect.hidesEntity(entity)) {
+            cir.setReturnValue(false);
         }
     }
 }

@@ -21,26 +21,26 @@ public final class VertexBuilder {
         this.intValue = (this.intValue + 1) % 4;
     }
 
-    public int write(float[] var1) {
-        long i = System.nanoTime();
+    public int write(float[] lab) {
+        long now = System.nanoTime();
         int j = 0;
 
         for (int k = 0; k < 4; k++) {
             if (this.longValues[k] != 0L) {
-                float f = (float)(i - this.longValues[k]) / 1.0E9F;
+                float f = (float)(now - this.longValues[k]) / 1.0E9F;
                 if (!(f > 1.4F)) {
                     int l = j * 4;
-                    var1[l] = this.floatValues[k];
-                    var1[l + 1] = this.floatValues2[k];
-                    var1[l + 2] = f;
-                    var1[l + 3] = this.floatValues3[k];
+                    lab[l] = this.floatValues[k];
+                    lab[l + 1] = this.floatValues2[k];
+                    lab[l + 2] = f;
+                    lab[l + 3] = this.floatValues3[k];
                     j++;
                 }
             }
         }
 
-        for (int i1 = j * 4; i1 < var1.length; i1++) {
-            var1[i1] = 0.0F;
+        for (int i1 = j * 4; i1 < lab.length; i1++) {
+            lab[i1] = 0.0F;
         }
 
         return j;

@@ -15,8 +15,8 @@ public enum Category {
 
     private final int icon;
 
-    private Category(int var3) {
-        this.icon = var3;
+    private Category(int icon) {
+        this.icon = icon;
     }
 
     public String id() {

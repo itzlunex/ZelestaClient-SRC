@@ -21,100 +21,100 @@ public final class BooleanRow extends SettingRow {
     private static final float FLOAT_VALUE = 15.4F;
     private static final float FLOAT_VALUE_2 = 4.5F;
     private static final int INT_VALUE = 12;
-    private final MultiModeSetting multiModeSetting;
+    private final MultiModeSetting setting2;
     private final Map<BooleanSetting, Spring> map = new IdentityHashMap<>();
-    private final Spring spring = new Spring(0.0, 0.3, 1.0);
+    private final Spring spring2 = new Spring(0.0, 0.3, 1.0);
     private final List<BooleanRow.Data_rt> list = new ArrayList<>();
     private boolean expanded;
-    private float floatValue;
+    private float bottom;
     private float floatValue2;
 
-    public BooleanRow(MultiModeSetting var1) {
-        super(var1);
-        this.multiModeSetting = var1;
+    public BooleanRow(MultiModeSetting setting) {
+        super(setting);
+        this.setting2 = setting;
     }
 
     @Override
-    public float render(float var1, float var2, float var3, float var4, float var5, float var6, float var7, boolean var8) {
-        float f = var7;
-        this.lastX = var1;
-        this.lastY = var2;
-        this.lastWidth = var3;
+    public float render(float lastX, float lastY, float lastWidth, float x, float y, float a, float scale, boolean var8) {
+        float scale2 = scale;
+        this.lastX = lastX;
+        this.lastY = lastY;
+        this.lastWidth = lastWidth;
         int i = 0;
 
-        for (BooleanSetting booleansetting : this.multiModeSetting.getValues()) {
-            if (booleansetting.getValue()) {
+        for (BooleanSetting booleanSetting : this.setting2.getValues()) {
+            if (booleanSetting.getValue()) {
                 i++;
             }
         }
 
-        boolean flag1 = this.priv_hqu();
-        float f7 = (flag1 ? 18.8F : 14.0F) * var7;
-        float f1 = var2 + (flag1 ? f7 / 2.0F : 6.5F * var7);
-        String s = i + " of " + this.multiModeSetting.getValues().size();
-        float f2 = var1 + var3 - (flag1 ? 12.0F * var7 : 0.0F);
-        ScrollBar.right(FontRegistry.sf_regular, s, f2, f1, 7.8F * var7, ScrollBar.tint(-1962934273, var6));
+        boolean isLongList = this.isLongList();
+        float f7 = (isLongList ? 18.8F : 14.0F) * scale;
+        float centerY = lastY + (isLongList ? f7 / 2.0F : 6.5F * scale);
+        String text = i + " of " + this.setting2.getValues().size();
+        float right = lastX + lastWidth - (isLongList ? 12.0F * scale : 0.0F);
+        ScrollBar.right(FontRegistry.sf_regular, text, right, centerY, 7.8F * scale, ScrollBar.tint(-1962934273, a));
         ScrollBar.label(
             FontRegistry.sf_medium,
-            this.multiModeSetting.getName(),
-            var1,
-            f1,
-            8.6F * var7,
-            f2 - FontRegistry.sf_regular.getWidth(s, 7.8F * var7) - var1 - 6.0F * var7,
-            ScrollBar.tint(-1107296257, var6)
+            this.setting2.getName(),
+            lastX,
+            centerY,
+            8.6F * scale,
+            right - FontRegistry.sf_regular.getWidth(text, 7.8F * scale) - lastX - 6.0F * scale,
+            ScrollBar.tint(-1107296257, a)
         );
-        if (flag1) {
-            boolean flag = MathHelper2.isHovered(var4, var5, var1, var2, var3, f7);
-            Unnamed_Dcx.draw(this.expanded ? "#32" : "#33", var1 + var3 - 4.0F * var7, f1, 7.0F * var7, ScrollBar.tint(flag ? -1 : -1962934273, var6));
+        if (isLongList) {
+            boolean flag = MathHelper2.isHovered(x, y, lastX, lastY, lastWidth, f7);
+            Unnamed_Dcx.draw(this.expanded ? "#32" : "#33", lastX + lastWidth - 4.0F * scale, centerY, 7.0F * scale, ScrollBar.tint(flag ? -1 : -1962934273, a));
         }
 
-        float f8 = flag1 ? Math.clamp(this.spring.setOwner(this.expanded ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F) : 1.0F;
+        float clamped = isLongList ? Math.clamp(this.spring2.setOwner(this.expanded ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F) : 1.0F;
         this.list.clear();
-        float f3 = var1;
-        float f4 = var2 + f7;
-        float f5 = 15.4F * var7;
+        float x2 = lastX;
+        float y2 = lastY + f7;
+        float f5 = 15.4F * scale;
 
-        for (BooleanSetting booleansetting1 : this.multiModeSetting.getValues()) {
-            float f6 = Math.min(var3, FontRegistry.sf_medium.getWidth(booleansetting1.getName(), 8.0F * f) + 20.0F * f);
-            if (f3 > var1 && f3 + f6 > var1 + var3) {
-                f3 = var1;
-                f4 += f5 + 4.5F * f;
+        for (BooleanSetting option : this.setting2.getValues()) {
+            float w = Math.min(lastWidth, FontRegistry.sf_medium.getWidth(option.getName(), 8.0F * scale2) + 20.0F * scale2);
+            if (x2 > lastX && x2 + w > lastX + lastWidth) {
+                x2 = lastX;
+                y2 += f5 + 4.5F * scale2;
             }
 
-            this.list.add(new BooleanRow.Data_rt(booleansetting1, f3, f4, f6));
-            f3 += f6 + 4.5F * f;
+            this.list.add(new BooleanRow.Data_rt(option, x2, y2, w));
+            x2 += w + 4.5F * scale2;
         }
 
-        float f9 = this.list.isEmpty() ? 0.0F : f4 + f5 - (var2 + f7);
-        this.floatValue = var2 + f7;
-        this.floatValue2 = f9 * f8;
-        if (f8 > 0.01F) {
-            RenderStateGuard.enable(var1 - f, this.floatValue, var3 + 2.0F * f, this.floatValue2 + f);
+        float f9 = this.list.isEmpty() ? 0.0F : y2 + f5 - (lastY + f7);
+        this.bottom = lastY + f7;
+        this.floatValue2 = f9 * clamped;
+        if (clamped > 0.01F) {
+            RenderStateGuard.enable(lastX - scale2, this.bottom, lastWidth + 2.0F * scale2, this.floatValue2 + scale2);
 
-            for (BooleanRow.Data_rt booleanrow$data_rt : this.list) {
-                this.priv_kqu(booleanrow$data_rt, var4, var5, var6 * f8, f);
+            for (BooleanRow.Data_rt data : this.list) {
+                this.drawOption(data, x, y, a * clamped, scale2);
             }
 
             RenderStateGuard.disable();
         }
 
-        this.lastHeight = f7 + this.floatValue2 + 3.0F * f;
+        this.lastHeight = f7 + this.floatValue2 + 3.0F * scale2;
         return this.lastHeight;
     }
 
     @Override
-    public boolean mouseClicked(float var1, float var2, int var3, float var4) {
+    public boolean mouseClicked(float x, float y, int var3, float scale) {
         if (var3 != 0) {
             return false;
-        } else if (this.priv_hqu() && MathHelper2.isHovered(var1, var2, this.lastX, this.lastY, this.lastWidth, 18.8F * var4)) {
+        } else if (this.isLongList() && MathHelper2.isHovered(x, y, this.lastX, this.lastY, this.lastWidth, 18.8F * scale)) {
             this.expanded = !this.expanded;
             UiSoundPlayer.expand(this.expanded);
             return true;
-        } else if (!(var2 < this.floatValue) && !(var2 > this.floatValue + this.floatValue2)) {
-            for (BooleanRow.Data_rt booleanrow$data_rt : this.list) {
-                if (MathHelper2.isHovered(var1, var2, booleanrow$data_rt.x, booleanrow$data_rt.y, booleanrow$data_rt.w, 15.4F * var4)) {
-                    booleanrow$data_rt.option.set(!booleanrow$data_rt.option.getValue());
-                    UiSoundPlayer.chipMulti(booleanrow$data_rt.option.getValue());
+        } else if (!(y < this.bottom) && !(y > this.bottom + this.floatValue2)) {
+            for (BooleanRow.Data_rt data : this.list) {
+                if (MathHelper2.isHovered(x, y, data.x, data.y, data.w, 15.4F * scale)) {
+                    data.option.set(!data.option.getValue());
+                    UiSoundPlayer.chipMulti(data.option.getValue());
                     return true;
                 }
             }
@@ -130,28 +130,28 @@ public final class BooleanRow extends SettingRow {
         return this.expanded;
     }
 
-    private boolean priv_hqu() {
-        return this.multiModeSetting.getValues().size() > 12;
+    private boolean isLongList() {
+        return this.setting2.getValues().size() > 12;
     }
 
-    private void priv_kqu(BooleanRow.Data_rt var1, float var2, float var3, float var4, float var5) {
-        float f = 15.4F * var5;
-        boolean flag = var1.option.getValue();
-        boolean flag1 = MathHelper2.isHovered(var2, var3, var1.x, var1.y, var1.w, f);
-        float f1 = this.map.computeIfAbsent(var1.option, var1x -> new Spring(flag ? 1.0 : 0.0, 0.22, 0.9)).setOwner(flag ? 1.0 : 0.0).getFloat();
+    private void drawOption(BooleanRow.Data_rt data, float x, float y, float a, float scale) {
+        float height = 15.4F * scale;
+        boolean option = data.option.getValue();
+        boolean flag1 = MathHelper2.isHovered(x, y, data.x, data.y, data.w, height);
+        float progress = this.map.computeIfAbsent(data.option, booleanSetting -> new Spring(option ? 1.0 : 0.0, 0.22, 0.9)).setOwner(option ? 1.0 : 0.0).getFloat();
         ScrollBar.card(
-            var1.x, var1.y, var1.w, f, ScrollBar.mix(flag1 ? 285212671 : 100663295, 570425343, f1), ScrollBar.mix(218103807, 620756991, f1), var5, var4
+            data.x, data.y, data.w, height, ScrollBar.mix(flag1 ? 285212671 : 100663295, 570425343, progress), ScrollBar.mix(218103807, 620756991, progress), scale, a
         );
-        float f2 = 7.6F * var5;
-        ScrollBar.checkbox(var1.x + 4.0F * var5, var1.y + (f - f2) / 2.0F, f2, f1, flag1 ? 1.0F : 0.0F, var5, var4);
+        float width = 7.6F * scale;
+        ScrollBar.checkbox(data.x + 4.0F * scale, data.y + (height - width) / 2.0F, width, progress, flag1 ? 1.0F : 0.0F, scale, a);
         ScrollBar.label(
             FontRegistry.sf_medium,
-            var1.option.getName(),
-            var1.x + 15.0F * var5,
-            var1.y + f / 2.0F,
-            8.0F * var5,
-            var1.w - 18.0F * var5,
-            ScrollBar.tint(ScrollBar.mix(flag1 ? -1107296257 : -1962934273, -1, f1), var4)
+            data.option.getName(),
+            data.x + 15.0F * scale,
+            data.y + height / 2.0F,
+            8.0F * scale,
+            data.w - 18.0F * scale,
+            ScrollBar.tint(ScrollBar.mix(flag1 ? -1107296257 : -1962934273, -1, progress), a)
         );
     }
 

@@ -18,23 +18,23 @@ public final class CooldownTracker {
         this.intValue3 = 0;
     }
 
-    public void recordAttack(int var1, int var2, int var3, boolean var4) {
-        int i = Math.clamp((long)var2, 1, 20);
-        int j = Math.clamp((long)var3, i, 20);
-        ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-        if (this.intValue3 == 0 || this.intValue2 < i || this.intValue2 > j || var1 >= this.intValue + 20) {
-            double d0 = (threadlocalrandom.nextDouble() + threadlocalrandom.nextDouble()) / 2.0;
-            this.intValue2 = i + (int)Math.round((double)(j - i) * d0);
+    public void recordAttack(int ticksSinceAttack, int selectedMin, int selectedMax, boolean randomizeClicksTiming) {
+        int selectedMin2 = Math.clamp((long)selectedMin, 1, 20);
+        int selectedMax2 = Math.clamp((long)selectedMax, selectedMin2, 20);
+        ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+        if (this.intValue3 == 0 || this.intValue2 < selectedMin2 || this.intValue2 > selectedMax2 || ticksSinceAttack >= this.intValue + 20) {
+            double d0 = (threadLocalRandom.nextDouble() + threadLocalRandom.nextDouble()) / 2.0;
+            this.intValue2 = selectedMin2 + (int)Math.round((double)(selectedMax2 - selectedMin2) * d0);
             this.intValue3 = this.intValue2;
         }
 
         this.intValue3--;
         double d1 = 20.0 / (double)this.intValue2;
-        if (var4) {
-            d1 += threadlocalrandom.nextDouble(-1.0, 1.0) * Math.min(1.0, d1 - 1.0);
+        if (randomizeClicksTiming) {
+            d1 += threadLocalRandom.nextDouble(-1.0, 1.0) * Math.min(1.0, d1 - 1.0);
         }
 
-        if (var1 == this.intValue) {
+        if (ticksSinceAttack == this.intValue) {
             d1 += this.doubleValue;
         }
 
@@ -42,7 +42,7 @@ public final class CooldownTracker {
         this.doubleValue = d1 - (double)this.intValue;
     }
 
-    public int ticksUntilAttack(int var1) {
-        return Math.max(0, this.intValue - var1);
+    public int ticksUntilAttack(int ticksSinceAttack) {
+        return Math.max(0, this.intValue - ticksSinceAttack);
     }
 }

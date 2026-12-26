@@ -10,27 +10,27 @@ import zelesta.topka.features.module.impl.render.ViewModel;
 
 @Environment(EnvType.CLIENT)
 public interface ItemPose {
-    void resetPose(Arm var1);
+    void resetPose(Arm arm);
 
     Module poseModule();
 
-    NumberSetting poseScale(Arm var1);
+    NumberSetting poseScale(Arm arm);
 
-    NumberSetting poseX(Arm var1);
+    NumberSetting poseX(Arm arm);
 
-    NumberSetting poseY(Arm var1);
+    NumberSetting poseY(Arm arm);
 
     static ItemPose active() {
-        ViewModel viewmodel = ViewModel.get();
-        if (viewmodel != null && viewmodel.isEnabled()) {
-            return viewmodel;
+        ViewModel viewModel = ViewModel.get();
+        if (viewModel != null && viewModel.isEnabled()) {
+            return viewModel;
         } else {
-            HoldMyItems holdmyitems = HoldMyItems.get();
-            return holdmyitems != null && holdmyitems.isEnabled() ? holdmyitems : null;
+            HoldMyItems holdMyItems = HoldMyItems.get();
+            return holdMyItems != null && holdMyItems.isEnabled() ? holdMyItems : null;
         }
     }
 
-    default float poseXDirection(Arm var1) {
+    default float poseXDirection(Arm arm) {
         return 1.0F;
     }
 }

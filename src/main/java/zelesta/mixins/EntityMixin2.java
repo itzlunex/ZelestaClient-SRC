@@ -18,10 +18,10 @@ public abstract class EntityMixin2 {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$cars_driverView(float var1, CallbackInfoReturnable<Vec3d> var2) {
+    private void zelesta$cars_driverView(float var1, CallbackInfoReturnable<Vec3d> cir) {
         Entity entity = (Entity)(Object)this;
         if (CarCamera.applies(entity)) {
-            var2.setReturnValue(CarCamera.view(entity));
+            cir.setReturnValue(CarCamera.view(entity));
         }
     }
 
@@ -30,10 +30,10 @@ public abstract class EntityMixin2 {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$cars_driverHeadView(CallbackInfoReturnable<Vec3d> var1) {
+    private void zelesta$cars_driverHeadView(CallbackInfoReturnable<Vec3d> cir) {
         Entity entity = (Entity)(Object)this;
         if (CarCamera.applies(entity)) {
-            var1.setReturnValue(CarCamera.view(entity));
+            cir.setReturnValue(CarCamera.view(entity));
         }
     }
 
@@ -42,10 +42,10 @@ public abstract class EntityMixin2 {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$cars_driverEye(float var1, CallbackInfoReturnable<Vec3d> var2) {
+    private void zelesta$cars_driverEye(float var1, CallbackInfoReturnable<Vec3d> cir) {
         Entity entity = (Entity)(Object)this;
         if (CarCamera.applies(entity)) {
-            var2.setReturnValue(CarCamera.eye(entity, (Vec3d)var2.getReturnValue()));
+            cir.setReturnValue(CarCamera.eye(entity, (Vec3d)cir.getReturnValue()));
         }
     }
 
@@ -54,10 +54,10 @@ public abstract class EntityMixin2 {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$cars_driverEyeNow(CallbackInfoReturnable<Vec3d> var1) {
+    private void zelesta$cars_driverEyeNow(CallbackInfoReturnable<Vec3d> cir) {
         Entity entity = (Entity)(Object)this;
         if (CarCamera.applies(entity)) {
-            var1.setReturnValue(CarCamera.eye(entity, (Vec3d)var1.getReturnValue()));
+            cir.setReturnValue(CarCamera.eye(entity, (Vec3d)cir.getReturnValue()));
         }
     }
 }

@@ -23,103 +23,103 @@ public class BindCommand extends Command {
     }
 
     @Override
-    public void execute(String[] var1) {
-        if (var1.length == 0) {
-            this.priv_pbf();
-        } else if (var1[0].equalsIgnoreCase("list")) {
-            List<Module> list = Client.get().moduleManager().values().stream().filter(var0 -> var0.getKey() > 0).collect(Collectors.toList());
+    public void execute(String[] texts) {
+        if (texts.length == 0) {
+            this.sendUsage();
+        } else if (texts[0].equalsIgnoreCase("list")) {
+            List<Module> list = Client.get().moduleManager().values().stream().filter(module -> module.getKey() > 0).collect(Collectors.toList());
             if (list.isEmpty()) {
                 ChatUtil.addChatMessage("§7No modules are bound");
             } else {
-                String s9 = list.stream().map(var0 -> {
-                    String s12 = priv_fbf(var0.getKey());
-                    String s11 = var0.getName();
-                    return "§a" + s11 + "§7[" + s12 + "§7]";
+                String s9 = list.stream().map(module -> {
+                    String s12 = keyLabel(module.getKey());
+                    String name = module.getName();
+                    return "§a" + name + "§7[" + s12 + "§7]";
                 }).collect(Collectors.joining("§7, "));
                 int j = list.size();
                 ChatUtil.addChatMessage("§7Binds §8[" + j + "§8]§r: " + s9);
             }
         } else {
-            Module module = Client.get().moduleManager().getModule(var1[0]);
+            Module module = Client.get().moduleManager().getModule(texts[0]);
             if (module == null) {
-                String s1 = var1[0];
+                String s1 = texts[0];
                 ChatUtil.addChatMessage("§cModule §f" + s1 + "§c not found");
-            } else if (var1.length < 2) {
+            } else if (texts.length < 2) {
                 if (module.getKey() > 0) {
-                    String s3 = priv_fbf(module.getKey());
-                    String s2 = module.getName();
-                    ChatUtil.addChatMessage("§7" + s2 + " bound to §a" + s3);
+                    String s3 = keyLabel(module.getKey());
+                    String name = module.getName();
+                    ChatUtil.addChatMessage("§7" + name + " bound to §a" + s3);
                 } else {
-                    String s4 = module.getName();
-                    ChatUtil.addChatMessage("§7" + s4 + " is not bound");
+                    String name = module.getName();
+                    ChatUtil.addChatMessage("§7" + name + " is not bound");
                 }
             } else {
-                String s = var1[1].toLowerCase();
-                if (!s.equals("none") && !s.equals("reset") && !s.equals("-")) {
-                    int i = priv_gbf(s);
-                    if (i <= 0) {
-                        String s6 = var1[1];
+                String orDefault = texts[1].toLowerCase();
+                if (!orDefault.equals("none") && !orDefault.equals("reset") && !orDefault.equals("-")) {
+                    int boardKey = parseKey(orDefault);
+                    if (boardKey <= 0) {
+                        String s6 = texts[1];
                         ChatUtil.addChatMessage("§cUnknown key: §f" + s6);
                     } else {
-                        module.setKey(i);
-                        String s10 = module.getName();
-                        String s8 = priv_fbf(i);
-                        ChatUtil.addChatMessage("§a" + s10 + "§r bound to §a" + s8);
+                        module.setKey(boardKey);
+                        String name = module.getName();
+                        String s8 = keyLabel(boardKey);
+                        ChatUtil.addChatMessage("§a" + name + "§r bound to §a" + s8);
                     }
                 } else {
                     module.setKey(-1);
-                    String s5 = module.getName();
-                    ChatUtil.addChatMessage("§7Bind §f" + s5 + " §7reset");
+                    String name = module.getName();
+                    ChatUtil.addChatMessage("§7Bind §f" + name + " §7reset");
                 }
             }
         }
     }
 
     @Override
-    public List<String> getSuggestions(String var1) {
-        String[] astring = var1.split(" ", 2);
+    public List<String> getSuggestions(String text) {
+        String[] astring = text.split(" ", 2);
         if (astring.length <= 1) {
             String s2 = astring[0].toLowerCase();
-            ArrayList arraylist = new ArrayList();
+            ArrayList list = new ArrayList();
             if ("list".startsWith(s2)) {
-                arraylist.add("list");
+                list.add("list");
             }
 
-            Client.get().moduleManager().values().stream().map(Module::getName).filter(var1x -> var1x.toLowerCase().startsWith(s2)).forEach(arraylist::add);
-            return arraylist;
+            Client.get().moduleManager().values().stream().map(Module::getName).filter(text2 -> text2.toLowerCase().startsWith(s2)).forEach(list::add);
+            return list;
         } else {
             String s = astring[0];
             String s1 = astring[1].toLowerCase();
-            return LIST.stream().filter(var1x -> var1x.startsWith(s1)).map(var1x -> s + " " + var1x).collect(Collectors.toList());
+            return LIST.stream().filter(text2 -> text2.startsWith(s1)).map(text2 -> s + " " + text2).collect(Collectors.toList());
         }
     }
 
-    private void priv_pbf() {
+    private void sendUsage() {
         ChatUtil.addChatMessage("§7.bind §f<module> <key>§8 | §7.bind §f<module> none§8 | §7.bind list");
     }
 
-    private static String priv_fbf(int var0) {
-        String s = Keyboard.keyName(var0);
+    private static String keyLabel(int boardKey) {
+        String s = Keyboard.keyName(boardKey);
         if (s != null && !s.equalsIgnoreCase("NONE")) {
             return s;
         } else {
             try {
-                return Type.KEYSYM.createFromCode(var0).getLocalizedText().getString();
-            } catch (Exception var3) {
+                return Type.KEYSYM.createFromCode(boardKey).getLocalizedText().getString();
+            } catch (Exception exception) {
                 return "?";
             }
         }
     }
 
-    private static int priv_gbf(String var0) {
-        int i = Keyboard.keyCode(var0);
+    private static int parseKey(String orDefault) {
+        int i = Keyboard.keyCode(orDefault);
         if (i != -1) {
             return i;
         } else {
             try {
-                Key key = InputUtil.fromTranslationKey("key.keyboard." + var0);
+                Key key = InputUtil.fromTranslationKey("key.keyboard." + orDefault);
                 return key.getCode();
-            } catch (Exception var3) {
+            } catch (Exception exception) {
                 return -1;
             }
         }

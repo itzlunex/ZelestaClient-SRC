@@ -56,26 +56,26 @@ public class Client implements ClientModInitializer {
     }
 
     public void start() {
-        EVENT_HANDLER.registerLambdaFactory("", (var0, var1) -> (Lookup)var0.invoke(null, var1, MethodHandles.lookup()));
+        EVENT_HANDLER.registerLambdaFactory("", (method, type) -> (Lookup)method.invoke(null, type, MethodHandles.lookup()));
         FontInitializer.register();
     }
 
-    private static void priv_fbe() {
-        AllowedAddressResolver allowedaddressresolver;
+    private static void blockAllConnections() {
+        AllowedAddressResolver allowedAddressResolver;
         try {
-            allowedaddressresolver = AllowedAddressResolver.DEFAULT;
-        } catch (Throwable var4) {
-            LoggerFactory.getLogger("zelesta").warn("Server block list warm-up failed", var4);
+            allowedAddressResolver = AllowedAddressResolver.DEFAULT;
+        } catch (Throwable throwable) {
+            LoggerFactory.getLogger("zelesta").warn("Server block list warm-up failed", throwable);
             return;
         }
 
-        if (allowedaddressresolver == null) {
+        if (allowedAddressResolver == null) {
             String s = "zelesta";
 
             try {
                 LoggerFactory.getLogger(s).warn("AllowedAddressResolver.DEFAULT is null");
-            } catch (Throwable var3) {
-                LoggerFactory.getLogger("zelesta").warn("Server block list warm-up failed", var3);
+            } catch (Throwable throwable) {
+                LoggerFactory.getLogger("zelesta").warn("Server block list warm-up failed", throwable);
             }
         }
     }
@@ -84,7 +84,7 @@ public class Client implements ClientModInitializer {
         System.out.print("Starting");
         get = this;
         FreezeWatchdog.start();
-        priv_fbe();
+        blockAllConnections();
         ConfigImporter.prepare();
         Lang.init();
         this.start();
@@ -118,9 +118,9 @@ public class Client implements ClientModInitializer {
 
         CustomThemeManager.init();
         ZelestaHud.init();
-        ClientLifecycleEvents.CLIENT_STOPPING.register((ClientStopping)var1 -> this.unload());
-        ClientTickEvents.END_CLIENT_TICK.register((EndTick)var1 -> {
-            CarEngineSound.tick(var1);
+        ClientLifecycleEvents.CLIENT_STOPPING.register((ClientStopping)client -> this.unload());
+        ClientTickEvents.END_CLIENT_TICK.register((EndTick)client -> {
+            CarEngineSound.tick(client);
             if (this.configManager != null) {
                 this.configManager.tick();
             }

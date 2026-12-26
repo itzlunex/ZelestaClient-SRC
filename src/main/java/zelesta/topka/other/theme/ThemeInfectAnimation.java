@@ -53,174 +53,174 @@ public final class ThemeInfectAnimation {
             .build()
     );
     private static boolean active = false;
-    private static long longValue = 0L;
-    private static float floatValue = 0.0F;
-    private static float floatValue2 = 0.0F;
-    private static int intValue = 0;
+    private static long lastTime = 0L;
+    private static float halfScaledWidth = 0.0F;
+    private static float halfScaledHeight = 0.0F;
+    private static int client = 0;
     private static boolean flag = true;
     private static long longValue2 = 2800L;
     private static float[] floatValues;
     private static float[] floatValues2;
-    private static float floatValue3;
-    private static float floatValue4;
-    private static GpuBuffer gpuBuffer;
-    private static GpuBuffer gpuBuffer2;
+    private static float halfScaledWidth2;
+    private static float halfScaledHeight2;
+    private static GpuBuffer buffer;
+    private static GpuBuffer buffer2;
     private static ByteBuffer byteBuffer;
-    private static GpuTexture gpuTexture;
-    private static GpuTextureView gpuTextureView;
-    private static GpuTexture gpuTexture2;
-    private static GpuTextureView gpuTextureView2;
-    private static int intValue2;
-    private static int intValue3;
+    private static GpuTexture texture;
+    private static GpuTextureView textureView;
+    private static GpuTexture texture2;
+    private static GpuTextureView textureView2;
+    private static int textureWidth;
+    private static int textureHeight;
 
     private ThemeInfectAnimation() {
     }
 
-    public static void start(float var0, float var1, int var2) {
-        priv_aqo(var0, var1, var2, true);
+    public static void start(float halfScaledWidth, float halfScaledHeight, int client) {
+        render(halfScaledWidth, halfScaledHeight, client, true);
     }
 
     public static boolean isActive() {
         return active;
     }
 
-    private static GpuTexture priv_tqo(String var0, int var1, int var2) {
-        return RenderSystem.getDevice().createTexture(() -> var0, 5, TextureFormat.RGBA8, var1, var2, 1, 1);
+    private static GpuTexture createTexture(String text, int textureWidth, int textureHeight) {
+        return RenderSystem.getDevice().createTexture(() -> text, 5, TextureFormat.RGBA8, textureWidth, textureHeight, 1, 1);
     }
 
-    private static void priv_aqo(float var0, float var1, int var2, boolean var3) {
+    private static void render(float halfScaledWidth2, float halfScaledHeight2, int client2, boolean var3) {
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
         if (framebuffer != null && framebuffer.getColorAttachment() != null) {
-            int i = framebuffer.textureWidth;
-            int j = framebuffer.textureHeight;
-            if (i > 0 && j > 0) {
-                priv_bqo(i, j);
-                RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(framebuffer.getColorAttachment(), gpuTexture, 0, 0, 0, 0, 0, i, j);
-                floatValue = var0;
-                floatValue2 = var1;
-                intValue = var2;
+            int textureWidth = framebuffer.textureWidth;
+            int textureHeight = framebuffer.textureHeight;
+            if (textureWidth > 0 && textureHeight > 0) {
+                ensureBuffers(textureWidth, textureHeight);
+                RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(framebuffer.getColorAttachment(), texture, 0, 0, 0, 0, 0, textureWidth, textureHeight);
+                halfScaledWidth = halfScaledWidth2;
+                halfScaledHeight = halfScaledHeight2;
+                client = client2;
                 flag = var3;
                 floatValues = null;
                 longValue2 = 2800L;
-                longValue = System.currentTimeMillis();
+                lastTime = System.currentTimeMillis();
                 active = true;
             }
         }
     }
 
-    private static void priv_bqo(int var0, int var1) {
-        if (gpuBuffer == null) {
+    private static void ensureBuffers(int textureWidth2, int textureHeight2) {
+        if (buffer == null) {
             byteBuffer = MemoryUtil.memAlloc(64);
-            ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-            bytebuffer.putInt(0).flip();
-            gpuBuffer2 = RenderSystem.getDevice().createBuffer(() -> "client:theme_infect_dummy_vertex", 32, bytebuffer);
-            MemoryUtil.memFree(bytebuffer);
-            gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:theme_infect_uniform", 136, 64L);
+            ByteBuffer buffer3 = MemoryUtil.memAlloc(4);
+            buffer3.putInt(0).flip();
+            buffer2 = RenderSystem.getDevice().createBuffer(() -> "client:theme_infect_dummy_vertex", 32, buffer3);
+            MemoryUtil.memFree(buffer3);
+            buffer = RenderSystem.getDevice().createBuffer(() -> "client:theme_infect_uniform", 136, 64L);
         }
 
-        if (gpuTexture == null || var0 != intValue2 || var1 != intValue3) {
-            if (gpuTexture != null) {
-                gpuTextureView.close();
-                gpuTexture.close();
-                gpuTextureView2.close();
-                gpuTexture2.close();
+        if (texture == null || textureWidth2 != textureWidth || textureHeight2 != textureHeight) {
+            if (texture != null) {
+                textureView.close();
+                texture.close();
+                textureView2.close();
+                texture2.close();
             }
 
-            gpuTexture = priv_tqo("client:theme_infect_old", var0, var1);
-            gpuTextureView = RenderSystem.getDevice().createTextureView(gpuTexture);
-            gpuTexture2 = priv_tqo("client:theme_infect_new", var0, var1);
-            gpuTextureView2 = RenderSystem.getDevice().createTextureView(gpuTexture2);
-            intValue2 = var0;
-            intValue3 = var1;
+            texture = createTexture("client:theme_infect_old", textureWidth2, textureHeight2);
+            textureView = RenderSystem.getDevice().createTextureView(texture);
+            texture2 = createTexture("client:theme_infect_new", textureWidth2, textureHeight2);
+            textureView2 = RenderSystem.getDevice().createTextureView(texture2);
+            textureWidth = textureWidth2;
+            textureHeight = textureHeight2;
         }
     }
 
     public static void startStyle() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
+        MinecraftClient client = MinecraftClient.getInstance();
         float[] afloat = floatValues2;
         floatValues2 = null;
         if (afloat != null) {
-            priv_aqo(floatValue3, floatValue4, 0, false);
+            render(halfScaledWidth2, halfScaledHeight2, 0, false);
         } else {
-            priv_aqo((float)minecraftclient.getWindow().getScaledWidth() / 2.0F, (float)minecraftclient.getWindow().getScaledHeight() / 2.0F, 0, false);
+            render((float)client.getWindow().getScaledWidth() / 2.0F, (float)client.getWindow().getScaledHeight() / 2.0F, 0, false);
         }
 
         floatValues = afloat;
         longValue2 = 1500L;
     }
 
-    public static void keepLive(float var0, float var1, float var2, float var3, float var4, float var5) {
+    public static void keepLive(float var0, float var1, float var2, float var3, float halfScaledWidth, float halfScaledHeight) {
         floatValues2 = new float[]{var0, var1, var2, var3};
-        floatValue3 = var4;
-        floatValue4 = var5;
+        halfScaledWidth2 = halfScaledWidth;
+        halfScaledHeight2 = halfScaledHeight;
     }
 
     public static void render() {
         if (active) {
-            float f = (float)(System.currentTimeMillis() - longValue) / (float)longValue2;
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            Framebuffer framebuffer = minecraftclient.getFramebuffer();
+            float f = (float)(System.currentTimeMillis() - lastTime) / (float)longValue2;
+            MinecraftClient client2 = MinecraftClient.getInstance();
+            Framebuffer framebuffer = client2.getFramebuffer();
             if (!(f >= 1.0F)
                 && framebuffer != null
                 && framebuffer.getColorAttachment() != null
-                && framebuffer.textureWidth == intValue2
-                && framebuffer.textureHeight == intValue3) {
+                && framebuffer.textureWidth == textureWidth
+                && framebuffer.textureHeight == textureHeight) {
                 Client.get().render2D().flushAll();
-                float f1 = (float)minecraftclient.getWindow().getScaleFactor();
+                float scaleFactor = (float)client2.getWindow().getScaleFactor();
                 byteBuffer.clear();
-                byteBuffer.putFloat((float)intValue2)
-                    .putFloat((float)intValue3)
+                byteBuffer.putFloat((float)textureWidth)
+                    .putFloat((float)textureHeight)
                     .putFloat(f)
-                    .putFloat((float)(System.currentTimeMillis() - longValue) / 1000.0F);
-                byteBuffer.putFloat(floatValue * f1)
-                    .putFloat((float)intValue3 - floatValue2 * f1)
-                    .putFloat((float)Math.hypot((double)intValue2, (double)intValue3))
-                    .putFloat(f1);
-                byteBuffer.putFloat((float)(intValue >> 16 & 0xFF) / 255.0F)
-                    .putFloat((float)(intValue >> 8 & 0xFF) / 255.0F)
-                    .putFloat((float)(intValue & 0xFF) / 255.0F)
+                    .putFloat((float)(System.currentTimeMillis() - lastTime) / 1000.0F);
+                byteBuffer.putFloat(halfScaledWidth * scaleFactor)
+                    .putFloat((float)textureHeight - halfScaledHeight * scaleFactor)
+                    .putFloat((float)Math.hypot((double)textureWidth, (double)textureHeight))
+                    .putFloat(scaleFactor);
+                byteBuffer.putFloat((float)(client >> 16 & 0xFF) / 255.0F)
+                    .putFloat((float)(client >> 8 & 0xFF) / 255.0F)
+                    .putFloat((float)(client & 0xFF) / 255.0F)
                     .putFloat(flag ? 1.0F : 0.0F);
                 if (floatValues != null) {
-                    byteBuffer.putFloat(floatValues[0] * f1)
-                        .putFloat((float)intValue3 - (floatValues[1] + floatValues[3]) * f1)
-                        .putFloat((floatValues[0] + floatValues[2]) * f1)
-                        .putFloat((float)intValue3 - floatValues[1] * f1);
+                    byteBuffer.putFloat(floatValues[0] * scaleFactor)
+                        .putFloat((float)textureHeight - (floatValues[1] + floatValues[3]) * scaleFactor)
+                        .putFloat((floatValues[0] + floatValues[2]) * scaleFactor)
+                        .putFloat((float)textureHeight - floatValues[1] * scaleFactor);
                 } else {
                     byteBuffer.putFloat(0.0F).putFloat(0.0F).putFloat(-1.0F).putFloat(-1.0F);
                 }
 
                 byteBuffer.flip();
-                CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-                commandencoder.copyTextureToTexture(framebuffer.getColorAttachment(), gpuTexture2, 0, 0, 0, 0, 0, intValue2, intValue3);
-                commandencoder.writeToBuffer(gpuBuffer.slice(), byteBuffer);
-                GpuBufferSlice gpubufferslice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
-                RenderPass renderpass = commandencoder.createRenderPass(
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                commandEncoder.copyTextureToTexture(framebuffer.getColorAttachment(), texture2, 0, 0, 0, 0, 0, textureWidth, textureHeight);
+                commandEncoder.writeToBuffer(buffer.slice(), byteBuffer);
+                GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
+                RenderPass renderPass = commandEncoder.createRenderPass(
                     () -> "client:theme_infect_pass", framebuffer.getColorAttachmentView(), OptionalInt.empty(), framebuffer.getDepthAttachmentView(), OptionalDouble.empty()
                 );
 
                 try {
-                    renderpass.setPipeline(RENDER_PIPELINE);
-                    renderpass.setVertexBuffer(0, gpuBuffer2);
-                    renderpass.bindTexture("Sampler0", gpuTextureView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
-                    renderpass.bindTexture("Sampler1", gpuTextureView2, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
-                    RenderSystem.bindDefaultUniforms(renderpass);
-                    renderpass.setUniform("DynamicTransforms", gpubufferslice);
-                    renderpass.setUniform("InfectData", gpuBuffer);
-                    renderpass.draw(0, 6);
-                } catch (Throwable var10) {
-                    if (renderpass != null) {
+                    renderPass.setPipeline(RENDER_PIPELINE);
+                    renderPass.setVertexBuffer(0, buffer2);
+                    renderPass.bindTexture("Sampler0", textureView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
+                    renderPass.bindTexture("Sampler1", textureView2, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+                    renderPass.setUniform("InfectData", buffer);
+                    renderPass.draw(0, 6);
+                } catch (Throwable throwable) {
+                    if (renderPass != null) {
                         try {
-                            renderpass.close();
-                        } catch (Throwable var9) {
-                            var10.addSuppressed(var9);
+                            renderPass.close();
+                        } catch (Throwable throwable2) {
+                            throwable.addSuppressed(throwable2);
                         }
                     }
 
-                    throw var10;
+                    throw throwable;
                 }
 
-                if (renderpass != null) {
-                    renderpass.close();
+                if (renderPass != null) {
+                    renderPass.close();
                 }
             } else {
                 active = false;

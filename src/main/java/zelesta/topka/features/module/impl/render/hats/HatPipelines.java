@@ -42,7 +42,7 @@ import zelesta.topka.other.utils.render.ShaderEspModelRenderer;
 public class HatPipelines {
     private static final Map<Integer, Float> MAP = new ConcurrentHashMap<>();
     private static final Map<Integer, Float> MAP_2 = new ConcurrentHashMap<>();
-    private static long longValue = 0L;
+    private static long lastTime = 0L;
     private static final double DOUBLE_VALUE = 0.22;
     private static final float FLOAT_VALUE = -45.0F;
     private static final BufferAllocator BUFFER_ALLOCATOR = new BufferAllocator(262144);
@@ -87,140 +87,140 @@ public class HatPipelines {
         "client_hat_lines", RenderSetup.builder(HAT_LINES_PIPELINE).expectedBufferSize(65536).build()
     );
 
-    public static void render(RenderEvent var0, Hats var1) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.player != null && minecraftclient.world != null && var1.isEnabled() && !Emotes.isPlaying()) {
-            Camera camera = minecraftclient.gameRenderer.getCamera();
-            Vec3d vec3d = camera.getCameraPos();
-            float f = var0.getTickDelta();
-            long i = System.nanoTime();
-            float f1 = longValue == 0L ? 0.016F : MathHelper.clamp((float)(i - longValue) / 1.0E9F, 0.001F, 0.08F);
-            longValue = i;
-            float f2 = 1.0F - (float)Math.exp((double)(-18.0F * f1));
+    public static void render(RenderEvent renderEvent, Hats hats) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && client.world != null && hats.isEnabled() && !Emotes.isPlaying()) {
+            Camera camera = client.gameRenderer.getCamera();
+            Vec3d cameraPos = camera.getCameraPos();
+            float tickDelta = renderEvent.getTickDelta();
+            long now = System.nanoTime();
+            float clamped = lastTime == 0L ? 0.016F : MathHelper.clamp((float)(now - lastTime) / 1.0E9F, 0.001F, 0.08F);
+            lastTime = now;
+            float f2 = 1.0F - (float)Math.exp((double)(-18.0F * clamped));
             float f3 = (float)(System.currentTimeMillis() % 1000000L) / 1000.0F;
-            List<AbstractClientPlayerEntity> list = minecraftclient.world.getPlayers();
-            Immediate immediate = VertexConsumerProvider.immediate(BUFFER_ALLOCATOR);
-            Immediate immediate1 = VertexConsumerProvider.immediate(BUFFER_ALLOCATOR_2);
-            Immediate immediate2 = VertexConsumerProvider.immediate(BUFFER_ALLOCATOR_3);
-            Object object = var1.isTextured()
-                ? new HatPatternConsumer(immediate.getBuffer(ShaderEspModelRenderer.UNTEXTURED_LAYER), var1.patternCode())
-                : immediate.getBuffer(HAT_TRIANGLES_LAYER);
-            VertexConsumer vertexconsumer = immediate2.getBuffer(HAT_SOLID_LAYER);
-            VertexConsumer vertexconsumer1 = immediate1.getBuffer(HAT_LINES_LAYER);
-            int j = var1.getPrimaryColor();
-            int k = var1.getSecondaryColor();
-            float f4 = var1.scale.getValue();
-            float f5 = var1.heightOffset.getValue();
-            boolean flag = !var1.isTextured();
-            String s = var1.mode.getValue();
+            List<AbstractClientPlayerEntity> players = client.world.getPlayers();
+            Immediate consumers = VertexConsumerProvider.immediate(BUFFER_ALLOCATOR);
+            Immediate consumers2 = VertexConsumerProvider.immediate(BUFFER_ALLOCATOR_2);
+            Immediate consumers3 = VertexConsumerProvider.immediate(BUFFER_ALLOCATOR_3);
+            Object buffer = hats.isTextured()
+                ? new HatPatternConsumer(consumers.getBuffer(ShaderEspModelRenderer.UNTEXTURED_LAYER), hats.patternCode())
+                : consumers.getBuffer(HAT_TRIANGLES_LAYER);
+            VertexConsumer buffer2 = consumers3.getBuffer(HAT_SOLID_LAYER);
+            VertexConsumer buffer3 = consumers2.getBuffer(HAT_LINES_LAYER);
+            int primaryColor = hats.getPrimaryColor();
+            int secondaryColor = hats.getSecondaryColor();
+            float scale = hats.scale.getValue();
+            float heightOffset = hats.heightOffset.getValue();
+            boolean flag = !hats.isTextured();
+            String mode = hats.mode.getValue();
 
-            for (AbstractClientPlayerEntity abstractclientplayerentity : list) {
-                if (var1.appliesTo(abstractclientplayerentity)) {
-                    double d0 = MathHelper.lerp((double)f, abstractclientplayerentity.lastRenderX, abstractclientplayerentity.getX())
-                        - vec3d.x;
+            for (AbstractClientPlayerEntity player : players) {
+                if (hats.appliesTo(player)) {
+                    double deltaX = MathHelper.lerp((double)tickDelta, player.lastRenderX, player.getX())
+                        - cameraPos.x;
                     double d1 = Speed.tpAuraRenderY(
-                            abstractclientplayerentity,
-                            MathHelper.lerp((double)f, abstractclientplayerentity.lastRenderY, abstractclientplayerentity.getY())
+                            player,
+                            MathHelper.lerp((double)tickDelta, player.lastRenderY, player.getY())
                         )
-                        - vec3d.y;
-                    double d2 = MathHelper.lerp((double)f, abstractclientplayerentity.lastRenderZ, abstractclientplayerentity.getZ())
-                        - vec3d.z;
-                    float f6 = MathHelper.lerpAngleDegrees(f, abstractclientplayerentity.lastHeadYaw, abstractclientplayerentity.headYaw);
-                    float f7 = abstractclientplayerentity.getPitch(f);
-                    Float f8 = MAP.get(abstractclientplayerentity.getId());
-                    Float f9 = MAP_2.get(abstractclientplayerentity.getId());
-                    float f10;
-                    if (f8 != null && !Float.isNaN(f8) && !(Math.abs(MathHelper.wrapDegrees(f6 - f8)) > 90.0F)) {
-                        f10 = MathHelper.lerpAngleDegrees(f2, f8, f6);
+                        - cameraPos.y;
+                    double deltaZ = MathHelper.lerp((double)tickDelta, player.lastRenderZ, player.getZ())
+                        - cameraPos.z;
+                    float headYaw = MathHelper.lerpAngleDegrees(tickDelta, player.lastHeadYaw, player.headYaw);
+                    float pitch = player.getPitch(tickDelta);
+                    Float f8 = MAP.get(player.getId());
+                    Float f9 = MAP_2.get(player.getId());
+                    float headYaw2;
+                    if (f8 != null && !Float.isNaN(f8) && !(Math.abs(MathHelper.wrapDegrees(headYaw - f8)) > 90.0F)) {
+                        headYaw2 = MathHelper.lerpAngleDegrees(f2, f8, headYaw);
                     } else {
-                        f10 = f6;
+                        headYaw2 = headYaw;
                     }
 
-                    float f11;
-                    if (f9 != null && !Float.isNaN(f9) && !(Math.abs(f7 - f9) > 60.0F)) {
-                        f11 = MathHelper.lerp(f2, f9, f7);
+                    float pitch2;
+                    if (f9 != null && !Float.isNaN(f9) && !(Math.abs(pitch - f9) > 60.0F)) {
+                        pitch2 = MathHelper.lerp(f2, f9, pitch);
                     } else {
-                        f11 = f7;
+                        pitch2 = pitch;
                     }
 
-                    MAP.put(abstractclientplayerentity.getId(), f10);
-                    MAP_2.put(abstractclientplayerentity.getId(), f11);
-                    float f12 = abstractclientplayerentity.getLeaningPitch(f);
-                    boolean flag1 = s.equals("China");
-                    float f13 = flag1 && !var1.chinaFollowPitch.getValue() ? 0.0F : f11;
-                    MatrixStack matrixstack = var0.getMatrixStack();
-                    matrixstack.push();
-                    if (!abstractclientplayerentity.isGliding() && !(f12 > 0.0F)) {
-                        matrixstack.translate(d0, d1 + (double)abstractclientplayerentity.getEyeHeight(abstractclientplayerentity.getPose()) - 0.22, d2);
-                        matrixstack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-f10));
-                        matrixstack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(f13));
+                    MAP.put(player.getId(), headYaw2);
+                    MAP_2.put(player.getId(), pitch2);
+                    float leaningPitch = player.getLeaningPitch(tickDelta);
+                    boolean flag1 = mode.equals("China");
+                    float pitch3 = flag1 && !hats.chinaFollowPitch.getValue() ? 0.0F : pitch2;
+                    MatrixStack matrixStack = renderEvent.getMatrixStack();
+                    matrixStack.push();
+                    if (!player.isGliding() && !(leaningPitch > 0.0F)) {
+                        matrixStack.translate(deltaX, d1 + (double)player.getEyeHeight(player.getPose()) - 0.22, deltaZ);
+                        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-headYaw2));
+                        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch3));
                     } else {
-                        float f14 = MathHelper.lerpAngleDegrees(f, abstractclientplayerentity.lastBodyYaw, abstractclientplayerentity.bodyYaw);
-                        matrixstack.translate(d0, d1, d2);
-                        Wings.applyBodyRotation(matrixstack, abstractclientplayerentity, f14, f);
-                        matrixstack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
-                        matrixstack.translate(0.0, (double)abstractclientplayerentity.getEyeHeight(EntityPose.STANDING) - 0.22, 0.0);
-                        matrixstack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-MathHelper.wrapDegrees(f10 - f14)));
-                        float f15 = abstractclientplayerentity.isGliding()
+                        float bodyYaw = MathHelper.lerpAngleDegrees(tickDelta, player.lastBodyYaw, player.bodyYaw);
+                        matrixStack.translate(deltaX, d1, deltaZ);
+                        Wings.applyBodyRotation(matrixStack, player, bodyYaw, tickDelta);
+                        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+                        matrixStack.translate(0.0, (double)player.getEyeHeight(EntityPose.STANDING) - 0.22, 0.0);
+                        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-MathHelper.wrapDegrees(headYaw2 - bodyYaw)));
+                        float pitch4 = player.isGliding()
                             ? -45.0F
-                            : MathHelper.lerp(f12, f13, abstractclientplayerentity.isTouchingWater() ? -45.0F : f13);
-                        matrixstack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(f15));
+                            : MathHelper.lerp(leaningPitch, pitch3, player.isTouchingWater() ? -45.0F : pitch3);
+                        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch4));
                     }
 
-                    matrixstack.translate(0.0, 0.44 + (double)f5, 0.0);
-                    matrixstack.scale(f4, f4, f4);
-                    Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
-                    HatMesh hatmesh = new HatMesh((VertexConsumer)object, vertexconsumer1, matrix4f);
-                    switch (s) {
+                    matrixStack.translate(0.0, 0.44 + (double)heightOffset, 0.0);
+                    matrixStack.scale(scale, scale, scale);
+                    Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+                    HatMesh hatMesh = new HatMesh((VertexConsumer)buffer, buffer3, positionMatrix);
+                    switch (mode) {
                         case "China":
-                            float f16 = var1.chinaOpacity.getValue();
-                            boolean flag2 = !var1.isTextured() && f16 >= 0.99F;
-                            priv_rlp(
-                                matrix4f,
-                                (VertexConsumer)(flag2 ? vertexconsumer : object),
-                                (VertexConsumer)object,
-                                j,
-                                var1.getChinaSecondaryColor(),
-                                var1.colorMode.is("Rainbow"),
-                                var1.rainbowSpeed.getValue(),
-                                var1.chinaRadius.getValue(),
-                                var1.chinaHeight.getValue(),
-                                f16,
-                                var1.chinaSpin.getValue(),
-                                var1.chinaRimGlow.getValue(),
+                            float chinaOpacity = hats.chinaOpacity.getValue();
+                            boolean flag2 = !hats.isTextured() && chinaOpacity >= 0.99F;
+                            drawChinaHat(
+                                positionMatrix,
+                                (VertexConsumer)(flag2 ? buffer2 : buffer),
+                                (VertexConsumer)buffer,
+                                primaryColor,
+                                hats.getChinaSecondaryColor(),
+                                hats.colorMode.is("Rainbow"),
+                                hats.rainbowSpeed.getValue(),
+                                hats.chinaRadius.getValue(),
+                                hats.chinaHeight.getValue(),
+                                chinaOpacity,
+                                hats.chinaSpin.getValue(),
+                                hats.chinaRimGlow.getValue(),
                                 f3,
                                 flag
                             );
                             break;
                         case "Crown":
-                            HaloRenderer.render(hatmesh, j, k);
+                            HaloRenderer.render(hatMesh, primaryColor, secondaryColor);
                             break;
                         case "Horns":
-                            priv_zlp(matrix4f, (VertexConsumer)object, j, k);
+                            drawHorns(positionMatrix, (VertexConsumer)buffer, primaryColor, secondaryColor);
                             break;
                         case "Ears":
                             HatRenderer.render(
-                                hatmesh.with(matrix4f, vertexconsumer), CatColor.byLabel(var1.catColor.getValue()), f3, abstractclientplayerentity
+                                hatMesh.with(positionMatrix, buffer2), CatColor.byLabel(hats.catColor.getValue()), f3, player
                             );
                             break;
                         case "TopHat":
-                            priv_xlp(matrix4f, (VertexConsumer)object, j, k, flag);
+                            drawTopHat(positionMatrix, (VertexConsumer)buffer, primaryColor, secondaryColor, flag);
                             break;
                         case "Witch":
-                            priv_elp(matrix4f, (VertexConsumer)object, j, k, flag);
+                            drawWitchHat(positionMatrix, (VertexConsumer)buffer, primaryColor, secondaryColor, flag);
                     }
 
-                    matrixstack.pop();
+                    matrixStack.pop();
                 }
             }
 
-            immediate2.draw();
-            immediate.draw();
-            immediate1.draw();
+            consumers3.draw();
+            consumers.draw();
+            consumers2.draw();
         }
     }
 
-    private static void priv_elp(Matrix4f var0, VertexConsumer var1, int var2, int var3, boolean var4) {
+    private static void drawWitchHat(Matrix4f positionMatrix, VertexConsumer buffer, int color, int secondaryColor, boolean var4) {
         byte b0 = 72;
         float f = 0.68F;
         float f1 = 0.34F;
@@ -228,37 +228,37 @@ public class HatPipelines {
         float f3 = 0.0F;
         float f4 = 0.48F;
         float f5 = -0.16F;
-        int i = ColorUtil.multDark(var2, 0.58F);
+        int i = ColorUtil.multDark(color, 0.58F);
 
         for (int j = 0; j < b0; j++) {
             float f6 = (float)((double)(j * 2) * Math.PI / (double)b0);
             float f7 = (float)((double)((j + 1) * 2) * Math.PI / (double)b0);
-            float f8 = (float)Math.cos((double)f6);
-            float f9 = (float)Math.sin((double)f6);
-            float f10 = (float)Math.cos((double)f7);
-            float f11 = (float)Math.sin((double)f7);
-            float f12 = f8 * f;
-            float f13 = f9 * f;
-            float f14 = f10 * f;
-            float f15 = f11 * f;
-            var1.vertex(var0, 0.0F, 0.0F, 0.0F).color(var2);
-            var1.vertex(var0, f12, 0.0F, f13).color(var2);
-            var1.vertex(var0, f14, 0.0F, f15).color(var2);
+            float cos = (float)Math.cos((double)f6);
+            float sin = (float)Math.sin((double)f6);
+            float cos2 = (float)Math.cos((double)f7);
+            float sin2 = (float)Math.sin((double)f7);
+            float f12 = cos * f;
+            float f13 = sin * f;
+            float f14 = cos2 * f;
+            float f15 = sin2 * f;
+            buffer.vertex(positionMatrix, 0.0F, 0.0F, 0.0F).color(color);
+            buffer.vertex(positionMatrix, f12, 0.0F, f13).color(color);
+            buffer.vertex(positionMatrix, f14, 0.0F, f15).color(color);
             if (var4) {
-                var1.vertex(var0, 0.0F, -0.003F, 0.0F).color(i);
-                var1.vertex(var0, f14, -0.003F, f15).color(i);
-                var1.vertex(var0, f12, -0.003F, f13).color(i);
-                float f16 = f8 * (f + 0.01F);
-                float f17 = f9 * (f + 0.01F);
-                float f18 = f10 * (f + 0.01F);
-                float f19 = f11 * (f + 0.01F);
-                int k = var2 & 16777215;
-                var1.vertex(var0, f12, 5.0E-4F, f13).color(var2);
-                var1.vertex(var0, f16, 5.0E-4F, f17).color(k);
-                var1.vertex(var0, f18, 5.0E-4F, f19).color(k);
-                var1.vertex(var0, f12, 5.0E-4F, f13).color(var2);
-                var1.vertex(var0, f18, 5.0E-4F, f19).color(k);
-                var1.vertex(var0, f14, 5.0E-4F, f15).color(var2);
+                buffer.vertex(positionMatrix, 0.0F, -0.003F, 0.0F).color(i);
+                buffer.vertex(positionMatrix, f14, -0.003F, f15).color(i);
+                buffer.vertex(positionMatrix, f12, -0.003F, f13).color(i);
+                float f16 = cos * (f + 0.01F);
+                float f17 = sin * (f + 0.01F);
+                float f18 = cos2 * (f + 0.01F);
+                float f19 = sin2 * (f + 0.01F);
+                int k = color & 16777215;
+                buffer.vertex(positionMatrix, f12, 5.0E-4F, f13).color(color);
+                buffer.vertex(positionMatrix, f16, 5.0E-4F, f17).color(k);
+                buffer.vertex(positionMatrix, f18, 5.0E-4F, f19).color(k);
+                buffer.vertex(positionMatrix, f12, 5.0E-4F, f13).color(color);
+                buffer.vertex(positionMatrix, f18, 5.0E-4F, f19).color(k);
+                buffer.vertex(positionMatrix, f14, 5.0E-4F, f15).color(color);
             }
         }
 
@@ -269,19 +269,19 @@ public class HatPipelines {
             float f23 = (float)Math.sin((double)f20) * f1;
             float f24 = (float)Math.cos((double)f21) * f1;
             float f25 = (float)Math.sin((double)f21) * f1;
-            var1.vertex(var0, f22, 0.0F, f23).color(var3);
-            var1.vertex(var0, f24, 0.0F, f25).color(var3);
-            var1.vertex(var0, f24, 0.06F, f25).color(var3);
-            var1.vertex(var0, f22, 0.0F, f23).color(var3);
-            var1.vertex(var0, f24, 0.06F, f25).color(var3);
-            var1.vertex(var0, f22, 0.06F, f23).color(var3);
-            var1.vertex(var0, f22, 0.06F, f23).color(var2);
-            var1.vertex(var0, f24, 0.06F, f25).color(var2);
-            var1.vertex(var0, f3, f4, f5).color(var2);
+            buffer.vertex(positionMatrix, f22, 0.0F, f23).color(secondaryColor);
+            buffer.vertex(positionMatrix, f24, 0.0F, f25).color(secondaryColor);
+            buffer.vertex(positionMatrix, f24, 0.06F, f25).color(secondaryColor);
+            buffer.vertex(positionMatrix, f22, 0.0F, f23).color(secondaryColor);
+            buffer.vertex(positionMatrix, f24, 0.06F, f25).color(secondaryColor);
+            buffer.vertex(positionMatrix, f22, 0.06F, f23).color(secondaryColor);
+            buffer.vertex(positionMatrix, f22, 0.06F, f23).color(color);
+            buffer.vertex(positionMatrix, f24, 0.06F, f25).color(color);
+            buffer.vertex(positionMatrix, f3, f4, f5).color(color);
         }
     }
 
-    private static void priv_slp(Matrix4f var0, VertexConsumer var1, float var2, int var3, int var4) {
+    private static void drawHorn(Matrix4f positionMatrix, VertexConsumer buffer, float var2, int primaryColor, int secondaryColor) {
         float[][] afloat = new float[][]{
             {var2 * 0.22F, 0.05F, 0.05F, 0.08F},
             {var2 * 0.29F, 0.14F, 0.0F, 0.065F},
@@ -292,8 +292,8 @@ public class HatPipelines {
         for (int i = 0; i < afloat.length - 1; i++) {
             float[] afloat1 = afloat[i];
             float[] afloat2 = afloat[i + 1];
-            int j = priv_ilp(var3, var4, (float)i / 3.0F);
-            int k = priv_ilp(var3, var4, (float)(i + 1) / 3.0F);
+            int j = lerpColor(primaryColor, secondaryColor, (float)i / 3.0F);
+            int k = lerpColor(primaryColor, secondaryColor, (float)(i + 1) / 3.0F);
             byte b0 = 12;
 
             for (int l = 0; l < b0; l++) {
@@ -307,26 +307,26 @@ public class HatPipelines {
                 float f7 = (float)Math.sin((double)f) * afloat2[3];
                 float f8 = (float)Math.cos((double)f1) * afloat2[3];
                 float f9 = (float)Math.sin((double)f1) * afloat2[3];
-                var1.vertex(var0, afloat1[0] + f2, afloat1[1] + f3, afloat1[2]).color(j);
-                var1.vertex(var0, afloat1[0] + f4, afloat1[1] + f5, afloat1[2]).color(j);
-                var1.vertex(var0, afloat2[0] + f8, afloat2[1] + f9, afloat2[2]).color(k);
-                var1.vertex(var0, afloat1[0] + f2, afloat1[1] + f3, afloat1[2]).color(j);
-                var1.vertex(var0, afloat2[0] + f8, afloat2[1] + f9, afloat2[2]).color(k);
-                var1.vertex(var0, afloat2[0] + f6, afloat2[1] + f7, afloat2[2]).color(k);
+                buffer.vertex(positionMatrix, afloat1[0] + f2, afloat1[1] + f3, afloat1[2]).color(j);
+                buffer.vertex(positionMatrix, afloat1[0] + f4, afloat1[1] + f5, afloat1[2]).color(j);
+                buffer.vertex(positionMatrix, afloat2[0] + f8, afloat2[1] + f9, afloat2[2]).color(k);
+                buffer.vertex(positionMatrix, afloat1[0] + f2, afloat1[1] + f3, afloat1[2]).color(j);
+                buffer.vertex(positionMatrix, afloat2[0] + f8, afloat2[1] + f9, afloat2[2]).color(k);
+                buffer.vertex(positionMatrix, afloat2[0] + f6, afloat2[1] + f7, afloat2[2]).color(k);
             }
         }
     }
 
-    private static int priv_ilp(int var0, int var1, float var2) {
+    private static int lerpColor(int primaryColor, int secondaryColor, float var2) {
         var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
-        int i = var0 >> 24 & 0xFF;
-        int j = var0 >> 16 & 0xFF;
-        int k = var0 >> 8 & 0xFF;
-        int l = var0 & 0xFF;
-        int i1 = var1 >> 24 & 0xFF;
-        int j1 = var1 >> 16 & 0xFF;
-        int k1 = var1 >> 8 & 0xFF;
-        int l1 = var1 & 0xFF;
+        int i = primaryColor >> 24 & 0xFF;
+        int j = primaryColor >> 16 & 0xFF;
+        int k = primaryColor >> 8 & 0xFF;
+        int l = primaryColor & 0xFF;
+        int i1 = secondaryColor >> 24 & 0xFF;
+        int j1 = secondaryColor >> 16 & 0xFF;
+        int k1 = secondaryColor >> 8 & 0xFF;
+        int l1 = secondaryColor & 0xFF;
         int i2 = (int)((float)i + (float)(i1 - i) * var2);
         int j2 = (int)((float)j + (float)(j1 - j) * var2);
         int k2 = (int)((float)k + (float)(k1 - k) * var2);
@@ -334,123 +334,123 @@ public class HatPipelines {
         return i2 << 24 | j2 << 16 | k2 << 8 | l2;
     }
 
-    private static void priv_rlp(
-        Matrix4f var0,
-        VertexConsumer var1,
-        VertexConsumer var2,
-        int var3,
-        int var4,
+    private static void drawChinaHat(
+        Matrix4f positionMatrix,
+        VertexConsumer buffer,
+        VertexConsumer buffer2,
+        int from,
+        int to,
         boolean var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        boolean var11,
+        float rainbowSpeed,
+        float chinaRadius,
+        float chinaHeight,
+        float chinaOpacity,
+        float chinaSpin,
+        boolean chinaRimGlow,
         float var12,
         boolean var13
     ) {
         short short1 = 128;
-        int i = MathHelper.clamp(Math.round(var9 * 255.0F), 0, 255);
-        float f = var12 * var10 * 2.0F;
-        int j = var5 ? ColorUtil.getGlobalRainbow(var6, 0L) : ColorUtil.interpolateColor(var3, var4, 0.35F);
-        int k = i << 24 | j & 16777215;
-        float f1 = var7 + 0.032F;
+        int clamped = MathHelper.clamp(Math.round(chinaOpacity * 255.0F), 0, 255);
+        float f = var12 * chinaSpin * 2.0F;
+        int j = var5 ? ColorUtil.getGlobalRainbow(rainbowSpeed, 0L) : ColorUtil.interpolateColor(from, to, 0.35F);
+        int k = clamped << 24 | j & 16777215;
+        float f1 = chinaRadius + 0.032F;
 
         for (int l = 0; l < short1; l++) {
             float f2 = (float)l / (float)short1;
             float f3 = (float)(l + 1) / (float)short1;
             float f4 = f2 * (float) (Math.PI * 2);
             float f5 = f3 * (float) (Math.PI * 2);
-            float f6 = MathHelper.cos((double)f4);
-            float f7 = MathHelper.sin((double)f4);
-            float f8 = MathHelper.cos((double)f5);
-            float f9 = MathHelper.sin((double)f5);
-            float f10 = f6 * var7;
-            float f11 = f7 * var7;
-            float f12 = f8 * var7;
-            float f13 = f9 * var7;
+            float cos = MathHelper.cos((double)f4);
+            float sin = MathHelper.sin((double)f4);
+            float cos2 = MathHelper.cos((double)f5);
+            float sin2 = MathHelper.sin((double)f5);
+            float f10 = cos * chinaRadius;
+            float f11 = sin * chinaRadius;
+            float f12 = cos2 * chinaRadius;
+            float f13 = sin2 * chinaRadius;
             int i1;
             int j1;
             if (var5) {
-                float f14 = (f2 + var12 * var6 * 0.35F) % 1.0F;
-                float f15 = (f3 + var12 * var6 * 0.35F) % 1.0F;
+                float f14 = (f2 + var12 * rainbowSpeed * 0.35F) % 1.0F;
+                float f15 = (f3 + var12 * rainbowSpeed * 0.35F) % 1.0F;
                 i1 = Color.HSBtoRGB(f14, 0.78F, 1.0F);
                 j1 = Color.HSBtoRGB(f15, 0.78F, 1.0F);
             } else {
-                float f20 = 0.5F + 0.5F * MathHelper.sin((double)(f4 + f));
-                float f21 = 0.5F + 0.5F * MathHelper.sin((double)(f5 + f));
-                i1 = ColorUtil.multDark(ColorUtil.interpolateColor(var3, var4, f20), 0.88F);
-                j1 = ColorUtil.multDark(ColorUtil.interpolateColor(var3, var4, f21), 0.88F);
+                float progress = 0.5F + 0.5F * MathHelper.sin((double)(f4 + f));
+                float progress2 = 0.5F + 0.5F * MathHelper.sin((double)(f5 + f));
+                i1 = ColorUtil.multDark(ColorUtil.interpolateColor(from, to, progress), 0.88F);
+                j1 = ColorUtil.multDark(ColorUtil.interpolateColor(from, to, progress2), 0.88F);
             }
 
-            int l2 = i << 24 | i1 & 16777215;
-            int i3 = i << 24 | j1 & 16777215;
-            var1.vertex(var0, 0.0F, var8, 0.0F).color(k);
-            var1.vertex(var0, f10, 0.0F, f11).color(l2);
-            var1.vertex(var0, f12, 0.0F, f13).color(i3);
-            if (var13 && var11) {
-                float f16 = f6 * f1;
-                float f17 = f7 * f1;
-                float f18 = f8 * f1;
-                float f19 = f9 * f1;
-                int k1 = MathHelper.clamp(Math.round((float)i * 0.45F), 0, 255);
-                int l1 = k1 << 24 | i1 & 16777215;
-                int i2 = k1 << 24 | j1 & 16777215;
+            int l2 = clamped << 24 | i1 & 16777215;
+            int i3 = clamped << 24 | j1 & 16777215;
+            buffer.vertex(positionMatrix, 0.0F, chinaHeight, 0.0F).color(k);
+            buffer.vertex(positionMatrix, f10, 0.0F, f11).color(l2);
+            buffer.vertex(positionMatrix, f12, 0.0F, f13).color(i3);
+            if (var13 && chinaRimGlow) {
+                float f16 = cos * f1;
+                float f17 = sin * f1;
+                float f18 = cos2 * f1;
+                float f19 = sin2 * f1;
+                int clamped2 = MathHelper.clamp(Math.round((float)clamped * 0.45F), 0, 255);
+                int l1 = clamped2 << 24 | i1 & 16777215;
+                int i2 = clamped2 << 24 | j1 & 16777215;
                 int j2 = i1 & 16777215;
                 int k2 = j1 & 16777215;
-                var2.vertex(var0, f10, 0.0F, f11).color(l1);
-                var2.vertex(var0, f16, -0.008F, f17).color(j2);
-                var2.vertex(var0, f18, -0.008F, f19).color(k2);
-                var2.vertex(var0, f10, 0.0F, f11).color(l1);
-                var2.vertex(var0, f18, -0.008F, f19).color(k2);
-                var2.vertex(var0, f12, 0.0F, f13).color(i2);
+                buffer2.vertex(positionMatrix, f10, 0.0F, f11).color(l1);
+                buffer2.vertex(positionMatrix, f16, -0.008F, f17).color(j2);
+                buffer2.vertex(positionMatrix, f18, -0.008F, f19).color(k2);
+                buffer2.vertex(positionMatrix, f10, 0.0F, f11).color(l1);
+                buffer2.vertex(positionMatrix, f18, -0.008F, f19).color(k2);
+                buffer2.vertex(positionMatrix, f12, 0.0F, f13).color(i2);
             }
         }
     }
 
-    private static void priv_zlp(Matrix4f var0, VertexConsumer var1, int var2, int var3) {
-        priv_slp(var0, var1, 1.0F, var2, var3);
-        priv_slp(var0, var1, -1.0F, var2, var3);
+    private static void drawHorns(Matrix4f positionMatrix, VertexConsumer buffer, int primaryColor, int secondaryColor) {
+        drawHorn(positionMatrix, buffer, 1.0F, primaryColor, secondaryColor);
+        drawHorn(positionMatrix, buffer, -1.0F, primaryColor, secondaryColor);
     }
 
-    private static void priv_xlp(Matrix4f var0, VertexConsumer var1, int var2, int var3, boolean var4) {
+    private static void drawTopHat(Matrix4f positionMatrix, VertexConsumer buffer, int color, int secondaryColor, boolean var4) {
         byte b0 = 72;
         float f = 0.55F;
         float f1 = 0.35F;
         float f2 = 0.38F;
         float f3 = 0.08F;
-        int i = ColorUtil.multDark(var2, 0.58F);
+        int i = ColorUtil.multDark(color, 0.58F);
 
         for (int j = 0; j < b0; j++) {
             float f4 = (float)((double)(j * 2) * Math.PI / (double)b0);
             float f5 = (float)((double)((j + 1) * 2) * Math.PI / (double)b0);
-            float f6 = (float)Math.cos((double)f4);
-            float f7 = (float)Math.sin((double)f4);
-            float f8 = (float)Math.cos((double)f5);
-            float f9 = (float)Math.sin((double)f5);
-            float f10 = f6 * f;
-            float f11 = f7 * f;
-            float f12 = f8 * f;
-            float f13 = f9 * f;
-            var1.vertex(var0, 0.0F, 0.0F, 0.0F).color(var2);
-            var1.vertex(var0, f10, 0.0F, f11).color(var2);
-            var1.vertex(var0, f12, 0.0F, f13).color(var2);
+            float cos = (float)Math.cos((double)f4);
+            float sin = (float)Math.sin((double)f4);
+            float cos2 = (float)Math.cos((double)f5);
+            float sin2 = (float)Math.sin((double)f5);
+            float f10 = cos * f;
+            float f11 = sin * f;
+            float f12 = cos2 * f;
+            float f13 = sin2 * f;
+            buffer.vertex(positionMatrix, 0.0F, 0.0F, 0.0F).color(color);
+            buffer.vertex(positionMatrix, f10, 0.0F, f11).color(color);
+            buffer.vertex(positionMatrix, f12, 0.0F, f13).color(color);
             if (var4) {
-                var1.vertex(var0, 0.0F, -0.003F, 0.0F).color(i);
-                var1.vertex(var0, f12, -0.003F, f13).color(i);
-                var1.vertex(var0, f10, -0.003F, f11).color(i);
-                float f14 = f6 * (f + 0.01F);
-                float f15 = f7 * (f + 0.01F);
-                float f16 = f8 * (f + 0.01F);
-                float f17 = f9 * (f + 0.01F);
-                int k = var2 & 16777215;
-                var1.vertex(var0, f10, 5.0E-4F, f11).color(var2);
-                var1.vertex(var0, f14, 5.0E-4F, f15).color(k);
-                var1.vertex(var0, f16, 5.0E-4F, f17).color(k);
-                var1.vertex(var0, f10, 5.0E-4F, f11).color(var2);
-                var1.vertex(var0, f16, 5.0E-4F, f17).color(k);
-                var1.vertex(var0, f12, 5.0E-4F, f13).color(var2);
+                buffer.vertex(positionMatrix, 0.0F, -0.003F, 0.0F).color(i);
+                buffer.vertex(positionMatrix, f12, -0.003F, f13).color(i);
+                buffer.vertex(positionMatrix, f10, -0.003F, f11).color(i);
+                float f14 = cos * (f + 0.01F);
+                float f15 = sin * (f + 0.01F);
+                float f16 = cos2 * (f + 0.01F);
+                float f17 = sin2 * (f + 0.01F);
+                int k = color & 16777215;
+                buffer.vertex(positionMatrix, f10, 5.0E-4F, f11).color(color);
+                buffer.vertex(positionMatrix, f14, 5.0E-4F, f15).color(k);
+                buffer.vertex(positionMatrix, f16, 5.0E-4F, f17).color(k);
+                buffer.vertex(positionMatrix, f10, 5.0E-4F, f11).color(color);
+                buffer.vertex(positionMatrix, f16, 5.0E-4F, f17).color(k);
+                buffer.vertex(positionMatrix, f12, 5.0E-4F, f13).color(color);
             }
         }
 
@@ -461,27 +461,27 @@ public class HatPipelines {
             float f21 = (float)Math.sin((double)f18) * f1;
             float f22 = (float)Math.cos((double)f19) * f1;
             float f23 = (float)Math.sin((double)f19) * f1;
-            var1.vertex(var0, f20, 0.0F, f21).color(var3);
-            var1.vertex(var0, f22, 0.0F, f23).color(var3);
-            var1.vertex(var0, f22, f3, f23).color(var3);
-            var1.vertex(var0, f20, 0.0F, f21).color(var3);
-            var1.vertex(var0, f22, f3, f23).color(var3);
-            var1.vertex(var0, f20, f3, f21).color(var3);
-            var1.vertex(var0, f20, f3, f21).color(var2);
-            var1.vertex(var0, f22, f3, f23).color(var2);
-            var1.vertex(var0, f22, f2, f23).color(var2);
-            var1.vertex(var0, f20, f3, f21).color(var2);
-            var1.vertex(var0, f22, f2, f23).color(var2);
-            var1.vertex(var0, f20, f2, f21).color(var2);
-            var1.vertex(var0, 0.0F, f2, 0.0F).color(var2);
-            var1.vertex(var0, f20, f2, f21).color(var2);
-            var1.vertex(var0, f22, f2, f23).color(var2);
+            buffer.vertex(positionMatrix, f20, 0.0F, f21).color(secondaryColor);
+            buffer.vertex(positionMatrix, f22, 0.0F, f23).color(secondaryColor);
+            buffer.vertex(positionMatrix, f22, f3, f23).color(secondaryColor);
+            buffer.vertex(positionMatrix, f20, 0.0F, f21).color(secondaryColor);
+            buffer.vertex(positionMatrix, f22, f3, f23).color(secondaryColor);
+            buffer.vertex(positionMatrix, f20, f3, f21).color(secondaryColor);
+            buffer.vertex(positionMatrix, f20, f3, f21).color(color);
+            buffer.vertex(positionMatrix, f22, f3, f23).color(color);
+            buffer.vertex(positionMatrix, f22, f2, f23).color(color);
+            buffer.vertex(positionMatrix, f20, f3, f21).color(color);
+            buffer.vertex(positionMatrix, f22, f2, f23).color(color);
+            buffer.vertex(positionMatrix, f20, f2, f21).color(color);
+            buffer.vertex(positionMatrix, 0.0F, f2, 0.0F).color(color);
+            buffer.vertex(positionMatrix, f20, f2, f21).color(color);
+            buffer.vertex(positionMatrix, f22, f2, f23).color(color);
         }
     }
 
     public static void clearSmoothed() {
         MAP.clear();
         MAP_2.clear();
-        longValue = 0L;
+        lastTime = 0L;
     }
 }

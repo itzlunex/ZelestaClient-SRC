@@ -35,10 +35,10 @@ public class ClientSpoofer extends Module {
         return Client.get() != null && Client.get().moduleManager() != null ? Modules.get(ClientSpoofer.class) : null;
     }
 
-    private ClientSpoofer.Data_js priv_omq() {
-        String s = this.client.getValue();
+    private ClientSpoofer.Data_js spoofData() {
+        String client = this.client.getValue();
 
-        return switch (s) {
+        return switch (client) {
             case "Lunar" -> new ClientSpoofer.Data_js(
             "lunarclient:v2.21.5-2540,fabric", Identifier.of("lunar", "apollo"), ClientSpoofer.Mods.FABRIC_API
         );
@@ -49,52 +49,52 @@ public class ClientSpoofer extends Module {
         };
     }
 
-    public static CustomPayloadC2SPacket show(CustomPayloadC2SPacket var0) {
-        ClientSpoofer clientspoofer = get();
-        ClientSpoofer.Data_js clientspoofer$data_js = clientspoofer != null && clientspoofer.isEnabled() ? clientspoofer.priv_omq() : VANILLA;
-        CustomPayload custompayload = var0.payload();
-        if (custompayload instanceof BrandCustomPayload) {
-            return new CustomPayloadC2SPacket(new BrandCustomPayload(clientspoofer$data_js.brand()));
-        } else if (custompayload instanceof RegistrationPayload registrationpayload) {
-            boolean flag = registrationpayload.id().equals(RegistrationPayload.REGISTER);
-            Set set = clientspoofer$data_js.channels(registrationpayload.channels(), flag);
-            return set.isEmpty() ? null : new CustomPayloadC2SPacket(new RegistrationPayload(registrationpayload.id(), List.copyOf(set)));
-        } else if (!clientspoofer$data_js.has(custompayload.getId().id())) {
+    public static CustomPayloadC2SPacket show(CustomPayloadC2SPacket customPayloadC2SPacket) {
+        ClientSpoofer clientSpoofer = get();
+        ClientSpoofer.Data_js data = clientSpoofer != null && clientSpoofer.isEnabled() ? clientSpoofer.spoofData() : VANILLA;
+        CustomPayload customPayload = customPayloadC2SPacket.payload();
+        if (customPayload instanceof BrandCustomPayload) {
+            return new CustomPayloadC2SPacket(new BrandCustomPayload(data.brand()));
+        } else if (customPayload instanceof RegistrationPayload registrationPayload) {
+            boolean flag = registrationPayload.id().equals(RegistrationPayload.REGISTER);
+            Set set = data.channels(registrationPayload.channels(), flag);
+            return set.isEmpty() ? null : new CustomPayloadC2SPacket(new RegistrationPayload(registrationPayload.id(), List.copyOf(set)));
+        } else if (!data.has(customPayload.getId().id())) {
             return null;
         } else {
-            return custompayload instanceof CommonRegisterPayload commonregisterpayload
+            return customPayload instanceof CommonRegisterPayload commonRegisterPayload
                 ? new CustomPayloadC2SPacket(
                     new CommonRegisterPayload(
-                        commonregisterpayload.version(), commonregisterpayload.phase(), clientspoofer$data_js.channels(commonregisterpayload.channels(), true)
+                        commonRegisterPayload.version(), commonRegisterPayload.phase(), data.channels(commonRegisterPayload.channels(), true)
                     )
                 )
-                : var0;
+                : customPayloadC2SPacket;
         }
     }
 
     @Environment(EnvType.CLIENT)
     private static record Data_js(String brand, Identifier channel, ClientSpoofer.Mods mods) {
-        public boolean has(Identifier var1) {
+        public boolean has(Identifier id) {
             return switch (this.mods) {
                 case NONE -> false;
-                case FABRIC_API -> var1.getNamespace().equals("c") || var1.getNamespace().startsWith("fabric");
+                case FABRIC_API -> id.getNamespace().equals("c") || id.getNamespace().startsWith("fabric");
                 case ALL -> true;
             };
         }
 
-        public Set<Identifier> channels(Collection<Identifier> var1, boolean var2) {
-            LinkedHashSet linkedhashset = new LinkedHashSet();
+        public Set<Identifier> channels(Collection<Identifier> collection, boolean var2) {
+            LinkedHashSet linkedHashSet = new LinkedHashSet();
             if (var2 && this.channel != null) {
-                linkedhashset.add(this.channel);
+                linkedHashSet.add(this.channel);
             }
 
-            for (Identifier identifier : var1) {
-                if (this.has(identifier)) {
-                    linkedhashset.add(identifier);
+            for (Identifier id : collection) {
+                if (this.has(id)) {
+                    linkedHashSet.add(id);
                 }
             }
 
-            return linkedhashset;
+            return linkedHashSet;
         }
     }
 

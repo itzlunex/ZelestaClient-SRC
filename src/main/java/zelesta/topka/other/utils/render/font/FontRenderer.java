@@ -29,23 +29,23 @@ public class FontRenderer {
     public void initialize() {
         if (!this.initialized) {
             LOGGER.info("Initializing {} fonts...", this.map.size());
-            long i = System.currentTimeMillis();
+            long now = System.currentTimeMillis();
 
             for (Entry entry : this.map.entrySet()) {
                 ((FontAtlas)entry.getValue()).forceLoad();
             }
 
             this.initialized = true;
-            LOGGER.info("All fonts initialized in {}ms", System.currentTimeMillis() - i);
+            LOGGER.info("All fonts initialized in {}ms", System.currentTimeMillis() - now);
         }
     }
 
     public void close() {
         this.msdfPipeline.close();
 
-        for (FontAtlas fontatlas : this.map.values()) {
-            if (fontatlas != null) {
-                fontatlas.close();
+        for (FontAtlas fontAtlas : this.map.values()) {
+            if (fontAtlas != null) {
+                fontAtlas.close();
             }
         }
 
@@ -57,136 +57,136 @@ public class FontRenderer {
         return this.initialized;
     }
 
-    public void loadFont(String var1, String var2) {
-        Identifier identifier = Identifier.of("client", "fonts/" + var2 + ".json");
-        Identifier identifier1 = Identifier.of("client", "fonts/" + var2 + ".png");
-        FontAtlas fontatlas = new FontAtlas(identifier, identifier1);
-        this.map.put(var1, fontatlas);
-        LOGGER.info("Registered font: {} -> {}", var1, var2);
+    public void loadFont(String text, String text2) {
+        Identifier id = Identifier.of("client", "fonts/" + text2 + ".json");
+        Identifier textureId = Identifier.of("client", "fonts/" + text2 + ".png");
+        FontAtlas fontAtlas = new FontAtlas(id, textureId);
+        this.map.put(text, fontAtlas);
+        LOGGER.info("Registered font: {} -> {}", text, text2);
     }
 
-    public void drawText(String var1, String var2, float var3, float var4, float var5, int var6, float var7) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null) {
+    public void drawText(String text, String text2, float var3, float var4, float var5, int color, float var7) {
+        FontAtlas atlas = this.map.get(text);
+        if (atlas != null) {
             float f = UiScale.get();
-            this.msdfPipeline.drawText(fontatlas, var2, var3 * f, var4 * f, var5 * f, var6, 0.0F, 0, var7);
+            this.msdfPipeline.drawText(atlas, text2, var3 * f, var4 * f, var5 * f, color, 0.0F, 0, var7);
         }
     }
 
-    public void drawText(String var1, String var2, float var3, float var4, float var5, int var6) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null) {
+    public void drawText(String name, String text, float x, float y, float size, int color) {
+        FontAtlas atlas = this.map.get(name);
+        if (atlas != null) {
             float f = UiScale.get();
-            this.msdfPipeline.drawText(fontatlas, var2, var3 * f, var4 * f, var5 * f, var6, 0.0F, 0, 0.0F);
+            this.msdfPipeline.drawText(atlas, text, x * f, y * f, size * f, color, 0.0F, 0, 0.0F);
         }
     }
 
-    public FontAtlas getFont(String var1) {
-        return this.map.get(var1);
+    public FontAtlas getFont(String name) {
+        return this.map.get(name);
     }
 
-    public void drawTextWithOutline(String var1, String var2, float var3, float var4, float var5, int var6, float var7, int var8) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null) {
+    public void drawTextWithOutline(String text, String text2, float var3, float var4, float var5, int color, float var7, int var8) {
+        FontAtlas atlas = this.map.get(text);
+        if (atlas != null) {
             float f = UiScale.get();
-            this.msdfPipeline.drawText(fontatlas, var2, var3 * f, var4 * f, var5 * f, var6, var7 * f, var8, 0.0F);
+            this.msdfPipeline.drawText(atlas, text2, var3 * f, var4 * f, var5 * f, color, var7 * f, var8, 0.0F);
         }
     }
 
-    public void drawTextWithOutline(String var1, String var2, float var3, float var4, float var5, int var6, float var7, int var8, float var9) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null) {
+    public void drawTextWithOutline(String text, String text2, float var3, float var4, float var5, int color, float var7, int var8, float var9) {
+        FontAtlas atlas = this.map.get(text);
+        if (atlas != null) {
             float f = UiScale.get();
-            this.msdfPipeline.drawText(fontatlas, var2, var3 * f, var4 * f, var5 * f, var6, var7 * f, var8, var9);
+            this.msdfPipeline.drawText(atlas, text2, var3 * f, var4 * f, var5 * f, color, var7 * f, var8, var9);
         }
     }
 
-    public void drawTextFadingReverse(String var1, String var2, float var3, float var4, float var5, float var6, int var7) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null) {
+    public void drawTextFadingReverse(String name, String text, float x, float y, float size, float maxWidth, int color) {
+        FontAtlas atlas = this.map.get(name);
+        if (atlas != null) {
             float f = UiScale.get();
-            this.msdfPipeline.drawTextFadingReverse(fontatlas, var2, var3 * f, var4 * f, var5 * f, var6 * f, var7);
+            this.msdfPipeline.drawTextFadingReverse(atlas, text, x * f, y * f, size * f, maxWidth * f, color);
         }
     }
 
-    public void drawTextRightAlignFadeLeft(String var1, String var2, float var3, float var4, float var5, float var6, int var7) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null) {
+    public void drawTextRightAlignFadeLeft(String name, String text, float var3, float var4, float var5, float var6, int color) {
+        FontAtlas atlas = this.map.get(name);
+        if (atlas != null) {
             float f = UiScale.get();
-            this.msdfPipeline.drawTextRightAlignFadeLeft(fontatlas, var2, var3 * f, var4 * f, var5 * f, var6 * f, var7);
+            this.msdfPipeline.drawTextRightAlignFadeLeft(atlas, text, var3 * f, var4 * f, var5 * f, var6 * f, color);
         }
     }
 
-    public void drawCenteredText(String var1, String var2, float var3, float var4, float var5, int var6, float var7) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null) {
+    public void drawCenteredText(String text, String text2, float var3, float var4, float var5, int formatCode, float var7) {
+        FontAtlas atlas = this.map.get(text);
+        if (atlas != null) {
             float f = UiScale.get();
-            float f1 = var5 * f;
-            float f2 = this.msdfPipeline.getTextWidth(fontatlas, var2, f1);
-            float f3 = this.msdfPipeline.getTextHeight(fontatlas, var2, f1);
+            float size = var5 * f;
+            float textWidth = this.msdfPipeline.getTextWidth(atlas, text2, size);
+            float textHeight = this.msdfPipeline.getTextHeight(atlas, text2, size);
             float f4 = var3 * f;
-            float f5 = var4 * f + f3 / 2.0F;
-            this.msdfPipeline.drawTextRotatedAroundPoint(fontatlas, var2, var3 * f - f2 / 2.0F, var4 * f, f1, var6, 0.0F, 0, var7, f4, f5);
+            float f5 = var4 * f + textHeight / 2.0F;
+            this.msdfPipeline.drawTextRotatedAroundPoint(atlas, text2, var3 * f - textWidth / 2.0F, var4 * f, size, formatCode, 0.0F, 0, var7, f4, f5);
         }
     }
 
-    public void drawCenteredText(String var1, String var2, float var3, float var4, float var5, int var6) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null) {
+    public void drawCenteredText(String name, String text, float centerX, float y, float size, int color) {
+        FontAtlas atlas = this.map.get(name);
+        if (atlas != null) {
             float f = UiScale.get();
-            float f1 = var5 * f;
-            float f2 = this.msdfPipeline.getTextWidth(fontatlas, var2, f1);
-            this.msdfPipeline.drawText(fontatlas, var2, var3 * f - f2 / 2.0F, var4 * f, f1, var6, 0.0F, 0, 0.0F);
+            float size2 = size * f;
+            float textWidth = this.msdfPipeline.getTextWidth(atlas, text, size2);
+            this.msdfPipeline.drawText(atlas, text, centerX * f - textWidth / 2.0F, y * f, size2, color, 0.0F, 0, 0.0F);
         }
     }
 
-    public float getTextWidth(String var1, String var2, float var3) {
-        FontAtlas fontatlas = this.map.get(var1);
-        return fontatlas == null ? 0.0F : this.msdfPipeline.getTextWidth(fontatlas, var2, var3);
+    public float getTextWidth(String name, String text, float size) {
+        FontAtlas atlas = this.map.get(name);
+        return atlas == null ? 0.0F : this.msdfPipeline.getTextWidth(atlas, text, size);
     }
 
-    public void drawTextFading(String var1, String var2, float var3, float var4, float var5, float var6, int var7) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null) {
+    public void drawTextFading(String name, String text, float x, float y, float size, float maxWidth, int color) {
+        FontAtlas atlas = this.map.get(name);
+        if (atlas != null) {
             float f = UiScale.get();
-            this.msdfPipeline.drawTextFading(fontatlas, var2, var3 * f, var4 * f, var5 * f, var6 * f, var7);
+            this.msdfPipeline.drawTextFading(atlas, text, x * f, y * f, size * f, maxWidth * f, color);
         }
     }
 
-    public float getLineHeight(String var1, float var2) {
-        FontAtlas fontatlas = this.map.get(var1);
-        return fontatlas == null ? var2 : fontatlas.getLineHeight() / fontatlas.getFontSize() * var2;
+    public float getLineHeight(String name, float size) {
+        FontAtlas fontAtlas = this.map.get(name);
+        return fontAtlas == null ? size : fontAtlas.getLineHeight() / fontAtlas.getFontSize() * size;
     }
 
-    public float getInkCenterY(String var1, String var2, float var3) {
-        FontAtlas fontatlas = this.map.get(var1);
-        if (fontatlas != null && !var2.isEmpty()) {
-            float f = Float.MAX_VALUE;
+    public float getInkCenterY(String name, String icon, float size) {
+        FontAtlas fontAtlas = this.map.get(name);
+        if (fontAtlas != null && !icon.isEmpty()) {
+            float maxValue = Float.MAX_VALUE;
             float f1 = -Float.MAX_VALUE;
             int i = 0;
 
-            while (i < var2.length()) {
-                int j = var2.codePointAt(i);
+            while (i < icon.length()) {
+                int j = icon.codePointAt(i);
                 i += Character.charCount(j);
-                Glyph glyph = fontatlas.getGlyph(MsdfPipeline.displayCodePoint(j));
+                Glyph glyph = fontAtlas.getGlyph(MsdfPipeline.displayCodePoint(j));
                 if (glyph != null && !(glyph.height <= 0.0F)) {
-                    f = Math.min(f, glyph.yOffset);
+                    maxValue = Math.min(maxValue, glyph.yOffset);
                     f1 = Math.max(f1, glyph.yOffset + glyph.height);
                 }
             }
 
-            return f > f1 ? var3 / 2.0F : (f + f1) / 2.0F * (var3 / fontatlas.getFontSize());
+            return maxValue > f1 ? size / 2.0F : (maxValue + f1) / 2.0F * (size / fontAtlas.getFontSize());
         } else {
-            return var3 / 2.0F;
+            return size / 2.0F;
         }
     }
 
-    public void setGradientEnd(int var1) {
-        this.msdfPipeline.setGradientEnd(var1);
+    public void setGradientEnd(int gradientEnd) {
+        this.msdfPipeline.setGradientEnd(gradientEnd);
     }
 
-    public void loadAllFonts(Map<String, String> var1) {
-        for (Entry entry : var1.entrySet()) {
+    public void loadAllFonts(Map<String, String> registry) {
+        for (Entry entry : registry.entrySet()) {
             this.loadFont((String)entry.getKey(), (String)entry.getValue());
         }
     }

@@ -11,45 +11,45 @@ import zelesta.topka.other.utils.animation.Animation;
 
 @Environment(EnvType.CLIENT)
 public interface RegistryListSetting {
-    boolean addId(String var1);
+    boolean addId(String id);
 
     String getInput();
 
     List<String> getIds();
 
-    default ItemStack stackFor(String var1) {
-        Identifier identifier = Identifier.tryParse(var1);
-        return identifier == null ? ItemStack.EMPTY : new ItemStack((ItemConvertible)Registries.ITEM.get(identifier));
+    default ItemStack stackFor(String id) {
+        Identifier id2 = Identifier.tryParse(id);
+        return id2 == null ? ItemStack.EMPTY : new ItemStack((ItemConvertible)Registries.ITEM.get(id2));
     }
 
-    default boolean containsId(String var1) {
-        return this.getIds().contains(var1);
+    default boolean containsId(String id) {
+        return this.getIds().contains(id);
     }
 
-    void remove(String var1);
+    void remove(String id);
 
-    List<String> search(String var1);
+    List<String> search(String text);
 
-    String displayName(String var1);
+    String displayName(String id);
 
-    void setInput(String var1);
+    void setInput(String input);
 
-    void setPickerOpen(boolean var1);
+    void setPickerOpen(boolean pickerOpen);
 
     boolean addCurrentInput();
 
     boolean isPickerOpen();
 
-    int swatchColor(String var1);
+    int swatchColor(String text);
 
     Animation getPickerAnim();
 
-    default boolean toggle(String var1) {
-        if (this.containsId(var1)) {
-            this.remove(var1);
+    default boolean toggle(String id) {
+        if (this.containsId(id)) {
+            this.remove(id);
             return false;
         } else {
-            this.addId(var1);
+            this.addId(id);
             return true;
         }
     }

@@ -71,97 +71,97 @@ public final class EnchantmentTracker {
         this.dataNz = null;
     }
 
-    public float[] get(LivingEntity var1) {
-        EnchantmentTracker.Inner_ne enchantmenttracker$inner_ne = this.map.get(var1.getId());
-        return enchantmenttracker$inner_ne != null && !enchantmenttracker$inner_ne.trusted
-            ? new float[]{enchantmenttracker$inner_ne.hp, enchantmenttracker$inner_ne.abs}
+    public float[] get(LivingEntity living) {
+        EnchantmentTracker.Inner_ne inner = this.map.get(living.getId());
+        return inner != null && !inner.trusted
+            ? new float[]{inner.hp, inner.abs}
             : null;
     }
 
-    public void tick(Iterable<? extends PlayerEntity> var1) {
+    public void tick(Iterable<? extends PlayerEntity> players) {
         if (MINECRAFT_CLIENT.world != null && MINECRAFT_CLIENT.player != null) {
             this.longValue++;
-            this.priv_yil();
-            HashSet hashset = new HashSet();
+            this.trackCrystals();
+            HashSet set = new HashSet();
 
-            for (PlayerEntity playerentity : var1) {
-                if (playerentity != MINECRAFT_CLIENT.player) {
-                    hashset.add(playerentity.getId());
-                    EnchantmentTracker.Inner_ne enchantmenttracker$inner_ne = this.map.computeIfAbsent(playerentity.getId(), var1x -> {
-                        EnchantmentTracker.Inner_ne enchantmenttracker$inner_ne2 = new EnchantmentTracker.Inner_ne();
-                        enchantmenttracker$inner_ne2.hp = playerentity.getHealth();
-                        enchantmenttracker$inner_ne2.abs = playerentity.getAbsorptionAmount();
-                        enchantmenttracker$inner_ne2.peakY = playerentity.getY();
-                        enchantmenttracker$inner_ne2.prevX = playerentity.getX();
-                        enchantmenttracker$inner_ne2.prevZ = playerentity.getZ();
-                        return enchantmenttracker$inner_ne2;
+            for (PlayerEntity player : players) {
+                if (player != MINECRAFT_CLIENT.player) {
+                    set.add(player.getId());
+                    EnchantmentTracker.Inner_ne ifAbsent = this.map.computeIfAbsent(player.getId(), var1x -> {
+                        EnchantmentTracker.Inner_ne inner = new EnchantmentTracker.Inner_ne();
+                        inner.hp = player.getHealth();
+                        inner.abs = player.getAbsorptionAmount();
+                        inner.peakY = player.getY();
+                        inner.prevX = player.getX();
+                        inner.prevZ = player.getZ();
+                        return inner;
                     });
-                    this.priv_nil(playerentity, enchantmenttracker$inner_ne);
+                    this.syncHealth(player, ifAbsent);
                 }
             }
 
-            this.map.keySet().retainAll(hashset);
-            this.priv_aail();
+            this.map.keySet().retainAll(set);
+            this.processPackets();
 
-            for (PlayerEntity playerentity1 : var1) {
-                EnchantmentTracker.Inner_ne enchantmenttracker$inner_ne1 = this.map.get(playerentity1.getId());
-                if (enchantmenttracker$inner_ne1 != null) {
-                    this.priv_dim(playerentity1, enchantmenttracker$inner_ne1);
+            for (PlayerEntity player : players) {
+                EnchantmentTracker.Inner_ne inner = this.map.get(player.getId());
+                if (inner != null) {
+                    this.tickPlayer(player, inner);
                 }
             }
         }
     }
 
-    private void priv_xim(EnchantmentTracker.Inner_ne var1, StatusEffectInstance var2, float var3) {
-        RegistryEntry registryentry = var2.getEffectType();
-        int i = var2.getAmplifier();
-        if (registryentry.equals(StatusEffects.INSTANT_HEALTH)) {
-            var1.hp += (float)((int)((double)(var3 * (float)(4 << i)) + 0.5));
-        } else if (registryentry.equals(StatusEffects.INSTANT_DAMAGE)) {
-            this.priv_cim(var1, (float)((int)((double)(var3 * (float)(6 << i)) + 0.5)));
+    private void applyEffect(EnchantmentTracker.Inner_ne inner, StatusEffectInstance effect, float var3) {
+        RegistryEntry effectType = effect.getEffectType();
+        int amplifier = effect.getAmplifier();
+        if (effectType.equals(StatusEffects.INSTANT_HEALTH)) {
+            inner.hp += (float)((int)((double)(var3 * (float)(4 << amplifier)) + 0.5));
+        } else if (effectType.equals(StatusEffects.INSTANT_DAMAGE)) {
+            this.applyDamage(inner, (float)((int)((double)(var3 * (float)(6 << amplifier)) + 0.5)));
         } else {
-            int j = var2.isInfinite() ? Integer.MAX_VALUE : (int)((double)(var3 * (float)var2.getDuration()) + 0.5);
+            int j = effect.isInfinite() ? Integer.MAX_VALUE : (int)((double)(var3 * (float)effect.getDuration()) + 0.5);
             if (j > 20) {
-                this.priv_eim(var1, registryentry, i, j);
+                this.addEffect(inner, effectType, amplifier, j);
             }
         }
     }
 
-    private void priv_qim(PlayerEntity var1, EnchantmentTracker.Inner_ne var2) {
-        boolean flag = var1.isOnGround() || var1.isTouchingWater() || var1.isClimbing() || var1.hasVehicle() || var1.isGliding();
-        if (flag) {
-            if (var2.airborne) {
-                var2.lastFall = Math.max(0.0, var2.peakY - var1.getY());
-                var2.landedAt = this.longValue;
+    private void updateMovement(PlayerEntity player, EnchantmentTracker.Inner_ne inner) {
+        boolean wasOnGround = player.isOnGround() || player.isTouchingWater() || player.isClimbing() || player.hasVehicle() || player.isGliding();
+        if (wasOnGround) {
+            if (inner.airborne) {
+                inner.lastFall = Math.max(0.0, inner.peakY - player.getY());
+                inner.landedAt = this.longValue;
             }
 
-            var2.airborne = false;
-            var2.peakY = var1.getY();
+            inner.airborne = false;
+            inner.peakY = player.getY();
         } else {
-            if (!var2.airborne) {
-                var2.airborne = true;
-                var2.peakY = var1.getY();
-                if (var2.wasOnGround) {
-                    this.priv_vim(var2, var1.isSprinting() ? 0.2F : 0.05F);
+            if (!inner.airborne) {
+                inner.airborne = true;
+                inner.peakY = player.getY();
+                if (inner.wasOnGround) {
+                    this.addExhaustion(inner, player.isSprinting() ? 0.2F : 0.05F);
                 }
             }
 
-            var2.peakY = Math.max(var2.peakY, var1.getY());
+            inner.peakY = Math.max(inner.peakY, player.getY());
         }
 
-        var2.wasOnGround = flag;
-        if (var1.isSprinting()) {
-            double d0 = var1.getX() - var2.prevX;
-            double d1 = var1.getZ() - var2.prevZ;
-            this.priv_vim(var2, 0.1F * (float)Math.min(1.0, Math.sqrt(d0 * d0 + d1 * d1)));
+        inner.wasOnGround = wasOnGround;
+        if (player.isSprinting()) {
+            double d0 = player.getX() - inner.prevX;
+            double d1 = player.getZ() - inner.prevZ;
+            this.addExhaustion(inner, 0.1F * (float)Math.min(1.0, Math.sqrt(d0 * d0 + d1 * d1)));
         }
 
-        var2.prevX = var1.getX();
-        var2.prevZ = var1.getZ();
+        inner.prevX = player.getX();
+        inner.prevZ = player.getZ();
     }
 
-    private void priv_iim(PlayerEntity var1, EnchantmentTracker.Inner_ne var2) {
-        Iterator iterator = var2.effects.entrySet().iterator();
+    private void tickEffects(PlayerEntity player, EnchantmentTracker.Inner_ne inner) {
+        Iterator iterator = inner.effects.entrySet().iterator();
 
         while (iterator.hasNext()) {
             Entry entry = (Entry)iterator.next();
@@ -169,79 +169,79 @@ public final class EnchantmentTracker {
             if (((RegistryEntry)entry.getKey()).equals(StatusEffects.REGENERATION)) {
                 int i = Math.max(1, 50 >> aint[0]);
                 if (aint[1] % i == 0) {
-                    var2.hp++;
+                    inner.hp++;
                 }
             }
 
             if (aint[1] != Integer.MAX_VALUE && --aint[1] <= 0) {
                 iterator.remove();
-                if (((RegistryEntry)entry.getKey()).equals(StatusEffects.ABSORPTION) && !var2.absTrusted) {
-                    var2.abs = 0.0F;
+                if (((RegistryEntry)entry.getKey()).equals(StatusEffects.ABSORPTION) && !inner.absTrusted) {
+                    inner.abs = 0.0F;
                 }
             }
         }
     }
 
-    private void priv_uim(PlayerEntity var1, EnchantmentTracker.Inner_ne var2) {
-        if (var2.hp >= var1.getMaxHealth()) {
-            var2.regenTimer = 0;
+    private void tickRegeneration(PlayerEntity player, EnchantmentTracker.Inner_ne inner) {
+        if (inner.hp >= player.getMaxHealth()) {
+            inner.regenTimer = 0;
         } else {
-            var2.regenTimer++;
-            if (var2.saturation > 0.0F && var2.food >= 20.0F) {
-                if (var2.regenTimer >= 10) {
-                    float f = Math.min(var2.saturation, 6.0F);
-                    var2.hp += f / 6.0F;
-                    this.priv_vim(var2, f);
-                    var2.regenTimer = 0;
+            inner.regenTimer++;
+            if (inner.saturation > 0.0F && inner.food >= 20.0F) {
+                if (inner.regenTimer >= 10) {
+                    float saturation = Math.min(inner.saturation, 6.0F);
+                    inner.hp += saturation / 6.0F;
+                    this.addExhaustion(inner, saturation);
+                    inner.regenTimer = 0;
                 }
-            } else if (var2.food >= 18.0F && var2.regenTimer >= 80) {
-                var2.hp++;
-                this.priv_vim(var2, 6.0F);
-                var2.regenTimer = 0;
+            } else if (inner.food >= 18.0F && inner.regenTimer >= 80) {
+                inner.hp++;
+                this.addExhaustion(inner, 6.0F);
+                inner.regenTimer = 0;
             }
         }
     }
 
-    private void priv_zim(PlayerEntity var1, EnchantmentTracker.Inner_ne var2) {
-        ItemStack itemstack = var1.isUsingItem() ? var1.getActiveItem() : ItemStack.EMPTY;
-        boolean flag = itemstack.contains(DataComponentTypes.CONSUMABLE) && !itemstack.isOf(Items.SHIELD);
+    private void tickEating(PlayerEntity player, EnchantmentTracker.Inner_ne inner) {
+        ItemStack stack = player.isUsingItem() ? player.getActiveItem() : ItemStack.EMPTY;
+        boolean flag = stack.contains(DataComponentTypes.CONSUMABLE) && !stack.isOf(Items.SHIELD);
         if (!flag) {
-            if (!var2.eating.isEmpty()) {
-                ConsumableComponent consumablecomponent = (ConsumableComponent)var2.eating.get(DataComponentTypes.CONSUMABLE);
-                if (consumablecomponent != null && var2.eatTicks >= consumablecomponent.getConsumeTicks() - 3) {
-                    this.priv_sim(var2, var2.eating, consumablecomponent);
+            if (!inner.eating.isEmpty()) {
+                ConsumableComponent consumableComponent = (ConsumableComponent)inner.eating.get(DataComponentTypes.CONSUMABLE);
+                if (consumableComponent != null && inner.eatTicks >= consumableComponent.getConsumeTicks() - 3) {
+                    this.finishEating(inner, inner.eating, consumableComponent);
                 }
 
-                var2.eating = ItemStack.EMPTY;
-                var2.eatTicks = 0;
+                inner.eating = ItemStack.EMPTY;
+                inner.eatTicks = 0;
             }
         } else {
-            if (var2.eating.isEmpty() || !ItemStack.areItemsEqual(var2.eating, itemstack)) {
-                var2.eating = itemstack.copy();
-                var2.eatTicks = 0;
+            if (inner.eating.isEmpty() || !ItemStack.areItemsEqual(inner.eating, stack)) {
+                inner.eating = stack.copy();
+                inner.eatTicks = 0;
             }
 
-            var2.eatTicks++;
+            inner.eatTicks++;
         }
     }
 
-    public void onPacket(Packet<?> var1) {
-        if (var1 instanceof EntityDamageS2CPacket entitydamages2cpacket) {
+    public void onPacket(Packet<?> packet) {
+        if (packet instanceof EntityDamageS2CPacket entityDamageS2CPacket) {
             this.queue
                 .add(
                     new EnchantmentTracker.Data_ll(
-                        entitydamages2cpacket.entityId(),
-                        entitydamages2cpacket.sourceType(),
-                        entitydamages2cpacket.sourceCauseId(),
-                        entitydamages2cpacket.sourceDirectId(),
-                        entitydamages2cpacket.sourcePosition()
+                        entityDamageS2CPacket.entityId(),
+                        entityDamageS2CPacket.sourceType(),
+                        entityDamageS2CPacket.sourceCauseId(),
+                        entityDamageS2CPacket.sourceDirectId(),
+                        entityDamageS2CPacket.sourcePosition()
                     )
                 );
-        } else if (var1 instanceof EntityAnimationS2CPacket entityanimations2cpacket) {
-            this.queue.add(new EnchantmentTracker.Data_mk(entityanimations2cpacket.getEntityId(), entityanimations2cpacket.getAnimationId()));
+        } else if (packet instanceof EntityAnimationS2CPacket entityAnimationS2CPacket) {
+            this.queue.add(new EnchantmentTracker.Data_mk(entityAnimationS2CPacket.getEntityId(), entityAnimationS2CPacket.getAnimationId()));
         } else {
-            if (var1 instanceof EntityStatusS2CPacket entitystatuss2cpacket && entitystatuss2cpacket.getStatus() == 35 && MINECRAFT_CLIENT.world != null) {
-                Entity entity = entitystatuss2cpacket.getEntity(MINECRAFT_CLIENT.world);
+            if (packet instanceof EntityStatusS2CPacket entityStatusS2CPacket && entityStatusS2CPacket.getStatus() == 35 && MINECRAFT_CLIENT.world != null) {
+                Entity entity = entityStatusS2CPacket.getEntity(MINECRAFT_CLIENT.world);
                 if (entity != null) {
                     this.queue.add(new EnchantmentTracker.Data_lm(entity.getId()));
                 }
@@ -249,47 +249,47 @@ public final class EnchantmentTracker {
                 return;
             }
 
-            if (var1 instanceof WorldEventS2CPacket worldevents2cpacket && (worldevents2cpacket.getEventId() == 2002 || worldevents2cpacket.getEventId() == 2007)) {
-                this.queue.add(new EnchantmentTracker.Data_oa(Vec3d.ofCenter(worldevents2cpacket.getPos())));
+            if (packet instanceof WorldEventS2CPacket worldEventS2CPacket && (worldEventS2CPacket.getEventId() == 2002 || worldEventS2CPacket.getEventId() == 2007)) {
+                this.queue.add(new EnchantmentTracker.Data_oa(Vec3d.ofCenter(worldEventS2CPacket.getPos())));
             }
         }
     }
 
-    private void priv_nil(PlayerEntity var1, EnchantmentTracker.Inner_ne var2) {
-        float f = var1.getHealth();
-        if (var2.lastServerHp >= 0.0F && f != var2.lastServerHp || f > 0.0F && f < var1.getMaxHealth() - 0.01F) {
-            var2.trusted = true;
+    private void syncHealth(PlayerEntity player, EnchantmentTracker.Inner_ne ifAbsent) {
+        float health = player.getHealth();
+        if (ifAbsent.lastServerHp >= 0.0F && health != ifAbsent.lastServerHp || health > 0.0F && health < player.getMaxHealth() - 0.01F) {
+            ifAbsent.trusted = true;
         }
 
-        var2.lastServerHp = f;
-        float f1 = var1.getAbsorptionAmount();
-        if (var2.lastServerAbs >= 0.0F && f1 != var2.lastServerAbs) {
-            var2.absTrusted = true;
+        ifAbsent.lastServerHp = health;
+        float absorptionAmount = player.getAbsorptionAmount();
+        if (ifAbsent.lastServerAbs >= 0.0F && absorptionAmount != ifAbsent.lastServerAbs) {
+            ifAbsent.absTrusted = true;
         }
 
-        var2.lastServerAbs = f1;
-        if (var2.absTrusted) {
-            var2.abs = f1;
-        }
-    }
-
-    private void priv_bbil(EnchantmentTracker.Data_ll var1, boolean var2) {
-        EnchantmentTracker.Inner_ne enchantmenttracker$inner_ne = this.map.get(var1.target());
-        if (enchantmenttracker$inner_ne != null && MINECRAFT_CLIENT.world.getEntityById(var1.target()) instanceof PlayerEntity playerentity) {
-            Entity entity1 = var1.cause() >= 0 ? MINECRAFT_CLIENT.world.getEntityById(var1.cause()) : null;
-            EnchantmentTracker.Data_ov enchantmenttracker$data_ov = this.map2.get(var1.direct());
-            Entity entity = enchantmenttracker$data_ov != null
-                ? enchantmenttracker$data_ov.entity()
-                : (var1.direct() >= 0 ? MINECRAFT_CLIENT.world.getEntityById(var1.direct()) : null);
-            DamageSource damagesource = new DamageSource(var1.type(), entity, entity1);
-            float f = this.priv_aim(var1, enchantmenttracker$inner_ne, playerentity, entity1, enchantmenttracker$data_ov, var2);
-            float f1 = this.priv_tim(playerentity, enchantmenttracker$inner_ne, damagesource, f);
-            this.priv_cim(enchantmenttracker$inner_ne, f1);
-            this.priv_vim(enchantmenttracker$inner_ne, 0.1F);
+        ifAbsent.lastServerAbs = absorptionAmount;
+        if (ifAbsent.absTrusted) {
+            ifAbsent.abs = absorptionAmount;
         }
     }
 
-    private void priv_yil() {
+    private void handleDamage(EnchantmentTracker.Data_ll data, boolean var2) {
+        EnchantmentTracker.Inner_ne inner = this.map.get(data.target());
+        if (inner != null && MINECRAFT_CLIENT.world.getEntityById(data.target()) instanceof PlayerEntity entityById) {
+            Entity entityById2 = data.cause() >= 0 ? MINECRAFT_CLIENT.world.getEntityById(data.cause()) : null;
+            EnchantmentTracker.Data_ov data2 = this.map2.get(data.direct());
+            Entity entity = data2 != null
+                ? data2.entity()
+                : (data.direct() >= 0 ? MINECRAFT_CLIENT.world.getEntityById(data.direct()) : null);
+            DamageSource damageSource = new DamageSource(data.type(), entity, entityById2);
+            float damageLeft = this.damageFor(data, inner, entityById, entityById2, data2, var2);
+            float f1 = this.reduceDamage(entityById, inner, damageSource, damageLeft);
+            this.applyDamage(inner, f1);
+            this.addExhaustion(inner, 0.1F);
+        }
+    }
+
+    private void trackCrystals() {
         for (Entity entity : MINECRAFT_CLIENT.world.getEntities()) {
             if (entity instanceof EndCrystalEntity
                 || entity instanceof TntEntity
@@ -301,44 +301,44 @@ public final class EnchantmentTracker {
             }
         }
 
-        this.map2.values().removeIf(var1 -> this.longValue - var1.seen() > 10L);
+        this.map2.values().removeIf(data -> this.longValue - data.seen() > 10L);
     }
 
-    private static float priv_gim(float var0, ItemStack var1, float var2, boolean var3) {
-        float f = var0 * (0.2F + var2 * var2 * 0.8F);
+    private static float meleeDamage(float attributeValue, ItemStack mainHandStack, float attackCooldownProgress, boolean var3) {
+        float f = attributeValue * (0.2F + attackCooldownProgress * attackCooldownProgress * 0.8F);
         if (var3) {
             f *= 1.5F;
         }
 
-        int i = priv_pim(var1, "sharpness");
-        return i > 0 ? f + (0.5F * (float)i + 0.5F) * var2 : f;
+        int i = enchantmentLevel(mainHandStack, "sharpness");
+        return i > 0 ? f + (0.5F * (float)i + 0.5F) * attackCooldownProgress : f;
     }
 
-    private static float priv_fim(ItemStack var0, float var1) {
-        if (var0.isOf(Items.MACE) && !(var1 <= 1.5F)) {
-            float f = var1 <= 3.0F ? 4.0F * var1 : (var1 <= 8.0F ? 12.0F + 2.0F * (var1 - 3.0F) : 22.0F + var1 - 8.0F);
-            return f + 0.5F * (float)priv_pim(var0, "density") * var1;
+    private static float maceBonus(ItemStack mainHandStack, float fallDistance) {
+        if (mainHandStack.isOf(Items.MACE) && !(fallDistance <= 1.5F)) {
+            float f = fallDistance <= 3.0F ? 4.0F * fallDistance : (fallDistance <= 8.0F ? 12.0F + 2.0F * (fallDistance - 3.0F) : 22.0F + fallDistance - 8.0F);
+            return f + 0.5F * (float)enchantmentLevel(mainHandStack, "density") * fallDistance;
         } else {
             return 0.0F;
         }
     }
 
-    private void priv_dim(PlayerEntity var1, EnchantmentTracker.Inner_ne var2) {
-        this.priv_qim(var1, var2);
-        this.priv_zim(var1, var2);
-        this.priv_iim(var1, var2);
-        this.priv_uim(var1, var2);
-        var2.hp = MathHelper.clamp(var2.hp, 0.5F, var1.getMaxHealth());
+    private void tickPlayer(PlayerEntity player, EnchantmentTracker.Inner_ne inner) {
+        this.updateMovement(player, inner);
+        this.tickEating(player, inner);
+        this.tickEffects(player, inner);
+        this.tickRegeneration(player, inner);
+        inner.hp = MathHelper.clamp(inner.hp, 0.5F, player.getMaxHealth());
     }
 
-    private void priv_aail() {
-        HashSet hashset = new HashSet();
+    private void processPackets() {
+        HashSet set = new HashSet();
 
         for (Object object : this.queue) {
             if (object instanceof EnchantmentTracker.Data_mk) {
-                EnchantmentTracker.Data_mk enchantmenttracker$data_mk = (EnchantmentTracker.Data_mk)object;
-                if (enchantmenttracker$data_mk.id() == 4) {
-                    hashset.add(enchantmenttracker$data_mk.entity());
+                EnchantmentTracker.Data_mk data = (EnchantmentTracker.Data_mk)object;
+                if (data.id() == 4) {
+                    set.add(data.entity());
                 }
             }
         }
@@ -346,104 +346,104 @@ public final class EnchantmentTracker {
         Iterator iterator = this.queue.iterator();
 
         while (iterator.hasNext()) {
-            Object object1 = iterator.next();
+            Object object = iterator.next();
             iterator.remove();
-            if (object1 instanceof EnchantmentTracker.Data_ll enchantmenttracker$data_ll) {
-                this.priv_bbil(enchantmenttracker$data_ll, hashset.contains(enchantmenttracker$data_ll.target()));
+            if (object instanceof EnchantmentTracker.Data_ll data) {
+                this.handleDamage(data, set.contains(data.target()));
             } else {
-                if (object1 instanceof EnchantmentTracker.Data_mk) {
-                    EnchantmentTracker.Data_mk enchantmenttracker$data_mk1 = (EnchantmentTracker.Data_mk)object1;
-                    if (enchantmenttracker$data_mk1.id() == 0) {
-                        EnchantmentTracker.Inner_ne enchantmenttracker$inner_ne = this.map.get(enchantmenttracker$data_mk1.entity());
-                        if (enchantmenttracker$inner_ne != null) {
-                            enchantmenttracker$inner_ne.lastSwing = this.longValue;
+                if (object instanceof EnchantmentTracker.Data_mk) {
+                    EnchantmentTracker.Data_mk data2 = (EnchantmentTracker.Data_mk)object;
+                    if (data2.id() == 0) {
+                        EnchantmentTracker.Inner_ne inner = this.map.get(data2.entity());
+                        if (inner != null) {
+                            inner.lastSwing = this.longValue;
                         }
                         continue;
                     }
                 }
 
-                if (object1 instanceof EnchantmentTracker.Data_lm enchantmenttracker$data_lm) {
-                    this.priv_jim(enchantmenttracker$data_lm.entity());
-                } else if (object1 instanceof EnchantmentTracker.Data_oa enchantmenttracker$data_oa) {
-                    this.priv_him(enchantmenttracker$data_oa.pos());
+                if (object instanceof EnchantmentTracker.Data_lm data2) {
+                    this.handleTotem(data2.entity());
+                } else if (object instanceof EnchantmentTracker.Data_oa data3) {
+                    this.handleExplosion(data3.pos());
                 }
             }
         }
     }
 
-    private void priv_jim(int var1) {
-        EnchantmentTracker.Inner_ne enchantmenttracker$inner_ne = this.map.get(var1);
-        if (enchantmenttracker$inner_ne != null) {
-            enchantmenttracker$inner_ne.hp = 1.0F;
-            enchantmenttracker$inner_ne.effects.clear();
-            enchantmenttracker$inner_ne.abs = 0.0F;
-            this.priv_eim(enchantmenttracker$inner_ne, StatusEffects.REGENERATION, 1, 900);
-            this.priv_eim(enchantmenttracker$inner_ne, StatusEffects.ABSORPTION, 1, 100);
-            this.priv_eim(enchantmenttracker$inner_ne, StatusEffects.FIRE_RESISTANCE, 0, 800);
+    private void handleTotem(int var1) {
+        EnchantmentTracker.Inner_ne inner = this.map.get(var1);
+        if (inner != null) {
+            inner.hp = 1.0F;
+            inner.effects.clear();
+            inner.abs = 0.0F;
+            this.addEffect(inner, StatusEffects.REGENERATION, 1, 900);
+            this.addEffect(inner, StatusEffects.ABSORPTION, 1, 100);
+            this.addEffect(inner, StatusEffects.FIRE_RESISTANCE, 0, 800);
         }
     }
 
-    private double priv_rim(PlayerEntity var1, EnchantmentTracker.Inner_ne var2) {
-        if (var2.airborne) {
-            return Math.max(0.0, var2.peakY - var1.getY());
+    private double fallDistance(PlayerEntity entityById, EnchantmentTracker.Inner_ne inner) {
+        if (inner.airborne) {
+            return Math.max(0.0, inner.peakY - entityById.getY());
         } else {
-            return this.longValue - var2.landedAt <= 3L ? var2.lastFall : 0.0;
+            return this.longValue - inner.landedAt <= 3L ? inner.lastFall : 0.0;
         }
     }
 
-    private float priv_bim(PlayerEntity var1, EnchantmentTracker.Data_ll var2, EnchantmentTracker.Data_ov var3) {
-        Vec3d vec3d = var2.pos().orElse(var3 != null ? var3.pos() : null);
-        if (vec3d == null) {
+    private float explosionDamage(PlayerEntity entityById, EnchantmentTracker.Data_ll data, EnchantmentTracker.Data_ov data2) {
+        Vec3d vec = data.pos().orElse(data2 != null ? data2.pos() : null);
+        if (vec == null) {
             return 6.0F;
         } else {
             float f = 5.0F;
-            if (var3 != null) {
-                Entity entity = var3.entity();
+            if (data2 != null) {
+                Entity entity = data2.entity();
                 f = entity instanceof EndCrystalEntity
                     ? 6.0F
                     : (
                         entity instanceof TntEntity || entity instanceof TntMinecartEntity
                             ? 4.0F
-                            : (entity instanceof CreeperEntity creeperentity ? (creeperentity.isCharged() ? 6.0F : 3.0F) : 5.0F)
+                            : (entity instanceof CreeperEntity creeperEntity ? (creeperEntity.isCharged() ? 6.0F : 3.0F) : 5.0F)
                     );
             }
 
             float f1 = f * 2.0F;
-            double d1 = Math.sqrt(var1.squaredDistanceTo(vec3d)) / (double)f1;
+            double d1 = Math.sqrt(entityById.squaredDistanceTo(vec)) / (double)f1;
             if (d1 > 1.0) {
                 return 1.0F;
             } else {
-                double d0 = (1.0 - d1) * (double)ExplosionImpl.calculateReceivedDamage(vec3d, var1);
+                double d0 = (1.0 - d1) * (double)ExplosionImpl.calculateReceivedDamage(vec, entityById);
                 return (float)((d0 * d0 + d0) / 2.0 * 7.0 * (double)f1 + 1.0);
             }
         }
     }
 
-    private void priv_him(Vec3d var1) {
-        EnchantmentTracker.Data_ov enchantmenttracker$data_ov = null;
+    private void handleExplosion(Vec3d vec) {
+        EnchantmentTracker.Data_ov data = null;
 
-        for (EnchantmentTracker.Data_ov enchantmenttracker$data_ov1 : this.map2.values()) {
-            if (enchantmenttracker$data_ov1.entity() instanceof PotionEntity
-                && enchantmenttracker$data_ov1.pos().squaredDistanceTo(var1) < 6.25
-                && (enchantmenttracker$data_ov == null || enchantmenttracker$data_ov1.seen() > enchantmenttracker$data_ov.seen())) {
-                enchantmenttracker$data_ov = enchantmenttracker$data_ov1;
+        for (EnchantmentTracker.Data_ov data2 : this.map2.values()) {
+            if (data2.entity() instanceof PotionEntity
+                && data2.pos().squaredDistanceTo(vec) < 6.25
+                && (data == null || data2.seen() > data.seen())) {
+                data = data2;
             }
         }
 
-        if (enchantmenttracker$data_ov != null) {
-            PotionContentsComponent potioncontentscomponent = (PotionContentsComponent)((PotionEntity)enchantmenttracker$data_ov.entity())
+        if (data != null) {
+            PotionContentsComponent potionContentsComponent = (PotionContentsComponent)((PotionEntity)data.entity())
                 .getStack()
                 .get(DataComponentTypes.POTION_CONTENTS);
-            if (potioncontentscomponent != null) {
+            if (potionContentsComponent != null) {
                 for (Entry entry : this.map.entrySet()) {
-                    Entity f = MINECRAFT_CLIENT.world.getEntityById((Integer)entry.getKey());
-                    if (f instanceof PlayerEntity) {
-                        PlayerEntity playerentity = (PlayerEntity)f;
-                        float fx = priv_kim(enchantmenttracker$data_ov.pos(), playerentity);
+                    Entity entityById = MINECRAFT_CLIENT.world.getEntityById((Integer)entry.getKey());
+                    if (entityById instanceof PlayerEntity) {
+                        PlayerEntity entityById2 = (PlayerEntity)entityById;
+                        float fx = exposureFactor(data.pos(), entityById2);
                         if (!(fx <= 0.0F)) {
-                            for (StatusEffectInstance statuseffectinstance : potioncontentscomponent.getEffects()) {
-                                if (!statuseffectinstance.getEffectType().equals(StatusEffects.INSTANT_DAMAGE)) {
-                                    this.priv_xim((EnchantmentTracker.Inner_ne)entry.getValue(), statuseffectinstance, fx);
+                            for (StatusEffectInstance effect : potionContentsComponent.getEffects()) {
+                                if (!effect.getEffectType().equals(StatusEffects.INSTANT_DAMAGE)) {
+                                    this.applyEffect((EnchantmentTracker.Inner_ne)entry.getValue(), effect, fx);
                                 }
                             }
                         }
@@ -453,171 +453,171 @@ public final class EnchantmentTracker {
         }
     }
 
-    private float priv_aim(
-        EnchantmentTracker.Data_ll var1, EnchantmentTracker.Inner_ne var2, PlayerEntity var3, Entity var4, EnchantmentTracker.Data_ov var5, boolean var6
+    private float damageFor(
+        EnchantmentTracker.Data_ll data, EnchantmentTracker.Inner_ne inner, PlayerEntity entityById, Entity entityById2, EnchantmentTracker.Data_ov data2, boolean var6
     ) {
-        RegistryEntry registryentry = var1.type();
-        EnchantmentTracker.Data_nz enchantmenttracker$data_nz = this.dataNz;
-        if (var4 == MINECRAFT_CLIENT.player
-            && enchantmenttracker$data_nz != null
-            && enchantmenttracker$data_nz.target() == var1.target()
-            && this.longValue - enchantmenttracker$data_nz.at() <= 6L) {
+        RegistryEntry registryEntry = data.type();
+        EnchantmentTracker.Data_nz data3 = this.dataNz;
+        if (entityById2 == MINECRAFT_CLIENT.player
+            && data3 != null
+            && data3.target() == data.target()
+            && this.longValue - data3.at() <= 6L) {
             this.dataNz = null;
-            return enchantmenttracker$data_nz.raw();
-        } else if (!registryentry.matchesKey(DamageTypes.PLAYER_ATTACK) && !registryentry.matchesKey(DamageTypes.MACE_SMASH)) {
-            if (registryentry.isIn(DamageTypeTags.IS_EXPLOSION)) {
-                return this.priv_bim(var3, var1, var5);
-            } else if (registryentry.isIn(DamageTypeTags.IS_FALL)) {
-                return Math.max(1.0F, (float)MathHelper.ceil(this.priv_rim(var3, var2) - 3.0));
-            } else if (registryentry.matchesKey(DamageTypes.TRIDENT)) {
+            return data3.raw();
+        } else if (!registryEntry.matchesKey(DamageTypes.PLAYER_ATTACK) && !registryEntry.matchesKey(DamageTypes.MACE_SMASH)) {
+            if (registryEntry.isIn(DamageTypeTags.IS_EXPLOSION)) {
+                return this.explosionDamage(entityById, data, data2);
+            } else if (registryEntry.isIn(DamageTypeTags.IS_FALL)) {
+                return Math.max(1.0F, (float)MathHelper.ceil(this.fallDistance(entityById, inner) - 3.0));
+            } else if (registryEntry.matchesKey(DamageTypes.TRIDENT)) {
                 return 8.0F;
-            } else if (registryentry.isIn(DamageTypeTags.IS_PROJECTILE)) {
-                if (var5 != null && var5.entity() instanceof PersistentProjectileEntity persistentprojectileentity) {
+            } else if (registryEntry.isIn(DamageTypeTags.IS_PROJECTILE)) {
+                if (data2 != null && data2.entity() instanceof PersistentProjectileEntity persistentProjectileEntity) {
                     float f4 = 2.0F;
-                    if (var4 instanceof LivingEntity livingentity) {
-                        int i = priv_pim(livingentity.getMainHandStack(), "power");
+                    if (entityById2 instanceof LivingEntity living) {
+                        int i = enchantmentLevel(living.getMainHandStack(), "power");
                         if (i > 0) {
                             f4 += 0.5F * (float)i + 0.5F;
                         }
                     }
 
-                    float f5 = (float)MathHelper.ceil(MathHelper.clamp(var5.velocity().length() * (double)f4, 0.0, 2.147483647E9));
-                    return persistentprojectileentity.isCritical() ? f5 + (f5 / 2.0F + 2.0F) / 2.0F : f5;
+                    float clamped = (float)MathHelper.ceil(MathHelper.clamp(data2.velocity().length() * (double)f4, 0.0, 2.147483647E9));
+                    return persistentProjectileEntity.isCritical() ? clamped + (clamped / 2.0F + 2.0F) / 2.0F : clamped;
                 } else {
                     return 4.0F;
                 }
-            } else if (registryentry.matchesKey(DamageTypes.INDIRECT_MAGIC) && var5 != null && var5.entity() instanceof PotionEntity potionentity) {
-                float f3 = priv_kim(var5.pos(), var3);
+            } else if (registryEntry.matchesKey(DamageTypes.INDIRECT_MAGIC) && data2 != null && data2.entity() instanceof PotionEntity potionEntity) {
+                float f3 = exposureFactor(data2.pos(), entityById);
                 float[] afloat = new float[]{0.0F};
-                PotionContentsComponent potioncontentscomponent = (PotionContentsComponent)potionentity.getStack().get(DataComponentTypes.POTION_CONTENTS);
-                if (potioncontentscomponent != null) {
-                    potioncontentscomponent.getEffects().forEach(var2x -> {
-                        if (var2x.getEffectType().equals(StatusEffects.INSTANT_DAMAGE)) {
-                            afloat[0] += (float)((int)((double)(f3 * (float)(6 << var2x.getAmplifier())) + 0.5));
+                PotionContentsComponent potionContentsComponent = (PotionContentsComponent)potionEntity.getStack().get(DataComponentTypes.POTION_CONTENTS);
+                if (potionContentsComponent != null) {
+                    potionContentsComponent.getEffects().forEach(statusEffectInstance -> {
+                        if (statusEffectInstance.getEffectType().equals(StatusEffects.INSTANT_DAMAGE)) {
+                            afloat[0] += (float)((int)((double)(f3 * (float)(6 << statusEffectInstance.getAmplifier())) + 0.5));
                         }
                     });
                 }
 
                 return afloat[0];
-            } else if (registryentry.matchesKey(DamageTypes.LAVA)) {
+            } else if (registryEntry.matchesKey(DamageTypes.LAVA)) {
                 return 4.0F;
-            } else if (registryentry.matchesKey(DamageTypes.MOB_ATTACK)) {
+            } else if (registryEntry.matchesKey(DamageTypes.MOB_ATTACK)) {
                 return 3.0F;
-            } else if (registryentry.matchesKey(DamageTypes.THORNS) || registryentry.matchesKey(DamageTypes.DROWN)) {
+            } else if (registryEntry.matchesKey(DamageTypes.THORNS) || registryEntry.matchesKey(DamageTypes.DROWN)) {
                 return 2.0F;
-            } else if (registryentry.matchesKey(DamageTypes.CRAMMING)) {
+            } else if (registryEntry.matchesKey(DamageTypes.CRAMMING)) {
                 return 6.0F;
             } else {
-                return registryentry.matchesKey(DamageTypes.FIREWORKS) ? 5.0F : 1.0F;
+                return registryEntry.matchesKey(DamageTypes.FIREWORKS) ? 5.0F : 1.0F;
             }
-        } else if (var4 instanceof PlayerEntity playerentity) {
-            EnchantmentTracker.Inner_ne enchantmenttracker$inner_ne = this.map.get(playerentity.getId());
-            ItemStack itemstack = playerentity.getMainHandStack();
-            AttributeModifiersComponent attributemodifierscomponent = (AttributeModifiersComponent)itemstack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
-            float f = (float)attributemodifierscomponent.applyOperations(EntityAttributes.ATTACK_DAMAGE, 1.0, EquipmentSlot.MAINHAND)
-                + priv_oim(enchantmenttracker$inner_ne);
-            float f1 = 1.0F;
-            if (enchantmenttracker$inner_ne != null && enchantmenttracker$inner_ne.lastSwing != Long.MIN_VALUE) {
-                float f2 = 20.0F / (float)attributemodifierscomponent.applyOperations(EntityAttributes.ATTACK_SPEED, 4.0, EquipmentSlot.MAINHAND);
-                f1 = MathHelper.clamp(((float)(this.longValue - enchantmenttracker$inner_ne.lastSwing) + 0.5F) / f2, 0.2F, 1.0F);
+        } else if (entityById2 instanceof PlayerEntity entityById3) {
+            EnchantmentTracker.Inner_ne inner2 = this.map.get(entityById3.getId());
+            ItemStack mainHandStack = entityById3.getMainHandStack();
+            AttributeModifiersComponent orDefault = (AttributeModifiersComponent)mainHandStack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
+            float attributeValue = (float)orDefault.applyOperations(EntityAttributes.ATTACK_DAMAGE, 1.0, EquipmentSlot.MAINHAND)
+                + strengthBonus(inner2);
+            float clamped = 1.0F;
+            if (inner2 != null && inner2.lastSwing != Long.MIN_VALUE) {
+                float f2 = 20.0F / (float)orDefault.applyOperations(EntityAttributes.ATTACK_SPEED, 4.0, EquipmentSlot.MAINHAND);
+                clamped = MathHelper.clamp(((float)(this.longValue - inner2.lastSwing) + 0.5F) / f2, 0.2F, 1.0F);
             }
 
             if (var6) {
-                f1 = Math.max(f1, 0.95F);
+                clamped = Math.max(clamped, 0.95F);
             }
 
-            float f6 = enchantmenttracker$inner_ne == null ? 0.0F : (float)this.priv_rim(playerentity, enchantmenttracker$inner_ne);
-            return priv_gim(f, itemstack, f1, var6) + (registryentry.matchesKey(DamageTypes.MACE_SMASH) ? priv_fim(itemstack, f6) : 0.0F);
+            float fallDistance = inner2 == null ? 0.0F : (float)this.fallDistance(entityById3, inner2);
+            return meleeDamage(attributeValue, mainHandStack, clamped, var6) + (registryEntry.matchesKey(DamageTypes.MACE_SMASH) ? maceBonus(mainHandStack, fallDistance) : 0.0F);
         } else {
             return 4.0F;
         }
     }
 
-    private float priv_tim(PlayerEntity var1, EnchantmentTracker.Inner_ne var2, DamageSource var3, float var4) {
-        if (var3.isScaledWithDifficulty()) {
-            var4 = switch (MINECRAFT_CLIENT.world.getDifficulty()) {
+    private float reduceDamage(PlayerEntity entityById, EnchantmentTracker.Inner_ne inner, DamageSource damageSource, float damageLeft) {
+        if (damageSource.isScaledWithDifficulty()) {
+            damageLeft = switch (MINECRAFT_CLIENT.world.getDifficulty()) {
                 case PEACEFUL -> 0.0F;
-                case EASY -> Math.min(var4 / 2.0F + 1.0F, var4);
-                case HARD -> var4 * 1.5F;
-                default -> var4;
+                case EASY -> Math.min(damageLeft / 2.0F + 1.0F, damageLeft);
+                case HARD -> damageLeft * 1.5F;
+                default -> damageLeft;
             };
         }
 
-        if (var3.isIn(DamageTypeTags.IS_FIRE) && var2.effects.containsKey(StatusEffects.FIRE_RESISTANCE)) {
+        if (damageSource.isIn(DamageTypeTags.IS_FIRE) && inner.effects.containsKey(StatusEffects.FIRE_RESISTANCE)) {
             return 0.0F;
         } else {
-            if (!var3.isIn(DamageTypeTags.BYPASSES_ARMOR)) {
-                var4 = DamageUtil.getDamageLeft(var1, var4, var3, (float)var1.getArmor(), (float)var1.getAttributeValue(EntityAttributes.ARMOR_TOUGHNESS));
+            if (!damageSource.isIn(DamageTypeTags.BYPASSES_ARMOR)) {
+                damageLeft = DamageUtil.getDamageLeft(entityById, damageLeft, damageSource, (float)entityById.getArmor(), (float)entityById.getAttributeValue(EntityAttributes.ARMOR_TOUGHNESS));
             }
 
-            int[] aint = var2.effects.get(StatusEffects.RESISTANCE);
-            if (aint != null && !var3.isIn(DamageTypeTags.BYPASSES_RESISTANCE)) {
-                var4 *= Math.max(0.0F, 1.0F - 0.2F * (float)(aint[0] + 1));
+            int[] aint = inner.effects.get(StatusEffects.RESISTANCE);
+            if (aint != null && !damageSource.isIn(DamageTypeTags.BYPASSES_RESISTANCE)) {
+                damageLeft *= Math.max(0.0F, 1.0F - 0.2F * (float)(aint[0] + 1));
             }
 
-            if (!var3.isIn(DamageTypeTags.BYPASSES_ENCHANTMENTS)) {
+            if (!damageSource.isIn(DamageTypeTags.BYPASSES_ENCHANTMENTS)) {
                 int i = 0;
 
-                for (EquipmentSlot equipmentslot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-                    ItemStack itemstack = var1.getEquippedStack(equipmentslot);
-                    i += priv_pim(itemstack, "protection");
-                    if (var3.isIn(DamageTypeTags.IS_FIRE)) {
-                        i += 2 * priv_pim(itemstack, "fire_protection");
+                for (EquipmentSlot equipmentSlot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                    ItemStack equippedStack = entityById.getEquippedStack(equipmentSlot);
+                    i += enchantmentLevel(equippedStack, "protection");
+                    if (damageSource.isIn(DamageTypeTags.IS_FIRE)) {
+                        i += 2 * enchantmentLevel(equippedStack, "fire_protection");
                     }
 
-                    if (var3.isIn(DamageTypeTags.IS_EXPLOSION)) {
-                        i += 2 * priv_pim(itemstack, "blast_protection");
+                    if (damageSource.isIn(DamageTypeTags.IS_EXPLOSION)) {
+                        i += 2 * enchantmentLevel(equippedStack, "blast_protection");
                     }
 
-                    if (var3.isIn(DamageTypeTags.IS_PROJECTILE)) {
-                        i += 2 * priv_pim(itemstack, "projectile_protection");
+                    if (damageSource.isIn(DamageTypeTags.IS_PROJECTILE)) {
+                        i += 2 * enchantmentLevel(equippedStack, "projectile_protection");
                     }
 
-                    if (var3.isIn(DamageTypeTags.IS_FALL)) {
-                        i += 3 * priv_pim(itemstack, "feather_falling");
+                    if (damageSource.isIn(DamageTypeTags.IS_FALL)) {
+                        i += 3 * enchantmentLevel(equippedStack, "feather_falling");
                     }
                 }
 
-                var4 *= 1.0F - (float)Math.min(i, 20) / 25.0F;
+                damageLeft *= 1.0F - (float)Math.min(i, 20) / 25.0F;
             }
 
-            return Math.max(0.0F, var4);
+            return Math.max(0.0F, damageLeft);
         }
     }
 
-    private void priv_cim(EnchantmentTracker.Inner_ne var1, float var2) {
-        float f = Math.min(var1.abs, var2);
-        var1.abs -= f;
-        var1.hp = Math.max(0.5F, var1.hp - (var2 - f));
+    private void applyDamage(EnchantmentTracker.Inner_ne inner, float var2) {
+        float f = Math.min(inner.abs, var2);
+        inner.abs -= f;
+        inner.hp = Math.max(0.5F, inner.hp - (var2 - f));
     }
 
-    private void priv_vim(EnchantmentTracker.Inner_ne var1, float var2) {
-        var1.exhaustion += var2;
+    private void addExhaustion(EnchantmentTracker.Inner_ne inner, float saturation) {
+        inner.exhaustion += saturation;
 
-        while (var1.exhaustion >= 4.0F) {
-            var1.exhaustion -= 4.0F;
-            if (var1.saturation > 0.0F) {
-                var1.saturation = Math.max(0.0F, var1.saturation - 1.0F);
+        while (inner.exhaustion >= 4.0F) {
+            inner.exhaustion -= 4.0F;
+            if (inner.saturation > 0.0F) {
+                inner.saturation = Math.max(0.0F, inner.saturation - 1.0F);
             } else {
-                var1.food = Math.max(0.0F, var1.food - 1.0F);
+                inner.food = Math.max(0.0F, inner.food - 1.0F);
             }
         }
     }
 
-    private static float priv_oim(EnchantmentTracker.Inner_ne var0) {
-        int[] aint = var0 == null ? null : var0.effects.get(StatusEffects.STRENGTH);
+    private static float strengthBonus(EnchantmentTracker.Inner_ne inner) {
+        int[] aint = inner == null ? null : inner.effects.get(StatusEffects.STRENGTH);
         return aint == null ? 0.0F : 3.0F * (float)(aint[0] + 1);
     }
 
-    private static int priv_pim(ItemStack var0, String var1) {
-        if (var0.isEmpty()) {
+    private static int enchantmentLevel(ItemStack mainHandStack, String text) {
+        if (mainHandStack.isEmpty()) {
             return 0;
         } else {
-            ItemEnchantmentsComponent itemenchantmentscomponent = var0.getEnchantments();
+            ItemEnchantmentsComponent enchantments = mainHandStack.getEnchantments();
 
-            for (RegistryEntry registryentry : itemenchantmentscomponent.getEnchantments()) {
-                if (registryentry.getIdAsString().endsWith(":" + var1)) {
-                    return itemenchantmentscomponent.getLevel(registryentry);
+            for (RegistryEntry enchantment : enchantments.getEnchantments()) {
+                if (enchantment.getIdAsString().endsWith(":" + text)) {
+                    return enchantments.getLevel(enchantment);
                 }
             }
 
@@ -625,62 +625,62 @@ public final class EnchantmentTracker {
         }
     }
 
-    private static float priv_kim(Vec3d var0, PlayerEntity var1) {
-        double d0 = var1.squaredDistanceTo(var0);
-        return d0 >= 16.0 ? 0.0F : (float)(1.0 - Math.sqrt(d0) / 4.0);
+    private static float exposureFactor(Vec3d vec, PlayerEntity entityById) {
+        double squaredDistance = entityById.squaredDistanceTo(vec);
+        return squaredDistance >= 16.0 ? 0.0F : (float)(1.0 - Math.sqrt(squaredDistance) / 4.0);
     }
 
-    private void priv_eim(EnchantmentTracker.Inner_ne var1, RegistryEntry<StatusEffect> var2, int var3, int var4) {
-        int[] aint = var1.effects.get(var2);
-        if (aint == null || aint[0] <= var3 && (aint[0] != var3 || aint[1] < var4)) {
-            var1.effects.put(var2, new int[]{var3, var4});
-            if (var2.equals(StatusEffects.ABSORPTION)) {
-                var1.abs = Math.max(var1.abs, 4.0F * (float)(var3 + 1));
+    private void addEffect(EnchantmentTracker.Inner_ne inner, RegistryEntry<StatusEffect> registryEntry, int amplifier, int var4) {
+        int[] aint = inner.effects.get(registryEntry);
+        if (aint == null || aint[0] <= amplifier && (aint[0] != amplifier || aint[1] < var4)) {
+            inner.effects.put(registryEntry, new int[]{amplifier, var4});
+            if (registryEntry.equals(StatusEffects.ABSORPTION)) {
+                inner.abs = Math.max(inner.abs, 4.0F * (float)(amplifier + 1));
             }
         }
     }
 
-    public void onOwnAttack(LivingEntity var1) {
+    public void onOwnAttack(LivingEntity living) {
         if (MINECRAFT_CLIENT.player != null) {
-            float f = MINECRAFT_CLIENT.player.getAttackCooldownProgress(0.5F);
-            boolean flag = f > 0.9F
+            float attackCooldownProgress = MINECRAFT_CLIENT.player.getAttackCooldownProgress(0.5F);
+            boolean flag = attackCooldownProgress > 0.9F
                 && MINECRAFT_CLIENT.player.fallDistance > 0.0
                 && !MINECRAFT_CLIENT.player.isOnGround()
                 && !MINECRAFT_CLIENT.player.isClimbing()
                 && !MINECRAFT_CLIENT.player.isTouchingWater()
                 && !MINECRAFT_CLIENT.player.hasVehicle()
                 && !MINECRAFT_CLIENT.player.isSprinting();
-            ItemStack itemstack = MINECRAFT_CLIENT.player.getMainHandStack();
-            float f1 = (float)MINECRAFT_CLIENT.player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
-            float f2 = priv_gim(f1, itemstack, f, flag) + priv_fim(itemstack, (float)MINECRAFT_CLIENT.player.fallDistance);
-            this.dataNz = new EnchantmentTracker.Data_nz(var1.getId(), f2, this.longValue);
+            ItemStack mainHandStack = MINECRAFT_CLIENT.player.getMainHandStack();
+            float attributeValue = (float)MINECRAFT_CLIENT.player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
+            float raw = meleeDamage(attributeValue, mainHandStack, attackCooldownProgress, flag) + maceBonus(mainHandStack, (float)MINECRAFT_CLIENT.player.fallDistance);
+            this.dataNz = new EnchantmentTracker.Data_nz(living.getId(), raw, this.longValue);
         }
     }
 
-    private void priv_sim(EnchantmentTracker.Inner_ne var1, ItemStack var2, ConsumableComponent var3) {
-        FoodComponent foodcomponent = (FoodComponent)var2.get(DataComponentTypes.FOOD);
-        if (foodcomponent != null) {
-            var1.food = Math.min(20.0F, var1.food + (float)foodcomponent.nutrition());
-            var1.saturation = Math.min(var1.food, var1.saturation + foodcomponent.saturation());
+    private void finishEating(EnchantmentTracker.Inner_ne inner, ItemStack eating, ConsumableComponent consumableComponent) {
+        FoodComponent foodComponent = (FoodComponent)eating.get(DataComponentTypes.FOOD);
+        if (foodComponent != null) {
+            inner.food = Math.min(20.0F, inner.food + (float)foodComponent.nutrition());
+            inner.saturation = Math.min(inner.food, inner.saturation + foodComponent.saturation());
         }
 
-        for (ConsumeEffect consumeeffect : var3.onConsumeEffects()) {
-            if (consumeeffect instanceof ApplyEffectsConsumeEffect) {
-                ApplyEffectsConsumeEffect applyeffectsconsumeeffect = (ApplyEffectsConsumeEffect)consumeeffect;
+        for (ConsumeEffect consumeEffect : consumableComponent.onConsumeEffects()) {
+            if (consumeEffect instanceof ApplyEffectsConsumeEffect) {
+                ApplyEffectsConsumeEffect applyEffectsConsumeEffect = (ApplyEffectsConsumeEffect)consumeEffect;
 
-                for (StatusEffectInstance statuseffectinstance : applyeffectsconsumeeffect.effects()) {
-                    this.priv_xim(var1, statuseffectinstance, 1.0F);
+                for (StatusEffectInstance effect : applyEffectsConsumeEffect.effects()) {
+                    this.applyEffect(inner, effect, 1.0F);
                 }
-            } else if (consumeeffect instanceof ClearAllEffectsConsumeEffect) {
-                var1.effects.clear();
-                var1.abs = 0.0F;
+            } else if (consumeEffect instanceof ClearAllEffectsConsumeEffect) {
+                inner.effects.clear();
+                inner.abs = 0.0F;
             }
         }
 
-        PotionContentsComponent potioncontentscomponent = (PotionContentsComponent)var2.get(DataComponentTypes.POTION_CONTENTS);
-        if (potioncontentscomponent != null) {
-            for (StatusEffectInstance statuseffectinstance1 : potioncontentscomponent.getEffects()) {
-                this.priv_xim(var1, statuseffectinstance1, 1.0F);
+        PotionContentsComponent potionContentsComponent = (PotionContentsComponent)eating.get(DataComponentTypes.POTION_CONTENTS);
+        if (potionContentsComponent != null) {
+            for (StatusEffectInstance effect : potionContentsComponent.getEffects()) {
+                this.applyEffect(inner, effect, 1.0F);
             }
         }
     }

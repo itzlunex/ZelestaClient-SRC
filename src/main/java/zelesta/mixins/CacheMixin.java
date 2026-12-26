@@ -19,10 +19,10 @@ public class CacheMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void white$provideEmbeddedSource(Identifier var1, ShaderType var2, CallbackInfoReturnable<String> var3) {
-        String s = ShaderVeil.getSource(var1, var2);
-        if (s != null) {
-            var3.setReturnValue(s);
+    private void white$provideEmbeddedSource(Identifier id, ShaderType shaderType, CallbackInfoReturnable<String> cir) {
+        String source = ShaderVeil.getSource(id, shaderType);
+        if (source != null) {
+            cir.setReturnValue(source);
         }
     }
 }

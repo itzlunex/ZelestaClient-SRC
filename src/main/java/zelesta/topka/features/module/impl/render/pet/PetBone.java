@@ -7,49 +7,49 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class PetBone {
-    private PetBone.Mode_pe modePe = PetBone.Mode_pe.GIVEN;
-    private Vec3d vec3d = Vec3d.ZERO;
-    private Vec3d vec3d2 = Vec3d.ZERO;
+    private PetBone.Mode_pe given = PetBone.Mode_pe.GIVEN;
+    private Vec3d zero = Vec3d.ZERO;
+    private Vec3d pos2 = Vec3d.ZERO;
     private Vec3d pos = Vec3d.ZERO;
-    private Vec3d vec3d3 = Vec3d.ZERO;
-    private long longValue;
+    private Vec3d pos3 = Vec3d.ZERO;
+    private long lastTime;
     private long longValue2 = 900L;
-    private long longValue3;
-    private long longValue4;
+    private long lastTime2;
+    private long lastTime3;
     private double doubleValue = 1.4;
     private float spin;
 
     public void update() {
-        this.vec3d3 = this.pos;
-        long i = System.currentTimeMillis();
-        if (this.modePe == PetBone.Mode_pe.FLY) {
-            float f = MathHelper.clamp((float)(i - this.longValue) / (float)this.longValue2, 0.0F, 1.0F);
+        this.pos3 = this.pos;
+        long now = System.currentTimeMillis();
+        if (this.given == PetBone.Mode_pe.FLY) {
+            float clamped = MathHelper.clamp((float)(now - this.lastTime) / (float)this.longValue2, 0.0F, 1.0F);
             this.pos = new Vec3d(
-                MathHelper.lerp((double)f, this.vec3d.x, this.vec3d2.x),
-                MathHelper.lerp((double)f, this.vec3d.y, this.vec3d2.y) + Math.sin((double)f * Math.PI) * this.doubleValue,
-                MathHelper.lerp((double)f, this.vec3d.z, this.vec3d2.z)
+                MathHelper.lerp((double)clamped, this.zero.x, this.pos2.x),
+                MathHelper.lerp((double)clamped, this.zero.y, this.pos2.y) + Math.sin((double)clamped * Math.PI) * this.doubleValue,
+                MathHelper.lerp((double)clamped, this.zero.z, this.pos2.z)
             );
-            this.spin += 22.0F * (1.0F - f * 0.6F);
-            if (f >= 1.0F) {
-                this.modePe = PetBone.Mode_pe.IDLE;
-                this.longValue3 = i;
-                this.pos = this.vec3d2;
-                this.vec3d3 = this.vec3d2;
+            this.spin += 22.0F * (1.0F - clamped * 0.6F);
+            if (clamped >= 1.0F) {
+                this.given = PetBone.Mode_pe.IDLE;
+                this.lastTime2 = now;
+                this.pos = this.pos2;
+                this.pos3 = this.pos2;
             }
-        } else if (this.modePe == PetBone.Mode_pe.GIVEN) {
+        } else if (this.given == PetBone.Mode_pe.GIVEN) {
             this.pos = this.pos.add(0.0, 0.012, 0.0);
         }
     }
 
     public boolean isDone() {
-        return this.modePe == PetBone.Mode_pe.GIVEN && System.currentTimeMillis() - this.longValue4 > 1100L;
+        return this.given == PetBone.Mode_pe.GIVEN && System.currentTimeMillis() - this.lastTime3 > 1100L;
     }
 
-    public Vec3d getPos(float var1) {
+    public Vec3d getPos(float tickDelta) {
         return new Vec3d(
-            MathHelper.lerp((double)var1, this.vec3d3.x, this.pos.x),
-            MathHelper.lerp((double)var1, this.vec3d3.y, this.pos.y),
-            MathHelper.lerp((double)var1, this.vec3d3.z, this.pos.z)
+            MathHelper.lerp((double)tickDelta, this.pos3.x, this.pos.x),
+            MathHelper.lerp((double)tickDelta, this.pos3.y, this.pos.y),
+            MathHelper.lerp((double)tickDelta, this.pos3.z, this.pos.z)
         );
     }
 
@@ -58,18 +58,18 @@ public class PetBone {
     }
 
     public boolean canBeFetched() {
-        return this.modePe == PetBone.Mode_pe.IDLE && System.currentTimeMillis() - this.longValue3 > 350L;
+        return this.given == PetBone.Mode_pe.IDLE && System.currentTimeMillis() - this.lastTime2 > 350L;
     }
 
-    public void throwTo(Vec3d var1, Vec3d var2) {
-        this.modePe = PetBone.Mode_pe.FLY;
-        this.vec3d = var1;
-        this.vec3d2 = var2;
-        this.pos = var1;
-        this.vec3d3 = var1;
-        this.longValue = System.currentTimeMillis();
-        this.longValue2 = 700L + (long)(var1.distanceTo(var2) * 90.0);
-        this.doubleValue = 1.1 + var1.y - var2.y + var1.distanceTo(var2) * 0.08;
+    public void throwTo(Vec3d pos, Vec3d pos2) {
+        this.given = PetBone.Mode_pe.FLY;
+        this.zero = pos;
+        this.pos2 = pos2;
+        this.pos = pos;
+        this.pos3 = pos;
+        this.lastTime = System.currentTimeMillis();
+        this.longValue2 = 700L + (long)(pos.distanceTo(pos2) * 90.0);
+        this.doubleValue = 1.1 + pos.y - pos2.y + pos.distanceTo(pos2) * 0.08;
         this.spin = 0.0F;
     }
 
@@ -77,38 +77,38 @@ public class PetBone {
         return this.spin;
     }
 
-    public void hold(Vec3d var1) {
-        this.modePe = PetBone.Mode_pe.HELD;
-        this.vec3d3 = this.pos;
-        this.pos = var1;
+    public void hold(Vec3d pos) {
+        this.given = PetBone.Mode_pe.HELD;
+        this.pos3 = this.pos;
+        this.pos = pos;
     }
 
     public float getAlpha() {
-        if (this.modePe != PetBone.Mode_pe.GIVEN) {
+        if (this.given != PetBone.Mode_pe.GIVEN) {
             return 1.0F;
         } else {
-            long i = System.currentTimeMillis() - this.longValue4;
-            return MathHelper.clamp(1.0F - (float)i / 1100.0F, 0.0F, 1.0F);
+            long elapsed = System.currentTimeMillis() - this.lastTime3;
+            return MathHelper.clamp(1.0F - (float)elapsed / 1100.0F, 0.0F, 1.0F);
         }
     }
 
     public boolean isHeld() {
-        return this.modePe == PetBone.Mode_pe.HELD;
+        return this.given == PetBone.Mode_pe.HELD;
     }
 
     public boolean isLanded() {
-        return this.modePe == PetBone.Mode_pe.IDLE;
+        return this.given == PetBone.Mode_pe.IDLE;
     }
 
     public boolean isFlying() {
-        return this.modePe == PetBone.Mode_pe.FLY;
+        return this.given == PetBone.Mode_pe.FLY;
     }
 
-    public void deliver(Vec3d var1) {
-        this.modePe = PetBone.Mode_pe.GIVEN;
-        this.pos = var1.add(0.0, 0.4, 0.0);
-        this.vec3d3 = this.pos;
-        this.longValue4 = System.currentTimeMillis();
+    public void deliver(Vec3d eyePos) {
+        this.given = PetBone.Mode_pe.GIVEN;
+        this.pos = eyePos.add(0.0, 0.4, 0.0);
+        this.pos3 = this.pos;
+        this.lastTime3 = System.currentTimeMillis();
     }
 
     @Environment(EnvType.CLIENT)

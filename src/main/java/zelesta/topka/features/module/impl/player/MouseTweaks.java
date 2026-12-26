@@ -30,85 +30,85 @@ public class MouseTweaks extends Module {
     public final BooleanSetting hotbarOnly = new BooleanSetting(this, "Hotbar only", false);
     public final BooleanSetting shiftDrag = new BooleanSetting(this, "Shift drag", true);
     public final NumberSetting dragDelay = new NumberSetting(this, "Drag delay", 50.0F, 0.0F, 300.0F, 10.0F).setVisible(this.shiftDrag::getValue);
-    private boolean flag;
-    private Slot slot;
-    private boolean flag2;
-    private long longValue;
+    private boolean flag123;
+    private Slot focusedSlot;
+    private boolean flag124;
+    private long longValue16;
 
     public static MouseTweaks get() {
         return Modules.get(MouseTweaks.class);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        if (this.shiftDrag.getValue() && mc.player != null && mc.interactionManager != null && mc.currentScreen instanceof HandledScreen handledscreen) {
-            long j = mc.getWindow().getHandle();
-            boolean flagx = GLFW.glfwGetKey(j, 340) == 1 || GLFW.glfwGetKey(j, 344) == 1;
-            boolean flag1 = GLFW.glfwGetMouseButton(j, 0) == 1;
-            Slot slotx = ((HandledScreenAccessor)handledscreen).getFocusedSlot();
+    public void onTick(TickEvent tickEvent) {
+        if (this.shiftDrag.getValue() && mc.player != null && mc.interactionManager != null && mc.currentScreen instanceof HandledScreen handledScreen) {
+            long handle = mc.getWindow().getHandle();
+            boolean flagx = GLFW.glfwGetKey(handle, 340) == 1 || GLFW.glfwGetKey(handle, 344) == 1;
+            boolean flag1 = GLFW.glfwGetMouseButton(handle, 0) == 1;
+            Slot focusedSlot = ((HandledScreenAccessor)handledScreen).getFocusedSlot();
             if (!flagx || !flag1) {
-                this.flag2 = false;
-                this.slot = null;
-            } else if (!this.flag2) {
-                this.flag2 = true;
-                this.slot = slotx;
-            } else if (slotx != null && slotx != this.slot && slotx.hasStack()) {
-                long i = System.currentTimeMillis();
-                if (i >= this.longValue) {
-                    this.slot = slotx;
-                    this.longValue = i + this.dragDelay.getValue().longValue();
-                    this.flag = true;
+                this.flag124 = false;
+                this.focusedSlot = null;
+            } else if (!this.flag124) {
+                this.flag124 = true;
+                this.focusedSlot = focusedSlot;
+            } else if (focusedSlot != null && focusedSlot != this.focusedSlot && focusedSlot.hasStack()) {
+                long now = System.currentTimeMillis();
+                if (now >= this.longValue16) {
+                    this.focusedSlot = focusedSlot;
+                    this.longValue16 = now + this.dragDelay.getValue().longValue();
+                    this.flag123 = true;
 
                     try {
-                        mc.interactionManager.clickSlot(handledscreen.getScreenHandler().syncId, slotx.id, 0, SlotActionType.QUICK_MOVE, mc.player);
+                        mc.interactionManager.clickSlot(handledScreen.getScreenHandler().syncId, focusedSlot.id, 0, SlotActionType.QUICK_MOVE, mc.player);
                     } finally {
-                        this.flag = false;
+                        this.flag123 = false;
                     }
                 }
             }
         } else {
-            this.flag2 = false;
-            this.slot = null;
+            this.flag124 = false;
+            this.focusedSlot = null;
         }
     }
 
-    private void priv_zgr(Item var1) {
-        ScreenHandler screenhandler = mc.player.currentScreenHandler;
-        PlayerInventory playerinventory = mc.player.getInventory();
+    private void dropAllOf(Item item) {
+        ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
+        PlayerInventory inventory = mc.player.getInventory();
         int i = this.hotbarOnly.getValue() ? 9 : 36;
-        this.flag = true;
+        this.flag123 = true;
 
         try {
-            for (int j = 0; j < screenhandler.slots.size(); j++) {
-                Slot slotx = (Slot)screenhandler.slots.get(j);
-                if (slotx.inventory == playerinventory && slotx.index < i && slotx.hasStack() && slotx.getStack().getItem() == var1) {
-                    mc.interactionManager.clickSlot(screenhandler.syncId, slotx.id, 0, SlotActionType.QUICK_MOVE, mc.player);
+            for (int j = 0; j < currentScreenHandler.slots.size(); j++) {
+                Slot slot = (Slot)currentScreenHandler.slots.get(j);
+                if (slot.inventory == inventory && slot.index < i && slot.hasStack() && slot.getStack().getItem() == item) {
+                    mc.interactionManager.clickSlot(currentScreenHandler.syncId, slot.id, 0, SlotActionType.QUICK_MOVE, mc.player);
                 }
             }
         } finally {
-            this.flag = false;
+            this.flag123 = false;
         }
     }
 
-    public static void onSlotClick(int var0, int var1, SlotActionType var2) {
-        MouseTweaks mousetweaks = get();
-        if (mousetweaks != null
-            && mousetweaks.isEnabled()
-            && !mousetweaks.flag
-            && var2 == SlotActionType.PICKUP
+    public static void onSlotClick(int var0, int var1, SlotActionType slotActionType) {
+        MouseTweaks mouseTweaks = get();
+        if (mouseTweaks != null
+            && mouseTweaks.isEnabled()
+            && !mouseTweaks.flag123
+            && slotActionType == SlotActionType.PICKUP
             && var1 == 0
             && mc.player != null
             && mc.world != null
             && mc.interactionManager != null) {
-            ScreenHandler screenhandler = mc.player.currentScreenHandler;
-            if (var0 >= 0 && var0 < screenhandler.slots.size()) {
-                long i = mc.getWindow().getHandle();
-                boolean flagx = GLFW.glfwGetKey(i, 340) == 1 || GLFW.glfwGetKey(i, 344) == 1;
-                boolean flag1 = GLFW.glfwGetKey(i, 341) == 1 || GLFW.glfwGetKey(i, 345) == 1;
+            ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
+            if (var0 >= 0 && var0 < currentScreenHandler.slots.size()) {
+                long handle = mc.getWindow().getHandle();
+                boolean flagx = GLFW.glfwGetKey(handle, 340) == 1 || GLFW.glfwGetKey(handle, 344) == 1;
+                boolean flag1 = GLFW.glfwGetKey(handle, 341) == 1 || GLFW.glfwGetKey(handle, 345) == 1;
                 if (flagx && flag1) {
-                    ItemStack itemstack = screenhandler.getSlot(var0).getStack();
-                    if (!itemstack.isEmpty()) {
-                        mousetweaks.priv_zgr(itemstack.getItem());
+                    ItemStack stack = currentScreenHandler.getSlot(var0).getStack();
+                    if (!stack.isEmpty()) {
+                        mouseTweaks.dropAllOf(stack.getItem());
                     }
                 }
             }

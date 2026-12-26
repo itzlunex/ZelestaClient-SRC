@@ -46,14 +46,14 @@ public class ClientConnectionMixin {
             target = "Lnet/minecraft/network/packet/Packet;apply(Lnet/minecraft/network/listener/PacketListener;)V"
         )}
     )
-    private static <T extends PacketListener> void triggerReceivePacketEvent(Packet<T> var0, PacketListener var1, Operation<Void> var2) {
-        if (var1.getSide() != NetworkSide.CLIENTBOUND) {
-            var2.call(new Object[]{var0, var1});
+    private static <T extends PacketListener> void triggerReceivePacketEvent(Packet<T> packet, PacketListener packetListener, Operation<Void> operation) {
+        if (packetListener.getSide() != NetworkSide.CLIENTBOUND) {
+            operation.call(new Object[]{packet, packetListener});
         } else {
-            PacketEvent packetevent = new PacketEvent(var0, PacketEvent.Mode_hf.RECEIVE);
-            packetevent.hook();
-            if (!packetevent.isCancelled()) {
-                var2.call(new Object[]{packetevent.getPacket(), var1});
+            PacketEvent packetEvent = new PacketEvent(packet, PacketEvent.Mode_hf.RECEIVE);
+            packetEvent.hook();
+            if (!packetEvent.isCancelled()) {
+                operation.call(new Object[]{packetEvent.getPacket(), packetListener});
             }
         }
     }
@@ -63,31 +63,31 @@ public class ClientConnectionMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    public void triggerSendPacketEvent(Packet<?> var1, CallbackInfo var2) {
+    public void triggerSendPacketEvent(Packet<?> packet, CallbackInfo ci) {
         if (!stackOverflowFix && ((ClientConnection)(Object)this).getSide() == NetworkSide.CLIENTBOUND) {
-            PacketEvent packetevent = new PacketEvent(var1, PacketEvent.Mode_hf.SEND);
-            packetevent.hook();
-            if (packetevent.isCancelled()) {
-                var2.cancel();
+            PacketEvent packetEvent = new PacketEvent(packet, PacketEvent.Mode_hf.SEND);
+            packetEvent.hook();
+            if (packetEvent.isCancelled()) {
+                ci.cancel();
             } else {
-                Packet packet = packetevent.getPacket();
-                if (packet != var1) {
-                    var2.cancel();
+                Packet packet2 = packetEvent.getPacket();
+                if (packet2 != packet) {
+                    ci.cancel();
                     stackOverflowFix = true;
 
                     try {
                         if (IMinecraft.mc.getNetworkHandler() != null) {
-                            IMinecraft.mc.getNetworkHandler().sendPacket(packet);
+                            IMinecraft.mc.getNetworkHandler().sendPacket(packet2);
                         }
                     } finally {
                         stackOverflowFix = false;
                     }
-                } else if (var1 instanceof CloseHandledScreenC2SPacket closehandledscreenc2spacket) {
-                    MinecraftClient minecraftclient = MinecraftClient.getInstance();
-                    CloseEvent closeevent = new CloseEvent(minecraftclient.currentScreen, closehandledscreenc2spacket.getSyncId());
-                    closeevent.hook();
-                    if (closeevent.isCancelled()) {
-                        var2.cancel();
+                } else if (packet instanceof CloseHandledScreenC2SPacket closeHandledScreenC2SPacket) {
+                    MinecraftClient client = MinecraftClient.getInstance();
+                    CloseEvent closeEvent = new CloseEvent(client.currentScreen, closeHandledScreenC2SPacket.getSyncId());
+                    closeEvent.hook();
+                    if (closeEvent.isCancelled()) {
+                        ci.cancel();
                     }
                 }
             }
@@ -97,14 +97,14 @@ public class ClientConnectionMixin {
     @WrapMethod(
         method = {"send(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)V"}
     )
-    private void spoofClient(Packet<?> var1, ChannelFutureListener var2, boolean var3, Operation<Void> var4) {
-        Object object = var1;
-        if (var1 instanceof CustomPayloadC2SPacket custompayloadc2spacket && ((ClientConnection)(Object)this).getSide() == NetworkSide.CLIENTBOUND) {
-            object = ClientSpoofer.show(custompayloadc2spacket);
+    private void spoofClient(Packet<?> packet, ChannelFutureListener channelFutureListener, boolean var3, Operation<Void> operation) {
+        Object object = packet;
+        if (packet instanceof CustomPayloadC2SPacket customPayloadC2SPacket && ((ClientConnection)(Object)this).getSide() == NetworkSide.CLIENTBOUND) {
+            object = ClientSpoofer.show(customPayloadC2SPacket);
         }
 
         if (object != null) {
-            var4.call(new Object[]{object, var2, var3});
+            operation.call(new Object[]{object, channelFutureListener, var3});
         }
     }
 
@@ -113,11 +113,11 @@ public class ClientConnectionMixin {
         at = {@At("RETURN")},
         require = 1
     )
-    private void traceGappleNetworkWrite(Packet<?> var1, ChannelFutureListener var2, boolean var3, CallbackInfo var4) {
-        if (AutoGApple.isTracedOutgoingPacket(var1) && ((ClientConnection)(Object)this).getSide() == NetworkSide.CLIENTBOUND && Client.get() != null) {
-            AutoGApple autogapple = AutoGApple.get();
-            if (autogapple != null) {
-                autogapple.onNetworkWrite(var1, var3);
+    private void traceGappleNetworkWrite(Packet<?> packet, ChannelFutureListener channelFutureListener, boolean var3, CallbackInfo ci) {
+        if (AutoGApple.isTracedOutgoingPacket(packet) && ((ClientConnection)(Object)this).getSide() == NetworkSide.CLIENTBOUND && Client.get() != null) {
+            AutoGApple autoGApple = AutoGApple.get();
+            if (autoGApple != null) {
+                autoGApple.onNetworkWrite(packet, var3);
             }
         }
     }
@@ -126,31 +126,31 @@ public class ClientConnectionMixin {
         method = {"addHandlers"},
         at = {@At("RETURN")}
     )
-    private static void addProxyHandler(ChannelPipeline var0, NetworkSide var1, boolean var2, PacketSizeLogger var3, CallbackInfo var4) {
-        Proxy proxy = currentProxy();
-        if (proxy != null && var1 == NetworkSide.CLIENTBOUND && !var2) {
-            InetSocketAddress inetsocketaddress = new InetSocketAddress(proxy.getHost(), proxy.getPort());
-            switch (proxy.getType()) {
+    private static void addProxyHandler(ChannelPipeline channelPipeline, NetworkSide networkSide, boolean var2, PacketSizeLogger packetSizeLogger, CallbackInfo ci) {
+        Proxy currentProxy = currentProxy();
+        if (currentProxy != null && networkSide == NetworkSide.CLIENTBOUND && !var2) {
+            InetSocketAddress inetSocketAddress = new InetSocketAddress(currentProxy.getHost(), currentProxy.getPort());
+            switch (currentProxy.getType()) {
                 case SOCKS4:
-                    var0.addFirst(
+                    channelPipeline.addFirst(
                         "zelesta_socks4_proxy",
-                        proxy.getUser().isEmpty() ? new Socks4ProxyHandler(inetsocketaddress) : new Socks4ProxyHandler(inetsocketaddress, proxy.getUser())
+                        currentProxy.getUser().isEmpty() ? new Socks4ProxyHandler(inetSocketAddress) : new Socks4ProxyHandler(inetSocketAddress, currentProxy.getUser())
                     );
                     break;
                 case HTTP:
-                    var0.addFirst(
+                    channelPipeline.addFirst(
                         "zelesta_http_proxy",
-                        proxy.getUser().isEmpty()
-                            ? new HttpProxyHandler(inetsocketaddress)
-                            : new HttpProxyHandler(inetsocketaddress, proxy.getUser(), proxy.getPass())
+                        currentProxy.getUser().isEmpty()
+                            ? new HttpProxyHandler(inetSocketAddress)
+                            : new HttpProxyHandler(inetSocketAddress, currentProxy.getUser(), currentProxy.getPass())
                     );
                     break;
                 default:
-                    var0.addFirst(
+                    channelPipeline.addFirst(
                         "zelesta_socks5_proxy",
-                        proxy.getUser().isEmpty()
-                            ? new Socks5ProxyHandler(inetsocketaddress)
-                            : new Socks5ProxyHandler(inetsocketaddress, proxy.getUser(), proxy.getPass())
+                        currentProxy.getUser().isEmpty()
+                            ? new Socks5ProxyHandler(inetSocketAddress)
+                            : new Socks5ProxyHandler(inetSocketAddress, currentProxy.getUser(), currentProxy.getPass())
                     );
             }
         }
@@ -161,8 +161,8 @@ public class ClientConnectionMixin {
         if (Client.get() == null) {
             return null;
         } else {
-            ProxyManager proxymanager = Client.get().proxyManager();
-            return proxymanager == null ? null : proxymanager.getActive();
+            ProxyManager proxyManager = Client.get().proxyManager();
+            return proxyManager == null ? null : proxyManager.getActive();
         }
     }
 }

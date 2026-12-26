@@ -18,7 +18,7 @@ public class HandledScreenMixin4 {
         method = {"onMouseClick(Lnet/minecraft/screen/slot/Slot;IILnet/minecraft/screen/slot/SlotActionType;)V"},
         at = {@At("HEAD")}
     )
-    private void zelesta$onSlotClick(Slot var1, int var2, int var3, SlotActionType var4, CallbackInfo var5) {
-        MouseTweaks.onSlotClick(var2, var3, var4);
+    private void zelesta$onSlotClick(Slot slot, int var2, int var3, SlotActionType slotActionType, CallbackInfo ci) {
+        MouseTweaks.onSlotClick(var2, var3, slotActionType);
     }
 }

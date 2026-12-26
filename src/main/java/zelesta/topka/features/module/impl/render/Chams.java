@@ -89,12 +89,12 @@ public class Chams extends Module {
     private static volatile Set<Entity> allTargets = Set.of();
     public Framebuffer customFboReference;
 
-    public static int speedCode(boolean var0, float var1) {
-        return var0 ? Math.round(var1 * 100.0F) : 100;
+    public static int speedCode(boolean isFlame, float fireSpeed) {
+        return isFlame ? Math.round(fireSpeed * 100.0F) : 100;
     }
 
-    public static int styleId(String var0) {
-        return switch (var0) {
+    public static int styleId(String style) {
+        return switch (style) {
             case "Honeycomb" -> 1;
             case "Flame" -> 3;
             case "Crystal" -> 5;
@@ -118,7 +118,7 @@ public class Chams extends Module {
     }
 
     public boolean isPatternStyle() {
-        return !this.style.is("Solid") && this.priv_uho() != 0;
+        return !this.style.is("Solid") && this.currentStyleId() != 0;
     }
 
     public boolean usesRainbowPattern() {
@@ -138,17 +138,17 @@ public class Chams extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.world != null && mc.player != null) {
-            Set set = Collections.newSetFromMap(new IdentityHashMap());
+            Set allTargets2 = Collections.newSetFromMap(new IdentityHashMap());
 
             for (Entity entity : mc.world.getEntities()) {
-                if (this.priv_oho(entity)) {
-                    set.add(entity);
+                if (this.isValidTarget(entity)) {
+                    allTargets2.add(entity);
                 }
             }
 
-            allTargets = set;
+            allTargets = allTargets2;
         } else {
             allTargets = Set.of();
         }
@@ -159,7 +159,7 @@ public class Chams extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         allTargets = Set.of();
         if (this.isEnabled()) {
             FboRenderer.getInstance().invalidate();
@@ -170,9 +170,9 @@ public class Chams extends Module {
         if (this.isFlame()) {
             return this.fireColor.getValue();
         } else {
-            String s = this.typeColor.getValue();
+            String typeColor = this.typeColor.getValue();
 
-            return switch (s) {
+            return switch (typeColor) {
                 case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
                 case "Custom" -> this.tintColor.getValue();
                 default -> ColorUtil.getClientColor1(1);
@@ -184,19 +184,19 @@ public class Chams extends Module {
         if (mc.world != null && mc.player != null && !allTargets.isEmpty()) {
             Framebuffer framebuffer = mc.getFramebuffer();
             if (framebuffer != null) {
-                Framebuffer framebuffer1 = this.customFboReference;
-                if (framebuffer1 != null && framebuffer1.getColorAttachmentView() != null) {
-                    FboRenderer fborenderer = FboRenderer.getInstance();
-                    this.priv_vho(fborenderer.params);
-                    fborenderer.params.softenMask = true;
-                    fborenderer.renderFromFbo(framebuffer1, framebuffer.textureWidth, framebuffer.textureHeight);
+                Framebuffer customFboReference = this.customFboReference;
+                if (customFboReference != null && customFboReference.getColorAttachmentView() != null) {
+                    FboRenderer fboRenderer = FboRenderer.getInstance();
+                    this.fillParams(fboRenderer.params);
+                    fboRenderer.params.softenMask = true;
+                    fboRenderer.renderFromFbo(customFboReference, framebuffer.textureWidth, framebuffer.textureHeight);
                 }
             }
         }
     }
 
-    public int patternCode(boolean var1) {
-        return this.priv_uho() | (var1 && !this.isFlame() ? 32 : 0) | speedCode(this.isFlame(), this.fireSpeed.getValue()) << 16;
+    public int patternCode(boolean usesRainbowPattern) {
+        return this.currentStyleId() | (usesRainbowPattern && !this.isFlame() ? 32 : 0) | speedCode(this.isFlame(), this.fireSpeed.getValue()) << 16;
     }
 
     @Override
@@ -209,32 +209,32 @@ public class Chams extends Module {
         FboRenderer.getInstance().invalidate();
     }
 
-    public static boolean isEspTarget(Entity var0) {
-        return allTargets.contains(var0);
+    public static boolean isEspTarget(Entity entity) {
+        return allTargets.contains(entity);
     }
 
-    private static boolean priv_fho(PlayerEntity var0) {
-        return !var0.getEquippedStack(EquipmentSlot.HEAD).isEmpty()
-            || !var0.getEquippedStack(EquipmentSlot.CHEST).isEmpty()
-            || !var0.getEquippedStack(EquipmentSlot.LEGS).isEmpty()
-            || !var0.getEquippedStack(EquipmentSlot.FEET).isEmpty();
+    private static boolean hasArmor(PlayerEntity player) {
+        return !player.getEquippedStack(EquipmentSlot.HEAD).isEmpty()
+            || !player.getEquippedStack(EquipmentSlot.CHEST).isEmpty()
+            || !player.getEquippedStack(EquipmentSlot.LEGS).isEmpty()
+            || !player.getEquippedStack(EquipmentSlot.FEET).isEmpty();
     }
 
-    private int priv_uho() {
+    private int currentStyleId() {
         return styleId(this.style.getValue());
     }
 
-    private boolean priv_gho(LivingEntity var1) {
-        Vec3d vec3d = mc.player.getEyePos();
-        Box box = var1.getBoundingBox();
-        Vec3d vec3d1 = box.getCenter();
-        Vec3d[] avec3d = new Vec3d[]{
-            vec3d1, var1.getEyePos(), new Vec3d(vec3d1.x, box.minY + (box.maxY - box.minY) * 0.15, vec3d1.z)
+    private boolean isVisible(LivingEntity living) {
+        Vec3d eyePos = mc.player.getEyePos();
+        Box box = living.getBoundingBox();
+        Vec3d center = box.getCenter();
+        Vec3d[] vecs = new Vec3d[]{
+            center, living.getEyePos(), new Vec3d(center.x, box.minY + (box.maxY - box.minY) * 0.15, center.z)
         };
 
-        for (Vec3d vec3d2 : avec3d) {
-            BlockHitResult blockhitresult = mc.world.raycast(new RaycastContext(vec3d, vec3d2, ShapeType.COLLIDER, FluidHandling.NONE, mc.player));
-            if (blockhitresult.getType() == Type.MISS) {
+        for (Vec3d vec : vecs) {
+            BlockHitResult hit = mc.world.raycast(new RaycastContext(eyePos, vec, ShapeType.COLLIDER, FluidHandling.NONE, mc.player));
+            if (hit.getType() == Type.MISS) {
                 return false;
             }
         }
@@ -242,54 +242,54 @@ public class Chams extends Module {
         return true;
     }
 
-    private void priv_vho(ShaderEspOutlinePipeline.Params var1) {
-        var1.color = this.getColor();
-        var1.friendEnabled = this.friendColor.getValue();
-        var1.friendColor = this.friendTint.getValue();
-        var1.opacity = this.opacity.getValue();
-        var1.saturation = this.saturation.getValue();
-        var1.glowEnabled = this.glow.getValue();
-        var1.glowRadius = this.glowRadius.getValue();
-        var1.glowStrength = this.glowStrength.getValue();
-        var1.glowFalloff = this.glowFalloff.getValue();
-        var1.fillEnabled = this.fill.getValue();
-        var1.fillOpacity = this.fillOpacity.getValue();
-        var1.innerGlow = this.innerGlow.getValue();
-        var1.outlineEnabled = this.outline.getValue();
-        var1.outlineMode = this.outlineMode.getIndex();
-        var1.outlineWidth = this.outlineWidth.getValue().intValue();
-        var1.outlineStrength = this.outlineStrength.getValue();
-        var1.outlineWhite = this.outlineWhite.getValue();
-        var1.pulseEnabled = this.pulse.getValue();
-        var1.pulseSpeed = this.pulseSpeed.getValue();
-        var1.pulseAmount = this.pulseAmount.getValue();
+    private void fillParams(ShaderEspOutlinePipeline.Params params) {
+        params.color = this.getColor();
+        params.friendEnabled = this.friendColor.getValue();
+        params.friendColor = this.friendTint.getValue();
+        params.opacity = this.opacity.getValue();
+        params.saturation = this.saturation.getValue();
+        params.glowEnabled = this.glow.getValue();
+        params.glowRadius = this.glowRadius.getValue();
+        params.glowStrength = this.glowStrength.getValue();
+        params.glowFalloff = this.glowFalloff.getValue();
+        params.fillEnabled = this.fill.getValue();
+        params.fillOpacity = this.fillOpacity.getValue();
+        params.innerGlow = this.innerGlow.getValue();
+        params.outlineEnabled = this.outline.getValue();
+        params.outlineMode = this.outlineMode.getIndex();
+        params.outlineWidth = this.outlineWidth.getValue().intValue();
+        params.outlineStrength = this.outlineStrength.getValue();
+        params.outlineWhite = this.outlineWhite.getValue();
+        params.pulseEnabled = this.pulse.getValue();
+        params.pulseSpeed = this.pulseSpeed.getValue();
+        params.pulseAmount = this.pulseAmount.getValue();
         if (this.style.is("Outline")) {
-            var1.fillEnabled = false;
-            var1.outlineEnabled = true;
+            params.fillEnabled = false;
+            params.outlineEnabled = true;
         }
 
         if (this.isPatternStyle()) {
-            var1.patternView = ShaderEspArmorRenderer.view();
-            var1.fillEnabled = true;
+            params.patternView = ShaderEspArmorRenderer.view();
+            params.fillEnabled = true;
         }
 
-        var1.shimmerEnabled = this.shimmer.getValue();
-        var1.shimmerWidth = this.shimmerWidth.getValue();
-        var1.shimmerPeriodSec = this.shimmerPeriod.getValue();
-        var1.shimmerBrightness = this.shimmerBrightness.getValue();
+        params.shimmerEnabled = this.shimmer.getValue();
+        params.shimmerWidth = this.shimmerWidth.getValue();
+        params.shimmerPeriodSec = this.shimmerPeriod.getValue();
+        params.shimmerBrightness = this.shimmerBrightness.getValue();
     }
 
-    private boolean priv_oho(Entity var1) {
-        if (var1 == mc.player) {
+    private boolean isValidTarget(Entity entity) {
+        if (entity == mc.player) {
             return this.localPlayer.getValue() && !mc.options.getPerspective().isFirstPerson();
-        } else if (var1.squaredDistanceTo(mc.player) > (double)(this.range.getValue() * this.range.getValue())) {
+        } else if (entity.squaredDistanceTo(mc.player) > (double)(this.range.getValue() * this.range.getValue())) {
             return false;
-        } else if (var1 instanceof ItemEntity) {
+        } else if (entity instanceof ItemEntity) {
             return this.droppedItems.getValue();
         } else {
-            if (var1 instanceof LivingEntity livingentity && livingentity.isAlive() && !livingentity.isInvisible()) {
-                if (livingentity instanceof PlayerEntity playerentity) {
-                    if (playerentity.getCustomName() != null && playerentity.getCustomName().getString().startsWith("Ghost_")) {
+            if (entity instanceof LivingEntity living && living.isAlive() && !living.isInvisible()) {
+                if (living instanceof PlayerEntity player) {
+                    if (player.getCustomName() != null && player.getCustomName().getString().startsWith("Ghost_")) {
                         return false;
                     }
 
@@ -297,14 +297,14 @@ public class Chams extends Module {
                         return false;
                     }
 
-                    if (this.ignoreNaked.getValue() && !priv_fho(playerentity)) {
+                    if (this.ignoreNaked.getValue() && !hasArmor(player)) {
                         return false;
                     }
 
-                    if (this.ignoreFriends.getValue() && Client.get().friendManager().isFriend(playerentity.getName().getString())) {
+                    if (this.ignoreFriends.getValue() && Client.get().friendManager().isFriend(player.getName().getString())) {
                         return false;
                     }
-                } else if (livingentity instanceof Monster) {
+                } else if (living instanceof Monster) {
                     if (!this.hostiles.getValue()) {
                         return false;
                     }
@@ -312,7 +312,7 @@ public class Chams extends Module {
                     return false;
                 }
 
-                return this.throughWalls.getValue() || !this.priv_gho(livingentity);
+                return this.throughWalls.getValue() || !this.isVisible(living);
             }
 
             return false;

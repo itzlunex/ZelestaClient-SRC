@@ -44,48 +44,48 @@ public final class SpawnerRadar extends Module {
     private final BooleanSetting notifications = new BooleanSetting(this, "Notifications", true);
     private final BooleanSetting logToFile = new BooleanSetting(this, "Log to File", true);
     private final ColorSetting spawnerColor = new ColorSetting(this, "Spawner Color", -29873);
-    private final BufferAllocator bufferAllocator = new BufferAllocator(32768);
-    private final ArrayDeque<ChunkPos> arrayDeque = new ArrayDeque<>();
-    private final Set<BlockPos> set = new LinkedHashSet<>();
-    private final Set<BlockPos> set2 = new LinkedHashSet<>();
-    private BlockPos blockPos;
-    private long longValue;
-    private long longValue2;
+    private final BufferAllocator bufferAllocator55 = new BufferAllocator(32768);
+    private final ArrayDeque<ChunkPos> arrayDeque7 = new ArrayDeque<>();
+    private final Set<BlockPos> set23 = new LinkedHashSet<>();
+    private final Set<BlockPos> set24 = new LinkedHashSet<>();
+    private BlockPos pos6;
+    private long longValue43;
+    private long longValue44;
 
     public SpawnerRadar() {
-        new ButtonSetting(this, "Save last waypoint", () -> FinderReport.saveWaypoint("Spawner", this.blockPos, this.spawnerColor.getValue()));
+        new ButtonSetting(this, "Save last waypoint", () -> FinderReport.saveWaypoint("Spawner", this.pos6, this.spawnerColor.getValue()));
         new ButtonSetting(this, "Open spawners.txt", () -> FinderReport.openLog("spawners.txt"));
-        new ButtonSetting(this, "Clear Findings", this::priv_smy);
+        new ButtonSetting(this, "Clear Findings", this::resetState);
     }
 
-    private void priv_smy() {
-        this.arrayDeque.clear();
-        this.set.clear();
-        this.set2.clear();
-        this.blockPos = null;
-        this.longValue = 0L;
-        this.longValue2 = 0L;
+    private void resetState() {
+        this.arrayDeque7.clear();
+        this.set23.clear();
+        this.set24.clear();
+        this.pos6 = null;
+        this.longValue43 = 0L;
+        this.longValue44 = 0L;
     }
 
-    private String priv_zmy(MobSpawnerBlockEntity var1) {
-        return var1.toInitialChunkDataNbt(mc.world.getRegistryManager())
+    private String spawnerEntityId(MobSpawnerBlockEntity mobSpawnerBlockEntity) {
+        return mobSpawnerBlockEntity.toInitialChunkDataNbt(mc.world.getRegistryManager())
             .getCompoundOrEmpty("SpawnData")
             .getCompoundOrEmpty("entity")
             .getString("id", "")
             .replace("minecraft:", "");
     }
 
-    private String priv_rmy(MobSpawnerBlockEntity var1, BlockPos var2) {
+    private String spawnerEntityName(MobSpawnerBlockEntity mobSpawnerBlockEntity, BlockPos pos) {
         try {
-            Entity entity = var1.getLogic().getRenderedEntity(mc.world, var2);
-            if (entity != null) {
-                String s1 = entity.getName().getString();
+            Entity renderedEntity = mobSpawnerBlockEntity.getLogic().getRenderedEntity(mc.world, pos);
+            if (renderedEntity != null) {
+                String s1 = renderedEntity.getName().getString();
                 return s1 + " spawner";
             }
-        } catch (RuntimeException var8) {
+        } catch (RuntimeException runtimeException) {
         }
 
-        String s3 = this.priv_zmy(var1);
+        String s3 = this.spawnerEntityId(mobSpawnerBlockEntity);
         if (s3.isEmpty()) {
             return "Spawner";
         } else {
@@ -97,56 +97,56 @@ public final class SpawnerRadar extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.world != null && mc.player != null) {
-            long i = System.currentTimeMillis();
-            if (this.arrayDeque.isEmpty() && i >= this.longValue) {
-                this.longValue = i + 2500L;
-                this.set.removeIf(var0 -> !(mc.world.getBlockEntity(var0) instanceof MobSpawnerBlockEntity));
-                ChunkPos chunkpos = mc.player.getChunkPos();
+            long now = System.currentTimeMillis();
+            if (this.arrayDeque7.isEmpty() && now >= this.longValue43) {
+                this.longValue43 = now + 2500L;
+                this.set23.removeIf(pos -> !(mc.world.getBlockEntity(pos) instanceof MobSpawnerBlockEntity));
+                ChunkPos chunkPos = mc.player.getChunkPos();
                 int j = Math.min(this.radarRangeChunks.getValue().intValue(), (Integer)mc.options.getViewDistance().getValue());
 
                 for (int k = -j; k <= j; k++) {
                     for (int l = -j; l <= j; l++) {
-                        this.arrayDeque.addLast(new ChunkPos(chunkpos.x + k, chunkpos.z + l));
+                        this.arrayDeque7.addLast(new ChunkPos(chunkPos.x + k, chunkPos.z + l));
                     }
                 }
             }
 
-            for (int i1 = 0; i1 < 12 && !this.arrayDeque.isEmpty(); i1++) {
-                ChunkPos chunkpos1 = this.arrayDeque.removeFirst();
-                WorldChunk worldchunk = mc.world.getChunkManager().getWorldChunk(chunkpos1.x, chunkpos1.z);
-                if (worldchunk != null) {
-                    for (Entry entry : worldchunk.getBlockEntities().entrySet()) {
+            for (int i1 = 0; i1 < 12 && !this.arrayDeque7.isEmpty(); i1++) {
+                ChunkPos chunkPos = this.arrayDeque7.removeFirst();
+                WorldChunk worldChunk = mc.world.getChunkManager().getWorldChunk(chunkPos.x, chunkPos.z);
+                if (worldChunk != null) {
+                    for (Entry entry : worldChunk.getBlockEntities().entrySet()) {
                         Object val = entry.getValue();
-                        if (val instanceof MobSpawnerBlockEntity mobspawnerblockentity) {
-                            BlockPos blockpos = ((BlockPos)entry.getKey()).toImmutable();
-                            if (!this.set.contains(blockpos) && !this.set2.contains(blockpos)) {
+                        if (val instanceof MobSpawnerBlockEntity mobSpawnerBlockEntity) {
+                            BlockPos lastFinding = ((BlockPos)entry.getKey()).toImmutable();
+                            if (!this.set23.contains(lastFinding) && !this.set24.contains(lastFinding)) {
                                 if (this.hideNatural.getValue()) {
-                                    if (!NaturalBlocks.loadedAround(mc.world, blockpos)) {
+                                    if (!NaturalBlocks.loadedAround(mc.world, lastFinding)) {
                                         continue;
                                     }
 
-                                    if (NaturalBlocks.natural(mc.world, this.priv_zmy(mobspawnerblockentity), blockpos)) {
-                                        this.set2.add(blockpos);
+                                    if (NaturalBlocks.natural(mc.world, this.spawnerEntityId(mobSpawnerBlockEntity), lastFinding)) {
+                                        this.set24.add(lastFinding);
                                         continue;
                                     }
                                 }
 
-                                this.set.add(blockpos);
-                                String s = this.priv_rmy(mobspawnerblockentity, blockpos);
-                                this.blockPos = blockpos;
-                                String s1 = s + " at " + FinderReport.coordinates(blockpos);
-                                if (i >= this.longValue2) {
-                                    this.longValue2 = i + 850L;
-                                    FinderReport.announce("Spawner Radar", s1, this.notifications.getValue());
+                                this.set23.add(lastFinding);
+                                String s = this.spawnerEntityName(mobSpawnerBlockEntity, lastFinding);
+                                this.pos6 = lastFinding;
+                                String renderer = s + " at " + FinderReport.coordinates(lastFinding);
+                                if (now >= this.longValue44) {
+                                    this.longValue44 = now + 850L;
+                                    FinderReport.announce("Spawner Radar", renderer, this.notifications.getValue());
                                     if (this.spawnerSoundAlert.getValue()) {
                                         mc.player.playSound((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), 0.7F, 0.85F);
                                     }
                                 }
 
                                 if (this.logToFile.getValue()) {
-                                    FinderReport.log("spawners.txt", s1);
+                                    FinderReport.log("spawners.txt", renderer);
                                 }
                             }
                         }
@@ -157,28 +157,28 @@ public final class SpawnerRadar extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_smy();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
+    public void onRender3D(RenderEvent renderEvent) {
         if (mc.world != null && mc.player != null) {
-            ArrayList arraylist = new ArrayList();
+            ArrayList list = new ArrayList();
 
-            for (BlockPos blockpos : this.set) {
-                if (blockpos.isWithinDistance(mc.player.getBlockPos(), (double)(this.radarRangeChunks.getValue() * 16.0F + 16.0F))) {
-                    arraylist.add(new Box(blockpos).expand(0.035));
+            for (BlockPos pos : this.set23) {
+                if (pos.isWithinDistance(mc.player.getBlockPos(), (double)(this.radarRangeChunks.getValue() * 16.0F + 16.0F))) {
+                    list.add(new Box(pos).expand(0.035));
                 }
             }
 
-            BoxPipeline.draw(var1, this.bufferAllocator, arraylist, this.spawnerColor.getValue(), true, true, false, 0.0F, 0.0F, 45, 220);
+            BoxPipeline.draw(renderEvent, this.bufferAllocator55, list, this.spawnerColor.getValue(), true, true, false, 0.0F, 0.0F, 45, 220);
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_smy();
+        this.resetState();
     }
 }

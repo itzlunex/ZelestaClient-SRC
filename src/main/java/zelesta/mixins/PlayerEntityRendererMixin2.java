@@ -26,18 +26,18 @@ public abstract class PlayerEntityRendererMixin2 {
         method = {"updateRenderState"},
         at = {@At("TAIL")}
     )
-    private void zelesta$cars_mountState(PlayerLikeEntity var1, PlayerEntityRenderState var2, float var3, CallbackInfo var4) {
-        if (CarRenderer.isRider(var2)) {
-            float f = CarController.boarding(var3);
-            float f1 = var2.bodyYaw + var2.relativeHeadYaw;
+    private void zelesta$cars_mountState(PlayerLikeEntity playerLikeEntity, PlayerEntityRenderState playerEntityRenderState, float partialTick, CallbackInfo ci) {
+        if (CarRenderer.isRider(playerEntityRenderState)) {
+            float f = CarController.boarding(partialTick);
+            float f1 = playerEntityRenderState.bodyYaw + playerEntityRenderState.relativeHeadYaw;
             if (CarController.mounted()) {
-                f1 += CarController.cameraYawOffset(var3);
+                f1 += CarController.cameraYawOffset(partialTick);
             }
 
-            var2.bodyYaw = MathHelper.lerpAngleDegrees(f, var2.bodyYaw, CarController.yaw(var3));
-            var2.relativeHeadYaw = Math.clamp(MathHelper.wrapDegrees(f1 - var2.bodyYaw), -80.0F, 80.0F);
-            var2.limbSwingAmplitude *= 1.0F - f;
-            var2.isInSneakingPose = false;
+            playerEntityRenderState.bodyYaw = MathHelper.lerpAngleDegrees(f, playerEntityRenderState.bodyYaw, CarController.yaw(partialTick));
+            playerEntityRenderState.relativeHeadYaw = Math.clamp(MathHelper.wrapDegrees(f1 - playerEntityRenderState.bodyYaw), -80.0F, 80.0F);
+            playerEntityRenderState.limbSwingAmplitude *= 1.0F - f;
+            playerEntityRenderState.isInSneakingPose = false;
         }
     }
 
@@ -46,9 +46,9 @@ public abstract class PlayerEntityRendererMixin2 {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$cars_mountSeat(PlayerEntityRenderState var1, CallbackInfoReturnable<Vec3d> var2) {
-        if (CarRenderer.isRider(var1)) {
-            var2.setReturnValue(((Vec3d)var2.getReturnValue()).add(CarRenderer.riderOffset(CarRenderer.partialTick())));
+    private void zelesta$cars_mountSeat(PlayerEntityRenderState playerEntityRenderState, CallbackInfoReturnable<Vec3d> cir) {
+        if (CarRenderer.isRider(playerEntityRenderState)) {
+            cir.setReturnValue(((Vec3d)cir.getReturnValue()).add(CarRenderer.riderOffset(CarRenderer.partialTick())));
         }
     }
 
@@ -56,24 +56,24 @@ public abstract class PlayerEntityRendererMixin2 {
         method = {"setupTransforms"},
         at = {@At("TAIL")}
     )
-    private void zelesta$cars_mountAttitude(PlayerEntityRenderState var1, MatrixStack var2, float var3, float var4, CallbackInfo var5) {
-        if (CarRenderer.isRider(var1)) {
-            float f = CarRenderer.partialTick();
-            float f1 = CarController.boarding(f);
+    private void zelesta$cars_mountAttitude(PlayerEntityRenderState playerEntityRenderState, MatrixStack matrices, float var3, float var4, CallbackInfo ci) {
+        if (CarRenderer.isRider(playerEntityRenderState)) {
+            float partialTick = CarRenderer.partialTick();
+            float f1 = CarController.boarding(partialTick);
             float f2 = 0.70406246F;
-            var2.translate(0.0F, f2, 0.0F);
-            var2.multiply(RotationAxis.POSITIVE_X.rotation(-CarRenderer.riderPitch(f) * f1 + CarRenderer.riderForward() * f1));
-            var2.multiply(RotationAxis.POSITIVE_Z.rotation(-CarRenderer.riderBank(f) * f1));
-            NamesHelper.Spec nameshelper$spec = CarController.spec();
-            float f3 = nameshelper$spec.riderScale();
-            if (nameshelper$spec.car()) {
-                float f4 = (nameshelper$spec.height() - nameshelper$spec.seat().y - 0.04F) / 1.17F;
+            matrices.translate(0.0F, f2, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotation(-CarRenderer.riderPitch(partialTick) * f1 + CarRenderer.riderForward() * f1));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotation(-CarRenderer.riderBank(partialTick) * f1));
+            NamesHelper.Spec spec = CarController.spec();
+            float f3 = spec.riderScale();
+            if (spec.car()) {
+                float f4 = (spec.height() - spec.seat().y - 0.04F) / 1.17F;
                 f3 = Math.min(f4, f3 * 1.04F) * RealisticCars.get().carScale();
             }
 
             float f5 = 1.0F + (f3 - 1.0F) * f1;
-            var2.scale(f5, f5, f5);
-            var2.translate(0.0F, -f2, 0.0F);
+            matrices.scale(f5, f5, f5);
+            matrices.translate(0.0F, -f2, 0.0F);
         }
     }
 }

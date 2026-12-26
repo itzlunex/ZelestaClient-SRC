@@ -38,7 +38,7 @@ import zelesta.topka.other.utils.combat.ExplosionUtil;
 )
 @Environment(EnvType.CLIENT)
 public class AutoTrap extends AuraModule {
-    private static final double DOUBLE_VALUE = 1.0E-7;
+    private static final double DOUBLE_VALUE_24 = 1.0E-7;
     public final BlockListSetting blocks = new BlockListSetting(this, "Blocks");
     public final ModeSetting trapMode = new ModeSetting(this, "Trap mode", "Cage", "Box", "Head", "Legs");
     public final ModeSetting placeOrder = new ModeSetting(this, "Place order", "Furthest", "Closest");
@@ -53,45 +53,45 @@ public class AutoTrap extends AuraModule {
     }
 
     @Subscribe
-    public void onMotion(MotionEvent var1) {
+    public void onMotion(MotionEvent motionEvent) {
         if (this.consumeUrgentChange()) {
             this.updatePlacement(false);
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        this.trackPacket(var1);
+    public void onPacket(PacketEvent packetEvent) {
+        this.trackPacket(packetEvent);
     }
 
     @Override
-    public boolean usable(ItemStack var1) {
-        return !var1.isEmpty() && var1.getItem() instanceof BlockItem blockitem && this.blocks.resolveBlocks().contains(blockitem.getBlock());
+    public boolean usable(ItemStack stackInHand) {
+        return !stackInHand.isEmpty() && stackInHand.getItem() instanceof BlockItem blockItem && this.blocks.resolveBlocks().contains(blockItem.getBlock());
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.resetPlacement();
     }
 
     @Override
     public List<BlockPos> plannedCells() {
-        PlayerEntity playerentity = mc.world.getPlayers().stream().filter(this::validTarget).min(this.byView()).orElse(null);
-        if (playerentity == null) {
+        PlayerEntity player = mc.world.getPlayers().stream().filter(this::validTarget).min(this.byView()).orElse(null);
+        if (player == null) {
             return List.of();
         } else {
-            Box box = playerentity.getBoundingBox();
-            double d0 = playerentity.isOnGround() ? box.maxY : Math.max(box.minY + 1.0E-7, box.maxY - 0.5);
+            Box box = player.getBoundingBox();
+            double d0 = player.isOnGround() ? box.maxY : Math.max(box.minY + 1.0E-7, box.maxY - 0.5);
             int i = MathHelper.floor(box.minY + 1.0E-7);
             int j = MathHelper.floor(d0 - 1.0E-7);
-            double d1 = playerentity.getY() - playerentity.lastY;
-            int k = !playerentity.isOnGround() && d1 < -0.05 ? Math.min(i, MathHelper.floor(box.minY + d1 + 1.0E-7)) : i;
+            double d1 = player.getY() - player.lastY;
+            int k = !player.isOnGround() && d1 < -0.05 ? Math.min(i, MathHelper.floor(box.minY + d1 + 1.0E-7)) : i;
             boolean flag = this.trapMode.is("Cage");
-            boolean flag1 = this.antiDig.getValue();
-            boolean flag2 = playerentity.handSwinging && playerentity.getPitch() > 45.0F;
-            LinkedHashSet<BlockPos> linkedhashset = new LinkedHashSet<>();
-            LinkedHashSet linkedhashset1 = new LinkedHashSet();
-            LinkedHashSet linkedhashset2 = new LinkedHashSet();
+            boolean antiDig = this.antiDig.getValue();
+            boolean flag2 = player.handSwinging && player.getPitch() > 45.0F;
+            LinkedHashSet<BlockPos> linkedHashSet = new LinkedHashSet<>();
+            LinkedHashSet linkedHashSet2 = new LinkedHashSet();
+            LinkedHashSet linkedHashSet3 = new LinkedHashSet();
             int l = MathHelper.floor(box.minX + 1.0E-7);
             int i1 = MathHelper.floor(box.maxX - 1.0E-7);
             int j1 = MathHelper.floor(box.minZ + 1.0E-7);
@@ -100,93 +100,93 @@ public class AutoTrap extends AuraModule {
             for (int l1 = l; l1 <= i1; l1++) {
                 for (int i2 = j1; i2 <= k1; i2++) {
                     for (int j2 = i; j2 <= j; j2++) {
-                        linkedhashset.add(new BlockPos(l1, j2, i2));
+                        linkedHashSet.add(new BlockPos(l1, j2, i2));
                     }
 
-                    if (flag || flag1) {
-                        BlockPos blockpos1 = new BlockPos(l1, i - 1, i2);
-                        linkedhashset1.add(blockpos1);
+                    if (flag || antiDig) {
+                        BlockPos pos = new BlockPos(l1, i - 1, i2);
+                        linkedHashSet2.add(pos);
                         if (k < i) {
-                            linkedhashset1.add(new BlockPos(l1, k - 1, i2));
+                            linkedHashSet2.add(new BlockPos(l1, k - 1, i2));
                         }
 
-                        if (flag1 && (flag2 || this.isBeingMinedByOther(blockpos1))) {
-                            linkedhashset2.add(blockpos1.down());
+                        if (antiDig && (flag2 || this.isBeingMinedByOther(pos))) {
+                            linkedHashSet3.add(pos.down());
                         }
                     }
                 }
             }
 
-            LinkedHashSet linkedhashset3 = new LinkedHashSet();
+            LinkedHashSet linkedHashSet4 = new LinkedHashSet();
 
-            for (BlockPos blockpos2 : linkedhashset) {
-                if (blockpos2.getY() == j && !this.trapMode.is("Legs")) {
-                    linkedhashset3.add(blockpos2.up());
+            for (BlockPos pos : linkedHashSet) {
+                if (pos.getY() == j && !this.trapMode.is("Legs")) {
+                    linkedHashSet4.add(pos.up());
                 }
 
-                if ((!this.trapMode.is("Head") || blockpos2.getY() >= j) && (!this.trapMode.is("Legs") || blockpos2.getY() <= i)) {
+                if ((!this.trapMode.is("Head") || pos.getY() >= j) && (!this.trapMode.is("Legs") || pos.getY() <= i)) {
                     for (Direction direction : Type.HORIZONTAL) {
-                        BlockPos blockpos = blockpos2.offset(direction);
-                        if (!linkedhashset.contains(blockpos)) {
-                            linkedhashset3.add(blockpos);
+                        BlockPos pos2 = pos.offset(direction);
+                        if (!linkedHashSet.contains(pos2)) {
+                            linkedHashSet4.add(pos2);
                         }
                     }
                 }
             }
 
-            Comparator<BlockPos> comparator = Comparator.comparingDouble(var0 -> mc.player.getEyePos().squaredDistanceTo(var0.toCenterPos()));
+            Comparator<BlockPos> comparator = Comparator.comparingDouble(pos -> mc.player.getEyePos().squaredDistanceTo(pos.toCenterPos()));
             if (this.placeOrder.is("Furthest")) {
                 comparator = comparator.reversed();
             }
 
-            LinkedHashSet linkedhashset4 = new LinkedHashSet<>(this.recentPlacedPositions());
-            LinkedHashSet linkedhashset5 = new LinkedHashSet();
+            LinkedHashSet linkedHashSet5 = new LinkedHashSet<>(this.recentPlacedPositions());
+            LinkedHashSet linkedHashSet6 = new LinkedHashSet();
 
-            for (Object obj3 : linkedhashset1.stream().sorted(comparator).toList()) {
-                this.priv_cdd((BlockPos)obj3, linkedhashset, linkedhashset5, linkedhashset4);
+            for (Object obj3 : linkedHashSet2.stream().sorted(comparator).toList()) {
+                this.addSupportPath((BlockPos)obj3, linkedHashSet, linkedHashSet6, linkedHashSet5);
             }
 
-            for (Object obj4 : linkedhashset2.stream().sorted(comparator).toList()) {
-                this.priv_cdd((BlockPos)obj4, linkedhashset, linkedhashset5, linkedhashset4);
+            for (Object obj4 : linkedHashSet3.stream().sorted(comparator).toList()) {
+                this.addSupportPath((BlockPos)obj4, linkedHashSet, linkedHashSet6, linkedHashSet5);
             }
 
-            for (Object obj5 : linkedhashset3.stream().sorted(comparator).toList()) {
-                this.priv_cdd((BlockPos)obj5, linkedhashset, linkedhashset5, linkedhashset4);
+            for (Object obj5 : linkedHashSet4.stream().sorted(comparator).toList()) {
+                this.addSupportPath((BlockPos)obj5, linkedHashSet, linkedHashSet6, linkedHashSet5);
             }
 
-            return new ArrayList<>(linkedhashset5);
+            return new ArrayList<>(linkedHashSet6);
         }
     }
 
     @Override
-    public boolean canBreakCrystal(EndCrystalEntity var1) {
-        double d0 = (double)ExplosionUtil.damage(var1.getEntityPos(), 6.0F, mc.player, null);
+    public boolean canBreakCrystal(EndCrystalEntity endCrystalEntity) {
+        double d0 = (double)ExplosionUtil.damage(endCrystalEntity.getEntityPos(), 6.0F, mc.player, null);
         return d0 + 4.0 < (double)(mc.player.getHealth() + mc.player.getAbsorptionAmount());
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
-        this.renderPlacement(var1);
+    public void onRender(RenderEvent renderEvent) {
+        this.renderPlacement(renderEvent);
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         this.updatePlacement(false);
         if (this.antiDig.getValue()) {
-            this.tryPrePlaceFloor(this.priv_tdd());
+            this.tryPrePlaceFloor(this.trapPositions());
         }
     }
 
-    private void priv_cdd(BlockPos var1, Set<BlockPos> var2, Set<BlockPos> var3, Set<BlockPos> var4) {
-        if (!var3.contains(var1) && mc.world.getBlockState(var1).isReplaceable()) {
-            if (!this.hasSupport(var1, var4)) {
+    private void addSupportPath(BlockPos pos, Set<BlockPos> set, Set<BlockPos> set2, Set<BlockPos> set3) {
+        if (!set2.contains(pos) && mc.world.getBlockState(pos).isReplaceable()) {
+            if (!this.hasSupport(pos, set3)) {
                 for (Direction direction : Direction.values()) {
                     if (direction != Direction.UP) {
-                        BlockPos blockpos = var1.offset(direction);
-                        if (!var2.contains(blockpos) && mc.world.getBlockState(blockpos).isReplaceable() && this.hasSupport(blockpos, var4)) {
-                            BlockPos blockpos1 = blockpos.toImmutable();
-                            if (var3.add(blockpos1)) {
-                                var4.add(blockpos1);
+                        BlockPos trapPosition = pos.offset(direction);
+                        if (!set.contains(trapPosition) && mc.world.getBlockState(trapPosition).isReplaceable() && this.hasSupport(trapPosition, set3)) {
+                            BlockPos cell = trapPosition.toImmutable();
+                            if (set2.add(cell)) {
+                                set3.add(cell);
                             }
                             break;
                         }
@@ -194,37 +194,37 @@ public class AutoTrap extends AuraModule {
                 }
             }
 
-            BlockPos blockpos2 = var1.toImmutable();
-            if (var3.add(blockpos2)) {
-                var4.add(blockpos2);
+            BlockPos pos2 = pos.toImmutable();
+            if (set2.add(pos2)) {
+                set3.add(pos2);
             }
         }
     }
 
-    private List<BlockPos> priv_tdd() {
+    private List<BlockPos> trapPositions() {
         if (mc.player != null && mc.world != null) {
-            PlayerEntity playerentity = mc.world.getPlayers().stream().filter(this::validTarget).min(this.byView()).orElse(null);
-            if (playerentity == null) {
+            PlayerEntity player = mc.world.getPlayers().stream().filter(this::validTarget).min(this.byView()).orElse(null);
+            if (player == null) {
                 return List.of();
             } else {
-                Box box = playerentity.getBoundingBox();
+                Box box = player.getBoundingBox();
                 int i = MathHelper.floor(box.minY + 1.0E-7);
                 int j = MathHelper.floor(box.minX + 1.0E-7);
                 int k = MathHelper.floor(box.maxX - 1.0E-7);
                 int l = MathHelper.floor(box.minZ + 1.0E-7);
                 int i1 = MathHelper.floor(box.maxZ - 1.0E-7);
-                ArrayList arraylist = new ArrayList();
+                ArrayList list = new ArrayList();
 
                 for (int j1 = j; j1 <= k; j1++) {
                     for (int k1 = l; k1 <= i1; k1++) {
-                        BlockPos blockpos = new BlockPos(j1, i - 1, k1);
-                        if (this.miningProgressByOther(blockpos) >= 7) {
-                            arraylist.add(blockpos);
+                        BlockPos pos = new BlockPos(j1, i - 1, k1);
+                        if (this.miningProgressByOther(pos) >= 7) {
+                            list.add(pos);
                         }
                     }
                 }
 
-                return arraylist;
+                return list;
             }
         } else {
             return List.of();

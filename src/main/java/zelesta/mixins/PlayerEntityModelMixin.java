@@ -18,8 +18,8 @@ public class PlayerEntityModelMixin {
         method = {"setAngles"},
         at = {@At("TAIL")}
     )
-    private void zelesta$onAnglesPosed(PlayerEntityRenderState var1, CallbackInfo var2) {
-        Ghosted.onModelPosed(var1, (PlayerEntityModel)(Object)this);
-        Emotes.onModelPosed(var1, (PlayerEntityModel)(Object)this);
+    private void zelesta$onAnglesPosed(PlayerEntityRenderState playerEntityRenderState, CallbackInfo ci) {
+        Ghosted.onModelPosed(playerEntityRenderState, (PlayerEntityModel)(Object)this);
+        Emotes.onModelPosed(playerEntityRenderState, (PlayerEntityModel)(Object)this);
     }
 }

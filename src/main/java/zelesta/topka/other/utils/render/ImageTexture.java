@@ -11,29 +11,29 @@ import net.minecraft.client.texture.NativeImageBackedTexture;
 
 @Environment(EnvType.CLIENT)
 public class ImageTexture extends NativeImageBackedTexture {
-    public ImageTexture(String var1, NativeImage var2) {
-        super(() -> "zelesta " + var1, var2);
+    public ImageTexture(String text, NativeImage nativeImage) {
+        super(() -> "zelesta " + text, nativeImage);
         this.upload();
     }
 
-    public ImageTexture(String var1, int var2, int var3) {
-        super(() -> "zelesta " + var1, var2, var3, true);
+    public ImageTexture(String text, int var2, int var3) {
+        super(() -> "zelesta " + text, var2, var3, true);
         this.upload();
     }
 
     public ImageTexture filter(boolean var1, boolean var2) {
-        FilterMode filtermode = var1 ? FilterMode.LINEAR : FilterMode.NEAREST;
-        AddressMode addressmode = var2 ? AddressMode.REPEAT : AddressMode.CLAMP_TO_EDGE;
-        this.sampler = RenderSystem.getSamplerCache().get(addressmode, addressmode, filtermode, filtermode, false);
+        FilterMode filterMode = var1 ? FilterMode.LINEAR : FilterMode.NEAREST;
+        AddressMode addressMode = var2 ? AddressMode.REPEAT : AddressMode.CLAMP_TO_EDGE;
+        this.sampler = RenderSystem.getSamplerCache().get(addressMode, addressMode, filterMode, filterMode, false);
         return this;
     }
 
     public NativeImage image() {
-        NativeImage nativeimage = this.getImage();
-        if (nativeimage == null) {
+        NativeImage image = this.getImage();
+        if (image == null) {
             throw new IllegalStateException("Texture is closed");
         } else {
-            return nativeimage;
+            return image;
         }
     }
 

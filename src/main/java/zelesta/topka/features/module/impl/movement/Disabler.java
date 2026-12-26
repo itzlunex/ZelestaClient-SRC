@@ -36,14 +36,14 @@ public class Disabler extends Module {
         return Modules.get(Disabler.class);
     }
 
-    private int priv_jfc(ItemStack var1) {
+    private int depthStriderLevel(ItemStack stack) {
         int i;
-        if (var1.contains(DataComponentTypes.ENCHANTMENTS)) {
+        if (stack.contains(DataComponentTypes.ENCHANTMENTS)) {
             i = mc.world
                 .getRegistryManager()
                 .getOrThrow(RegistryKeys.ENCHANTMENT)
                 .getEntry(Enchantments.RIPTIDE.getValue())
-                .map(var1xx -> EnchantmentHelper.getLevel(var1xx, var1))
+                .map(reference -> EnchantmentHelper.getLevel(reference, stack))
                 .orElse(0);
         } else {
             i = 0;
@@ -53,7 +53,7 @@ public class Disabler extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (nativeModuleGate
             && mc.player != null
             && mc.world != null
@@ -70,8 +70,8 @@ public class Disabler extends Module {
                     break;
                 }
 
-                ItemStack itemstack = mc.player.getInventory().getStack(i);
-                if (itemstack.getItem() instanceof TridentItem && this.priv_jfc(itemstack) > 0) {
+                ItemStack stack = mc.player.getInventory().getStack(i);
+                if (stack.getItem() instanceof TridentItem && this.depthStriderLevel(stack) > 0) {
                     j = i;
                     break;
                 }
@@ -80,9 +80,9 @@ public class Disabler extends Module {
             }
 
             if (j != -1) {
-                int k = mc.player.getInventory().getSelectedSlot();
+                int selectedSlot = mc.player.getInventory().getSelectedSlot();
                 boolean flag;
-                if (k == j) {
+                if (selectedSlot == j) {
                     flag = false;
                 } else {
                     flag = true;
@@ -98,7 +98,7 @@ public class Disabler extends Module {
                 );
                 mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.DOWN));
                 if (flag) {
-                    mc.player.getInventory().setSelectedSlot(k);
+                    mc.player.getInventory().setSelectedSlot(selectedSlot);
                     mc.interactionManager.syncSelectedSlot();
                 }
             }

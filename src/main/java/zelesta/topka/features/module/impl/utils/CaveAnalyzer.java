@@ -35,7 +35,7 @@ import zelesta.topka.other.manager.event_impl.WorldLoadEvent;
 public final class CaveAnalyzer extends Module {
     public final BooleanSetting light = new BooleanSetting(this, "Cave Light", true);
     public final ModeSetting source = new ModeSetting(this, "Caves From", "Seed", "Loaded Chunks").setVisible(this.light::getValue);
-    public final StringSetting seed = new StringSetting(this, "World Seed", "6608149111735331168").setVisible(this::priv_imn);
+    public final StringSetting seed = new StringSetting(this, "World Seed", "6608149111735331168").setVisible(this::usesSeed);
     public final NumberSetting range = new NumberSetting(this, "Range (chunks)", 12.0F, 3.0F, 30.0F, 1.0F).setVisible(this.light::getValue);
     public final NumberSetting below = new NumberSetting(this, "From Y", 48.0F, -48.0F, 64.0F, 1.0F).setVisible(this.light::getValue);
     public final NumberSetting above = new NumberSetting(this, "Down To Y", -64.0F, -64.0F, 48.0F, 1.0F).setVisible(this.light::getValue);
@@ -43,11 +43,11 @@ public final class CaveAnalyzer extends Module {
     public final BooleanSetting narrow = new BooleanSetting(this, "Narrow Tunnels", false).setVisible(this.tunnels::getValue);
     public final BooleanSetting rooms = new BooleanSetting(this, "Dug Rooms", true);
     public final NumberSetting shortest = new NumberSetting(this, "Shortest Tunnel", 12.0F, 8.0F, 80.0F, 1.0F).setVisible(this.tunnels::getValue);
-    public final BooleanSetting alerts = new BooleanSetting(this, "Alerts", true).setVisible(this::priv_umn);
+    public final BooleanSetting alerts = new BooleanSetting(this, "Alerts", true).setVisible(this::isStructureScanEnabled);
     public final BooleanSetting toast = new BooleanSetting(this, "Notifications", true);
-    public final BooleanSetting sound = new BooleanSetting(this, "Sound Alert", true).setVisible(this::priv_umn);
-    public final BooleanSetting log = new BooleanSetting(this, "Log to File", true).setVisible(this::priv_umn);
-    public final ColorSetting dug = new ColorSetting(this, "Dug Color", -15253).setVisible(this::priv_umn);
+    public final BooleanSetting sound = new BooleanSetting(this, "Sound Alert", true).setVisible(this::isStructureScanEnabled);
+    public final BooleanSetting log = new BooleanSetting(this, "Log to File", true).setVisible(this::isStructureScanEnabled);
+    public final ColorSetting dug = new ColorSetting(this, "Dug Color", -15253).setVisible(this::isStructureScanEnabled);
     public final ModeSetting labels = new ModeSetting(this, "Labels", "When You Look", "Always", "Off");
     public final NumberSetting smallest = new NumberSetting(this, "Smallest Cave", 4.0F, 1.0F, 7.0F, 1.0F).setVisible(() -> !this.labels.is("Off"));
     public final NumberSetting most = new NumberSetting(this, "Labels At Once", 4.0F, 1.0F, 12.0F, 1.0F).setVisible(() -> !this.labels.is("Off"));
@@ -57,7 +57,7 @@ public final class CaveAnalyzer extends Module {
     public final NumberSetting strength = new NumberSetting(this, "Strength", 0.6F, 0.15F, 1.0F, 0.05F);
     public final NumberSetting size = new NumberSetting(this, "Size", 1.0F, 0.5F, 2.0F, 0.05F);
     public final NumberSetting maxBoxes = new NumberSetting(this, "Max Boxes", 3000.0F, 500.0F, 12000.0F, 250.0F);
-    private final BufferAllocator bufferAllocator = new BufferAllocator(262144);
+    private final BufferAllocator bufferAllocator52 = new BufferAllocator(262144);
 
     public CaveAnalyzer() {
         new ButtonSetting(
@@ -66,14 +66,14 @@ public final class CaveAnalyzer extends Module {
             () -> FinderReport.saveWaypoint("Dug tunnel", zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.lastFinding(), this.dug.getValue())
         );
         new ButtonSetting(this, "Open caves.txt", () -> FinderReport.openLog("caves.txt"));
-        ClientChunkEvents.CHUNK_LOAD.register((Load)(var1, var2) -> {
-            if (this.isEnabled() && var1 == mc.world) {
-                zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.chunkLoaded(var2);
+        ClientChunkEvents.CHUNK_LOAD.register((Load)(world, worldChunk) -> {
+            if (this.isEnabled() && world == mc.world) {
+                zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.chunkLoaded(worldChunk);
             }
         });
-        ClientChunkEvents.CHUNK_UNLOAD.register((Unload)(var0, var1) -> {
-            if (var0 == mc.world) {
-                zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.chunkUnloaded(var1);
+        ClientChunkEvents.CHUNK_UNLOAD.register((Unload)(world, worldChunk) -> {
+            if (world == mc.world) {
+                zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.chunkUnloaded(worldChunk);
             }
         });
     }
@@ -82,37 +82,37 @@ public final class CaveAnalyzer extends Module {
         return Modules.get(CaveAnalyzer.class);
     }
 
-    private boolean priv_umn() {
+    private boolean isStructureScanEnabled() {
         return this.tunnels.getValue() || this.rooms.getValue();
     }
 
-    private boolean priv_imn() {
-        return this.source.is("Seed") || this.priv_umn();
+    private boolean usesSeed() {
+        return this.source.is("Seed") || this.isStructureScanEnabled();
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.tick(this);
     }
 
     @Subscribe
-    public void onBlockChange(BlockChangeEvent var1) {
-        zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.blockChanged(var1.pos);
+    public void onBlockChange(BlockChangeEvent blockChangeEvent) {
+        zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.blockChanged(blockChangeEvent.pos);
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.stop();
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
+    public void onDisplay(DisplayEvent displayEvent) {
         CaveLights.render(this);
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.draw(var1, this.bufferAllocator, this);
+    public void onRender3D(RenderEvent renderEvent) {
+        zelesta.topka.features.module.impl.utils.cave.CaveAnalyzer.draw(renderEvent, this.bufferAllocator52, this);
     }
 
     @Override

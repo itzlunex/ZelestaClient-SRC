@@ -74,8 +74,8 @@ public enum Theme {
     );
 
     private final String name;
-    private final int intValue;
-    private final int intValue2;
+    private final int rgb;
+    private final int rgb2;
     private final int text;
     private final int textDark;
     private final int rectTwo;
@@ -86,14 +86,14 @@ public enum Theme {
         return this.name;
     }
 
-    private Theme(String var3, int var4, int var5, int var6, int var7, int var8, int var9) {
-        this.name = var3;
-        this.intValue = var4;
-        this.intValue2 = var5;
-        this.text = var6;
-        this.textDark = var7;
-        this.rectTwo = var8;
-        this.textClientC = var9;
+    private Theme(String name, int rgb, int rgb2, int color, int color2, int color3, int rgb3) {
+        this.name = name;
+        this.rgb = rgb;
+        this.rgb2 = rgb2;
+        this.text = color;
+        this.textDark = color2;
+        this.rectTwo = color3;
+        this.textClientC = rgb3;
     }
 
     public int getText() {
@@ -113,10 +113,10 @@ public enum Theme {
     }
 
     public int getRect() {
-        return this == RAINBOW ? -1728053248 | ColorUtil.multDark(ColorUtil.getGlobalRainbow(1.0F), 0.18F) & 16777215 : this.intValue2;
+        return this == RAINBOW ? -1728053248 | ColorUtil.multDark(ColorUtil.getGlobalRainbow(1.0F), 0.18F) & 16777215 : this.rgb2;
     }
 
     public int getClient() {
-        return this == RAINBOW ? ColorUtil.getGlobalRainbow(1.0F) : this.intValue;
+        return this == RAINBOW ? ColorUtil.getGlobalRainbow(1.0F) : this.rgb;
     }
 }

@@ -29,47 +29,47 @@ public class ShieldBreaker extends Module {
     private final BooleanSetting searchInventory = new BooleanSetting(this, "Search inventory", true);
     private final BooleanSetting swapBack = new BooleanSetting(this, "Swap back", true);
     private final NumberSetting delay = new NumberSetting(this, "Delay", 300.0F, 0.0F, 1000.0F, 25.0F);
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
-    private int intValue = -1;
-    private int intValue2 = -1;
-    private int intValue3 = -1;
+    private final CooldownTimer cooldownTimer8 = new CooldownTimer();
+    private int selectedSlot8 = -1;
+    private int intValue28 = -1;
+    private int selectedSlot9 = -1;
 
     public static ShieldBreaker get() {
         return Modules.get(ShieldBreaker.class);
     }
 
-    private void priv_vdu(AttackEvent var1, int var2, PlayerEntity var3, boolean var4) {
-        this.cooldownTimer.reset();
-        int i = mc.player.getInventory().getSelectedSlot();
+    private void breakShield(AttackEvent attackEvent, int axeSlot, PlayerEntity player, boolean var4) {
+        this.cooldownTimer8.reset();
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
         if (var4) {
-            int j = var2 < 9 ? 36 + var2 : var2;
-            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, j, i, SlotActionType.SWAP, mc.player);
+            int j = axeSlot < 9 ? 36 + axeSlot : axeSlot;
+            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, j, selectedSlot, SlotActionType.SWAP, mc.player);
             mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
-            this.intValue2 = j;
-            this.intValue3 = i;
+            this.intValue28 = j;
+            this.selectedSlot9 = selectedSlot;
         } else {
-            mc.player.getInventory().setSelectedSlot(var2);
+            mc.player.getInventory().setSelectedSlot(axeSlot);
             mc.interactionManager.syncSelectedSlot();
-            this.intValue = i;
+            this.selectedSlot8 = selectedSlot;
         }
 
-        mc.interactionManager.attackEntity(mc.player, var3);
+        mc.interactionManager.attackEntity(mc.player, player);
         mc.player.swingHand(Hand.MAIN_HAND);
-        var1.cancel();
+        attackEvent.cancel();
         if (this.swapBack.getValue()) {
             if (var4) {
-                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.intValue2, this.intValue3, SlotActionType.SWAP, mc.player);
-                this.intValue2 = -1;
-                this.intValue3 = -1;
+                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.intValue28, this.selectedSlot9, SlotActionType.SWAP, mc.player);
+                this.intValue28 = -1;
+                this.selectedSlot9 = -1;
             } else {
-                mc.player.getInventory().setSelectedSlot(this.intValue);
+                mc.player.getInventory().setSelectedSlot(this.selectedSlot8);
                 mc.interactionManager.syncSelectedSlot();
-                this.intValue = -1;
+                this.selectedSlot8 = -1;
             }
         }
     }
 
-    private int priv_udu(int var1) {
+    private int findAxeSlot(int var1) {
         for (int i = 0; i < var1; i++) {
             if (mc.player.getInventory().getStack(i).getItem() instanceof AxeItem) {
                 return i;
@@ -80,24 +80,24 @@ public class ShieldBreaker extends Module {
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
+    public void onAttack(AttackEvent attackEvent) {
         if (mc.player != null
             && mc.world != null
             && mc.interactionManager != null
-            && this.cooldownTimer.finished((double)this.delay.getValue().longValue())
-            && var1.getTarget() instanceof PlayerEntity playerentity
-            && playerentity.isAlive()
-            && (!this.onlyWhileBlocking.getValue() || playerentity.isBlocking())) {
-            boolean flag1 = playerentity.getOffHandStack().isOf(Items.SHIELD);
-            boolean flag = playerentity.getMainHandStack().isOf(Items.SHIELD);
-            if ((flag1 || flag) && !(mc.player.getMainHandStack().getItem() instanceof AxeItem)) {
-                int i = this.priv_udu(9);
-                if (i != -1) {
-                    this.priv_vdu(var1, i, playerentity, false);
+            && this.cooldownTimer8.finished((double)this.delay.getValue().longValue())
+            && attackEvent.getTarget() instanceof PlayerEntity player
+            && player.isAlive()
+            && (!this.onlyWhileBlocking.getValue() || player.isBlocking())) {
+            boolean isOf = player.getOffHandStack().isOf(Items.SHIELD);
+            boolean isOf2 = player.getMainHandStack().isOf(Items.SHIELD);
+            if ((isOf || isOf2) && !(mc.player.getMainHandStack().getItem() instanceof AxeItem)) {
+                int axeSlot = this.findAxeSlot(9);
+                if (axeSlot != -1) {
+                    this.breakShield(attackEvent, axeSlot, player, false);
                 } else if (this.searchInventory.getValue()) {
-                    int j = this.priv_udu(36);
-                    if (j != -1) {
-                        this.priv_vdu(var1, j, playerentity, true);
+                    int axeSlot2 = this.findAxeSlot(36);
+                    if (axeSlot2 != -1) {
+                        this.breakShield(attackEvent, axeSlot2, player, true);
                     }
                 }
             }
@@ -107,8 +107,8 @@ public class ShieldBreaker extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.intValue = -1;
-        this.intValue2 = -1;
-        this.intValue3 = -1;
+        this.selectedSlot8 = -1;
+        this.intValue28 = -1;
+        this.selectedSlot9 = -1;
     }
 }

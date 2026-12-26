@@ -11,39 +11,39 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class ModeRow extends SettingRow {
-    private final ButtonSetting buttonSetting;
-    private final Spring spring = new Spring(0.0, 0.2, 1.0);
+    private final ButtonSetting setting7;
+    private final Spring spring9 = new Spring(0.0, 0.2, 1.0);
 
-    public ModeRow(ButtonSetting var1) {
-        super(var1);
-        this.buttonSetting = var1;
+    public ModeRow(ButtonSetting setting) {
+        super(setting);
+        this.setting7 = setting;
     }
 
     @Override
-    public float render(float var1, float var2, float var3, float var4, float var5, float var6, float var7, boolean var8) {
-        this.lastX = var1;
-        this.lastY = var2 + 1.5F * var7;
-        this.lastWidth = var3;
-        float f = 16.0F * var7;
-        boolean flag = MathHelper2.isHovered(var4, var5, var1, this.lastY, var3, f);
-        float f1 = Math.clamp(this.spring.setOwner(flag ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
-        ScrollBar.card(var1, this.lastY, var3, f, ScrollBar.mix(285212671, 536870911, f1), 352321535, var7, var6);
+    public float render(float x, float var2, float lastWidth, float x2, float y, float a, float scale, boolean var8) {
+        this.lastX = x;
+        this.lastY = var2 + 1.5F * scale;
+        this.lastWidth = lastWidth;
+        float lastHeight = 16.0F * scale;
+        boolean flag = MathHelper2.isHovered(x2, y, x, this.lastY, lastWidth, lastHeight);
+        float clamped = Math.clamp(this.spring9.setOwner(flag ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
+        ScrollBar.card(x, this.lastY, lastWidth, lastHeight, ScrollBar.mix(285212671, 536870911, clamped), 352321535, scale, a);
         ScrollBar.center(
             FontRegistry.sf_medium,
-            FontRegistry.sf_medium.fit(this.buttonSetting.getName(), 8.0F * var7, var3 - 10.0F * var7),
-            var1 + var3 / 2.0F,
-            this.lastY + f / 2.0F,
-            8.0F * var7,
-            ScrollBar.tint(ScrollBar.mix(-1107296257, -1, f1), var6)
+            FontRegistry.sf_medium.fit(this.setting7.getName(), 8.0F * scale, lastWidth - 10.0F * scale),
+            x + lastWidth / 2.0F,
+            this.lastY + lastHeight / 2.0F,
+            8.0F * scale,
+            ScrollBar.tint(ScrollBar.mix(-1107296257, -1, clamped), a)
         );
-        this.lastHeight = f;
-        return f + 3.0F * var7;
+        this.lastHeight = lastHeight;
+        return lastHeight + 3.0F * scale;
     }
 
     @Override
-    public boolean mouseClicked(float var1, float var2, int var3, float var4) {
-        if (var3 == 0 && MathHelper2.isHovered(var1, var2, this.lastX, this.lastY, this.lastWidth, this.lastHeight)) {
-            this.buttonSetting.press();
+    public boolean mouseClicked(float x, float y, int var3, float scale) {
+        if (var3 == 0 && MathHelper2.isHovered(x, y, this.lastX, this.lastY, this.lastWidth, this.lastHeight)) {
+            this.setting7.press();
             UiSoundPlayer.button();
             return true;
         } else {

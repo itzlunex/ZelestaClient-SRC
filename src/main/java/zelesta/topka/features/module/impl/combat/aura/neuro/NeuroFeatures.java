@@ -31,9 +31,9 @@ public final class NeuroFeatures {
     private double doubleValue;
     private double doubleValue2;
     private double doubleValue3;
-    private double doubleValue4;
+    private double length;
     private double distance;
-    private double doubleValue5;
+    private double deltaLength;
     private int intValue = 40;
     private int intValue2;
     private boolean flag;
@@ -51,26 +51,26 @@ public final class NeuroFeatures {
         return this.distance;
     }
 
-    private static float priv_wej(NeuroFrame var0, int var1) {
-        return var0.has(var1) ? 1.0F : 0.0F;
+    private static float featureFlag(NeuroFrame neuroFrame, int var1) {
+        return neuroFrame.has(var1) ? 1.0F : 0.0F;
     }
 
     public static float speedNorm(float var0, float var1) {
         return Math.clamp(var0 / Math.max(1.0E-4F, var1), 0.0F, 1.0F);
     }
 
-    public static float[] aimAngles(NeuroFrame var0, float var1) {
-        double d0 = var0.targetX() - var0.playerX();
-        double d1 = var0.targetZ() - var0.playerZ();
-        double d2 = var0.targetY() + (double)(var0.targetHeight() * var1) - (var0.playerY() + (double)var0.eyeHeight());
+    public static float[] aimAngles(NeuroFrame neuroFrame, float aimHeight) {
+        double d0 = neuroFrame.targetX() - neuroFrame.playerX();
+        double d1 = neuroFrame.targetZ() - neuroFrame.playerZ();
+        double d2 = neuroFrame.targetY() + (double)(neuroFrame.targetHeight() * aimHeight) - (neuroFrame.playerY() + (double)neuroFrame.eyeHeight());
         return new float[]{
             wrap((float)(Math.toDegrees(Math.atan2(d1, d0)) - 90.0)), Math.clamp((float)(-Math.toDegrees(Math.atan2(d2, Math.hypot(d0, d1)))), -89.5F, 89.5F)
         };
     }
 
     public static float unsquash(float var0) {
-        float c = Math.clamp(var0, -6.0F, 6.0F);
-        return (float)((double)Math.signum(c) * Math.expm1((double)Math.abs(c)));
+        float clamped = Math.clamp(var0, -6.0F, 6.0F);
+        return (float)((double)Math.signum(clamped) * Math.expm1((double)Math.abs(clamped)));
     }
 
     public static float angleDiff(float var0, float var1) {
@@ -82,16 +82,16 @@ public final class NeuroFeatures {
     }
 
     public float[] policyInputs() {
-        NeuroFrame neuroframe = this.neuroFrame;
-        double d0 = neuroframe.targetX() - neuroframe.playerX();
-        double d1 = neuroframe.targetY() + (double)(neuroframe.targetHeight() * 0.9F) - (neuroframe.playerY() + (double)neuroframe.eyeHeight());
-        double d2 = neuroframe.targetZ() - neuroframe.playerZ();
-        double d3 = Math.hypot(d0, d2);
-        float[] afloat = aimAngles(neuroframe, 0.9F);
+        NeuroFrame neuroFrame = this.neuroFrame;
+        double d0 = neuroFrame.targetX() - neuroFrame.playerX();
+        double d1 = neuroFrame.targetY() + (double)(neuroFrame.targetHeight() * 0.9F) - (neuroFrame.playerY() + (double)neuroFrame.eyeHeight());
+        double d2 = neuroFrame.targetZ() - neuroFrame.playerZ();
+        double length = Math.hypot(d0, d2);
+        float[] afloat = aimAngles(neuroFrame, 0.9F);
         float f = afloat[0];
         float f1 = afloat[1];
-        this.errorYaw = wrap(f - neuroframe.yaw());
-        this.errorPitch = f1 - neuroframe.pitch();
+        this.errorYaw = wrap(f - neuroFrame.yaw());
+        this.errorPitch = f1 - neuroFrame.pitch();
         if (!this.flag) {
             Arrays.fill(this.floatValues3, this.errorYaw);
             Arrays.fill(this.floatValues4, this.errorPitch);
@@ -110,8 +110,8 @@ public final class NeuroFeatures {
 
         this.floatValue = f;
         this.floatValue2 = f1;
-        double d7 = d3 < 1.0E-4 ? 0.0 : d0 / d3;
-        double d4 = d3 < 1.0E-4 ? 1.0 : d2 / d3;
+        double d7 = length < 1.0E-4 ? 0.0 : d0 / length;
+        double d4 = length < 1.0E-4 ? 1.0 : d2 / length;
         double d5 = -d4;
         float[] afloat1 = new float[54];
         int j = 0;
@@ -133,38 +133,38 @@ public final class NeuroFeatures {
         }
 
         afloat1[j++] = (float)this.distance;
-        afloat1[j++] = (float)this.doubleValue4;
-        afloat1[j++] = (float)this.doubleValue5;
+        afloat1[j++] = (float)this.length;
+        afloat1[j++] = (float)this.deltaLength;
         afloat1[j++] = (float)d1;
         afloat1[j++] = (float)(this.doubleValue * d7 + this.doubleValue3 * d4);
         afloat1[j++] = (float)(this.doubleValue * d5 + this.doubleValue3 * d7);
         afloat1[j++] = (float)this.doubleValue2;
-        afloat1[j++] = (float)((double)neuroframe.velocityX() * d7 + (double)neuroframe.velocityZ() * d4);
-        afloat1[j++] = (float)((double)neuroframe.velocityX() * d5 + (double)neuroframe.velocityZ() * d7);
-        afloat1[j++] = neuroframe.velocityY();
-        afloat1[j++] = Math.min(neuroframe.fallDistance(), 8.0F);
-        afloat1[j++] = neuroframe.cooldown();
-        afloat1[j++] = priv_wej(neuroframe, 1);
-        afloat1[j++] = priv_wej(neuroframe, 512);
-        afloat1[j++] = (float)neuroframe.hurt() / 10.0F;
-        afloat1[j++] = (float)neuroframe.targetHurt() / 10.0F;
-        afloat1[j++] = priv_wej(neuroframe, 2);
-        afloat1[j++] = priv_wej(neuroframe, 4);
-        afloat1[j++] = priv_wej(neuroframe, 8);
-        afloat1[j++] = priv_wej(neuroframe, 16);
-        afloat1[j++] = priv_wej(neuroframe, 32);
-        afloat1[j++] = priv_wej(neuroframe, 64);
-        afloat1[j++] = priv_wej(neuroframe, 128);
+        afloat1[j++] = (float)((double)neuroFrame.velocityX() * d7 + (double)neuroFrame.velocityZ() * d4);
+        afloat1[j++] = (float)((double)neuroFrame.velocityX() * d5 + (double)neuroFrame.velocityZ() * d7);
+        afloat1[j++] = neuroFrame.velocityY();
+        afloat1[j++] = Math.min(neuroFrame.fallDistance(), 8.0F);
+        afloat1[j++] = neuroFrame.cooldown();
+        afloat1[j++] = featureFlag(neuroFrame, 1);
+        afloat1[j++] = featureFlag(neuroFrame, 512);
+        afloat1[j++] = (float)neuroFrame.hurt() / 10.0F;
+        afloat1[j++] = (float)neuroFrame.targetHurt() / 10.0F;
+        afloat1[j++] = featureFlag(neuroFrame, 2);
+        afloat1[j++] = featureFlag(neuroFrame, 4);
+        afloat1[j++] = featureFlag(neuroFrame, 8);
+        afloat1[j++] = featureFlag(neuroFrame, 16);
+        afloat1[j++] = featureFlag(neuroFrame, 32);
+        afloat1[j++] = featureFlag(neuroFrame, 64);
+        afloat1[j++] = featureFlag(neuroFrame, 128);
         afloat1[j++] = (float)this.intValue / 20.0F;
         afloat1[j++] = (float)this.intValue2 / 10.0F;
-        afloat1[j++] = priv_wej(neuroframe, 1024);
-        afloat1[j++] = priv_wej(neuroframe, 2048);
-        afloat1[j++] = priv_wej(neuroframe, 4096);
-        afloat1[j++] = priv_wej(neuroframe, 8192);
-        afloat1[j++] = priv_wej(neuroframe, 16384);
-        afloat1[j++] = priv_wej(neuroframe, 32768);
-        boolean flagx = neuroframe.has(65536);
-        double d6 = Math.toRadians((double)wrap(neuroframe.targetYaw() - (f + 180.0F)));
+        afloat1[j++] = featureFlag(neuroFrame, 1024);
+        afloat1[j++] = featureFlag(neuroFrame, 2048);
+        afloat1[j++] = featureFlag(neuroFrame, 4096);
+        afloat1[j++] = featureFlag(neuroFrame, 8192);
+        afloat1[j++] = featureFlag(neuroFrame, 16384);
+        afloat1[j++] = featureFlag(neuroFrame, 32768);
+        boolean flagx = neuroFrame.has(65536);
+        double d6 = Math.toRadians((double)wrap(neuroFrame.targetYaw() - (f + 180.0F)));
         afloat1[j++] = flagx ? (float)Math.sin(d6) : 0.0F;
         afloat1[j++] = flagx ? (float)Math.cos(d6) : 0.0F;
         afloat1[j] = flagx ? 1.0F : 0.0F;
@@ -179,21 +179,21 @@ public final class NeuroFeatures {
         return this.errorPitch;
     }
 
-    public static float squash(float var0) {
-        return (float)((double)Math.signum(var0) * Math.log1p((double)Math.abs(var0)));
+    public static float squash(float errorYaw) {
+        return (float)((double)Math.signum(errorYaw) * Math.log1p((double)Math.abs(errorYaw)));
     }
 
     public float errorYaw() {
         return this.errorYaw;
     }
 
-    public void observe(NeuroFrame var1) {
-        NeuroFrame neuroframe = this.neuroFrame;
-        if (neuroframe == null) {
+    public void observe(NeuroFrame neuroFrame) {
+        NeuroFrame neuroFrame2 = this.neuroFrame;
+        if (neuroFrame2 == null) {
             Arrays.fill(this.floatValues, 0.0F);
             Arrays.fill(this.floatValues2, 0.0F);
             this.doubleValue = this.doubleValue2 = this.doubleValue3 = 0.0;
-            this.doubleValue5 = 0.0;
+            this.deltaLength = 0.0;
             this.intValue = 40;
             this.intValue2 = 0;
             this.flag = false;
@@ -203,37 +203,37 @@ public final class NeuroFeatures {
                 this.floatValues2[i] = this.floatValues2[i - 1];
             }
 
-            this.floatValues[0] = wrap(var1.yaw() - neuroframe.yaw());
-            this.floatValues2[0] = var1.pitch() - neuroframe.pitch();
-            this.doubleValue = var1.targetX() - neuroframe.targetX();
-            this.doubleValue2 = var1.targetY() - neuroframe.targetY();
-            this.doubleValue3 = var1.targetZ() - neuroframe.targetZ();
+            this.floatValues[0] = wrap(neuroFrame.yaw() - neuroFrame2.yaw());
+            this.floatValues2[0] = neuroFrame.pitch() - neuroFrame2.pitch();
+            this.doubleValue = neuroFrame.targetX() - neuroFrame2.targetX();
+            this.doubleValue2 = neuroFrame.targetY() - neuroFrame2.targetY();
+            this.doubleValue3 = neuroFrame.targetZ() - neuroFrame2.targetZ();
         }
 
-        double d3 = var1.targetX() - var1.playerX();
-        double d0 = var1.targetZ() - var1.playerZ();
-        double d1 = Math.hypot(d3, d0);
-        double d2 = var1.targetY() + (double)var1.targetHeight() * 0.5 - (var1.playerY() + (double)var1.eyeHeight());
-        if (neuroframe != null) {
-            this.doubleValue5 = this.doubleValue4 - d1;
+        double d3 = neuroFrame.targetX() - neuroFrame.playerX();
+        double d0 = neuroFrame.targetZ() - neuroFrame.playerZ();
+        double length = Math.hypot(d3, d0);
+        double d2 = neuroFrame.targetY() + (double)neuroFrame.targetHeight() * 0.5 - (neuroFrame.playerY() + (double)neuroFrame.eyeHeight());
+        if (neuroFrame2 != null) {
+            this.deltaLength = this.length - length;
         }
 
-        this.doubleValue4 = d1;
-        this.distance = Math.sqrt(d1 * d1 + d2 * d2);
-        this.intValue = var1.has(256) ? 0 : Math.min(this.intValue + 1, 40);
-        this.intValue2 = var1.has(1) ? 0 : Math.min(this.intValue2 + 1, 20);
-        this.neuroFrame = var1;
+        this.length = length;
+        this.distance = Math.sqrt(length * length + d2 * d2);
+        this.intValue = neuroFrame.has(256) ? 0 : Math.min(this.intValue + 1, 40);
+        this.intValue2 = neuroFrame.has(1) ? 0 : Math.min(this.intValue2 + 1, 20);
+        this.neuroFrame = neuroFrame;
     }
 
-    public static float[] rayHit(NeuroFrame var0) {
-        double d0 = Math.toRadians((double)var0.yaw());
-        double d1 = Math.toRadians((double)var0.pitch());
-        double d2 = Math.cos(d1);
-        double[] adouble = new double[]{-Math.sin(d0) * d2, -Math.sin(d1), Math.cos(d0) * d2};
-        double[] adouble1 = new double[]{var0.playerX(), var0.playerY() + (double)var0.eyeHeight(), var0.playerZ()};
-        double d3 = (double)var0.targetWidth() / 2.0;
-        double[] adouble2 = new double[]{var0.targetX() - d3, var0.targetY(), var0.targetZ() - d3};
-        double[] adouble3 = new double[]{var0.targetX() + d3, var0.targetY() + (double)var0.targetHeight(), var0.targetZ() + d3};
+    public static float[] rayHit(NeuroFrame neuroFrame) {
+        double d0 = Math.toRadians((double)neuroFrame.yaw());
+        double d1 = Math.toRadians((double)neuroFrame.pitch());
+        double cos = Math.cos(d1);
+        double[] adouble = new double[]{-Math.sin(d0) * cos, -Math.sin(d1), Math.cos(d0) * cos};
+        double[] adouble1 = new double[]{neuroFrame.playerX(), neuroFrame.playerY() + (double)neuroFrame.eyeHeight(), neuroFrame.playerZ()};
+        double d3 = (double)neuroFrame.targetWidth() / 2.0;
+        double[] adouble2 = new double[]{neuroFrame.targetX() - d3, neuroFrame.targetY(), neuroFrame.targetZ() - d3};
+        double[] adouble3 = new double[]{neuroFrame.targetX() + d3, neuroFrame.targetY() + (double)neuroFrame.targetHeight(), neuroFrame.targetZ() + d3};
         double d4 = 0.0;
         double d5 = 6.0;
 
@@ -256,13 +256,13 @@ public final class NeuroFeatures {
         if (d4 <= 0.0) {
             return null;
         } else {
-            double d12 = var0.targetX() - var0.playerX();
-            double d7 = var0.targetZ() - var0.playerZ();
-            double d9 = Math.max(1.0E-4, Math.hypot(d12, d7));
-            double d10 = adouble1[0] + adouble[0] * d4 - var0.targetX();
-            double d11 = adouble1[2] + adouble[2] * d4 - var0.targetZ();
-            float f = (float)((-d10 * d7 + d11 * d12) / d9 / (double)Math.max(var0.targetWidth(), 0.1F));
-            float f1 = (float)((adouble1[1] + adouble[1] * d4 - var0.targetY()) / (double)var0.targetHeight());
+            double d12 = neuroFrame.targetX() - neuroFrame.playerX();
+            double d7 = neuroFrame.targetZ() - neuroFrame.playerZ();
+            double length = Math.max(1.0E-4, Math.hypot(d12, d7));
+            double d10 = adouble1[0] + adouble[0] * d4 - neuroFrame.targetX();
+            double d11 = adouble1[2] + adouble[2] * d4 - neuroFrame.targetZ();
+            float f = (float)((-d10 * d7 + d11 * d12) / length / (double)Math.max(neuroFrame.targetWidth(), 0.1F));
+            float f1 = (float)((adouble1[1] + adouble[1] * d4 - neuroFrame.targetY()) / (double)neuroFrame.targetHeight());
             return new float[]{f, f1};
         }
     }

@@ -28,19 +28,19 @@ public class TimerModule extends Module {
     private final NumberSetting speed = new NumberSetting(this, "Speed", 1.5F, 0.1F, 5.0F, 0.1F).setVisible(() -> !this.mode.is("Matrix"));
     private final BooleanSetting smart = new BooleanSetting(this, "Smart", true).setVisible(() -> this.mode.is("Smart"));
     private final ModeSetting onFlag = new ModeSetting(this, "On flag", "Reset", "Disable", "None").setVisible(() -> this.mode.is("Matrix"));
-    private long longValue = 0L;
-    private long longValue2 = System.currentTimeMillis();
-    private float floatValue = 0.0F;
+    private long longValue13 = 0L;
+    private long lastTime18 = System.currentTimeMillis();
+    private float floatValue9 = 0.0F;
 
     public static TimerModule get() {
         return Modules.get(TimerModule.class);
     }
 
-    private void priv_aafx() {
-        if (MovementUtil.isMoving() && this.floatValue > 0.0F) {
-            float f = MathHelper.clamp(0.1F * this.speed.getValue() - 0.1F, 0.0F, 1.0F);
-            this.floatValue = MathHelper.clamp(this.floatValue - f, 0.0F, 1.0F);
-            if (this.floatValue <= 0.0F) {
+    private void tickTimer() {
+        if (MovementUtil.isMoving() && this.floatValue9 > 0.0F) {
+            float clamped = MathHelper.clamp(0.1F * this.speed.getValue() - 0.1F, 0.0F, 1.0F);
+            this.floatValue9 = MathHelper.clamp(this.floatValue9 - clamped, 0.0F, 1.0F);
+            if (this.floatValue9 <= 0.0F) {
                 TimerSpeedImpl.resetSpeed();
                 this.setEnabled(false);
                 return;
@@ -50,40 +50,40 @@ public class TimerModule extends Module {
         } else {
             TimerSpeedImpl.resetSpeed();
             if (!MovementUtil.isMoving()) {
-                this.floatValue = MathHelper.clamp(this.floatValue + 0.025F, 0.0F, 1.0F);
+                this.floatValue9 = MathHelper.clamp(this.floatValue9 + 0.025F, 0.0F, 1.0F);
             }
         }
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
             if (this.mode.is("Normal")) {
                 TimerSpeedImpl.setSpeed(this.speed.getValue());
             } else if (this.mode.is("Smart")) {
-                float f = this.speed.getValue();
+                float speed = this.speed.getValue();
                 if (this.smart.getValue()) {
-                    float f1 = Math.min(f, 25.0F / (float)Math.max(mc.player.age % 20, 1) * 20.0F);
-                    f = Math.max(0.5F, Math.min(f1, f));
+                    float f1 = Math.min(speed, 25.0F / (float)Math.max(mc.player.age % 20, 1) * 20.0F);
+                    speed = Math.max(0.5F, Math.min(f1, speed));
                 }
 
-                TimerSpeedImpl.setSpeed(f);
+                TimerSpeedImpl.setSpeed(speed);
             } else if (this.mode.is("Matrix")) {
-                this.priv_aafx();
+                this.tickTimer();
             }
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (this.mode.is("Matrix") && mc.player != null && var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-            String s = this.onFlag.getValue();
-            switch (s) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (this.mode.is("Matrix") && mc.player != null && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+            String onFlag = this.onFlag.getValue();
+            switch (onFlag) {
                 case "Disable":
                     this.setEnabled(false);
                     break;
                 case "Reset":
-                    this.floatValue = 0.0F;
+                    this.floatValue9 = 0.0F;
             }
         }
     }
@@ -91,15 +91,15 @@ public class TimerModule extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.longValue = 0L;
+        this.longValue13 = 0L;
         TimerSpeedImpl.resetSpeed();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.longValue = 0L;
-        this.longValue2 = System.currentTimeMillis();
+        this.longValue13 = 0L;
+        this.lastTime18 = System.currentTimeMillis();
         if (this.mode.is("Normal")) {
             TimerSpeedImpl.setSpeed(this.speed.getValue());
         }

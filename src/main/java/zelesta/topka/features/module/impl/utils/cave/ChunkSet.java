@@ -11,10 +11,10 @@ public final class ChunkSet {
     private final Long2LongLinkedOpenHashMap long2LongLinkedOpenHashMap = new Long2LongLinkedOpenHashMap();
     private String text = "";
 
-    public void add(ChunkSet.Data_ri var1) {
-        if (var1.cubes != 0L) {
-            long i = BaseSites.key(var1.x, var1.layer, var1.z);
-            this.long2LongLinkedOpenHashMap.putAndMoveToLast(i, this.long2LongLinkedOpenHashMap.get(i) | var1.cubes);
+    public void add(ChunkSet.Data_ri data) {
+        if (data.cubes != 0L) {
+            long i = BaseSites.key(data.x, data.layer, data.z);
+            this.long2LongLinkedOpenHashMap.putAndMoveToLast(i, this.long2LongLinkedOpenHashMap.get(i) | data.cubes);
             if (this.long2LongLinkedOpenHashMap.size() > 120000) {
                 this.long2LongLinkedOpenHashMap.removeFirstLong();
             }
@@ -25,19 +25,19 @@ public final class ChunkSet {
         return 1L << var1 * 16 + var2 * 4 + var0;
     }
 
-    public boolean complete(int var1, int var2, int var3) {
-        return this.long2LongLinkedOpenHashMap.get(BaseSites.key(var1, var2, var3)) == -1L;
+    public boolean complete(int sx, int sy, int sz) {
+        return this.long2LongLinkedOpenHashMap.get(BaseSites.key(sx, sy, sz)) == -1L;
     }
 
-    public boolean has(int var1, int var2, int var3) {
-        long i = this.long2LongLinkedOpenHashMap.get(BaseSites.key(var1 >> 2, var2, var3 >> 2));
+    public boolean has(int var1, int sy, int var3) {
+        long i = this.long2LongLinkedOpenHashMap.get(BaseSites.key(var1 >> 2, sy, var3 >> 2));
         long j = 281479271743489L * bit(var1 & 3, 0, var3 & 3);
         return (i & j) == j;
     }
 
-    public void world(String var1) {
-        if (!var1.equals(this.text)) {
-            this.text = var1;
+    public void world(String text) {
+        if (!text.equals(this.text)) {
+            this.text = text;
             this.long2LongLinkedOpenHashMap.clear();
         }
     }

@@ -58,12 +58,12 @@ import zelesta.topka.other.utils.other.LegacyTimer;
 )
 @Environment(EnvType.CLIENT)
 public class AutoGApple extends Module {
-    private static final long LONG_VALUE = 1000L;
-    private static final long LONG_VALUE_2 = 100L;
-    private static final int INT_VALUE = 45;
+    private static final long LONG_VALUE_5 = 1000L;
+    private static final long LONG_VALUE_6 = 100L;
+    private static final int INT_VALUE_19 = 45;
     private static final Logger LOGGER = LoggerFactory.getLogger(AutoGApple.class);
-    private static final Executor EXECUTOR = Executors.newSingleThreadExecutor(var0 -> {
-        Thread thread = new Thread(var0, "Auto GApple diagnostics");
+    private static final Executor EXECUTOR = Executors.newSingleThreadExecutor(action -> {
+        Thread thread = new Thread(action, "Auto GApple diagnostics");
         thread.setDaemon(true);
         return thread;
     });
@@ -79,25 +79,25 @@ public class AutoGApple extends Module {
     private final BooleanSetting diagnostics = new BooleanSetting(this, "Diagnostics", false);
     private final LegacyTimer legacyTimer = new LegacyTimer();
     private final LegacyTimer legacyTimer2 = new LegacyTimer();
-    private int intValue = -1;
-    private int intValue2 = -1;
+    private int selectedSlot3 = -1;
+    private int gappleSlot = -1;
     private int eatTicks;
-    private int intValue3;
-    private boolean flag;
-    private boolean flag2;
-    private boolean flag3;
-    private boolean flag4;
-    private boolean flag5;
+    private int count;
+    private boolean flag11;
+    private boolean flag12;
+    private boolean flag13;
+    private boolean flag14;
+    private boolean flag15;
     private Item item;
-    private Hand hand;
+    private Hand offHand;
     private final UUID uuid = UUID.randomUUID();
-    private int intValue4;
-    private int intValue5 = -1;
-    private int intValue6 = -1;
-    private Identifier identifier;
-    private long longValue;
-    private long longValue2;
-    private volatile boolean flag6;
+    private int intValue10;
+    private int gappleSlot2 = -1;
+    private int sequence = -1;
+    private Identifier group;
+    private long lastTime5;
+    private long lastTime6;
+    private volatile boolean flag16;
 
     public static AutoGApple get() {
         return Modules.get(AutoGApple.class);
@@ -107,25 +107,25 @@ public class AutoGApple extends Module {
         return this.isEating()
             && mc.player != null
             && mc.player.isUsingItem()
-            && mc.player.getActiveHand() == this.hand
+            && mc.player.getActiveHand() == this.offHand
             && mc.player.getActiveItem().isOf(this.item);
     }
 
     public boolean isEating() {
-        return this.hand != null;
+        return this.offHand != null;
     }
 
-    private boolean priv_gcv() {
+    private boolean isEatingGapple() {
         return this.isUsingGapple() && mc.player.getItemUseTimeLeft() > 0;
     }
 
-    private int priv_pcv() {
+    private int findGappleSlot() {
         if (mc.player == null) {
             return -1;
         } else {
             for (int i = 0; i < 9; i++) {
-                ItemStack itemstack = mc.player.getInventory().getStack(i);
-                if (this.priv_fcv(itemstack)) {
+                ItemStack stack = mc.player.getInventory().getStack(i);
+                if (this.isGapple(stack)) {
                     return i;
                 }
             }
@@ -134,262 +134,262 @@ public class AutoGApple extends Module {
         }
     }
 
-    private boolean priv_aacv() {
-        return this.intValue5 != -1
+    private boolean isDiagnosticActive() {
+        return this.gappleSlot2 != -1
             && this.diagnostics.getValue()
-            && !this.flag6
-            && (this.longValue2 == 0L || System.nanoTime() - this.longValue2 < TimeUnit.SECONDS.toNanos(2L));
+            && !this.flag16
+            && (this.lastTime6 == 0L || System.nanoTime() - this.lastTime6 < TimeUnit.SECONDS.toNanos(2L));
     }
 
-    private void priv_bbcv(String var1) {
-        this.priv_acw(var1, System.nanoTime());
+    private void log(String text) {
+        this.writeLog(text, System.nanoTime());
     }
 
-    private void priv_wcv() {
+    private void resetState() {
         this.eatTicks = 0;
-        this.hand = null;
+        this.offHand = null;
         this.item = null;
-        this.intValue2 = -1;
-        this.intValue = -1;
-        this.flag = false;
-        this.flag2 = false;
-        this.flag3 = false;
-        this.flag4 = false;
+        this.gappleSlot = -1;
+        this.selectedSlot3 = -1;
+        this.flag11 = false;
+        this.flag12 = false;
+        this.flag13 = false;
+        this.flag14 = false;
     }
 
-    private String priv_bcw() {
-        int k = this.eatTicks;
-        boolean flag2x = mc.player.isUsingItem();
+    private String describeState() {
+        int eatTicks = this.eatTicks;
+        boolean isUsingItem = mc.player.isUsingItem();
         String s2 = String.valueOf(mc.player.getActiveHand());
-        int l = mc.player.getItemUseTimeLeft();
-        String s3 = priv_tcw(mc.player.getOffHandStack());
-        float f1 = mc.player.getAbsorptionAmount();
-        boolean flag1 = mc.player.hasStatusEffect(StatusEffects.REGENERATION);
+        int itemUseTimeLeft = mc.player.getItemUseTimeLeft();
+        String s3 = describeStack(mc.player.getOffHandStack());
+        float absorptionAmount = mc.player.getAbsorptionAmount();
+        boolean hasStatusEffect = mc.player.hasStatusEffect(StatusEffects.REGENERATION);
         return "tick="
-            + k
+            + eatTicks
             + " using="
-            + flag2x
+            + isUsingItem
             + " activeHand="
             + s2
             + " remainingTicks="
-            + l
+            + itemUseTimeLeft
             + " offhand="
             + s3
             + " absorption="
-            + f1
+            + absorptionAmount
             + " regeneration="
-            + flag1;
+            + hasStatusEffect;
     }
 
     public void stopEating() {
         boolean flagx = this.isUsingGapple() && mc.interactionManager != null;
-        if (this.isEating() && this.priv_aacv()) {
-            this.priv_bbcv("stop release=" + flagx);
+        if (this.isEating() && this.isDiagnosticActive()) {
+            this.log("stop release=" + flagx);
         }
 
-        int i = this.intValue;
-        int j = this.intValue2;
-        this.priv_wcv();
+        int selectedSlot = this.selectedSlot3;
+        int gappleSlot = this.gappleSlot;
+        this.resetState();
         if (flagx) {
             mc.interactionManager.stopUsingItem(mc.player);
         }
 
-        if (this.longValue2 == 0L) {
-            this.longValue2 = System.nanoTime();
+        if (this.lastTime6 == 0L) {
+            this.lastTime6 = System.nanoTime();
         }
 
-        if (this.returnSlot.getValue() && i != -1 && mc.player != null && mc.player.getInventory().getSelectedSlot() == j) {
-            mc.player.getInventory().setSelectedSlot(i);
+        if (this.returnSlot.getValue() && selectedSlot != -1 && mc.player != null && mc.player.getInventory().getSelectedSlot() == gappleSlot) {
+            mc.player.getInventory().setSelectedSlot(selectedSlot);
         }
 
         this.legacyTimer.reset();
     }
 
-    private boolean priv_fcv(ItemStack var1) {
-        if (var1 != null && !var1.isEmpty()) {
+    private boolean isGapple(ItemStack offHandStack) {
+        if (offHandStack != null && !offHandStack.isEmpty()) {
             return this.onlyEnchanted.getValue()
-                ? var1.isOf(Items.ENCHANTED_GOLDEN_APPLE)
-                : var1.isOf(Items.GOLDEN_APPLE) || var1.isOf(Items.ENCHANTED_GOLDEN_APPLE);
+                ? offHandStack.isOf(Items.ENCHANTED_GOLDEN_APPLE)
+                : offHandStack.isOf(Items.GOLDEN_APPLE) || offHandStack.isOf(Items.ENCHANTED_GOLDEN_APPLE);
         } else {
             return false;
         }
     }
 
-    private void priv_ncv() {
-        boolean flagx = this.isUsingGapple();
-        if (!flagx || mc.player.getItemUseTimeLeft() <= 0) {
-            if (!flagx && !this.flag2) {
-                ItemStack itemstack = mc.player.getStackInHand(this.hand);
-                if (!itemstack.isOf(this.item) && (!itemstack.isEmpty() || this.intValue3 > 1)) {
-                    this.priv_ycv("Apple removed from hand during item use");
+    private void tickEating() {
+        boolean isUsingGapple = this.isUsingGapple();
+        if (!isUsingGapple || mc.player.getItemUseTimeLeft() <= 0) {
+            if (!isUsingGapple && !this.flag12) {
+                ItemStack stackInHand = mc.player.getStackInHand(this.offHand);
+                if (!stackInHand.isOf(this.item) && (!stackInHand.isEmpty() || this.count > 1)) {
+                    this.logResult("Apple removed from hand during item use");
                     return;
                 }
             }
 
-            if (!this.flag) {
-                this.flag = true;
+            if (!this.flag11) {
+                this.flag11 = true;
                 this.legacyTimer2.reset();
-                if (this.priv_aacv()) {
-                    String s = this.priv_bcw();
-                    this.priv_bbcv("awaiting_confirmation " + s);
+                if (this.isDiagnosticActive()) {
+                    String describeState = this.describeState();
+                    this.log("awaiting_confirmation " + describeState);
                 }
             }
 
-            if ((this.flag3 || this.flag2) && !flagx) {
-                this.flag3 = true;
-                this.priv_ycv("Consumption confirmed");
+            if ((this.flag13 || this.flag12) && !isUsingGapple) {
+                this.flag13 = true;
+                this.logResult("Consumption confirmed");
             } else if (this.legacyTimer2.isReached(1000L)) {
-                this.priv_ycv(this.flag4 ? "Server reported the original apple count" : "No consumption confirmation");
+                this.logResult(this.flag14 ? "Server reported the original apple count" : "No consumption confirmation");
             }
         }
     }
 
-    private void priv_mcv(Hand var1, int var2) {
-        ItemStack itemstack = mc.player.getStackInHand(var1);
-        this.hand = var1;
-        this.intValue2 = var2;
-        this.item = itemstack.getItem();
-        this.intValue3 = itemstack.getCount();
-        if (this.diagnostics.getValue() && !this.flag6) {
-            this.intValue4++;
-            this.intValue5 = var2;
-            this.intValue6 = -1;
-            this.identifier = mc.player.getItemCooldownManager().getGroup(itemstack);
-            this.longValue = System.nanoTime();
-            this.longValue2 = 0L;
-            String s3 = String.valueOf(var1);
-            int j = itemstack.getMaxUseTime(mc.player);
-            String s1 = this.priv_bcw();
-            this.priv_bbcv("start hand=" + s3 + " slot=" + var2 + " maxUseTicks=" + j + " " + s1);
+    private void beginEating(Hand offHand, int gappleSlot) {
+        ItemStack stackInHand = mc.player.getStackInHand(offHand);
+        this.offHand = offHand;
+        this.gappleSlot = gappleSlot;
+        this.item = stackInHand.getItem();
+        this.count = stackInHand.getCount();
+        if (this.diagnostics.getValue() && !this.flag16) {
+            this.intValue10++;
+            this.gappleSlot2 = gappleSlot;
+            this.sequence = -1;
+            this.group = mc.player.getItemCooldownManager().getGroup(stackInHand);
+            this.lastTime5 = System.nanoTime();
+            this.lastTime6 = 0L;
+            String s3 = String.valueOf(offHand);
+            int maxUseTime = stackInHand.getMaxUseTime(mc.player);
+            String describeState = this.describeState();
+            this.log("start hand=" + s3 + " slot=" + gappleSlot + " maxUseTicks=" + maxUseTime + " " + describeState);
         }
 
-        ActionResult actionresult = mc.interactionManager.interactItem(mc.player, var1);
-        if (this.priv_aacv()) {
-            boolean flag1 = actionresult.isAccepted();
-            String s2 = this.priv_bcw();
-            this.priv_bbcv("interaction accepted=" + flag1 + " " + s2);
+        ActionResult actionResult = mc.interactionManager.interactItem(mc.player, offHand);
+        if (this.isDiagnosticActive()) {
+            boolean isAccepted = actionResult.isAccepted();
+            String describeState = this.describeState();
+            this.log("interaction accepted=" + isAccepted + " " + describeState);
         }
 
         if (!this.isUsingGapple()) {
-            this.priv_ycv("Item use did not start");
+            this.logResult("Item use did not start");
         }
     }
 
-    private void priv_lcv(int var1) {
+    private void swapToOffhand(int gappleSlot) {
         if (mc.player.currentScreenHandler == mc.player.playerScreenHandler) {
-            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, var1 + 36, 40, SlotActionType.SWAP, mc.player);
+            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, gappleSlot + 36, 40, SlotActionType.SWAP, mc.player);
         }
     }
 
-    private void priv_ycv(String var1) {
-        if (this.priv_aacv()) {
-            boolean flag3x = this.flag2;
-            boolean flag4x = this.flag3;
-            boolean flag5x = this.flag4;
-            String s1 = this.priv_bcw();
-            this.priv_bbcv("finish result=\"" + var1 + "\" completionPacket=" + flag3x + " confirmed=" + flag4x + " originalCountReported=" + flag5x + " " + s1);
+    private void logResult(String text) {
+        if (this.isDiagnosticActive()) {
+            boolean flag3x = this.flag12;
+            boolean flag4x = this.flag13;
+            boolean flag5x = this.flag14;
+            String describeState = this.describeState();
+            this.log("finish result=\"" + text + "\" completionPacket=" + flag3x + " confirmed=" + flag4x + " originalCountReported=" + flag5x + " " + describeState);
         }
 
-        this.flag5 = !this.flag3;
+        this.flag15 = !this.flag13;
         if (this.diagnostics.getValue()) {
-            String s = this.hand == Hand.OFF_HAND ? "offhand" : "main hand";
-            mc.player.sendMessage(Text.literal("Auto GApple · " + s + " · " + var1), true);
+            String s = this.offHand == Hand.OFF_HAND ? "offhand" : "main hand";
+            mc.player.sendMessage(Text.literal("Auto GApple · " + s + " · " + text), true);
         }
 
         this.stopEating();
     }
 
-    private String priv_ccw(Packet<?> var1) {
-        if (var1 instanceof PlayerInteractItemC2SPacket playerinteractitemc2spacket) {
-            if (this.intValue6 == -1 && playerinteractitemc2spacket.getHand() == this.hand) {
-                this.intValue6 = playerinteractitemc2spacket.getSequence();
+    private String describeSentPacket(Packet<?> packet) {
+        if (packet instanceof PlayerInteractItemC2SPacket playerInteractItemC2SPacket) {
+            if (this.sequence == -1 && playerInteractItemC2SPacket.getHand() == this.offHand) {
+                this.sequence = playerInteractItemC2SPacket.getSequence();
             }
 
-            String s3 = String.valueOf(playerinteractitemc2spacket.getHand());
-            int i = playerinteractitemc2spacket.getSequence();
-            return "use hand=" + s3 + " sequence=" + i;
-        } else if (var1 instanceof PlayerActionC2SPacket playeractionc2spacket) {
-            String s1 = String.valueOf(playeractionc2spacket.getAction());
+            String s3 = String.valueOf(playerInteractItemC2SPacket.getHand());
+            int sequence = playerInteractItemC2SPacket.getSequence();
+            return "use hand=" + s3 + " sequence=" + sequence;
+        } else if (packet instanceof PlayerActionC2SPacket playerActionC2SPacket) {
+            String s1 = String.valueOf(playerActionC2SPacket.getAction());
             return "action=" + s1;
         } else {
-            ClickSlotC2SPacket clickslotc2spacket = (ClickSlotC2SPacket)var1;
-            int l = clickslotc2spacket.syncId();
-            int i1 = clickslotc2spacket.revision();
-            short short2 = clickslotc2spacket.slot();
-            String s2 = String.valueOf(clickslotc2spacket.actionType());
-            byte b0 = clickslotc2spacket.button();
+            ClickSlotC2SPacket packet2 = (ClickSlotC2SPacket)packet;
+            int l = packet2.syncId();
+            int i1 = packet2.revision();
+            short short2 = packet2.slot();
+            String s2 = String.valueOf(packet2.actionType());
+            byte b0 = packet2.button();
             return "offhand_click syncId=" + l + " revision=" + i1 + " slot=" + short2 + " button=" + b0 + " action=" + s2;
         }
     }
 
-    private ItemStack priv_kcw(Packet<?> var1, int var2) {
-        int i = var2 == 40 ? 45 : var2 + 36;
-        int j = mc.player.playerScreenHandler.syncId;
-        Objects.requireNonNull(var1);
-        Objects.requireNonNull(var1);
+    private ItemStack predictedStackAfter(Packet<?> packet, int gappleSlot) {
+        int i = gappleSlot == 40 ? 45 : gappleSlot + 36;
+        int syncId = mc.player.playerScreenHandler.syncId;
+        Objects.requireNonNull(packet);
+        Objects.requireNonNull(packet);
 
-        return switch (var1) {
-            case SetPlayerInventoryS2CPacket setplayerinventorys2cpacket when setplayerinventorys2cpacket.slot() == var2 -> setplayerinventorys2cpacket.contents();
-            case ScreenHandlerSlotUpdateS2CPacket screenhandlerslotupdates2cpacket when screenhandlerslotupdates2cpacket.getSyncId() == j
-    && screenhandlerslotupdates2cpacket.getSlot() == i -> screenhandlerslotupdates2cpacket.getStack();
-            case InventoryS2CPacket inventorys2cpacket when inventorys2cpacket.syncId() == j && i < inventorys2cpacket.contents().size() -> (ItemStack)inventorys2cpacket.contents()
+        return switch (packet) {
+            case SetPlayerInventoryS2CPacket setPlayerInventoryS2CPacket when setPlayerInventoryS2CPacket.slot() == gappleSlot -> setPlayerInventoryS2CPacket.contents();
+            case ScreenHandlerSlotUpdateS2CPacket screenHandlerSlotUpdateS2CPacket when screenHandlerSlotUpdateS2CPacket.getSyncId() == syncId
+    && screenHandlerSlotUpdateS2CPacket.getSlot() == i -> screenHandlerSlotUpdateS2CPacket.getStack();
+            case InventoryS2CPacket inventoryS2CPacket when inventoryS2CPacket.syncId() == syncId && i < inventoryS2CPacket.contents().size() -> (ItemStack)inventoryS2CPacket.contents()
             .get(i);
             default -> null;
         };
     }
 
-    private void priv_acw(String var1, long var2) {
-        long i = TimeUnit.NANOSECONDS.toMillis(var2 - this.longValue);
+    private void writeLog(String text, long now) {
+        long i = TimeUnit.NANOSECONDS.toMillis(now - this.lastTime5);
         String s4 = String.valueOf(Instant.now());
         String s5 = String.valueOf(this.uuid);
-        int k = this.intValue4;
+        int k = this.intValue10;
         String s3 = System.lineSeparator();
-        String s = s4 + " session=" + s5 + " attempt=" + k + " elapsedMs=" + i + " " + var1 + s3;
+        String s = s4 + " session=" + s5 + " attempt=" + k + " elapsedMs=" + i + " " + text + s3;
         EXECUTOR.execute(() -> {
-            if (!this.flag6) {
-                Path path = ConfigPaths.AUTO_GAPPLE_LOG;
+            if (!this.flag16) {
+                Path autoGappleLog = ConfigPaths.AUTO_GAPPLE_LOG;
 
                 try {
-                    Files.createDirectories(path.getParent());
-                    Files.writeString(path, s, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-                } catch (IOException var4x) {
-                    this.flag6 = true;
-                    LOGGER.warn("Could not write Auto GApple diagnostics to {}", path, var4x);
+                    Files.createDirectories(autoGappleLog.getParent());
+                    Files.writeString(autoGappleLog, s, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                } catch (IOException ioException) {
+                    this.flag16 = true;
+                    LOGGER.warn("Could not write Auto GApple diagnostics to {}", autoGappleLog, ioException);
                 }
             }
         });
     }
 
-    private void priv_jcw(Packet<?> var1, boolean var2, long var3) {
+    private void inspectReceivedPacket(Packet<?> packet, boolean isCancelled, long now) {
         if (mc.player != null && mc.world != null) {
             String s;
-            if (var1 instanceof PlayerActionResponseS2CPacket playeractionresponses2cpacket) {
-                boolean flagx = playeractionresponses2cpacket.sequence() == this.intValue6;
-                int i = playeractionresponses2cpacket.sequence();
+            if (packet instanceof PlayerActionResponseS2CPacket playerActionResponseS2CPacket) {
+                boolean flagx = playerActionResponseS2CPacket.sequence() == this.sequence;
+                int i = playerActionResponseS2CPacket.sequence();
                 s = "action_ack sequence=" + i + " matchesUse=" + flagx;
             } else {
                 label90: {
-                    if (var1 instanceof CooldownUpdateS2CPacket cooldownupdates2cpacket && cooldownupdates2cpacket.cooldownGroup().equals(this.identifier)) {
-                        String s6 = String.valueOf(cooldownupdates2cpacket.cooldownGroup());
-                        int j = cooldownupdates2cpacket.cooldown();
+                    if (packet instanceof CooldownUpdateS2CPacket cooldownUpdateS2CPacket && cooldownUpdateS2CPacket.cooldownGroup().equals(this.group)) {
+                        String s6 = String.valueOf(cooldownUpdateS2CPacket.cooldownGroup());
+                        int j = cooldownUpdateS2CPacket.cooldown();
                         s = "item_cooldown group=" + s6 + " ticks=" + j;
                         break label90;
                     }
 
-                    if (var1 instanceof EntityStatusS2CPacket entitystatuss2cpacket && entitystatuss2cpacket.getEntity(mc.world) == mc.player) {
+                    if (packet instanceof EntityStatusS2CPacket entityStatusS2CPacket && entityStatusS2CPacket.getEntity(mc.world) == mc.player) {
                         s = "consume_item";
                         break label90;
                     }
 
-                    if (var1 instanceof EntityTrackerUpdateS2CPacket entitytrackerupdates2cpacket && entitytrackerupdates2cpacket.id() == mc.player.getId()) {
-                        String s3 = String.valueOf(entitytrackerupdates2cpacket.trackedValues().stream().map(var0 -> {
+                    if (packet instanceof EntityTrackerUpdateS2CPacket entityTrackerUpdateS2CPacket && entityTrackerUpdateS2CPacket.id() == mc.player.getId()) {
+                        String s3 = String.valueOf(entityTrackerUpdateS2CPacket.trackedValues().stream().map(serializedEntry -> {
                             String s7;
-                            if (var0.value() instanceof Byte obyte) {
-                                int k3 = var0.id();
+                            if (serializedEntry.value() instanceof Byte obyte) {
+                                int k3 = serializedEntry.id();
                                 int j3 = Byte.toUnsignedInt(obyte);
                                 s7 = k3 + "=" + j3;
                             } else {
-                                s7 = Integer.toString(var0.id());
+                                s7 = Integer.toString(serializedEntry.id());
                             }
 
                             return s7;
@@ -398,76 +398,76 @@ public class AutoGApple extends Module {
                         break label90;
                     }
 
-                    if (var1 instanceof EntityStatusEffectS2CPacket entitystatuseffects2cpacket
-                        && entitystatuseffects2cpacket.getEntityId() == mc.player.getId()
+                    if (packet instanceof EntityStatusEffectS2CPacket entityStatusEffectS2CPacket
+                        && entityStatusEffectS2CPacket.getEntityId() == mc.player.getId()
                         && (
-                            entitystatuseffects2cpacket.getEffectId().equals(StatusEffects.ABSORPTION)
-                                || entitystatuseffects2cpacket.getEffectId().equals(StatusEffects.REGENERATION)
+                            entityStatusEffectS2CPacket.getEffectId().equals(StatusEffects.ABSORPTION)
+                                || entityStatusEffectS2CPacket.getEffectId().equals(StatusEffects.REGENERATION)
                         )) {
-                        String s5 = entitystatuseffects2cpacket.getEffectId().equals(StatusEffects.ABSORPTION) ? "absorption" : "regeneration";
-                        int l = entitystatuseffects2cpacket.getDuration();
-                        int k = entitystatuseffects2cpacket.getAmplifier();
-                        s = "effect name=" + s5 + " amplifier=" + k + " durationTicks=" + l;
+                        String s5 = entityStatusEffectS2CPacket.getEffectId().equals(StatusEffects.ABSORPTION) ? "absorption" : "regeneration";
+                        int duration = entityStatusEffectS2CPacket.getDuration();
+                        int amplifier = entityStatusEffectS2CPacket.getAmplifier();
+                        s = "effect name=" + s5 + " amplifier=" + amplifier + " durationTicks=" + duration;
                         break label90;
                     }
 
-                    ItemStack itemstack = this.priv_kcw(var1, this.intValue5);
-                    if (itemstack == null) {
+                    ItemStack offHandStack = this.predictedStackAfter(packet, this.gappleSlot2);
+                    if (offHandStack == null) {
                         return;
                     }
 
-                    Objects.requireNonNull(var1);
+                    Objects.requireNonNull(packet);
 
-                    String s1 = switch (var1) {
-                        case SetPlayerInventoryS2CPacket setplayerinventorys2cpacket -> "player_slot";
-                        case ScreenHandlerSlotUpdateS2CPacket screenhandlerslotupdates2cpacket -> {
-                            int k2 = screenhandlerslotupdates2cpacket.getSyncId();
-                            int k1 = screenhandlerslotupdates2cpacket.getSlot();
-                            int j1 = screenhandlerslotupdates2cpacket.getRevision();
-                            yield "handler_slot syncId=" + k2 + " revision=" + j1 + " wireSlot=" + k1;
+                    String s1 = switch (packet) {
+                        case SetPlayerInventoryS2CPacket setPlayerInventoryS2CPacket -> "player_slot";
+                        case ScreenHandlerSlotUpdateS2CPacket screenHandlerSlotUpdateS2CPacket -> {
+                            int syncId = screenHandlerSlotUpdateS2CPacket.getSyncId();
+                            int slot = screenHandlerSlotUpdateS2CPacket.getSlot();
+                            int revision = screenHandlerSlotUpdateS2CPacket.getRevision();
+                            yield "handler_slot syncId=" + syncId + " revision=" + revision + " wireSlot=" + slot;
                         }
-                        case InventoryS2CPacket inventorys2cpacket -> {
-                            int i2 = inventorys2cpacket.revision();
-                            int l1 = inventorys2cpacket.syncId();
+                        case InventoryS2CPacket inventoryS2CPacket -> {
+                            int i2 = inventoryS2CPacket.revision();
+                            int l1 = inventoryS2CPacket.syncId();
                             yield "full_inventory syncId=" + l1 + " revision=" + i2;
                         }
-                        default -> var1.getClass().getSimpleName();
+                        default -> packet.getClass().getSimpleName();
                     };
-                    int l2 = this.intValue5;
-                    String s4 = priv_tcw(itemstack);
-                    s = "inventory source=" + s1 + " slot=" + l2 + " stack=" + s4;
+                    int gappleSlot = this.gappleSlot2;
+                    String s4 = describeStack(offHandStack);
+                    s = "inventory source=" + s1 + " slot=" + gappleSlot + " stack=" + s4;
                 }
             }
 
-            boolean flag1 = this.longValue2 != 0L && var3 >= this.longValue2;
-            this.priv_acw("s2c " + s + " cancelled=" + var2 + " afterStop=" + flag1, var3);
+            boolean flag1 = this.lastTime6 != 0L && now >= this.lastTime6;
+            this.writeLog("s2c " + s + " cancelled=" + isCancelled + " afterStop=" + flag1, now);
         }
     }
 
-    private void priv_hcw(Packet<?> var1) {
+    private void confirmEating(Packet<?> packet) {
         if (this.isEating() && mc.player != null && mc.world != null) {
-            if (var1 instanceof EntityStatusS2CPacket entitystatuss2cpacket) {
-                if (entitystatuss2cpacket.getEntity(mc.world) == mc.player) {
-                    this.flag2 = true;
+            if (packet instanceof EntityStatusS2CPacket entityStatusS2CPacket) {
+                if (entityStatusS2CPacket.getEntity(mc.world) == mc.player) {
+                    this.flag12 = true;
                 }
-            } else if (!this.flag3) {
-                if (var1 instanceof EntityStatusEffectS2CPacket entitystatuseffects2cpacket) {
-                    this.flag3 = this.flag2
-                        && entitystatuseffects2cpacket.getEntityId() == mc.player.getId()
+            } else if (!this.flag13) {
+                if (packet instanceof EntityStatusEffectS2CPacket entityStatusEffectS2CPacket) {
+                    this.flag13 = this.flag12
+                        && entityStatusEffectS2CPacket.getEntityId() == mc.player.getId()
                         && (
-                            entitystatuseffects2cpacket.getEffectId().equals(StatusEffects.ABSORPTION)
-                                || entitystatuseffects2cpacket.getEffectId().equals(StatusEffects.REGENERATION)
+                            entityStatusEffectS2CPacket.getEffectId().equals(StatusEffects.ABSORPTION)
+                                || entityStatusEffectS2CPacket.getEffectId().equals(StatusEffects.REGENERATION)
                         );
                 } else {
-                    ItemStack itemstack = this.priv_kcw(var1, this.intValue2);
-                    if (itemstack != null) {
-                        boolean flagx = itemstack.isOf(this.item);
-                        if (!this.flag2 || !itemstack.isEmpty() && (!flagx || itemstack.getCount() >= this.intValue3)) {
-                            if (flagx && itemstack.getCount() == this.intValue3 && !this.priv_gcv()) {
-                                this.flag4 = true;
+                    ItemStack stack = this.predictedStackAfter(packet, this.gappleSlot);
+                    if (stack != null) {
+                        boolean isOf = stack.isOf(this.item);
+                        if (!this.flag12 || !stack.isEmpty() && (!isOf || stack.getCount() >= this.count)) {
+                            if (isOf && stack.getCount() == this.count && !this.isEatingGapple()) {
+                                this.flag14 = true;
                             }
                         } else {
-                            this.flag3 = true;
+                            this.flag13 = true;
                         }
                     }
                 }
@@ -475,15 +475,15 @@ public class AutoGApple extends Module {
         }
     }
 
-    private static String priv_tcw(ItemStack var0) {
-        if (var0.isEmpty()) {
+    private static String describeStack(ItemStack offHandStack) {
+        if (offHandStack.isEmpty()) {
             return "empty";
-        } else if (var0.isOf(Items.GOLDEN_APPLE)) {
-            int i = var0.getCount();
-            return "golden_apple:" + i;
-        } else if (var0.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
-            int j = var0.getCount();
-            return "enchanted_golden_apple:" + j;
+        } else if (offHandStack.isOf(Items.GOLDEN_APPLE)) {
+            int count = offHandStack.getCount();
+            return "golden_apple:" + count;
+        } else if (offHandStack.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
+            int count = offHandStack.getCount();
+            return "enchanted_golden_apple:" + count;
         } else {
             return "other";
         }
@@ -492,30 +492,30 @@ public class AutoGApple extends Module {
     @Subscribe(
         priority = -500
     )
-    public void onPacket(PacketEvent var1) {
-        Packet packet = var1.getPacket();
-        boolean flagx = var1.isCancelled();
-        if (var1.isSend()) {
-            if (mc.isOnThread() && this.priv_aacv() && isTracedOutgoingPacket(packet)) {
-                this.priv_bbcv("c2s event " + this.priv_ccw(packet) + " cancelled=" + flagx);
+    public void onPacket(PacketEvent packetEvent) {
+        Packet packet = packetEvent.getPacket();
+        boolean isCancelled = packetEvent.isCancelled();
+        if (packetEvent.isSend()) {
+            if (mc.isOnThread() && this.isDiagnosticActive() && isTracedOutgoingPacket(packet)) {
+                this.log("c2s event " + this.describeSentPacket(packet) + " cancelled=" + isCancelled);
             }
         } else {
-            boolean flag1 = packet instanceof EntityStatusS2CPacket entitystatuss2cpacket && entitystatuss2cpacket.getStatus() == 9
+            boolean flag1 = packet instanceof EntityStatusS2CPacket entityStatusS2CPacket && entityStatusS2CPacket.getStatus() == 9
                 || packet instanceof EntityStatusEffectS2CPacket
                 || packet instanceof SetPlayerInventoryS2CPacket
                 || packet instanceof ScreenHandlerSlotUpdateS2CPacket
                 || packet instanceof InventoryS2CPacket;
             boolean flag2x = (flag1 || packet instanceof PlayerActionResponseS2CPacket || packet instanceof EntityTrackerUpdateS2CPacket || packet instanceof CooldownUpdateS2CPacket)
                 && this.diagnostics.getValue();
-            if (flag1 && !flagx || flag2x) {
-                long i = System.nanoTime();
+            if (flag1 && !isCancelled || flag2x) {
+                long now = System.nanoTime();
                 mc.execute(() -> {
-                    if (flag2x && this.priv_aacv() && i >= this.longValue) {
-                        this.priv_jcw(packet, flagx, i);
+                    if (flag2x && this.isDiagnosticActive() && now >= this.lastTime5) {
+                        this.inspectReceivedPacket(packet, isCancelled, now);
                     }
 
-                    if (flag1 && !flagx) {
-                        this.priv_hcw(packet);
+                    if (flag1 && !isCancelled) {
+                        this.confirmEating(packet);
                     }
                 });
             }
@@ -523,21 +523,21 @@ public class AutoGApple extends Module {
     }
 
     public boolean isUsingOffhandGapple() {
-        return this.hand == Hand.OFF_HAND && this.isUsingGapple();
+        return this.offHand == Hand.OFF_HAND && this.isUsingGapple();
     }
 
-    public static boolean isTracedOutgoingPacket(Packet<?> var0) {
-        if (var0 instanceof PlayerInteractItemC2SPacket) {
+    public static boolean isTracedOutgoingPacket(Packet<?> packet) {
+        if (packet instanceof PlayerInteractItemC2SPacket) {
             return true;
         } else {
             boolean var10000;
-            if (var0 instanceof PlayerActionC2SPacket playeractionc2spacket) {
-                var10000 = playeractionc2spacket.getAction() == Action.RELEASE_USE_ITEM || playeractionc2spacket.getAction() == Action.SWAP_ITEM_WITH_OFFHAND;
+            if (packet instanceof PlayerActionC2SPacket playerActionC2SPacket) {
+                var10000 = playerActionC2SPacket.getAction() == Action.RELEASE_USE_ITEM || playerActionC2SPacket.getAction() == Action.SWAP_ITEM_WITH_OFFHAND;
             } else {
-                if (var0 instanceof ClickSlotC2SPacket clickslotc2spacket
+                if (packet instanceof ClickSlotC2SPacket clickSlotC2SPacket
                     && (
-                        clickslotc2spacket.syncId() == 0 && clickslotc2spacket.slot() == 45
-                            || clickslotc2spacket.actionType() == SlotActionType.SWAP && clickslotc2spacket.button() == 40
+                        clickSlotC2SPacket.syncId() == 0 && clickSlotC2SPacket.slot() == 45
+                            || clickSlotC2SPacket.actionType() == SlotActionType.SWAP && clickSlotC2SPacket.button() == 40
                     )) {
                     return true;
                 }
@@ -550,31 +550,31 @@ public class AutoGApple extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        if (this.priv_aacv()) {
-            this.priv_bbcv("world_load");
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        if (this.isDiagnosticActive()) {
+            this.log("world_load");
         }
 
-        this.intValue5 = -1;
-        this.priv_wcv();
-        this.flag5 = false;
+        this.gappleSlot2 = -1;
+        this.resetState();
+        this.flag15 = false;
         this.legacyTimer.reset();
     }
 
-    public void onNetworkWrite(Packet<?> var1, boolean var2) {
+    public void onNetworkWrite(Packet<?> packet, boolean var2) {
         if (this.isEnabled() && this.diagnostics.getValue()) {
-            long i = System.nanoTime();
+            long now = System.nanoTime();
             mc.execute(() -> {
-                if (this.priv_aacv() && i >= this.longValue) {
-                    String s = this.priv_ccw(var1);
-                    this.priv_acw("c2s netty_write " + s + " flush=" + var2, i);
+                if (this.isDiagnosticActive() && now >= this.lastTime5) {
+                    String s = this.describeSentPacket(packet);
+                    this.writeLog("c2s netty_write " + s + " flush=" + var2, now);
                 }
             });
         }
     }
 
     public boolean holdsMainHand() {
-        return this.hand == Hand.MAIN_HAND && this.isUsingGapple();
+        return this.offHand == Hand.MAIN_HAND && this.isUsingGapple();
     }
 
     public int getEatTicks() {
@@ -582,15 +582,15 @@ public class AutoGApple extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null && mc.player.isAlive()) {
             if (this.isEating()) {
                 this.eatTicks++;
-                if ((this.eatTicks == 1 || this.eatTicks % 8 == 0) && this.priv_aacv()) {
-                    this.priv_bbcv("sample " + this.priv_bcw());
+                if ((this.eatTicks == 1 || this.eatTicks % 8 == 0) && this.isDiagnosticActive()) {
+                    this.log("sample " + this.describeState());
                 }
 
-                this.priv_ncv();
+                this.tickEating();
             } else {
                 boolean flagx = mc.player.isUsingItem() && mc.player.getActiveItem().isOf(Items.SHIELD);
                 if ((!mc.player.isUsingItem() || flagx) && !mc.player.isSpectator()) {
@@ -598,54 +598,54 @@ public class AutoGApple extends Module {
                         && mc.player.age == 15
                         && mc.player.getAbsorptionAmount() == 0.0F
                         && !mc.player.hasStatusEffect(StatusEffects.REGENERATION)
-                        && !this.priv_fcv(mc.player.getOffHandStack())) {
-                        int i = this.priv_pcv();
-                        if (i != -1) {
-                            this.priv_lcv(i);
+                        && !this.isGapple(mc.player.getOffHandStack())) {
+                        int gappleSlot = this.findGappleSlot();
+                        if (gappleSlot != -1) {
+                            this.swapToOffhand(gappleSlot);
                         }
                     }
 
-                    float f = mc.player.getHealth();
+                    float health = mc.player.getHealth();
                     if (this.countAbsorption.getValue()) {
-                        f += mc.player.getAbsorptionAmount();
+                        health += mc.player.getAbsorptionAmount();
                     }
 
                     boolean flag1 = this.predictHeal.getValue() && AttackAura.get().isEnabled() && AttackAura.target != null;
-                    boolean flag2x = this.mode.is("Health") && f > this.health.getValue() && !flag1;
-                    long j = this.flag5 ? 100L : (long)(this.useDelay.getValue() * 1000.0F);
-                    if (!flag2x && this.legacyTimer.isReached(j) && (!this.skipWithRegen.getValue() || !mc.player.hasStatusEffect(StatusEffects.REGENERATION))) {
-                        ItemStack itemstack = mc.player.getOffHandStack();
-                        ItemCooldownManager itemcooldownmanager = mc.player.getItemCooldownManager();
-                        if (this.priv_fcv(itemstack)) {
-                            if (!itemcooldownmanager.isCoolingDown(itemstack)) {
+                    boolean flag2x = this.mode.is("Health") && health > this.health.getValue() && !flag1;
+                    long delay = this.flag15 ? 100L : (long)(this.useDelay.getValue() * 1000.0F);
+                    if (!flag2x && this.legacyTimer.isReached(delay) && (!this.skipWithRegen.getValue() || !mc.player.hasStatusEffect(StatusEffects.REGENERATION))) {
+                        ItemStack offHandStack = mc.player.getOffHandStack();
+                        ItemCooldownManager itemCooldownManager = mc.player.getItemCooldownManager();
+                        if (this.isGapple(offHandStack)) {
+                            if (!itemCooldownManager.isCoolingDown(offHandStack)) {
                                 if (flagx) {
                                     mc.interactionManager.stopUsingItem(mc.player);
                                 }
 
-                                this.priv_mcv(Hand.OFF_HAND, 40);
+                                this.beginEating(Hand.OFF_HAND, 40);
                             }
                         } else {
-                            int k = this.priv_pcv();
-                            if (k != -1 && !itemcooldownmanager.isCoolingDown(mc.player.getInventory().getStack(k))) {
+                            int gappleSlot = this.findGappleSlot();
+                            if (gappleSlot != -1 && !itemCooldownManager.isCoolingDown(mc.player.getInventory().getStack(gappleSlot))) {
                                 if (flagx) {
                                     mc.interactionManager.stopUsingItem(mc.player);
                                 }
 
-                                this.intValue = mc.player.getInventory().getSelectedSlot();
-                                mc.player.getInventory().setSelectedSlot(k);
-                                this.priv_mcv(Hand.MAIN_HAND, k);
+                                this.selectedSlot3 = mc.player.getInventory().getSelectedSlot();
+                                mc.player.getInventory().setSelectedSlot(gappleSlot);
+                                this.beginEating(Hand.MAIN_HAND, gappleSlot);
                             }
                         }
                     }
                 }
             }
         } else {
-            if (this.isEating() && this.priv_aacv()) {
-                this.priv_bbcv("abort player_or_world_unavailable");
+            if (this.isEating() && this.isDiagnosticActive()) {
+                this.log("abort player_or_world_unavailable");
             }
 
-            this.intValue5 = -1;
-            this.priv_wcv();
+            this.gappleSlot2 = -1;
+            this.resetState();
         }
     }
 

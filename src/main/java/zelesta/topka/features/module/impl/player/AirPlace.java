@@ -27,46 +27,46 @@ import zelesta.topka.other.utils.player.PlaceUtil;
 @Environment(EnvType.CLIENT)
 public class AirPlace extends Module {
     private final NumberSetting range = new NumberSetting(this, "Range", 4.5F, 1.0F, 6.0F, 0.1F);
-    private boolean flag;
+    private boolean isPressed2;
 
     public static AirPlace get() {
         return Modules.get(AirPlace.class);
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
-            boolean flagx = mc.options.useKey.isPressed();
-            boolean flag1 = flagx && !this.flag;
-            this.flag = flagx;
+            boolean isPressed = mc.options.useKey.isPressed();
+            boolean flag1 = isPressed && !this.isPressed2;
+            this.isPressed2 = isPressed;
             if (flag1) {
-                ItemStack itemstack = mc.player.getMainHandStack();
-                if (itemstack.getItem() instanceof BlockItem && (mc.crosshairTarget == null || mc.crosshairTarget.getType() != Type.BLOCK)) {
-                    Vec3d vec3d = mc.player.getEyePos();
-                    Vec3d vec3d1 = mc.player.getRotationVec(1.0F);
-                    Vec3d vec3d2 = vec3d.add(vec3d1.multiply((double)this.range.getValue().floatValue()));
-                    BlockPos blockpos = BlockPos.ofFloored(vec3d2);
-                    if (!mc.world.getBlockState(blockpos).isReplaceable()) {
-                        blockpos = blockpos.offset(Direction.getFacing(vec3d1.x, vec3d1.y, vec3d1.z).getOpposite());
-                        if (!mc.world.getBlockState(blockpos).isReplaceable()) {
+                ItemStack mainHandStack = mc.player.getMainHandStack();
+                if (mainHandStack.getItem() instanceof BlockItem && (mc.crosshairTarget == null || mc.crosshairTarget.getType() != Type.BLOCK)) {
+                    Vec3d eyePos = mc.player.getEyePos();
+                    Vec3d rotationVec = mc.player.getRotationVec(1.0F);
+                    Vec3d vec = eyePos.add(rotationVec.multiply((double)this.range.getValue().floatValue()));
+                    BlockPos pos = BlockPos.ofFloored(vec);
+                    if (!mc.world.getBlockState(pos).isReplaceable()) {
+                        pos = pos.offset(Direction.getFacing(rotationVec.x, rotationVec.y, rotationVec.z).getOpposite());
+                        if (!mc.world.getBlockState(pos).isReplaceable()) {
                             return;
                         }
                     }
 
-                    Direction direction = Direction.getFacing(-vec3d1.x, -vec3d1.y, -vec3d1.z);
-                    if (direction == Direction.UP && vec3d1.y > 0.0) {
-                        direction = Direction.DOWN;
+                    Direction facing = Direction.getFacing(-rotationVec.x, -rotationVec.y, -rotationVec.z);
+                    if (facing == Direction.UP && rotationVec.y > 0.0) {
+                        facing = Direction.DOWN;
                     }
 
-                    BlockHitResult blockhitresult = new BlockHitResult(
-                        Vec3d.ofCenter(blockpos)
-                            .add((double)direction.getOffsetX() * 0.5, (double)direction.getOffsetY() * 0.5, (double)direction.getOffsetZ() * 0.5),
-                        direction,
-                        blockpos,
+                    BlockHitResult hit = new BlockHitResult(
+                        Vec3d.ofCenter(pos)
+                            .add((double)facing.getOffsetX() * 0.5, (double)facing.getOffsetY() * 0.5, (double)facing.getOffsetZ() * 0.5),
+                        facing,
+                        pos,
                         false
                     );
-                    PlaceUtil.aimAt(blockhitresult.getPos());
-                    CrystalUtil.place(blockhitresult, mc.player.getInventory().getSelectedSlot(), true);
+                    PlaceUtil.aimAt(hit.getPos());
+                    CrystalUtil.place(hit, mc.player.getInventory().getSelectedSlot(), true);
                 }
             }
         }
@@ -75,6 +75,6 @@ public class AirPlace extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag = false;
+        this.isPressed2 = false;
     }
 }

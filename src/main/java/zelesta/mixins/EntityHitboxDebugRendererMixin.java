@@ -21,12 +21,12 @@ public abstract class EntityHitboxDebugRendererMixin {
         )},
         require = 1
     )
-    private Vec3d moveClientHitbox(Vec3d var1, Entity var2, float var3, boolean var4) {
+    private Vec3d moveClientHitbox(Vec3d vec, Entity player, float var3, boolean var4) {
         if (var4) {
-            return var1;
+            return vec;
         } else {
-            double d0 = Speed.tpAuraRenderY(var2, var1.y);
-            return d0 == var1.y ? var1 : new Vec3d(var1.x, d0, var1.z);
+            double d0 = Speed.tpAuraRenderY(player, vec.y);
+            return d0 == vec.y ? vec : new Vec3d(vec.x, d0, vec.z);
         }
     }
 }

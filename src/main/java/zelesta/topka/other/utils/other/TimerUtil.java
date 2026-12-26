@@ -20,16 +20,16 @@ public class TimerUtil {
         return System.currentTimeMillis() - this.lastMS;
     }
 
-    public void setTime(long var1) {
-        this.lastMS = var1;
+    public void setTime(long time) {
+        this.lastMS = time;
     }
 
     public boolean finished(double var1) {
         return (double)System.currentTimeMillis() - var1 >= (double)this.startTime;
     }
 
-    public boolean finished(long var1) {
-        return System.currentTimeMillis() - this.lastMS >= var1;
+    public boolean finished(long delayMs) {
+        return System.currentTimeMillis() - this.lastMS >= delayMs;
     }
 
     public boolean isRunning() {
@@ -60,20 +60,20 @@ public class TimerUtil {
         }
     }
 
-    public boolean hasTimeElapsed(long var1) {
-        return System.currentTimeMillis() - this.lastMS > var1;
+    public boolean hasTimeElapsed(long delayMs) {
+        return System.currentTimeMillis() - this.lastMS > delayMs;
     }
 
     public long getTimePassed() {
         return System.currentTimeMillis() - this.lastMS;
     }
 
-    public long setTimePassed(int var1) {
-        return System.currentTimeMillis() + (long)var1;
+    public long setTimePassed(int timePassed) {
+        return System.currentTimeMillis() + (long)timePassed;
     }
 
-    public void setLastMS(long var1) {
-        this.lastMS = System.currentTimeMillis() + var1;
+    public void setLastMS(long lastMS) {
+        this.lastMS = System.currentTimeMillis() + lastMS;
     }
 
     public long getLastMS() {
@@ -84,8 +84,8 @@ public class TimerUtil {
         this.lastMS = System.currentTimeMillis();
     }
 
-    public boolean isReached(long var1) {
-        return System.currentTimeMillis() - this.lastMS > var1;
+    public boolean isReached(long delay) {
+        return System.currentTimeMillis() - this.lastMS > delay;
     }
 
     public boolean hasReached(double var1) {
@@ -110,8 +110,8 @@ public class TimerUtil {
         }
     }
 
-    public void setMs(long var1) {
-        this.startTime = System.currentTimeMillis() - var1;
+    public void setMs(long ms) {
+        this.startTime = System.currentTimeMillis() - ms;
     }
 
     @Environment(EnvType.CLIENT)
@@ -143,8 +143,8 @@ public class TimerUtil {
             return System.currentTimeMillis() - this.lastMS;
         }
 
-        public void setLastMS(long var1) {
-            this.lastMS = var1;
+        public void setLastMS(long lastMS) {
+            this.lastMS = lastMS;
         }
 
         public boolean hasReached(long var1, boolean var3) {

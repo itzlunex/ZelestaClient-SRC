@@ -18,42 +18,42 @@ public class VClipCommand extends Command implements IMinecraft {
     }
 
     @Override
-    public void execute(String[] var1) {
+    public void execute(String[] texts) {
         if (mc.player != null && mc.world != null) {
             String s = null;
             String s1;
-            if (var1.length == 2 && priv_xbh(var1[0])) {
-                s = var1[0].toLowerCase(Locale.ROOT);
-                s1 = var1[1];
+            if (texts.length == 2 && isDirection(texts[0])) {
+                s = texts[0].toLowerCase(Locale.ROOT);
+                s1 = texts[1];
             } else {
-                if (var1.length != 1 || priv_xbh(var1[0])) {
+                if (texts.length != 1 || isDirection(texts[0])) {
                     ChatUtil.addChatMessage("§7Usage: §f.vclip <up|down> <blocks>");
                     return;
                 }
 
-                s1 = var1[0];
+                s1 = texts[0];
             }
 
-            double d0;
+            double clamped;
             try {
-                d0 = Double.parseDouble(s1);
-            } catch (NumberFormatException var7) {
+                clamped = Double.parseDouble(s1);
+            } catch (NumberFormatException numberFormatException) {
                 ChatUtil.addChatMessage("§cError: invalid distance");
                 return;
             }
 
             if (s != null) {
-                d0 = "up".equals(s) ? Math.abs(d0) : -Math.abs(d0);
+                clamped = "up".equals(s) ? Math.abs(clamped) : -Math.abs(clamped);
             }
 
-            if (d0 == 0.0) {
+            if (clamped == 0.0) {
                 ChatUtil.addChatMessage("§cError: distance cannot be zero");
             } else {
-                d0 = Math.clamp(d0, -20.0, 20.0);
-                mc.player.setPosition(mc.player.getX(), mc.player.getY() + d0, mc.player.getZ());
+                clamped = Math.clamp(clamped, -20.0, 20.0);
+                mc.player.setPosition(mc.player.getX(), mc.player.getY() + clamped, mc.player.getZ());
                 mc.player.setVelocity(Vec3d.ZERO);
                 mc.player.fallDistance = 0.0;
-                ChatUtil.addChatMessage(String.format(Locale.ROOT, "§aVClip §7→ §f%.1f blocks %s", Math.abs(d0), d0 > 0.0 ? "up" : "down"));
+                ChatUtil.addChatMessage(String.format(Locale.ROOT, "§aVClip §7→ §f%.1f blocks %s", Math.abs(clamped), clamped > 0.0 ? "up" : "down"));
             }
         } else {
             ChatUtil.addChatMessage("§cYou must be in a world");
@@ -61,11 +61,11 @@ public class VClipCommand extends Command implements IMinecraft {
     }
 
     @Override
-    public List<String> getSuggestions(String var1) {
-        return List.of("up 3", "down 3", "up 10", "down 10").stream().filter(var1xx -> var1xx.startsWith(var1.toLowerCase())).toList();
+    public List<String> getSuggestions(String text) {
+        return List.of("up 3", "down 3", "up 10", "down 10").stream().filter(text2 -> text2.startsWith(text.toLowerCase())).toList();
     }
 
-    private static boolean priv_xbh(String var0) {
-        return var0.equalsIgnoreCase("up") || var0.equalsIgnoreCase("down");
+    private static boolean isDirection(String text) {
+        return text.equalsIgnoreCase("up") || text.equalsIgnoreCase("down");
     }
 }

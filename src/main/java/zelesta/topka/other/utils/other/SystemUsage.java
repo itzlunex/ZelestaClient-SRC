@@ -10,15 +10,15 @@ import net.minecraft.client.MinecraftClient;
 public final class SystemUsage {
     private static final long LONG_VALUE = 1000L;
     private static final long LONG_VALUE_2 = 2000L;
-    private static long longValue;
+    private static long lastTime;
     private static int intValue;
-    private static long longValue2;
+    private static long lastTime2;
 
     private SystemUsage() {
     }
 
     public static boolean gpuMeasurementWanted() {
-        return System.currentTimeMillis() - longValue2 < 2000L;
+        return System.currentTimeMillis() - lastTime2 < 2000L;
     }
 
     public static long usedMemoryMb() {
@@ -27,18 +27,18 @@ public final class SystemUsage {
     }
 
     public static int gpuPercent() {
-        longValue2 = System.currentTimeMillis();
+        lastTime2 = System.currentTimeMillis();
         return (int)Math.round(Math.clamp(MinecraftClient.getInstance().getGpuUtilizationPercentage(), 0.0, 100.0));
     }
 
     public static int cpuPercent() {
-        long i = System.currentTimeMillis();
-        if (i - longValue >= 1000L) {
-            longValue = i;
-            if (ManagementFactory.getOperatingSystemMXBean() instanceof OperatingSystemMXBean operatingsystemmxbean) {
-                double d0 = operatingsystemmxbean.getCpuLoad();
-                if (d0 >= 0.0) {
-                    intValue = (int)Math.round(d0 * 100.0);
+        long now = System.currentTimeMillis();
+        if (now - lastTime >= 1000L) {
+            lastTime = now;
+            if (ManagementFactory.getOperatingSystemMXBean() instanceof OperatingSystemMXBean operatingSystemMXBean) {
+                double cpuLoad = operatingSystemMXBean.getCpuLoad();
+                if (cpuLoad >= 0.0) {
+                    intValue = (int)Math.round(cpuLoad * 100.0);
                 }
             }
         }

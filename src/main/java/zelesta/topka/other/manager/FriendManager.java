@@ -28,66 +28,66 @@ public class FriendManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private final Set<String> set = new HashSet<>();
 
-    public boolean remove(String var1) {
-        boolean flag = this.set.remove(var1.toLowerCase());
+    public boolean remove(String nameForScoreboard) {
+        boolean flag = this.set.remove(nameForScoreboard.toLowerCase());
         if (flag) {
-            this.priv_iob();
+            this.save();
         }
 
         return flag;
     }
 
-    public boolean add(String var1) {
-        boolean flag = this.set.add(var1.toLowerCase());
+    public boolean add(String nameForScoreboard) {
+        boolean flag = this.set.add(nameForScoreboard.toLowerCase());
         if (flag) {
-            this.priv_iob();
+            this.save();
         }
 
         return flag;
     }
 
     public void init() {
-        this.priv_uob();
+        this.load();
         Client.eventHandler().subscribe(this);
     }
 
-    public boolean isFriend(String var1) {
-        return this.set.contains(var1.toLowerCase());
+    public boolean isFriend(String nameForScoreboard) {
+        return this.set.contains(nameForScoreboard.toLowerCase());
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_uob();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.load();
     }
 
     public Set<String> getFriends() {
         return Collections.unmodifiableSet(this.set);
     }
 
-    private void priv_uob() {
+    private void load() {
         if (Files.exists(PATH)) {
-            try (InputStreamReader inputstreamreader = new InputStreamReader(new FileInputStream(PATH.toFile()), StandardCharsets.UTF_8)) {
-                JsonArray jsonarray = JsonParser.parseReader(inputstreamreader).getAsJsonArray();
+            try (InputStreamReader inputStreamReader = new InputStreamReader(new FileInputStream(PATH.toFile()), StandardCharsets.UTF_8)) {
+                JsonArray reader = JsonParser.parseReader(inputStreamReader).getAsJsonArray();
                 this.set.clear();
-                jsonarray.forEach(var1x -> this.set.add(var1x.getAsString().toLowerCase()));
-            } catch (IOException var6) {
-                var6.printStackTrace();
+                reader.forEach(jsonElement -> this.set.add(jsonElement.getAsString().toLowerCase()));
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
             }
         }
     }
 
-    private void priv_iob() {
-        JsonArray jsonarray = new JsonArray();
-        this.set.forEach(jsonarray::add);
+    private void save() {
+        JsonArray jsonArray = new JsonArray();
+        this.set.forEach(jsonArray::add);
 
         try {
             Files.createDirectories(PATH.getParent());
 
-            try (OutputStreamWriter outputstreamwriter = new OutputStreamWriter(new FileOutputStream(PATH.toFile()), StandardCharsets.UTF_8)) {
-                GSON.toJson(jsonarray, outputstreamwriter);
+            try (OutputStreamWriter outputStreamWriter = new OutputStreamWriter(new FileOutputStream(PATH.toFile()), StandardCharsets.UTF_8)) {
+                GSON.toJson(jsonArray, outputStreamWriter);
             }
-        } catch (IOException var7) {
-            var7.printStackTrace();
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
         }
     }
 }

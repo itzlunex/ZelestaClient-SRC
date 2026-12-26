@@ -46,11 +46,11 @@ import zelesta.topka.other.utils.render.ColorUtil;
 )
 @Environment(EnvType.CLIENT)
 public class CryptoPets extends Module {
-    private static final int INT_VALUE = 1112818481;
-    private static final int INT_VALUE_2 = 96;
+    private static final int INT_VALUE_103 = 1112818481;
+    private static final int INT_VALUE_104 = 96;
     private static final Identifier IDENTIFIER = Identifier.of("client", "models/pets/bitcoin/mesh.bin");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "textures/particles/sparkle.png");
-    private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
+    private static final Identifier SPARKLE = Identifier.of("client", "textures/particles/sparkle.png");
+    private static final RenderPipeline RENDER_PIPELINE_2 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_TEX_COLOR_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/crypto_coin"))
             .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, DrawMode.TRIANGLES)
@@ -61,10 +61,10 @@ public class CryptoPets extends Module {
             .build()
     );
     private static final List<CryptoPets.Data_le> LIST = List.of(
-        priv_jhr("Bitcoin", "bitcoin", -552166),
-        priv_jhr("Ethereum", "ethereum", -10322198),
-        priv_jhr("Litecoin", "litecoin", -13345379),
-        priv_jhr("Solana", "solana", -6732289)
+        createCoin("Bitcoin", "bitcoin", -552166),
+        createCoin("Ethereum", "ethereum", -10322198),
+        createCoin("Litecoin", "litecoin", -13345379),
+        createCoin("Solana", "solana", -6732289)
     );
     private final BooleanSetting bitcoin = new BooleanSetting("Bitcoin", true);
     private final BooleanSetting ethereum = new BooleanSetting("Ethereum", true);
@@ -78,46 +78,46 @@ public class CryptoPets extends Module {
     public final NumberSetting heightOffset = new NumberSetting(this, "Height", 1.05F, 0.2F, 2.5F, 0.05F);
     public final BooleanSetting sparkleTrail = new BooleanSetting(this, "Sparkle trail", true);
     public final BooleanSetting inFirstPerson = new BooleanSetting(this, "In first person", true);
-    private final BufferAllocator bufferAllocator = new BufferAllocator(262144);
-    private final List<CryptoPets.Inner_io> list = new ArrayList<>();
-    private final Random random = new Random();
+    private final BufferAllocator bufferAllocator13 = new BufferAllocator(262144);
+    private final List<CryptoPets.Inner_io> list13 = new ArrayList<>();
+    private final Random random5 = new Random();
     private final Quaternionf quaternionf = new Quaternionf();
     private final Vector3f vector3f = new Vector3f();
-    private float[] floatValues;
-    private int[] intValues;
-    private boolean flag;
-    private double doubleValue;
-    private long longValue = System.nanoTime();
-    private long longValue2;
+    private float[] floatValues2;
+    private int[] intValues2;
+    private boolean flag127;
+    private double doubleValue17;
+    private long lastTime29 = System.nanoTime();
+    private long lastTime30;
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        long i = System.currentTimeMillis();
-        this.list.removeIf(var2x -> i - var2x.born > 650L);
+    public void onTick(TickEvent tickEvent) {
+        long now = System.currentTimeMillis();
+        this.list13.removeIf(inner -> now - inner.born > 650L);
 
-        for (CryptoPets.Inner_io cryptopets$inner_io : this.list) {
-            cryptopets$inner_io.pos = cryptopets$inner_io.pos.add(cryptopets$inner_io.vel);
-            cryptopets$inner_io.vel = cryptopets$inner_io.vel.multiply(0.92).add(0.0, 0.002, 0.0);
+        for (CryptoPets.Inner_io inner : this.list13) {
+            inner.pos = inner.pos.add(inner.vel);
+            inner.vel = inner.vel.multiply(0.92).add(0.0, 0.002, 0.0);
         }
     }
 
-    private boolean priv_khr() {
-        if (this.floatValues != null) {
+    private boolean loadModel() {
+        if (this.floatValues2 != null) {
             return true;
-        } else if (this.flag) {
+        } else if (this.flag127) {
             return false;
         } else {
             try {
                 boolean flagx;
                 try (
-                    InputStream inputstream = mc.getResourceManager().getResourceOrThrow(IDENTIFIER).getInputStream();
-                    DataInputStream datainputstream = new DataInputStream(inputstream);
+                    InputStream inputStream = mc.getResourceManager().getResourceOrThrow(IDENTIFIER).getInputStream();
+                    DataInputStream dataInputStream = new DataInputStream(inputStream);
                 ) {
-                    if (datainputstream.readInt() != 1112818481) {
+                    if (dataInputStream.readInt() != 1112818481) {
                         throw new IOException("Invalid coin mesh header");
                     }
 
-                    int i = datainputstream.readInt();
+                    int i = dataInputStream.readInt();
                     if (i < 3 || i > 3072 || i % 3 != 0) {
                         throw new IOException("Invalid coin vertex count: " + i);
                     }
@@ -127,7 +127,7 @@ public class CryptoPets extends Module {
 
                     for (int j = 0; j < i; j++) {
                         for (int k = 0; k < 5; k++) {
-                            float f = datainputstream.readFloat();
+                            float f = dataInputStream.readFloat();
                             if (!Float.isFinite(f)) {
                                 throw new IOException("Non-finite coin mesh value");
                             }
@@ -135,165 +135,165 @@ public class CryptoPets extends Module {
                             afloat[j * 5 + k] = f;
                         }
 
-                        aint[j] = datainputstream.readInt();
+                        aint[j] = dataInputStream.readInt();
                     }
 
-                    this.floatValues = afloat;
-                    this.intValues = aint;
+                    this.floatValues2 = afloat;
+                    this.intValues2 = aint;
                     flagx = true;
                 }
 
                 return flagx;
-            } catch (Exception var14) {
-                this.flag = true;
+            } catch (Exception exception) {
+                this.flag127 = true;
                 return false;
             }
         }
     }
 
-    private void priv_dhr() {
-        this.list.clear();
-        this.doubleValue = 0.0;
-        this.longValue = System.nanoTime();
+    private void resetState() {
+        this.list13.clear();
+        this.doubleValue17 = 0.0;
+        this.lastTime29 = System.nanoTime();
     }
 
-    private static CryptoPets.Data_le priv_jhr(String var0, String var1, int var2) {
-        Identifier identifier = Identifier.of("client", "models/pets/" + var1 + "/albedo.png");
-        RenderLayer renderlayer = RenderLayer.of(
-            "crypto_coin_" + var1, RenderSetup.builder(RENDER_PIPELINE).texture("Sampler0", identifier).expectedBufferSize(65536).build()
+    private static CryptoPets.Data_le createCoin(String name, String folder, int sparkColor) {
+        Identifier id = Identifier.of("client", "models/pets/" + folder + "/albedo.png");
+        RenderLayer layer = RenderLayer.of(
+            "crypto_coin_" + folder, RenderSetup.builder(RENDER_PIPELINE_2).texture("Sampler0", id).expectedBufferSize(65536).build()
         );
-        return new CryptoPets.Data_le(var0, var1, var2, renderlayer);
+        return new CryptoPets.Data_le(name, folder, sparkColor, layer);
     }
 
-    private List<CryptoPets.Data_le> priv_hhr() {
-        ArrayList arraylist = new ArrayList(4);
+    private List<CryptoPets.Data_le> enabledCoins() {
+        ArrayList list = new ArrayList(4);
         if (this.bitcoin.getValue()) {
-            arraylist.add(LIST.get(0));
+            list.add(LIST.get(0));
         }
 
         if (this.ethereum.getValue()) {
-            arraylist.add(LIST.get(1));
+            list.add(LIST.get(1));
         }
 
         if (this.litecoin.getValue()) {
-            arraylist.add(LIST.get(2));
+            list.add(LIST.get(2));
         }
 
         if (this.solana.getValue()) {
-            arraylist.add(LIST.get(3));
+            list.add(LIST.get(3));
         }
 
-        return arraylist;
+        return list;
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_dhr();
-        this.flag = false;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
+        this.flag127 = false;
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null && (!mc.options.getPerspective().isFirstPerson() || this.inFirstPerson.getValue())) {
-            List listx = this.priv_hhr();
-            if (!listx.isEmpty() && this.priv_khr()) {
-                long i = System.nanoTime();
-                float f = MathHelper.clamp((float)(i - this.longValue) / 1.0E9F, 0.0F, 0.1F);
-                this.longValue = i;
-                this.doubleValue = this.doubleValue + (double)(f * this.orbitSpeed.getValue()) * 1.15;
-                float f1 = var1.getTickDelta();
-                double d0 = MathHelper.lerp((double)f1, mc.player.lastRenderX, mc.player.getX());
-                double d1 = MathHelper.lerp((double)f1, mc.player.lastRenderY, mc.player.getY());
-                double d2 = MathHelper.lerp((double)f1, mc.player.lastRenderZ, mc.player.getZ());
-                Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-                Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
-                int j = Math.max(1, this.count.getValue().intValue());
-                float f2 = this.radius.getValue();
+            List enabledCoins = this.enabledCoins();
+            if (!enabledCoins.isEmpty() && this.loadModel()) {
+                long now = System.nanoTime();
+                float clamped = MathHelper.clamp((float)(now - this.lastTime29) / 1.0E9F, 0.0F, 0.1F);
+                this.lastTime29 = now;
+                this.doubleValue17 = this.doubleValue17 + (double)(clamped * this.orbitSpeed.getValue()) * 1.15;
+                float tickDelta = renderEvent.getTickDelta();
+                double x = MathHelper.lerp((double)tickDelta, mc.player.lastRenderX, mc.player.getX());
+                double y = MathHelper.lerp((double)tickDelta, mc.player.lastRenderY, mc.player.getY());
+                double z = MathHelper.lerp((double)tickDelta, mc.player.lastRenderZ, mc.player.getZ());
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
+                int count = Math.max(1, this.count.getValue().intValue());
+                float radius = this.radius.getValue();
                 float f3 = this.size.getValue() * 0.42F;
-                double d3 = d1 + (double)this.heightOffset.getValue().floatValue();
-                double d4 = (double)i / 1.0E9;
-                long k = System.currentTimeMillis();
-                boolean flagx = this.sparkleTrail.getValue() && k - this.longValue2 > 45L;
+                double d3 = y + (double)this.heightOffset.getValue().floatValue();
+                double d4 = (double)now / 1.0E9;
+                long now2 = System.currentTimeMillis();
+                boolean flagx = this.sparkleTrail.getValue() && now2 - this.lastTime30 > 45L;
                 if (flagx) {
-                    this.longValue2 = k;
+                    this.lastTime30 = now2;
                 }
 
-                Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-                int l = this.intValues.length;
+                Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator13);
+                int l = this.intValues2.length;
 
-                for (int i1 = 0; i1 < j; i1++) {
-                    CryptoPets.Data_le cryptopets$data_le = (CryptoPets.Data_le)listx.get(i1 % listx.size());
-                    double d5 = (Math.PI * 2) * (double)i1 / (double)j;
-                    double d6 = this.doubleValue + d5;
+                for (int i1 = 0; i1 < count; i1++) {
+                    CryptoPets.Data_le data = (CryptoPets.Data_le)enabledCoins.get(i1 % enabledCoins.size());
+                    double d5 = (Math.PI * 2) * (double)i1 / (double)count;
+                    double d6 = this.doubleValue17 + d5;
                     double d7 = Math.sin(d4 * 2.4 + d5 * 1.5) * 0.14;
-                    double d8 = d0 + Math.cos(d6) * (double)f2;
+                    double d8 = x + Math.cos(d6) * (double)radius;
                     double d9 = d3 + d7;
-                    double d10 = d2 + Math.sin(d6) * (double)f2;
-                    float f5 = (float)(d8 - vec3d.x);
-                    float f6 = (float)(d9 - vec3d.y);
-                    float f7 = (float)(d10 - vec3d.z);
+                    double d10 = z + Math.sin(d6) * (double)radius;
+                    float f5 = (float)(d8 - cameraPos.x);
+                    float f6 = (float)(d9 - cameraPos.y);
+                    float f7 = (float)(d10 - cameraPos.z);
                     float f8 = (float)(d4 * 2.2 + d5);
                     float f9 = (float)(Math.sin(d4 * 1.3 + d5) * 0.22);
                     this.quaternionf.identity().rotateY(f8).rotateX(f9);
-                    VertexConsumer vertexconsumer = immediate.getBuffer(cryptopets$data_le.layer());
+                    VertexConsumer buffer = consumers.getBuffer(data.layer());
 
                     for (int j1 = 0; j1 < l; j1++) {
                         int k1 = j1 * 5;
-                        this.vector3f.set(this.floatValues[k1] * f3, this.floatValues[k1 + 1] * f3, this.floatValues[k1 + 2] * f3);
+                        this.vector3f.set(this.floatValues2[k1] * f3, this.floatValues2[k1 + 1] * f3, this.floatValues2[k1 + 2] * f3);
                         this.quaternionf.transform(this.vector3f);
-                        vertexconsumer.vertex(matrix4f, f5 + this.vector3f.x, f6 + this.vector3f.y, f7 + this.vector3f.z)
-                            .texture(this.floatValues[k1 + 3], this.floatValues[k1 + 4])
-                            .color(this.intValues[j1]);
+                        buffer.vertex(positionMatrix, f5 + this.vector3f.x, f6 + this.vector3f.y, f7 + this.vector3f.z)
+                            .texture(this.floatValues2[k1 + 3], this.floatValues2[k1 + 4])
+                            .color(this.intValues2[j1]);
                     }
 
-                    if (flagx && this.list.size() < 96 && this.random.nextFloat() < 0.65F) {
-                        this.list
+                    if (flagx && this.list13.size() < 96 && this.random5.nextFloat() < 0.65F) {
+                        this.list13
                             .add(
                                 new CryptoPets.Inner_io(
                                     new Vec3d(
-                                        d8 + (this.random.nextDouble() - 0.5) * 0.18,
-                                        d9 + (this.random.nextDouble() - 0.5) * 0.18,
-                                        d10 + (this.random.nextDouble() - 0.5) * 0.18
+                                        d8 + (this.random5.nextDouble() - 0.5) * 0.18,
+                                        d9 + (this.random5.nextDouble() - 0.5) * 0.18,
+                                        d10 + (this.random5.nextDouble() - 0.5) * 0.18
                                     ),
                                     new Vec3d(
-                                        (this.random.nextDouble() - 0.5) * 0.015, this.random.nextDouble() * 0.012, (this.random.nextDouble() - 0.5) * 0.015
+                                        (this.random5.nextDouble() - 0.5) * 0.015, this.random5.nextDouble() * 0.012, (this.random5.nextDouble() - 0.5) * 0.015
                                     ),
-                                    k,
-                                    cryptopets$data_le.sparkColor(),
-                                    0.11F + this.random.nextFloat() * 0.09F
+                                    now2,
+                                    data.sparkColor(),
+                                    0.11F + this.random5.nextFloat() * 0.09F
                                 )
                             );
                     }
                 }
 
-                for (CryptoPets.Inner_io cryptopets$inner_io : this.list) {
-                    float f10 = (float)(k - cryptopets$inner_io.born) / 650.0F;
+                for (CryptoPets.Inner_io inner : this.list13) {
+                    float f10 = (float)(now2 - inner.born) / 650.0F;
                     if (!(f10 >= 1.0F)) {
                         float f4 = 1.0F - f10;
-                        int l1 = ColorUtil.replAlpha(cryptopets$inner_io.color, (int)(210.0F * f4 * f4));
+                        int color = ColorUtil.replAlpha(inner.color, (int)(210.0F * f4 * f4));
                         BillboardPipeline.draw(
-                            immediate,
-                            matrix4f,
-                            IDENTIFIER_2,
+                            consumers,
+                            positionMatrix,
+                            SPARKLE,
                             mc.gameRenderer.getCamera(),
-                            vec3d,
-                            cryptopets$inner_io.pos,
-                            cryptopets$inner_io.scale * (0.4F + 0.6F * f4),
+                            cameraPos,
+                            inner.pos,
+                            inner.scale * (0.4F + 0.6F * f4),
                             f10 * 140.0F,
-                            l1,
+                            color,
                             true
                         );
                     }
                 }
 
-                immediate.draw();
+                consumers.draw();
             }
         }
     }
 
     @Override
     public void onDisable() {
-        this.priv_dhr();
+        this.resetState();
     }
 
     @Environment(EnvType.CLIENT)
@@ -308,12 +308,12 @@ public class CryptoPets extends Module {
         public final int color;
         public final float scale;
 
-        public Inner_io(Vec3d var1, Vec3d var2, long var3, int var5, float var6) {
-            this.pos = var1;
-            this.vel = var2;
-            this.born = var3;
-            this.color = var5;
-            this.scale = var6;
+        public Inner_io(Vec3d pos, Vec3d vel, long born, int color, float scale) {
+            this.pos = pos;
+            this.vel = vel;
+            this.born = born;
+            this.color = color;
+            this.scale = scale;
         }
     }
 }

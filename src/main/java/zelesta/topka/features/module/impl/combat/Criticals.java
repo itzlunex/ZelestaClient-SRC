@@ -57,159 +57,159 @@ public class Criticals extends Module {
     private final BooleanSetting moveFix = new BooleanSetting(this, "Move fix", false).setVisible(() -> this.mode.is("Grim V3"));
     private final BooleanSetting syncJesus = new BooleanSetting(this, "Sync Jesus", true).setVisible(() -> this.mode.is("FunSky"));
     private final BooleanSetting onlyOnDamage = new BooleanSetting(this, "Only on damage", false).setVisible(() -> this.mode.is("Vulcan"));
-    private final Queue<Packet<?>> queue = new ConcurrentLinkedQueue<>();
-    private ClientPlayNetworkHandler clientPlayNetworkHandler;
-    private final TimerUtil timerUtil = new TimerUtil();
-    private boolean flag;
-    private boolean flag2;
+    private final Queue<Packet<?>> queue2 = new ConcurrentLinkedQueue<>();
+    private ClientPlayNetworkHandler networkHandler;
+    private final TimerUtil timerUtil2 = new TimerUtil();
+    private boolean flag28;
+    private boolean flag29;
 
     public static Criticals get() {
         return Modules.get(Criticals.class);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (this.mode.is("AnarchiaGG")
-            && !this.queue.isEmpty()
+            && !this.queue2.isEmpty()
             && mc.player != null
             && mc.world != null
             && !mc.isInSingleplayer()
-            && (!this.priv_odh() || this.timerUtil.isReached(1000L))) {
-            this.priv_gdh();
+            && (!this.isInWeb() || this.timerUtil2.isReached(1000L))) {
+            this.resetState();
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (mc.player != null) {
-            if (var1.isSend()) {
-                if (this.mode.is("AnarchiaGG") && !mc.isInSingleplayer() && !this.flag2 && this.priv_odh()) {
-                    if (!this.priv_vdh(var1.getPacket()) && !(var1.getPacket() instanceof CommonPongC2SPacket)) {
-                        if (this.clientPlayNetworkHandler != mc.player.networkHandler) {
-                            this.clientPlayNetworkHandler = mc.player.networkHandler;
-                            this.queue.clear();
+            if (packetEvent.isSend()) {
+                if (this.mode.is("AnarchiaGG") && !mc.isInSingleplayer() && !this.flag29 && this.isInWeb()) {
+                    if (!this.isActionPacket(packetEvent.getPacket()) && !(packetEvent.getPacket() instanceof CommonPongC2SPacket)) {
+                        if (this.networkHandler != mc.player.networkHandler) {
+                            this.networkHandler = mc.player.networkHandler;
+                            this.queue2.clear();
                         }
 
-                        this.queue.add(var1.getPacket());
-                        var1.cancel();
+                        this.queue2.add(packetEvent.getPacket());
+                        packetEvent.cancel();
                         return;
                     }
 
-                    this.priv_gdh();
+                    this.resetState();
                 }
 
-                if (var1.getPacket() instanceof PlayerInteractEntityC2SPacket && this.flag) {
+                if (packetEvent.getPacket() instanceof PlayerInteractEntityC2SPacket && this.flag28) {
                     mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_SPRINTING));
-                    this.flag = false;
+                    this.flag28 = false;
                 }
             } else if (this.mode.is("AnarchiaGG")
                 && !mc.isInSingleplayer()
                 && (
-                    var1.getPacket() instanceof ExplosionS2CPacket
-                        || var1.getPacket() instanceof EntityVelocityUpdateS2CPacket entityvelocityupdates2cpacket
-                            && entityvelocityupdates2cpacket.getEntityId() == mc.player.getId()
+                    packetEvent.getPacket() instanceof ExplosionS2CPacket
+                        || packetEvent.getPacket() instanceof EntityVelocityUpdateS2CPacket entityVelocityUpdateS2CPacket
+                            && entityVelocityUpdateS2CPacket.getEntityId() == mc.player.getId()
                 )) {
-                this.priv_gdh();
+                this.resetState();
             }
         }
     }
 
-    private void priv_gdh() {
-        this.timerUtil.reset();
-        if (mc.player != null && mc.player.networkHandler == this.clientPlayNetworkHandler) {
-            this.flag2 = true;
+    private void resetState() {
+        this.timerUtil2.reset();
+        if (mc.player != null && mc.player.networkHandler == this.networkHandler) {
+            this.flag29 = true;
 
             Packet packet;
             try {
-                while ((packet = this.queue.poll()) != null) {
+                while ((packet = this.queue2.poll()) != null) {
                     mc.player.networkHandler.sendPacket(packet);
                 }
             } finally {
-                this.flag2 = false;
+                this.flag29 = false;
             }
         } else {
-            this.queue.clear();
+            this.queue2.clear();
         }
     }
 
-    private Full priv_ldh(double var1, double var3, double var5, boolean var7) {
-        return new Full(var1, var3, var5, mc.player.getYaw(), mc.player.getPitch(), var7, mc.player.horizontalCollision);
+    private Full createFullPacket(double x, double y, double z, boolean var7) {
+        return new Full(x, y, z, mc.player.getYaw(), mc.player.getPitch(), var7, mc.player.horizontalCollision);
     }
 
-    private boolean priv_vdh(Packet<?> var1) {
-        return var1 instanceof PlayerInteractEntityC2SPacket
-            || var1 instanceof UpdateSelectedSlotC2SPacket
-            || var1 instanceof HandSwingC2SPacket
-            || var1 instanceof PlayerInteractBlockC2SPacket
-            || var1 instanceof PlayerInteractItemC2SPacket
-            || var1 instanceof ClickSlotC2SPacket;
+    private boolean isActionPacket(Packet<?> packet) {
+        return packet instanceof PlayerInteractEntityC2SPacket
+            || packet instanceof UpdateSelectedSlotC2SPacket
+            || packet instanceof HandSwingC2SPacket
+            || packet instanceof PlayerInteractBlockC2SPacket
+            || packet instanceof PlayerInteractItemC2SPacket
+            || packet instanceof ClickSlotC2SPacket;
     }
 
-    private void priv_wdh(double var1, double var3, double var5, boolean var7) {
-        mc.player.networkHandler.sendPacket(new PositionAndOnGround(var1, var3, var5, var7, mc.player.horizontalCollision));
+    private void sendPosition(double x, double y, double z, boolean var7) {
+        mc.player.networkHandler.sendPacket(new PositionAndOnGround(x, y, z, var7, mc.player.horizontalCollision));
     }
 
-    private void priv_pdh(double var1, double var3, double var5, boolean var7) {
-        mc.player.networkHandler.sendPacket(this.priv_ldh(var1, var3, var5, var7));
+    private void sendFull(double x, double y, double z, boolean var7) {
+        mc.player.networkHandler.sendPacket(this.createFullPacket(x, y, z, var7));
     }
 
-    private boolean priv_odh() {
+    private boolean isInWeb() {
         return mc.player != null && mc.world != null && mc.world.getBlockState(mc.player.getBlockPos()).isOf(Blocks.COBWEB);
     }
 
-    private void priv_fdh() {
-        ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-        double d0 = mc.player.getX();
-        double d1 = mc.player.getY();
-        double d2 = mc.player.getZ();
-        switch (threadlocalrandom.nextInt(7)) {
+    private void sendGrimCrit() {
+        ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+        double x = mc.player.getX();
+        double y = mc.player.getY();
+        double z = mc.player.getZ();
+        switch (threadLocalRandom.nextInt(7)) {
             case 0:
-                this.priv_wdh(d0, d1 + 0.001 + threadlocalrandom.nextDouble() * 0.005, d2, false);
-                this.priv_wdh(d0, d1, d2, false);
+                this.sendPosition(x, y + 0.001 + threadLocalRandom.nextDouble() * 0.005, z, false);
+                this.sendPosition(x, y, z, false);
                 break;
             case 1:
-                this.priv_wdh(d0, d1 + 0.0025 + threadlocalrandom.nextDouble() * 0.003, d2, false);
-                this.priv_wdh(d0, d1 - 0.001, d2, false);
-                this.priv_wdh(d0, d1, d2, false);
+                this.sendPosition(x, y + 0.0025 + threadLocalRandom.nextDouble() * 0.003, z, false);
+                this.sendPosition(x, y - 0.001, z, false);
+                this.sendPosition(x, y, z, false);
                 break;
             case 2:
-                float f1 = mc.player.getYaw();
-                float f = mc.player.getPitch();
-                float f2 = (float)(-0.1 + threadlocalrandom.nextDouble() * 0.2);
-                mc.player.networkHandler.sendPacket(new Full(d0, d1 + 0.002, d2, f1 + 1.0F, f + f2, false, mc.player.horizontalCollision));
-                mc.player.networkHandler.sendPacket(new Full(d0, d1 - 0.001, d2, f1 - 1.0F, f - f2, false, mc.player.horizontalCollision));
-                mc.player.networkHandler.sendPacket(this.priv_ldh(d0, d1, d2, false));
+                float yaw = mc.player.getYaw();
+                float pitch = mc.player.getPitch();
+                float f2 = (float)(-0.1 + threadLocalRandom.nextDouble() * 0.2);
+                mc.player.networkHandler.sendPacket(new Full(x, y + 0.002, z, yaw + 1.0F, pitch + f2, false, mc.player.horizontalCollision));
+                mc.player.networkHandler.sendPacket(new Full(x, y - 0.001, z, yaw - 1.0F, pitch - f2, false, mc.player.horizontalCollision));
+                mc.player.networkHandler.sendPacket(this.createFullPacket(x, y, z, false));
                 break;
             case 3:
                 for (int j = 1; j <= 3; j++) {
-                    this.priv_wdh(d0, d1 + (0.001 + threadlocalrandom.nextDouble() * 0.002) * (double)j, d2, false);
+                    this.sendPosition(x, y + (0.001 + threadLocalRandom.nextDouble() * 0.002) * (double)j, z, false);
                 }
 
-                this.priv_wdh(d0, d1, d2, false);
+                this.sendPosition(x, y, z, false);
                 break;
             case 4:
                 for (int i = 0; i < 6; i++) {
-                    this.priv_wdh(d0, d1 + 7.0E-4 * (double)i, d2, false);
+                    this.sendPosition(x, y + 7.0E-4 * (double)i, z, false);
                 }
 
-                this.priv_wdh(d0, d1, d2, false);
+                this.sendPosition(x, y, z, false);
                 break;
             case 5:
-                this.priv_wdh(d0, d1 + 0.001, d2, true);
-                this.priv_wdh(d0, d1 + 0.0015, d2, false);
-                this.priv_wdh(d0, d1, d2, true);
-                this.priv_wdh(d0, d1, d2, false);
+                this.sendPosition(x, y + 0.001, z, true);
+                this.sendPosition(x, y + 0.0015, z, false);
+                this.sendPosition(x, y, z, true);
+                this.sendPosition(x, y, z, false);
                 break;
             default:
-                double d3 = (threadlocalrandom.nextDouble() - 0.5) * 1.0E-4;
-                double d4 = (threadlocalrandom.nextDouble() - 0.5) * 1.0E-4;
-                this.priv_wdh(d0 + d3, d1 + 0.0015, d2 + d4, false);
-                this.priv_wdh(d0 - d3, d1 + 5.0E-4, d2 - d4, false);
-                this.priv_wdh(d0, d1, d2, false);
+                double d3 = (threadLocalRandom.nextDouble() - 0.5) * 1.0E-4;
+                double d4 = (threadLocalRandom.nextDouble() - 0.5) * 1.0E-4;
+                this.sendPosition(x + d3, y + 0.0015, z + d4, false);
+                this.sendPosition(x - d3, y + 5.0E-4, z - d4, false);
+                this.sendPosition(x, y, z, false);
         }
     }
 
-    private boolean priv_udh() {
+    private boolean canCrit() {
         if (mc.player.isTouchingWater()) {
             return false;
         } else if (mc.player.isInLava()) {
@@ -226,7 +226,7 @@ public class Criticals extends Module {
     }
 
     @Subscribe
-    public void onEvent(UpdateEvent var1) {
+    public void onEvent(UpdateEvent updateEvent) {
         if (this.mode.is("FunSky")
             && this.syncJesus.getValue()
             && mc.player != null
@@ -246,15 +246,15 @@ public class Criticals extends Module {
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
-        if (mc.player != null && (var1.getTarget() != AttackAura.target || !AttackAura.get().usesStrafeCriticals())) {
+    public void onAttack(AttackEvent attackEvent) {
+        if (mc.player != null && (attackEvent.getTarget() != AttackAura.target || !AttackAura.get().usesStrafeCriticals())) {
             if (this.mode.is("Air packet")) {
                 if (!mc.player.isOnGround() && mc.player.hurtTime <= 0) {
-                    this.priv_fdh();
+                    this.sendGrimCrit();
                 }
             } else if (this.mode.is("AnarchiaGG")) {
-                if (this.priv_udh()) {
-                    this.priv_gdh();
+                if (this.canCrit()) {
+                    this.resetState();
                 }
             } else {
                 boolean flagx = this.mode.is("Grim V3");
@@ -269,41 +269,41 @@ public class Criticals extends Module {
                     && (!this.moveFix.getValue() || !flagx || !(mc.player.input.getMovementInput().length() > 0.01F))
                     && (!flag7 || !mc.options.jumpKey.isPressed())
                     && (flag6 || mc.player.isOnGround())
-                    && (!flag2x && !flag4 || this.priv_udh())) {
-                    double d0 = mc.player.getX();
-                    double d1 = mc.player.getY();
-                    double d2 = mc.player.getZ();
+                    && (!flag2x && !flag4 || this.canCrit())) {
+                    double x = mc.player.getX();
+                    double y = mc.player.getY();
+                    double z = mc.player.getZ();
                     if (this.stopSprint.getValue() && mc.player.isSprinting()) {
                         mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.STOP_SPRINTING));
-                        this.flag = true;
+                        this.flag28 = true;
                     }
 
                     if (flag1) {
-                        double d3 = d1 + 0.003 + Math.random() * 0.001;
-                        double d5 = d1 - 0.001 - Math.random() * 0.001;
-                        this.priv_pdh(d0, d3, d2, false);
-                        this.priv_pdh(d0, d5, d2, false);
+                        double y2 = y + 0.003 + Math.random() * 0.001;
+                        double y3 = y - 0.001 - Math.random() * 0.001;
+                        this.sendFull(x, y2, z, false);
+                        this.sendFull(x, y3, z, false);
                         mc.player.fallDistance = 1.0E-4F;
                     } else if (flag6) {
                         if (mc.player.isOnGround()) {
-                            this.priv_wdh(d0, d1 - 1.0E-6, d2, true);
+                            this.sendPosition(x, y - 1.0E-6, z, true);
                         } else {
-                            this.priv_wdh(d0, d1 + 1.0E-6, d2, true);
-                            this.priv_wdh(d0, d1, d2, true);
+                            this.sendPosition(x, y + 1.0E-6, z, true);
+                            this.sendPosition(x, y, z, true);
                         }
                     } else if (flagx) {
                         if (mc.player.isCrawling()) {
                             return;
                         }
 
-                        this.priv_pdh(d0, d1, d2, true);
-                        this.priv_pdh(d0, d1 + 0.0625, d2, false);
-                        this.priv_pdh(d0, d1 + 0.04535F, d2, false);
+                        this.sendFull(x, y, z, true);
+                        this.sendFull(x, y + 0.0625, z, false);
+                        this.sendFull(x, y + 0.04535F, z, false);
                     } else if (flag2x) {
-                        this.priv_pdh(d0, d1 + 0.05, d2, false);
-                        this.priv_pdh(d0, d1, d2, false);
-                        this.priv_pdh(d0, d1 + 0.012511, d2, false);
-                        this.priv_pdh(d0, d1, d2, true);
+                        this.sendFull(x, y + 0.05, z, false);
+                        this.sendFull(x, y, z, false);
+                        this.sendFull(x, y + 0.012511, z, false);
+                        this.sendFull(x, y, z, true);
                     } else if (flag4) {
                         if (this.onlyOnDamage.getValue() && mc.player.hurtTime <= 0) {
                             return;
@@ -311,15 +311,15 @@ public class Criticals extends Module {
 
                         boolean flag8 = mc.player.hasStatusEffect(StatusEffects.SPEED) && mc.player.getStatusEffect(StatusEffects.SPEED).getAmplifier() >= 1;
                         double d4 = flag8 ? 0.0391 : 0.0282;
-                        this.priv_pdh(d0, d1 + d4, d2, false);
-                        this.priv_pdh(d0, d1, d2, false);
-                        this.priv_pdh(d0, d1, d2, true);
+                        this.sendFull(x, y + d4, z, false);
+                        this.sendFull(x, y, z, false);
+                        this.sendFull(x, y, z, true);
                     } else if (flag3 || flag7) {
-                        this.priv_pdh(d0, d1 + 2.71875E-7, d2, false);
-                        this.priv_pdh(d0, d1, d2, false);
+                        this.sendFull(x, y + 2.71875E-7, z, false);
+                        this.sendFull(x, y, z, false);
                     } else if (flag5 && mc.player.hurtTime == 0) {
-                        mc.player.networkHandler.sendPacket(this.priv_ldh(d0, d1 + 1.0E-6, d2, true));
-                        mc.player.networkHandler.sendPacket(this.priv_ldh(d0, d1, d2, false));
+                        mc.player.networkHandler.sendPacket(this.createFullPacket(x, y + 1.0E-6, z, true));
+                        mc.player.networkHandler.sendPacket(this.createFullPacket(x, y, z, false));
                     }
                 }
             }
@@ -330,7 +330,7 @@ public class Criticals extends Module {
     public void onDisable() {
         super.onDisable();
         if (this.mode.is("AnarchiaGG")) {
-            this.priv_gdh();
+            this.resetState();
         }
     }
 }

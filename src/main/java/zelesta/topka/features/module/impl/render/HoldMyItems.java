@@ -61,20 +61,20 @@ public class HoldMyItems extends Module implements ItemPose {
     public final BindSetting weaponInspectKey = new BindSetting(this, "Inspect key", 86);
     public final NumberSetting weaponInspectTime = new NumberSetting(this, "Inspect time", 1.35F, 0.75F, 2.5F, 0.05F);
     public final ModeSetting weaponInspectStyle = new ModeSetting(this, "Inspect style", "Alternating", "Both sides", "360 spin");
-    private static final float FLOAT_VALUE = 0.56F;
-    private static final float FLOAT_VALUE_2 = -0.52F;
-    private static final float FLOAT_VALUE_3 = -0.72F;
+    private static final float FLOAT_VALUE_82 = 0.56F;
+    private static final float FLOAT_VALUE_83 = -0.52F;
+    private static final float FLOAT_VALUE_84 = -0.72F;
     private final Unnamed_Ddy unnamedDdy = new Unnamed_Ddy(8);
     public final PoseTransform motion = new PoseTransform();
-    private long longValue;
-    private int intValue = -1;
-    private int intValue2;
-    private boolean flag;
-    private float floatValue;
+    private long lastTime36;
+    private int intValue113 = -1;
+    private int intValue114;
+    private boolean flag132;
+    private float floatValue30;
 
     @Override
-    public void resetPose(Arm var1) {
-        boolean flagx = var1 == Arm.RIGHT;
+    public void resetPose(Arm arm) {
+        boolean flagx = arm == Arm.RIGHT;
         (flagx ? this.rightX : this.leftX).set(0.0F);
         (flagx ? this.rightY : this.leftY).set(0.0F);
         (flagx ? this.rightZ : this.leftZ).set(0.0F);
@@ -87,29 +87,29 @@ public class HoldMyItems extends Module implements ItemPose {
     }
 
     @Override
-    public NumberSetting poseScale(Arm var1) {
-        return var1 == Arm.RIGHT ? this.rightSize : this.leftSize;
+    public NumberSetting poseScale(Arm arm) {
+        return arm == Arm.RIGHT ? this.rightSize : this.leftSize;
     }
 
     @Override
-    public NumberSetting poseX(Arm var1) {
-        return var1 == Arm.RIGHT ? this.rightX : this.leftX;
+    public NumberSetting poseX(Arm arm) {
+        return arm == Arm.RIGHT ? this.rightX : this.leftX;
     }
 
     @Override
-    public NumberSetting poseY(Arm var1) {
-        return var1 == Arm.RIGHT ? this.rightY : this.leftY;
+    public NumberSetting poseY(Arm arm) {
+        return arm == Arm.RIGHT ? this.rightY : this.leftY;
     }
 
-    public void applyGrip(MatrixStack var1, Arm var2, ItemStack var3, Hand var4) {
+    public void applyGrip(MatrixStack matrices, Arm arm, ItemStack mainHandStack, Hand preferredHand) {
         if (this.isEnabled()
-            && SwingTransforms.heldAlongTheFist(var3)
+            && SwingTransforms.heldAlongTheFist(mainHandStack)
             && mc.player != null
             && !mc.player.isUsingSpyglass()
-            && (!mc.player.isUsingItem() || mc.player.getActiveHand() != var4)) {
+            && (!mc.player.isUsingItem() || mc.player.getActiveHand() != preferredHand)) {
             SwingTransforms.applyGrip(
-                var1,
-                var2 == Arm.RIGHT ? 1 : -1,
+                matrices,
+                arm == Arm.RIGHT ? 1 : -1,
                 this.gripExtend.getValue(),
                 this.gripSlide.getValue(),
                 this.gripOut.getValue(),
@@ -128,70 +128,70 @@ public class HoldMyItems extends Module implements ItemPose {
 
     public void beginWeaponInspect() {
         if (mc.player != null && !mc.player.isUsingItem() && !mc.player.isUsingSpyglass()) {
-            ItemStack itemstack = mc.player.getMainHandStack();
-            if (SwingTransforms.heldAlongTheFist(itemstack)) {
+            ItemStack mainHandStack = mc.player.getMainHandStack();
+            if (SwingTransforms.heldAlongTheFist(mainHandStack)) {
                 if (this.weaponInspectStyle.is("360 spin")) {
-                    this.intValue = 1;
+                    this.intValue113 = 1;
                 } else if (this.weaponInspectStyle.is("Both sides")) {
-                    this.intValue = 0;
+                    this.intValue113 = 0;
                 } else {
-                    this.intValue = this.intValue == 1 ? 0 : 1;
+                    this.intValue113 = this.intValue113 == 1 ? 0 : 1;
                 }
 
-                this.longValue = System.nanoTime();
+                this.lastTime36 = System.nanoTime();
             }
         }
     }
 
     public void trackMainHandSwing(float var1) {
-        boolean flagx = var1 > 0.0F && (this.floatValue <= 0.0F || var1 < this.floatValue - 0.01F);
+        boolean flagx = var1 > 0.0F && (this.floatValue30 <= 0.0F || var1 < this.floatValue30 - 0.01F);
         if (flagx) {
-            this.longValue = 0L;
-            this.intValue2 = (this.intValue2 + 1) % 3;
-            this.flag = this.intValue2 == 2;
+            this.lastTime36 = 0L;
+            this.intValue114 = (this.intValue114 + 1) % 3;
+            this.flag132 = this.intValue114 == 2;
         } else if (var1 <= 0.0F) {
-            this.flag = false;
+            this.flag132 = false;
         }
 
-        this.floatValue = var1;
+        this.floatValue30 = var1;
     }
 
-    public float poseOffsetX(Arm var1) {
-        boolean flagx = var1 == Arm.RIGHT;
+    public float poseOffsetX(Arm arm) {
+        boolean flagx = arm == Arm.RIGHT;
         return this.unnamedDdy.get(flagx ? 0 : 4, (flagx ? this.rightX : this.leftX).getValue(), HudDragManager.isEditing());
     }
 
-    public void applyWeaponInspectArm(MatrixStack var1, int var2) {
-        if (this.isEnabled() && this.longValue != 0L && this.intValue != 1) {
+    public void applyWeaponInspectArm(MatrixStack matrices, int var2) {
+        if (this.isEnabled() && this.lastTime36 != 0L && this.intValue113 != 1) {
             if (mc.player != null && SwingTransforms.heldAlongTheFist(mc.player.getMainHandStack())) {
-                float f = this.weaponInspectProgress();
-                if (!(f < 0.0F)) {
-                    SwingTransforms.applyWeaponInspect(var1, var2, f, this.intValue);
+                float weaponInspectProgress = this.weaponInspectProgress();
+                if (!(weaponInspectProgress < 0.0F)) {
+                    SwingTransforms.applyWeaponInspect(matrices, var2, weaponInspectProgress, this.intValue113);
                 }
             } else {
-                this.longValue = 0L;
+                this.lastTime36 = 0L;
             }
         }
     }
 
-    public void applyWeaponInspectItem(MatrixStack var1, ItemStack var2, Hand var3, int var4) {
-        if (this.isEnabled() && this.longValue != 0L && this.intValue == 1 && var3 == Hand.MAIN_HAND && SwingTransforms.heldAlongTheFist(var2)) {
-            float f = this.weaponInspectProgress();
-            if (!(f < 0.0F)) {
-                SwingTransforms.applyKarambitItemSpin(var1, var4, f);
+    public void applyWeaponInspectItem(MatrixStack matrices, ItemStack mainHandStack, Hand preferredHand, int var4) {
+        if (this.isEnabled() && this.lastTime36 != 0L && this.intValue113 == 1 && preferredHand == Hand.MAIN_HAND && SwingTransforms.heldAlongTheFist(mainHandStack)) {
+            float weaponInspectProgress = this.weaponInspectProgress();
+            if (!(weaponInspectProgress < 0.0F)) {
+                SwingTransforms.applyKarambitItemSpin(matrices, var4, weaponInspectProgress);
             }
         }
     }
 
     public float weaponInspectProgress() {
-        if (this.longValue == 0L) {
+        if (this.lastTime36 == 0L) {
             return -1.0F;
         } else {
-            float f = this.intValue == 1 ? 0.9F : 1.18F;
+            float f = this.intValue113 == 1 ? 0.9F : 1.18F;
             long i = Math.max(1L, (long)(this.weaponInspectTime.getValue() * f * 1.0E9F));
-            float f1 = (float)((double)(System.nanoTime() - this.longValue) / (double)i);
+            float f1 = (float)((double)(System.nanoTime() - this.lastTime36) / (double)i);
             if (f1 >= 1.0F) {
-                this.longValue = 0L;
+                this.lastTime36 = 0L;
                 return -1.0F;
             } else {
                 return Math.max(0.0F, f1);
@@ -199,52 +199,52 @@ public class HoldMyItems extends Module implements ItemPose {
         }
     }
 
-    public void applyPose(MatrixStack var1, Arm var2) {
-        boolean flagx = var2 == Arm.RIGHT;
+    public void applyPose(MatrixStack matrices, Arm arm) {
+        boolean flagx = arm == Arm.RIGHT;
         int i = flagx ? 0 : 4;
-        boolean flag1 = HudDragManager.isEditing();
-        float f = this.unnamedDdy.get(i, (flagx ? this.rightX : this.leftX).getValue(), flag1);
-        float f1 = this.unnamedDdy.get(i + 1, (flagx ? this.rightY : this.leftY).getValue(), flag1);
-        float f2 = this.unnamedDdy.get(i + 2, (flagx ? this.rightZ : this.leftZ).getValue(), flag1);
-        float f3 = this.unnamedDdy.get(i + 3, (flagx ? this.rightSize : this.leftSize).getValue(), flag1);
-        var1.translate(f, f1, f2);
+        boolean isEditing = HudDragManager.isEditing();
+        float f = this.unnamedDdy.get(i, (flagx ? this.rightX : this.leftX).getValue(), isEditing);
+        float f1 = this.unnamedDdy.get(i + 1, (flagx ? this.rightY : this.leftY).getValue(), isEditing);
+        float f2 = this.unnamedDdy.get(i + 2, (flagx ? this.rightZ : this.leftZ).getValue(), isEditing);
+        float f3 = this.unnamedDdy.get(i + 3, (flagx ? this.rightSize : this.leftSize).getValue(), isEditing);
+        matrices.translate(f, f1, f2);
         if (f3 != 1.0F) {
             float f4 = flagx ? 1.0F : -1.0F;
-            var1.translate(f4 * 0.56F, -0.52F, -0.72F);
-            var1.scale(f3, f3, f3);
-            var1.translate(-f4 * 0.56F, 0.52F, 0.72F);
+            matrices.translate(f4 * 0.56F, -0.52F, -0.72F);
+            matrices.scale(f3, f3, f3);
+            matrices.translate(-f4 * 0.56F, 0.52F, 0.72F);
         }
     }
 
-    private void priv_bbip() {
-        this.longValue = 0L;
-        this.intValue = -1;
-        this.intValue2 = 0;
-        this.flag = false;
-        this.floatValue = 0.0F;
+    private void resetState() {
+        this.lastTime36 = 0L;
+        this.intValue113 = -1;
+        this.intValue114 = 0;
+        this.flag132 = false;
+        this.floatValue30 = 0.0F;
         this.motion.reset();
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
-        if (this.isEnabled() && mc.player != null && var1.getKey() == this.weaponInspectKey.getValue()) {
+    public void onKey(KeyEvent keyEvent) {
+        if (this.isEnabled() && mc.player != null && keyEvent.getKey() == this.weaponInspectKey.getValue()) {
             this.beginWeaponInspect();
         }
     }
 
-    public void applyThrust(MatrixStack var1, ItemStack var2, Hand var3, Arm var4, float var5) {
-        if (this.isEnabled() && this.flag && var3 == Hand.MAIN_HAND && this.thrustEnabled.getValue()) {
-            SwingTransforms.applyThrust(var1, var2, var4, var5, this.thrustReach.getValue(), this.thrustAngle.getValue(), this.thrustCenter.getValue());
+    public void applyThrust(MatrixStack matrices, ItemStack stackInHand, Hand preferredHand, Arm arm, float var5) {
+        if (this.isEnabled() && this.flag132 && preferredHand == Hand.MAIN_HAND && this.thrustEnabled.getValue()) {
+            SwingTransforms.applyThrust(matrices, stackInHand, arm, var5, this.thrustReach.getValue(), this.thrustAngle.getValue(), this.thrustCenter.getValue());
         }
     }
 
     @Override
     public void onDisable() {
-        this.priv_bbip();
+        this.resetState();
     }
 
     @Override
     public void onEnable() {
-        this.priv_bbip();
+        this.resetState();
     }
 }

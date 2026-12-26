@@ -16,27 +16,27 @@ public final class GeoModel {
     private final Map<String, GeoBone> map = new HashMap<>();
     private Map<GeoBone, float[]> map2 = Map.of();
 
-    public void add(GeoBone var1) {
-        this.list.add(var1);
-        this.map.putIfAbsent(var1.name, var1);
+    public void add(GeoBone root) {
+        this.list.add(root);
+        this.map.putIfAbsent(root.name, root);
     }
 
     public void captureBasePose() {
-        HashMap hashmap = new HashMap(this.list.size());
+        HashMap map = new HashMap(this.list.size());
 
-        for (GeoBone geobone : this.list) {
-            hashmap.put(geobone, geobone.capture());
+        for (GeoBone geoBone : this.list) {
+            map.put(geoBone, geoBone.capture());
         }
 
-        this.map2 = hashmap;
+        this.map2 = map;
     }
 
     public List<GeoBone> bones() {
         return Collections.unmodifiableList(this.list);
     }
 
-    public GeoBone bone(String var1) {
-        return this.map.get(var1);
+    public GeoBone bone(String text) {
+        return this.map.get(text);
     }
 
     public void resetToBasePose() {
@@ -45,7 +45,7 @@ public final class GeoModel {
         }
     }
 
-    public float[] basePose(GeoBone var1) {
-        return this.map2.get(var1);
+    public float[] basePose(GeoBone root) {
+        return this.map2.get(root);
     }
 }

@@ -17,30 +17,30 @@ public class Proxy {
     public Proxy() {
     }
 
-    public Proxy(Proxy.Type var1, String var2, int var3, String var4, String var5) {
-        this.type = var1;
-        this.host = var2;
-        this.port = var3;
-        this.user = var4;
-        this.pass = var5;
+    public Proxy(Proxy.Type type, String host, int port, String user, String pass) {
+        this.type = type;
+        this.host = host;
+        this.port = port;
+        this.user = user;
+        this.pass = pass;
     }
 
     public String key() {
         String s3 = this.type.name();
-        int i = this.port;
-        String s2 = this.host;
-        String s1 = this.user;
-        return s3 + "|" + s1 + "|" + s2 + ":" + i;
+        int port = this.port;
+        String host = this.host;
+        String user = this.user;
+        return s3 + "|" + user + "|" + host + ":" + port;
     }
 
     public String label() {
-        int i = this.port;
-        String s = this.host;
-        return s + ":" + i;
+        int port = this.port;
+        String host = this.host;
+        return host + ":" + port;
     }
 
-    public boolean sameEndpoint(Proxy var1) {
-        return var1 != null && this.type == var1.type && this.port == var1.port && this.host.equalsIgnoreCase(var1.host) && this.user.equals(var1.user);
+    public boolean sameEndpoint(Proxy proxy) {
+        return proxy != null && this.type == proxy.type && this.port == proxy.port && this.host.equalsIgnoreCase(proxy.host) && this.user.equals(proxy.user);
     }
 
     public Proxy.Type getType() {
@@ -75,36 +75,36 @@ public class Proxy {
         return this.favorite;
     }
 
-    public void setType(Proxy.Type var1) {
-        this.type = var1;
+    public void setType(Proxy.Type type) {
+        this.type = type;
     }
 
-    public void setHost(String var1) {
-        this.host = var1;
+    public void setHost(String host) {
+        this.host = host;
     }
 
-    public void setPort(int var1) {
-        this.port = var1;
+    public void setPort(int port) {
+        this.port = port;
     }
 
-    public void setUser(String var1) {
-        this.user = var1;
+    public void setUser(String user) {
+        this.user = user;
     }
 
-    public void setPass(String var1) {
-        this.pass = var1;
+    public void setPass(String pass) {
+        this.pass = pass;
     }
 
-    public void setStatus(Proxy.Status var1) {
-        this.status = var1;
+    public void setStatus(Proxy.Status status) {
+        this.status = status;
     }
 
-    public void setPing(int var1) {
-        this.ping = var1;
+    public void setPing(int ping) {
+        this.ping = ping;
     }
 
-    public void setFavorite(boolean var1) {
-        this.favorite = var1;
+    public void setFavorite(boolean favorite) {
+        this.favorite = favorite;
     }
 
     @Environment(EnvType.CLIENT)

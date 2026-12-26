@@ -29,14 +29,14 @@ import org.lwjgl.system.MemoryUtil;
 public final class FogPostPipeline {
     public static final int FLOATS = 44;
     private static final int INT_VALUE = 8;
-    private static final RenderPipeline RENDER_PIPELINE = priv_arl("fog_mask")
+    private static final RenderPipeline RENDER_PIPELINE = pipelineBuilder("fog_mask")
         .withUniform("FogPost", UniformType.UNIFORM_BUFFER)
         .withUniform("FogStep", UniformType.UNIFORM_BUFFER)
         .withSampler("Scene")
         .withSampler("DepthSampler")
         .build();
-    private static final RenderPipeline RENDER_PIPELINE_2 = priv_arl("fog_gauss").withUniform("FogStep", UniformType.UNIFORM_BUFFER).withSampler("Source").build();
-    private static final RenderPipeline RENDER_PIPELINE_3 = priv_arl("fog_composite")
+    private static final RenderPipeline RENDER_PIPELINE_2 = pipelineBuilder("fog_gauss").withUniform("FogStep", UniformType.UNIFORM_BUFFER).withSampler("Source").build();
+    private static final RenderPipeline RENDER_PIPELINE_3 = pipelineBuilder("fog_composite")
         .withUniform("FogPost", UniformType.UNIFORM_BUFFER)
         .withSampler("Scene")
         .withSampler("DepthSampler")
@@ -44,52 +44,52 @@ public final class FogPostPipeline {
         .withSampler("HeavySampler")
         .build();
     private final GpuBuffer[] gpuBuffers = new GpuBuffer[8];
-    private GpuBuffer gpuBuffer;
-    private GpuBuffer gpuBuffer2;
+    private GpuBuffer buffer;
+    private GpuBuffer buffer2;
     private ByteBuffer byteBuffer;
     private ByteBuffer byteBuffer2;
-    private GpuTexture gpuTexture;
-    private GpuTextureView gpuTextureView;
-    private GpuTexture gpuTexture2;
-    private GpuTextureView gpuTextureView2;
+    private GpuTexture texture;
+    private GpuTextureView textureView;
+    private GpuTexture texture2;
+    private GpuTextureView textureView2;
     private final GpuTexture[] gpuTextures = new GpuTexture[4];
     private final GpuTextureView[] gpuTextureViews = new GpuTextureView[4];
-    private int intValue = -1;
-    private int intValue2 = -1;
+    private int textureWidth = -1;
+    private int textureHeight = -1;
     private int intValue3;
     private boolean flag;
 
-    private void priv_hrl(int var1, int var2) {
-        if (this.gpuTexture == null || this.intValue != var1 || this.intValue2 != var2) {
-            this.priv_drl();
+    private void ensureTextures(int textureWidth, int textureHeight) {
+        if (this.texture == null || this.textureWidth != textureWidth || this.textureHeight != textureHeight) {
+            this.closeTextures();
             byte b0 = 13;
-            this.gpuTexture = RenderSystem.getDevice().createTexture(() -> "client:fog_post_scene", b0, TextureFormat.RGBA8, var1, var2, 1, 1);
-            this.gpuTextureView = RenderSystem.getDevice().createTextureView(this.gpuTexture);
-            this.gpuTexture2 = RenderSystem.getDevice().createTexture(() -> "client:fog_post_depth", b0, TextureFormat.DEPTH32, var1, var2, 1, 1);
-            this.gpuTextureView2 = RenderSystem.getDevice().createTextureView(this.gpuTexture2);
+            this.texture = RenderSystem.getDevice().createTexture(() -> "client:fog_post_scene", b0, TextureFormat.RGBA8, textureWidth, textureHeight, 1, 1);
+            this.textureView = RenderSystem.getDevice().createTextureView(this.texture);
+            this.texture2 = RenderSystem.getDevice().createTexture(() -> "client:fog_post_depth", b0, TextureFormat.DEPTH32, textureWidth, textureHeight, 1, 1);
+            this.textureView2 = RenderSystem.getDevice().createTextureView(this.texture2);
             byte b1 = 12;
 
             for (int i = 0; i < 4; i++) {
                 int j = i < 2 ? 2 : 4;
                 int k = i;
                 this.gpuTextures[i] = RenderSystem.getDevice()
-                    .createTexture(() -> "client:fog_post_level_" + k, b1, TextureFormat.RGBA8, Math.max(1, var1 / j), Math.max(1, var2 / j), 1, 1);
+                    .createTexture(() -> "client:fog_post_level_" + k, b1, TextureFormat.RGBA8, Math.max(1, textureWidth / j), Math.max(1, textureHeight / j), 1, 1);
                 this.gpuTextureViews[i] = RenderSystem.getDevice().createTextureView(this.gpuTextures[i]);
             }
 
-            this.intValue = var1;
-            this.intValue2 = var2;
+            this.textureWidth = textureWidth;
+            this.textureHeight = textureHeight;
         }
     }
 
-    private void priv_brl(Framebuffer var1, float[] var2, float var3) {
-        int i = var1.textureWidth;
-        int j = var1.textureHeight;
-        this.priv_jrl();
-        this.priv_hrl(i, j);
-        CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-        commandencoder.copyTextureToTexture(var1.getColorAttachment(), this.gpuTexture, 0, 0, 0, 0, 0, i, j);
-        commandencoder.copyTextureToTexture(var1.getDepthAttachment(), this.gpuTexture2, 0, 0, 0, 0, 0, i, j);
+    private void blurFramebuffer(Framebuffer framebuffer, float[] var2, float blurStrength) {
+        int textureWidth = framebuffer.textureWidth;
+        int textureHeight = framebuffer.textureHeight;
+        this.ensureBuffers();
+        this.ensureTextures(textureWidth, textureHeight);
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        commandEncoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.texture, 0, 0, 0, 0, 0, textureWidth, textureHeight);
+        commandEncoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.texture2, 0, 0, 0, 0, 0, textureWidth, textureHeight);
         this.byteBuffer.clear();
 
         for (int k = 0; k < 44; k++) {
@@ -97,122 +97,122 @@ public final class FogPostPipeline {
         }
 
         this.byteBuffer.flip();
-        commandencoder.writeToBuffer(this.gpuBuffer.slice(), this.byteBuffer);
-        int l1 = Math.max(1, i / 2);
-        int l = Math.max(1, j / 2);
-        int i1 = Math.max(1, i / 4);
-        int j1 = Math.max(1, j / 4);
-        float f = Math.clamp(var3 * 0.35F, 0.5F, 7.0F);
-        int k1 = var3 >= 14.0F ? 2 : (var3 >= 8.0F ? 1 : 0);
-        GpuSampler gpusampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
-        GpuSampler gpusampler1 = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
+        commandEncoder.writeToBuffer(this.buffer.slice(), this.byteBuffer);
+        int halfTextureWidth = Math.max(1, textureWidth / 2);
+        int halfTextureHeight = Math.max(1, textureHeight / 2);
+        int i1 = Math.max(1, textureWidth / 4);
+        int j1 = Math.max(1, textureHeight / 4);
+        float clamped = Math.clamp(blurStrength * 0.35F, 0.5F, 7.0F);
+        int k1 = blurStrength >= 14.0F ? 2 : (blurStrength >= 8.0F ? 1 : 0);
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
+        GpuSampler gpuSampler2 = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
         this.intValue3 = 0;
-        GpuBuffer gpubuffer = this.priv_crl(commandencoder, f / (float)l1, 0.0F);
-        RenderPass renderpass = commandencoder.createRenderPass(() -> "client:fog_mask", this.gpuTextureViews[0], OptionalInt.empty());
+        GpuBuffer gpuBuffer = this.writeBlurUniforms(commandEncoder, clamped / (float)halfTextureWidth, 0.0F);
+        RenderPass renderPass = commandEncoder.createRenderPass(() -> "client:fog_mask", this.gpuTextureViews[0], OptionalInt.empty());
 
         try {
-            renderpass.setPipeline(RENDER_PIPELINE);
-            renderpass.setVertexBuffer(0, this.gpuBuffer2);
-            renderpass.bindTexture("Scene", this.gpuTextureView, gpusampler);
-            renderpass.bindTexture("DepthSampler", this.gpuTextureView2, gpusampler1);
-            renderpass.setUniform("FogPost", this.gpuBuffer);
-            renderpass.setUniform("FogStep", gpubuffer);
-            renderpass.draw(0, 6);
-        } catch (Throwable var22) {
-            if (renderpass != null) {
+            renderPass.setPipeline(RENDER_PIPELINE);
+            renderPass.setVertexBuffer(0, this.buffer2);
+            renderPass.bindTexture("Scene", this.textureView, gpuSampler);
+            renderPass.bindTexture("DepthSampler", this.textureView2, gpuSampler2);
+            renderPass.setUniform("FogPost", this.buffer);
+            renderPass.setUniform("FogStep", gpuBuffer);
+            renderPass.draw(0, 6);
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var20) {
-                    var22.addSuppressed(var20);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var22;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
 
-        this.priv_trl(commandencoder, gpusampler, 0, 1, 0.0F, f / (float)l);
-        this.priv_trl(commandencoder, gpusampler, 1, 2, f / (float)i1, 0.0F);
-        this.priv_trl(commandencoder, gpusampler, 2, 3, 0.0F, f / (float)j1);
+        this.drawBlurPass(commandEncoder, gpuSampler, 0, 1, 0.0F, clamped / (float)halfTextureHeight);
+        this.drawBlurPass(commandEncoder, gpuSampler, 1, 2, clamped / (float)i1, 0.0F);
+        this.drawBlurPass(commandEncoder, gpuSampler, 2, 3, 0.0F, clamped / (float)j1);
 
         for (int i2 = 0; i2 < k1; i2++) {
-            this.priv_trl(commandencoder, gpusampler, 3, 2, f / (float)i1, 0.0F);
-            this.priv_trl(commandencoder, gpusampler, 2, 3, 0.0F, f / (float)j1);
+            this.drawBlurPass(commandEncoder, gpuSampler, 3, 2, clamped / (float)i1, 0.0F);
+            this.drawBlurPass(commandEncoder, gpuSampler, 2, 3, 0.0F, clamped / (float)j1);
         }
 
-        renderpass = commandencoder.createRenderPass(() -> "client:fog_composite", var1.getColorAttachmentView(), OptionalInt.empty());
+        renderPass = commandEncoder.createRenderPass(() -> "client:fog_composite", framebuffer.getColorAttachmentView(), OptionalInt.empty());
 
         try {
-            renderpass.setPipeline(RENDER_PIPELINE_3);
-            renderpass.setVertexBuffer(0, this.gpuBuffer2);
-            renderpass.bindTexture("Scene", this.gpuTextureView, gpusampler1);
-            renderpass.bindTexture("DepthSampler", this.gpuTextureView2, gpusampler1);
-            renderpass.bindTexture("LightSampler", this.gpuTextureViews[1], gpusampler);
-            renderpass.bindTexture("HeavySampler", this.gpuTextureViews[3], gpusampler);
-            renderpass.setUniform("FogPost", this.gpuBuffer);
-            renderpass.draw(0, 6);
-        } catch (Throwable var21) {
-            if (renderpass != null) {
+            renderPass.setPipeline(RENDER_PIPELINE_3);
+            renderPass.setVertexBuffer(0, this.buffer2);
+            renderPass.bindTexture("Scene", this.textureView, gpuSampler2);
+            renderPass.bindTexture("DepthSampler", this.textureView2, gpuSampler2);
+            renderPass.bindTexture("LightSampler", this.gpuTextureViews[1], gpuSampler);
+            renderPass.bindTexture("HeavySampler", this.gpuTextureViews[3], gpuSampler);
+            renderPass.setUniform("FogPost", this.buffer);
+            renderPass.draw(0, 6);
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var19) {
-                    var21.addSuppressed(var19);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var21;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 
-    private void priv_jrl() {
+    private void ensureBuffers() {
         if (this.byteBuffer == null) {
             this.byteBuffer = MemoryUtil.memAlloc(176);
             this.byteBuffer2 = MemoryUtil.memAlloc(16);
-            this.gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:fog_post_uniform", 136, 176L);
+            this.buffer = RenderSystem.getDevice().createBuffer(() -> "client:fog_post_uniform", 136, 176L);
 
             for (int i = 0; i < 8; i++) {
                 this.gpuBuffers[i] = RenderSystem.getDevice().createBuffer(() -> "client:fog_step_uniform", 136, 16L);
             }
 
-            ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-            bytebuffer.putInt(0).flip();
-            this.gpuBuffer2 = RenderSystem.getDevice().createBuffer(() -> "client:fog_post_dummy_vertex", 32, bytebuffer);
-            MemoryUtil.memFree(bytebuffer);
+            ByteBuffer buffer = MemoryUtil.memAlloc(4);
+            buffer.putInt(0).flip();
+            this.buffer2 = RenderSystem.getDevice().createBuffer(() -> "client:fog_post_dummy_vertex", 32, buffer);
+            MemoryUtil.memFree(buffer);
         }
     }
 
-    private static Builder priv_arl(String var0) {
+    private static Builder pipelineBuilder(String text) {
         return RenderPipeline.builder(new Snippet[0])
-            .withLocation(Identifier.of("client", "pipeline/" + var0))
+            .withLocation(Identifier.of("client", "pipeline/" + text))
             .withVertexShader(Identifier.of("client", "core/fog_blur"))
-            .withFragmentShader(Identifier.of("client", "core/" + var0))
+            .withFragmentShader(Identifier.of("client", "core/" + text))
             .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false)
             .withCull(false);
     }
 
-    private GpuBuffer priv_crl(CommandEncoder var1, float var2, float var3) {
-        GpuBuffer gpubuffer = this.gpuBuffers[this.intValue3++];
+    private GpuBuffer writeBlurUniforms(CommandEncoder commandEncoder, float var2, float var3) {
+        GpuBuffer gpuBuffer = this.gpuBuffers[this.intValue3++];
         this.byteBuffer2.clear();
         this.byteBuffer2.putFloat(var2).putFloat(var3).putFloat(0.0F).putFloat(0.0F);
         this.byteBuffer2.flip();
-        var1.writeToBuffer(gpubuffer.slice(), this.byteBuffer2);
-        return gpubuffer;
+        commandEncoder.writeToBuffer(gpuBuffer.slice(), this.byteBuffer2);
+        return gpuBuffer;
     }
 
-    private void priv_krl() {
-        this.priv_drl();
-        if (this.gpuBuffer != null) {
-            this.gpuBuffer.close();
-            this.gpuBuffer = null;
+    private void close() {
+        this.closeTextures();
+        if (this.buffer != null) {
+            this.buffer.close();
+            this.buffer = null;
         }
 
         for (int i = 0; i < 8; i++) {
@@ -222,9 +222,9 @@ public final class FogPostPipeline {
             }
         }
 
-        if (this.gpuBuffer2 != null) {
-            this.gpuBuffer2.close();
-            this.gpuBuffer2 = null;
+        if (this.buffer2 != null) {
+            this.buffer2.close();
+            this.buffer2 = null;
         }
 
         if (this.byteBuffer != null) {
@@ -238,52 +238,52 @@ public final class FogPostPipeline {
         }
     }
 
-    private void priv_trl(CommandEncoder var1, GpuSampler var2, int var3, int var4, float var5, float var6) {
-        GpuBuffer gpubuffer = this.priv_crl(var1, var5, var6);
-        RenderPass renderpass = var1.createRenderPass(() -> "client:fog_gauss", this.gpuTextureViews[var4], OptionalInt.empty());
+    private void drawBlurPass(CommandEncoder commandEncoder, GpuSampler gpuSampler, int var3, int var4, float var5, float var6) {
+        GpuBuffer gpuBuffer = this.writeBlurUniforms(commandEncoder, var5, var6);
+        RenderPass renderPass = commandEncoder.createRenderPass(() -> "client:fog_gauss", this.gpuTextureViews[var4], OptionalInt.empty());
 
         try {
-            renderpass.setPipeline(RENDER_PIPELINE_2);
-            renderpass.setVertexBuffer(0, this.gpuBuffer2);
-            renderpass.bindTexture("Source", this.gpuTextureViews[var3], var2);
-            renderpass.setUniform("FogStep", gpubuffer);
-            renderpass.draw(0, 6);
-        } catch (Throwable var12) {
-            if (renderpass != null) {
+            renderPass.setPipeline(RENDER_PIPELINE_2);
+            renderPass.setVertexBuffer(0, this.buffer2);
+            renderPass.bindTexture("Source", this.gpuTextureViews[var3], gpuSampler);
+            renderPass.setUniform("FogStep", gpuBuffer);
+            renderPass.draw(0, 6);
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var11) {
-                    var12.addSuppressed(var11);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var12;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 
-    private void priv_drl() {
-        if (this.gpuTextureView != null) {
-            this.gpuTextureView.close();
-            this.gpuTextureView = null;
+    private void closeTextures() {
+        if (this.textureView != null) {
+            this.textureView.close();
+            this.textureView = null;
         }
 
-        if (this.gpuTexture != null) {
-            this.gpuTexture.close();
-            this.gpuTexture = null;
+        if (this.texture != null) {
+            this.texture.close();
+            this.texture = null;
         }
 
-        if (this.gpuTextureView2 != null) {
-            this.gpuTextureView2.close();
-            this.gpuTextureView2 = null;
+        if (this.textureView2 != null) {
+            this.textureView2.close();
+            this.textureView2 = null;
         }
 
-        if (this.gpuTexture2 != null) {
-            this.gpuTexture2.close();
-            this.gpuTexture2 = null;
+        if (this.texture2 != null) {
+            this.texture2.close();
+            this.texture2 = null;
         }
 
         for (int i = 0; i < 4; i++) {
@@ -298,28 +298,28 @@ public final class FogPostPipeline {
             }
         }
 
-        this.intValue = -1;
-        this.intValue2 = -1;
+        this.textureWidth = -1;
+        this.textureHeight = -1;
     }
 
     public void reset() {
-        this.priv_krl();
+        this.close();
         this.flag = false;
     }
 
-    public void apply(Framebuffer var1, float[] var2, float var3) {
+    public void apply(Framebuffer framebuffer, float[] var2, float blurStrength) {
         if (!this.flag
-            && var1 != null
-            && var1.getColorAttachment() != null
-            && var1.getColorAttachmentView() != null
-            && var1.getDepthAttachment() != null
-            && var1.textureWidth > 0
-            && var1.textureHeight > 0) {
+            && framebuffer != null
+            && framebuffer.getColorAttachment() != null
+            && framebuffer.getColorAttachmentView() != null
+            && framebuffer.getDepthAttachment() != null
+            && framebuffer.textureWidth > 0
+            && framebuffer.textureHeight > 0) {
             try {
-                this.priv_brl(var1, var2, var3);
-            } catch (Throwable var5) {
+                this.blurFramebuffer(framebuffer, var2, blurStrength);
+            } catch (Throwable throwable) {
                 this.flag = true;
-                this.priv_krl();
+                this.close();
             }
         }
     }

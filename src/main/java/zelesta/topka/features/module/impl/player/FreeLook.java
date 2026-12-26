@@ -25,55 +25,55 @@ import zelesta.topka.other.manager.rotation.FreeLookComponent;
 public class FreeLook extends Module {
     public final ModeSetting type = new ModeSetting(this, "Mode", "Toggle", "Hold");
     public final BindSetting bind = new BindSetting(this, "Key", -1);
-    private boolean flag;
-    private Perspective perspective = Perspective.FIRST_PERSON;
+    private boolean flag122;
+    private Perspective firstPerson = Perspective.FIRST_PERSON;
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null) {
-            int i = this.bind.get();
-            if (i >= 0 && this.type.is("Hold")) {
+            int bind = this.bind.get();
+            if (bind >= 0 && this.type.is("Hold")) {
                 boolean flagx = mc.currentScreen == null
                     && mc.getWindow() != null
-                    && (i <= 7 ? GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), i) == 1 : GLFW.glfwGetKey(mc.getWindow().getHandle(), i) == 1);
-                if (flagx && !this.flag) {
-                    this.priv_qgq();
-                } else if (!flagx && this.flag) {
-                    this.priv_rgq();
+                    && (bind <= 7 ? GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), bind) == 1 : GLFW.glfwGetKey(mc.getWindow().getHandle(), bind) == 1);
+                if (flagx && !this.flag122) {
+                    this.enableFreeLook();
+                } else if (!flagx && this.flag122) {
+                    this.disableFreeLook();
                 }
             }
 
-            if (this.flag) {
+            if (this.flag122) {
                 FreeLookComponent.active = true;
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        if (this.flag) {
-            this.priv_rgq();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        if (this.flag122) {
+            this.disableFreeLook();
         }
     }
 
-    private void priv_rgq() {
-        this.flag = false;
+    private void disableFreeLook() {
+        this.flag122 = false;
         FreeLookComponent.forced = false;
-        AttackAura attackaura = AttackAura.get();
-        if (attackaura == null || !attackaura.isEnabled()) {
+        AttackAura attackAura = AttackAura.get();
+        if (attackAura == null || !attackAura.isEnabled()) {
             FreeLookComponent.active = false;
         }
 
         if (mc.options != null) {
-            mc.options.setPerspective(this.perspective != null ? this.perspective : Perspective.FIRST_PERSON);
+            mc.options.setPerspective(this.firstPerson != null ? this.firstPerson : Perspective.FIRST_PERSON);
         }
     }
 
-    private void priv_qgq() {
+    private void enableFreeLook() {
         if (mc.player != null) {
-            this.flag = true;
+            this.flag122 = true;
             if (mc.options != null) {
-                this.perspective = mc.options.getPerspective();
+                this.firstPerson = mc.options.getPerspective();
                 mc.options.setPerspective(Perspective.THIRD_PERSON_BACK);
             }
 
@@ -85,18 +85,18 @@ public class FreeLook extends Module {
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
+    public void onKey(KeyEvent keyEvent) {
         if (mc.currentScreen == null && mc.player != null) {
-            int i = this.bind.get();
-            if (i >= 0 && var1.getKey() == i) {
+            int bind = this.bind.get();
+            if (bind >= 0 && keyEvent.getKey() == bind) {
                 if (this.type.is("Toggle")) {
-                    if (this.flag) {
-                        this.priv_rgq();
+                    if (this.flag122) {
+                        this.disableFreeLook();
                     } else {
-                        this.priv_qgq();
+                        this.enableFreeLook();
                     }
-                } else if (!this.flag) {
-                    this.priv_qgq();
+                } else if (!this.flag122) {
+                    this.enableFreeLook();
                 }
             }
         }
@@ -105,8 +105,8 @@ public class FreeLook extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        if (this.flag) {
-            this.priv_rgq();
+        if (this.flag122) {
+            this.disableFreeLook();
         }
     }
 
@@ -114,7 +114,7 @@ public class FreeLook extends Module {
     public void onEnable() {
         super.onEnable();
         if (this.bind.get() <= 0 || this.type.is("Toggle")) {
-            this.priv_qgq();
+            this.enableFreeLook();
         }
     }
 }

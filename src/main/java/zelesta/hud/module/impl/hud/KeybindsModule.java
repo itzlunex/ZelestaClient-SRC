@@ -22,17 +22,17 @@ import zelesta.topka.other.utils.other.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public final class KeybindsModule extends HudElement {
-    private static final float FLOAT_VALUE = 106.0F;
+    private static final float FLOAT_VALUE_50 = 106.0F;
     private final HudBooleanSetting onlyEnabled = this.add(new HudBooleanSetting("only_enabled", false));
-    private final PieceLayout pieceLayout;
-    private List<KeybindsModule.Data_dp> list = List.of();
-    private long longValue = 0L;
-    private final Map<String, Float> map = new HashMap<>();
-    private long longValue2 = System.nanoTime();
+    private final PieceLayout pieceLayout6;
+    private List<KeybindsModule.Data_dp> list3 = List.of();
+    private long lastTime7 = 0L;
+    private final Map<String, Float> map4 = new HashMap<>();
+    private long lastTime8 = System.nanoTime();
 
     public KeybindsModule() {
         super("keybinds", false, HudAnchor.TOP_LEFT, 8.0F, 80.0F);
-        this.pieceLayout = this.pieces()
+        this.pieceLayout6 = this.pieces()
             .header(PieceLayout.HeaderSide.TOP)
             .icon(PieceLayout.IconSide.LEFT)
             .swap()
@@ -49,27 +49,27 @@ public final class KeybindsModule extends HudElement {
     }
 
     @Override
-    public void render(HudContext var1, float var2, float var3) {
-        List listx = this.priv_kac(var1);
-        if (!listx.isEmpty() || var1 != null && var1.preview) {
+    public void render(HudContext context, float innerWidth, float contentHeight) {
+        List list = this.collectKeybinds(context);
+        if (!list.isEmpty() || context != null && context.preview) {
             PieceStyle.panel(
-                var1.penalizedPathLength, var1, 0.0F, 0.0F, "Keybinds", 57988, this.priv_qac(listx), this.priv_zac(listx), 106.0F, this.pieceLayout
+                context.penalizedPathLength, context, 0.0F, 0.0F, "Keybinds", 57988, this.buildCells(list), this.orderedRowIds(list), 106.0F, this.pieceLayout6
             );
         }
     }
 
     @Override
-    public Measure measure(HudContext var1) {
-        List listx = this.priv_kac(var1);
-        return listx.isEmpty() && (var1 == null || !var1.preview)
+    public Measure measure(HudContext context) {
+        List list = this.collectKeybinds(context);
+        return list.isEmpty() && (context == null || !context.preview)
             ? new Measure(0.0F, 0.0F)
-            : PieceStyle.panel(null, var1, 0.0F, 0.0F, "Keybinds", 57988, this.priv_qac(listx), this.priv_zac(listx), 106.0F, this.pieceLayout);
+            : PieceStyle.panel(null, context, 0.0F, 0.0F, "Keybinds", 57988, this.buildCells(list), this.orderedRowIds(list), 106.0F, this.pieceLayout6);
     }
 
-    private static String priv_dac(int var0) {
-        String s = Keyboard.keyName(var0);
+    private static String shortKeyName(int boardKey) {
+        String s = Keyboard.keyName(boardKey);
         if ("NONE".equals(s)) {
-            return "#" + var0;
+            return "#" + boardKey;
         } else if (s.length() <= 1) {
             return s;
         } else if (s.matches("MOUSE\\d")) {
@@ -82,13 +82,13 @@ public final class KeybindsModule extends HudElement {
         }
     }
 
-    private List<KeybindsModule.Data_dp> priv_kac(HudContext var1) {
-        long i = System.currentTimeMillis();
-        if (i - this.longValue < 150L) {
-            return this.list;
+    private List<KeybindsModule.Data_dp> collectKeybinds(HudContext context) {
+        long now = System.currentTimeMillis();
+        if (now - this.lastTime7 < 150L) {
+            return this.list3;
         } else {
-            this.longValue = i;
-            ArrayList arraylist = new ArrayList();
+            this.lastTime7 = now;
+            ArrayList list = new ArrayList();
             if (Client.get() != null && Client.get().moduleManager() != null) {
                 for (Module module : Client.get().moduleManager().values()) {
                     if (module.getKey() > 0
@@ -99,92 +99,92 @@ public final class KeybindsModule extends HudElement {
                         && module.getKey() != 346
                         && !"HUD".equalsIgnoreCase(module.getName())
                         && !"HUD Editor".equalsIgnoreCase(module.getName())) {
-                        arraylist.add(new KeybindsModule.Data_dp(module.getName(), priv_dac(module.getKey()), module.isEnabled()));
+                        list.add(new KeybindsModule.Data_dp(module.getName(), shortKeyName(module.getKey()), module.isEnabled()));
                     }
                 }
             }
 
-            if (arraylist.isEmpty() && var1 != null && var1.preview) {
-                arraylist.add(new KeybindsModule.Data_dp("Attack Aura", "R", true));
-                arraylist.add(new KeybindsModule.Data_dp("Auto Totem", "Z", false));
-                arraylist.add(new KeybindsModule.Data_dp("Smooth Camera", "MS5", true));
-                arraylist.add(new KeybindsModule.Data_dp("Bhop", "SPACE", false));
-                arraylist.add(new KeybindsModule.Data_dp("Speed", "G", false));
+            if (list.isEmpty() && context != null && context.preview) {
+                list.add(new KeybindsModule.Data_dp("Attack Aura", "R", true));
+                list.add(new KeybindsModule.Data_dp("Auto Totem", "Z", false));
+                list.add(new KeybindsModule.Data_dp("Smooth Camera", "MS5", true));
+                list.add(new KeybindsModule.Data_dp("Bhop", "SPACE", false));
+                list.add(new KeybindsModule.Data_dp("Speed", "G", false));
             }
 
-            this.list = arraylist;
-            return arraylist;
+            this.list3 = list;
+            return list;
         }
     }
 
-    private List<String> priv_zac(List<KeybindsModule.Data_dp> var1) {
-        ArrayList arraylist = new ArrayList(var1.size());
+    private List<String> orderedRowIds(List<KeybindsModule.Data_dp> list) {
+        ArrayList list2 = new ArrayList(list.size());
 
-        for (KeybindsModule.Data_dp keybindsmodule$data_dp : this.priv_rac(var1)) {
-            arraylist.add(keybindsmodule$data_dp.name());
+        for (KeybindsModule.Data_dp data : this.sortByRowOrder(list)) {
+            list2.add(data.name());
         }
 
-        return arraylist;
+        return list2;
     }
 
-    private List<List<PieceStyle.Cell>> priv_qac(List<KeybindsModule.Data_dp> var1) {
-        long i = System.nanoTime();
-        float f = Math.clamp((float)(i - this.longValue2) / 1.0E9F, 0.001F, 0.1F);
-        this.longValue2 = i;
-        long j = System.currentTimeMillis();
-        ArrayList arraylist = new ArrayList();
-        int k = PieceStyle.offColor();
-        int l = HudColors.withAlpha(PieceStyle.A(), 255);
-        int i1 = PieceStyle.chipFill();
+    private List<List<PieceStyle.Cell>> buildCells(List<KeybindsModule.Data_dp> list) {
+        long now = System.nanoTime();
+        float clamped = Math.clamp((float)(now - this.lastTime8) / 1.0E9F, 0.001F, 0.1F);
+        this.lastTime8 = now;
+        long now2 = System.currentTimeMillis();
+        ArrayList list2 = new ArrayList();
+        int offColor = PieceStyle.offColor();
+        int to = HudColors.withAlpha(PieceStyle.A(), 255);
+        int fill = PieceStyle.chipFill();
 
-        for (KeybindsModule.Data_dp keybindsmodule$data_dp : this.priv_rac(var1)) {
-            float f1 = this.map.getOrDefault(keybindsmodule$data_dp.name(), keybindsmodule$data_dp.enabled() ? 1.0F : 0.0F);
-            float f2 = keybindsmodule$data_dp.enabled() ? 1.0F : 0.0F;
-            f1 += (f2 - f1) * Math.min(1.0F, f * 14.0F);
-            this.map.put(keybindsmodule$data_dp.name(), f1);
-            int j1 = HudColors.lerp(k, l, f1);
-            PieceStyle.Cell piecestyle$cell = new PieceStyle.Cell();
-            piecestyle$cell.fill = i1;
-            piecestyle$cell.text = keybindsmodule$data_dp.name();
-            piecestyle$cell.fontSize = 15.0F;
-            piecestyle$cell.fit = true;
-            piecestyle$cell.color = j1;
-            piecestyle$cell.snapTextX = true;
-            PieceStyle.Cell piecestyle$cell1 = new PieceStyle.Cell();
-            piecestyle$cell1.fill = i1;
-            piecestyle$cell1.text = keybindsmodule$data_dp.key();
-            piecestyle$cell1.fontSize = 15.0F;
-            piecestyle$cell1.align = 2;
-            piecestyle$cell1.minW = 20.0F;
-            piecestyle$cell1.pad = 5.0F;
-            piecestyle$cell1.pinRight = true;
-            piecestyle$cell1.color = j1;
-            arraylist.add(List.of(piecestyle$cell, piecestyle$cell1));
+        for (KeybindsModule.Data_dp data : this.sortByRowOrder(list)) {
+            float orDefault = this.map4.getOrDefault(data.name(), data.enabled() ? 1.0F : 0.0F);
+            float f2 = data.enabled() ? 1.0F : 0.0F;
+            orDefault += (f2 - orDefault) * Math.min(1.0F, clamped * 14.0F);
+            this.map4.put(data.name(), orDefault);
+            int color = HudColors.lerp(offColor, to, orDefault);
+            PieceStyle.Cell cell = new PieceStyle.Cell();
+            cell.fill = fill;
+            cell.text = data.name();
+            cell.fontSize = 15.0F;
+            cell.fit = true;
+            cell.color = color;
+            cell.snapTextX = true;
+            PieceStyle.Cell cell2 = new PieceStyle.Cell();
+            cell2.fill = fill;
+            cell2.text = data.key();
+            cell2.fontSize = 15.0F;
+            cell2.align = 2;
+            cell2.minW = 20.0F;
+            cell2.pad = 5.0F;
+            cell2.pinRight = true;
+            cell2.color = color;
+            list2.add(List.of(cell, cell2));
         }
 
-        return arraylist;
+        return list2;
     }
 
-    private List<KeybindsModule.Data_dp> priv_rac(List<KeybindsModule.Data_dp> var1) {
-        ArrayList arraylist = new ArrayList(var1.size());
+    private List<KeybindsModule.Data_dp> sortByRowOrder(List<KeybindsModule.Data_dp> list) {
+        ArrayList list2 = new ArrayList(list.size());
 
-        for (KeybindsModule.Data_dp keybindsmodule$data_dp : var1) {
-            arraylist.add(keybindsmodule$data_dp.name());
+        for (KeybindsModule.Data_dp data : list) {
+            list2.add(data.name());
         }
 
-        List<String> listx = this.pieceLayout.rowOrder(arraylist);
-        ArrayList arraylist1 = new ArrayList(var1.size());
+        List<String> list3 = this.pieceLayout6.rowOrder(list2);
+        ArrayList list4 = new ArrayList(list.size());
 
-        for (String s : listx) {
-            for (KeybindsModule.Data_dp keybindsmodule$data_dp1 : var1) {
-                if (keybindsmodule$data_dp1.name().equals(s)) {
-                    arraylist1.add(keybindsmodule$data_dp1);
+        for (String s : list3) {
+            for (KeybindsModule.Data_dp data : list) {
+                if (data.name().equals(s)) {
+                    list4.add(data);
                     break;
                 }
             }
         }
 
-        return arraylist1;
+        return list4;
     }
 
     @Override
@@ -193,8 +193,8 @@ public final class KeybindsModule extends HudElement {
     }
 
     @Override
-    public boolean hasEnoughInfo(HudContext var1) {
-        return var1 != null && var1.preview || !this.priv_kac(var1).isEmpty();
+    public boolean hasEnoughInfo(HudContext context) {
+        return context != null && context.preview || !this.collectKeybinds(context).isEmpty();
     }
 
     @Environment(EnvType.CLIENT)

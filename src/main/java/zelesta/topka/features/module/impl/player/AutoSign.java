@@ -19,7 +19,7 @@ import zelesta.topka.other.manager.event_impl.PacketEvent;
 )
 @Environment(EnvType.CLIENT)
 public class AutoSign extends Module {
-    private static final int INT_VALUE = 90;
+    private static final int INT_VALUE_77 = 90;
     private final StringSetting line1 = new StringSetting(this, "Line 1", "");
     private final StringSetting line2 = new StringSetting(this, "Line 2", "");
     private final StringSetting line3 = new StringSetting(this, "Line 3", "");
@@ -29,21 +29,21 @@ public class AutoSign extends Module {
         return Modules.get(AutoSign.class);
     }
 
-    private String priv_kgh(String var1) {
-        return var1.length() <= 90 ? var1 : var1.substring(0, 90);
+    private String truncate(String text) {
+        return text.length() <= 90 ? text : text.substring(0, 90);
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend() && var1.getPacket() instanceof SignEditorOpenS2CPacket signeditoropens2cpacket) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend() && packetEvent.getPacket() instanceof SignEditorOpenS2CPacket signEditorOpenS2CPacket) {
             String[] astring = new String[]{
-                this.priv_kgh(this.line1.getValue()),
-                this.priv_kgh(this.line2.getValue()),
-                this.priv_kgh(this.line3.getValue()),
-                this.priv_kgh(this.line4.getValue())
+                this.truncate(this.line1.getValue()),
+                this.truncate(this.line2.getValue()),
+                this.truncate(this.line3.getValue()),
+                this.truncate(this.line4.getValue())
             };
             if (!astring[0].isEmpty() || !astring[1].isEmpty() || !astring[2].isEmpty() || !astring[3].isEmpty()) {
-                var1.cancel();
+                packetEvent.cancel();
                 mc.execute(
                     () -> {
                         if (this.isEnabled() && mc.player != null && mc.player.networkHandler != null) {
@@ -51,8 +51,8 @@ public class AutoSign extends Module {
                                 .networkHandler
                                 .sendPacket(
                                     new UpdateSignC2SPacket(
-                                        signeditoropens2cpacket.getPos(),
-                                        signeditoropens2cpacket.isFront(),
+                                        signEditorOpenS2CPacket.getPos(),
+                                        signEditorOpenS2CPacket.isFront(),
                                         astring[0],
                                         astring[1],
                                         astring[2],

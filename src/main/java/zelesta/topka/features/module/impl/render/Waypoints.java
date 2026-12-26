@@ -33,52 +33,52 @@ public class Waypoints extends Module {
     public final ModeSetting scope = new ModeSetting(this, "Scope", "Server", "Dimension", "All");
     public final NumberSetting maxDistance = new NumberSetting(this, "Max Distance", 512.0F, 64.0F, 2048.0F, 16.0F);
     public final BooleanSetting connector = new BooleanSetting(this, "Connector Line", true);
-    public final ButtonSetting addHere = new ButtonSetting(this, "Add Here", this::priv_hkk);
-    private long longValue;
+    public final ButtonSetting addHere = new ButtonSetting(this, "Add Here", this::addWaypointHere);
+    private long lastTime60;
 
-    public boolean shows(Unnamed_Abg.All var1) {
+    public boolean shows(Unnamed_Abg.All all) {
         if (this.scope.is("All")) {
             return true;
-        } else if (var1.server().isEmpty() && var1.dim().isEmpty()) {
+        } else if (all.server().isEmpty() && all.dim().isEmpty()) {
             return true;
         } else {
-            String s = mc.world == null ? "" : mc.world.getRegistryKey().getValue().toString();
-            String s1 = mc.getCurrentServerEntry() == null ? "" : mc.getCurrentServerEntry().address;
-            return !var1.server().isEmpty() && !var1.server().equalsIgnoreCase(s1) ? false : var1.dim().isEmpty() || var1.dim().equalsIgnoreCase(s);
+            String registryKey = mc.world == null ? "" : mc.world.getRegistryKey().getValue().toString();
+            String address = mc.getCurrentServerEntry() == null ? "" : mc.getCurrentServerEntry().address;
+            return !all.server().isEmpty() && !all.server().equalsIgnoreCase(address) ? false : all.dim().isEmpty() || all.dim().equalsIgnoreCase(registryKey);
         }
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
+    public void onDisplay(DisplayEvent displayEvent) {
         if (mc.player != null && mc.world != null && !Unnamed_Abg.isEmpty() && !mc.options.hudHidden) {
             Font font = FontRegistry.sf_medium;
-            float f = 8.0F;
+            float size = 8.0F;
             float f1 = Math.min(this.maxDistance.getValue(), (float)Math.max(64, (Integer)mc.options.getViewDistance().getValue() * 16 - 16));
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-            long i = System.currentTimeMillis() - this.longValue;
-            float f2 = MathHelper2.clamp((float)((double)i / 280.0), 0.0F, 1.0F);
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            long elapsed = System.currentTimeMillis() - this.lastTime60;
+            float clamped = MathHelper2.clamp((float)((double)elapsed / 280.0), 0.0F, 1.0F);
 
-            for (Unnamed_Abg.All unnamed_abg$all : Unnamed_Abg.all()) {
-                if (this.shows(unnamed_abg$all)) {
-                    float f3 = (float)vec3d.distanceTo(unnamed_abg$all.pos());
-                    if (!(f3 > f1)) {
-                        Vec3d vec3d1 = MathUtil.worldSpaceToScreenSpace(unnamed_abg$all.pos());
-                        if (!(vec3d1.z <= 0.0) && !(vec3d1.z >= 1.0)) {
-                            int j = unnamed_abg$all.color() == 0 ? ColorUtil.getClientColor1(1) : unnamed_abg$all.color();
-                            String s = unnamed_abg$all.name() + " " + ColorFormatUtil.getColor(GlassTheme.getDarkTextColor(1.0F)) + (int)f3 + "m";
-                            float f4 = font.getWidth(s, f) + 16.0F;
-                            float f5 = 14.0F;
-                            float f6 = (float)vec3d1.x - f4 / 2.0F;
-                            float f7 = (float)vec3d1.y - f5 - 10.0F;
-                            Unnamed_Ddm.Inner_eb.blur(f6, f7, f4, f5, 1.0F * f2, 4.0F, ColorUtil.getRectColor(1.0F));
-                            Unnamed_Ddm.Inner_fn.outline(f6, f7, f4, f5, 0.5F, GlassTheme.getOutlineColor(1.0F), 4.0F);
-                            Unnamed_Ddm.Inner_fn.rect(f6 + 4.0F, f7 + f5 / 2.0F - 2.0F, 4.0F, 4.0F, j, 1.5F);
-                            font.drawCentered(s, f6 + (f4 + 8.0F) / 2.0F, f7 + 1.8F, f, GlassTheme.getTextColor(1.0F));
+            for (Unnamed_Abg.All all : Unnamed_Abg.all()) {
+                if (this.shows(all)) {
+                    float distance = (float)cameraPos.distanceTo(all.pos());
+                    if (!(distance > f1)) {
+                        Vec3d vec = MathUtil.worldSpaceToScreenSpace(all.pos());
+                        if (!(vec.z <= 0.0) && !(vec.z >= 1.0)) {
+                            int color = all.color() == 0 ? ColorUtil.getClientColor1(1) : all.color();
+                            String text = all.name() + " " + ColorFormatUtil.getColor(GlassTheme.getDarkTextColor(1.0F)) + (int)distance + "m";
+                            float w = font.getWidth(text, size) + 16.0F;
+                            float height = 14.0F;
+                            float x = (float)vec.x - w / 2.0F;
+                            float y = (float)vec.y - height - 10.0F;
+                            Unnamed_Ddm.Inner_eb.blur(x, y, w, height, 1.0F * clamped, 4.0F, ColorUtil.getRectColor(1.0F));
+                            Unnamed_Ddm.Inner_fn.outline(x, y, w, height, 0.5F, GlassTheme.getOutlineColor(1.0F), 4.0F);
+                            Unnamed_Ddm.Inner_fn.rect(x + 4.0F, y + height / 2.0F - 2.0F, 4.0F, 4.0F, color, 1.5F);
+                            font.drawCentered(text, x + (w + 8.0F) / 2.0F, y + 1.8F, size, GlassTheme.getTextColor(1.0F));
                             if (this.connector.getValue()) {
-                                Unnamed_Ddm.Inner_fn.rect((float)vec3d1.x - 0.5F, f7 + f5, 1.0F, 6.0F, j & -2130706433, 0.5F);
+                                Unnamed_Ddm.Inner_fn.rect((float)vec.x - 0.5F, y + height, 1.0F, 6.0F, color & -2130706433, 0.5F);
                             }
 
-                            Unnamed_Ddm.Inner_fn.rect((float)vec3d1.x - 1.5F, (float)vec3d1.y - 1.5F, 3.0F, 3.0F, j, 1.5F);
+                            Unnamed_Ddm.Inner_fn.rect((float)vec.x - 1.5F, (float)vec.y - 1.5F, 3.0F, 3.0F, color, 1.5F);
                         }
                     }
                 }
@@ -89,18 +89,18 @@ public class Waypoints extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        this.longValue = System.currentTimeMillis();
+        this.lastTime60 = System.currentTimeMillis();
     }
 
-    private void priv_hkk() {
+    private void addWaypointHere() {
         if (mc.player != null && mc.world != null) {
-            Vec3d vec3d = mc.player.getEntityPos();
-            String s = mc.getCurrentServerEntry() == null ? "" : mc.getCurrentServerEntry().address;
-            String s1 = mc.world.getRegistryKey().getValue().toString();
-            String s2 = "Point " + (Unnamed_Abg.size() + 1);
-            Unnamed_Abg.put(s2, vec3d, ColorUtil.getClientColor1(1), s, s1);
+            Vec3d entityPos = mc.player.getEntityPos();
+            String address = mc.getCurrentServerEntry() == null ? "" : mc.getCurrentServerEntry().address;
+            String registryKey = mc.world.getRegistryKey().getValue().toString();
+            String name = "Point " + (Unnamed_Abg.size() + 1);
+            Unnamed_Abg.put(name, entityPos, ColorUtil.getClientColor1(1), address, registryKey);
             ChatUtil.addChatMessage(
-                "§aWaypoint added: §f" + s2 + " §7(" + (int)vec3d.x + ", " + (int)vec3d.y + ", " + (int)vec3d.z + ")"
+                "§aWaypoint added: §f" + name + " §7(" + (int)entityPos.x + ", " + (int)entityPos.y + ", " + (int)entityPos.z + ")"
             );
         }
     }

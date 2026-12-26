@@ -29,75 +29,75 @@ public class NameProtect extends Module {
     public BooleanSetting hideOthers = new BooleanSetting(this, "Hide other players", false);
     public StringSetting customName = new StringSetting(this, "Custom name", "");
     public StringSetting othersName = new StringSetting(this, "Others name", "Player").setVisible(this.hideOthers::getValue);
-    private volatile Set<String> set = Set.of();
+    private volatile Set<String> set22 = Set.of();
 
-    public static String apply(String var0) {
-        if (var0 != null && !var0.isEmpty()) {
+    public static String apply(String username) {
+        if (username != null && !username.isEmpty()) {
             Module module = Modules.get(NameProtect.class);
             if (module != null && ((NameProtect)module).isEnabled()) {
-                TextEvent textevent = new TextEvent(var0);
-                ((NameProtect)module).priv_amw(textevent);
-                return textevent.getText();
+                TextEvent textEvent = new TextEvent(username);
+                ((NameProtect)module).hideServerInfo(textEvent);
+                return textEvent.getText();
             }
         }
 
-        return var0;
+        return username;
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
-            String s = mc.getSession().getUsername();
-            HashSet hashset = new HashSet();
+            String username = mc.getSession().getUsername();
+            HashSet set = new HashSet();
 
-            for (Object object : mc.world.getPlayers()) {
-                if (object != mc.player) {
-                    String s1 = ((PlayerEntity)object).getGameProfile().name();
-                    if (s1 != null && !s1.isBlank() && !s1.equalsIgnoreCase(s)) {
-                        hashset.add(s1);
+            for (Object player : mc.world.getPlayers()) {
+                if (player != mc.player) {
+                    String s1 = ((PlayerEntity)player).getGameProfile().name();
+                    if (s1 != null && !s1.isBlank() && !s1.equalsIgnoreCase(username)) {
+                        set.add(s1);
                     }
                 }
             }
 
-            this.set = hashset;
+            this.set22 = set;
         } else {
-            this.set = Set.of();
+            this.set22 = Set.of();
         }
     }
 
     @Subscribe
-    public void onEvent(TextEvent var1) {
-        this.priv_amw(var1);
+    public void onEvent(TextEvent textEvent) {
+        this.hideServerInfo(textEvent);
     }
 
     public String selfAlias() {
-        String s = this.customName.getValue();
-        String s1;
-        if (s != null && !s.isBlank()) {
-            s1 = s;
+        String customName = this.customName.getValue();
+        String customName2;
+        if (customName != null && !customName.isBlank()) {
+            customName2 = customName;
         } else {
-            String s2 = "zelesta";
-            if (s2 == null) {
-                s1 = s2;
+            String customName3 = "zelesta";
+            if (customName3 == null) {
+                customName2 = customName3;
             } else {
-                s1 = s2;
+                customName2 = customName3;
             }
         }
 
-        return s1;
+        return customName2;
     }
 
-    private void priv_amw(TextEvent var1) {
+    private void hideServerInfo(TextEvent textEvent) {
         if (this.anarhy.getValue()) {
-            var1.replaceRegex("(?ui)Анархия-(?:(?:1\\d{3})|(?:[1-9]\\d{0,2})|2000)", "zelesta");
+            textEvent.replaceRegex("(?ui)Анархия-(?:(?:1\\d{3})|(?:[1-9]\\d{0,2})|2000)", "zelesta");
         }
 
-        String s = mc.getSession().getUsername();
-        var1.replaceName(s, this.selfAlias());
+        String username = mc.getSession().getUsername();
+        textEvent.replaceName(username, this.selfAlias());
         if (mc.player != null) {
-            String s1 = mc.player.getGameProfile().name();
-            if (s1 != null && !s1.equalsIgnoreCase(s)) {
-                var1.replaceName(s1, this.selfAlias());
+            String username2 = mc.player.getGameProfile().name();
+            if (username2 != null && !username2.equalsIgnoreCase(username)) {
+                textEvent.replaceName(username2, this.selfAlias());
             }
         }
 
@@ -105,23 +105,23 @@ public class NameProtect extends Module {
             Iterator iterator = Client.get().friendManager().getFriends().iterator();
 
             while (iterator.hasNext()) {
-                var1.replaceName((String)iterator.next(), "Friend");
+                textEvent.replaceName((String)iterator.next(), "Friend");
             }
         }
 
         if (this.hideOthers.getValue()) {
-            String s2 = this.othersName.getValue();
+            String othersName = this.othersName.getValue();
 
-            for (Object object : this.set) {
-                if (!Client.get().friendManager().isFriend((String)object)) {
-                    String s3;
-                    if (s2 != null && !s2.isBlank()) {
-                        s3 = s2;
+            for (Object username2 : this.set22) {
+                if (!Client.get().friendManager().isFriend((String)username2)) {
+                    String selfAlias;
+                    if (othersName != null && !othersName.isBlank()) {
+                        selfAlias = othersName;
                     } else {
-                        s3 = "Player";
+                        selfAlias = "Player";
                     }
 
-                    var1.replaceName((String)object, s3);
+                    textEvent.replaceName((String)username2, selfAlias);
                 }
             }
         }

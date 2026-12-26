@@ -21,23 +21,23 @@ public class GlassScene {
     private MaskPipeline maskPipeline;
     private GlassOutlinePipeline glassOutlinePipeline;
     private BurnGlowPipeline burnGlowPipeline;
-    private GpuTexture gpuTexture;
-    private GpuTextureView gpuTextureView;
-    private GpuTexture gpuTexture2;
-    private GpuTextureView gpuTextureView2;
-    private GpuTexture gpuTexture3;
-    private GpuTextureView gpuTextureView3;
-    private GpuTexture gpuTexture4;
-    private GpuTextureView gpuTextureView4;
-    private GpuTexture gpuTexture5;
-    private GpuTextureView gpuTextureView5;
-    private GpuTexture gpuTexture6;
-    private GpuTextureView gpuTextureView6;
+    private GpuTexture texture;
+    private GpuTextureView textureView;
+    private GpuTexture texture2;
+    private GpuTextureView textureView2;
+    private GpuTexture texture3;
+    private GpuTextureView textureView3;
+    private GpuTexture texture4;
+    private GpuTextureView textureView4;
+    private GpuTexture texture5;
+    private GpuTextureView textureView5;
+    private GpuTexture texture6;
+    private GpuTextureView textureView6;
     private final GpuTexture[] gpuTextures = new GpuTexture[2];
     private final GpuTextureView[] gpuTextureViews = new GpuTextureView[2];
     private int intValue = 0;
-    private int intValue2 = 0;
-    private int intValue3 = 0;
+    private int textureWidth = 0;
+    private int textureHeight = 0;
     private boolean capturing = false;
     private boolean flag = false;
     private boolean keepHandsResult = false;
@@ -71,14 +71,14 @@ public class GlassScene {
     private boolean fireFillMode = false;
     private boolean outlineEnabled = true;
     private float outlineGlowStrength = 20.0F;
-    private int intValue4 = -1;
+    private int outlineColor = -1;
     private int outlineFillColor = -1;
     private int outlineWidth = 1;
     private int outlineGlowMode = 2;
     private boolean outlineUseItemColor = false;
 
     public void invalidate() {
-        this.priv_xrp();
+        this.closeTextures();
         if (this.kawaseBlurDown != null) {
             this.kawaseBlurDown.close();
         }
@@ -104,8 +104,8 @@ public class GlassScene {
         this.maskPipeline = null;
         this.glassOutlinePipeline = null;
         this.burnGlowPipeline = null;
-        this.intValue2 = 0;
-        this.intValue3 = 0;
+        this.textureWidth = 0;
+        this.textureHeight = 0;
         this.flag2 = false;
         this.capturing = false;
     }
@@ -128,7 +128,7 @@ public class GlassScene {
     }
 
     public void close() {
-        this.priv_xrp();
+        this.closeTextures();
         if (this.kawaseBlurDown != null) {
             this.kawaseBlurDown.close();
             this.kawaseBlurDown = null;
@@ -154,38 +154,38 @@ public class GlassScene {
             this.burnGlowPipeline = null;
         }
 
-        this.intValue2 = 0;
-        this.intValue3 = 0;
+        this.textureWidth = 0;
+        this.textureHeight = 0;
         this.flag2 = false;
     }
 
-    public void setEnabled(boolean var1) {
-        this.enabled = var1;
-        if (var1) {
-            this.priv_zrp();
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+        if (enabled) {
+            this.closePipelines();
         }
     }
 
-    public void setReflect(boolean var1) {
-        this.reflect = var1;
+    public void setReflect(boolean reflect) {
+        this.reflect = reflect;
     }
 
-    public void setEdgeGlowIntensity(float var1) {
-        this.edgeGlowIntensity = var1;
+    public void setEdgeGlowIntensity(float edgeGlowIntensity) {
+        this.edgeGlowIntensity = edgeGlowIntensity;
     }
 
-    public void setOutlineUseItemColor(boolean var1) {
-        this.outlineUseItemColor = var1;
+    public void setOutlineUseItemColor(boolean outlineUseItemColor) {
+        this.outlineUseItemColor = outlineUseItemColor;
     }
 
     public void captureSceneAfterHands() {
         if (this.enabled && this.capturing) {
             Framebuffer framebuffer = this.minecraftClient.getFramebuffer();
             if (framebuffer != null && framebuffer.getColorAttachment() != null) {
-                CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-                commandencoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.gpuTexture2, 0, 0, 0, 0, 0, this.intValue2, this.intValue3);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                commandEncoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.texture2, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
                 if (framebuffer.getDepthAttachment() != null) {
-                    commandencoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.gpuTexture4, 0, 0, 0, 0, 0, this.intValue2, this.intValue3);
+                    commandEncoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.texture4, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
                 }
             }
         }
@@ -193,16 +193,16 @@ public class GlassScene {
 
     public void captureSceneBeforeHands() {
         if (this.enabled) {
-            this.priv_zrp();
+            this.closePipelines();
             Framebuffer framebuffer = this.minecraftClient.getFramebuffer();
             if (framebuffer != null && framebuffer.getColorAttachment() != null) {
-                int i = framebuffer.textureWidth;
-                int j = framebuffer.textureHeight;
-                this.priv_srp(i, j);
-                CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-                commandencoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.gpuTexture, 0, 0, 0, 0, 0, i, j);
+                int textureWidth = framebuffer.textureWidth;
+                int textureHeight = framebuffer.textureHeight;
+                this.ensureTextures(textureWidth, textureHeight);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                commandEncoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.texture, 0, 0, 0, 0, 0, textureWidth, textureHeight);
                 if (framebuffer.getDepthAttachment() != null) {
-                    commandencoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.gpuTexture3, 0, 0, 0, 0, 0, i, j);
+                    commandEncoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.texture3, 0, 0, 0, 0, 0, textureWidth, textureHeight);
                 }
 
                 this.capturing = true;
@@ -210,34 +210,34 @@ public class GlassScene {
         }
     }
 
-    public void setFireTrailStrength(float var1) {
-        this.fireTrailStrength = var1;
+    public void setFireTrailStrength(float fireTrailStrength) {
+        this.fireTrailStrength = fireTrailStrength;
     }
 
-    public void setOutlineFillColor(int var1) {
-        this.outlineFillColor = var1;
+    public void setOutlineFillColor(int outlineFillColor) {
+        this.outlineFillColor = outlineFillColor;
     }
 
     public void restoreHandsAfterOverlay() {
         if (this.enabled
             && this.flag
-            && this.gpuTexture != null
-            && this.gpuTextureView2 != null
-            && this.gpuTextureView5 != null
+            && this.texture != null
+            && this.textureView2 != null
+            && this.textureView5 != null
             && this.glassCompositePipeline != null) {
             Framebuffer framebuffer = this.minecraftClient.getFramebuffer();
             if (framebuffer != null && framebuffer.getColorAttachment() != null && framebuffer.getColorAttachmentView() != null) {
                 Batch2D.flushPending();
-                CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-                commandencoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.gpuTexture, 0, 0, 0, 0, 0, this.intValue2, this.intValue3);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                commandEncoder.copyTextureToTexture(framebuffer.getColorAttachment(), this.texture, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
                 this.glassCompositePipeline
                     .composite(
                         framebuffer.getColorAttachmentView(),
-                        this.gpuTextureView,
-                        this.gpuTextureView2,
-                        this.gpuTextureView5,
-                        this.intValue2,
-                        this.intValue3,
+                        this.textureView,
+                        this.textureView2,
+                        this.textureView5,
+                        this.textureWidth,
+                        this.textureHeight,
                         1.0F,
                         false,
                         0,
@@ -255,16 +255,16 @@ public class GlassScene {
                 if (this.outlineEnabled && this.glassOutlinePipeline != null) {
                     this.glassOutlinePipeline
                         .renderOutline(
-                            this.gpuTextureView5,
+                            this.textureView5,
                             framebuffer.getColorAttachmentView(),
-                            this.intValue2,
-                            this.intValue3,
+                            this.textureWidth,
+                            this.textureHeight,
                             this.outlineGlowStrength,
                             this.outlineWidth,
                             this.outlineGlowMode,
-                            this.intValue4,
+                            this.outlineColor,
                             this.outlineFillColor,
-                            this.gpuTextureView2,
+                            this.textureView2,
                             this.outlineUseItemColor
                         );
                 }
@@ -276,72 +276,72 @@ public class GlassScene {
         }
     }
 
-    public void setIceIntensity(float var1) {
-        this.iceIntensity = var1;
+    public void setIceIntensity(float iceIntensity) {
+        this.iceIntensity = iceIntensity;
     }
 
-    public void setFireColorMix(float var1) {
-        this.fireColorMix = var1;
+    public void setFireColorMix(float fireColorMix) {
+        this.fireColorMix = fireColorMix;
     }
 
-    public void setFireRadius(float var1) {
-        this.fireRadius = var1;
+    public void setFireRadius(float fireRadius) {
+        this.fireRadius = fireRadius;
     }
 
-    public void setEdgeSoftness(float var1) {
-        this.edgeSoftness = Math.max(0.0F, var1);
+    public void setEdgeSoftness(float edgeSoftness) {
+        this.edgeSoftness = Math.max(0.0F, edgeSoftness);
     }
 
-    public void setSmokeReach(float var1) {
-        this.smokeReach = var1;
+    public void setSmokeReach(float smokeReach) {
+        this.smokeReach = smokeReach;
     }
 
-    public void setFireFillMode(boolean var1) {
-        this.fireFillMode = var1;
+    public void setFireFillMode(boolean fireFillMode) {
+        this.fireFillMode = fireFillMode;
     }
 
     public boolean isCapturing() {
         return this.capturing;
     }
 
-    public void setSmokeScale(float var1) {
-        this.smokeScale = var1;
+    public void setSmokeScale(float smokeScale) {
+        this.smokeScale = smokeScale;
     }
 
-    public void setSmokeAmount(float var1) {
-        this.smokeAmount = var1;
+    public void setSmokeAmount(float smokeAmount) {
+        this.smokeAmount = smokeAmount;
     }
 
-    public void setKeepHandsResult(boolean var1) {
-        this.keepHandsResult = var1;
+    public void setKeepHandsResult(boolean keepHandsResult) {
+        this.keepHandsResult = keepHandsResult;
     }
 
-    public void setFireHeight(float var1) {
-        this.fireHeight = var1;
+    public void setFireHeight(float fireHeight) {
+        this.fireHeight = fireHeight;
     }
 
-    public void setFireStrength(float var1) {
-        this.fireStrength = var1;
+    public void setFireStrength(float fireStrength) {
+        this.fireStrength = fireStrength;
     }
 
-    public void setFireColor(int var1) {
-        this.fireColor = var1;
+    public void setFireColor(int fireColor) {
+        this.fireColor = fireColor;
     }
 
-    public void setSmokeSpeed(float var1) {
-        this.smokeSpeed = var1;
+    public void setSmokeSpeed(float smokeSpeed) {
+        this.smokeSpeed = smokeSpeed;
     }
 
-    public void setFireEnabled(boolean var1) {
-        this.fireEnabled = var1;
+    public void setFireEnabled(boolean fireEnabled) {
+        this.fireEnabled = fireEnabled;
     }
 
-    public void setFrostScale(float var1) {
-        this.frostScale = var1;
+    public void setFrostScale(float frostScale) {
+        this.frostScale = frostScale;
     }
 
-    public void setFireSpeed(float var1) {
-        this.fireSpeed = var1;
+    public void setFireSpeed(float fireSpeed) {
+        this.fireSpeed = fireSpeed;
     }
 
     public static void resetInstance() {
@@ -351,112 +351,112 @@ public class GlassScene {
         }
     }
 
-    public void setCrackIntensity(float var1) {
-        this.crackIntensity = var1;
+    public void setCrackIntensity(float crackIntensity) {
+        this.crackIntensity = crackIntensity;
     }
 
-    public void setOutlineGlowStrength(float var1) {
-        this.outlineGlowStrength = var1;
+    public void setOutlineGlowStrength(float outlineGlowStrength) {
+        this.outlineGlowStrength = outlineGlowStrength;
     }
 
-    public void setShimmerPeriodSec(float var1) {
+    public void setShimmerPeriodSec(float shimmerPeriodSec) {
         if (this.glassOutlinePipeline != null) {
-            this.glassOutlinePipeline.setShimmerPeriodSec(var1);
+            this.glassOutlinePipeline.setShimmerPeriodSec(shimmerPeriodSec);
         }
     }
 
-    private void priv_srp(int var1, int var2) {
-        if (var1 != this.intValue2 || var2 != this.intValue3 || this.gpuTexture == null) {
-            this.priv_xrp();
-            this.gpuTexture = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_scene_before", 13, TextureFormat.RGBA8, var1, var2, 1, 1);
-            this.gpuTextureView = RenderSystem.getDevice().createTextureView(this.gpuTexture);
-            this.gpuTexture2 = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_scene_after", 13, TextureFormat.RGBA8, var1, var2, 1, 1);
-            this.gpuTextureView2 = RenderSystem.getDevice().createTextureView(this.gpuTexture2);
-            this.gpuTexture3 = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_depth_before", 13, TextureFormat.DEPTH32, var1, var2, 1, 1);
-            this.gpuTextureView3 = RenderSystem.getDevice().createTextureView(this.gpuTexture3);
-            this.gpuTexture4 = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_depth_after", 13, TextureFormat.DEPTH32, var1, var2, 1, 1);
-            this.gpuTextureView4 = RenderSystem.getDevice().createTextureView(this.gpuTexture4);
-            this.gpuTexture5 = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_mask", 13, TextureFormat.RGBA8, var1, var2, 1, 1);
-            this.gpuTextureView5 = RenderSystem.getDevice().createTextureView(this.gpuTexture5);
-            this.gpuTexture6 = RenderSystem.getDevice().createTexture(() -> "minecraft:burn_glow", 13, TextureFormat.RGBA8, var1, var2, 1, 1);
-            this.gpuTextureView6 = RenderSystem.getDevice().createTextureView(this.gpuTexture6);
+    private void ensureTextures(int textureWidth, int textureHeight) {
+        if (textureWidth != this.textureWidth || textureHeight != this.textureHeight || this.texture == null) {
+            this.closeTextures();
+            this.texture = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_scene_before", 13, TextureFormat.RGBA8, textureWidth, textureHeight, 1, 1);
+            this.textureView = RenderSystem.getDevice().createTextureView(this.texture);
+            this.texture2 = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_scene_after", 13, TextureFormat.RGBA8, textureWidth, textureHeight, 1, 1);
+            this.textureView2 = RenderSystem.getDevice().createTextureView(this.texture2);
+            this.texture3 = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_depth_before", 13, TextureFormat.DEPTH32, textureWidth, textureHeight, 1, 1);
+            this.textureView3 = RenderSystem.getDevice().createTextureView(this.texture3);
+            this.texture4 = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_depth_after", 13, TextureFormat.DEPTH32, textureWidth, textureHeight, 1, 1);
+            this.textureView4 = RenderSystem.getDevice().createTextureView(this.texture4);
+            this.texture5 = RenderSystem.getDevice().createTexture(() -> "minecraft:glass_mask", 13, TextureFormat.RGBA8, textureWidth, textureHeight, 1, 1);
+            this.textureView5 = RenderSystem.getDevice().createTextureView(this.texture5);
+            this.texture6 = RenderSystem.getDevice().createTexture(() -> "minecraft:burn_glow", 13, TextureFormat.RGBA8, textureWidth, textureHeight, 1, 1);
+            this.textureView6 = RenderSystem.getDevice().createTextureView(this.texture6);
 
             for (int i = 0; i < 2; i++) {
                 int j = i;
-                this.gpuTextures[i] = RenderSystem.getDevice().createTexture(() -> "minecraft:burn_trail_" + j, 13, TextureFormat.RGBA8, var1, var2, 1, 1);
+                this.gpuTextures[i] = RenderSystem.getDevice().createTexture(() -> "minecraft:burn_trail_" + j, 13, TextureFormat.RGBA8, textureWidth, textureHeight, 1, 1);
                 this.gpuTextureViews[i] = RenderSystem.getDevice().createTextureView(this.gpuTextures[i]);
-                CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-                RenderPass renderpass = commandencoder.createRenderPass(() -> "minecraft:burn_trail_clear", this.gpuTextureViews[i], OptionalInt.of(0));
-                if (renderpass != null) {
-                    renderpass.close();
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                RenderPass renderPass = commandEncoder.createRenderPass(() -> "minecraft:burn_trail_clear", this.gpuTextureViews[i], OptionalInt.of(0));
+                if (renderPass != null) {
+                    renderPass.close();
                 }
             }
 
             this.intValue = 0;
-            this.intValue2 = var1;
-            this.intValue3 = var2;
+            this.textureWidth = textureWidth;
+            this.textureHeight = textureHeight;
         }
     }
 
-    private void priv_xrp() {
-        if (this.gpuTextureView != null) {
-            this.gpuTextureView.close();
-            this.gpuTextureView = null;
+    private void closeTextures() {
+        if (this.textureView != null) {
+            this.textureView.close();
+            this.textureView = null;
         }
 
-        if (this.gpuTexture != null) {
-            this.gpuTexture.close();
-            this.gpuTexture = null;
+        if (this.texture != null) {
+            this.texture.close();
+            this.texture = null;
         }
 
-        if (this.gpuTextureView2 != null) {
-            this.gpuTextureView2.close();
-            this.gpuTextureView2 = null;
+        if (this.textureView2 != null) {
+            this.textureView2.close();
+            this.textureView2 = null;
         }
 
-        if (this.gpuTexture2 != null) {
-            this.gpuTexture2.close();
-            this.gpuTexture2 = null;
+        if (this.texture2 != null) {
+            this.texture2.close();
+            this.texture2 = null;
         }
 
-        if (this.gpuTextureView3 != null) {
-            this.gpuTextureView3.close();
-            this.gpuTextureView3 = null;
+        if (this.textureView3 != null) {
+            this.textureView3.close();
+            this.textureView3 = null;
         }
 
-        if (this.gpuTexture3 != null) {
-            this.gpuTexture3.close();
-            this.gpuTexture3 = null;
+        if (this.texture3 != null) {
+            this.texture3.close();
+            this.texture3 = null;
         }
 
-        if (this.gpuTextureView4 != null) {
-            this.gpuTextureView4.close();
-            this.gpuTextureView4 = null;
+        if (this.textureView4 != null) {
+            this.textureView4.close();
+            this.textureView4 = null;
         }
 
-        if (this.gpuTexture4 != null) {
-            this.gpuTexture4.close();
-            this.gpuTexture4 = null;
+        if (this.texture4 != null) {
+            this.texture4.close();
+            this.texture4 = null;
         }
 
-        if (this.gpuTextureView5 != null) {
-            this.gpuTextureView5.close();
-            this.gpuTextureView5 = null;
+        if (this.textureView5 != null) {
+            this.textureView5.close();
+            this.textureView5 = null;
         }
 
-        if (this.gpuTexture5 != null) {
-            this.gpuTexture5.close();
-            this.gpuTexture5 = null;
+        if (this.texture5 != null) {
+            this.texture5.close();
+            this.texture5 = null;
         }
 
-        if (this.gpuTextureView6 != null) {
-            this.gpuTextureView6.close();
-            this.gpuTextureView6 = null;
+        if (this.textureView6 != null) {
+            this.textureView6.close();
+            this.textureView6 = null;
         }
 
-        if (this.gpuTexture6 != null) {
-            this.gpuTexture6.close();
-            this.gpuTexture6 = null;
+        if (this.texture6 != null) {
+            this.texture6.close();
+            this.texture6 = null;
         }
 
         for (int i = 0; i < 2; i++) {
@@ -472,7 +472,7 @@ public class GlassScene {
         }
     }
 
-    private void priv_zrp() {
+    private void closePipelines() {
         if (!this.flag2) {
             if (this.kawaseBlurDown != null) {
                 this.kawaseBlurDown.close();
@@ -499,27 +499,27 @@ public class GlassScene {
             this.maskPipeline = new MaskPipeline();
             this.glassOutlinePipeline = new GlassOutlinePipeline();
             this.burnGlowPipeline = new BurnGlowPipeline();
-            this.intValue2 = 0;
-            this.intValue3 = 0;
+            this.textureWidth = 0;
+            this.textureHeight = 0;
             this.flag2 = true;
         }
     }
 
-    public void setTintColor(int var1) {
-        this.tintColor = var1;
+    public void setTintColor(int tintColor) {
+        this.tintColor = tintColor;
     }
 
-    public void setTintIntensity(float var1) {
-        this.tintIntensity = var1;
+    public void setTintIntensity(float tintIntensity) {
+        this.tintIntensity = tintIntensity;
     }
 
-    public void setOutlineEnabled(boolean var1) {
-        this.outlineEnabled = var1;
+    public void setOutlineEnabled(boolean outlineEnabled) {
+        this.outlineEnabled = outlineEnabled;
     }
 
-    public void setOutlineColor(int var1) {
-        this.intValue4 = var1;
-        this.outlineFillColor = var1;
+    public void setOutlineColor(int outlineColor) {
+        this.outlineColor = outlineColor;
+        this.outlineFillColor = outlineColor;
     }
 
     public void renderGlassEffect() {
@@ -528,46 +528,46 @@ public class GlassScene {
             if (framebuffer != null && framebuffer.getColorAttachment() != null) {
                 this.maskPipeline
                     .createMask(
-                        this.gpuTextureView5,
-                        this.gpuTextureView,
-                        this.gpuTextureView2,
-                        this.gpuTextureView3,
-                        this.gpuTextureView4,
-                        this.intValue2,
-                        this.intValue3
+                        this.textureView5,
+                        this.textureView,
+                        this.textureView2,
+                        this.textureView3,
+                        this.textureView4,
+                        this.textureWidth,
+                        this.textureHeight
                     );
                 this.flag = true;
                 boolean flagx = this.iceIntensity > 0.001F;
                 boolean flag1 = this.smokeAmount > 0.001F;
                 if (this.blurEnabled || flagx || flag1) {
-                    GpuTextureView gputextureview;
+                    GpuTextureView textureView;
                     if (this.blurEnabled) {
-                        gputextureview = this.kawaseBlurDown
-                            .blur(this.gpuTexture, this.gpuTextureView, this.intValue2, this.intValue3, this.blurIterations, this.blurRadius);
+                        textureView = this.kawaseBlurDown
+                            .blur(this.texture, this.textureView, this.textureWidth, this.textureHeight, this.blurIterations, this.blurRadius);
                     } else {
-                        gputextureview = this.gpuTextureView;
+                        textureView = this.textureView;
                     }
 
-                    if (gputextureview == null) {
+                    if (textureView == null) {
                         this.capturing = false;
                         return;
                     }
 
-                    float f = this.blurEnabled ? this.saturation : 1.0F;
-                    int i = this.blurEnabled ? this.tintColor : 0;
-                    float f1 = this.blurEnabled ? this.tintIntensity : 0.0F;
+                    float saturation = this.blurEnabled ? this.saturation : 1.0F;
+                    int tintColor = this.blurEnabled ? this.tintColor : 0;
+                    float tintIntensity = this.blurEnabled ? this.tintIntensity : 0.0F;
                     this.glassCompositePipeline
                         .composite(
                             framebuffer.getColorAttachmentView(),
-                            this.gpuTextureView,
-                            gputextureview,
-                            this.gpuTextureView5,
-                            this.intValue2,
-                            this.intValue3,
-                            f,
+                            this.textureView,
+                            textureView,
+                            this.textureView5,
+                            this.textureWidth,
+                            this.textureHeight,
+                            saturation,
                             this.reflect,
-                            i,
-                            f1,
+                            tintColor,
+                            tintIntensity,
                             0.0F,
                             this.edgeSoftness,
                             this.iceIntensity,
@@ -583,16 +583,16 @@ public class GlassScene {
                 if (this.outlineEnabled) {
                     this.glassOutlinePipeline
                         .renderOutline(
-                            this.gpuTextureView5,
+                            this.textureView5,
                             framebuffer.getColorAttachmentView(),
-                            this.intValue2,
-                            this.intValue3,
+                            this.textureWidth,
+                            this.textureHeight,
                             this.outlineGlowStrength,
                             this.outlineWidth,
                             this.outlineGlowMode,
-                            this.intValue4,
+                            this.outlineColor,
                             this.outlineFillColor,
-                            this.gpuTextureView2,
+                            this.textureView2,
                             this.outlineUseItemColor
                         );
                 }
@@ -600,8 +600,8 @@ public class GlassScene {
                 if (this.fireEnabled) {
                     this.burnGlowPipeline
                         .updateUniforms(
-                            this.intValue2,
-                            this.intValue3,
+                            this.textureWidth,
+                            this.textureHeight,
                             this.fireFillMode,
                             this.fireRadius,
                             this.fireStrength,
@@ -614,19 +614,19 @@ public class GlassScene {
                             this.fireColor,
                             this.fireStrength
                         );
-                    this.burnGlowPipeline.renderGlow(this.gpuTextureView6, this.gpuTextureView2, this.gpuTextureView5);
+                    this.burnGlowPipeline.renderGlow(this.textureView6, this.textureView2, this.textureView5);
                     int j = this.intValue;
                     int k = 1 - this.intValue;
                     this.burnGlowPipeline
-                        .renderTrail(this.gpuTextureViews[k], this.gpuTextureViews[j], this.gpuTextureView6, this.gpuTextureView2, this.gpuTextureView5);
+                        .renderTrail(this.gpuTextureViews[k], this.gpuTextureViews[j], this.textureView6, this.textureView2, this.textureView5);
                     this.intValue = k;
-                    this.burnGlowPipeline.composite(framebuffer.getColorAttachmentView(), this.gpuTextureView5, this.gpuTextureView6, this.gpuTextureViews[k]);
+                    this.burnGlowPipeline.composite(framebuffer.getColorAttachmentView(), this.textureView5, this.textureView6, this.gpuTextureViews[k]);
                 }
 
-                if (this.keepHandsResult && this.gpuTexture2 != null) {
+                if (this.keepHandsResult && this.texture2 != null) {
                     RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .copyTextureToTexture(framebuffer.getColorAttachment(), this.gpuTexture2, 0, 0, 0, 0, 0, this.intValue2, this.intValue3);
+                        .copyTextureToTexture(framebuffer.getColorAttachment(), this.texture2, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
                 }
 
                 this.capturing = false;
@@ -636,39 +636,39 @@ public class GlassScene {
         }
     }
 
-    public void setShimmerEnabled(boolean var1) {
+    public void setShimmerEnabled(boolean shimmerEnabled) {
         if (this.glassOutlinePipeline != null) {
-            this.glassOutlinePipeline.setShimmerEnabled(var1);
+            this.glassOutlinePipeline.setShimmerEnabled(shimmerEnabled);
         }
     }
 
-    public void setShimmerWidth(float var1) {
+    public void setShimmerWidth(float shimmerWidth) {
         if (this.glassOutlinePipeline != null) {
-            this.glassOutlinePipeline.setShimmerWidth(var1);
+            this.glassOutlinePipeline.setShimmerWidth(shimmerWidth);
         }
     }
 
-    public void setOutlineGlowMode(int var1) {
-        this.outlineGlowMode = var1;
+    public void setOutlineGlowMode(int outlineGlowMode) {
+        this.outlineGlowMode = outlineGlowMode;
     }
 
-    public void setOutlineWidth(int var1) {
-        this.outlineWidth = var1;
+    public void setOutlineWidth(int outlineWidth) {
+        this.outlineWidth = outlineWidth;
     }
 
-    public void setSaturation(float var1) {
-        this.saturation = var1;
+    public void setSaturation(float saturation) {
+        this.saturation = saturation;
     }
 
-    public void setBlurEnabled(boolean var1) {
-        this.blurEnabled = var1;
+    public void setBlurEnabled(boolean blurEnabled) {
+        this.blurEnabled = blurEnabled;
     }
 
-    public void setBlurRadius(float var1) {
-        this.blurRadius = var1;
+    public void setBlurRadius(float blurRadius) {
+        this.blurRadius = blurRadius;
     }
 
-    public void setBlurIterations(int var1) {
-        this.blurIterations = Math.max(1, Math.min(8, var1));
+    public void setBlurIterations(int blurIterations) {
+        this.blurIterations = Math.max(1, Math.min(8, blurIterations));
     }
 }

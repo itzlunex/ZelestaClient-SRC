@@ -24,19 +24,19 @@ public class HitBoxExpander extends Module {
     public final NumberSetting expandY = new NumberSetting(this, "Expand Y", 0.0F, 0.0F, 3.0F, 0.05F);
     public final BooleanSetting ignoreFriends = new BooleanSetting(this, "Ignore friends", true);
 
-    public Box expand(LivingEntity var1, Box var2) {
-        if (mc.player != null && var1 == mc.player) {
-            return var2;
+    public Box expand(LivingEntity living, Box returnValue) {
+        if (mc.player != null && living == mc.player) {
+            return returnValue;
         } else if (this.expandXZ.getValue() <= 0.0F && this.expandY.getValue() <= 0.0F) {
-            return var2;
+            return returnValue;
         } else {
-            if (this.ignoreFriends.getValue() && var1 instanceof PlayerEntity playerentity && Client.get().friendManager().isFriend(playerentity.getNameForScoreboard())) {
-                return var2;
+            if (this.ignoreFriends.getValue() && living instanceof PlayerEntity player && Client.get().friendManager().isFriend(player.getNameForScoreboard())) {
+                return returnValue;
             }
 
-            double d1 = (double)this.expandXZ.getValue().floatValue() * 0.5;
-            double d0 = (double)this.expandY.getValue().floatValue() * 0.5;
-            return var2.expand(d1, d0, d1);
+            double halfExpandXZ = (double)this.expandXZ.getValue().floatValue() * 0.5;
+            double halfExpandY = (double)this.expandY.getValue().floatValue() * 0.5;
+            return returnValue.expand(halfExpandXZ, halfExpandY, halfExpandXZ);
         }
     }
 

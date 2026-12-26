@@ -21,8 +21,8 @@ public class AbstractClientPlayerEntityMixin2 {
         if (Removals.hides("Dynamic FOV")) {
             return 1.0F;
         } else {
-            SmoothCamera smoothcamera = SmoothCamera.get();
-            return smoothcamera != null ? smoothcamera.stabilizeFov(var1) : var1;
+            SmoothCamera smoothCamera = SmoothCamera.get();
+            return smoothCamera != null ? smoothCamera.stabilizeFov(var1) : var1;
         }
     }
 }

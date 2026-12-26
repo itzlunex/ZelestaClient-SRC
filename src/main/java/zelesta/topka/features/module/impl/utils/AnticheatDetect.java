@@ -50,55 +50,55 @@ public class AnticheatDetect extends Module {
     public final BooleanSetting brand = new BooleanSetting(this, "Brand", true);
     public final BooleanSetting textHints = new BooleanSetting(this, "Text Hints", true);
     private final Object field = new Object();
-    private final List<Integer> list = new ArrayList<>();
-    private final List<Integer> list2 = new ArrayList<>();
+    private final List<Integer> list53 = new ArrayList<>();
+    private final List<Integer> list54 = new ArrayList<>();
     private volatile String text;
-    private int intValue;
-    private boolean flag;
-    private boolean flag2;
-    private int intValue2;
+    private int intValue122;
+    private boolean flag146;
+    private boolean flag147;
+    private int intValue123;
 
-    private void priv_mmk(Text var1) {
-        if (var1 != null) {
-            String s = priv_nmk(var1.getString());
-            if (s != null) {
-                this.text = s;
+    private void rememberServerBrand(Text text) {
+        if (text != null) {
+            String text2 = matchBrand(text.getString());
+            if (text2 != null) {
+                this.text = text2;
             }
         }
     }
 
-    private void priv_ymk(AnticheatDetect.AnticheatGuess var1) {
-        if (var1 != null) {
-            this.priv_aamk(var1.name(), var1.confidence());
+    private void reportGuess(AnticheatDetect.AnticheatGuess guess) {
+        if (guess != null) {
+            this.reportHint(guess.name(), guess.confidence());
         }
     }
 
-    private void priv_aamk(String var1, int var2) {
-        if (var2 > this.intValue2) {
-            this.intValue2 = var2;
-            ChatUtil.addChatMessage("Anticheat detected: " + var1 + " (" + var2 + "%)");
+    private void reportHint(String hint, int var2) {
+        if (var2 > this.intValue123) {
+            this.intValue123 = var2;
+            ChatUtil.addChatMessage("Anticheat detected: " + hint + " (" + var2 + "%)");
         }
     }
 
-    private static String priv_nmk(String var0) {
-        String s = var0.toLowerCase(Locale.ROOT);
-        String[][] astring = TEXTS;
-        int i = astring.length;
+    private static String matchBrand(String serverBrand) {
+        String serverBrand2 = serverBrand.toLowerCase(Locale.ROOT);
+        String[][] texts = TEXTS;
+        int textCount = texts.length;
         int j = 0;
 
         String s4;
         while (true) {
-            if (j < i) {
-                String[] astring1 = astring[j];
-                String s1 = astring1[0];
+            if (j < textCount) {
+                String[] text = texts[j];
+                String s1 = text[0];
                 String s2 = "\\b";
                 String s3 = "\\b";
-                if (!Pattern.compile(s2 + s1 + s3).matcher(s).find()) {
+                if (!Pattern.compile(s2 + s1 + s3).matcher(serverBrand2).find()) {
                     j++;
                     continue;
                 }
 
-                s4 = astring1[1];
+                s4 = text[1];
                 break;
             }
 
@@ -109,37 +109,37 @@ public class AnticheatDetect extends Module {
         return s4;
     }
 
-    private static int[] priv_lmk(List<Integer> var0) {
-        return var0.stream().mapToInt(Integer::intValue).toArray();
+    private static int[] toIntArray(List<Integer> list) {
+        return list.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    private void priv_wmk() {
+    private void resetState() {
         synchronized (this.field) {
-            this.list.clear();
-            this.list2.clear();
-            this.intValue = 0;
-            this.flag = false;
+            this.list53.clear();
+            this.list54.clear();
+            this.intValue122 = 0;
+            this.flag146 = false;
             this.text = null;
-            this.flag2 = false;
-            this.intValue2 = 0;
+            this.flag147 = false;
+            this.intValue123 = 0;
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend()) {
-            Packet<?> packet = var1.getPacket();
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend()) {
+            Packet<?> packet = packetEvent.getPacket();
             if (packet instanceof GameJoinS2CPacket) {
-                this.priv_wmk();
+                this.resetState();
             } else {
                 if (this.textHints.getValue()) {
                     if (packet instanceof GameMessageS2CPacket gameMessage) {
-                        this.priv_mmk(gameMessage.content());
+                        this.rememberServerBrand(gameMessage.content());
                     } else if (packet instanceof ProfilelessChatMessageS2CPacket profileless) {
-                        this.priv_mmk(profileless.message());
+                        this.rememberServerBrand(profileless.message());
                     } else if (packet instanceof PlayerListHeaderS2CPacket header) {
-                        this.priv_mmk(header.header());
-                        this.priv_mmk(header.footer());
+                        this.rememberServerBrand(header.header());
+                        this.rememberServerBrand(header.footer());
                     }
                 }
 
@@ -147,17 +147,17 @@ public class AnticheatDetect extends Module {
                     int needed = Math.max(5, this.samples.getValue().intValue());
                     AnticheatDetect.AnticheatGuess guess = null;
                     synchronized (this.field) {
-                        if (this.list.size() < needed) {
-                            this.list.add(ping.getParameter());
-                            if (this.list.size() >= needed && !this.flag) {
-                                this.flag = true;
-                                guess = AnticheatDetect.Inner_sw.buildAnticheatGuess(priv_lmk(this.list));
+                        if (this.list53.size() < needed) {
+                            this.list53.add(ping.getParameter());
+                            if (this.list53.size() >= needed && !this.flag146) {
+                                this.flag146 = true;
+                                guess = AnticheatDetect.Inner_sw.buildAnticheatGuess(toIntArray(this.list53));
                             }
                         }
                     }
 
                     if (guess != null) {
-                        this.priv_ymk(guess);
+                        this.reportGuess(guess);
                     }
                 }
             }
@@ -165,15 +165,15 @@ public class AnticheatDetect extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.getNetworkHandler() != null) {
-            if (this.brand.getValue() && !this.flag2) {
+            if (this.brand.getValue() && !this.flag147) {
                 String serverBrand = mc.getNetworkHandler().getBrand();
                 if (serverBrand != null && !serverBrand.isBlank()) {
-                    this.flag2 = true;
-                    String detected = priv_nmk(serverBrand);
+                    this.flag147 = true;
+                    String detected = matchBrand(serverBrand);
                     if (detected != null) {
-                        this.priv_aamk(detected, 95);
+                        this.reportHint(detected, 95);
                     }
                 }
             }
@@ -181,7 +181,7 @@ public class AnticheatDetect extends Module {
             String hint = this.text;
             if (hint != null) {
                 this.text = null;
-                this.priv_aamk(hint, 90);
+                this.reportHint(hint, 90);
             }
         }
     }
@@ -189,7 +189,7 @@ public class AnticheatDetect extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_wmk();
+        this.resetState();
     }
 
     @Environment(EnvType.CLIENT)
@@ -202,7 +202,7 @@ public class AnticheatDetect extends Module {
         }
 
         public static AnticheatDetect.AnticheatGuess buildAnticheatGuess(int[] var0) {
-            AnticheatDetect.AnticheatGuess anticheatdetect$anticheatguess1;
+            AnticheatDetect.AnticheatGuess anticheatGuess;
             if (var0.length >= 5) {
                 int i = var0[0];
                 int[] aint = new int[var0.length - 1];
@@ -211,87 +211,87 @@ public class AnticheatDetect extends Module {
                     aint[j - 1] = var0[j] - var0[j - 1];
                 }
 
-                if (!priv_qmk(aint, 0, 1)) {
-                    if (!priv_qmk(aint, 0, -1)) {
-                        if (i == -32767 && priv_rmk(var0[1], -3000, -2995) && priv_qmk(aint, 1, -1)) {
-                            anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Karhu", 88);
-                        } else if (i == -30767 && var0[1] == -30766 && var0[2] == -25767 && priv_qmk(aint, 3, 1)) {
-                            anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Vulcan / Negativity", 88);
-                        } else if (var0[0] == var0[1] && priv_qmk(aint, 2, 1)) {
-                            anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Verus", 82);
-                        } else if (aint[0] >= 100 && priv_qmk(aint, 1, -1)) {
-                            anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Grim / Polar", 75);
+                if (!allEqual(aint, 0, 1)) {
+                    if (!allEqual(aint, 0, -1)) {
+                        if (i == -32767 && isInRange(var0[1], -3000, -2995) && allEqual(aint, 1, -1)) {
+                            anticheatGuess = new AnticheatDetect.AnticheatGuess("Karhu", 88);
+                        } else if (i == -30767 && var0[1] == -30766 && var0[2] == -25767 && allEqual(aint, 3, 1)) {
+                            anticheatGuess = new AnticheatDetect.AnticheatGuess("Vulcan / Negativity", 88);
+                        } else if (var0[0] == var0[1] && allEqual(aint, 2, 1)) {
+                            anticheatGuess = new AnticheatDetect.AnticheatGuess("Verus", 82);
+                        } else if (aint[0] >= 100 && allEqual(aint, 1, -1)) {
+                            anticheatGuess = new AnticheatDetect.AnticheatGuess("Grim / Polar", 75);
                         } else {
-                            AnticheatDetect.AnticheatGuess anticheatdetect$anticheatguess;
+                            AnticheatDetect.AnticheatGuess anticheatGuess2;
                             label82: {
                                 if (i < -3000) {
                                     int k = var0.length;
 
                                     for (int l = 0; l < k; l++) {
                                         if (var0[l] == 0) {
-                                            anticheatdetect$anticheatguess = new AnticheatDetect.AnticheatGuess("Intave", 70);
+                                            anticheatGuess2 = new AnticheatDetect.AnticheatGuess("Intave", 70);
                                             break label82;
                                         }
                                     }
                                 }
 
-                                anticheatdetect$anticheatguess = null;
+                                anticheatGuess2 = null;
                             }
 
-                            anticheatdetect$anticheatguess1 = anticheatdetect$anticheatguess;
+                            anticheatGuess = anticheatGuess2;
                         }
-                    } else if (!priv_rmk(i, -5, 0)) {
-                        if (!priv_rmk(i, -3000, -2995)) {
-                            if (!priv_rmk(i, -8287, -8280)) {
-                                AnticheatDetect.AnticheatGuess anticheatdetect$anticheatguess2;
+                    } else if (!isInRange(i, -5, 0)) {
+                        if (!isInRange(i, -3000, -2995)) {
+                            if (!isInRange(i, -8287, -8280)) {
+                                AnticheatDetect.AnticheatGuess anticheatGuess2;
                                 if (i >= -3000) {
-                                    anticheatdetect$anticheatguess2 = new AnticheatDetect.AnticheatGuess("Polar / Custom", 55);
+                                    anticheatGuess2 = new AnticheatDetect.AnticheatGuess("Polar / Custom", 55);
                                 } else {
-                                    anticheatdetect$anticheatguess2 = new AnticheatDetect.AnticheatGuess("Intave", 75);
+                                    anticheatGuess2 = new AnticheatDetect.AnticheatGuess("Intave", 75);
                                 }
 
-                                anticheatdetect$anticheatguess1 = anticheatdetect$anticheatguess2;
+                                anticheatGuess = anticheatGuess2;
                             } else {
-                                anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Errata", 80);
+                                anticheatGuess = new AnticheatDetect.AnticheatGuess("Errata", 80);
                             }
                         } else {
-                            anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Karhu", 82);
+                            anticheatGuess = new AnticheatDetect.AnticheatGuess("Karhu", 82);
                         }
                     } else {
-                        anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Grim", 88);
+                        anticheatGuess = new AnticheatDetect.AnticheatGuess("Grim", 88);
                     }
                 } else if (i != 1) {
                     if (i != -32768) {
-                        if (!priv_rmk(i, -23772, -23762)) {
-                            if (!priv_rmk(i, 95, 105) && !priv_rmk(i, -20005, -19995)) {
-                                AnticheatDetect.AnticheatGuess anticheatdetect$anticheatguess3;
-                                if (!priv_rmk(i, -32773, -32762)) {
-                                    anticheatdetect$anticheatguess3 = new AnticheatDetect.AnticheatGuess("Verus / Custom", 55);
+                        if (!isInRange(i, -23772, -23762)) {
+                            if (!isInRange(i, 95, 105) && !isInRange(i, -20005, -19995)) {
+                                AnticheatDetect.AnticheatGuess anticheatGuess2;
+                                if (!isInRange(i, -32773, -32762)) {
+                                    anticheatGuess2 = new AnticheatDetect.AnticheatGuess("Verus / Custom", 55);
                                 } else {
-                                    anticheatdetect$anticheatguess3 = new AnticheatDetect.AnticheatGuess("Grizzly", 80);
+                                    anticheatGuess2 = new AnticheatDetect.AnticheatGuess("Grizzly", 80);
                                 }
 
-                                anticheatdetect$anticheatguess1 = anticheatdetect$anticheatguess3;
+                                anticheatGuess = anticheatGuess2;
                             } else {
-                                anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Matrix", 82);
+                                anticheatGuess = new AnticheatDetect.AnticheatGuess("Matrix", 82);
                             }
                         } else {
-                            anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Vulcan", 88);
+                            anticheatGuess = new AnticheatDetect.AnticheatGuess("Vulcan", 88);
                         }
                     } else {
-                        anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("Intave", 85);
+                        anticheatGuess = new AnticheatDetect.AnticheatGuess("Intave", 85);
                     }
                 } else {
-                    anticheatdetect$anticheatguess1 = new AnticheatDetect.AnticheatGuess("AntiGamingChair", 85);
+                    anticheatGuess = new AnticheatDetect.AnticheatGuess("AntiGamingChair", 85);
                 }
             } else {
-                anticheatdetect$anticheatguess1 = null;
+                anticheatGuess = null;
             }
 
-            return anticheatdetect$anticheatguess1;
+            return anticheatGuess;
         }
 
-        private static boolean priv_rmk(int var0, int var1, int var2) {
+        private static boolean isInRange(int var0, int var1, int var2) {
             boolean flag;
             if (var0 >= var1 && var0 <= var2) {
                 flag = true;
@@ -302,7 +302,7 @@ public class AnticheatDetect extends Module {
             return flag;
         }
 
-        private static boolean priv_qmk(int[] var0, int var1, int var2) {
+        private static boolean allEqual(int[] var0, int var1, int var2) {
             if (var1 < var0.length) {
                 int i = var1;
 

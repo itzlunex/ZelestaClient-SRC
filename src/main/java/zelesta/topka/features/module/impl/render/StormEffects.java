@@ -60,10 +60,10 @@ public class StormEffects extends Module {
     public final NumberSetting thickness = new NumberSetting(this, "Thickness", 1.0F, 0.4F, 3.0F, 0.05F);
     public final BooleanSetting hideVanilla = new BooleanSetting(this, "Hide vanilla bolt", true);
     public final BooleanSetting ambience = new BooleanSetting(this, "Ambience strikes", true);
-    private static final float FLOAT_VALUE = 96.0F;
-    private static final float FLOAT_VALUE_2 = 0.18F;
-    private static final float FLOAT_VALUE_3 = 1.6F;
-    private static final RenderLayer RENDER_LAYER = RenderLayer.of(
+    private static final float FLOAT_VALUE_123 = 96.0F;
+    private static final float FLOAT_VALUE_124 = 0.18F;
+    private static final float FLOAT_VALUE_125 = 1.6F;
+    private static final RenderLayer RENDER_LAYER_24 = RenderLayer.of(
         "storm_bolt",
         RenderSetup.builder(
                 RenderPipelines.register(
@@ -81,104 +81,104 @@ public class StormEffects extends Module {
             .expectedBufferSize(131072)
             .build()
     );
-    private final List<StormEffects.Data_lo> list = new ArrayList<>();
-    private final Set<Integer> set = new HashSet<>();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(131072);
-    private final Random random = new Random();
-    private long longValue;
+    private final List<StormEffects.Data_lo> list42 = new ArrayList<>();
+    private final Set<Integer> set13 = new HashSet<>();
+    private final BufferAllocator bufferAllocator41 = new BufferAllocator(131072);
+    private final Random random10 = new Random();
+    private long longValue32;
 
     public static StormEffects get() {
         return Modules.get(StormEffects.class);
     }
 
-    private static List<float[]> priv_xjp(Random var0, float[] var1, float[] var2, int var3, float var4) {
-        ArrayList arraylist = new ArrayList();
-        arraylist.add(var1);
-        arraylist.add(var2);
+    private static List<float[]> createBolt(Random random, float[] var1, float[] var2, int var3, float var4) {
+        ArrayList list = new ArrayList();
+        list.add(var1);
+        list.add(var2);
         float f = var4;
 
         for (int i = 0; i < var3; i++) {
-            ArrayList arraylist1 = new ArrayList();
+            ArrayList list2 = new ArrayList();
 
-            for (int j = 0; j < arraylist.size() - 1; j++) {
-                float[] afloat = (float[])arraylist.get(j);
-                float[] afloat1 = (float[])arraylist.get(j + 1);
-                arraylist1.add(afloat);
-                arraylist1.add(
+            for (int j = 0; j < list.size() - 1; j++) {
+                float[] afloat = (float[])list.get(j);
+                float[] afloat1 = (float[])list.get(j + 1);
+                list2.add(afloat);
+                list2.add(
                     new float[]{
-                        (afloat[0] + afloat1[0]) * 0.5F + (var0.nextFloat() - 0.5F) * f,
-                        (afloat[1] + afloat1[1]) * 0.5F + (var0.nextFloat() - 0.5F) * f * 0.25F,
-                        (afloat[2] + afloat1[2]) * 0.5F + (var0.nextFloat() - 0.5F) * f
+                        (afloat[0] + afloat1[0]) * 0.5F + (random.nextFloat() - 0.5F) * f,
+                        (afloat[1] + afloat1[1]) * 0.5F + (random.nextFloat() - 0.5F) * f * 0.25F,
+                        (afloat[2] + afloat1[2]) * 0.5F + (random.nextFloat() - 0.5F) * f
                     }
                 );
             }
 
-            arraylist1.add((float[])arraylist.get(arraylist.size() - 1));
-            arraylist = arraylist1;
+            list2.add((float[])list.get(list.size() - 1));
+            list = list2;
             f *= 0.55F;
         }
 
-        return arraylist;
+        return list;
     }
 
-    private void priv_zjp() {
+    private void updateStorm() {
         if (this.ambience.getValue() && mc.world.getDimension().hasSkyLight() && !mc.world.getDimension().hasCeiling()) {
             Camera camera = mc.gameRenderer.getCamera();
             if (camera.isReady()) {
-                long i = System.currentTimeMillis();
-                if (this.longValue == 0L) {
-                    this.longValue = i + 1500L;
+                long now = System.currentTimeMillis();
+                if (this.longValue32 == 0L) {
+                    this.longValue32 = now + 1500L;
                 }
 
-                if (i >= this.longValue) {
-                    double d0 = Math.toRadians((double)camera.getYaw() + this.random.nextDouble(-18.0, 18.0));
-                    double d1 = this.random.nextDouble(20.0, 36.0);
-                    Vec3d vec3d = camera.getCameraPos();
-                    int j = MathHelper.floor(vec3d.x - Math.sin(d0) * d1);
-                    int k = MathHelper.floor(vec3d.z + Math.cos(d0) * d1);
+                if (now >= this.longValue32) {
+                    double d0 = Math.toRadians((double)camera.getYaw() + this.random10.nextDouble(-18.0, 18.0));
+                    double d1 = this.random10.nextDouble(20.0, 36.0);
+                    Vec3d cameraPos = camera.getCameraPos();
+                    int j = MathHelper.floor(cameraPos.x - Math.sin(d0) * d1);
+                    int k = MathHelper.floor(cameraPos.z + Math.cos(d0) * d1);
                     if (!mc.world.isChunkLoaded(j >> 4, k >> 4)) {
-                        this.longValue = i + 500L;
+                        this.longValue32 = now + 500L;
                     } else {
-                        this.longValue = i + 4000L + (long)this.random.nextInt(9000);
-                        int l = mc.world.getTopY(Type.MOTION_BLOCKING, j, k);
-                        Vec3d vec3d1 = new Vec3d((double)j + 0.5, (double)l, (double)k + 0.5);
-                        this.priv_sjp(vec3d1, this.random.nextLong());
+                        this.longValue32 = now + 4000L + (long)this.random10.nextInt(9000);
+                        int topY = mc.world.getTopY(Type.MOTION_BLOCKING, j, k);
+                        Vec3d pos = new Vec3d((double)j + 0.5, (double)topY, (double)k + 0.5);
+                        this.addStrike(pos, this.random10.nextLong());
                         mc.world
                             .playSoundClient(
-                                vec3d1.x,
-                                vec3d1.y,
-                                vec3d1.z,
+                                pos.x,
+                                pos.y,
+                                pos.z,
                                 SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER,
                                 SoundCategory.WEATHER,
                                 3.0F,
-                                0.8F + this.random.nextFloat() * 0.2F,
+                                0.8F + this.random10.nextFloat() * 0.2F,
                                 true
                             );
                     }
                 }
             }
         } else {
-            this.longValue = 0L;
+            this.longValue32 = 0L;
         }
     }
 
-    private static void priv_gjp(VertexConsumer var0, Matrix4f var1, float var2, float var3, float var4, float var5, int var6) {
+    private static void drawGroundGlow(VertexConsumer buffer, Matrix4f positionMatrix, float deltaX, float var3, float deltaZ, float var5, int var6) {
         int i = var6 & 16777215;
         byte b0 = 24;
 
         for (int j = 0; j < b0; j++) {
             float f = (float) (Math.PI * 2) * (float)j / (float)b0;
             float f1 = (float) (Math.PI * 2) * (float)(j + 1) / (float)b0;
-            var0.vertex(var1, var2, var3, var4).color(var6);
-            var0.vertex(var1, var2 + MathHelper.cos((double)f) * var5, var3, var4 + MathHelper.sin((double)f) * var5).color(i);
-            var0.vertex(var1, var2 + MathHelper.cos((double)f1) * var5, var3, var4 + MathHelper.sin((double)f1) * var5).color(i);
-            var0.vertex(var1, var2, var3, var4).color(var6);
+            buffer.vertex(positionMatrix, deltaX, var3, deltaZ).color(var6);
+            buffer.vertex(positionMatrix, deltaX + MathHelper.cos((double)f) * var5, var3, deltaZ + MathHelper.sin((double)f) * var5).color(i);
+            buffer.vertex(positionMatrix, deltaX + MathHelper.cos((double)f1) * var5, var3, deltaZ + MathHelper.sin((double)f1) * var5).color(i);
+            buffer.vertex(positionMatrix, deltaX, var3, deltaZ).color(var6);
         }
     }
 
-    private static void priv_fjp(VertexConsumer var0, Matrix4f var1, float var2, float var3, float var4, float var5, float var6, int var7, long var8) {
+    private static void drawImpactEffect(VertexConsumer buffer, Matrix4f positionMatrix, float deltaX, float deltaY, float deltaZ, float var5, float var6, int color, long now) {
         if (!(var6 <= 0.01F)) {
-            float f = 0.8F + 0.2F * MathHelper.sin((double)((float)var8 * 0.008F));
+            float f = 0.8F + 0.2F * MathHelper.sin((double)((float)now * 0.008F));
             float f1 = 0.45F;
             float f2 = 3.2F * var5 - 0.4F;
             float f3 = 1.0F * var5 - 0.4F;
@@ -186,41 +186,41 @@ public class StormEffects extends Module {
             float[][] afloat = new float[4][];
 
             for (int i = 0; i < 4; i++) {
-                float f5 = (float)i * (float) (Math.PI / 2) + (float)var8 * 6.0E-4F;
-                afloat[i] = new float[]{var2 + MathHelper.cos((double)f5) * f1, var3 + f3, var4 + MathHelper.sin((double)f5) * f1};
+                float f5 = (float)i * (float) (Math.PI / 2) + (float)now * 6.0E-4F;
+                afloat[i] = new float[]{deltaX + MathHelper.cos((double)f5) * f1, deltaY + f3, deltaZ + MathHelper.sin((double)f5) * f1};
             }
 
-            int l = ColorUtil.reAlphaInt(ColorUtil.interpolateColor(var7, -1, 0.45F), Math.round(var6 * f * 140.0F));
-            int i1 = ColorUtil.reAlphaInt(var7, Math.round(var6 * f * 90.0F));
+            int l = ColorUtil.reAlphaInt(ColorUtil.interpolateColor(color, -1, 0.45F), Math.round(var6 * f * 140.0F));
+            int i1 = ColorUtil.reAlphaInt(color, Math.round(var6 * f * 90.0F));
 
             for (int j = 0; j < 4; j++) {
                 float[] afloat1 = afloat[j];
                 float[] afloat2 = afloat[(j + 1) % 4];
                 int k = (j & 1) == 0 ? l : i1;
-                var0.vertex(var1, var2, var3 + f2, var4).color(k);
-                var0.vertex(var1, afloat1[0], afloat1[1], afloat1[2]).color(k);
-                var0.vertex(var1, afloat2[0], afloat2[1], afloat2[2]).color(k);
-                var0.vertex(var1, var2, var3 + f2, var4).color(k);
-                var0.vertex(var1, var2, var3 + f4, var4).color(i1);
-                var0.vertex(var1, afloat2[0], afloat2[1], afloat2[2]).color(i1);
-                var0.vertex(var1, afloat1[0], afloat1[1], afloat1[2]).color(i1);
-                var0.vertex(var1, var2, var3 + f4, var4).color(i1);
+                buffer.vertex(positionMatrix, deltaX, deltaY + f2, deltaZ).color(k);
+                buffer.vertex(positionMatrix, afloat1[0], afloat1[1], afloat1[2]).color(k);
+                buffer.vertex(positionMatrix, afloat2[0], afloat2[1], afloat2[2]).color(k);
+                buffer.vertex(positionMatrix, deltaX, deltaY + f2, deltaZ).color(k);
+                buffer.vertex(positionMatrix, deltaX, deltaY + f4, deltaZ).color(i1);
+                buffer.vertex(positionMatrix, afloat2[0], afloat2[1], afloat2[2]).color(i1);
+                buffer.vertex(positionMatrix, afloat1[0], afloat1[1], afloat1[2]).color(i1);
+                buffer.vertex(positionMatrix, deltaX, deltaY + f4, deltaZ).color(i1);
             }
 
-            priv_gjp(var0, var1, var2, var3 + 0.04F, var4, 1.6F, ColorUtil.reAlphaInt(var7, Math.round(var6 * f * 120.0F)));
+            drawGroundGlow(buffer, positionMatrix, deltaX, deltaY + 0.04F, deltaZ, 1.6F, ColorUtil.reAlphaInt(color, Math.round(var6 * f * 120.0F)));
         }
     }
 
-    private void priv_rjp() {
-        this.list.clear();
-        this.set.clear();
-        this.longValue = 0L;
+    private void clearAll() {
+        this.list42.clear();
+        this.set13.clear();
+        this.longValue32 = 0L;
     }
 
-    private int priv_ejp() {
-        String s = this.colorMode.getValue();
+    private int boltColor() {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Blue" -> -8406785;
             case "Theme" -> GlassTheme.getVisualColor();
             case "Custom" -> this.customColor.getValue();
@@ -228,35 +228,35 @@ public class StormEffects extends Module {
         };
     }
 
-    private static void priv_ojp(VertexConsumer var0, Matrix4f var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9) {
+    private static void drawBoltSegment(VertexConsumer buffer, Matrix4f positionMatrix, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int color) {
         float f = var5 - var2;
         float f1 = var6 - var3;
         float f2 = var7 - var4;
         float f3 = f1 * var4 - f2 * var3;
         float f4 = f2 * var2 - f * var4;
         float f5 = f * var3 - f1 * var2;
-        float f6 = (float)Math.sqrt((double)(f3 * f3 + f4 * f4 + f5 * f5));
-        if (!(f6 < 1.0E-5F)) {
-            f3 = f3 / f6 * var8;
-            f4 = f4 / f6 * var8;
-            f5 = f5 / f6 * var8;
-            int i = var9 & 16777215;
-            var0.vertex(var1, var2 - f3, var3 - f4, var4 - f5).color(i);
-            var0.vertex(var1, var2, var3, var4).color(var9);
-            var0.vertex(var1, var5, var6, var7).color(var9);
-            var0.vertex(var1, var5 - f3, var6 - f4, var7 - f5).color(i);
-            var0.vertex(var1, var2, var3, var4).color(var9);
-            var0.vertex(var1, var2 + f3, var3 + f4, var4 + f5).color(i);
-            var0.vertex(var1, var5 + f3, var6 + f4, var7 + f5).color(i);
-            var0.vertex(var1, var5, var6, var7).color(var9);
+        float length = (float)Math.sqrt((double)(f3 * f3 + f4 * f4 + f5 * f5));
+        if (!(length < 1.0E-5F)) {
+            f3 = f3 / length * var8;
+            f4 = f4 / length * var8;
+            f5 = f5 / length * var8;
+            int i = color & 16777215;
+            buffer.vertex(positionMatrix, var2 - f3, var3 - f4, var4 - f5).color(i);
+            buffer.vertex(positionMatrix, var2, var3, var4).color(color);
+            buffer.vertex(positionMatrix, var5, var6, var7).color(color);
+            buffer.vertex(positionMatrix, var5 - f3, var6 - f4, var7 - f5).color(i);
+            buffer.vertex(positionMatrix, var2, var3, var4).color(color);
+            buffer.vertex(positionMatrix, var2 + f3, var3 + f4, var4 + f5).color(i);
+            buffer.vertex(positionMatrix, var5 + f3, var6 + f4, var7 + f5).color(i);
+            buffer.vertex(positionMatrix, var5, var6, var7).color(color);
         }
     }
 
-    private void priv_ijp(VertexConsumer var1, Matrix4f var2, long var3, int var5) {
+    private void renderStrikes(VertexConsumer buffer, Matrix4f positionMatrix, long now, int from) {
         float f = 0.0F;
 
-        for (StormEffects.Data_lo stormeffects$data_lo : this.list) {
-            float f1 = (float)(var3 - stormeffects$data_lo.born()) / 1000.0F;
+        for (StormEffects.Data_lo data : this.list42) {
+            float f1 = (float)(now - data.born()) / 1000.0F;
             if (!(f1 < 0.18F) && !(f1 > 0.78000003F)) {
                 float f2 = (f1 - 0.18F) / 0.6F;
                 f = Math.max(f, (1.0F - f2) * (1.0F - f2) * (0.65F + 0.35F * MathHelper.cos((double)(f2 * 40.0F))));
@@ -265,71 +265,71 @@ public class StormEffects extends Module {
 
         if (!(f <= 0.01F)) {
             Camera camera = mc.gameRenderer.getCamera();
-            float f10 = (float)Math.toRadians((double)camera.getYaw());
-            float f11 = (float)Math.toRadians((double)camera.getPitch());
-            float f12 = -MathHelper.sin((double)f10) * MathHelper.cos((double)f11);
-            float f3 = -MathHelper.sin((double)f11);
-            float f4 = MathHelper.cos((double)f10) * MathHelper.cos((double)f11);
+            float yaw = (float)Math.toRadians((double)camera.getYaw());
+            float pitch = (float)Math.toRadians((double)camera.getPitch());
+            float f12 = -MathHelper.sin((double)yaw) * MathHelper.cos((double)pitch);
+            float f3 = -MathHelper.sin((double)pitch);
+            float f4 = MathHelper.cos((double)yaw) * MathHelper.cos((double)pitch);
             Vector3f vector3f = camera.getRotation().transform(new Vector3f(1.0F, 0.0F, 0.0F));
-            Vector3f vector3f1 = camera.getRotation().transform(new Vector3f(0.0F, 1.0F, 0.0F));
+            Vector3f vector3f2 = camera.getRotation().transform(new Vector3f(0.0F, 1.0F, 0.0F));
             float f5 = (float)mc.options.getClampedViewDistance() * 16.0F * 0.9F;
             float f6 = f5 * 3.0F;
             float f7 = f12 * f5;
             float f8 = f3 * f5;
             float f9 = f4 * f5;
-            int i = ColorUtil.reAlphaInt(ColorUtil.interpolateColor(var5, -1, 0.6F), Math.round(f * 110.0F));
-            var1.vertex(var2, f7 - vector3f.x * f6 - vector3f1.x * f6, f8 - vector3f.y * f6 - vector3f1.y * f6, f9 - vector3f.z * f6 - vector3f1.z * f6)
+            int i = ColorUtil.reAlphaInt(ColorUtil.interpolateColor(from, -1, 0.6F), Math.round(f * 110.0F));
+            buffer.vertex(positionMatrix, f7 - vector3f.x * f6 - vector3f2.x * f6, f8 - vector3f.y * f6 - vector3f2.y * f6, f9 - vector3f.z * f6 - vector3f2.z * f6)
                 .color(i);
-            var1.vertex(var2, f7 + vector3f.x * f6 - vector3f1.x * f6, f8 + vector3f.y * f6 - vector3f1.y * f6, f9 + vector3f.z * f6 - vector3f1.z * f6)
+            buffer.vertex(positionMatrix, f7 + vector3f.x * f6 - vector3f2.x * f6, f8 + vector3f.y * f6 - vector3f2.y * f6, f9 + vector3f.z * f6 - vector3f2.z * f6)
                 .color(i);
-            var1.vertex(var2, f7 + vector3f.x * f6 + vector3f1.x * f6, f8 + vector3f.y * f6 + vector3f1.y * f6, f9 + vector3f.z * f6 + vector3f1.z * f6)
+            buffer.vertex(positionMatrix, f7 + vector3f.x * f6 + vector3f2.x * f6, f8 + vector3f.y * f6 + vector3f2.y * f6, f9 + vector3f.z * f6 + vector3f2.z * f6)
                 .color(i);
-            var1.vertex(var2, f7 - vector3f.x * f6 + vector3f1.x * f6, f8 - vector3f.y * f6 + vector3f1.y * f6, f9 - vector3f.z * f6 + vector3f1.z * f6)
+            buffer.vertex(positionMatrix, f7 - vector3f.x * f6 + vector3f2.x * f6, f8 - vector3f.y * f6 + vector3f2.y * f6, f9 - vector3f.z * f6 + vector3f2.z * f6)
                 .color(i);
         }
     }
 
-    private void priv_sjp(Vec3d var1, long var2) {
-        Random randomx = new Random(var2);
+    private void addStrike(Vec3d pos, long seed) {
+        Random random = new Random(seed);
         List<float[]> object = new ArrayList<>();
-        ArrayList arraylist = new ArrayList();
-        String s = this.style.getValue();
-        if (s.equals("Realistic")) {
-            float[] afloat = new float[]{(randomx.nextFloat() - 0.5F) * 14.0F, 96.0F, (randomx.nextFloat() - 0.5F) * 14.0F};
-            object = priv_xjp(randomx, afloat, new float[]{0.0F, 0.0F, 0.0F}, 7, 9.0F);
-            int i = 4 + randomx.nextInt(4);
+        ArrayList branches = new ArrayList();
+        String style = this.style.getValue();
+        if (style.equals("Realistic")) {
+            float[] afloat = new float[]{(random.nextFloat() - 0.5F) * 14.0F, 96.0F, (random.nextFloat() - 0.5F) * 14.0F};
+            object = createBolt(random, afloat, new float[]{0.0F, 0.0F, 0.0F}, 7, 9.0F);
+            int i = 4 + random.nextInt(4);
 
             for (int j = 0; j < i; j++) {
                 boolean flag = j < 2;
                 int k = flag ? object.size() * 8 / 10 : object.size() / 10;
                 int l = flag ? object.size() * 95 / 100 : object.size() * 8 / 10;
-                float[] afloat1 = object.get(k + randomx.nextInt(l - k));
-                float f = randomx.nextFloat() * (float) (Math.PI * 2);
-                float f1 = flag ? 4.0F + randomx.nextFloat() * 6.0F : 8.0F + randomx.nextFloat() * 18.0F;
+                float[] afloat1 = object.get(k + random.nextInt(l - k));
+                float f = random.nextFloat() * (float) (Math.PI * 2);
+                float f1 = flag ? 4.0F + random.nextFloat() * 6.0F : 8.0F + random.nextFloat() * 18.0F;
                 float[] afloat2 = new float[]{
                     afloat1[0] + MathHelper.cos((double)f) * f1 * 0.6F,
                     Math.max(0.0F, afloat1[1] - f1),
                     afloat1[2] + MathHelper.sin((double)f) * f1 * 0.6F
                 };
-                arraylist.add(priv_xjp(randomx, afloat1, afloat2, 4, f1 * 0.18F));
+                branches.add(createBolt(random, afloat1, afloat2, 4, f1 * 0.18F));
             }
         } else {
             object.add(new float[]{0.0F, 96.0F, 0.0F});
             object.add(new float[]{0.0F, 0.0F, 0.0F});
         }
 
-        this.list.add(new StormEffects.Data_lo(var1, System.currentTimeMillis(), s, object, arraylist));
+        this.list42.add(new StormEffects.Data_lo(pos, System.currentTimeMillis(), style, object, branches));
 
-        while (this.list.size() > 16) {
-            this.list.remove(0);
+        while (this.list42.size() > 16) {
+            this.list42.remove(0);
         }
     }
 
-    private static float priv_ujp(float var0, float var1) {
+    private static float strikeAlpha(float var0, float duration) {
         if (var0 < 0.18F) {
             return 0.55F;
         } else {
-            float f = (var0 - 0.18F) / Math.max(0.1F, var1 - 0.18F);
+            float f = (var0 - 0.18F) / Math.max(0.1F, duration - 0.18F);
             if (f >= 1.0F) {
                 return 0.0F;
             } else {
@@ -340,123 +340,123 @@ public class StormEffects extends Module {
         }
     }
 
-    private void priv_vjp(VertexConsumer var1, Matrix4f var2, List<float[]> var3, float var4, float var5, float var6, float var7, float var8, int var9) {
-        for (int i = 0; i < var3.size() - 1; i++) {
-            float[] afloat = var3.get(i);
-            float[] afloat1 = var3.get(i + 1);
+    private void drawBolt(VertexConsumer buffer, Matrix4f positionMatrix, List<float[]> list, float deltaX, float deltaY, float deltaZ, float var7, float var8, int color) {
+        for (int i = 0; i < list.size() - 1; i++) {
+            float[] afloat = list.get(i);
+            float[] afloat1 = list.get(i + 1);
             if (!(afloat[1] < var7) || !(afloat1[1] < var7)) {
                 float f = afloat[1] < var7 ? (var7 - afloat[1]) / (afloat1[1] - afloat[1]) : 0.0F;
                 float f1 = afloat1[1] < var7 ? (var7 - afloat[1]) / (afloat1[1] - afloat[1]) : 1.0F;
-                priv_ojp(
-                    var1,
-                    var2,
-                    var4 + MathHelper.lerp(f, afloat[0], afloat1[0]),
-                    var5 + MathHelper.lerp(f, afloat[1], afloat1[1]),
-                    var6 + MathHelper.lerp(f, afloat[2], afloat1[2]),
-                    var4 + MathHelper.lerp(f1, afloat[0], afloat1[0]),
-                    var5 + MathHelper.lerp(f1, afloat[1], afloat1[1]),
-                    var6 + MathHelper.lerp(f1, afloat[2], afloat1[2]),
+                drawBoltSegment(
+                    buffer,
+                    positionMatrix,
+                    deltaX + MathHelper.lerp(f, afloat[0], afloat1[0]),
+                    deltaY + MathHelper.lerp(f, afloat[1], afloat1[1]),
+                    deltaZ + MathHelper.lerp(f, afloat[2], afloat1[2]),
+                    deltaX + MathHelper.lerp(f1, afloat[0], afloat1[0]),
+                    deltaY + MathHelper.lerp(f1, afloat[1], afloat1[1]),
+                    deltaZ + MathHelper.lerp(f1, afloat[2], afloat1[2]),
                     var8,
-                    var9
+                    color
                 );
             }
         }
     }
 
     public static boolean hidesVanilla() {
-        StormEffects stormeffects = get();
-        return stormeffects != null && stormeffects.isEnabled() && stormeffects.hideVanilla.getValue();
+        StormEffects stormEffects = get();
+        return stormEffects != null && stormEffects.isEnabled() && stormEffects.hideVanilla.getValue();
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.world != null && mc.player != null) {
-            HashSet hashset = new HashSet();
+            HashSet set = new HashSet();
 
             for (Entity entity : mc.world.getEntities()) {
                 if (entity instanceof LightningEntity) {
-                    LightningEntity lightningentity = (LightningEntity)entity;
-                    hashset.add(lightningentity.getId());
-                    if (this.set.add(lightningentity.getId())) {
-                        this.priv_sjp(lightningentity.getEntityPos(), lightningentity.seed);
+                    LightningEntity entity2 = (LightningEntity)entity;
+                    set.add(entity2.getId());
+                    if (this.set13.add(entity2.getId())) {
+                        this.addStrike(entity2.getEntityPos(), entity2.seed);
                     }
                 }
             }
 
-            this.set.retainAll(hashset);
-            this.priv_zjp();
+            this.set13.retainAll(set);
+            this.updateStorm();
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_rjp();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.clearAll();
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        if (mc.world != null && !this.list.isEmpty()) {
-            long i = System.currentTimeMillis();
-            float f = this.duration.getValue();
-            this.list.removeIf(var3 -> (float)(i - var3.born()) / 1000.0F > f + (var3.style().equals("Spear") ? 1.6F : 0.0F));
-            if (!this.list.isEmpty()) {
-                Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-                Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
-                Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-                VertexConsumer vertexconsumer = immediate.getBuffer(RENDER_LAYER);
-                int j = this.priv_ejp();
-                float f1 = this.thickness.getValue();
+    public void onRender3D(RenderEvent renderEvent) {
+        if (mc.world != null && !this.list42.isEmpty()) {
+            long now = System.currentTimeMillis();
+            float duration = this.duration.getValue();
+            this.list42.removeIf(data -> (float)(now - data.born()) / 1000.0F > duration + (data.style().equals("Spear") ? 1.6F : 0.0F));
+            if (!this.list42.isEmpty()) {
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
+                Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator41);
+                VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER_24);
+                int color = this.boltColor();
+                float thickness = this.thickness.getValue();
 
-                for (StormEffects.Data_lo stormeffects$data_lo : this.list) {
-                    boolean flag = stormeffects$data_lo.style().equals("Column");
-                    boolean flag1 = stormeffects$data_lo.style().equals("Spear");
-                    float f2 = (float)(i - stormeffects$data_lo.born()) / 1000.0F;
-                    float f3 = (float)(stormeffects$data_lo.pos().x - vec3d.x);
-                    float f4 = (float)(stormeffects$data_lo.pos().y - vec3d.y);
-                    float f5 = (float)(stormeffects$data_lo.pos().z - vec3d.z);
-                    float f6 = priv_ujp(f2, f);
+                for (StormEffects.Data_lo data : this.list42) {
+                    boolean flag = data.style().equals("Column");
+                    boolean flag1 = data.style().equals("Spear");
+                    float f2 = (float)(now - data.born()) / 1000.0F;
+                    float deltaX = (float)(data.pos().x - cameraPos.x);
+                    float deltaY = (float)(data.pos().y - cameraPos.y);
+                    float deltaZ = (float)(data.pos().z - cameraPos.z);
+                    float f6 = strikeAlpha(f2, duration);
                     float f7 = Math.min(1.0F, f2 / 0.18F);
                     float f8 = 96.0F * (1.0F - f7);
                     if (f6 > 0.01F) {
-                        float f9 = (flag ? 0.45F : (flag1 ? 0.1F : 0.09F)) * f1;
-                        float f10 = (flag ? 2.2F : (flag1 ? 0.7F : 0.6F)) * f1;
-                        int k = ColorUtil.reAlphaInt(j, Math.round(f6 * 110.0F));
-                        int l = ColorUtil.reAlphaInt(ColorUtil.interpolateColor(j, -1, 0.8F), Math.round(f6 * 255.0F));
-                        this.priv_vjp(vertexconsumer, matrix4f, stormeffects$data_lo.main(), f3, f4, f5, f8, f10, k);
-                        this.priv_vjp(vertexconsumer, matrix4f, stormeffects$data_lo.main(), f3, f4, f5, f8, f9, l);
+                        float f9 = (flag ? 0.45F : (flag1 ? 0.1F : 0.09F)) * thickness;
+                        float f10 = (flag ? 2.2F : (flag1 ? 0.7F : 0.6F)) * thickness;
+                        int color2 = ColorUtil.reAlphaInt(color, Math.round(f6 * 110.0F));
+                        int color3 = ColorUtil.reAlphaInt(ColorUtil.interpolateColor(color, -1, 0.8F), Math.round(f6 * 255.0F));
+                        this.drawBolt(buffer, positionMatrix, data.main(), deltaX, deltaY, deltaZ, f8, f10, color2);
+                        this.drawBolt(buffer, positionMatrix, data.main(), deltaX, deltaY, deltaZ, f8, f9, color3);
 
-                        for (List listx : stormeffects$data_lo.branches()) {
-                            this.priv_vjp(vertexconsumer, matrix4f, listx, f3, f4, f5, f8, f10 * 0.5F, ColorUtil.reAlphaInt(j, Math.round(f6 * 70.0F)));
-                            this.priv_vjp(vertexconsumer, matrix4f, listx, f3, f4, f5, f8, f9 * 0.6F, ColorUtil.reAlphaInt(l, Math.round(f6 * 170.0F)));
+                        for (List list : data.branches()) {
+                            this.drawBolt(buffer, positionMatrix, list, deltaX, deltaY, deltaZ, f8, f10 * 0.5F, ColorUtil.reAlphaInt(color, Math.round(f6 * 70.0F)));
+                            this.drawBolt(buffer, positionMatrix, list, deltaX, deltaY, deltaZ, f8, f9 * 0.6F, ColorUtil.reAlphaInt(color3, Math.round(f6 * 170.0F)));
                         }
 
                         if (f7 >= 1.0F) {
                             float f14 = f6 * (flag ? 1.4F : 1.0F);
-                            priv_gjp(
-                                vertexconsumer,
-                                matrix4f,
-                                f3,
-                                f4 + 0.05F,
-                                f5,
-                                3.5F * f1 * (1.0F + (1.0F - f6) * 0.6F),
-                                ColorUtil.reAlphaInt(j, Math.round(Math.min(1.0F, f14) * 150.0F))
+                            drawGroundGlow(
+                                buffer,
+                                positionMatrix,
+                                deltaX,
+                                deltaY + 0.05F,
+                                deltaZ,
+                                3.5F * thickness * (1.0F + (1.0F - f6) * 0.6F),
+                                ColorUtil.reAlphaInt(color, Math.round(Math.min(1.0F, f14) * 150.0F))
                             );
                         }
                     }
 
                     if (flag1 && f2 > 0.18F) {
-                        float f11 = f + 1.6F;
+                        float f11 = duration + 1.6F;
                         float f12 = f2 < f11 * 0.7F ? 1.0F : 1.0F - (f2 - f11 * 0.7F) / (f11 * 0.3F);
                         float f13 = Math.min(1.0F, (f2 - 0.18F) / 0.12F);
-                        priv_fjp(vertexconsumer, matrix4f, f3, f4, f5, f13, Math.max(0.0F, f12), j, i);
+                        drawImpactEffect(buffer, positionMatrix, deltaX, deltaY, deltaZ, f13, Math.max(0.0F, f12), color, now);
                     }
                 }
 
                 if (ShaderSky.replacesVanilla()) {
-                    this.priv_ijp(vertexconsumer, matrix4f, i, j);
+                    this.renderStrikes(buffer, positionMatrix, now, color);
                 }
 
-                immediate.draw();
+                consumers.draw();
             }
         }
     }
@@ -464,7 +464,7 @@ public class StormEffects extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_rjp();
+        this.clearAll();
     }
 
     @Environment(EnvType.CLIENT)

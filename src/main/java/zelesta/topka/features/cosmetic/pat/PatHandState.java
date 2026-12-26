@@ -34,14 +34,14 @@ public final class PatHandState {
     private static final double DOUBLE_VALUE_3 = 0.25;
     private static final long LONG_VALUE = 200L;
     private static final float FLOAT_VALUE = 0.5F;
-    private static long longValue;
+    private static long lastTime;
 
     private PatHandState() {
     }
 
     public static void reset() {
         PatManager.INSTANCE.clear();
-        longValue = 0L;
+        lastTime = 0L;
     }
 
     public static boolean isEnabled() {
@@ -49,69 +49,69 @@ public final class PatHandState {
     }
 
     public static void tick() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        ClientPlayerEntity clientplayerentity = minecraftclient.player;
-        if (isEnabled() && minecraftclient.currentScreen == null && clientplayerentity != null && minecraftclient.world != null) {
-            int i = CosmeticsManager.patPatKey();
-            if (i != -1 && priv_nbu(minecraftclient, i)) {
-                LivingEntity livingentity = priv_aabu(minecraftclient, clientplayerentity);
-                long j = System.currentTimeMillis();
-                if (livingentity != null && j - longValue >= 200L) {
-                    longValue = j;
-                    priv_ybu(clientplayerentity, livingentity);
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientPlayerEntity player = client.player;
+        if (isEnabled() && client.currentScreen == null && player != null && client.world != null) {
+            int patPatKey = CosmeticsManager.patPatKey();
+            if (patPatKey != -1 && isPatKeyPressed(client, patPatKey)) {
+                LivingEntity patTarget = findPatTarget(client, player);
+                long now = System.currentTimeMillis();
+                if (patTarget != null && now - lastTime >= 200L) {
+                    lastTime = now;
+                    pat(player, patTarget);
                 }
             }
         }
     }
 
-    private static boolean priv_nbu(MinecraftClient var0, int var1) {
-        return var1 >= 0 && var1 <= 7
-            ? GLFW.glfwGetMouseButton(var0.getWindow().getHandle(), var1) == 1
-            : InputUtil.isKeyPressed(var0.getWindow(), var1);
+    private static boolean isPatKeyPressed(MinecraftClient client, int patPatKey) {
+        return patPatKey >= 0 && patPatKey <= 7
+            ? GLFW.glfwGetMouseButton(client.getWindow().getHandle(), patPatKey) == 1
+            : InputUtil.isKeyPressed(client.getWindow(), patPatKey);
     }
 
-    private static LivingEntity priv_aabu(MinecraftClient var0, ClientPlayerEntity var1) {
-        if (!var1.isDead() && var1.getMainHandStack().isEmpty()) {
-            double d0 = Math.max(Math.min(3.5, var1.getEntityInteractionRange()), 0.5);
-            Vec3d vec3d = var1.getEyePos();
-            Vec3d vec3d1 = var1.getRotationVec(1.0F);
-            Vec3d vec3d2 = vec3d.add(vec3d1.multiply(d0));
-            BlockHitResult blockhitresult = var0.world.raycast(new RaycastContext(vec3d, vec3d2, ShapeType.COLLIDER, FluidHandling.NONE, var1));
-            if (blockhitresult.getType() != Type.MISS) {
-                vec3d2 = blockhitresult.getPos();
+    private static LivingEntity findPatTarget(MinecraftClient client, ClientPlayerEntity player) {
+        if (!player.isDead() && player.getMainHandStack().isEmpty()) {
+            double entityInteractionRange = Math.max(Math.min(3.5, player.getEntityInteractionRange()), 0.5);
+            Vec3d eyePos = player.getEyePos();
+            Vec3d rotationVec = player.getRotationVec(1.0F);
+            Vec3d pos = eyePos.add(rotationVec.multiply(entityInteractionRange));
+            BlockHitResult hit = client.world.raycast(new RaycastContext(eyePos, pos, ShapeType.COLLIDER, FluidHandling.NONE, player));
+            if (hit.getType() != Type.MISS) {
+                pos = hit.getPos();
             }
 
-            Box box = var1.getBoundingBox().stretch(vec3d1.multiply(d0)).expand(0.25);
-            EntityHitResult entityhitresult = ProjectileUtil.raycast(var1, vec3d, vec3d2, box, var1xx -> priv_bbbu(var1, var1xx), vec3d.squaredDistanceTo(vec3d2));
-            return entityhitresult != null && entityhitresult.getEntity() instanceof LivingEntity livingentity ? livingentity : null;
+            Box box = player.getBoundingBox().stretch(rotationVec.multiply(entityInteractionRange)).expand(0.25);
+            EntityHitResult entityHit = ProjectileUtil.raycast(player, eyePos, pos, box, entity -> canPat(player, entity), eyePos.squaredDistanceTo(pos));
+            return entityHit != null && entityHit.getEntity() instanceof LivingEntity living ? living : null;
         } else {
             return null;
         }
     }
 
-    private static void priv_ybu(ClientPlayerEntity var0, LivingEntity var1) {
-        if (!var0.isSpectator()) {
-            PatManager.INSTANCE.pat(var1);
-            Vec3d vec3d = var1.getEntityPos();
+    private static void pat(ClientPlayerEntity player, LivingEntity entity) {
+        if (!player.isSpectator()) {
+            PatManager.INSTANCE.pat(entity);
+            Vec3d entityPos = entity.getEntityPos();
             CosmeticSounds.play(
                 "pat.pat",
                 1.0F,
                 ThreadLocalRandom.current().nextFloat(0.92F, 1.12F),
-                vec3d.x,
-                vec3d.y + (double)var1.getHeight(),
-                vec3d.z
+                entityPos.x,
+                entityPos.y + (double)entity.getHeight(),
+                entityPos.z
             );
-            var0.swingHand(Hand.MAIN_HAND);
+            player.swingHand(Hand.MAIN_HAND);
         }
     }
 
-    private static boolean priv_bbbu(ClientPlayerEntity var0, Entity var1) {
-        if (var1 != var0
-            && var1 instanceof LivingEntity livingentity
-            && livingentity.isAlive()
-            && livingentity.canHit()
-            && !livingentity.isInvisible()
-            && !livingentity.isSpectator()) {
+    private static boolean canPat(ClientPlayerEntity player, Entity entity) {
+        if (entity != player
+            && entity instanceof LivingEntity living
+            && living.isAlive()
+            && living.canHit()
+            && !living.isInvisible()
+            && !living.isSpectator()) {
             return true;
         }
 
@@ -122,8 +122,8 @@ public final class PatHandState {
         return PatManager.INSTANCE.isPatted(var0);
     }
 
-    public static float nameTagHeight(LivingEntity var0, float var1) {
-        Vec3d vec3d = var0.getAttachments().getPointNullable(EntityAttachmentType.NAME_TAG, 0, var0.getYaw(var1));
-        return vec3d != null ? (float)vec3d.y : var0.getHeight() + 0.5F;
+    public static float nameTagHeight(LivingEntity entity, float tickDelta) {
+        Vec3d pointNullable = entity.getAttachments().getPointNullable(EntityAttachmentType.NAME_TAG, 0, entity.getYaw(tickDelta));
+        return pointNullable != null ? (float)pointNullable.y : entity.getHeight() + 0.5F;
     }
 }

@@ -10,43 +10,43 @@ import zelesta.topka.other.manager.Event;
 public class TextEvent extends Event {
     private String text;
 
-    public void replaceText(String var1, String var2) {
-        if (this.text != null && !this.text.isEmpty() && var1 != null && !var1.isEmpty() && this.text.toLowerCase().contains(var1.toLowerCase())) {
-            String s1 = this.text;
-            String s = Pattern.quote(var1);
-            this.text = s1.replaceAll("(?ui)" + s, Matcher.quoteReplacement(var2));
+    public void replaceText(String text, String text2) {
+        if (this.text != null && !this.text.isEmpty() && text != null && !text.isEmpty() && this.text.toLowerCase().contains(text.toLowerCase())) {
+            String text3 = this.text;
+            String s = Pattern.quote(text);
+            this.text = text3.replaceAll("(?ui)" + s, Matcher.quoteReplacement(text2));
         }
     }
 
-    public void replaceName(String var1, String var2) {
+    public void replaceName(String username, String selfAlias) {
         if (this.text != null
             && !this.text.isEmpty()
-            && var1 != null
-            && !var1.isEmpty()
-            && var2 != null
-            && this.text.toLowerCase().contains(var1.toLowerCase())) {
-            String s = Pattern.quote(var1);
+            && username != null
+            && !username.isEmpty()
+            && selfAlias != null
+            && this.text.toLowerCase().contains(username.toLowerCase())) {
+            String s = Pattern.quote(username);
             this.text = Pattern.compile("(?ui)(?:(?<=§[0-9a-fk-orx])|(?<![A-Za-z0-9_]))" + s + "(?![A-Za-z0-9_])")
                 .matcher(this.text)
-                .replaceAll(Matcher.quoteReplacement(var2));
+                .replaceAll(Matcher.quoteReplacement(selfAlias));
         }
     }
 
-    public void replaceRegex(String var1, String var2) {
+    public void replaceRegex(String text, String text2) {
         if (this.text != null && !this.text.isEmpty()) {
-            this.text = this.text.replaceAll(var1, var2);
+            this.text = this.text.replaceAll(text, text2);
         }
     }
 
-    public void setText(String var1) {
-        this.text = var1;
+    public void setText(String text) {
+        this.text = text;
     }
 
     public String getText() {
         return this.text;
     }
 
-    public TextEvent(String var1) {
-        this.text = var1;
+    public TextEvent(String text) {
+        this.text = text;
     }
 }

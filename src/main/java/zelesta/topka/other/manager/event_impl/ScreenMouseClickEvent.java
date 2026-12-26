@@ -10,17 +10,17 @@ public class ScreenMouseClickEvent extends Event {
     private final int button;
     private final int action;
     private final int modifiers;
-    private final Screen screen;
+    private final Screen screen2;
     private double mouseX;
     private double mouseY;
 
-    public ScreenMouseClickEvent(int var1, int var2, int var3, Screen var4, double var5, double var7) {
-        this.button = var1;
-        this.action = var2;
-        this.modifiers = var3;
-        this.screen = var4;
-        this.mouseX = var5;
-        this.mouseY = var7;
+    public ScreenMouseClickEvent(int button, int action, int modifiers, Screen screen, double mouseX, double mouseY) {
+        this.button = button;
+        this.action = action;
+        this.modifiers = modifiers;
+        this.screen2 = screen;
+        this.mouseX = mouseX;
+        this.mouseY = mouseY;
     }
 
     public int getKey() {
@@ -48,6 +48,6 @@ public class ScreenMouseClickEvent extends Event {
     }
 
     public Screen getScreen() {
-        return this.screen;
+        return this.screen2;
     }
 }

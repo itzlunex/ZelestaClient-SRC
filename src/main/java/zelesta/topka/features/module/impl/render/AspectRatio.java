@@ -27,9 +27,9 @@ public class AspectRatio extends Module {
 
     public float getRatio() {
         if (this.usePreset.getValue()) {
-            String s = this.preset.getValue();
+            String preset = this.preset.getValue();
 
-            return switch (s) {
+            return switch (preset) {
                 case "16:10" -> 1.6F;
                 case "5:4" -> 1.25F;
                 case "4:3" -> 1.3333334F;

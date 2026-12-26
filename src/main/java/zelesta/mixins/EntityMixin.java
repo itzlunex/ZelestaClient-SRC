@@ -44,15 +44,15 @@ public class EntityMixin {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void client$getTargetingMargin(CallbackInfoReturnable<Float> var1) {
+    private void client$getTargetingMargin(CallbackInfoReturnable<Float> cir) {
         Entity entity = (Entity)(Object)this;
         Hitboxes hitboxes = Hitboxes.get();
         if (hitboxes != null
             && hitboxes.isEnabled()
             && hitboxes.isHitboxExpanded()
-            && entity instanceof LivingEntity livingentity
-            && hitboxes.matches(livingentity)) {
-            var1.setReturnValue((Float)var1.getReturnValue() + hitboxes.size.getValue());
+            && entity instanceof LivingEntity target
+            && hitboxes.matches(target)) {
+            cir.setReturnValue((Float)cir.getReturnValue() + hitboxes.size.getValue());
         }
     }
 
@@ -61,11 +61,11 @@ public class EntityMixin {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void client$expandHitBox(CallbackInfoReturnable<Box> var1) {
+    private void client$expandHitBox(CallbackInfoReturnable<Box> cir) {
         if ((Object)this instanceof LivingEntity && (Object)this != MinecraftClient.getInstance().player) {
-            HitBoxExpander hitboxexpander = HitBoxExpander.get();
-            if (hitboxexpander != null && hitboxexpander.isEnabled()) {
-                var1.setReturnValue(hitboxexpander.expand((LivingEntity)(Object)this, (Box)var1.getReturnValue()));
+            HitBoxExpander hitBoxExpander = HitBoxExpander.get();
+            if (hitBoxExpander != null && hitBoxExpander.isEnabled()) {
+                cir.setReturnValue(hitBoxExpander.expand((LivingEntity)(Object)this, (Box)cir.getReturnValue()));
             }
         }
     }
@@ -75,11 +75,11 @@ public class EntityMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$removeGlow(CallbackInfoReturnable<Boolean> var1) {
+    private void zelesta$removeGlow(CallbackInfoReturnable<Boolean> cir) {
         if (((Entity)(Object)this).getEntityWorld().isClient() && Removals.hides("Glow")) {
             Chams chams = Chams.getInstance();
             if (chams == null || !chams.isEnabled() || !Chams.isEspTarget((Entity)(Object)this)) {
-                var1.setReturnValue(false);
+                cir.setReturnValue(false);
             }
         }
     }
@@ -89,12 +89,12 @@ public class EntityMixin {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void espMarkGlowing(CallbackInfoReturnable<Boolean> var1) {
-        if (!(Boolean)var1.getReturnValue()) {
+    private void espMarkGlowing(CallbackInfoReturnable<Boolean> cir) {
+        if (!(Boolean)cir.getReturnValue()) {
             Entity entity = (Entity)(Object)this;
             Chams chams = Chams.getInstance();
             if (chams != null && chams.isEnabled() && Chams.isEspTarget(entity)) {
-                var1.setReturnValue(true);
+                cir.setReturnValue(true);
             }
         }
     }
@@ -105,13 +105,13 @@ public class EntityMixin {
         cancellable = true,
         require = 0
     )
-    private void espFriendTeamColor(CallbackInfoReturnable<Integer> var1) {
+    private void espFriendTeamColor(CallbackInfoReturnable<Integer> cir) {
         Entity entity = (Entity)(Object)this;
         Chams chams = Chams.getInstance();
         if (chams != null && chams.isEnabled() && Chams.isEspTarget(entity)) {
             boolean var10000;
             label21: {
-                if (entity instanceof PlayerEntity playerentity && Client.get().friendManager().isFriend(playerentity.getName().getString())) {
+                if (entity instanceof PlayerEntity player && Client.get().friendManager().isFriend(player.getName().getString())) {
                     var10000 = true;
                     break label21;
                 }
@@ -120,7 +120,7 @@ public class EntityMixin {
             }
 
             boolean flag = var10000;
-            var1.setReturnValue(flag ? 5635925 : 16777215);
+            cir.setReturnValue(flag ? 5635925 : 16777215);
         }
     }
 
@@ -129,18 +129,18 @@ public class EntityMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onPushAwayFrom(Entity var1, CallbackInfo var2) {
-        Entity entity = (Entity)(Object)this;
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        boolean flag = entity == minecraftclient.player;
-        boolean flag1 = var1 == minecraftclient.player;
+    private void onPushAwayFrom(Entity entity, CallbackInfo ci) {
+        Entity entity2 = (Entity)(Object)this;
+        MinecraftClient client = MinecraftClient.getInstance();
+        boolean flag = entity2 == client.player;
+        boolean flag1 = entity == client.player;
         if (flag || flag1) {
-            NoPush nopush = NoPush.get();
-            if (nopush != null && nopush.isEnabled()) {
-                if (flag && nopush.entity.getValue()) {
-                    var2.cancel();
-                } else if (flag1 && nopush.entity.getValue()) {
-                    var2.cancel();
+            NoPush noPush = NoPush.get();
+            if (noPush != null && noPush.isEnabled()) {
+                if (flag && noPush.entity.getValue()) {
+                    ci.cancel();
+                } else if (flag1 && noPush.entity.getValue()) {
+                    ci.cancel();
                 }
             }
         }
@@ -151,11 +151,11 @@ public class EntityMixin {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$noPistonPush(Vec3d var1, CallbackInfoReturnable<Vec3d> var2) {
+    private void zelesta$noPistonPush(Vec3d vec, CallbackInfoReturnable<Vec3d> cir) {
         if ((Object)this == MinecraftClient.getInstance().player) {
-            NoPush nopush = NoPush.get();
-            if (nopush != null && nopush.isEnabled() && nopush.block.getValue()) {
-                var2.setReturnValue(Vec3d.ZERO);
+            NoPush noPush = NoPush.get();
+            if (noPush != null && noPush.isEnabled() && noPush.block.getValue()) {
+                cir.setReturnValue(Vec3d.ZERO);
             }
         }
     }
@@ -165,24 +165,24 @@ public class EntityMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$onSlowMovement(BlockState var1, Vec3d var2, CallbackInfo var3) {
+    private void zelesta$onSlowMovement(BlockState state, Vec3d vec, CallbackInfo ci) {
         if ((Object)this == MinecraftClient.getInstance().player) {
-            NoPush nopush = NoPush.get();
-            if (nopush != null && nopush.isEnabled()) {
-                if (var1.isOf(Blocks.POWDER_SNOW) && nopush.powderSnow.getValue()) {
-                    var3.cancel();
+            NoPush noPush = NoPush.get();
+            if (noPush != null && noPush.isEnabled()) {
+                if (state.isOf(Blocks.POWDER_SNOW) && noPush.powderSnow.getValue()) {
+                    ci.cancel();
                     return;
                 }
 
-                if (var1.isOf(Blocks.SWEET_BERRY_BUSH) && nopush.berries.getValue()) {
-                    var3.cancel();
+                if (state.isOf(Blocks.SWEET_BERRY_BUSH) && noPush.berries.getValue()) {
+                    ci.cancel();
                     return;
                 }
             }
 
-            NoWeb noweb = NoWeb.get();
-            if (noweb != null && noweb.isEnabled() && !noweb.mode.is("Grim") && var1.isOf(Blocks.COBWEB)) {
-                var3.cancel();
+            NoWeb noWeb = NoWeb.get();
+            if (noWeb != null && noWeb.isEnabled() && !noWeb.mode.is("Grim") && state.isOf(Blocks.COBWEB)) {
+                ci.cancel();
             }
         }
     }

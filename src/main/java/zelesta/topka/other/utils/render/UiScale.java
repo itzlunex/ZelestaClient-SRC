@@ -45,12 +45,12 @@ public final class UiScale {
         return get > 0.999F && get < 1.001F;
     }
 
-    public static void use(float var0) {
-        get = Math.max(0.01F, var0) / 2.0F;
+    public static void use(float scaleFactor) {
+        get = Math.max(0.01F, scaleFactor) / 2.0F;
     }
 
     public static void useWindowScale() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        use((float)minecraftclient.getWindow().getScaleFactor());
+        MinecraftClient client = MinecraftClient.getInstance();
+        use((float)client.getWindow().getScaleFactor());
     }
 }

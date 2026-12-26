@@ -11,10 +11,10 @@ public class HudButtonSetting extends HudSetting<Boolean> {
     private final int icon;
     private final Runnable runnable;
 
-    public HudButtonSetting(String var1, int var2, Runnable var3) {
-        super(var1, false);
-        this.icon = var2;
-        this.runnable = var3;
+    public HudButtonSetting(String text, int icon, Runnable action) {
+        super(text, false);
+        this.icon = icon;
+        this.runnable = action;
     }
 
     public void run() {
@@ -31,12 +31,12 @@ public class HudButtonSetting extends HudSetting<Boolean> {
     }
 
     public String buttonLabel() {
-        String s = this.getTranslationKey();
-        return I18n.translate(s + ".button", new Object[0]);
+        String translationKey = this.getTranslationKey();
+        return I18n.translate(translationKey + ".button", new Object[0]);
     }
 
     @Override
-    public void fromJson(JsonElement var1) {
+    public void fromJson(JsonElement jsonElement) {
     }
 
     @Override

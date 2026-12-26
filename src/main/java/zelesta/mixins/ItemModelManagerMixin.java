@@ -22,7 +22,7 @@ public class ItemModelManagerMixin {
         argsOnly = true,
         ordinal = 0
     )
-    private ItemStack zelesta$customSwordModel(ItemStack var1, ItemRenderState var2, ItemStack var3, ItemDisplayContext var4, World var5, HeldItemContext var6, int var7) {
-        return CustomSwords.remap(var1, var6);
+    private ItemStack zelesta$customSwordModel(ItemStack stack, ItemRenderState itemRenderState, ItemStack stack2, ItemDisplayContext itemDisplayContext, World world, HeldItemContext heldItemContext, int var7) {
+        return CustomSwords.remap(stack, heldItemContext);
     }
 }

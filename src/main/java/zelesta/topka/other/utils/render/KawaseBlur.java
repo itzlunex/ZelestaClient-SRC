@@ -49,7 +49,7 @@ public final class KawaseBlur {
     private final List<String> samplers;
     private final boolean screenSpace;
     private final UniformBlock uniformBlock;
-    private final ByteBuffer byteBuffer;
+    private final ByteBuffer newValues;
     private final Map<String, KawaseBlur.CurrentTexture> currentTextures = new LinkedHashMap<>();
     private final RenderPipeline[] renderPipelines = new RenderPipeline[BlendMode.values().length * KawaseBlur.Mode_be.values().length];
     private DynamicUniformStorage<KawaseBlur.Data_bk> dynamicUniformStorage;
@@ -57,29 +57,29 @@ public final class KawaseBlur {
     private final Map<String, KawaseBlur.SafeGetUniform> map = new HashMap<>();
     private Map<String, KawaseBlur.CurrentTexture> map2;
 
-    public boolean ready(BlendMode var1) {
-        return this.ready(var1, KawaseBlur.Mode_be.NONE);
+    public boolean ready(BlendMode replace) {
+        return this.ready(replace, KawaseBlur.Mode_be.NONE);
     }
 
-    public boolean ready(BlendMode var1, KawaseBlur.Mode_be var2) {
-        return RenderSystem.getDevice().precompilePipeline(this.pipeline(var1, var2)).isValid();
+    public boolean ready(BlendMode replace, KawaseBlur.Mode_be none) {
+        return RenderSystem.getDevice().precompilePipeline(this.pipeline(replace, none)).isValid();
     }
 
-    private KawaseBlur(String var1, String var2, String var3, String var4, VertexFormat var5, DrawMode var6, List<String> var7) {
-        this.name = var2;
-        this.identifier = Identifier.of(var1, "core/" + var3);
-        this.identifier2 = Identifier.of(var1, "core/" + var4);
-        this.vertexFormat = var5;
-        this.mode = var6;
-        this.samplers = List.copyOf(var7);
-        this.screenSpace = var3.equals("blit");
-        UniformBlock uniformblock = UniformBlock.parse(priv_mba("core/" + var4 + ".fsh"));
-        if (uniformblock.size() == 0) {
-            uniformblock = UniformBlock.parse(priv_mba("core/" + var3 + ".vsh"));
+    private KawaseBlur(String text, String name, String text2, String text3, VertexFormat vertexFormat, DrawMode mode, List<String> list) {
+        this.name = name;
+        this.identifier = Identifier.of(text, "core/" + text2);
+        this.identifier2 = Identifier.of(text, "core/" + text3);
+        this.vertexFormat = vertexFormat;
+        this.mode = mode;
+        this.samplers = List.copyOf(list);
+        this.screenSpace = text2.equals("blit");
+        UniformBlock uniformBlock = UniformBlock.parse(readShader("core/" + text3 + ".fsh"));
+        if (uniformBlock.size() == 0) {
+            uniformBlock = UniformBlock.parse(readShader("core/" + text2 + ".vsh"));
         }
 
-        this.uniformBlock = uniformblock;
-        this.byteBuffer = this.uniformBlock.newValues();
+        this.uniformBlock = uniformBlock;
+        this.newValues = this.uniformBlock.newValues();
     }
 
     public String name() {
@@ -90,79 +90,79 @@ public final class KawaseBlur {
         return this.mode;
     }
 
-    public static KawaseBlur create(String var0, String var1, String var2, VertexFormat var3, DrawMode var4, String... var5) {
-        return priv_pba(new KawaseBlur("zelesta", var0, var1, var2, var3, var4, List.of(var5)));
+    public static KawaseBlur create(String name, String text, String text2, VertexFormat vertexFormat, DrawMode mode, String... texts) {
+        return register(new KawaseBlur("zelesta", name, text, text2, vertexFormat, mode, List.of(texts)));
     }
 
-    public static KawaseBlur create(String var0, VertexFormat var1, DrawMode var2) {
-        JsonObject jsonobject = JsonParser.parseString(priv_mba("core/" + var0 + ".json")).getAsJsonObject();
-        ArrayList<String> arraylist = new ArrayList<>();
-        if (jsonobject.has("samplers")) {
-            for (JsonElement jsonelement : jsonobject.getAsJsonArray("samplers")) {
-                arraylist.add(jsonelement.getAsJsonObject().get("name").getAsString());
+    public static KawaseBlur create(String name, VertexFormat positionTextureColor, DrawMode quads) {
+        JsonObject json = JsonParser.parseString(readShader("core/" + name + ".json")).getAsJsonObject();
+        ArrayList<String> list = new ArrayList<>();
+        if (json.has("samplers")) {
+            for (JsonElement sampler : json.getAsJsonArray("samplers")) {
+                list.add(sampler.getAsJsonObject().get("name").getAsString());
             }
         }
 
-        KawaseBlur kawaseblur = create(
-            var0,
-            priv_wba(jsonobject.get("vertex").getAsString()),
-            priv_wba(jsonobject.get("fragment").getAsString()),
-            var1,
-            var2,
-            arraylist.toArray(String[]::new)
+        KawaseBlur kawaseBlur = create(
+            name,
+            stripNamespace(json.get("vertex").getAsString()),
+            stripNamespace(json.get("fragment").getAsString()),
+            positionTextureColor,
+            quads,
+            list.toArray(String[]::new)
         );
-        if (jsonobject.has("uniforms")) {
-            for (JsonElement jsonelement1 : jsonobject.getAsJsonArray("uniforms")) {
-                JsonObject jsonobject1 = jsonelement1.getAsJsonObject();
-                JsonArray jsonarray = jsonobject1.getAsJsonArray("values");
-                float[] afloat = new float[jsonarray.size()];
+        if (json.has("uniforms")) {
+            for (JsonElement uniform : json.getAsJsonArray("uniforms")) {
+                JsonObject uniform2 = uniform.getAsJsonObject();
+                JsonArray jsonArray = uniform2.getAsJsonArray("values");
+                float[] lab = new float[jsonArray.size()];
 
-                for (int i = 0; i < afloat.length; i++) {
-                    afloat[i] = jsonarray.get(i).getAsFloat();
+                for (int i = 0; i < lab.length; i++) {
+                    lab[i] = jsonArray.get(i).getAsFloat();
                 }
 
-                kawaseblur.safeGetUniform(jsonobject1.get("name").getAsString()).setter(afloat);
+                kawaseBlur.safeGetUniform(uniform2.get("name").getAsString()).setter(lab);
             }
         }
 
-        return kawaseblur;
+        return kawaseBlur;
     }
 
     public int blockSize() {
         return this.uniformBlock.size();
     }
 
-    public static KawaseBlur vanilla(String var0, String var1, VertexFormat var2, DrawMode var3, String... var4) {
-        return priv_pba(new KawaseBlur("minecraft", var0, var1, var1, var2, var3, List.of(var4)));
+    public static KawaseBlur vanilla(String name, String text, VertexFormat vertexFormat, DrawMode mode, String... texts) {
+        return register(new KawaseBlur("minecraft", name, text, text, vertexFormat, mode, List.of(texts)));
     }
 
-    private RenderPipeline priv_nba(BlendMode var1, KawaseBlur.Mode_be var2) {
+    private RenderPipeline createPipeline(BlendMode blend, KawaseBlur.Mode_be none) {
         Builder builder = this.screenSpace ? RenderPipeline.builder(new Snippet[0]) : RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET});
         builder.withLocation(
-                priv_lba(
+                identifier(
                     "pipeline/"
                         + this.name
                         + "/"
-                        + var1.name().toLowerCase(Locale.ROOT)
-                        + (var2 == KawaseBlur.Mode_be.NONE ? "" : "_" + var2.name().toLowerCase(Locale.ROOT))
+                        + blend.name().toLowerCase(Locale.ROOT)
+                        + (none == KawaseBlur.Mode_be.NONE ? "" : "_" + none.name().toLowerCase(Locale.ROOT))
                 )
             )
             .withVertexShader(this.identifier)
             .withFragmentShader(this.identifier2)
             .withVertexFormat(this.vertexFormat, this.mode)
-            .withDepthTestFunction(var2 == KawaseBlur.Mode_be.NONE ? DepthTestFunction.NO_DEPTH_TEST : DepthTestFunction.LEQUAL_DEPTH_TEST)
-            .withDepthWrite(var2 == KawaseBlur.Mode_be.TEST_AND_WRITE)
+            .withDepthTestFunction(none == KawaseBlur.Mode_be.NONE ? DepthTestFunction.NO_DEPTH_TEST : DepthTestFunction.LEQUAL_DEPTH_TEST)
+            .withDepthWrite(none == KawaseBlur.Mode_be.TEST_AND_WRITE)
             .withCull(false);
         if (this.uniformBlock.size() > 0) {
             builder.withUniform("MineeParams", UniformType.UNIFORM_BUFFER);
         }
 
-        for (String s : this.samplers) {
-            builder.withSampler(s);
+        for (String sampler : this.samplers) {
+            builder.withSampler(sampler);
         }
 
-        if (var1.function() != null) {
-            builder.withBlend(var1.function());
+        if (blend.function() != null) {
+            builder.withBlend(blend.function());
         } else {
             builder.withoutBlend();
         }
@@ -178,9 +178,9 @@ public final class KawaseBlur {
         return this.map2;
     }
 
-    public int storeValues(ByteBuffer var1, int var2) {
+    public int storeValues(ByteBuffer buffer, int valuesAt) {
         int i = this.uniformBlock.size();
-        var1.put(var2, this.byteBuffer, 0, i);
+        buffer.put(valuesAt, this.newValues, 0, i);
         return i;
     }
 
@@ -193,17 +193,17 @@ public final class KawaseBlur {
         return this.screenSpace;
     }
 
-    public KawaseBlur.SafeGetUniform safeGetUniform(String var1) {
-        KawaseBlur.SafeGetUniform kawaseblur$safegetuniform = this.map.get(var1);
-        if (kawaseblur$safegetuniform == null) {
-            UniformBlock.Extract uniformblock$extract = this.uniformBlock.field(var1);
-            kawaseblur$safegetuniform = uniformblock$extract == null
+    public KawaseBlur.SafeGetUniform safeGetUniform(String name) {
+        KawaseBlur.SafeGetUniform safeGetUniform = this.map.get(name);
+        if (safeGetUniform == null) {
+            UniformBlock.Extract extract = this.uniformBlock.field(name);
+            safeGetUniform = extract == null
                 ? KawaseBlur.SafeGetUniform.SNOWMAN
-                : new KawaseBlur.SafeGetUniform(this.byteBuffer, uniformblock$extract);
-            this.map.put(var1, kawaseblur$safegetuniform);
+                : new KawaseBlur.SafeGetUniform(this.newValues, extract);
+            this.map.put(name, safeGetUniform);
         }
 
-        return kawaseblur$safegetuniform;
+        return safeGetUniform;
     }
 
     public VertexFormat vertexFormat() {
@@ -211,9 +211,9 @@ public final class KawaseBlur {
     }
 
     public ByteBuffer snapshotValues() {
-        ByteBuffer bytebuffer = this.uniformBlock.newValues();
-        bytebuffer.put(0, this.byteBuffer, 0, this.byteBuffer.capacity());
-        return bytebuffer;
+        ByteBuffer newValues = this.uniformBlock.newValues();
+        newValues.put(0, this.newValues, 0, this.newValues.capacity());
+        return newValues;
     }
 
     public Map<String, KawaseBlur.CurrentTexture> currentTextures() {
@@ -226,20 +226,20 @@ public final class KawaseBlur {
 
     public static void endFrame() {
         synchronized (LIST) {
-            for (KawaseBlur kawaseblur : LIST) {
-                if (kawaseblur.flag) {
-                    kawaseblur.flag = false;
-                    kawaseblur.dynamicUniformStorage.clear();
+            for (KawaseBlur kawaseBlur : LIST) {
+                if (kawaseBlur.flag) {
+                    kawaseBlur.flag = false;
+                    kawaseBlur.dynamicUniformStorage.clear();
                 }
             }
         }
     }
 
-    public GpuBufferSlice upload(ByteBuffer var1, int var2) {
-        return this.upload(var1.slice(var2, this.uniformBlock.size()));
+    public GpuBufferSlice upload(ByteBuffer buffer, int valuesAt) {
+        return this.upload(buffer.slice(valuesAt, this.uniformBlock.size()));
     }
 
-    public GpuBufferSlice upload(ByteBuffer var1) {
+    public GpuBufferSlice upload(ByteBuffer snapshotValues) {
         if (this.uniformBlock.size() == 0) {
             return null;
         } else {
@@ -248,69 +248,69 @@ public final class KawaseBlur {
             }
 
             this.flag = true;
-            return this.dynamicUniformStorage.write(new KawaseBlur.Data_bk(var1));
+            return this.dynamicUniformStorage.write(new KawaseBlur.Data_bk(snapshotValues));
         }
     }
 
-    public RenderPipeline pipeline(BlendMode var1, KawaseBlur.Mode_be var2) {
-        int i = var1.ordinal() * KawaseBlur.Mode_be.values().length + var2.ordinal();
-        RenderPipeline renderpipeline = this.renderPipelines[i];
-        if (renderpipeline == null) {
-            this.renderPipelines[i] = renderpipeline = this.priv_nba(var1, var2);
+    public RenderPipeline pipeline(BlendMode replace, KawaseBlur.Mode_be none) {
+        int i = replace.ordinal() * KawaseBlur.Mode_be.values().length + none.ordinal();
+        RenderPipeline renderPipeline = this.renderPipelines[i];
+        if (renderPipeline == null) {
+            this.renderPipelines[i] = renderPipeline = this.createPipeline(replace, none);
         }
 
-        return renderpipeline;
+        return renderPipeline;
     }
 
-    public RenderPipeline pipeline(BlendMode var1) {
-        return this.pipeline(var1, KawaseBlur.Mode_be.NONE);
+    public RenderPipeline pipeline(BlendMode blend) {
+        return this.pipeline(blend, KawaseBlur.Mode_be.NONE);
     }
 
-    private static String priv_mba(String var0) {
+    private static String readShader(String text) {
         try {
             String s;
-            try (InputStream inputstream = KawaseBlur.class.getResourceAsStream("/assets/zelesta/shaders/" + var0)) {
-                s = inputstream == null ? "" : new String(inputstream.readAllBytes(), StandardCharsets.UTF_8);
+            try (InputStream resourceAsStream = KawaseBlur.class.getResourceAsStream("/assets/zelesta/shaders/" + text)) {
+                s = resourceAsStream == null ? "" : new String(resourceAsStream.readAllBytes(), StandardCharsets.UTF_8);
             }
 
             return s;
-        } catch (IOException var7) {
-            ZelestaHud.LOGGER.error("[zelesta] cannot read shader {}", var0, var7);
+        } catch (IOException ioException) {
+            ZelestaHud.LOGGER.error("[zelesta] cannot read shader {}", text, ioException);
             return "";
         }
     }
 
-    public void setSampler(String var1, GpuTextureView var2, GpuSampler var3) {
-        KawaseBlur.CurrentTexture kawaseblur$currenttexture = this.currentTextures.get(var1);
-        if (kawaseblur$currenttexture == null || kawaseblur$currenttexture.view() != var2 || kawaseblur$currenttexture.sampler() != var3) {
-            this.currentTextures.put(var1, new KawaseBlur.CurrentTexture(var2, var3));
+    public void setSampler(String text, GpuTextureView view, GpuSampler sampler) {
+        KawaseBlur.CurrentTexture currentTexture = this.currentTextures.get(text);
+        if (currentTexture == null || currentTexture.view() != view || currentTexture.sampler() != sampler) {
+            this.currentTextures.put(text, new KawaseBlur.CurrentTexture(view, sampler));
             this.map2 = null;
         }
     }
 
-    public void setSampler(String var1, AbstractTexture var2) {
-        GpuTextureView gputextureview = var2.getGlTextureView();
-        if (gputextureview == null && var2 instanceof NativeImageBackedTexture nativeimagebackedtexture && nativeimagebackedtexture.getImage() != null) {
-            nativeimagebackedtexture.upload();
-            gputextureview = var2.getGlTextureView();
+    public void setSampler(String text, AbstractTexture abstractTexture) {
+        GpuTextureView glTextureView = abstractTexture.getGlTextureView();
+        if (glTextureView == null && abstractTexture instanceof NativeImageBackedTexture nativeImageBackedTexture && nativeImageBackedTexture.getImage() != null) {
+            nativeImageBackedTexture.upload();
+            glTextureView = abstractTexture.getGlTextureView();
         }
 
-        this.setSampler(var1, gputextureview, var2.getSampler());
+        this.setSampler(text, glTextureView, abstractTexture.getSampler());
     }
 
-    private static String priv_wba(String var0) {
-        int i = var0.indexOf(58);
-        return i < 0 ? var0 : var0.substring(i + 1);
+    private static String stripNamespace(String vertex) {
+        int index = vertex.indexOf(58);
+        return index < 0 ? vertex : vertex.substring(index + 1);
     }
 
-    private static Identifier priv_lba(String var0) {
-        return Identifier.of("zelesta", var0);
+    private static Identifier identifier(String text) {
+        return Identifier.of("zelesta", text);
     }
 
-    private static KawaseBlur priv_pba(KawaseBlur var0) {
+    private static KawaseBlur register(KawaseBlur kawaseBlur) {
         synchronized (LIST) {
-            LIST.add(var0);
-            return var0;
+            LIST.add(kawaseBlur);
+            return kawaseBlur;
         }
     }
 
@@ -320,10 +320,10 @@ public final class KawaseBlur {
 
     @Environment(EnvType.CLIENT)
     public static record Data_bk(ByteBuffer data) implements Uploadable {
-        public void write(ByteBuffer var1) {
-            ByteBuffer bytebuffer = this.data.duplicate();
-            bytebuffer.position(0).limit(Math.min(bytebuffer.capacity(), var1.remaining()));
-            var1.put(bytebuffer);
+        public void write(ByteBuffer buffer) {
+            ByteBuffer buffer2 = this.data.duplicate();
+            buffer2.position(0).limit(Math.min(buffer2.capacity(), buffer.remaining()));
+            buffer.put(buffer2);
         }
     }
 
@@ -337,78 +337,78 @@ public final class KawaseBlur {
     @Environment(EnvType.CLIENT)
     public static class SafeGetUniform {
         public static final KawaseBlur.SafeGetUniform SNOWMAN = new KawaseBlur.SafeGetUniform(null, null);
-        private final ByteBuffer byteBuffer;
+        private final ByteBuffer newValues2;
         private final UniformBlock.Extract extract;
 
-        public SafeGetUniform(ByteBuffer var1, UniformBlock.Extract var2) {
-            this.byteBuffer = var1;
-            this.extract = var2;
+        public SafeGetUniform(ByteBuffer newValues, UniformBlock.Extract extract) {
+            this.newValues2 = newValues;
+            this.extract = extract;
         }
 
-        public void setter(int var1) {
+        public void setter(int stopCount) {
             if (this.extract != null) {
-                UniformBlock.put(this.byteBuffer, this.extract, 0, var1);
+                UniformBlock.put(this.newValues2, this.extract, 0, stopCount);
             }
         }
 
-        public void setter(int var1, int var2) {
+        public void setter(int stopCount, int stopCount2) {
             if (this.extract != null) {
-                UniformBlock.put(this.byteBuffer, this.extract, 0, var1);
-                UniformBlock.put(this.byteBuffer, this.extract, 1, var2);
+                UniformBlock.put(this.newValues2, this.extract, 0, stopCount);
+                UniformBlock.put(this.newValues2, this.extract, 1, stopCount2);
             }
         }
 
-        public void setter(int var1, int var2, int var3, int var4) {
+        public void setter(int stopCount, int stopCount2, int stopCount3, int stopCount4) {
             if (this.extract != null) {
-                UniformBlock.put(this.byteBuffer, this.extract, 0, var1);
-                UniformBlock.put(this.byteBuffer, this.extract, 1, var2);
-                UniformBlock.put(this.byteBuffer, this.extract, 2, var3);
-                UniformBlock.put(this.byteBuffer, this.extract, 3, var4);
+                UniformBlock.put(this.newValues2, this.extract, 0, stopCount);
+                UniformBlock.put(this.newValues2, this.extract, 1, stopCount2);
+                UniformBlock.put(this.newValues2, this.extract, 2, stopCount3);
+                UniformBlock.put(this.newValues2, this.extract, 3, stopCount4);
             }
         }
 
-        public void setter(Matrix4fc var1) {
+        public void setter(Matrix4fc matrix4fc) {
             if (this.extract != null) {
-                UniformBlock.write(this.byteBuffer, this.extract, var1);
+                UniformBlock.write(this.newValues2, this.extract, matrix4fc);
             }
         }
 
-        public void setter(float[] var1) {
+        public void setter(float[] lab) {
             if (this.extract != null) {
-                UniformBlock.write(this.byteBuffer, this.extract, var1);
+                UniformBlock.write(this.newValues2, this.extract, lab);
             }
         }
 
         public void setter(float var1, float var2) {
             if (this.extract != null) {
-                this.priv_tba(var1, var2);
+                this.set(var1, var2);
             }
         }
 
         public void setter(float var1, float var2, float var3) {
             if (this.extract != null) {
-                this.priv_tba(var1, var2);
-                UniformBlock.put(this.byteBuffer, this.extract, 2, var3);
+                this.set(var1, var2);
+                UniformBlock.put(this.newValues2, this.extract, 2, var3);
             }
         }
 
         public void setter(float var1, float var2, float var3, float var4) {
             if (this.extract != null) {
-                this.priv_tba(var1, var2);
-                UniformBlock.put(this.byteBuffer, this.extract, 2, var3);
-                UniformBlock.put(this.byteBuffer, this.extract, 3, var4);
+                this.set(var1, var2);
+                UniformBlock.put(this.newValues2, this.extract, 2, var3);
+                UniformBlock.put(this.newValues2, this.extract, 3, var4);
             }
         }
 
         public void setter(float var1) {
             if (this.extract != null) {
-                UniformBlock.put(this.byteBuffer, this.extract, 0, var1);
+                UniformBlock.put(this.newValues2, this.extract, 0, var1);
             }
         }
 
-        private void priv_tba(float var1, float var2) {
-            UniformBlock.put(this.byteBuffer, this.extract, 0, var1);
-            UniformBlock.put(this.byteBuffer, this.extract, 1, var2);
+        private void set(float var1, float var2) {
+            UniformBlock.put(this.newValues2, this.extract, 0, var1);
+            UniformBlock.put(this.newValues2, this.extract, 1, var2);
         }
     }
 }

@@ -41,20 +41,20 @@ public final class Lkbt {
     private Lkbt() {
     }
 
-    public static float[][] initialize(Lkbt.Wdn var0, Random var1) {
-        int[][] aint = var0.dimensions();
+    public static float[][] initialize(Lkbt.Wdn shape, Random random) {
+        int[][] dimensions = shape.dimensions();
         float[][] afloat = new float[23][];
 
         for (int i = 0; i < 23; i++) {
-            int j = aint[i][0];
-            int k = aint[i][1];
+            int j = dimensions[i][0];
+            int k = dimensions[i][1];
             float[] afloat1 = new float[j * k];
             afloat[i] = afloat1;
             if (j > 1 && i != 3 && i != 15) {
-                float f = (float)Math.sqrt(6.0 / (double)(j + k)) * priv_weg(i);
+                float f = (float)Math.sqrt(6.0 / (double)(j + k)) * decayFor(i);
 
                 for (int l = 0; l < afloat1.length; l++) {
-                    afloat1[l] = (var1.nextFloat() * 2.0F - 1.0F) * f;
+                    afloat1[l] = (random.nextFloat() * 2.0F - 1.0F) * f;
                 }
             }
         }
@@ -64,21 +64,21 @@ public final class Lkbt {
         Arrays.fill(afloat[17], 1.0F);
         Arrays.fill(afloat[20], 1.0F);
 
-        for (int i1 = 0; i1 < var0.embed(); i1++) {
+        for (int i1 = 0; i1 < shape.embed(); i1++) {
             afloat[3][i1] = 1.0F;
 
             for (int i2 = 1; i2 < 4; i2++) {
-                afloat[3][i2 * var0.embed() + i1] = (var1.nextFloat() * 2.0F - 1.0F) * 0.1F;
+                afloat[3][i2 * shape.embed() + i1] = (random.nextFloat() * 2.0F - 1.0F) * 0.1F;
             }
         }
 
-        for (int j1 = 0; j1 < var0.hidden(); j1++) {
-            afloat[10][var0.hidden() + j1] = -2.0F;
+        for (int j1 = 0; j1 < shape.hidden(); j1++) {
+            afloat[10][shape.hidden() + j1] = -2.0F;
         }
 
-        for (int k1 = 0; k1 < var0.heads(); k1++) {
-            for (int j2 = 0; j2 < var0.window(); j2++) {
-                afloat[15][k1 * var0.window() + j2] = -0.1F * (float)j2 * (float)(k1 + 1) / (float)var0.heads();
+        for (int k1 = 0; k1 < shape.heads(); k1++) {
+            for (int j2 = 0; j2 < shape.window(); j2++) {
+                afloat[15][k1 * shape.window() + j2] = -0.1F * (float)j2 * (float)(k1 + 1) / (float)shape.heads();
             }
         }
 
@@ -91,65 +91,65 @@ public final class Lkbt {
         return afloat;
     }
 
-    public static Lkbt.Start start(NeuroGraph var0, Lkbt.Wdn var1, int var2) {
-        Lkbt.Start lkbt$start = new Lkbt.Start(var1.window());
+    public static Lkbt.Start start(NeuroGraph neuroGraph, Lkbt.Wdn shape, int rows) {
+        Lkbt.Start start = new Lkbt.Start(shape.window());
 
-        for (int i = 0; i < lkbt$start.history.length; i++) {
-            lkbt$start.history[i] = var0.zeros(var2, var1.embed());
+        for (int i = 0; i < start.history.length; i++) {
+            start.history[i] = neuroGraph.zeros(rows, shape.embed());
         }
 
-        lkbt$start.recurrent = var0.zeros(var2, var1.hidden());
-        lkbt$start.state = var0.zeros(var2, var1.hidden());
-        return lkbt$start;
+        start.recurrent = neuroGraph.zeros(rows, shape.hidden());
+        start.state = neuroGraph.zeros(rows, shape.hidden());
+        return start;
     }
 
-    public static Lkbt.Step step(NeuroGraph var0, Lkbt.Wdn var1, NeuroGraph.Output[] var2, NeuroGraph.Output var3, Lkbt.Start var4) {
-        int i = var1.hidden();
-        NeuroGraph.Output neurograph$output = var0.silu(var0.rmsNorm(var0.addRow(var0.matmul(var3, var2[0]), var2[1]), var2[2]));
-        NeuroGraph.Output neurograph$output1 = var0.mulRow(neurograph$output, var2[3], 0);
+    public static Lkbt.Step step(NeuroGraph neuroGraph, Lkbt.Wdn shape, NeuroGraph.Output[] outputs, NeuroGraph.Output a, Lkbt.Start start) {
+        int cols = shape.hidden();
+        NeuroGraph.Output a2 = neuroGraph.silu(neuroGraph.rmsNorm(neuroGraph.addRow(neuroGraph.matmul(a, outputs[0]), outputs[1]), outputs[2]));
+        NeuroGraph.Output a3 = neuroGraph.mulRow(a2, outputs[3], 0);
 
         for (int j = 1; j < 4; j++) {
-            neurograph$output1 = var0.add(neurograph$output1, var0.mulRow(var4.history[j - 1], var2[3], j));
+            a3 = neuroGraph.add(a3, neuroGraph.mulRow(start.history[j - 1], outputs[3], j));
         }
 
-        neurograph$output1 = var0.silu(var0.addRow(neurograph$output1, var2[4]));
-        System.arraycopy(var4.history, 0, var4.history, 1, var4.history.length - 1);
-        var4.history[0] = neurograph$output;
-        NeuroGraph.Output neurograph$output16 = var0.addRow(var0.matmul(neurograph$output1, var2[5]), var2[7]);
-        NeuroGraph.Output neurograph$output2 = var0.matmul(var4.recurrent, var2[6]);
-        NeuroGraph.Output neurograph$output3 = var0.sigmoid(var0.add(var0.slice(neurograph$output16, 0, i), var0.slice(neurograph$output2, 0, i)));
-        NeuroGraph.Output neurograph$output4 = var0.sigmoid(var0.add(var0.slice(neurograph$output16, i, i), var0.slice(neurograph$output2, i, i)));
-        NeuroGraph.Output neurograph$output5 = var0.tanh(
-            var0.add(var0.slice(neurograph$output16, 2 * i, i), var0.mul(neurograph$output3, var0.addRow(var0.slice(neurograph$output2, 2 * i, i), var2[8])))
+        a3 = neuroGraph.silu(neuroGraph.addRow(a3, outputs[4]));
+        System.arraycopy(start.history, 0, start.history, 1, start.history.length - 1);
+        start.history[0] = a2;
+        NeuroGraph.Output a4 = neuroGraph.addRow(neuroGraph.matmul(a3, outputs[5]), outputs[7]);
+        NeuroGraph.Output a5 = neuroGraph.matmul(start.recurrent, outputs[6]);
+        NeuroGraph.Output a6 = neuroGraph.sigmoid(neuroGraph.add(neuroGraph.slice(a4, 0, cols), neuroGraph.slice(a5, 0, cols)));
+        NeuroGraph.Output output = neuroGraph.sigmoid(neuroGraph.add(neuroGraph.slice(a4, cols, cols), neuroGraph.slice(a5, cols, cols)));
+        NeuroGraph.Output b = neuroGraph.tanh(
+            neuroGraph.add(neuroGraph.slice(a4, 2 * cols, cols), neuroGraph.mul(a6, neuroGraph.addRow(neuroGraph.slice(a5, 2 * cols, cols), outputs[8])))
         );
-        var4.recurrent = var0.lerp(var4.recurrent, neurograph$output5, neurograph$output4);
-        NeuroGraph.Output neurograph$output6 = var0.addRow(var0.matmul(neurograph$output1, var2[9]), var2[10]);
-        var4.state = var0.lerp(var4.state, var0.slice(neurograph$output6, 0, i), var0.sigmoid(var0.slice(neurograph$output6, i, i)));
-        NeuroGraph.Output neurograph$output7 = var0.silu(var0.addRow(var0.matmul(neurograph$output1, var2[11]), var2[12]));
-        NeuroGraph.Output neurograph$output8 = var0.add(var4.recurrent, var0.mul(var4.state, neurograph$output7));
-        NeuroGraph.Output neurograph$output9 = var0.matmul(var0.rmsNorm(neurograph$output8, var2[13]), var2[14]);
-        var4.push(var0.slice(neurograph$output9, i, i), var0.slice(neurograph$output9, 2 * i, i));
-        NeuroGraph.Output neurograph$output10 = var0.attention(var0.slice(neurograph$output9, 0, i), var4.keys, var4.values, var4.count, var2[15]);
-        NeuroGraph.Output neurograph$output11 = var0.add(neurograph$output8, var0.matmul(neurograph$output10, var2[16]));
-        NeuroGraph.Output neurograph$output12 = var0.matmul(var0.rmsNorm(neurograph$output11, var2[17]), var2[18]);
-        NeuroGraph.Output neurograph$output13 = var0.mul(var0.silu(var0.slice(neurograph$output12, 0, 2 * i)), var0.slice(neurograph$output12, 2 * i, 2 * i));
-        NeuroGraph.Output neurograph$output14 = var0.add(neurograph$output11, var0.matmul(neurograph$output13, var2[19]));
-        NeuroGraph.Output neurograph$output15 = var0.addRow(var0.matmul(var0.rmsNorm(neurograph$output14, var2[20]), var2[21]), var2[22]);
-        return new Lkbt.Step(neurograph$output15, neurograph$output14);
+        start.recurrent = neuroGraph.lerp(start.recurrent, b, output);
+        NeuroGraph.Output a7 = neuroGraph.addRow(neuroGraph.matmul(a3, outputs[9]), outputs[10]);
+        start.state = neuroGraph.lerp(start.state, neuroGraph.slice(a7, 0, cols), neuroGraph.sigmoid(neuroGraph.slice(a7, cols, cols)));
+        NeuroGraph.Output b2 = neuroGraph.silu(neuroGraph.addRow(neuroGraph.matmul(a3, outputs[11]), outputs[12]));
+        NeuroGraph.Output a8 = neuroGraph.add(start.recurrent, neuroGraph.mul(start.state, b2));
+        NeuroGraph.Output a9 = neuroGraph.matmul(neuroGraph.rmsNorm(a8, outputs[13]), outputs[14]);
+        start.push(neuroGraph.slice(a9, cols, cols), neuroGraph.slice(a9, 2 * cols, cols));
+        NeuroGraph.Output a10 = neuroGraph.attention(neuroGraph.slice(a9, 0, cols), start.keys, start.values, start.count, outputs[15]);
+        NeuroGraph.Output a11 = neuroGraph.add(a8, neuroGraph.matmul(a10, outputs[16]));
+        NeuroGraph.Output a12 = neuroGraph.matmul(neuroGraph.rmsNorm(a11, outputs[17]), outputs[18]);
+        NeuroGraph.Output a13 = neuroGraph.mul(neuroGraph.silu(neuroGraph.slice(a12, 0, 2 * cols)), neuroGraph.slice(a12, 2 * cols, 2 * cols));
+        NeuroGraph.Output trunk = neuroGraph.add(a11, neuroGraph.matmul(a13, outputs[19]));
+        NeuroGraph.Output output2 = neuroGraph.addRow(neuroGraph.matmul(neuroGraph.rmsNorm(trunk, outputs[20]), outputs[21]), outputs[22]);
+        return new Lkbt.Step(output2, trunk);
     }
 
-    public static NeuroGraph.Output[] bind(NeuroGraph var0, Lkbt.Wdn var1, float[][] var2, float[][] var3) {
-        int[][] aint = var1.dimensions();
-        NeuroGraph.Output[] aneurograph$output = new NeuroGraph.Output[23];
+    public static NeuroGraph.Output[] bind(NeuroGraph neuroGraph, Lkbt.Wdn shape, float[][] var2, float[][] gradients) {
+        int[][] dimensions = shape.dimensions();
+        NeuroGraph.Output[] outputs = new NeuroGraph.Output[23];
 
         for (int i = 0; i < 23; i++) {
-            aneurograph$output[i] = var0.param(var2[i], var3 == null ? null : var3[i], aint[i][0], aint[i][1]);
+            outputs[i] = neuroGraph.param(var2[i], gradients == null ? null : gradients[i], dimensions[i][0], dimensions[i][1]);
         }
 
-        return aneurograph$output;
+        return outputs;
     }
 
-    private static float priv_weg(int var0) {
+    private static float decayFor(int var0) {
         return switch (var0) {
             case 16, 19 -> 0.5F;
             case 21 -> 0.1F;
@@ -171,15 +171,15 @@ public final class Lkbt {
             this.values = new NeuroGraph.Output[var1];
         }
 
-        public void push(NeuroGraph.Output var1, NeuroGraph.Output var2) {
+        public void push(NeuroGraph.Output output, NeuroGraph.Output output2) {
             if (this.count == this.keys.length) {
                 System.arraycopy(this.keys, 1, this.keys, 0, this.count - 1);
                 System.arraycopy(this.values, 1, this.values, 0, this.count - 1);
                 this.count--;
             }
 
-            this.keys[this.count] = var1;
-            this.values[this.count] = var2;
+            this.keys[this.count] = output;
+            this.values[this.count] = output2;
             this.count++;
         }
     }
@@ -191,30 +191,30 @@ public final class Lkbt {
     @Environment(EnvType.CLIENT)
     public static record Wdn(int features, int embed, int hidden, int heads, int window) {
         public int[][] dimensions() {
-            int i = this.hidden;
+            int hidden = this.hidden;
             return new int[][]{
                 {this.features, this.embed},
                 {1, this.embed},
                 {1, this.embed},
                 {4, this.embed},
                 {1, this.embed},
-                {this.embed, 3 * i},
-                {i, 3 * i},
-                {1, 3 * i},
-                {1, i},
-                {this.embed, 2 * i},
-                {1, 2 * i},
-                {this.embed, i},
-                {1, i},
-                {1, i},
-                {i, 3 * i},
+                {this.embed, 3 * hidden},
+                {hidden, 3 * hidden},
+                {1, 3 * hidden},
+                {1, hidden},
+                {this.embed, 2 * hidden},
+                {1, 2 * hidden},
+                {this.embed, hidden},
+                {1, hidden},
+                {1, hidden},
+                {hidden, 3 * hidden},
                 {this.heads, this.window},
-                {i, i},
-                {1, i},
-                {i, 4 * i},
-                {2 * i, i},
-                {1, i},
-                {i, 18},
+                {hidden, hidden},
+                {1, hidden},
+                {hidden, 4 * hidden},
+                {2 * hidden, hidden},
+                {1, hidden},
+                {hidden, 18},
                 {1, 18}
             };
         }
@@ -222,16 +222,16 @@ public final class Lkbt {
         public int parameterCount() {
             int i = 0;
 
-            for (int[] aint : this.dimensions()) {
-                i += aint[0] * aint[1];
+            for (int[] dimension : this.dimensions()) {
+                i += dimension[0] * dimension[1];
             }
 
             return i;
         }
 
         public boolean decays(int var1) {
-            int[] aint = this.dimensions()[var1];
-            return aint[0] > 1 && var1 != 3 && var1 != 15;
+            int[] dimension = this.dimensions()[var1];
+            return dimension[0] > 1 && var1 != 3 && var1 != 15;
         }
     }
 }

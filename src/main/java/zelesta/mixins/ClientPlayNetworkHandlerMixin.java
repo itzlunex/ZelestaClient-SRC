@@ -22,7 +22,7 @@ public class ClientPlayNetworkHandlerMixin {
             target = "Lnet/minecraft/client/world/ClientWorld;addParticleClient(Lnet/minecraft/particle/ParticleEffect;DDDDDD)V"
         )}
     )
-    private boolean zelesta$explosionParticle(ClientWorld var1, ParticleEffect var2, double var3, double var5, double var7, double var9, double var11, double var13) {
+    private boolean zelesta$explosionParticle(ClientWorld world, ParticleEffect particleEffect, double var3, double var5, double var7, double var9, double var11, double var13) {
         return !Removals.hides("Explosions");
     }
 
@@ -33,7 +33,7 @@ public class ClientPlayNetworkHandlerMixin {
             target = "Lnet/minecraft/client/world/ClientWorld;addBlockParticleEffects(Lnet/minecraft/util/math/Vec3d;FILnet/minecraft/util/collection/WeightedPool;)V"
         )}
     )
-    private boolean zelesta$explosionBlockParticles(ClientWorld var1, Vec3d var2, float var3, int var4, WeightedPool<?> var5) {
+    private boolean zelesta$explosionBlockParticles(ClientWorld world, Vec3d vec, float var3, int var4, WeightedPool<?> weightedPool) {
         return !Removals.hides("Explosions");
     }
 }

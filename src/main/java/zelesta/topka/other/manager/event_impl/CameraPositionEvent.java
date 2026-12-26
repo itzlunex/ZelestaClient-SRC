@@ -13,11 +13,11 @@ public class CameraPositionEvent extends Event {
         return this.pos;
     }
 
-    public void setPos(Vec3d var1) {
-        this.pos = var1;
+    public void setPos(Vec3d pos) {
+        this.pos = pos;
     }
 
-    public CameraPositionEvent(Vec3d var1) {
-        this.pos = var1;
+    public CameraPositionEvent(Vec3d pos) {
+        this.pos = pos;
     }
 }

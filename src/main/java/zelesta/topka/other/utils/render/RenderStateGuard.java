@@ -17,18 +17,18 @@ public class RenderStateGuard {
         DEQUE.clear();
     }
 
-    public static void apply(RenderPass var0) {
+    public static void apply(RenderPass renderPass) {
         int[] aint = DEQUE.peek();
         if (aint != null) {
-            apply(var0, aint);
+            apply(renderPass, aint);
         }
     }
 
-    public static void apply(RenderPass var0, int[] var1) {
+    public static void apply(RenderPass renderPass, int[] var1) {
         if (var1 == null) {
-            var0.disableScissor();
+            renderPass.disableScissor();
         } else {
-            var0.enableScissor(var1[0], var1[1], Math.max(0, var1[2]), Math.max(0, var1[3]));
+            renderPass.enableScissor(var1[0], var1[1], Math.max(0, var1[2]), Math.max(0, var1[3]));
         }
     }
 
@@ -36,13 +36,13 @@ public class RenderStateGuard {
         return DEQUE.peek();
     }
 
-    public static void enable(float var0, float var1, float var2, float var3, float var4) {
+    public static void enable(float x, float y, float w, float var3, float scaleFactor) {
         Batch2D.barrier();
-        int i = MINECRAFT_CLIENT.getWindow().getHeight();
-        int j = Math.round(var0 * var4);
-        int k = i - Math.round((var1 + var3) * var4);
-        int l = Math.round((var0 + var2) * var4) - j;
-        int i1 = i - Math.round(var1 * var4) - k;
+        int height = MINECRAFT_CLIENT.getWindow().getHeight();
+        int j = Math.round(x * scaleFactor);
+        int k = height - Math.round((y + var3) * scaleFactor);
+        int l = Math.round((x + w) * scaleFactor) - j;
+        int i1 = height - Math.round(y * scaleFactor) - k;
         if (!DEQUE.isEmpty()) {
             int[] aint = DEQUE.peek();
             int j1 = aint[0];
@@ -62,13 +62,13 @@ public class RenderStateGuard {
         DEQUE.push(new int[]{j, k, l, i1});
     }
 
-    public static void enable(float var0, float var1, float var2, float var3) {
-        float f = Render2D.inOverlayMode
+    public static void enable(float x, float bottom, float var2, float var3) {
+        float scaleFactor = Render2D.inOverlayMode
             ? 2.0F
             : (float)MINECRAFT_CLIENT.getWindow()
                 .calculateScaleFactor((Integer)MINECRAFT_CLIENT.options.getGuiScale().getValue(), MINECRAFT_CLIENT.forcesUnicodeFont());
         float f1 = UiScale.get();
-        enable(var0 * f1, var1 * f1, var2 * f1, var3 * f1, f);
+        enable(x * f1, bottom * f1, var2 * f1, var3 * f1, scaleFactor);
     }
 
     public static void disable() {

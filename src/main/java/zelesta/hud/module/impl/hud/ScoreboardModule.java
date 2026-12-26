@@ -26,15 +26,15 @@ import zelesta.topka.unsorted.Unnamed_Se;
 
 @Environment(EnvType.CLIENT)
 public final class ScoreboardModule extends HudElement {
-    private static final float FLOAT_VALUE = 96.0F;
-    private static final float FLOAT_VALUE_2 = 8.0F;
-    private static final float FLOAT_VALUE_3 = 6.0F;
-    private static final float FLOAT_VALUE_4 = 11.0F;
-    private static final float FLOAT_VALUE_5 = 15.0F;
-    private static final float FLOAT_VALUE_6 = 11.5F;
-    private static final float FLOAT_VALUE_7 = 12.5F;
-    private static final float FLOAT_VALUE_8 = 8.0F;
-    private static final Comparator<ScoreboardEntry> COMPARATOR = Comparator.comparing(ScoreboardEntry::value)
+    private static final float FLOAT_VALUE_81 = 96.0F;
+    private static final float FLOAT_VALUE_82 = 8.0F;
+    private static final float FLOAT_VALUE_83 = 6.0F;
+    private static final float FLOAT_VALUE_84 = 11.0F;
+    private static final float FLOAT_VALUE_85 = 15.0F;
+    private static final float FLOAT_VALUE_86 = 11.5F;
+    private static final float FLOAT_VALUE_87 = 12.5F;
+    private static final float FLOAT_VALUE_88 = 8.0F;
+    private static final Comparator<ScoreboardEntry> COMPARATOR_2 = Comparator.comparing(ScoreboardEntry::value)
         .reversed()
         .thenComparing(ScoreboardEntry::owner, String.CASE_INSENSITIVE_ORDER);
 
@@ -48,106 +48,106 @@ public final class ScoreboardModule extends HudElement {
     }
 
     @Override
-    public void render(HudContext var1, float var2, float var3) {
-        this.priv_wai(var1, true);
+    public void render(HudContext context, float innerWidth, float contentHeight) {
+        this.measureContent(context, true);
     }
 
     @Override
-    public Measure measure(HudContext var1) {
-        return this.priv_wai(var1, false);
+    public Measure measure(HudContext context) {
+        return this.measureContent(context, false);
     }
 
-    private static float priv_lai(HudContext var0, MsdfFont var1, Text var2, float var3, float var4, float var5, boolean var6, boolean var7) {
+    private static float drawText(HudContext context, MsdfFont semibold, Text displayName, float var3, float var4, float size, boolean var6, boolean var7) {
         return Unnamed_Se.draw(
-            var7 ? var0.penalizedPathLength : null,
-            var1,
-            var2,
+            var7 ? context.penalizedPathLength : null,
+            semibold,
+            displayName,
             var3,
             var4,
-            var5 * 0.945F,
-            var0.getName,
-            var0.getAlpha,
-            var0x -> priv_mai(var0x),
+            size * 0.945F,
+            context.getName,
+            context.getAlpha,
+            from -> ensureReadableColor(from),
             var6,
-            (var4xx, var5xx, var6x) -> var0.textAtBaseline(var1, var4xx, var5xx, var4, var5, var6x)
+            (text, x, var6x) -> context.textAtBaseline(semibold, text, x, var4, size, var6x)
         );
     }
 
-    private Measure priv_wai(HudContext var1, boolean var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        ScoreboardObjective scoreboardobjective = this.priv_fai(minecraftclient);
-        MsdfFont msdffont = var1.medium != null ? var1.medium : var1.regular;
-        MsdfFont msdffont1 = var1.semibold != null ? var1.semibold : msdffont;
-        if (scoreboardobjective != null && msdffont != null) {
-            Text text = scoreboardobjective.getDisplayName();
-            List<ScoreboardModule.Data_ed> list = this.priv_pai(scoreboardobjective.getScoreboard(), scoreboardobjective);
-            float f = priv_lai(var1, msdffont1, text, 0.0F, 0.0F, 12.5F, true, false);
+    private Measure measureContent(HudContext context, boolean var2) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        ScoreboardObjective scoreboardObjective = this.sidebarObjective(client);
+        MsdfFont semibold = context.medium != null ? context.medium : context.regular;
+        MsdfFont semibold2 = context.semibold != null ? context.semibold : semibold;
+        if (scoreboardObjective != null && semibold != null) {
+            Text displayName = scoreboardObjective.getDisplayName();
+            List<ScoreboardModule.Data_ed> list = this.collectScores(scoreboardObjective.getScoreboard(), scoreboardObjective);
+            float f = drawText(context, semibold2, displayName, 0.0F, 0.0F, 12.5F, true, false);
             float f1 = f;
 
-            for (ScoreboardModule.Data_ed scoreboardmodule$data_ed : list) {
-                float f2 = priv_lai(var1, msdffont, scoreboardmodule$data_ed.name(), 0.0F, 0.0F, 11.5F, false, false);
-                if (scoreboardmodule$data_ed.score() != null) {
-                    f2 += 8.0F + priv_lai(var1, msdffont, scoreboardmodule$data_ed.score(), 0.0F, 0.0F, 11.5F, false, false);
+            for (ScoreboardModule.Data_ed data : list) {
+                float f2 = drawText(context, semibold, data.name(), 0.0F, 0.0F, 11.5F, false, false);
+                if (data.score() != null) {
+                    f2 += 8.0F + drawText(context, semibold, data.score(), 0.0F, 0.0F, 11.5F, false, false);
                 }
 
                 f1 = Math.max(f1, f2);
             }
 
-            float f6 = Math.max(96.0F, (float)Math.ceil((double)(f1 + 16.0F)));
-            float f7 = 27.0F + (float)list.size() * 11.0F;
+            float getWidth = Math.max(96.0F, (float)Math.ceil((double)(f1 + 16.0F)));
+            float getHeight = 27.0F + (float)list.size() * 11.0F;
             if (!var2) {
-                return new Measure(f6, f7);
+                return new Measure(getWidth, getHeight);
             } else {
-                var1.background(0.0F, 0.0F, f6, f7);
+                context.background(0.0F, 0.0F, getWidth, getHeight);
                 float f8 = 6.0F;
-                float f3 = 11.8125F;
-                priv_lai(var1, msdffont1, text, (f6 - f) / 2.0F, msdffont1.centeredBaseline(f8 + 7.5F, f3), 12.5F, true, true);
+                float size = 11.8125F;
+                drawText(context, semibold2, displayName, (getWidth - f) / 2.0F, semibold2.centeredBaseline(f8 + 7.5F, size), 12.5F, true, true);
                 f8 += 15.0F;
 
-                for (ScoreboardModule.Data_ed scoreboardmodule$data_ed1 : list) {
-                    float f4 = msdffont.centeredBaseline(f8 + 5.5F, 10.8675F);
-                    priv_lai(var1, msdffont, scoreboardmodule$data_ed1.name(), 8.0F, f4, 11.5F, false, true);
-                    if (scoreboardmodule$data_ed1.score() != null) {
-                        float f5 = priv_lai(var1, msdffont, scoreboardmodule$data_ed1.score(), 0.0F, 0.0F, 11.5F, false, false);
-                        priv_lai(var1, msdffont, scoreboardmodule$data_ed1.score(), f6 - 8.0F - f5, f4, 11.5F, false, true);
+                for (ScoreboardModule.Data_ed data : list) {
+                    float f4 = semibold.centeredBaseline(f8 + 5.5F, 10.8675F);
+                    drawText(context, semibold, data.name(), 8.0F, f4, 11.5F, false, true);
+                    if (data.score() != null) {
+                        float f5 = drawText(context, semibold, data.score(), 0.0F, 0.0F, 11.5F, false, false);
+                        drawText(context, semibold, data.score(), getWidth - 8.0F - f5, f4, 11.5F, false, true);
                     }
 
                     f8 += 11.0F;
                 }
 
-                return new Measure(f6, f7);
+                return new Measure(getWidth, getHeight);
             }
         } else {
             return new Measure(96.0F, 20.0F);
         }
     }
 
-    private ScoreboardObjective priv_fai(MinecraftClient var1) {
-        return !Removals.hides("Scoreboard") && var1.world != null && var1.world.getScoreboard() != null
-            ? var1.world.getScoreboard().getObjectiveForSlot(ScoreboardDisplaySlot.SIDEBAR)
+    private ScoreboardObjective sidebarObjective(MinecraftClient client) {
+        return !Removals.hides("Scoreboard") && client.world != null && client.world.getScoreboard() != null
+            ? client.world.getScoreboard().getObjectiveForSlot(ScoreboardDisplaySlot.SIDEBAR)
             : null;
     }
 
-    private List<ScoreboardModule.Data_ed> priv_pai(Scoreboard var1, ScoreboardObjective var2) {
-        NumberFormat numberformat = var2.getNumberFormatOr(StyledNumberFormat.RED);
-        ArrayList arraylist = new ArrayList();
+    private List<ScoreboardModule.Data_ed> collectScores(Scoreboard scoreboard, ScoreboardObjective scoreboardObjective) {
+        NumberFormat numberFormatOr = scoreboardObjective.getNumberFormatOr(StyledNumberFormat.RED);
+        ArrayList list = new ArrayList();
 
-        for (ScoreboardEntry scoreboardentry : var1.getScoreboardEntries(var2).stream().filter(var0 -> !var0.hidden()).sorted(COMPARATOR).limit(15L).toList()) {
-            Team team = var1.getScoreHolderTeam(scoreboardentry.owner());
-            MutableText mutabletext = Team.decorateName(team, scoreboardentry.name());
-            boolean flag = scoreboardentry.numberFormatOverride() == null && var2.getNumberFormat() == null;
-            arraylist.add(new ScoreboardModule.Data_ed(mutabletext, flag ? null : scoreboardentry.formatted(numberformat)));
+        for (ScoreboardEntry scoreboardEntry : scoreboard.getScoreboardEntries(scoreboardObjective).stream().filter(scoreboardEntry2 -> !scoreboardEntry2.hidden()).sorted(COMPARATOR_2).limit(15L).toList()) {
+            Team scoreHolderTeam = scoreboard.getScoreHolderTeam(scoreboardEntry.owner());
+            MutableText name = Team.decorateName(scoreHolderTeam, scoreboardEntry.name());
+            boolean flag = scoreboardEntry.numberFormatOverride() == null && scoreboardObjective.getNumberFormat() == null;
+            list.add(new ScoreboardModule.Data_ed(name, flag ? null : scoreboardEntry.formatted(numberFormatOr)));
         }
 
-        return arraylist;
+        return list;
     }
 
-    private static int priv_mai(int var0) {
-        int i = var0 >> 16 & 0xFF;
-        int j = var0 >> 8 & 0xFF;
-        int k = var0 & 0xFF;
+    private static int ensureReadableColor(int from) {
+        int i = from >> 16 & 0xFF;
+        int j = from >> 8 & 0xFF;
+        int k = from & 0xFF;
         float f = (0.2126F * (float)i + 0.7152F * (float)j + 0.0722F * (float)k) / 255.0F;
-        return f < 0.2F ? HudColors.lerp(var0, -1, 0.2F - f) : var0;
+        return f < 0.2F ? HudColors.lerp(from, -1, 0.2F - f) : from;
     }
 
     @Override
@@ -156,8 +156,8 @@ public final class ScoreboardModule extends HudElement {
     }
 
     @Override
-    public boolean hasEnoughInfo(HudContext var1) {
-        return this.priv_fai(MinecraftClient.getInstance()) != null;
+    public boolean hasEnoughInfo(HudContext context) {
+        return this.sidebarObjective(MinecraftClient.getInstance()) != null;
     }
 
     @Environment(EnvType.CLIENT)

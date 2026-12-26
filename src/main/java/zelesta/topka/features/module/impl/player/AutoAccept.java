@@ -33,145 +33,145 @@ public class AutoAccept extends Module {
     public final ModeSetting mode = new ModeSetting(this, "Accept TP from", "Friends", "All").setVisible(() -> this.type.get("TP request").getValue());
     public final BooleanSetting onlyFriends = new BooleanSetting(this, "Accept clan requests only from friends", true)
         .setVisible(() -> this.type.get("Clan request").getValue());
-    private boolean flag;
-    private boolean flag2 = false;
-    private long longValue = 0L;
+    private boolean flag94;
+    private boolean flag95 = false;
+    private long lastTime19 = 0L;
     private final String[] texts = new String[]{
         "has requested teleport", "просит телепортироваться", "хочет телепортироваться к вам", "просит к вам телепортироваться"
     };
     private final String[] texts2 = new String[]{"приглашает вас в клан", "приглашает Вас в клан", "invited you to clan"};
 
-    private boolean priv_pga(String var1) {
-        String s = var1.toLowerCase();
-        return Arrays.stream(this.texts).anyMatch(var1x -> s.contains(var1x.toLowerCase()));
+    private boolean isInviteMessage(String text) {
+        String s = text.toLowerCase();
+        return Arrays.stream(this.texts).anyMatch(text2 -> s.contains(text2.toLowerCase()));
     }
 
-    private String priv_fga(String var1, String var2) {
-        String s = var1.replaceAll("§.", "");
-        int i = s.indexOf(var2);
-        if (i <= 0) {
+    private String extractSender(String text, String text2) {
+        String s = text.replaceAll("§.", "");
+        int index = s.indexOf(text2);
+        if (index <= 0) {
             return null;
         } else {
-            String s1 = s.substring(0, i).trim();
-            int j = s1.lastIndexOf(32);
-            return j >= 0 ? s1.substring(j + 1).trim() : s1.trim();
+            String s1 = s.substring(0, index).trim();
+            int index2 = s1.lastIndexOf(32);
+            return index2 >= 0 ? s1.substring(index2 + 1).trim() : s1.trim();
         }
     }
 
-    private boolean priv_gga(String var1) {
-        return !this.onlyFriends.getValue() ? true : Client.get().friendManager().isFriend(var1);
+    private boolean isAllowedSender(String nameForScoreboard) {
+        return !this.onlyFriends.getValue() ? true : Client.get().friendManager().isFriend(nameForScoreboard);
     }
 
-    private void priv_uga(Text var1) {
-        String s = var1.getString();
-        if (this.flag2) {
-            if (System.currentTimeMillis() - this.longValue > 5000L) {
-                this.flag2 = false;
+    private void handleMessage(Text sibling) {
+        String s = sibling.getString();
+        if (this.flag95) {
+            if (System.currentTimeMillis() - this.lastTime19 > 5000L) {
+                this.flag95 = false;
             } else {
-                String s1 = this.priv_vga(var1, "Вступить");
-                if (s1 == null) {
-                    s1 = this.priv_vga(var1, "Accept");
+                String clickCommand = this.findClickCommand(sibling, "Вступить");
+                if (clickCommand == null) {
+                    clickCommand = this.findClickCommand(sibling, "Accept");
                 }
 
-                if (s1 == null) {
-                    s1 = this.priv_vga(var1, "Join");
+                if (clickCommand == null) {
+                    clickCommand = this.findClickCommand(sibling, "Join");
                 }
 
-                if (s1 != null) {
-                    this.priv_oga(s1);
-                    this.flag2 = false;
+                if (clickCommand != null) {
+                    this.runCommand(clickCommand);
+                    this.flag95 = false;
                     return;
                 }
             }
         }
 
-        if (this.type.getValue("TP request") && this.priv_pga(s)) {
+        if (this.type.getValue("TP request") && this.isInviteMessage(s)) {
             if (this.mode.is("All")) {
-                this.flag = true;
+                this.flag94 = true;
             } else {
                 String s3 = s.toLowerCase(Locale.ROOT);
 
-                for (String s2 : Client.get().friendManager().getFriends()) {
-                    if (s3.contains(s2.toLowerCase(Locale.ROOT))) {
-                        this.flag = true;
+                for (String friend : Client.get().friendManager().getFriends()) {
+                    if (s3.contains(friend.toLowerCase(Locale.ROOT))) {
+                        this.flag94 = true;
                         break;
                     }
                 }
             }
         }
 
-        if (this.type.getValue("Clan request") && this.priv_wga(s)) {
-            String s4 = this.priv_fga(s, "приглашает");
-            if (s4 == null) {
-                s4 = this.priv_fga(s, "invited you to clan");
+        if (this.type.getValue("Clan request") && this.isAcceptText(s)) {
+            String nameForScoreboard = this.extractSender(s, "приглашает");
+            if (nameForScoreboard == null) {
+                nameForScoreboard = this.extractSender(s, "invited you to clan");
             }
 
-            if (this.onlyFriends.getValue() && (s4 == null || !this.priv_gga(s4))) {
+            if (this.onlyFriends.getValue() && (nameForScoreboard == null || !this.isAllowedSender(nameForScoreboard))) {
                 return;
             }
 
-            String s5 = this.priv_vga(var1, "Вступить");
-            if (s5 == null) {
-                s5 = this.priv_vga(var1, "Accept");
+            String clickCommand = this.findClickCommand(sibling, "Вступить");
+            if (clickCommand == null) {
+                clickCommand = this.findClickCommand(sibling, "Accept");
             }
 
-            if (s5 == null) {
-                s5 = this.priv_vga(var1, "Join");
+            if (clickCommand == null) {
+                clickCommand = this.findClickCommand(sibling, "Join");
             }
 
-            if (s5 != null) {
-                this.priv_oga(s5);
+            if (clickCommand != null) {
+                this.runCommand(clickCommand);
             } else {
-                this.flag2 = true;
-                this.longValue = System.currentTimeMillis();
+                this.flag95 = true;
+                this.lastTime19 = System.currentTimeMillis();
             }
         }
     }
 
-    private boolean priv_wga(String var1) {
-        String s = var1.toLowerCase();
-        return Arrays.stream(this.texts2).anyMatch(var1x -> s.contains(var1x.toLowerCase()));
+    private boolean isAcceptText(String text) {
+        String s = text.toLowerCase();
+        return Arrays.stream(this.texts2).anyMatch(text2 -> s.contains(text2.toLowerCase()));
     }
 
-    private void priv_oga(String var1) {
+    private void runCommand(String clickCommand) {
         if (mc.player != null && mc.player.networkHandler != null) {
-            if (var1.startsWith("/")) {
-                mc.player.networkHandler.sendChatCommand(var1.substring(1));
+            if (clickCommand.startsWith("/")) {
+                mc.player.networkHandler.sendChatCommand(clickCommand.substring(1));
             } else {
-                mc.player.networkHandler.sendChatCommand(var1);
+                mc.player.networkHandler.sendChatCommand(clickCommand);
             }
         }
     }
 
-    private void priv_iga() {
-        this.flag = false;
-        this.flag2 = false;
-        this.longValue = 0L;
+    private void resetState() {
+        this.flag94 = false;
+        this.flag95 = false;
+        this.lastTime19 = 0L;
     }
 
-    private String priv_vga(Text var1, String var2) {
-        if (var1 == null) {
+    private String findClickCommand(Text sibling, String text) {
+        if (sibling == null) {
             return null;
         } else {
-            if (var1.getStyle() != null && var1.getStyle().getClickEvent() != null) {
-                ClickEvent clickevent = var1.getStyle().getClickEvent();
-                if (var1.getString().contains(var2)) {
-                    if (clickevent instanceof RunCommand runcommand) {
-                        return runcommand.command();
+            if (sibling.getStyle() != null && sibling.getStyle().getClickEvent() != null) {
+                ClickEvent clickEvent = sibling.getStyle().getClickEvent();
+                if (sibling.getString().contains(text)) {
+                    if (clickEvent instanceof RunCommand runCommand) {
+                        return runCommand.command();
                     }
 
-                    if (clickevent instanceof SuggestCommand suggestcommand) {
-                        return suggestcommand.command();
+                    if (clickEvent instanceof SuggestCommand suggestCommand) {
+                        return suggestCommand.command();
                     }
                 }
             }
 
-            List<Text> list = var1.getSiblings();
-            if (list != null) {
-                for (Text text : list) {
-                    String s = this.priv_vga(text, var2);
-                    if (s != null) {
-                        return s;
+            List<Text> siblings = sibling.getSiblings();
+            if (siblings != null) {
+                for (Text sibling2 : siblings) {
+                    String clickCommand = this.findClickCommand(sibling2, text);
+                    if (clickCommand != null) {
+                        return clickCommand;
                     }
                 }
             }
@@ -181,32 +181,32 @@ public class AutoAccept extends Module {
     }
 
     @Subscribe
-    public void onTick(UpdateEvent var1) {
-        if (this.flag && mc.player != null) {
+    public void onTick(UpdateEvent updateEvent) {
+        if (this.flag94 && mc.player != null) {
             mc.player.networkHandler.sendChatCommand("tpaccept");
-            this.flag = false;
+            this.flag94 = false;
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend() && var1.getPacket() instanceof GameMessageS2CPacket gamemessages2cpacket) {
-            Text text = gamemessages2cpacket.content();
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend() && packetEvent.getPacket() instanceof GameMessageS2CPacket gameMessageS2CPacket) {
+            Text sibling = gameMessageS2CPacket.content();
             mc.execute(() -> {
                 if (this.isEnabled() && mc.player != null && mc.world != null) {
-                    this.priv_uga(text);
+                    this.handleMessage(sibling);
                 }
             });
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_iga();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Override
     public void onDisable() {
-        this.priv_iga();
+        this.resetState();
     }
 }

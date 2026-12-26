@@ -31,43 +31,43 @@ public final class Unnamed_Scw {
     public double[] travelled = new double[0];
     private double doubleValue;
 
-    public boolean update(Unnamed_Scw.Data_hp var1, Vec3d var2, double var3) {
-        if (!this.list.isEmpty() && this.list.getLast().distance(var1) > 6.0) {
+    public boolean update(Unnamed_Scw.Data_hp data, Vec3d cameraPos, double lifetimeSeconds) {
+        if (!this.list.isEmpty() && this.list.getLast().distance(data) > 6.0) {
             this.clear();
         }
 
-        if (this.list.isEmpty() || this.list.getLast().distance(var1) >= 0.14) {
-            this.list.add(var1);
+        if (this.list.isEmpty() || this.list.getLast().distance(data) >= 0.14) {
+            this.list.add(data);
         }
 
-        while (this.list.size() > 1 && (this.list.size() > 512 || var1.born() - this.list.get(1).born() > var3)) {
+        while (this.list.size() > 1 && (this.list.size() > 512 || data.born() - this.list.get(1).born() > lifetimeSeconds)) {
             this.doubleValue = this.doubleValue + this.list.get(0).distance(this.list.get(1));
             this.list.removeFirst();
         }
 
-        Unnamed_Scw.Data_hp[] aunnamed_scw$data_hp = this.priv_tkf(var1);
+        Unnamed_Scw.Data_hp[] data_hps = this.withLeadingPoint(data);
         this.count = 0;
-        if (aunnamed_scw$data_hp.length < 2) {
+        if (data_hps.length < 2) {
             return false;
         } else {
-            this.priv_jkf((aunnamed_scw$data_hp.length - 1) * 4 + 1);
+            this.ensureCapacity((data_hps.length - 1) * 4 + 1);
 
-            for (int i = 0; i < aunnamed_scw$data_hp.length - 1; i++) {
-                Unnamed_Scw.Data_hp unnamed_scw$data_hp = aunnamed_scw$data_hp[Math.max(0, i - 1)];
-                Unnamed_Scw.Data_hp unnamed_scw$data_hp1 = aunnamed_scw$data_hp[i];
-                Unnamed_Scw.Data_hp unnamed_scw$data_hp2 = aunnamed_scw$data_hp[i + 1];
-                Unnamed_Scw.Data_hp unnamed_scw$data_hp3 = aunnamed_scw$data_hp[Math.min(aunnamed_scw$data_hp.length - 1, i + 2)];
+            for (int i = 0; i < data_hps.length - 1; i++) {
+                Unnamed_Scw.Data_hp data2 = data_hps[Math.max(0, i - 1)];
+                Unnamed_Scw.Data_hp data3 = data_hps[i];
+                Unnamed_Scw.Data_hp data4 = data_hps[i + 1];
+                Unnamed_Scw.Data_hp data5 = data_hps[Math.min(data_hps.length - 1, i + 2)];
 
                 for (int j = i == 0 ? 0 : 1; j <= 4; j++) {
                     double d0 = (double)j / 4.0;
-                    Unnamed_Scw.Data_hp unnamed_scw$data_hp4 = unnamed_scw$data_hp1.mix(unnamed_scw$data_hp2, d0);
-                    this.priv_ckf(
-                        unnamed_scw$data_hp4,
-                        priv_hkf(unnamed_scw$data_hp.x, unnamed_scw$data_hp1.x, unnamed_scw$data_hp2.x, unnamed_scw$data_hp3.x, d0) - var2.x,
-                        priv_hkf(unnamed_scw$data_hp.y, unnamed_scw$data_hp1.y, unnamed_scw$data_hp2.y, unnamed_scw$data_hp3.y, d0) - var2.y,
-                        priv_hkf(unnamed_scw$data_hp.z, unnamed_scw$data_hp1.z, unnamed_scw$data_hp2.z, unnamed_scw$data_hp3.z, d0) - var2.z,
-                        var1.born(),
-                        var3
+                    Unnamed_Scw.Data_hp data6 = data3.mix(data4, d0);
+                    this.addPoint(
+                        data6,
+                        catmullRom(data2.x, data3.x, data4.x, data5.x, d0) - cameraPos.x,
+                        catmullRom(data2.y, data3.y, data4.y, data5.y, d0) - cameraPos.y,
+                        catmullRom(data2.z, data3.z, data4.z, data5.z, d0) - cameraPos.z,
+                        data.born(),
+                        lifetimeSeconds
                     );
                 }
             }
@@ -84,17 +84,17 @@ public final class Unnamed_Scw {
         this.doubleValue = 0.0;
     }
 
-    private void priv_ckf(Unnamed_Scw.Data_hp var1, double var2, double var4, double var6, double var8, double var10) {
+    private void addPoint(Unnamed_Scw.Data_hp data, double var2, double var4, double var6, double var8, double lifetimeSeconds) {
         int i = this.count++;
         this.x[i] = (float)var2;
         this.y[i] = (float)var4;
         this.z[i] = (float)var6;
-        float f = (float)Math.max(1.0E-4, Math.hypot(var1.sideX, var1.sideZ));
-        this.sideX[i] = (float)var1.sideX / f;
-        this.sideZ[i] = (float)var1.sideZ / f;
-        this.height[i] = (float)var1.height;
-        this.life[i] = MathHelper.clamp((float)(1.0 - (var8 - var1.born) / var10), 0.0F, 1.0F);
-        this.born[i] = var1.born;
+        float length = (float)Math.max(1.0E-4, Math.hypot(data.sideX, data.sideZ));
+        this.sideX[i] = (float)data.sideX / length;
+        this.sideZ[i] = (float)data.sideZ / length;
+        this.height[i] = (float)data.height;
+        this.life[i] = MathHelper.clamp((float)(1.0 - (var8 - data.born) / lifetimeSeconds), 0.0F, 1.0F);
+        this.born[i] = data.born;
         this.travelled[i] = i == 0
             ? this.doubleValue
             : this.travelled[i - 1]
@@ -107,44 +107,44 @@ public final class Unnamed_Scw {
                 );
     }
 
-    private Unnamed_Scw.Data_hp[] priv_tkf(Unnamed_Scw.Data_hp var1) {
-        Unnamed_Scw.Data_hp[] aunnamed_scw$data_hp = new Unnamed_Scw.Data_hp[this.list.size() + 1];
+    private Unnamed_Scw.Data_hp[] withLeadingPoint(Unnamed_Scw.Data_hp data) {
+        Unnamed_Scw.Data_hp[] data_hps = new Unnamed_Scw.Data_hp[this.list.size() + 1];
 
         for (int i = 0; i < this.list.size(); i++) {
-            aunnamed_scw$data_hp[i] = this.list.get(i);
+            data_hps[i] = this.list.get(i);
         }
 
-        aunnamed_scw$data_hp[aunnamed_scw$data_hp.length - 1] = var1;
+        data_hps[data_hps.length - 1] = data;
 
         for (int k = 0; k < 3; k++) {
-            Unnamed_Scw.Data_hp unnamed_scw$data_hp = aunnamed_scw$data_hp[0];
+            Unnamed_Scw.Data_hp data2 = data_hps[0];
 
-            for (int j = 1; j < aunnamed_scw$data_hp.length - 1; j++) {
-                Unnamed_Scw.Data_hp unnamed_scw$data_hp1 = aunnamed_scw$data_hp[j];
-                Unnamed_Scw.Data_hp unnamed_scw$data_hp2 = unnamed_scw$data_hp.mix(aunnamed_scw$data_hp[j + 1], 0.5).mix(unnamed_scw$data_hp1, 0.5);
-                aunnamed_scw$data_hp[j] = new Unnamed_Scw.Data_hp(
-                    unnamed_scw$data_hp2.x,
-                    unnamed_scw$data_hp2.y,
-                    unnamed_scw$data_hp2.z,
-                    unnamed_scw$data_hp2.sideX,
-                    unnamed_scw$data_hp2.sideZ,
-                    unnamed_scw$data_hp2.height,
-                    unnamed_scw$data_hp1.born
+            for (int j = 1; j < data_hps.length - 1; j++) {
+                Unnamed_Scw.Data_hp data3 = data_hps[j];
+                Unnamed_Scw.Data_hp data4 = data2.mix(data_hps[j + 1], 0.5).mix(data3, 0.5);
+                data_hps[j] = new Unnamed_Scw.Data_hp(
+                    data4.x,
+                    data4.y,
+                    data4.z,
+                    data4.sideX,
+                    data4.sideZ,
+                    data4.height,
+                    data3.born
                 );
-                unnamed_scw$data_hp = unnamed_scw$data_hp1;
+                data2 = data3;
             }
         }
 
-        return aunnamed_scw$data_hp;
+        return data_hps;
     }
 
-    private static double priv_hkf(double var0, double var2, double var4, double var6, double var8) {
+    private static double catmullRom(double var0, double var2, double var4, double var6, double var8) {
         double d0 = var8 * var8;
         return 0.5
             * (2.0 * var2 + (var4 - var0) * var8 + (2.0 * var0 - 5.0 * var2 + 4.0 * var4 - var6) * d0 + (3.0 * var2 - var0 - 3.0 * var4 + var6) * d0 * var8);
     }
 
-    private void priv_jkf(int var1) {
+    private void ensureCapacity(int var1) {
         if (this.x.length < var1) {
             int i = var1 + 128;
             this.x = new float[i];
@@ -161,20 +161,20 @@ public final class Unnamed_Scw {
 
     @Environment(EnvType.CLIENT)
     public static record Data_hp(double x, double y, double z, double sideX, double sideZ, double height, double born) {
-        public Unnamed_Scw.Data_hp mix(Unnamed_Scw.Data_hp var1, double var2) {
+        public Unnamed_Scw.Data_hp mix(Unnamed_Scw.Data_hp data, double var2) {
             return new Unnamed_Scw.Data_hp(
-                MathHelper.lerp(var2, this.x, var1.x),
-                MathHelper.lerp(var2, this.y, var1.y),
-                MathHelper.lerp(var2, this.z, var1.z),
-                MathHelper.lerp(var2, this.sideX, var1.sideX),
-                MathHelper.lerp(var2, this.sideZ, var1.sideZ),
-                MathHelper.lerp(var2, this.height, var1.height),
-                MathHelper.lerp(var2, this.born, var1.born)
+                MathHelper.lerp(var2, this.x, data.x),
+                MathHelper.lerp(var2, this.y, data.y),
+                MathHelper.lerp(var2, this.z, data.z),
+                MathHelper.lerp(var2, this.sideX, data.sideX),
+                MathHelper.lerp(var2, this.sideZ, data.sideZ),
+                MathHelper.lerp(var2, this.height, data.height),
+                MathHelper.lerp(var2, this.born, data.born)
             );
         }
 
-        public double distance(Unnamed_Scw.Data_hp var1) {
-            return Math.sqrt(MathHelper.square(this.x - var1.x) + MathHelper.square(this.y - var1.y) + MathHelper.square(this.z - var1.z));
+        public double distance(Unnamed_Scw.Data_hp data) {
+            return Math.sqrt(MathHelper.square(this.x - data.x) + MathHelper.square(this.y - data.y) + MathHelper.square(this.z - data.z));
         }
     }
 }

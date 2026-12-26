@@ -58,23 +58,23 @@ public final class Decorations {
     private Decorations() {
     }
 
-    public static void delete(Decorations.Hovered var0) {
-        if (!var0.builtIn()) {
+    public static void delete(Decorations.Hovered text) {
+        if (!text.builtIn()) {
             try {
-                Files.deleteIfExists(var0.path);
-            } catch (IOException var4) {
-                PrintStream printstream = System.out;
-                String s = String.valueOf(var4);
-                printstream.println("[zelesta] decoration not deleted: " + s);
+                Files.deleteIfExists(text.path);
+            } catch (IOException ioException) {
+                PrintStream out = System.out;
+                String s = String.valueOf(ioException);
+                out.println("[zelesta] decoration not deleted: " + s);
                 return;
             }
 
-            ALL.remove(var0);
-            if (hovered == var0) {
+            ALL.remove(text);
+            if (hovered == text) {
                 hovered = null;
             }
 
-            MinecraftClient.getInstance().getTextureManager().destroyTexture(var0.texture);
+            MinecraftClient.getInstance().getTextureManager().destroyTexture(text.texture);
             save();
         }
     }
@@ -83,43 +83,43 @@ public final class Decorations {
         if (flag) {
             PROPERTIES.clear();
 
-            for (Decorations.Hovered decorations$hovered : ALL) {
-                String s = decorations$hovered.text;
-                PROPERTIES.setProperty(s + ".on", Boolean.toString(decorations$hovered.flag));
-                String s1 = decorations$hovered.text;
-                PROPERTIES.setProperty(s1 + ".size", Float.toString(decorations$hovered.floatValue));
-                String s2 = decorations$hovered.text;
-                PROPERTIES.setProperty(s2 + ".x", Float.toString(decorations$hovered.floatValue2));
-                String s3 = decorations$hovered.text;
-                PROPERTIES.setProperty(s3 + ".y", Float.toString(decorations$hovered.floatValue3));
+            for (Decorations.Hovered hovered : ALL) {
+                String text = hovered.text;
+                PROPERTIES.setProperty(text + ".on", Boolean.toString(hovered.on));
+                String text2 = hovered.text;
+                PROPERTIES.setProperty(text2 + ".size", Float.toString(hovered.floatValue));
+                String text3 = hovered.text;
+                PROPERTIES.setProperty(text3 + ".x", Float.toString(hovered.floatValue2));
+                String text4 = hovered.text;
+                PROPERTIES.setProperty(text4 + ".y", Float.toString(hovered.floatValue3));
             }
 
             try {
                 Files.createDirectories(FOLDER);
                 Path path = FOLDER.resolve("places.properties.tmp");
 
-                try (OutputStream outputstream = Files.newOutputStream(path)) {
-                    PROPERTIES.store(outputstream, "Zelesta decorations");
+                try (OutputStream outputStream = Files.newOutputStream(path)) {
+                    PROPERTIES.store(outputStream, "Zelesta decorations");
                 }
 
                 Files.move(path, PATH, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException var8) {
-                PrintStream printstream = System.out;
-                String s4 = String.valueOf(var8);
-                printstream.println("[zelesta] decoration places not saved: " + s4);
+            } catch (IOException ioException) {
+                PrintStream out = System.out;
+                String s4 = String.valueOf(ioException);
+                out.println("[zelesta] decoration places not saved: " + s4);
             }
         }
     }
 
-    public static Decorations.Hovered at(float var0, float var1, float var2, float var3) {
-        List list = all();
+    public static Decorations.Hovered at(float halfFramebufferWidth, float halfFramebufferHeight, float lastMouseX, float lastMouseY) {
+        List all = all();
 
-        for (int i = list.size() - 1; i >= 0; i--) {
-            Decorations.Hovered decorations$hovered = (Decorations.Hovered)list.get(i);
-            if (decorations$hovered.flag) {
-                float[] afloat = priv_loa(decorations$hovered, var0, var1);
-                if (var2 >= afloat[0] && var2 <= afloat[0] + afloat[2] && var3 >= afloat[1] && var3 <= afloat[1] + afloat[3]) {
-                    return decorations$hovered;
+        for (int i = all.size() - 1; i >= 0; i--) {
+            Decorations.Hovered hovered = (Decorations.Hovered)all.get(i);
+            if (hovered.on) {
+                float[] afloat = decorationBounds(hovered, halfFramebufferWidth, halfFramebufferHeight);
+                if (lastMouseX >= afloat[0] && lastMouseX <= afloat[0] + afloat[2] && lastMouseY >= afloat[1] && lastMouseY <= afloat[1] + afloat[3]) {
+                    return hovered;
                 }
             }
         }
@@ -127,95 +127,95 @@ public final class Decorations {
         return null;
     }
 
-    public static void resize(Decorations.Hovered var0, double var1) {
-        float[] afloat = priv_loa(var0, 0.0F, 0.0F);
-        var0.floatValue = Math.clamp((float)((double)var0.floatValue * Math.pow(1.1, var1)), 0.2F, 1.5F);
-        float[] afloat1 = priv_loa(var0, 0.0F, 0.0F);
-        var0.floatValue2 = Math.clamp(var0.floatValue2 + (afloat1[2] - afloat[2]) / 2.0F, -3000.0F, 10.0F);
-        var0.floatValue3 = Math.clamp(var0.floatValue3 + (afloat1[3] - afloat[3]) / 2.0F, -3000.0F, 10.0F);
+    public static void resize(Decorations.Hovered hovered, double var1) {
+        float[] afloat = decorationBounds(hovered, 0.0F, 0.0F);
+        hovered.floatValue = Math.clamp((float)((double)hovered.floatValue * Math.pow(1.1, var1)), 0.2F, 1.5F);
+        float[] afloat1 = decorationBounds(hovered, 0.0F, 0.0F);
+        hovered.floatValue2 = Math.clamp(hovered.floatValue2 + (afloat1[2] - afloat[2]) / 2.0F, -3000.0F, 10.0F);
+        hovered.floatValue3 = Math.clamp(hovered.floatValue3 + (afloat1[3] - afloat[3]) / 2.0F, -3000.0F, 10.0F);
     }
 
     public static List<Decorations.Hovered> all() {
-        priv_ioa();
+        loadDecorations();
         return ALL;
     }
 
-    public static void move(Decorations.Hovered var0, float var1, float var2, float var3, float var4) {
-        float[] afloat = priv_loa(var0, var3, var4);
-        float f = Math.max(-3000.0F, 10.0F + afloat[2] * 0.5F - var3);
-        float f1 = Math.max(-3000.0F, 10.0F + afloat[3] * 0.5F - var4);
+    public static void move(Decorations.Hovered hovered, float deltaLastMouseX, float deltaLastMouseY, float halfFramebufferWidth, float halfFramebufferHeight) {
+        float[] afloat = decorationBounds(hovered, halfFramebufferWidth, halfFramebufferHeight);
+        float f = Math.max(-3000.0F, 10.0F + afloat[2] * 0.5F - halfFramebufferWidth);
+        float f1 = Math.max(-3000.0F, 10.0F + afloat[3] * 0.5F - halfFramebufferHeight);
         float f2 = Math.min(10.0F + afloat[2] * 0.5F, 10.0F);
         float f3 = Math.min(10.0F + afloat[3] * 0.5F, 10.0F);
-        var0.floatValue2 = Math.clamp(var0.floatValue2 + var1, f, Math.max(f, f2));
-        var0.floatValue3 = Math.clamp(var0.floatValue3 + var2, f1, Math.max(f1, f3));
+        hovered.floatValue2 = Math.clamp(hovered.floatValue2 + deltaLastMouseX, f, Math.max(f, f2));
+        hovered.floatValue3 = Math.clamp(hovered.floatValue3 + deltaLastMouseY, f1, Math.max(f1, f3));
     }
 
     public static void rescan() {
         if (ATOMIC_BOOLEAN_2.compareAndSet(false, true)) {
-            HashSet hashset = new HashSet();
+            HashSet set = new HashSet();
 
-            for (Decorations.Hovered decorations$hovered : ALL) {
-                if (!decorations$hovered.builtIn()) {
-                    hashset.add(decorations$hovered.text);
+            for (Decorations.Hovered hovered : ALL) {
+                if (!hovered.builtIn()) {
+                    set.add(hovered.text);
                 }
             }
 
             Thread.ofPlatform().daemon().name("zelesta-decor-scan").start(() -> {
-                ArrayList<Path> arraylist = new ArrayList<>();
-                ArrayList<Decorations.Data_cs> arraylist1 = new ArrayList<>();
+                ArrayList<Path> list = new ArrayList<>();
+                ArrayList<Decorations.Data_cs> list2 = new ArrayList<>();
 
                 try {
                     Files.createDirectories(FOLDER);
 
-                    try (DirectoryStream<Path> directorystream = Files.newDirectoryStream(FOLDER, "*.{png,jpg,jpeg,gif,bmp,PNG,JPG,JPEG,GIF,BMP}")) {
-                        for (Path path : directorystream) {
-                            if (arraylist.size() >= 64) {
+                    try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(FOLDER, "*.{png,jpg,jpeg,gif,bmp,PNG,JPG,JPEG,GIF,BMP}")) {
+                        for (Path path : directoryStream) {
+                            if (list.size() >= 64) {
                                 break;
                             }
 
                             if (Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
-                                arraylist.add(path);
+                                list.add(path);
                             }
                         }
                     }
 
-                    arraylist.sort(null);
+                    list.sort(null);
 
-                    for (Path path1 : arraylist) {
-                        if (!hashset.contains(path1.getFileName().toString())) {
+                    for (Path file : list) {
+                        if (!set.contains(file.getFileName().toString())) {
                             try {
-                                arraylist1.add(new Decorations.Data_cs(path1, priv_woa(CustomPictures.read(path1))));
-                            } catch (OutOfMemoryError | IOException | RuntimeException var17) {
-                                PrintStream printstream = System.out;
-                                String s3 = String.valueOf(path1.getFileName());
-                                String s1 = var17.getMessage();
-                                printstream.println("[zelesta] decoration skipped " + s3 + ": " + s1);
+                                list2.add(new Decorations.Data_cs(file, downscale(CustomPictures.read(file))));
+                            } catch (OutOfMemoryError | IOException | RuntimeException throwable) {
+                                PrintStream out = System.out;
+                                String s3 = String.valueOf(file.getFileName());
+                                String message = throwable.getMessage();
+                                out.println("[zelesta] decoration skipped " + s3 + ": " + message);
                             }
                         }
                     }
-                } catch (IOException var19) {
-                    PrintStream printstream1 = System.out;
-                    String s2 = String.valueOf(var19);
-                    printstream1.println("[zelesta] decoration folder unreadable: " + s2);
+                } catch (IOException ioException) {
+                    PrintStream out = System.out;
+                    String s2 = String.valueOf(ioException);
+                    out.println("[zelesta] decoration folder unreadable: " + s2);
                 } finally {
                     MinecraftClient.getInstance().execute(() -> {
-                        HashSet hashset1 = new HashSet();
+                        HashSet set2 = new HashSet();
 
-                        for (Path path2 : arraylist) {
-                            hashset1.add(path2.getFileName().toString());
+                        for (Path path : list) {
+                            set2.add(path.getFileName().toString());
                         }
 
-                        ALL.removeIf(var1xx -> {
-                            if (!var1xx.builtIn() && !hashset1.contains(var1xx.text)) {
-                                MinecraftClient.getInstance().getTextureManager().destroyTexture(var1xx.texture);
+                        ALL.removeIf(hovered -> {
+                            if (!hovered.builtIn() && !set2.contains(hovered.text)) {
+                                MinecraftClient.getInstance().getTextureManager().destroyTexture(hovered.texture);
                                 return true;
                             } else {
                                 return false;
                             }
                         });
 
-                        for (Decorations.Data_cs decorations$data_cs : arraylist1) {
-                            priv_ooa(decorations$data_cs.file(), decorations$data_cs.image(), false);
+                        for (Decorations.Data_cs data : list2) {
+                            registerDecoration(data.file(), data.image(), false);
                         }
 
                         ATOMIC_BOOLEAN_2.set(false);
@@ -230,32 +230,32 @@ public final class Decorations {
     }
 
     public static void resetPlaces() {
-        for (Decorations.Hovered decorations$hovered : all()) {
-            decorations$hovered.floatValue2 = 0.0F;
-            decorations$hovered.floatValue3 = 0.0F;
-            decorations$hovered.floatValue = 0.3F;
+        for (Decorations.Hovered hovered : all()) {
+            hovered.floatValue2 = 0.0F;
+            hovered.floatValue3 = 0.0F;
+            hovered.floatValue = 0.3F;
         }
 
         save();
     }
 
-    public static void render(float var0, float var1, float var2, Decorations.Hovered var3) {
-        if (!(var2 <= 0.01F)) {
-            for (Decorations.Hovered decorations$hovered : all()) {
-                if (decorations$hovered.flag) {
-                    float[] afloat = priv_loa(decorations$hovered, var0, var1);
-                    float f = (1.0F - var2) * (afloat[2] + 10.0F);
+    public static void render(float halfFramebufferWidth, float halfFramebufferHeight, float alpha, Decorations.Hovered hovered) {
+        if (!(alpha <= 0.01F)) {
+            for (Decorations.Hovered hovered2 : all()) {
+                if (hovered2.on) {
+                    float[] afloat = decorationBounds(hovered2, halfFramebufferWidth, halfFramebufferHeight);
+                    float f = (1.0F - alpha) * (afloat[2] + 10.0F);
                     Draw.texture(
-                        decorations$hovered.texture, afloat[0] - f, afloat[1], afloat[2], afloat[3], ColorUtil.replAlpha(ColorUtil.getColor(255), var2)
+                        hovered2.texture, afloat[0] - f, afloat[1], afloat[2], afloat[3], ColorUtil.replAlpha(ColorUtil.getColor(255), alpha)
                     );
-                    if (decorations$hovered == var3) {
+                    if (hovered2 == hovered) {
                         Draw.outline(
                             afloat[0] - 3.0F,
                             afloat[1] - 3.0F,
                             afloat[2] + 6.0F,
                             afloat[3] + 6.0F,
                             1.0F,
-                            ColorUtil.replAlpha(ColorUtil.getColor(255), 0.35F * var2),
+                            ColorUtil.replAlpha(ColorUtil.getColor(255), 0.35F * alpha),
                             8.0F
                         );
                         Draw.rect(
@@ -263,7 +263,7 @@ public final class Decorations {
                             afloat[1] + afloat[3] - 4.0F,
                             8.0F,
                             8.0F,
-                            ColorUtil.replAlpha(ColorUtil.getColor(255), 0.9F * var2),
+                            ColorUtil.replAlpha(ColorUtil.getColor(255), 0.9F * alpha),
                             4.0F
                         );
                     }
@@ -272,46 +272,46 @@ public final class Decorations {
         }
     }
 
-    private static void priv_goa(Consumer<String> var0, String var1) {
-        System.out.println("[zelesta] decoration upload: " + var1);
-        MinecraftClient.getInstance().execute(() -> var0.accept(var1));
+    private static void reportFailure(Consumer<String> consumer, String message) {
+        System.out.println("[zelesta] decoration upload: " + message);
+        MinecraftClient.getInstance().execute(() -> consumer.accept(message));
     }
 
-    private static String priv_foa() {
-        MemoryStack memorystack = MemoryStack.stackPush();
+    private static String chooseImageFile() {
+        MemoryStack memoryStack = MemoryStack.stackPush();
 
         String s1;
         try {
-            PointerBuffer pointerbuffer = memorystack.mallocPointer(TEXTS.length);
+            PointerBuffer pointerBuffer = memoryStack.mallocPointer(TEXTS.length);
 
-            for (String s : TEXTS) {
-                pointerbuffer.put(memorystack.UTF8(s));
+            for (String text : TEXTS) {
+                pointerBuffer.put(memoryStack.UTF8(text));
             }
 
-            pointerbuffer.flip();
-            s1 = TinyFileDialogs.tinyfd_openFileDialog("Choose a decoration picture", null, pointerbuffer, "Pictures", false);
-        } catch (Throwable var8) {
-            if (memorystack != null) {
+            pointerBuffer.flip();
+            s1 = TinyFileDialogs.tinyfd_openFileDialog("Choose a decoration picture", null, pointerBuffer, "Pictures", false);
+        } catch (Throwable throwable) {
+            if (memoryStack != null) {
                 try {
-                    memorystack.close();
-                } catch (Throwable var7) {
-                    var8.addSuppressed(var7);
+                    memoryStack.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var8;
+            throw throwable;
         }
 
-        if (memorystack != null) {
-            memorystack.close();
+        if (memoryStack != null) {
+            memoryStack.close();
         }
 
         return s1;
     }
 
-    private static Path priv_poa(BufferedImage var0, String var1) throws IOException {
+    private static Path saveDecorationImage(BufferedImage discordAvatar, String fileName) throws IOException {
         Files.createDirectories(FOLDER);
-        String s = var1.contains(".") ? var1.substring(0, var1.lastIndexOf(46)) : var1;
+        String s = fileName.contains(".") ? fileName.substring(0, fileName.lastIndexOf(46)) : fileName;
         s = s.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]+", "_").replaceAll("^_+|_+$", "");
         if (s.isEmpty()) {
             s = "picture";
@@ -327,119 +327,119 @@ public final class Decorations {
             path = FOLDER.resolve(s + "_" + i + ".png");
         }
 
-        Path path2 = FOLDER;
+        Path folder = FOLDER;
         String s1 = String.valueOf(path.getFileName());
-        Path path1 = path2.resolve(s1 + ".tmp");
-        if (!ImageIO.write(var0, "png", path1.toFile())) {
+        Path path2 = folder.resolve(s1 + ".tmp");
+        if (!ImageIO.write(discordAvatar, "png", path2.toFile())) {
             throw new IOException("The picture could not be saved.");
         } else {
-            Files.move(path1, path, StandardCopyOption.ATOMIC_MOVE);
+            Files.move(path2, path, StandardCopyOption.ATOMIC_MOVE);
             return path;
         }
     }
 
-    private static Decorations.Hovered priv_ooa(Path var0, BufferedImage var1, boolean var2) {
-        String s = var0.getFileName().toString();
+    private static Decorations.Hovered registerDecoration(Path path, BufferedImage discordAvatar, boolean var2) {
+        String fileName = path.getFileName().toString();
 
-        for (Decorations.Hovered decorations$hovered : ALL) {
-            if (decorations$hovered.text.equals(s)) {
-                return decorations$hovered;
+        for (Decorations.Hovered hovered : ALL) {
+            if (hovered.text.equals(fileName)) {
+                return hovered;
             }
         }
 
         int i = ++intValue;
-        Identifier identifier = Identifier.of("client", "dynamic/decor_" + i);
+        Identifier texture = Identifier.of("client", "dynamic/decor_" + i);
         int j = intValue;
-        GuiIcons.register(identifier, "zelesta_decor_" + j, var1, false);
-        String s1 = s.contains(".") ? s.substring(0, s.lastIndexOf(46)) : s;
-        Decorations.Hovered decorations$hovered1 = new Decorations.Hovered(s, s1, identifier, (float)var1.getWidth() / (float)var1.getHeight(), var0);
-        priv_uoa(decorations$hovered1);
+        GuiIcons.register(texture, "zelesta_decor_" + j, discordAvatar, false);
+        String name = fileName.contains(".") ? fileName.substring(0, fileName.lastIndexOf(46)) : fileName;
+        Decorations.Hovered hovered = new Decorations.Hovered(fileName, name, texture, (float)discordAvatar.getWidth() / (float)discordAvatar.getHeight(), path);
+        loadProperties(hovered);
         if (var2) {
-            decorations$hovered1.flag = true;
+            hovered.on = true;
         }
 
-        ALL.add(decorations$hovered1);
-        return decorations$hovered1;
+        ALL.add(hovered);
+        return hovered;
     }
 
-    private static float priv_voa(String var0, float var1) {
+    private static float floatProperty(String text, float var1) {
         try {
-            return Float.parseFloat(PROPERTIES.getProperty(var0, Float.toString(var1)));
-        } catch (NumberFormatException var3) {
+            return Float.parseFloat(PROPERTIES.getProperty(text, Float.toString(var1)));
+        } catch (NumberFormatException numberFormatException) {
             return var1;
         }
     }
 
-    private static BufferedImage priv_woa(BufferedImage var0) {
-        int i = var0.getWidth();
-        int j = var0.getHeight();
-        float f = Math.min(1.0F, 1024.0F / (float)Math.max(i, j));
-        int k = Math.max(1, Math.round((float)i * f));
-        int l = Math.max(1, Math.round((float)j * f));
-        BufferedImage bufferedimage = new BufferedImage(k, l, 2);
-        Graphics2D graphics2d = bufferedimage.createGraphics();
-        graphics2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        graphics2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-        graphics2d.drawImage(var0, 0, 0, k, l, null);
-        graphics2d.dispose();
-        return bufferedimage;
+    private static BufferedImage downscale(BufferedImage image) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        float f = Math.min(1.0F, 1024.0F / (float)Math.max(width, height));
+        int k = Math.max(1, Math.round((float)width * f));
+        int l = Math.max(1, Math.round((float)height * f));
+        BufferedImage image2 = new BufferedImage(k, l, 2);
+        Graphics2D graphics = image2.createGraphics();
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        graphics.drawImage(image, 0, 0, k, l, null);
+        graphics.dispose();
+        return image2;
     }
 
-    private static float[] priv_loa(Decorations.Hovered var0, float var1, float var2) {
-        float f = 300.0F * var0.floatValue;
-        float f1 = f * var0.aspect;
-        return new float[]{var1 - f1 - 10.0F + var0.floatValue2, var2 - f - 10.0F + var0.floatValue3, f1, f};
+    private static float[] decorationBounds(Decorations.Hovered hovered, float halfFramebufferWidth, float halfFramebufferHeight) {
+        float f = 300.0F * hovered.floatValue;
+        float f1 = f * hovered.aspect;
+        return new float[]{halfFramebufferWidth - f1 - 10.0F + hovered.floatValue2, halfFramebufferHeight - f - 10.0F + hovered.floatValue3, f1, f};
     }
 
-    private static void priv_uoa(Decorations.Hovered var0) {
-        String s = var0.text;
-        var0.flag = Boolean.parseBoolean(PROPERTIES.getProperty(s + ".on", "false"));
-        String s1 = var0.text;
-        var0.floatValue = Math.clamp(priv_voa(s1 + ".size", 0.3F), 0.2F, 1.5F);
-        String s2 = var0.text;
-        var0.floatValue2 = Math.clamp(priv_voa(s2 + ".x", 0.0F), -3000.0F, 10.0F);
-        String s3 = var0.text;
-        var0.floatValue3 = Math.clamp(priv_voa(s3 + ".y", 0.0F), -3000.0F, 10.0F);
+    private static void loadProperties(Decorations.Hovered hovered) {
+        String text = hovered.text;
+        hovered.on = Boolean.parseBoolean(PROPERTIES.getProperty(text + ".on", "false"));
+        String text2 = hovered.text;
+        hovered.floatValue = Math.clamp(floatProperty(text2 + ".size", 0.3F), 0.2F, 1.5F);
+        String text3 = hovered.text;
+        hovered.floatValue2 = Math.clamp(floatProperty(text3 + ".x", 0.0F), -3000.0F, 10.0F);
+        String text4 = hovered.text;
+        hovered.floatValue3 = Math.clamp(floatProperty(text4 + ".y", 0.0F), -3000.0F, 10.0F);
     }
 
-    private static void priv_ioa() {
+    private static void loadDecorations() {
         if (!flag) {
             flag = true;
             ALL.add(new Decorations.Hovered("nerd", "Nerd", Identifier.of("client", "textures/menu/decor/nerd.png"), 1.0F, null));
             ALL.add(new Decorations.Hovered("horse", "Horse", Identifier.of("client", "textures/menu/decor/horse.png"), 0.91276866F, null));
             ALL.add(new Decorations.Hovered("cat", "Cat", Identifier.of("client", "textures/menu/decor/cat.png"), 0.9756098F, null));
             if (Files.isRegularFile(PATH)) {
-                try (InputStream inputstream = Files.newInputStream(PATH)) {
-                    PROPERTIES.load(inputstream);
-                } catch (IOException | IllegalArgumentException var5) {
-                    PrintStream printstream = System.out;
-                    String s = String.valueOf(var5);
-                    printstream.println("[zelesta] decoration places unreadable: " + s);
+                try (InputStream input = Files.newInputStream(PATH)) {
+                    PROPERTIES.load(input);
+                } catch (IOException | IllegalArgumentException exception) {
+                    PrintStream out = System.out;
+                    String s = String.valueOf(exception);
+                    out.println("[zelesta] decoration places unreadable: " + s);
                 }
             }
 
-            for (Decorations.Hovered decorations$hovered : ALL) {
-                priv_uoa(decorations$hovered);
+            for (Decorations.Hovered hovered : ALL) {
+                loadProperties(hovered);
             }
 
             rescan();
         }
     }
 
-    public static void hover(Decorations.Hovered var0) {
-        hovered = var0;
+    public static void hover(Decorations.Hovered hovered2) {
+        hovered = hovered2;
     }
 
-    public static void toggle(Decorations.Hovered var0) {
-        var0.flag = !var0.flag;
+    public static void toggle(Decorations.Hovered text) {
+        text.on = !text.on;
         save();
     }
 
     public static int shown() {
         int i = 0;
 
-        for (Decorations.Hovered decorations$hovered : all()) {
-            if (decorations$hovered.flag) {
+        for (Decorations.Hovered hovered : all()) {
+            if (hovered.on) {
                 i++;
             }
         }
@@ -451,26 +451,26 @@ public final class Decorations {
         return hovered;
     }
 
-    public static void upload(Consumer<String> var0) {
+    public static void upload(Consumer<String> consumer) {
         if (ATOMIC_BOOLEAN.compareAndSet(false, true)) {
             Thread.ofPlatform().daemon().name("zelesta-decor-pick").start(() -> {
                 try {
-                    String s = priv_foa();
-                    if (s == null || s.isBlank()) {
+                    String imageFile = chooseImageFile();
+                    if (imageFile == null || imageFile.isBlank()) {
                         return;
                     }
 
-                    BufferedImage bufferedimage = priv_woa(CustomPictures.read(Path.of(s)));
-                    Path path = priv_poa(bufferedimage, Path.of(s).getFileName().toString());
+                    BufferedImage saved = downscale(CustomPictures.read(Path.of(imageFile)));
+                    Path path = saveDecorationImage(saved, Path.of(imageFile).getFileName().toString());
                     MinecraftClient.getInstance().execute(() -> {
-                        priv_ooa(path, bufferedimage, true);
+                        registerDecoration(path, saved, true);
                         save();
                     });
-                } catch (IOException var8) {
-                    priv_goa(var0, var8.getMessage());
+                } catch (IOException ioException) {
+                    reportFailure(consumer, ioException.getMessage());
                     return;
-                } catch (RuntimeException | OutOfMemoryError var9) {
-                    priv_goa(var0, "This file could not be read as a picture.");
+                } catch (RuntimeException | OutOfMemoryError throwable) {
+                    reportFailure(consumer, "This file could not be read as a picture.");
                     return;
                 } finally {
                     ATOMIC_BOOLEAN.set(false);
@@ -482,10 +482,10 @@ public final class Decorations {
     public static void openFolder() {
         try {
             Files.createDirectories(FOLDER);
-        } catch (IOException var3) {
-            PrintStream printstream = System.out;
-            String s = String.valueOf(var3);
-            printstream.println("[zelesta] decoration folder not created: " + s);
+        } catch (IOException ioException) {
+            PrintStream out = System.out;
+            String s = String.valueOf(ioException);
+            out.println("[zelesta] decoration folder not created: " + s);
             return;
         }
 
@@ -503,17 +503,17 @@ public final class Decorations {
         private final Identifier texture;
         private final float aspect;
         private final Path path;
-        private boolean flag;
+        private boolean on;
         private float floatValue = 0.3F;
         private float floatValue2;
         private float floatValue3;
 
-        private Hovered(String var1, String var2, Identifier var3, float var4, Path var5) {
-            this.text = var1;
-            this.name = var2;
-            this.texture = var3;
-            this.aspect = var4;
-            this.path = var5;
+        private Hovered(String text, String name, Identifier texture, float aspect, Path path) {
+            this.text = text;
+            this.name = name;
+            this.texture = texture;
+            this.aspect = aspect;
+            this.path = path;
         }
 
         public String name() {
@@ -521,7 +521,7 @@ public final class Decorations {
         }
 
         public boolean on() {
-            return this.flag;
+            return this.on;
         }
 
         public Identifier texture() {

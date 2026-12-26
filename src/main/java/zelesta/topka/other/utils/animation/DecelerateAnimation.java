@@ -8,12 +8,12 @@ import zelesta.topka.other.utils.render.Easings;
 public class DecelerateAnimation extends Animation {
     private static final float FLOAT_VALUE = 1.5F;
 
-    public DecelerateAnimation(int var1, double var2) {
-        super(Math.round((float)var1 * 1.5F), var2);
+    public DecelerateAnimation(int var1, double endPoint) {
+        super(Math.round((float)var1 * 1.5F), endPoint);
     }
 
-    public DecelerateAnimation(int var1, double var2, Direction var4) {
-        super(Math.round((float)var1 * 1.5F), var2, var4);
+    public DecelerateAnimation(int var1, double endPoint, Direction direction) {
+        super(Math.round((float)var1 * 1.5F), endPoint, direction);
     }
 
     @Override
@@ -22,7 +22,7 @@ public class DecelerateAnimation extends Animation {
     }
 
     @Override
-    public double getEquation(double var1) {
-        return Easings.IOS.ease(Math.min(var1 / (double)this.duration, 1.0));
+    public double getEquation(double timePassed) {
+        return Easings.IOS.ease(Math.min(timePassed / (double)this.duration, 1.0));
     }
 }

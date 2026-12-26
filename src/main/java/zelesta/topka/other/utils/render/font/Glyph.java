@@ -18,18 +18,18 @@ public class Glyph {
     public final float u1;
     public final float v1;
 
-    public Glyph(int var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, float var10) {
-        this.id = var1;
-        this.x = var2;
-        this.y = var3;
-        this.width = var4;
-        this.height = var5;
-        this.xOffset = var6;
-        this.yOffset = var7;
-        this.xAdvance = var8;
-        this.u0 = var2 / var9;
-        this.v0 = var3 / var10;
-        this.u1 = (var2 + var4) / var9;
-        this.v1 = (var3 + var5) / var10;
+    public Glyph(int id, float x, float y, float width, float height, float xOffset, float yOffset, float xAdvance, float atlasWidth, float atlasHeight) {
+        this.id = id;
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
+        this.xOffset = xOffset;
+        this.yOffset = yOffset;
+        this.xAdvance = xAdvance;
+        this.u0 = x / atlasWidth;
+        this.v0 = y / atlasHeight;
+        this.u1 = (x + width) / atlasWidth;
+        this.v1 = (y + height) / atlasHeight;
     }
 }

@@ -48,10 +48,10 @@ public final class MicrosoftAuth {
         return new MicrosoftAuth.Begin();
     }
 
-    public static String describe(String var0) {
-        String s = var0 == null ? "" : var0;
+    public static String describe(String message) {
+        String message2 = message == null ? "" : message;
 
-        return switch (s) {
+        return switch (message2) {
             case "expired_token" -> "Sign-in took too long. Try again.";
             case "authorization_declined", "access_denied" -> "Sign-in was declined in the browser.";
             case "GAME_NOT_OWNED" -> "This Microsoft account doesn't own Minecraft.";
@@ -61,41 +61,41 @@ public final class MicrosoftAuth {
             case "CHILD_ACCOUNT_NEEDS_FAMILY" -> "A parent must add this account to a Microsoft family group.";
             case "MICROSOFT_REAUTH_REQUIRED" -> "This saved sign-in expired. Remove the account and add it again.";
             case "NETWORK" -> "Couldn't reach Microsoft. Check your connection.";
-            default -> "Microsoft sign-in failed (" + var0 + ").";
+            default -> "Microsoft sign-in failed (" + message + ").";
         };
     }
 
-    private static JsonObject priv_qnt(String var0) {
+    private static JsonObject parseObject(String text) {
         try {
-            JsonElement jsonelement = JsonParser.parseString(var0);
-            return jsonelement.isJsonObject() ? jsonelement.getAsJsonObject() : new JsonObject();
-        } catch (RuntimeException var2) {
+            JsonElement jsonElement = JsonParser.parseString(text);
+            return jsonElement.isJsonObject() ? jsonElement.getAsJsonObject() : new JsonObject();
+        } catch (RuntimeException runtimeException) {
             return new JsonObject();
         }
     }
 
-    private static JsonObject priv_hnt(String var0, JsonObject var1, boolean var2) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
-        HttpResponse httpresponse = priv_dnt(
-            HttpRequest.newBuilder(URI.create(var0))
+    private static JsonObject postJson(String text, JsonObject json, boolean var2) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
+        HttpResponse response = send(
+            HttpRequest.newBuilder(URI.create(text))
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json")
                 .timeout(Duration.ofSeconds(15L))
-                .POST(BodyPublishers.ofString(var1.toString()))
+                .POST(BodyPublishers.ofString(json.toString()))
                 .build()
         );
-        JsonObject jsonobject = priv_qnt((String)httpresponse.body());
-        if (httpresponse.statusCode() >= 400 && (!var2 || !jsonobject.has("XErr"))) {
-            throw new MicrosoftAuth.Inner_ig(priv_rnt(jsonobject, httpresponse.statusCode()));
+        JsonObject json2 = parseObject((String)response.body());
+        if (response.statusCode() >= 400 && (!var2 || !json2.has("XErr"))) {
+            throw new MicrosoftAuth.Inner_ig(errorCode(json2, response.statusCode()));
         } else {
-            return jsonobject;
+            return json2;
         }
     }
 
-    private static String priv_rnt(JsonObject var0, int var1) {
-        return var0.has("error") && var0.get("error").isJsonPrimitive() ? var0.get("error").getAsString() : "HTTP_" + var1;
+    private static String errorCode(JsonObject json, int var1) {
+        return json.has("error") && json.get("error").isJsonPrimitive() ? json.get("error").getAsString() : "HTTP_" + var1;
     }
 
-    private static String priv_tnt(boolean var0) {
+    private static String resultPage(boolean var0) {
         String s = var0 ? "You're signed in" : "Sign-in didn't finish";
         String s1 = var0 ? "Go back to Zelesta. You can close this tab." : "Go back to Zelesta and try again.";
         return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Zelesta</title><style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0e0e11;color:#ececf1;font-family:Segoe UI,system-ui,sans-serif}div{text-align:center}h1{font-size:22px;font-weight:600;margin:0 0 8px}p{margin:0;color:#9a9aa6;font-size:14px}</style></head><body><div><h1>"
@@ -105,13 +105,13 @@ public final class MicrosoftAuth {
             + "</p></div></body></html>";
     }
 
-    public static Account renew(Account var0) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
-        if (var0.refreshToken().isBlank()) {
+    public static Account renew(Account account) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
+        if (account.refreshToken().isBlank()) {
             throw new MicrosoftAuth.Inner_ig("MICROSOFT_REAUTH_REQUIRED");
         } else {
             try {
-                MicrosoftAuth.Data_ef microsoftauth$data_ef = priv_cnt(
-                    priv_knt(
+                MicrosoftAuth.Data_ef data = toTokens(
+                    postForm(
                         "https://login.live.com/oauth20_token.srf",
                         Map.of(
                             "grant_type",
@@ -119,159 +119,159 @@ public final class MicrosoftAuth {
                             "client_id",
                             TEXT,
                             "refresh_token",
-                            var0.refreshToken(),
+                            account.refreshToken(),
                             "scope",
                             "XboxLive.signin XboxLive.offline_access"
                         )
                     )
                 );
-                return priv_jnt(microsoftauth$data_ef, var0.refreshToken());
-            } catch (MicrosoftAuth.Inner_ig var2) {
-                if ("invalid_grant".equals(var2.getMessage())) {
+                return loginWithXbox(data, account.refreshToken());
+            } catch (MicrosoftAuth.Inner_ig inner) {
+                if ("invalid_grant".equals(inner.getMessage())) {
                     throw new MicrosoftAuth.Inner_ig("MICROSOFT_REAUTH_REQUIRED");
                 } else {
-                    throw var2;
+                    throw inner;
                 }
             }
         }
     }
 
-    private static JsonObject priv_knt(String var0, Map<String, String> var1) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
-        LinkedHashMap<String, String> linkedhashmap = new LinkedHashMap<>(var1);
-        StringBuilder stringbuilder = new StringBuilder();
+    private static JsonObject postForm(String text, Map<String, String> map) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
+        LinkedHashMap<String, String> map2 = new LinkedHashMap<>(map);
+        StringBuilder builder = new StringBuilder();
 
-        for (Entry entry : linkedhashmap.entrySet()) {
-            if (!stringbuilder.isEmpty()) {
-                stringbuilder.append('&');
+        for (Entry entry : map2.entrySet()) {
+            if (!builder.isEmpty()) {
+                builder.append('&');
             }
 
-            stringbuilder.append(URLEncoder.encode((String)entry.getKey(), StandardCharsets.UTF_8))
+            builder.append(URLEncoder.encode((String)entry.getKey(), StandardCharsets.UTF_8))
                 .append('=')
                 .append(URLEncoder.encode((String)entry.getValue(), StandardCharsets.UTF_8));
         }
 
-        HttpResponse httpresponse = priv_dnt(
-            HttpRequest.newBuilder(URI.create(var0))
+        HttpResponse response = send(
+            HttpRequest.newBuilder(URI.create(text))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .header("Accept", "application/json")
                 .timeout(Duration.ofSeconds(15L))
-                .POST(BodyPublishers.ofString(stringbuilder.toString()))
+                .POST(BodyPublishers.ofString(builder.toString()))
                 .build()
         );
-        JsonObject jsonobject = priv_qnt((String)httpresponse.body());
-        if (httpresponse.statusCode() >= 400) {
-            throw new MicrosoftAuth.Inner_ig(priv_rnt(jsonobject, httpresponse.statusCode()));
+        JsonObject json = parseObject((String)response.body());
+        if (response.statusCode() >= 400) {
+            throw new MicrosoftAuth.Inner_ig(errorCode(json, response.statusCode()));
         } else {
-            return jsonobject;
+            return json;
         }
     }
 
-    private static Account priv_jnt(MicrosoftAuth.Data_ef var0, String var1) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("AuthMethod", "RPS");
-        jsonobject.addProperty("SiteName", "user.auth.xboxlive.com");
-        String s4 = var0.access();
-        jsonobject.addProperty("RpsTicket", "d=" + s4);
-        JsonObject jsonobject1 = new JsonObject();
-        jsonobject1.add("Properties", jsonobject);
-        jsonobject1.addProperty("RelyingParty", "http://auth.xboxlive.com");
-        jsonobject1.addProperty("TokenType", "JWT");
-        JsonObject jsonobject2 = priv_hnt("https://user.auth.xboxlive.com/user/authenticate", jsonobject1, false);
-        String s = jsonobject2.get("Token").getAsString();
-        String s1 = jsonobject2.getAsJsonObject("DisplayClaims").getAsJsonArray("xui").get(0).getAsJsonObject().get("uhs").getAsString();
-        JsonArray jsonarray = new JsonArray();
-        jsonarray.add(s);
-        JsonObject jsonobject3 = new JsonObject();
-        jsonobject3.addProperty("SandboxId", "RETAIL");
-        jsonobject3.add("UserTokens", jsonarray);
-        JsonObject jsonobject4 = new JsonObject();
-        jsonobject4.add("Properties", jsonobject3);
-        jsonobject4.addProperty("RelyingParty", "rp://api.minecraftservices.com/");
-        jsonobject4.addProperty("TokenType", "JWT");
-        JsonObject jsonobject5 = priv_hnt("https://xsts.auth.xboxlive.com/xsts/authorize", jsonobject4, true);
-        if (jsonobject5.has("XErr")) {
-            long j = jsonobject5.get("XErr").getAsLong();
+    private static Account loginWithXbox(MicrosoftAuth.Data_ef data, String text) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
+        JsonObject properties = new JsonObject();
+        properties.addProperty("AuthMethod", "RPS");
+        properties.addProperty("SiteName", "user.auth.xboxlive.com");
+        String s4 = data.access();
+        properties.addProperty("RpsTicket", "d=" + s4);
+        JsonObject json = new JsonObject();
+        json.add("Properties", properties);
+        json.addProperty("RelyingParty", "http://auth.xboxlive.com");
+        json.addProperty("TokenType", "JWT");
+        JsonObject json2 = postJson("https://user.auth.xboxlive.com/user/authenticate", json, false);
+        String token = json2.get("Token").getAsString();
+        String uhs = json2.getAsJsonObject("DisplayClaims").getAsJsonArray("xui").get(0).getAsJsonObject().get("uhs").getAsString();
+        JsonArray userTokens = new JsonArray();
+        userTokens.add(token);
+        JsonObject properties2 = new JsonObject();
+        properties2.addProperty("SandboxId", "RETAIL");
+        properties2.add("UserTokens", userTokens);
+        JsonObject json3 = new JsonObject();
+        json3.add("Properties", properties2);
+        json3.addProperty("RelyingParty", "rp://api.minecraftservices.com/");
+        json3.addProperty("TokenType", "JWT");
+        JsonObject json4 = postJson("https://xsts.auth.xboxlive.com/xsts/authorize", json3, true);
+        if (json4.has("XErr")) {
+            long xErr = json4.get("XErr").getAsLong();
             throw new MicrosoftAuth.Inner_ig(
-                j == 2148916233L
+                xErr == 2148916233L
                     ? "NO_XBOX_ACCOUNT"
                     : (
-                        j == 2148916235L
+                        xErr == 2148916235L
                             ? "XBOX_UNAVAILABLE_IN_REGION"
                             : (
-                                j != 2148916236L && j != 2148916237L
-                                    ? (j == 2148916238L ? "CHILD_ACCOUNT_NEEDS_FAMILY" : "XSTS_ERROR_" + j)
+                                xErr != 2148916236L && xErr != 2148916237L
+                                    ? (xErr == 2148916238L ? "CHILD_ACCOUNT_NEEDS_FAMILY" : "XSTS_ERROR_" + xErr)
                                     : "ADULT_VERIFICATION_REQUIRED"
                             )
                     )
             );
         } else {
-            JsonObject jsonobject6 = new JsonObject();
-            String s5 = jsonobject5.get("Token").getAsString();
-            jsonobject6.addProperty("identityToken", "XBL3.0 x=" + s1 + ";" + s5);
-            JsonObject jsonobject7 = priv_hnt("https://api.minecraftservices.com/authentication/login_with_xbox", jsonobject6, false);
-            String s2 = jsonobject7.get("access_token").getAsString();
-            long i = System.currentTimeMillis() + jsonobject7.get("expires_in").getAsLong() * 1000L;
-            HttpResponse httpresponse = priv_dnt(
+            JsonObject json5 = new JsonObject();
+            String token2 = json4.get("Token").getAsString();
+            json5.addProperty("identityToken", "XBL3.0 x=" + uhs + ";" + token2);
+            JsonObject json6 = postJson("https://api.minecraftservices.com/authentication/login_with_xbox", json5, false);
+            String accessToken = json6.get("access_token").getAsString();
+            long accessExpiresAt = System.currentTimeMillis() + json6.get("expires_in").getAsLong() * 1000L;
+            HttpResponse response = send(
                 HttpRequest.newBuilder(URI.create("https://api.minecraftservices.com/minecraft/profile"))
-                    .header("Authorization", "Bearer " + s2)
+                    .header("Authorization", "Bearer " + accessToken)
                     .header("Accept", "application/json")
                     .timeout(Duration.ofSeconds(15L))
                     .GET()
                     .build()
             );
-            if (httpresponse.statusCode() == 404) {
+            if (response.statusCode() == 404) {
                 throw new MicrosoftAuth.Inner_ig("GAME_NOT_OWNED");
             } else {
-                JsonObject jsonobject8 = priv_qnt((String)httpresponse.body());
-                if (httpresponse.statusCode() >= 400) {
-                    throw new MicrosoftAuth.Inner_ig(priv_rnt(jsonobject8, httpresponse.statusCode()));
+                JsonObject json7 = parseObject((String)response.body());
+                if (response.statusCode() >= 400) {
+                    throw new MicrosoftAuth.Inner_ig(errorCode(json7, response.statusCode()));
                 } else {
-                    String s3 = "";
-                    boolean flag = false;
-                    if (jsonobject8.has("skins")) {
-                        for (JsonElement jsonelement : jsonobject8.getAsJsonArray("skins")) {
-                            JsonObject jsonobject9 = jsonelement.getAsJsonObject();
-                            if (jsonobject9.has("state") && "ACTIVE".equals(jsonobject9.get("state").getAsString()) && jsonobject9.has("url")) {
-                                s3 = jsonobject9.get("url").getAsString();
-                                flag = jsonobject9.has("variant") && "SLIM".equalsIgnoreCase(jsonobject9.get("variant").getAsString());
+                    String url = "";
+                    boolean slim = false;
+                    if (json7.has("skins")) {
+                        for (JsonElement skin : json7.getAsJsonArray("skins")) {
+                            JsonObject skin2 = skin.getAsJsonObject();
+                            if (skin2.has("state") && "ACTIVE".equals(skin2.get("state").getAsString()) && skin2.has("url")) {
+                                url = skin2.get("url").getAsString();
+                                slim = skin2.has("variant") && "SLIM".equalsIgnoreCase(skin2.get("variant").getAsString());
                             }
                         }
                     }
 
-                    String s6 = jsonobject8.get("id").getAsString().replace("-", "");
+                    String s6 = json7.get("id").getAsString().replace("-", "");
                     UUID uuid = new UUID(Long.parseUnsignedLong(s6.substring(0, 16), 16), Long.parseUnsignedLong(s6.substring(16), 16));
-                    String s7 = var0.refresh().isBlank() ? var1 : var0.refresh();
-                    return new Account(true, jsonobject8.get("name").getAsString(), uuid, s7, s2, i, s3, flag);
+                    String refreshToken = data.refresh().isBlank() ? text : data.refresh();
+                    return new Account(true, json7.get("name").getAsString(), uuid, refreshToken, accessToken, accessExpiresAt, url, slim);
                 }
             }
         }
     }
 
-    private static Map<String, String> priv_bnt(String var0) {
-        HashMap hashmap = new HashMap();
-        int i = var0.indexOf(63);
-        if (i < 0) {
-            return hashmap;
+    private static Map<String, String> parseQuery(String text) {
+        HashMap map = new HashMap();
+        int index = text.indexOf(63);
+        if (index < 0) {
+            return map;
         } else {
-            for (String s : var0.substring(i + 1).split("&")) {
-                int j = s.indexOf(61);
-                if (j > 0) {
-                    hashmap.put(URLDecoder.decode(s.substring(0, j), StandardCharsets.UTF_8), URLDecoder.decode(s.substring(j + 1), StandardCharsets.UTF_8));
+            for (String s : text.substring(index + 1).split("&")) {
+                int index2 = s.indexOf(61);
+                if (index2 > 0) {
+                    map.put(URLDecoder.decode(s.substring(0, index2), StandardCharsets.UTF_8), URLDecoder.decode(s.substring(index2 + 1), StandardCharsets.UTF_8));
                 }
             }
 
-            return hashmap;
+            return map;
         }
     }
 
-    private static MicrosoftAuth.Data_ef priv_cnt(JsonObject var0) {
-        return new MicrosoftAuth.Data_ef(var0.get("access_token").getAsString(), var0.has("refresh_token") ? var0.get("refresh_token").getAsString() : "");
+    private static MicrosoftAuth.Data_ef toTokens(JsonObject json) {
+        return new MicrosoftAuth.Data_ef(json.get("access_token").getAsString(), json.has("refresh_token") ? json.get("refresh_token").getAsString() : "");
     }
 
-    private static HttpResponse<String> priv_dnt(HttpRequest var0) throws InterruptedException, MicrosoftAuth.Inner_ig {
+    private static HttpResponse<String> send(HttpRequest request) throws InterruptedException, MicrosoftAuth.Inner_ig {
         try {
-            return HTTP_CLIENT.send(var0, BodyHandlers.ofString());
-        } catch (IOException var2) {
+            return HTTP_CLIENT.send(request, BodyHandlers.ofString());
+        } catch (IOException ioException) {
             throw new MicrosoftAuth.Inner_ig("NETWORK");
         }
     }
@@ -287,15 +287,15 @@ public final class MicrosoftAuth {
             byte[] abyte = new byte[16];
             new SecureRandom().nextBytes(abyte);
             this.text = HexFormat.of().formatHex(abyte);
-            int j = this.serverSocket.getLocalPort();
+            int localPort = this.serverSocket.getLocalPort();
             String s = MicrosoftAuth.TEXT_2;
-            this.text2 = "http://localhost:" + j + s;
+            this.text2 = "http://localhost:" + localPort + s;
         }
 
         public String url() {
             String s4 = URLEncoder.encode(MicrosoftAuth.TEXT, StandardCharsets.UTF_8);
             String s5 = URLEncoder.encode("XboxLive.signin XboxLive.offline_access", StandardCharsets.UTF_8).replace("+", "%20");
-            String s3 = this.text;
+            String text = this.text;
             String s2 = this.text2;
             return "https://login.live.com/oauth20_authorize.srf?client_id="
                 + s4
@@ -304,7 +304,7 @@ public final class MicrosoftAuth {
                 + "&redirect_uri="
                 + s2
                 + "&state="
-                + s3
+                + text
                 + "&prompt=select_account";
         }
 
@@ -313,58 +313,58 @@ public final class MicrosoftAuth {
             this.serverSocket.close();
         }
 
-        public Account finish(BooleanSupplier var1) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
+        public Account finish(BooleanSupplier booleanSupplier) throws IOException, InterruptedException, MicrosoftAuth.Inner_ig {
             long i = System.currentTimeMillis() + 300000L;
 
             while (System.currentTimeMillis() < i) {
-                if (var1.getAsBoolean()) {
+                if (booleanSupplier.getAsBoolean()) {
                     throw new MicrosoftAuth.Inner_ig("CANCELLED");
                 }
 
                 Socket socket;
                 try {
                     socket = this.serverSocket.accept();
-                } catch (SocketTimeoutException var11) {
+                } catch (SocketTimeoutException socketTimeoutException) {
                     continue;
                 }
 
-                Socket socket1 = socket;
+                Socket socket2 = socket;
 
-                Map map;
+                Map callback;
                 try {
                     socket.setSoTimeout(5000);
-                    map = this.priv_pns(socket);
-                } catch (Throwable var10) {
+                    callback = this.readCallback(socket);
+                } catch (Throwable throwable) {
                     if (socket != null) {
                         try {
-                            socket1.close();
-                        } catch (Throwable var9) {
-                            var10.addSuppressed(var9);
+                            socket2.close();
+                        } catch (Throwable throwable2) {
+                            throwable.addSuppressed(throwable2);
                         }
                     }
 
-                    throw var10;
+                    throw throwable;
                 }
 
                 if (socket != null) {
                     socket.close();
                 }
 
-                if (map != null) {
-                    if (map.containsKey("error")) {
-                        throw new MicrosoftAuth.Inner_ig((String)map.get("error"));
+                if (callback != null) {
+                    if (callback.containsKey("error")) {
+                        throw new MicrosoftAuth.Inner_ig((String)callback.get("error"));
                     }
 
-                    String s = (String)map.get("code");
+                    String s = (String)callback.get("code");
                     if (s != null && !s.isBlank()) {
-                        LinkedHashMap linkedhashmap = new LinkedHashMap();
-                        linkedhashmap.put("client_id", MicrosoftAuth.TEXT);
-                        linkedhashmap.put("code", s);
-                        linkedhashmap.put("grant_type", "authorization_code");
-                        linkedhashmap.put("redirect_uri", this.text2);
-                        linkedhashmap.put("scope", "XboxLive.signin XboxLive.offline_access");
-                        return MicrosoftAuth.priv_jnt(
-                            MicrosoftAuth.priv_cnt(MicrosoftAuth.priv_knt("https://login.live.com/oauth20_token.srf", linkedhashmap)), ""
+                        LinkedHashMap map = new LinkedHashMap();
+                        map.put("client_id", MicrosoftAuth.TEXT);
+                        map.put("code", s);
+                        map.put("grant_type", "authorization_code");
+                        map.put("redirect_uri", this.text2);
+                        map.put("scope", "XboxLive.signin XboxLive.offline_access");
+                        return MicrosoftAuth.loginWithXbox(
+                            MicrosoftAuth.toTokens(MicrosoftAuth.postForm("https://login.live.com/oauth20_token.srf", map)), ""
                         );
                     }
 
@@ -375,40 +375,40 @@ public final class MicrosoftAuth {
             throw new MicrosoftAuth.Inner_ig("expired_token");
         }
 
-        private Map<String, String> priv_pns(Socket var1) throws IOException {
-            BufferedReader bufferedreader = new BufferedReader(new InputStreamReader(var1.getInputStream(), StandardCharsets.ISO_8859_1));
-            String s = bufferedreader.readLine();
+        private Map<String, String> readCallback(Socket socket) throws IOException {
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.ISO_8859_1));
+            String line = bufferedReader.readLine();
 
-            String s1;
+            String line2;
             do {
-                s1 = bufferedreader.readLine();
-            } while (s1 != null && !s1.isEmpty());
+                line2 = bufferedReader.readLine();
+            } while (line2 != null && !line2.isEmpty());
 
-            String[] astring = s == null ? new String[0] : s.split(" ");
-            Map map = null;
+            String[] astring = line == null ? new String[0] : line.split(" ");
+            Map query = null;
             if (astring.length >= 2 && astring[0].equals("GET") && astring[1].startsWith(MicrosoftAuth.TEXT_2)) {
-                Map map1 = MicrosoftAuth.priv_bnt(astring[1]);
-                if (this.text.equals(map1.get("state")) && (map1.containsKey("code") || map1.containsKey("error"))) {
-                    map = map1;
+                Map query2 = MicrosoftAuth.parseQuery(astring[1]);
+                if (this.text.equals(query2.get("state")) && (query2.containsKey("code") || query2.containsKey("error"))) {
+                    query = query2;
                 }
             }
 
-            boolean flag = map != null && map.containsKey("code");
-            byte[] abyte = (map == null ? "" : MicrosoftAuth.priv_tnt(flag)).getBytes(StandardCharsets.UTF_8);
-            OutputStream outputstream = var1.getOutputStream();
-            String s3 = map == null ? "404 Not Found" : "200 OK";
-            int i = abyte.length;
-            outputstream.write(
+            boolean flag = query != null && query.containsKey("code");
+            byte[] bytes = (query == null ? "" : MicrosoftAuth.resultPage(flag)).getBytes(StandardCharsets.UTF_8);
+            OutputStream outputStream = socket.getOutputStream();
+            String s3 = query == null ? "404 Not Found" : "200 OK";
+            int byteCount = bytes.length;
+            outputStream.write(
                 ("HTTP/1.1 "
                         + s3
                         + "\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Length: "
-                        + i
+                        + byteCount
                         + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n")
                     .getBytes(StandardCharsets.ISO_8859_1)
             );
-            outputstream.write(abyte);
-            outputstream.flush();
-            return map;
+            outputStream.write(bytes);
+            outputStream.flush();
+            return query;
         }
     }
 
@@ -418,8 +418,8 @@ public final class MicrosoftAuth {
 
     @Environment(EnvType.CLIENT)
     public static final class Inner_ig extends Exception {
-        public Inner_ig(String var1) {
-            super(var1);
+        public Inner_ig(String text) {
+            super(text);
         }
     }
 }

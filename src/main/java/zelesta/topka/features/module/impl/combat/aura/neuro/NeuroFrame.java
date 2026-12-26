@@ -49,60 +49,60 @@ public record NeuroFrame(
     public static final int TARGET_GLIDING = 32768;
     public static final int TARGET_YAW_KNOWN = 65536;
 
-    public void write(DataOutputStream var1) throws IOException {
-        var1.writeInt(this.tick);
-        var1.writeInt(this.targetId);
-        var1.writeDouble(this.playerX);
-        var1.writeDouble(this.playerY);
-        var1.writeDouble(this.playerZ);
-        var1.writeFloat(this.eyeHeight);
-        var1.writeFloat(this.yaw);
-        var1.writeFloat(this.pitch);
-        var1.writeFloat(this.velocityX);
-        var1.writeFloat(this.velocityY);
-        var1.writeFloat(this.velocityZ);
-        var1.writeFloat(this.fallDistance);
-        var1.writeFloat(this.cooldown);
-        var1.writeInt(this.hurt);
-        var1.writeInt(this.flags);
-        var1.writeDouble(this.targetX);
-        var1.writeDouble(this.targetY);
-        var1.writeDouble(this.targetZ);
-        var1.writeFloat(this.targetWidth);
-        var1.writeFloat(this.targetHeight);
-        var1.writeInt(this.targetHurt);
-        var1.writeFloat(this.targetYaw);
+    public void write(DataOutputStream dataOutputStream) throws IOException {
+        dataOutputStream.writeInt(this.tick);
+        dataOutputStream.writeInt(this.targetId);
+        dataOutputStream.writeDouble(this.playerX);
+        dataOutputStream.writeDouble(this.playerY);
+        dataOutputStream.writeDouble(this.playerZ);
+        dataOutputStream.writeFloat(this.eyeHeight);
+        dataOutputStream.writeFloat(this.yaw);
+        dataOutputStream.writeFloat(this.pitch);
+        dataOutputStream.writeFloat(this.velocityX);
+        dataOutputStream.writeFloat(this.velocityY);
+        dataOutputStream.writeFloat(this.velocityZ);
+        dataOutputStream.writeFloat(this.fallDistance);
+        dataOutputStream.writeFloat(this.cooldown);
+        dataOutputStream.writeInt(this.hurt);
+        dataOutputStream.writeInt(this.flags);
+        dataOutputStream.writeDouble(this.targetX);
+        dataOutputStream.writeDouble(this.targetY);
+        dataOutputStream.writeDouble(this.targetZ);
+        dataOutputStream.writeFloat(this.targetWidth);
+        dataOutputStream.writeFloat(this.targetHeight);
+        dataOutputStream.writeInt(this.targetHurt);
+        dataOutputStream.writeFloat(this.targetYaw);
     }
 
-    public static NeuroFrame read(DataInputStream var0, boolean var1) throws IOException {
+    public static NeuroFrame read(DataInputStream in, boolean hasTargetYaw) throws IOException {
         return new NeuroFrame(
-            var0.readInt(),
-            var0.readInt(),
-            var0.readDouble(),
-            var0.readDouble(),
-            var0.readDouble(),
-            var0.readFloat(),
-            var0.readFloat(),
-            var0.readFloat(),
-            var0.readFloat(),
-            var0.readFloat(),
-            var0.readFloat(),
-            var0.readFloat(),
-            var0.readFloat(),
-            var0.readInt(),
-            var0.readInt(),
-            var0.readDouble(),
-            var0.readDouble(),
-            var0.readDouble(),
-            var0.readFloat(),
-            var0.readFloat(),
-            var0.readInt(),
-            var1 ? var0.readFloat() : 0.0F
+            in.readInt(),
+            in.readInt(),
+            in.readDouble(),
+            in.readDouble(),
+            in.readDouble(),
+            in.readFloat(),
+            in.readFloat(),
+            in.readFloat(),
+            in.readFloat(),
+            in.readFloat(),
+            in.readFloat(),
+            in.readFloat(),
+            in.readFloat(),
+            in.readInt(),
+            in.readInt(),
+            in.readDouble(),
+            in.readDouble(),
+            in.readDouble(),
+            in.readFloat(),
+            in.readFloat(),
+            in.readInt(),
+            hasTargetYaw ? in.readFloat() : 0.0F
         );
     }
 
     public NeuroFrame mirrored() {
-        int i = this.flags & -49 | (this.has(16) ? 32 : 0) | (this.has(32) ? 16 : 0);
+        int flags = this.flags & -49 | (this.has(16) ? 32 : 0) | (this.has(32) ? 16 : 0);
         return new NeuroFrame(
             this.tick,
             this.targetId,
@@ -118,7 +118,7 @@ public record NeuroFrame(
             this.fallDistance,
             this.cooldown,
             this.hurt,
-            i,
+            flags,
             -this.targetX,
             this.targetY,
             this.targetZ,
@@ -133,7 +133,7 @@ public record NeuroFrame(
         return (this.flags & var1) != 0;
     }
 
-    public NeuroFrame withRotation(float var1, float var2) {
+    public NeuroFrame withRotation(float yaw, float pitch) {
         return new NeuroFrame(
             this.tick,
             this.targetId,
@@ -141,8 +141,8 @@ public record NeuroFrame(
             this.playerY,
             this.playerZ,
             this.eyeHeight,
-            var1,
-            var2,
+            yaw,
+            pitch,
             this.velocityX,
             this.velocityY,
             this.velocityZ,

@@ -22,10 +22,10 @@ public class SliderWidgetMixin {
         at = {@At("HEAD")},
         require = 1
     )
-    private void zelesta$creamyTick(double var1, CallbackInfo var3) {
-        double d0 = MathHelper.clamp(var1, 0.0, 1.0);
-        if (Math.abs(d0 - this.value) > 1.0E-4) {
-            UiSounds.play(UiSounds.Mode_b.SLIDER, 0.85F + 0.3F * (float)d0);
+    private void zelesta$creamyTick(double var1, CallbackInfo ci) {
+        double clamped = MathHelper.clamp(var1, 0.0, 1.0);
+        if (Math.abs(clamped - this.value) > 1.0E-4) {
+            UiSounds.play(UiSounds.Mode_b.SLIDER, 0.85F + 0.3F * (float)clamped);
         }
     }
 }

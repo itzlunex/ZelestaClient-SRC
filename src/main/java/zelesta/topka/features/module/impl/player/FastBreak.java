@@ -46,8 +46,8 @@ import zelesta.topka.other.utils.render.ColorUtil;
 )
 @Environment(EnvType.CLIENT)
 public class FastBreak extends Module {
-    private static final int INT_VALUE = 6;
-    private static final int INT_VALUE_2 = 3;
+    private static final int INT_VALUE_95 = 6;
+    private static final int INT_VALUE_96 = 3;
     private final ModeSetting mode = new ModeSetting(this, "Mode", "Damage", "Packet", "Double", "Instant");
     private final NumberSetting threshold = new NumberSetting(this, "Threshold", 0.3F, 0.05F, 0.9F, 0.05F).setVisible(() -> this.mode.is("Damage"));
     private final NumberSetting multiplier = new NumberSetting(this, "Multiplier", 1.0F, 1.0F, 5.0F, 1.0F).setVisible(() -> this.mode.is("Damage"));
@@ -55,44 +55,44 @@ public class FastBreak extends Module {
     private final ModeSetting hasteWhen = new ModeSetting(this, "Haste when", "Always", "Air", "Water").setVisible(() -> this.mode.is("Damage"));
     private final NumberSetting breakAt = new NumberSetting(this, "Break at", 1.0F, 0.7F, 1.0F, 0.05F).setVisible(() -> !this.mode.is("Damage"));
     private final BooleanSetting render = new BooleanSetting(this, "Render", true).setVisible(() -> !this.mode.is("Damage"));
-    private final BufferAllocator bufferAllocator = new BufferAllocator(4096);
-    private boolean flag;
+    private final BufferAllocator bufferAllocator8 = new BufferAllocator(4096);
+    private boolean flag120;
     private FastBreak.Inner_hm innerHm;
     private FastBreak.Inner_hm innerHm2;
     private FastBreak.Inner_hm innerHm3;
-    private int intValue;
-    private int intValue2 = -1;
-    private int intValue3 = -1;
+    private int intValue109;
+    private int bestTool2 = -1;
+    private int selectedSlot22 = -1;
 
     public static FastBreak get() {
         return Modules.get(FastBreak.class);
     }
 
-    public boolean mine(BlockPos var1, Direction var2, boolean var3) {
+    public boolean mine(BlockPos pos, Direction direction, boolean var3) {
         if (!this.isEnabled()
             || this.mode.is("Damage")
             || mc.player == null
             || mc.world == null
             || mc.interactionManager == null
             || mc.player.getAbilities().creativeMode
-            || !this.priv_qgp(var1)) {
+            || !this.canBreak(pos)) {
             return false;
-        } else if (!priv_rgp(this.innerHm, var1) && !priv_rgp(this.innerHm2, var1)) {
+        } else if (!isBreakingAt(this.innerHm, pos) && !isBreakingAt(this.innerHm2, pos)) {
             boolean flagx = this.innerHm != null && !mc.world.getBlockState(this.innerHm.blockPos).isAir();
             if (flagx && !var3) {
                 return true;
             } else {
                 if (flagx) {
                     if (this.mode.is("Double") && this.innerHm2 == null) {
-                        this.priv_cgp(Action.STOP_DESTROY_BLOCK, this.innerHm);
+                        this.sendDigAction(Action.STOP_DESTROY_BLOCK, this.innerHm);
                         this.innerHm2 = this.innerHm;
                     } else {
-                        this.priv_cgp(Action.ABORT_DESTROY_BLOCK, this.innerHm);
+                        this.sendDigAction(Action.ABORT_DESTROY_BLOCK, this.innerHm);
                     }
                 }
 
-                this.innerHm = new FastBreak.Inner_hm(var1.toImmutable(), var2);
-                this.priv_tgp(this.innerHm);
+                this.innerHm = new FastBreak.Inner_hm(pos.toImmutable(), direction);
+                this.startBreaking(this.innerHm);
                 return true;
             }
         } else {
@@ -101,47 +101,47 @@ public class FastBreak extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null && mc.player.networkHandler != null) {
-            this.priv_egp();
+            this.applyHaste();
             if (this.mode.is("Damage")) {
-                this.priv_jgp();
-                this.priv_ygo();
+                this.tickQueued();
+                this.tickInstantBreak();
             } else if (mc.player.isAlive() && !mc.player.getAbilities().creativeMode) {
-                this.priv_aago();
+                this.tickBreaking();
             } else {
-                this.priv_jgp();
+                this.tickQueued();
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.flag = false;
-        this.priv_hgp();
-        this.intValue3 = -1;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.flag120 = false;
+        this.resetState();
+        this.selectedSlot22 = -1;
     }
 
-    private boolean priv_qgp(BlockPos var1) {
-        BlockState blockstate = mc.world.getBlockState(var1);
-        return !blockstate.isAir()
-            && blockstate.getHardness(mc.world, var1) >= 0.0F
-            && mc.player.canInteractWithBlockAt(var1, 0.0)
-            && !mc.player.isBlockBreakingRestricted(mc.world, var1, mc.interactionManager.getCurrentGameMode());
+    private boolean canBreak(BlockPos pos) {
+        BlockState blockState = mc.world.getBlockState(pos);
+        return !blockState.isAir()
+            && blockState.getHardness(mc.world, pos) >= 0.0F
+            && mc.player.canInteractWithBlockAt(pos, 0.0)
+            && !mc.player.isBlockBreakingRestricted(mc.world, pos, mc.interactionManager.getCurrentGameMode());
     }
 
-    private void priv_tgp(FastBreak.Inner_hm var1) {
-        var1.intValue = 0;
-        var1.floatValue = 0.0F;
-        var1.floatValue2 = 0.0F;
-        this.priv_cgp(Action.START_DESTROY_BLOCK, var1);
+    private void startBreaking(FastBreak.Inner_hm inner) {
+        inner.intValue = 0;
+        inner.floatValue = 0.0F;
+        inner.floatValue2 = 0.0F;
+        this.sendDigAction(Action.START_DESTROY_BLOCK, inner);
         mc.player.swingHand(Hand.MAIN_HAND);
     }
 
-    private void priv_egp() {
-        String s = this.hasteWhen.getValue();
+    private void applyHaste() {
+        String hasteWhen = this.hasteWhen.getValue();
 
-        boolean flagx = switch (s) {
+        boolean flagx = switch (hasteWhen) {
             case "Air" -> !mc.player.isOnGround();
             case "Water" -> mc.player.isTouchingWater() || mc.player.isInLava();
             default -> true;
@@ -149,35 +149,35 @@ public class FastBreak extends Module {
         if (this.haste.getValue() && this.mode.is("Damage") && flagx) {
             if (!mc.player.hasStatusEffect(StatusEffects.HASTE)) {
                 mc.player.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 40, 0, true, false, false));
-                this.flag = true;
+                this.flag120 = true;
             }
-        } else if (this.flag) {
+        } else if (this.flag120) {
             mc.player.removeStatusEffect(StatusEffects.HASTE);
-            this.flag = false;
+            this.flag120 = false;
         }
     }
 
-    private void priv_cgp(Action var1, FastBreak.Inner_hm var2) {
-        InventoryUtil.sendSequencedPacket(var2xx -> new PlayerActionC2SPacket(var1, var2.blockPos, var2.direction, var2xx));
+    private void sendDigAction(Action stopDestroyBlock, FastBreak.Inner_hm inner) {
+        InventoryUtil.sendSequencedPacket(var2xx -> new PlayerActionC2SPacket(stopDestroyBlock, inner.blockPos, inner.direction, var2xx));
     }
 
-    private void priv_ygo() {
-        Direction direction = mc.crosshairTarget instanceof BlockHitResult blockhitresult ? blockhitresult.getSide() : Direction.UP;
-        BlockPos blockpos = mc.interactionManager.currentBreakingPos;
-        float f = mc.interactionManager.currentBreakingProgress;
-        if (blockpos != null && f > 0.0F && f <= this.threshold.getValue() && this.multiplier.getValue() > 1.0F) {
+    private void tickInstantBreak() {
+        Direction direction = mc.crosshairTarget instanceof BlockHitResult hit ? hit.getSide() : Direction.UP;
+        BlockPos currentBreakingPos = mc.interactionManager.currentBreakingPos;
+        float currentBreakingProgress = mc.interactionManager.currentBreakingProgress;
+        if (currentBreakingPos != null && currentBreakingProgress > 0.0F && currentBreakingProgress <= this.threshold.getValue() && this.multiplier.getValue() > 1.0F) {
             for (int i = 1; i < this.multiplier.getValue().intValue(); i++) {
-                mc.interactionManager.updateBlockBreakingProgress(blockpos, direction);
+                mc.interactionManager.updateBlockBreakingProgress(currentBreakingPos, direction);
             }
         }
 
-        if (blockpos != null && mc.interactionManager.currentBreakingProgress > this.threshold.getValue()) {
-            mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.STOP_DESTROY_BLOCK, blockpos, direction));
+        if (currentBreakingPos != null && mc.interactionManager.currentBreakingProgress > this.threshold.getValue()) {
+            mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.STOP_DESTROY_BLOCK, currentBreakingPos, direction));
             mc.interactionManager.currentBreakingProgress = 0.0F;
         }
     }
 
-    private void priv_aago() {
+    private void tickBreaking() {
         if (mc.interactionManager.isBreakingBlock()) {
             this.innerHm = null;
         }
@@ -186,10 +186,10 @@ public class FastBreak extends Module {
             this.innerHm = null;
         }
 
-        this.priv_bbgo(this.innerHm);
-        this.priv_bbgo(this.innerHm2);
+        this.updateProgress(this.innerHm);
+        this.updateProgress(this.innerHm2);
         if (this.innerHm3 != null) {
-            this.priv_bgp();
+            this.tickRebreak();
         } else {
             if (this.innerHm2 != null && mc.world.getBlockState(this.innerHm2.blockPos).isAir()) {
                 this.innerHm2 = null;
@@ -201,68 +201,68 @@ public class FastBreak extends Module {
 
             if (!mc.player.isUsingItem()) {
                 if (this.innerHm2 != null && this.innerHm2.floatValue >= 1.0F) {
-                    this.priv_agp(this.innerHm2);
+                    this.finishBreaking(this.innerHm2);
                 } else if (this.innerHm != null && this.innerHm.floatValue >= this.breakAt.getValue() && mc.player.canInteractWithBlockAt(this.innerHm.blockPos, 0.0)
                     )
                  {
-                    this.priv_agp(this.innerHm);
-                    this.priv_cgp(Action.STOP_DESTROY_BLOCK, this.innerHm);
+                    this.finishBreaking(this.innerHm);
+                    this.sendDigAction(Action.STOP_DESTROY_BLOCK, this.innerHm);
                     mc.player.swingHand(Hand.MAIN_HAND);
                 }
             }
         }
     }
 
-    private void priv_jgp() {
+    private void tickQueued() {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
-            this.priv_dgp();
+            this.restoreSlot();
             if (this.innerHm != null && !mc.world.getBlockState(this.innerHm.blockPos).isAir()) {
-                this.priv_cgp(Action.ABORT_DESTROY_BLOCK, this.innerHm);
+                this.sendDigAction(Action.ABORT_DESTROY_BLOCK, this.innerHm);
             }
         }
 
-        this.priv_hgp();
+        this.resetState();
     }
 
-    private void priv_hgp() {
+    private void resetState() {
         this.innerHm = null;
         this.innerHm2 = null;
         this.innerHm3 = null;
-        this.intValue = 0;
+        this.intValue109 = 0;
     }
 
-    private static boolean priv_rgp(FastBreak.Inner_hm var0, BlockPos var1) {
-        return var0 != null && var0.blockPos.equals(var1);
+    private static boolean isBreakingAt(FastBreak.Inner_hm inner, BlockPos pos) {
+        return inner != null && inner.blockPos.equals(pos);
     }
 
-    private float priv_sgp(BlockState var1, BlockPos var2, int var3) {
-        float f = var1.getHardness(mc.world, var2);
-        if (f < 0.0F) {
+    private float breakProgressPerTick(BlockState blockState, BlockPos pos, int selectedSlot) {
+        float hardness = blockState.getHardness(mc.world, pos);
+        if (hardness < 0.0F) {
             return 0.0F;
-        } else if (f == 0.0F) {
+        } else if (hardness == 0.0F) {
             return 1.0F;
         } else {
-            ItemStack itemstack = mc.player.getInventory().getStack(var3);
-            float f1 = itemstack.getMiningSpeedMultiplier(var1);
-            if (f1 > 1.0F) {
+            ItemStack stack = mc.player.getInventory().getStack(selectedSlot);
+            float miningSpeedMultiplier = stack.getMiningSpeedMultiplier(blockState);
+            if (miningSpeedMultiplier > 1.0F) {
                 int i = mc.world
                     .getRegistryManager()
                     .getOrThrow(RegistryKeys.ENCHANTMENT)
                     .getEntry(Enchantments.EFFICIENCY.getValue())
-                    .map(var1x -> EnchantmentHelper.getLevel(var1x, itemstack))
+                    .map(reference -> EnchantmentHelper.getLevel(reference, stack))
                     .orElse(0);
                 if (i > 0) {
-                    f1 += (float)(i * i + 1);
+                    miningSpeedMultiplier += (float)(i * i + 1);
                 }
             }
 
             if (StatusEffectUtil.hasHaste(mc.player)) {
-                f1 *= 1.0F + (float)(StatusEffectUtil.getHasteAmplifier(mc.player) + 1) * 0.2F;
+                miningSpeedMultiplier *= 1.0F + (float)(StatusEffectUtil.getHasteAmplifier(mc.player) + 1) * 0.2F;
             }
 
-            StatusEffectInstance statuseffectinstance = mc.player.getStatusEffect(StatusEffects.MINING_FATIGUE);
-            if (statuseffectinstance != null) {
-                f1 *= switch (statuseffectinstance.getAmplifier()) {
+            StatusEffectInstance statusEffect = mc.player.getStatusEffect(StatusEffects.MINING_FATIGUE);
+            if (statusEffect != null) {
+                miningSpeedMultiplier *= switch (statusEffect.getAmplifier()) {
                     case 0 -> 0.3F;
                     case 1 -> 0.09F;
                     case 2 -> 0.0027F;
@@ -270,74 +270,74 @@ public class FastBreak extends Module {
                 };
             }
 
-            f1 *= (float)mc.player.getAttributeValue(EntityAttributes.BLOCK_BREAK_SPEED);
+            miningSpeedMultiplier *= (float)mc.player.getAttributeValue(EntityAttributes.BLOCK_BREAK_SPEED);
             if (mc.player.isSubmergedIn(FluidTags.WATER)) {
-                f1 *= (float)mc.player.getAttributeValue(EntityAttributes.SUBMERGED_MINING_SPEED);
+                miningSpeedMultiplier *= (float)mc.player.getAttributeValue(EntityAttributes.SUBMERGED_MINING_SPEED);
             }
 
             if (!mc.player.isOnGround()) {
-                f1 /= 5.0F;
+                miningSpeedMultiplier /= 5.0F;
             }
 
-            boolean flagx = !var1.isToolRequired() || itemstack.isSuitableFor(var1);
-            return f1 / f / (flagx ? 30.0F : 100.0F);
+            boolean flagx = !blockState.isToolRequired() || stack.isSuitableFor(blockState);
+            return miningSpeedMultiplier / hardness / (flagx ? 30.0F : 100.0F);
         }
     }
 
-    private void priv_kgp(int var1) {
-        mc.player.getInventory().setSelectedSlot(var1);
+    private void selectSlot(int selectedSlot) {
+        mc.player.getInventory().setSelectedSlot(selectedSlot);
         mc.interactionManager.syncSelectedSlot();
     }
 
-    private void priv_dgp() {
-        if (this.intValue3 != -1 && mc.player.getInventory().getSelectedSlot() == this.intValue2) {
-            this.priv_kgp(this.intValue3);
+    private void restoreSlot() {
+        if (this.selectedSlot22 != -1 && mc.player.getInventory().getSelectedSlot() == this.bestTool2) {
+            this.selectSlot(this.selectedSlot22);
         }
 
-        this.intValue3 = -1;
+        this.selectedSlot22 = -1;
     }
 
-    private void priv_bbgo(FastBreak.Inner_hm var1) {
-        if (var1 != null) {
-            var1.intValue++;
-            var1.floatValue2 = var1.floatValue;
-            BlockState blockstate = mc.world.getBlockState(var1.blockPos);
-            var1.floatValue = blockstate.isAir()
+    private void updateProgress(FastBreak.Inner_hm inner) {
+        if (inner != null) {
+            inner.intValue++;
+            inner.floatValue2 = inner.floatValue;
+            BlockState blockState = mc.world.getBlockState(inner.blockPos);
+            inner.floatValue = blockState.isAir()
                 ? 0.0F
-                : Math.min(1.0F, this.priv_sgp(blockstate, var1.blockPos, this.priv_zgp(blockstate, var1.blockPos)) * (float)var1.intValue);
+                : Math.min(1.0F, this.breakProgressPerTick(blockState, inner.blockPos, this.findBestTool(blockState, inner.blockPos)) * (float)inner.intValue);
         }
     }
 
-    private void priv_agp(FastBreak.Inner_hm var1) {
-        BlockState blockstate = mc.world.getBlockState(var1.blockPos);
-        int i = this.priv_zgp(blockstate, var1.blockPos);
-        int j = mc.player.getInventory().getSelectedSlot();
-        if (i != j) {
-            this.intValue3 = j;
-            this.intValue2 = i;
-            this.priv_kgp(i);
+    private void finishBreaking(FastBreak.Inner_hm inner) {
+        BlockState blockState = mc.world.getBlockState(inner.blockPos);
+        int bestTool = this.findBestTool(blockState, inner.blockPos);
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        if (bestTool != selectedSlot) {
+            this.selectedSlot22 = selectedSlot;
+            this.bestTool2 = bestTool;
+            this.selectSlot(bestTool);
         }
 
-        this.innerHm3 = var1;
-        this.intValue = 0;
+        this.innerHm3 = inner;
+        this.intValue109 = 0;
     }
 
-    private void priv_bgp() {
-        boolean flagx = mc.world.getBlockState(this.innerHm3.blockPos).isAir();
-        if (flagx || ++this.intValue > 6) {
-            FastBreak.Inner_hm fastbreak$inner_hm = this.innerHm3;
+    private void tickRebreak() {
+        boolean isAir = mc.world.getBlockState(this.innerHm3.blockPos).isAir();
+        if (isAir || ++this.intValue109 > 6) {
+            FastBreak.Inner_hm inner = this.innerHm3;
             this.innerHm3 = null;
-            this.priv_dgp();
-            if (fastbreak$inner_hm == this.innerHm2) {
+            this.restoreSlot();
+            if (inner == this.innerHm2) {
                 this.innerHm2 = null;
-            } else if (fastbreak$inner_hm == this.innerHm) {
-                if (flagx) {
-                    fastbreak$inner_hm.intValue2 = 0;
+            } else if (inner == this.innerHm) {
+                if (isAir) {
+                    inner.intValue2 = 0;
                     if (!this.mode.is("Instant")) {
                         this.innerHm = null;
                     }
-                } else if (++fastbreak$inner_hm.intValue2 < 3) {
-                    this.priv_tgp(fastbreak$inner_hm);
+                } else if (++inner.intValue2 < 3) {
+                    this.startBreaking(inner);
                 } else {
                     this.innerHm = null;
                 }
@@ -345,76 +345,76 @@ public class FastBreak extends Module {
         }
     }
 
-    private int priv_zgp(BlockState var1, BlockPos var2) {
-        int i = mc.player.getInventory().getSelectedSlot();
-        float f = this.priv_sgp(var1, var2, i);
+    private int findBestTool(BlockState blockState, BlockPos pos) {
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        float f = this.breakProgressPerTick(blockState, pos, selectedSlot);
 
-        for (int j = 0; j < 9; j++) {
-            float f1 = this.priv_sgp(var1, var2, j);
+        for (int selectedSlot2 = 0; selectedSlot2 < 9; selectedSlot2++) {
+            float f1 = this.breakProgressPerTick(blockState, pos, selectedSlot2);
             if (f1 > f) {
-                i = j;
+                selectedSlot = selectedSlot2;
                 f = f1;
             }
         }
 
-        return i;
+        return selectedSlot;
     }
 
-    private void priv_xgp(RenderEvent var1, FastBreak.Inner_hm var2) {
-        if (var2 != null && !mc.world.getBlockState(var2.blockPos).isAir()) {
-            Vec3d vec3d = Vec3d.ofCenter(var2.blockPos).subtract(mc.gameRenderer.getCamera().getCameraPos());
-            double d0 = 0.5 * (double)MathHelper.lerp(var1.getTickDelta(), var2.floatValue2, var2.floatValue);
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
-            int i = ColorUtil.getClientColor1(1);
-            int[] aint = new int[]{i, i, i, i};
+    private void renderProgress(RenderEvent renderEvent, FastBreak.Inner_hm inner) {
+        if (inner != null && !mc.world.getBlockState(inner.blockPos).isAir()) {
+            Vec3d vec = Vec3d.ofCenter(inner.blockPos).subtract(mc.gameRenderer.getCamera().getCameraPos());
+            double d0 = 0.5 * (double)MathHelper.lerp(renderEvent.getTickDelta(), inner.floatValue2, inner.floatValue);
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator8);
+            Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
+            int clientColor1 = ColorUtil.getClientColor1(1);
+            int[] colors = new int[]{clientColor1, clientColor1, clientColor1, clientColor1};
             EntityEsp.drawBoxFill(
-                immediate.getBuffer(EntityEsp.BOX_FILL_LAYER),
-                matrix4f,
-                vec3d.x - d0,
-                vec3d.y - d0,
-                vec3d.z - d0,
-                vec3d.x + d0,
-                vec3d.y + d0,
-                vec3d.z + d0,
-                aint,
+                consumers.getBuffer(EntityEsp.BOX_FILL_LAYER),
+                positionMatrix,
+                vec.x - d0,
+                vec.y - d0,
+                vec.z - d0,
+                vec.x + d0,
+                vec.y + d0,
+                vec.z + d0,
+                colors,
                 60
             );
-            immediate.draw(EntityEsp.BOX_FILL_LAYER);
+            consumers.draw(EntityEsp.BOX_FILL_LAYER);
             EntityEsp.drawBoxOutline(
-                immediate.getBuffer(EntityEsp.BOX_LINE_LAYER),
-                matrix4f,
-                vec3d.x - 0.5,
-                vec3d.y - 0.5,
-                vec3d.z - 0.5,
-                vec3d.x + 0.5,
-                vec3d.y + 0.5,
-                vec3d.z + 0.5,
-                aint,
+                consumers.getBuffer(EntityEsp.BOX_LINE_LAYER),
+                positionMatrix,
+                vec.x - 0.5,
+                vec.y - 0.5,
+                vec.z - 0.5,
+                vec.x + 0.5,
+                vec.y + 0.5,
+                vec.z + 0.5,
+                colors,
                 255,
                 1000000.0,
                 0.0
             );
-            immediate.draw(EntityEsp.BOX_LINE_LAYER);
+            consumers.draw(EntityEsp.BOX_LINE_LAYER);
         }
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (this.render.getValue() && mc.world != null && (this.innerHm != null || this.innerHm2 != null)) {
-            this.priv_xgp(var1, this.innerHm);
-            this.priv_xgp(var1, this.innerHm2);
+            this.renderProgress(renderEvent, this.innerHm);
+            this.renderProgress(renderEvent, this.innerHm2);
         }
     }
 
     @Override
     public void onDisable() {
-        if (this.flag && mc.player != null) {
+        if (this.flag120 && mc.player != null) {
             mc.player.removeStatusEffect(StatusEffects.HASTE);
-            this.flag = false;
+            this.flag120 = false;
         }
 
-        this.priv_jgp();
+        this.tickQueued();
         super.onDisable();
     }
 
@@ -427,9 +427,9 @@ public class FastBreak extends Module {
         private float floatValue;
         private float floatValue2;
 
-        private Inner_hm(BlockPos var1, Direction var2) {
-            this.blockPos = var1;
-            this.direction = var2;
+        private Inner_hm(BlockPos pos, Direction direction) {
+            this.blockPos = pos;
+            this.direction = direction;
         }
     }
 }

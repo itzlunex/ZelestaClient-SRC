@@ -35,21 +35,21 @@ import zelesta.topka.other.utils.other.ProfileUtil;
 )
 @Environment(EnvType.CLIENT)
 public class DiscordRPC extends Module {
-    private static final long LONG_VALUE = 5000L;
-    private static final long LONG_VALUE_2 = 20000L;
-    private static final long LONG_VALUE_3 = System.currentTimeMillis() / 1000L;
+    private static final long LONG_VALUE_68 = 5000L;
+    private static final long LONG_VALUE_69 = 20000L;
+    private static final long START = System.currentTimeMillis() / 1000L;
     private static final boolean LAUNCHER_ALLOWS = !"0".equals(System.getenv("ZLS_DISCORD_RPC"));
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10L)).build();
     private final Thread thread;
     private final BooleanSetting showServer = new BooleanSetting(this, "Show server", false);
     private DiscordIpc discordIpc;
     private String text;
-    private String text2;
     private String text3;
-    private long longValue;
+    private String text4;
+    private long longValue40;
 
     public DiscordRPC() {
-        this.thread = Thread.ofPlatform().daemon().name("Zelesta Discord RPC").start(this::priv_dmr);
+        this.thread = Thread.ofPlatform().daemon().name("Zelesta Discord RPC").start(this::runLoop);
     }
 
     public static DiscordRPC get() {
@@ -60,106 +60,106 @@ public class DiscordRPC extends Module {
         return LAUNCHER_ALLOWS;
     }
 
-    private static JsonObject priv_vmr(String var0, String var1) {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("label", var0);
-        jsonobject.addProperty("url", var1);
-        return jsonobject;
+    private static JsonObject createButton(String label, String url) {
+        JsonObject json = new JsonObject();
+        json.addProperty("label", label);
+        json.addProperty("url", url);
+        return json;
     }
 
-    private void priv_smr(JsonObject var1) {
+    private void updateAvatar(JsonObject user) {
         try {
-            String s = priv_xmr(var1);
-            if (s == null || s.equals(this.text3)) {
+            String s = avatarUrl(user);
+            if (s == null || s.equals(this.text4)) {
                 return;
             }
 
-            HttpResponse httpresponse = HTTP_CLIENT.send(
+            HttpResponse response = HTTP_CLIENT.send(
                 HttpRequest.newBuilder(URI.create(s)).timeout(Duration.ofSeconds(10L)).build(), BodyHandlers.ofByteArray()
             );
-            if (httpresponse.statusCode() != 200) {
-                int i = httpresponse.statusCode();
+            if (response.statusCode() != 200) {
+                int i = response.statusCode();
                 throw new IOException("avatar download returned HTTP " + i);
             }
 
-            BufferedImage bufferedimage = ImageIO.read(new ByteArrayInputStream((byte[])httpresponse.body()));
-            if (bufferedimage == null) {
+            BufferedImage discordAvatar = ImageIO.read(new ByteArrayInputStream((byte[])response.body()));
+            if (discordAvatar == null) {
                 throw new IOException("avatar is not a readable image");
             }
 
-            mc.execute(() -> ProfileUtil.get().setDiscordAvatar(bufferedimage));
-            this.text3 = s;
-        } catch (IOException var5) {
-            this.priv_zmr(var5.getMessage());
-        } catch (InterruptedException var6) {
+            mc.execute(() -> ProfileUtil.get().setDiscordAvatar(discordAvatar));
+            this.text4 = s;
+        } catch (IOException ioException) {
+            this.logError(ioException.getMessage());
+        } catch (InterruptedException interruptedException) {
             Thread.currentThread().interrupt();
         }
     }
 
-    private JsonObject priv_imr() {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("start", LONG_VALUE_3);
-        JsonObject jsonobject1 = new JsonObject();
-        jsonobject1.addProperty("large_image", "https://zelesta.win/brand/logo-chrome.png");
-        jsonobject1.addProperty("large_text", "Zelesta Client");
-        JsonArray jsonarray = new JsonArray();
-        jsonarray.add(priv_vmr("Discord", "https://discord.gg/SBhNesHcrM"));
-        jsonarray.add(priv_vmr("Website", "https://zelesta.win"));
-        JsonObject jsonobject2 = new JsonObject();
-        jsonobject2.addProperty("type", 0);
-        jsonobject2.addProperty("details", this.priv_umr());
+    private JsonObject createActivity() {
+        JsonObject timestamps = new JsonObject();
+        timestamps.addProperty("start", START);
+        JsonObject assets = new JsonObject();
+        assets.addProperty("large_image", "https://zelesta.win/brand/logo-chrome.png");
+        assets.addProperty("large_text", "Zelesta Client");
+        JsonArray buttons = new JsonArray();
+        buttons.add(createButton("Discord", "https://discord.gg/SBhNesHcrM"));
+        buttons.add(createButton("Website", "https://zelesta.win"));
+        JsonObject json = new JsonObject();
+        json.addProperty("type", 0);
+        json.addProperty("details", this.statusText());
         String s = SharedConstants.getGameVersion().name();
-        jsonobject2.addProperty("state", "Minecraft " + s);
-        jsonobject2.add("timestamps", jsonobject);
-        jsonobject2.add("assets", jsonobject1);
-        jsonobject2.add("buttons", jsonarray);
-        return jsonobject2;
+        json.addProperty("state", "Minecraft " + s);
+        json.add("timestamps", timestamps);
+        json.add("assets", assets);
+        json.add("buttons", buttons);
+        return json;
     }
 
-    private void priv_dmr() {
+    private void runLoop() {
         for (; !Thread.currentThread().isInterrupted(); LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(5000L))) {
             if (this.isEnabled() && LAUNCHER_ALLOWS) {
-                this.priv_qmr();
+                this.updatePresence();
             } else {
-                this.priv_emr();
-                if (LAUNCHER_ALLOWS && !Panic.isPanicActive() && this.text3 == null) {
-                    this.priv_rmr();
+                this.closeConnection();
+                if (LAUNCHER_ALLOWS && !Panic.isPanicActive() && this.text4 == null) {
+                    this.refreshUser();
                 }
             }
         }
 
-        this.priv_emr();
+        this.closeConnection();
     }
 
-    private static String priv_xmr(JsonObject var0) throws IOException {
-        if (var0 == null) {
+    private static String avatarUrl(JsonObject user) throws IOException {
+        if (user == null) {
             return null;
         } else {
-            JsonElement jsonelement = var0.get("id");
-            if (jsonelement != null && jsonelement.isJsonPrimitive() && jsonelement.getAsJsonPrimitive().isString()) {
-                String s = jsonelement.getAsString();
-                if (!s.matches("[1-9][0-9]{0,19}")) {
+            JsonElement id = user.get("id");
+            if (id != null && id.isJsonPrimitive() && id.getAsJsonPrimitive().isString()) {
+                String id2 = id.getAsString();
+                if (!id2.matches("[1-9][0-9]{0,19}")) {
                     throw new IOException("Invalid Discord user id");
                 } else {
-                    long i;
+                    long unsignedLong;
                     try {
-                        i = Long.parseUnsignedLong(s);
-                    } catch (NumberFormatException var8) {
-                        throw new IOException("Discord user id exceeds unsigned 64-bit range", var8);
+                        unsignedLong = Long.parseUnsignedLong(id2);
+                    } catch (NumberFormatException numberFormatException) {
+                        throw new IOException("Discord user id exceeds unsigned 64-bit range", numberFormatException);
                     }
 
-                    JsonElement jsonelement1 = var0.get("avatar");
-                    if (jsonelement1 != null && !jsonelement1.isJsonNull()) {
-                        if (jsonelement1.isJsonPrimitive()
-                            && jsonelement1.getAsJsonPrimitive().isString()
-                            && jsonelement1.getAsString().matches("(?:a_)?[0-9a-f]{32}")) {
-                            String s1 = jsonelement1.getAsString();
-                            return "https://cdn.discordapp.com/avatars/" + s + "/" + s1 + ".png?size=256";
+                    JsonElement avatar = user.get("avatar");
+                    if (avatar != null && !avatar.isJsonNull()) {
+                        if (avatar.isJsonPrimitive()
+                            && avatar.getAsJsonPrimitive().isString()
+                            && avatar.getAsString().matches("(?:a_)?[0-9a-f]{32}")) {
+                            String avatar2 = avatar.getAsString();
+                            return "https://cdn.discordapp.com/avatars/" + id2 + "/" + avatar2 + ".png?size=256";
                         } else {
                             throw new IOException("Invalid Discord avatar hash");
                         }
                     } else {
-                        long j = (i >>> 22) % 6L;
+                        long j = (unsignedLong >>> 22) % 6L;
                         return "https://cdn.discordapp.com/embed/avatars/" + j + ".png";
                     }
                 }
@@ -169,83 +169,83 @@ public class DiscordRPC extends Module {
         }
     }
 
-    private String priv_umr() {
+    private String statusText() {
         if (mc.world == null) {
             return "In the main menu";
         } else if (mc.isInSingleplayer()) {
             return "Playing singleplayer";
         } else {
-            ServerInfo serverinfo = mc.getCurrentServerEntry();
-            if (this.showServer.getValue() && serverinfo != null) {
-                String s = serverinfo.address;
-                return "Playing on " + s;
+            ServerInfo currentServerEntry = mc.getCurrentServerEntry();
+            if (this.showServer.getValue() && currentServerEntry != null) {
+                String address = currentServerEntry.address;
+                return "Playing on " + address;
             } else {
                 return "Playing multiplayer";
             }
         }
     }
 
-    private void priv_qmr() {
-        long i = System.currentTimeMillis();
-        if (this.discordIpc != null || i >= this.longValue) {
+    private void updatePresence() {
+        long now = System.currentTimeMillis();
+        if (this.discordIpc != null || now >= this.longValue40) {
             try {
                 if (this.discordIpc == null) {
                     this.discordIpc = DiscordIpc.open("1571320796738097294");
                 }
 
-                JsonObject jsonobject = this.priv_imr();
-                String s = jsonobject.toString();
-                if (!s.equals(this.text)) {
-                    this.discordIpc.setActivity(jsonobject);
-                    this.text = s;
+                JsonObject activity = this.createActivity();
+                String activity2 = activity.toString();
+                if (!activity2.equals(this.text)) {
+                    this.discordIpc.setActivity(activity);
+                    this.text = activity2;
                 }
 
-                this.text2 = null;
-            } catch (IOException var5) {
-                this.priv_zmr(var5.getMessage());
-                this.longValue = i + 20000L;
-                this.priv_emr();
+                this.text3 = null;
+            } catch (IOException ioException) {
+                this.logError(ioException.getMessage());
+                this.longValue40 = now + 20000L;
+                this.closeConnection();
                 return;
             }
 
-            this.priv_smr(this.discordIpc.user());
+            this.updateAvatar(this.discordIpc.user());
         }
     }
 
-    private void priv_rmr() {
-        long i = System.currentTimeMillis();
-        if (i >= this.longValue) {
-            JsonObject jsonobject;
-            try (DiscordIpc discordipc = DiscordIpc.open("1571320796738097294")) {
-                jsonobject = discordipc.user();
-            } catch (IOException var9) {
-                this.longValue = i + 20000L;
+    private void refreshUser() {
+        long now = System.currentTimeMillis();
+        if (now >= this.longValue40) {
+            JsonObject user;
+            try (DiscordIpc discordIpc = DiscordIpc.open("1571320796738097294")) {
+                user = discordIpc.user();
+            } catch (IOException ioException) {
+                this.longValue40 = now + 20000L;
                 return;
             }
 
-            this.priv_smr(jsonobject);
-            if (this.text3 == null) {
-                this.longValue = i + 20000L;
+            this.updateAvatar(user);
+            if (this.text4 == null) {
+                this.longValue40 = now + 20000L;
             }
         }
     }
 
-    private void priv_zmr(String var1) {
-        if (!String.valueOf(var1).equals(this.text2)) {
-            System.err.println("[zelesta] Discord RPC: " + var1);
+    private void logError(String message) {
+        if (!String.valueOf(message).equals(this.text3)) {
+            System.err.println("[zelesta] Discord RPC: " + message);
         }
 
-        this.text2 = String.valueOf(var1);
+        this.text3 = String.valueOf(message);
     }
 
-    private void priv_emr() {
+    private void closeConnection() {
         if (this.discordIpc != null) {
             try {
                 this.discordIpc.close();
-            } catch (IOException var4) {
-                PrintStream printstream = System.err;
-                String s = var4.getMessage();
-                printstream.println("[zelesta] Discord RPC close failed: " + s);
+            } catch (IOException ioException) {
+                PrintStream err = System.err;
+                String message = ioException.getMessage();
+                err.println("[zelesta] Discord RPC close failed: " + message);
             }
 
             this.discordIpc = null;

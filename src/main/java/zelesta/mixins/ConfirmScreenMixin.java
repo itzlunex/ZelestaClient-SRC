@@ -17,7 +17,7 @@ public abstract class ConfirmScreenMixin {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$placeDialogButtons(CallbackInfo var1) {
+    private void zelesta$placeDialogButtons(CallbackInfo ci) {
         VanillaScreenRestyle.layoutDialogButtons((ConfirmScreen)(Object)this);
     }
 }

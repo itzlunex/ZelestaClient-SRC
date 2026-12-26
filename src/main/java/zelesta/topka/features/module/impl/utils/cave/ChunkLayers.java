@@ -27,10 +27,10 @@ public final class ChunkLayers {
         return var1 << 4 | var2 << 2 | var0;
     }
 
-    private ChunkLayers(int var1, int var2, int var3) {
-        this.cx = var1;
-        this.cz = var2;
-        this.base = var3;
+    private ChunkLayers(int cx, int cz, int base) {
+        this.cx = cx;
+        this.cz = cz;
+        this.base = base;
     }
 
     @Environment(EnvType.CLIENT)
@@ -42,32 +42,32 @@ public final class ChunkLayers {
         private final long[] longValues3 = new long[2048];
         private final long[] longValues4 = new long[2048];
 
-        public ChunkLayers make(CaveLabels[] var1) {
-            CaveLabels cavelabels = var1[4];
-            ChunkLayers chunklayers = new ChunkLayers(cavelabels.cx, cavelabels.cz, cavelabels.base);
+        public ChunkLayers make(CaveLabels[] caveLabelss) {
+            CaveLabels caveLabels = caveLabelss[4];
+            ChunkLayers chunkLayers = new ChunkLayers(caveLabels.cx, caveLabels.cz, caveLabels.base);
 
             for (int i = 0; i < 32; i++) {
                 for (int j = 0; j < 32; j++) {
                     int k = j - 8;
                     int l = i - 8;
-                    CaveLabels cavelabels1 = var1[((l >> 4) + 1) * 3 + (k >> 4) + 1];
+                    CaveLabels caveLabels2 = caveLabelss[((l >> 4) + 1) * 3 + (k >> 4) + 1];
                     int i1 = (l & 15) << 4 | k & 15;
                     int j1 = (i * 32 + j) * 2;
 
                     for (int k1 = 0; k1 < 2; k1++) {
-                        this.longValues[j1 + k1] = cavelabels1 == null ? 0L : cavelabels1.caves(i1, k1);
-                        this.longValues2[j1 + k1] = cavelabels1 == null ? 0L : cavelabels1.dry(i1, k1);
+                        this.longValues[j1 + k1] = caveLabels2 == null ? 0L : caveLabels2.caves(i1, k1);
+                        this.longValues2[j1 + k1] = caveLabels2 == null ? 0L : caveLabels2.dry(i1, k1);
                     }
                 }
             }
 
-            this.priv_aana(cavelabels, chunklayers);
-            this.priv_bbna(this.longValues, chunklayers, chunklayers.room, chunklayers.spot);
-            this.priv_bbna(this.longValues2, chunklayers, chunklayers.flight, null);
-            return chunklayers;
+            this.fillLayers(caveLabels, chunkLayers);
+            this.computeRoomSizes(this.longValues, chunkLayers, chunkLayers.room, chunkLayers.spot);
+            this.computeRoomSizes(this.longValues2, chunkLayers, chunkLayers.flight, null);
+            return chunkLayers;
         }
 
-        private void priv_aana(CaveLabels var1, ChunkLayers var2) {
+        private void fillLayers(CaveLabels caveLabels, ChunkLayers chunkLayers) {
             for (int i = 0; i < 512; i++) {
                 int j = i & 3;
                 int k = i >> 2 & 3;
@@ -81,18 +81,18 @@ public final class ChunkLayers {
                 for (int j2 = 0; j2 < 16; j2++) {
                     int k2 = (k << 2) + (j2 >> 2) << 4 | (j << 2) + (j2 & 3);
                     int l2 = (k2 << 1) + i1;
-                    long i3 = j1 & CaveLabels.under(var1.cover[k2], i1);
-                    k1 += Long.bitCount(var1.air[l2] & i3);
-                    l1 += Long.bitCount(var1.water[l2] & i3);
-                    i2 += Long.bitCount(var1.lava[l2] & i3);
+                    long i3 = j1 & CaveLabels.under(caveLabels.cover[k2], i1);
+                    k1 += Long.bitCount(caveLabels.air[l2] & i3);
+                    l1 += Long.bitCount(caveLabels.water[l2] & i3);
+                    i2 += Long.bitCount(caveLabels.lava[l2] & i3);
                 }
 
-                var2.open[i] = (byte)(k1 + l1 + i2);
-                var2.kind[i] = (byte)(k1 >= l1 + i2 ? 0 : (l1 >= i2 ? 2 : 3));
+                chunkLayers.open[i] = (byte)(k1 + l1 + i2);
+                chunkLayers.kind[i] = (byte)(k1 >= l1 + i2 ? 0 : (l1 >= i2 ? 2 : 3));
             }
         }
 
-        private void priv_anb(long[] var1, int var2) {
+        private void dilate(long[] var1, int var2) {
             int i = var2;
             int j = 32 - var2;
 
@@ -119,24 +119,24 @@ public final class ChunkLayers {
             }
         }
 
-        private void priv_bbna(long[] var1, ChunkLayers var2, byte[] var3, short[] var4) {
+        private void computeRoomSizes(long[] var1, ChunkLayers chunkLayers, byte[] room, short[] spot) {
             long[] along = var1;
 
             for (int i = 1; i <= 8; i++) {
                 if (i > 1) {
-                    this.priv_anb(along, i - 1);
+                    this.dilate(along, i - 1);
                     along = var1;
                 }
 
                 boolean flag = false;
 
                 for (int j = 0; j < 512; j++) {
-                    if (i <= 1 || var3[j] >= i - 1) {
+                    if (i <= 1 || room[j] >= i - 1) {
                         int k = 8 + (j & 3) * 4;
                         int l = 8 + (j >> 2 & 3) * 4;
                         int i1 = (j >> 4) * 4;
                         int j1 = i1 >> 6;
-                        int k1 = Integer.MAX_VALUE;
+                        int maxValue = Integer.MAX_VALUE;
                         int l1 = 0;
                         int i2 = 0;
 
@@ -152,9 +152,9 @@ public final class ChunkLayers {
                                 int k3 = 2 * (j2 & 3) - 3;
                                 int l3 = 2 * (j2 >> 2) - 3;
                                 int i4 = 2 * j3 - 3;
-                                int j4 = k3 * k3 + i4 * i4 + l3 * l3;
-                                if (j4 < k1) {
-                                    k1 = j4;
+                                int maxValue2 = k3 * k3 + i4 * i4 + l3 * l3;
+                                if (maxValue2 < maxValue) {
+                                    maxValue = maxValue2;
                                     l1 = k2 - 8 | l2 - 8 << 4 | i1 + j3 << 8;
                                 }
                             }
@@ -162,11 +162,11 @@ public final class ChunkLayers {
 
                         if (i2 > 0) {
                             flag = true;
-                            var3[j] = (byte)i;
-                            if (var4 != null) {
-                                var4[j] = (short)l1;
+                            room[j] = (byte)i;
+                            if (spot != null) {
+                                spot[j] = (short)l1;
                             } else if (i == 2) {
-                                var2.spots[j] = (byte)i2;
+                                chunkLayers.spots[j] = (byte)i2;
                             }
                         }
                     }

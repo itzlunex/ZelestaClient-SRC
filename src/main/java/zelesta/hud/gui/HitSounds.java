@@ -47,12 +47,12 @@ public enum HitSounds {
     UI_TAB,
     UI_NOTIFY;
 
-    private static final List<HitSounds> CHOOSABLE = List.of(values()).stream().filter(var0 -> !var0.name().startsWith("UI_")).toList();
+    private static final List<HitSounds> CHOOSABLE = List.of(values()).stream().filter(hitSounds -> !hitSounds.name().startsWith("UI_")).toList();
 
-    public static HitSounds get(String var0) {
-        for (HitSounds hitsounds : values()) {
-            if (hitsounds.id().equals(var0)) {
-                return hitsounds;
+    public static HitSounds get(String id) {
+        for (HitSounds hitSounds : values()) {
+            if (hitSounds.id().equals(id)) {
+                return hitSounds;
             }
         }
 

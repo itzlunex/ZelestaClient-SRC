@@ -17,29 +17,29 @@ public class GridSetting extends Setting<boolean[][]> {
         return this.size / 2;
     }
 
-    public GridSetting(Module var1, String var2, int var3) {
-        super(var1, var2, new boolean[var3][var3]);
-        this.size = var3;
+    public GridSetting(Module parent, String name, int size) {
+        super(parent, name, new boolean[size][size]);
+        this.size = size;
         this.reset();
     }
 
     public void reset() {
         this.clear();
-        int i = this.center();
+        int center = this.center();
         int j = Math.max(1, this.size / 7);
         int k = Math.max(2, this.size / 5);
 
-        for (int l = j; l < j + k && i + l < this.size; l++) {
-            this.put(i, i - l, true);
-            this.put(i, i + l, true);
-            this.put(i - l, i, true);
-            this.put(i + l, i, true);
+        for (int l = j; l < j + k && center + l < this.size; l++) {
+            this.put(center, center - l, true);
+            this.put(center, center + l, true);
+            this.put(center - l, center, true);
+            this.put(center + l, center, true);
         }
     }
 
-    public void put(int var1, int var2, boolean var3) {
-        if (this.inBounds(var1, var2)) {
-            this.getValue()[var2][var1] = var3;
+    public void put(int center, int center2, boolean var3) {
+        if (this.inBounds(center, center2)) {
+            this.getValue()[center2][center] = var3;
         }
     }
 
@@ -61,35 +61,35 @@ public class GridSetting extends Setting<boolean[][]> {
         return true;
     }
 
-    public boolean get(int var1, int var2) {
-        return this.inBounds(var1, var2) && this.getValue()[var2][var1];
+    public boolean get(int center, int center2) {
+        return this.inBounds(center, center2) && this.getValue()[center2][center];
     }
 
-    public GridSetting setVisible(Supplier<Boolean> var1) {
-        return (GridSetting)super.setVisible(var1);
+    public GridSetting setVisible(Supplier<Boolean> visible) {
+        return (GridSetting)super.setVisible(visible);
     }
 
     public List<String> toRows() {
-        ArrayList arraylist = new ArrayList(this.size);
+        ArrayList list = new ArrayList(this.size);
 
         for (boolean[] aboolean : this.getValue()) {
-            StringBuilder stringbuilder = new StringBuilder(this.size);
+            StringBuilder builder = new StringBuilder(this.size);
 
             for (boolean flag : aboolean) {
-                stringbuilder.append((char)(flag ? '1' : '0'));
+                builder.append((char)(flag ? '1' : '0'));
             }
 
-            arraylist.add(stringbuilder.toString());
+            list.add(builder.toString());
         }
 
-        return arraylist;
+        return list;
     }
 
-    public void fromRows(List<String> var1) {
+    public void fromRows(List<String> list) {
         this.clear();
 
-        for (int i = 0; i < this.size && i < var1.size(); i++) {
-            String s = var1.get(i);
+        for (int i = 0; i < this.size && i < list.size(); i++) {
+            String s = list.get(i);
 
             for (int j = 0; j < this.size && j < s.length(); j++) {
                 this.getValue()[i][j] = s.charAt(j) == '1';
@@ -97,7 +97,7 @@ public class GridSetting extends Setting<boolean[][]> {
         }
     }
 
-    public boolean inBounds(int var1, int var2) {
-        return var1 >= 0 && var2 >= 0 && var1 < this.size && var2 < this.size;
+    public boolean inBounds(int center, int center2) {
+        return center >= 0 && center2 >= 0 && center < this.size && center2 < this.size;
     }
 }

@@ -20,19 +20,19 @@ public class AtmosphericFogModifierMixin {
         method = {"applyStartEndModifier"},
         at = {@At("RETURN")}
     )
-    private void onApplyStartEnd(FogData var1, Camera var2, ClientWorld var3, float var4, RenderTickCounter var5, CallbackInfo var6) {
-        CustomFog customfog = CustomFog.get();
-        if (customfog != null && customfog.paintsVanilla()) {
-            float f = customfog.distance.getValue();
-            float f1 = Math.max(4.0F, f);
-            var1.environmentalStart = customfog.fogStart(f1, f);
-            var1.environmentalEnd = f1;
-            if (customfog.affectSky.getValue()) {
-                var1.skyEnd = customfog.skyEnd(f1);
-                var1.cloudEnd = f1;
+    private void onApplyStartEnd(FogData fogData, Camera camera, ClientWorld world, float var4, RenderTickCounter renderTickCounter, CallbackInfo ci) {
+        CustomFog customFog = CustomFog.get();
+        if (customFog != null && customFog.paintsVanilla()) {
+            float distance = customFog.distance.getValue();
+            float environmentalEnd = Math.max(4.0F, distance);
+            fogData.environmentalStart = customFog.fogStart(environmentalEnd, distance);
+            fogData.environmentalEnd = environmentalEnd;
+            if (customFog.affectSky.getValue()) {
+                fogData.skyEnd = customFog.skyEnd(environmentalEnd);
+                fogData.cloudEnd = environmentalEnd;
             } else {
-                var1.skyEnd = 1000000.0F;
-                var1.cloudEnd = 1000000.0F;
+                fogData.skyEnd = 1000000.0F;
+                fogData.cloudEnd = 1000000.0F;
             }
         }
     }

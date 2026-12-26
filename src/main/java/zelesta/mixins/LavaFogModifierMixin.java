@@ -21,13 +21,13 @@ public class LavaFogModifierMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onApplyStartEnd(FogData var1, Camera var2, ClientWorld var3, float var4, RenderTickCounter var5, CallbackInfo var6) {
+    private void onApplyStartEnd(FogData fogData, Camera camera, ClientWorld world, float var4, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         if (Removals.hides("Lava fog")) {
-            var1.environmentalStart = Float.MAX_VALUE;
-            var1.environmentalEnd = Float.MAX_VALUE;
-            var1.skyEnd = Float.MAX_VALUE;
-            var1.cloudEnd = Float.MAX_VALUE;
-            var6.cancel();
+            fogData.environmentalStart = Float.MAX_VALUE;
+            fogData.environmentalEnd = Float.MAX_VALUE;
+            fogData.skyEnd = Float.MAX_VALUE;
+            fogData.cloudEnd = Float.MAX_VALUE;
+            ci.cancel();
         }
     }
 }

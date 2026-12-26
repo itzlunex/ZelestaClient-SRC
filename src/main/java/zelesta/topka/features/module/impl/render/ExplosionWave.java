@@ -82,12 +82,12 @@ public class ExplosionWave extends Module {
     public final NumberSetting rainbowSpeed = new NumberSetting(this, "Rainbow speed", 1.0F, 0.1F, 4.0F, 0.1F).setVisible(() -> this.colorMode.is("Rainbow"));
     public final ColorSetting customColor = new ColorSetting(this, "Custom color", -29670).setVisible(() -> this.colorMode.is("Custom"));
     public final ModeSetting explosionFilter = new ModeSetting(this, "Explosion type", "All", "Only TNT");
-    private final List<ExplosionWave.Inner_lk> list = new CopyOnWriteArrayList<>();
-    private final List<ExplosionWave.Inner_lk> list2 = new CopyOnWriteArrayList<>();
+    private final List<ExplosionWave.Inner_lk> list17 = new CopyOnWriteArrayList<>();
+    private final List<ExplosionWave.Inner_lk> list18 = new CopyOnWriteArrayList<>();
     private static float shakeX = 0.0F;
     private static float shakeY = 0.0F;
     private static float shakeZ = 0.0F;
-    private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
+    private static final RenderPipeline RENDER_PIPELINE_12 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/tnt_wave"))
             .withVertexFormat(VertexFormats.POSITION_COLOR, DrawMode.QUADS)
@@ -97,10 +97,10 @@ public class ExplosionWave extends Module {
             .withBlend(BlendFunction.TRANSLUCENT)
             .build()
     );
-    private static final RenderLayer RENDER_LAYER = RenderLayer.of(
-        "tnt_wave", RenderSetup.builder(RENDER_PIPELINE).expectedBufferSize(8192).build()
+    private static final RenderLayer RENDER_LAYER_8 = RenderLayer.of(
+        "tnt_wave", RenderSetup.builder(RENDER_PIPELINE_12).expectedBufferSize(8192).build()
     );
-    private static final RenderPipeline RENDER_PIPELINE_2 = RenderPipelines.register(
+    private static final RenderPipeline RENDER_PIPELINE_13 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/tnt_flash"))
             .withVertexFormat(VertexFormats.POSITION_COLOR, DrawMode.QUADS)
@@ -110,21 +110,21 @@ public class ExplosionWave extends Module {
             .withBlend(BlendFunction.LIGHTNING)
             .build()
     );
-    private static final RenderLayer RENDER_LAYER_2 = RenderLayer.of(
-        "tnt_flash", RenderSetup.builder(RENDER_PIPELINE_2).expectedBufferSize(8192).build()
+    private static final RenderLayer RENDER_LAYER_9 = RenderLayer.of(
+        "tnt_flash", RenderSetup.builder(RENDER_PIPELINE_13).expectedBufferSize(8192).build()
     );
-    private final BufferAllocator bufferAllocator = new BufferAllocator(262144);
+    private final BufferAllocator bufferAllocator17 = new BufferAllocator(262144);
     private final ShockwavePipeline shockwavePipeline = new ShockwavePipeline();
-    private float floatValue;
-    private float floatValue2;
-    private float floatValue3;
-    private float floatValue4;
-    private float floatValue5;
-    private float floatValue6;
-    private float floatValue7;
-    private float floatValue8;
-    private static final int INT_VALUE = 34;
-    private static final int INT_VALUE_2 = 22;
+    private float floatValue18;
+    private float floatValue19;
+    private float floatValue20;
+    private float floatValue21;
+    private float floatValue22;
+    private float floatValue23;
+    private float floatValue24;
+    private float floatValue25;
+    private static final int INT_VALUE_111 = 34;
+    private static final int INT_VALUE_112 = 22;
 
     public ExplosionWave() {
         INSTANCE = this;
@@ -135,47 +135,47 @@ public class ExplosionWave extends Module {
     }
 
     @Subscribe
-    public void onCameraPosition(CameraPositionEvent var1) {
+    public void onCameraPosition(CameraPositionEvent cameraPositionEvent) {
         if (this.shake.getValue() && (shakeX != 0.0F || shakeY != 0.0F || shakeZ != 0.0F)) {
-            var1.setPos(var1.getPos().add((double)shakeX, (double)shakeY, (double)shakeZ));
+            cameraPositionEvent.setPos(cameraPositionEvent.getPos().add((double)shakeX, (double)shakeY, (double)shakeZ));
         }
     }
 
-    private void priv_aaib(VertexConsumer var1, Matrix4f var2, Vec3d var3, ExplosionWave.Inner_lk var4, float var5, int var6) {
-        Random random = new Random(var4.seed);
-        int i = var6 >> 16 & 0xFF;
-        int j = var6 >> 8 & 0xFF;
-        int k = var6 & 0xFF;
-        float f = var4.radius;
+    private void renderImplosion(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, ExplosionWave.Inner_lk inner, float var5, int currentColor) {
+        Random random = new Random(inner.seed);
+        int i = currentColor >> 16 & 0xFF;
+        int j = currentColor >> 8 & 0xFF;
+        int k = currentColor & 0xFF;
+        float radius = inner.radius;
         float f1 = 0.35F;
         if (var5 < f1) {
             float f10 = var5 / f1;
-            float f11 = f * 1.1F * (1.0F - f10 * f10);
+            float f11 = radius * 1.1F * (1.0F - f10 * f10);
             int i1 = (int)((0.3F + 0.7F * f10) * 255.0F);
 
             for (int j1 = 0; j1 < 3; j1++) {
                 float f12 = random.nextFloat() * 1.2F - 0.6F;
                 float f14 = random.nextFloat() * (float) (Math.PI * 2);
-                this.priv_tic(var1, var2, var3, var4, f11, 0.1F, f12, f14, i, j, k, i1);
+                this.renderOrbitRing(buffer, positionMatrix, cameraPos, inner, f11, 0.1F, f12, f14, i, j, k, i1);
             }
 
             for (int k1 = 0; k1 < 22; k1++) {
                 float f13 = random.nextFloat() * 2.0F - 1.0F;
                 float f15 = random.nextFloat() * 2.0F - 1.0F;
                 float f16 = random.nextFloat() * 2.0F - 1.0F;
-                float f17 = Math.max(0.05F, (float)Math.sqrt((double)(f13 * f13 + f15 * f15 + f16 * f16)));
-                float f9 = f * (1.0F - f10) * (0.8F + random.nextFloat() * 0.5F);
-                this.priv_hic(
-                    var1,
-                    var2,
-                    var3,
-                    var4,
-                    f13 / f17 * f9,
-                    f15 / f17 * f9,
-                    f16 / f17 * f9,
-                    f13 / f17,
-                    f15 / f17,
-                    f16 / f17,
+                float length = Math.max(0.05F, (float)Math.sqrt((double)(f13 * f13 + f15 * f15 + f16 * f16)));
+                float f9 = radius * (1.0F - f10) * (0.8F + random.nextFloat() * 0.5F);
+                this.renderRibbonSegment(
+                    buffer,
+                    positionMatrix,
+                    cameraPos,
+                    inner,
+                    f13 / length * f9,
+                    f15 / length * f9,
+                    f16 / length * f9,
+                    f13 / length,
+                    f15 / length,
+                    f16 / length,
                     0.5F * (1.0F - f10) + 0.1F,
                     0.04F,
                     i,
@@ -185,126 +185,126 @@ public class ExplosionWave extends Module {
                 );
             }
 
-            this.priv_bic(var1, var2, var3, var4, 0.0F, 0.0F, 0.0F, f * 0.18F * f10 + 0.05F, 255, 255, 255, (int)(f10 * 200.0F), 0);
+            this.renderGlowDisc(buffer, positionMatrix, cameraPos, inner, 0.0F, 0.0F, 0.0F, radius * 0.18F * f10 + 0.05F, 255, 255, 255, (int)(f10 * 200.0F), 0);
         } else {
             float f2 = (var5 - f1) / (1.0F - f1);
             float f3 = 1.0F - (1.0F - f2) * (1.0F - f2) * (1.0F - f2);
             float f4 = 1.0F - f2;
-            this.priv_bic(
-                var1,
-                var2,
-                var3,
-                var4,
+            this.renderGlowDisc(
+                buffer,
+                positionMatrix,
+                cameraPos,
+                inner,
                 0.0F,
                 0.0F,
                 0.0F,
-                f * (0.3F + 0.6F * f3),
-                priv_aic(i, 255, 0.5F),
-                priv_aic(j, 255, 0.5F),
-                priv_aic(k, 255, 0.5F),
+                radius * (0.3F + 0.6F * f3),
+                lerpColor(i, 255, 0.5F),
+                lerpColor(j, 255, 0.5F),
+                lerpColor(k, 255, 0.5F),
                 (int)(f4 * f4 * 230.0F),
                 0
             );
-            this.priv_tic(var1, var2, var3, var4, f * 1.3F * f3, 0.25F * f4 + 0.05F, 0.0F, 0.0F, i, j, k, (int)(f4 * 230.0F));
+            this.renderOrbitRing(buffer, positionMatrix, cameraPos, inner, radius * 1.3F * f3, 0.25F * f4 + 0.05F, 0.0F, 0.0F, i, j, k, (int)(f4 * 230.0F));
 
             for (int l = 0; l < 16; l++) {
                 float f5 = random.nextFloat() * 2.0F - 1.0F;
                 float f6 = random.nextFloat() * 1.4F - 0.4F;
                 float f7 = random.nextFloat() * 2.0F - 1.0F;
-                float f8 = Math.max(0.05F, (float)Math.sqrt((double)(f5 * f5 + f6 * f6 + f7 * f7)));
-                this.priv_hic(var1, var2, var3, var4, 0.0F, 0.0F, 0.0F, f5 / f8, f6 / f8, f7 / f8, f * 0.9F * f3, 0.09F * f4, i, j, k, (int)(f4 * 255.0F));
+                float length = Math.max(0.05F, (float)Math.sqrt((double)(f5 * f5 + f6 * f6 + f7 * f7)));
+                this.renderRibbonSegment(buffer, positionMatrix, cameraPos, inner, 0.0F, 0.0F, 0.0F, f5 / length, f6 / length, f7 / length, radius * 0.9F * f3, 0.09F * f4, i, j, k, (int)(f4 * 255.0F));
             }
         }
     }
 
-    private void priv_bbib(VertexConsumer var1, Matrix4f var2, Vec3d var3, ExplosionWave.Inner_lk var4, float var5, int var6) {
-        Random random = new Random(var4.seed);
-        int i = var6 >> 16 & 0xFF;
-        int j = var6 >> 8 & 0xFF;
-        int k = var6 & 0xFF;
-        float f = var4.radius;
+    private void renderNova(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, ExplosionWave.Inner_lk inner, float var5, int currentColor) {
+        Random random = new Random(inner.seed);
+        int i = currentColor >> 16 & 0xFF;
+        int j = currentColor >> 8 & 0xFF;
+        int k = currentColor & 0xFF;
+        float radius = inner.radius;
         float f1 = 1.0F - (1.0F - var5) * (1.0F - var5);
         float f2 = (float)Math.pow((double)(1.0F - var5), 1.5);
 
         for (int l = 0; l < 3; l++) {
             float f3 = (float)(l - 1) * 0.45F + (random.nextFloat() - 0.5F) * 0.2F;
             float f4 = random.nextFloat() * (float) (Math.PI * 2);
-            this.priv_tic(var1, var2, var3, var4, f * 1.2F * f1 * (0.8F + (float)l * 0.15F), 0.18F * (1.0F - var5) + 0.05F, f3, f4, i, j, k, (int)(f2 * 255.0F));
+            this.renderOrbitRing(buffer, positionMatrix, cameraPos, inner, radius * 1.2F * f1 * (0.8F + (float)l * 0.15F), 0.18F * (1.0F - var5) + 0.05F, f3, f4, i, j, k, (int)(f2 * 255.0F));
         }
 
-        this.priv_jic(var1, var2, var3, var4, f * 0.9F * Math.min(1.0F, f1 * 1.3F), i, j, k, (int)((1.0F - var5) * 70.0F));
+        this.renderGlowSphere(buffer, positionMatrix, cameraPos, inner, radius * 0.9F * Math.min(1.0F, f1 * 1.3F), i, j, k, (int)((1.0F - var5) * 70.0F));
         float f8 = 1.0F - (float)Math.pow((double)(1.0F - Math.min(1.0F, var5 * 3.0F)), 3.0);
 
         for (int i1 = 0; i1 < 12; i1++) {
             float f10 = random.nextFloat() * 2.0F - 1.0F;
             float f5 = random.nextFloat() * 0.9F + 0.1F;
             float f6 = random.nextFloat() * 2.0F - 1.0F;
-            float f7 = Math.max(0.05F, (float)Math.sqrt((double)(f10 * f10 + f5 * f5 + f6 * f6)));
-            this.priv_hic(
-                var1,
-                var2,
-                var3,
-                var4,
+            float length = Math.max(0.05F, (float)Math.sqrt((double)(f10 * f10 + f5 * f5 + f6 * f6)));
+            this.renderRibbonSegment(
+                buffer,
+                positionMatrix,
+                cameraPos,
+                inner,
                 0.0F,
                 0.0F,
                 0.0F,
-                f10 / f7,
-                f5 / f7,
-                f6 / f7,
-                f * 1.4F * f8 * (1.0F - var5),
+                f10 / length,
+                f5 / length,
+                f6 / length,
+                radius * 1.4F * f8 * (1.0F - var5),
                 0.12F,
-                priv_aic(i, 255, 0.4F),
-                priv_aic(j, 255, 0.4F),
-                priv_aic(k, 255, 0.4F),
+                lerpColor(i, 255, 0.4F),
+                lerpColor(j, 255, 0.4F),
+                lerpColor(k, 255, 0.4F),
                 (int)(f2 * 255.0F)
             );
         }
 
-        float f9 = MathHelper.clamp(1.0F - var5 * 4.0F, 0.0F, 1.0F);
-        if (f9 > 0.0F) {
-            this.priv_bic(var1, var2, var3, var4, 0.0F, 0.0F, 0.0F, f * 0.5F, 255, 255, 255, (int)(f9 * f9 * 220.0F), 0);
+        float clamped = MathHelper.clamp(1.0F - var5 * 4.0F, 0.0F, 1.0F);
+        if (clamped > 0.0F) {
+            this.renderGlowDisc(buffer, positionMatrix, cameraPos, inner, 0.0F, 0.0F, 0.0F, radius * 0.5F, 255, 255, 255, (int)(clamped * clamped * 220.0F), 0);
         }
     }
 
-    private void priv_gib(ExplosionWave.Inner_lk var1) {
+    private void spawnParticles(ExplosionWave.Inner_lk inner) {
         if (mc.world != null && mc.particleManager != null) {
-            ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-            int i = this.smokeAmount.getValue().intValue();
-            float f = var1.radius * 0.7F;
+            ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+            int smokeAmount = this.smokeAmount.getValue().intValue();
+            float f = inner.radius * 0.7F;
 
-            for (int j = 0; j < i; j++) {
-                double d0 = threadlocalrandom.nextDouble(-1.0, 1.0);
-                double d2 = threadlocalrandom.nextDouble(-1.0, 1.0);
-                double d4 = threadlocalrandom.nextDouble(-0.3, 1.0);
-                double d6 = Math.sqrt(d0 * d0 + d4 * d4 + d2 * d2);
-                if (d6 < 0.001) {
-                    d6 = 1.0;
+            for (int j = 0; j < smokeAmount; j++) {
+                double d0 = threadLocalRandom.nextDouble(-1.0, 1.0);
+                double d2 = threadLocalRandom.nextDouble(-1.0, 1.0);
+                double d4 = threadLocalRandom.nextDouble(-0.3, 1.0);
+                double length = Math.sqrt(d0 * d0 + d4 * d4 + d2 * d2);
+                if (length < 0.001) {
+                    length = 1.0;
                 }
 
-                d0 /= d6;
-                d4 /= d6;
-                d2 /= d6;
-                double d8 = var1.x + d0 * (double)f * 0.35;
-                double d9 = var1.y + d4 * (double)f * 0.35;
-                double d10 = var1.z + d2 * (double)f * 0.35;
-                double d11 = 0.35 + threadlocalrandom.nextDouble() * 0.55;
-                boolean flag = threadlocalrandom.nextFloat() < 0.45F;
-                SimpleParticleType simpleparticletype = flag ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE;
-                this.priv_fib(simpleparticletype, d8, d9, d10, d0 * d11, d4 * d11 + 0.12, d2 * d11);
+                d0 /= length;
+                d4 /= length;
+                d2 /= length;
+                double d8 = inner.x + d0 * (double)f * 0.35;
+                double d9 = inner.y + d4 * (double)f * 0.35;
+                double d10 = inner.z + d2 * (double)f * 0.35;
+                double d11 = 0.35 + threadLocalRandom.nextDouble() * 0.55;
+                boolean flag = threadLocalRandom.nextFloat() < 0.45F;
+                SimpleParticleType simpleParticleType = flag ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE;
+                this.addParticle(simpleParticleType, d8, d9, d10, d0 * d11, d4 * d11 + 0.12, d2 * d11);
             }
 
-            int k = Math.max(6, i / 4);
+            int k = Math.max(6, smokeAmount / 4);
 
             for (int l = 0; l < k; l++) {
-                double d1 = threadlocalrandom.nextDouble(-1.0, 1.0);
-                double d3 = threadlocalrandom.nextDouble(-0.2, 1.0);
-                double d5 = threadlocalrandom.nextDouble(-1.0, 1.0);
-                double d7 = 0.25 + threadlocalrandom.nextDouble() * 0.4;
-                this.priv_fib(
-                    threadlocalrandom.nextBoolean() ? ParticleTypes.FLAME : ParticleTypes.LAVA,
-                    var1.x + d1 * (double)f * 0.3,
-                    var1.y + d3 * (double)f * 0.3,
-                    var1.z + d5 * (double)f * 0.3,
+                double d1 = threadLocalRandom.nextDouble(-1.0, 1.0);
+                double d3 = threadLocalRandom.nextDouble(-0.2, 1.0);
+                double d5 = threadLocalRandom.nextDouble(-1.0, 1.0);
+                double d7 = 0.25 + threadLocalRandom.nextDouble() * 0.4;
+                this.addParticle(
+                    threadLocalRandom.nextBoolean() ? ParticleTypes.FLAME : ParticleTypes.LAVA,
+                    inner.x + d1 * (double)f * 0.3,
+                    inner.y + d3 * (double)f * 0.3,
+                    inner.z + d5 * (double)f * 0.3,
                     d1 * d7,
                     d3 * d7 + 0.1,
                     d5 * d7
@@ -313,18 +313,18 @@ public class ExplosionWave extends Module {
         }
     }
 
-    private static float priv_vib(ExplosionS2CPacket var0) {
-        String s = String.valueOf(var0.explosionParticle());
+    private static float explosionRadius(ExplosionS2CPacket explosionS2CPacket) {
+        String s = String.valueOf(explosionS2CPacket.explosionParticle());
         return !s.contains("explosion_emitter") && !s.contains("ExplosionEmitter") ? 2.0F : 4.0F;
     }
 
-    private void priv_pib(VertexConsumer var1, Matrix4f var2, Vec3d var3, ExplosionWave.Inner_lk var4, float var5, int var6) {
-        float f = var5 * var4.radius;
+    private void renderFlash(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, ExplosionWave.Inner_lk inner, float var5, int currentColor) {
+        float f = var5 * inner.radius;
         float f1 = (float)Math.pow((double)(1.0F - var5), 1.6) * 0.85F;
         if (!(f1 <= 0.01F) && !(f <= 0.05F)) {
-            int i = var6 >> 16 & 0xFF;
-            int j = var6 >> 8 & 0xFF;
-            int k = var6 & 0xFF;
+            int i = currentColor >> 16 & 0xFF;
+            int j = currentColor >> 8 & 0xFF;
+            int k = currentColor & 0xFF;
             byte b0 = 96;
 
             for (int l = 0; l < 2; l++) {
@@ -338,14 +338,14 @@ public class ExplosionWave extends Module {
                     for (int j1 = 0; j1 < b0; j1++) {
                         float f6 = (float)((double)j1 * Math.PI * 2.0 / (double)b0);
                         float f7 = (float)((double)(j1 + 1) * Math.PI * 2.0 / (double)b0);
-                        float f8 = (float)Math.cos((double)f6);
-                        float f9 = (float)Math.sin((double)f6);
-                        float f10 = (float)Math.cos((double)f7);
-                        float f11 = (float)Math.sin((double)f7);
-                        this.priv_kic(var1, var2, var3, var4, f8 * f4, 0.04F, f9 * f4, i, j, k, i1);
-                        this.priv_kic(var1, var2, var3, var4, f8 * f5, 0.04F, f9 * f5, i, j, k, i1);
-                        this.priv_kic(var1, var2, var3, var4, f10 * f5, 0.04F, f11 * f5, i, j, k, i1);
-                        this.priv_kic(var1, var2, var3, var4, f10 * f4, 0.04F, f11 * f4, i, j, k, i1);
+                        float cos = (float)Math.cos((double)f6);
+                        float sin = (float)Math.sin((double)f6);
+                        float cos2 = (float)Math.cos((double)f7);
+                        float sin2 = (float)Math.sin((double)f7);
+                        this.putVertex(buffer, positionMatrix, cameraPos, inner, cos * f4, 0.04F, sin * f4, i, j, k, i1);
+                        this.putVertex(buffer, positionMatrix, cameraPos, inner, cos * f5, 0.04F, sin * f5, i, j, k, i1);
+                        this.putVertex(buffer, positionMatrix, cameraPos, inner, cos2 * f5, 0.04F, sin2 * f5, i, j, k, i1);
+                        this.putVertex(buffer, positionMatrix, cameraPos, inner, cos2 * f4, 0.04F, sin2 * f4, i, j, k, i1);
                     }
                 }
             }
@@ -356,72 +356,72 @@ public class ExplosionWave extends Module {
         return shakeZ;
     }
 
-    private void priv_mib(VertexConsumer var1, Matrix4f var2, Vec3d var3, ExplosionWave.Inner_lk var4, float var5) {
+    private void renderLightning(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, ExplosionWave.Inner_lk inner, float var5) {
         if (!(var5 < 0.12F)) {
-            Random random = new Random(var4.seed);
-            float f = var4.radius;
+            Random random = new Random(inner.seed);
+            float radius = inner.radius;
             float f1 = MathHelper.clamp((var5 - 0.12F) / 0.25F, 0.0F, 1.0F) * (1.0F - var5);
 
             for (int i = 0; i < 34; i++) {
-                float[] afloat = priv_yib(random, f, var5);
-                float f2 = afloat[3] * 1.35F;
+                float[] afloat = randomDirection(random, radius, var5);
+                float halfRadius = afloat[3] * 1.35F;
                 int j = 38 + random.nextInt(30);
                 int k = (int)(f1 * 0.55F * 255.0F);
-                this.priv_bic(var1, var2, var3, var4, afloat[0], afloat[1] + var5 * f * 0.45F, afloat[2], f2, j, j, j, k, k / 3);
+                this.renderGlowDisc(buffer, positionMatrix, cameraPos, inner, afloat[0], afloat[1] + var5 * radius * 0.45F, afloat[2], halfRadius, j, j, j, k, k / 3);
             }
         }
     }
 
-    private void priv_nib(VertexConsumer var1, Matrix4f var2, Vec3d var3, ExplosionWave.Inner_lk var4, float var5) {
-        Random random = new Random(var4.seed);
-        float f = var4.radius;
+    private void renderFireball(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, ExplosionWave.Inner_lk inner, float var5) {
+        Random random = new Random(inner.seed);
+        float radius = inner.radius;
         float f1 = 1.0F - var5;
 
         for (int i = 0; i < 34; i++) {
-            float[] afloat = priv_yib(random, f, var5);
-            float f2 = MathHelper.clamp(1.0F - var5 * 2.4F - random.nextFloat() * 0.25F, 0.0F, 1.0F);
-            if (!(f2 <= 0.02F)) {
+            float[] afloat = randomDirection(random, radius, var5);
+            float clamped = MathHelper.clamp(1.0F - var5 * 2.4F - random.nextFloat() * 0.25F, 0.0F, 1.0F);
+            if (!(clamped <= 0.02F)) {
                 float f3 = 1.0F;
-                float f4 = MathHelper.clamp(0.18F + f2 * 0.85F, 0.0F, 1.0F);
-                float f5 = MathHelper.clamp((f2 - 0.6F) * 1.6F, 0.0F, 1.0F);
-                int j = (int)(f2 * f1 * 0.85F * 255.0F);
-                this.priv_bic(
-                    var1, var2, var3, var4, afloat[0], afloat[1], afloat[2], afloat[3], (int)(f3 * 255.0F), (int)(f4 * 255.0F), (int)(f5 * 255.0F), j, 0
+                float clamped2 = MathHelper.clamp(0.18F + clamped * 0.85F, 0.0F, 1.0F);
+                float clamped3 = MathHelper.clamp((clamped - 0.6F) * 1.6F, 0.0F, 1.0F);
+                int j = (int)(clamped * f1 * 0.85F * 255.0F);
+                this.renderGlowDisc(
+                    buffer, positionMatrix, cameraPos, inner, afloat[0], afloat[1], afloat[2], afloat[3], (int)(f3 * 255.0F), (int)(clamped2 * 255.0F), (int)(clamped3 * 255.0F), j, 0
                 );
             }
         }
 
-        float f14 = MathHelper.clamp(1.0F - var5 * 5.0F, 0.0F, 1.0F);
-        if (f14 > 0.0F) {
-            this.priv_bic(var1, var2, var3, var4, 0.0F, 0.0F, 0.0F, f * (0.35F + (1.0F - f14) * 0.5F), 255, 240, 200, (int)(f14 * f14 * 230.0F), 0);
+        float clamped = MathHelper.clamp(1.0F - var5 * 5.0F, 0.0F, 1.0F);
+        if (clamped > 0.0F) {
+            this.renderGlowDisc(buffer, positionMatrix, cameraPos, inner, 0.0F, 0.0F, 0.0F, radius * (0.35F + (1.0F - clamped) * 0.5F), 255, 240, 200, (int)(clamped * clamped * 230.0F), 0);
         }
 
         for (int l = 0; l < 22; l++) {
             float f15 = random.nextFloat() * 2.0F - 1.0F;
             float f16 = random.nextFloat() * 1.2F - 0.2F;
             float f17 = random.nextFloat() * 2.0F - 1.0F;
-            float f18 = Math.max(0.05F, (float)Math.sqrt((double)(f15 * f15 + f16 * f16 + f17 * f17)));
-            float f19 = f * (1.1F + random.nextFloat() * 1.3F);
+            float length = Math.max(0.05F, (float)Math.sqrt((double)(f15 * f15 + f16 * f16 + f17 * f17)));
+            float f19 = radius * (1.1F + random.nextFloat() * 1.3F);
             float f6 = var5 * 1.6F;
-            float f7 = f15 / f18 * f19 * f6;
-            float f8 = f16 / f18 * f19 * f6 - 4.9F * f6 * f6;
-            float f9 = f17 / f18 * f19 * f6;
-            float f10 = f15 / f18 * f19;
-            float f11 = f16 / f18 * f19 - 9.8F * f6;
-            float f12 = f17 / f18 * f19;
-            float f13 = Math.max(0.01F, (float)Math.sqrt((double)(f10 * f10 + f11 * f11 + f12 * f12)));
+            float f7 = f15 / length * f19 * f6;
+            float f8 = f16 / length * f19 * f6 - 4.9F * f6 * f6;
+            float f9 = f17 / length * f19 * f6;
+            float f10 = f15 / length * f19;
+            float f11 = f16 / length * f19 - 9.8F * f6;
+            float f12 = f17 / length * f19;
+            float length2 = Math.max(0.01F, (float)Math.sqrt((double)(f10 * f10 + f11 * f11 + f12 * f12)));
             int k = (int)(MathHelper.clamp(1.0F - var5 * 1.8F, 0.0F, 1.0F) * 255.0F);
             if (k > 2) {
-                this.priv_hic(var1, var2, var3, var4, f7, f8, f9, -f10 / f13, -f11 / f13, -f12 / f13, 0.35F, 0.035F, 255, 170, 60, k);
+                this.renderRibbonSegment(buffer, positionMatrix, cameraPos, inner, f7, f8, f9, -f10 / length2, -f11 / length2, -f12 / length2, 0.35F, 0.035F, 255, 170, 60, k);
             }
         }
     }
 
-    private void priv_wib(VertexConsumer var1, Matrix4f var2, Vec3d var3, ExplosionWave.Inner_lk var4, float var5) {
-        float f = MathHelper.clamp(var5 * 2.5F, 0.0F, 1.0F);
-        if (!(f >= 1.0F)) {
-            float f1 = (0.4F + f * 1.3F) * var4.radius * 0.32F;
-            float f2 = (1.0F - f) * (1.0F - f) * 0.7F;
+    private void renderShockwave(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, ExplosionWave.Inner_lk inner, float var5) {
+        float clamped = MathHelper.clamp(var5 * 2.5F, 0.0F, 1.0F);
+        if (!(clamped >= 1.0F)) {
+            float f1 = (0.4F + clamped * 1.3F) * inner.radius * 0.32F;
+            float f2 = (1.0F - clamped) * (1.0F - clamped) * 0.7F;
             int i = (int)(f2 * 255.0F);
             if (i > 0) {
                 float[] afloat = new float[]{1.0F, 0.95F, 0.8F};
@@ -447,14 +447,14 @@ public class ExplosionWave extends Module {
                     for (int j1 = 0; j1 < b1; j1++) {
                         float f13 = (float)((double)j1 * Math.PI * 2.0 / (double)b1);
                         float f14 = (float)((double)(j1 + 1) * Math.PI * 2.0 / (double)b1);
-                        float f15 = (float)Math.cos((double)f13);
-                        float f16 = (float)Math.sin((double)f13);
-                        float f17 = (float)Math.cos((double)f14);
-                        float f18 = (float)Math.sin((double)f14);
-                        this.priv_kic(var1, var2, var3, var4, f15 * f7, f5, f16 * f7, k, l, i1, i);
-                        this.priv_kic(var1, var2, var3, var4, f15 * f8, f6, f16 * f8, k, l, i1, i);
-                        this.priv_kic(var1, var2, var3, var4, f17 * f8, f6, f18 * f8, k, l, i1, i);
-                        this.priv_kic(var1, var2, var3, var4, f17 * f7, f5, f18 * f7, k, l, i1, i);
+                        float cos = (float)Math.cos((double)f13);
+                        float sin = (float)Math.sin((double)f13);
+                        float cos2 = (float)Math.cos((double)f14);
+                        float sin2 = (float)Math.sin((double)f14);
+                        this.putVertex(buffer, positionMatrix, cameraPos, inner, cos * f7, f5, sin * f7, k, l, i1, i);
+                        this.putVertex(buffer, positionMatrix, cameraPos, inner, cos * f8, f6, sin * f8, k, l, i1, i);
+                        this.putVertex(buffer, positionMatrix, cameraPos, inner, cos2 * f8, f6, sin2 * f8, k, l, i1, i);
+                        this.putVertex(buffer, positionMatrix, cameraPos, inner, cos2 * f7, f5, sin2 * f7, k, l, i1, i);
                     }
                 }
             }
@@ -471,10 +471,10 @@ public class ExplosionWave extends Module {
         shakeZ = 0.0F;
     }
 
-    private int priv_ric() {
-        String s = this.colorMode.getValue();
+    private int currentColor() {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
             case "Orange", "Оранжевый" -> -29670;
@@ -491,63 +491,63 @@ public class ExplosionWave extends Module {
         return shakeY;
     }
 
-    private static String priv_oib(ExplosionS2CPacket var0) {
-        String s = String.valueOf(var0.explosionSound()).toLowerCase();
+    private static String explosionKind(ExplosionS2CPacket explosionS2CPacket) {
+        String s = String.valueOf(explosionS2CPacket.explosionSound()).toLowerCase();
         return s.contains("wind") ? "wind_charge" : "tnt";
     }
 
-    private void priv_fib(ParticleEffect var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    private void addParticle(ParticleEffect particleEffect, double var2, double var4, double var6, double var8, double var10, double var12) {
         try {
-            ParticleManager particlemanager = mc.particleManager;
-            if (particlemanager == null) {
+            ParticleManager particleManager = mc.particleManager;
+            if (particleManager == null) {
                 return;
             }
 
-            particlemanager.addParticle(var1, var2, var4, var6, var8, var10, var12);
-        } catch (Throwable var15) {
+            particleManager.addParticle(particleEffect, var2, var4, var6, var8, var10, var12);
+        } catch (Throwable throwable) {
         }
     }
 
-    private void priv_lib() {
+    private void updateCameraAxes() {
         Camera camera = mc.gameRenderer.getCamera();
-        float f = (float)Math.toRadians((double)camera.getYaw());
-        float f1 = (float)Math.toRadians((double)camera.getPitch());
-        float f2 = MathHelper.cos((double)f1);
-        float f3 = MathHelper.sin((double)f1);
-        float f4 = MathHelper.cos((double)f);
-        float f5 = MathHelper.sin((double)f);
-        this.floatValue = -f4;
-        this.floatValue2 = -f5;
-        this.floatValue3 = f5 * f3;
-        this.floatValue4 = -f2;
-        this.floatValue5 = -f4 * f3;
-        this.floatValue6 = -f5 * f2;
-        this.floatValue7 = -f3;
-        this.floatValue8 = f4 * f2;
+        float yaw = (float)Math.toRadians((double)camera.getYaw());
+        float pitch = (float)Math.toRadians((double)camera.getPitch());
+        float cos = MathHelper.cos((double)pitch);
+        float sin = MathHelper.sin((double)pitch);
+        float cos2 = MathHelper.cos((double)yaw);
+        float sin2 = MathHelper.sin((double)yaw);
+        this.floatValue18 = -cos2;
+        this.floatValue19 = -sin2;
+        this.floatValue20 = sin2 * sin;
+        this.floatValue21 = -cos;
+        this.floatValue22 = -cos2 * sin;
+        this.floatValue23 = -sin2 * cos;
+        this.floatValue24 = -sin;
+        this.floatValue25 = cos2 * cos;
     }
 
-    private float[] priv_qic(ExplosionWave.Inner_lk var1, int var2, int var3) {
+    private float[] projectToScreen(ExplosionWave.Inner_lk inner, int scaledWidth, int scaledHeight) {
         Camera camera = mc.gameRenderer.getCamera();
-        Vec3d vec3d = camera.getCameraPos();
-        double d0 = var1.x - vec3d.x;
-        double d1 = var1.y - vec3d.y;
-        double d2 = var1.z - vec3d.z;
-        Quaternionf quaternionf = camera.getRotation();
-        Quaternionf quaternionf1 = new Quaternionf(quaternionf).conjugate();
-        Vector3f vector3f = new Vector3f((float)d0, (float)d1, (float)d2);
-        quaternionf1.transform(vector3f);
+        Vec3d cameraPos = camera.getCameraPos();
+        double deltaX = inner.x - cameraPos.x;
+        double deltaY = inner.y - cameraPos.y;
+        double deltaZ = inner.z - cameraPos.z;
+        Quaternionf rotation = camera.getRotation();
+        Quaternionf quaternionf = new Quaternionf(rotation).conjugate();
+        Vector3f vector3f = new Vector3f((float)deltaX, (float)deltaY, (float)deltaZ);
+        quaternionf.transform(vector3f);
         float f = -vector3f.z;
         if (f <= 0.05F) {
             return null;
         } else {
-            float f1 = (float)((Integer)mc.options.getFov().getValue()).intValue();
-            float f2 = 1.0F / (float)Math.tan(Math.toRadians((double)f1) / 2.0);
-            float f3 = (float)var2 / (float)var3;
+            float fov = (float)((Integer)mc.options.getFov().getValue()).intValue();
+            float f2 = 1.0F / (float)Math.tan(Math.toRadians((double)fov) / 2.0);
+            float f3 = (float)scaledWidth / (float)scaledHeight;
             float f4 = vector3f.x * f2 / f3 / f;
             float f5 = vector3f.y * f2 / f;
             if (!(f4 < -1.6F) && !(f4 > 1.6F) && !(f5 < -1.6F) && !(f5 > 1.6F)) {
-                float f6 = (f4 * 0.5F + 0.5F) * (float)var2;
-                float f7 = (1.0F - (f5 * 0.5F + 0.5F)) * (float)var3;
+                float f6 = (f4 * 0.5F + 0.5F) * (float)scaledWidth;
+                float f7 = (1.0F - (f5 * 0.5F + 0.5F)) * (float)scaledHeight;
                 return new float[]{f6, f7};
             } else {
                 return null;
@@ -555,11 +555,11 @@ public class ExplosionWave extends Module {
         }
     }
 
-    private void priv_kic(
-        VertexConsumer var1,
-        Matrix4f var2,
-        Vec3d var3,
-        ExplosionWave.Inner_lk var4,
+    private void putVertex(
+        VertexConsumer buffer,
+        Matrix4f positionMatrix,
+        Vec3d cameraPos,
+        ExplosionWave.Inner_lk inner,
         float var5,
         float var6,
         float var7,
@@ -568,28 +568,28 @@ public class ExplosionWave extends Module {
         int var10,
         int var11
     ) {
-        var1.vertex(
-                var2,
-                (float)(var4.x + (double)var5 - var3.x),
-                (float)(var4.y + (double)var6 - var3.y),
-                (float)(var4.z + (double)var7 - var3.z)
+        buffer.vertex(
+                positionMatrix,
+                (float)(inner.x + (double)var5 - cameraPos.x),
+                (float)(inner.y + (double)var6 - cameraPos.y),
+                (float)(inner.z + (double)var7 - cameraPos.z)
             )
             .color(var8, var9, var10, var11);
     }
 
-    private static int priv_aic(int var0, int var1, float var2) {
+    private static int lerpColor(int var0, int var1, float var2) {
         return Math.round((float)var0 + (float)(var1 - var0) * var2);
     }
 
-    private void priv_bic(
-        VertexConsumer var1,
-        Matrix4f var2,
-        Vec3d var3,
-        ExplosionWave.Inner_lk var4,
+    private void renderGlowDisc(
+        VertexConsumer buffer,
+        Matrix4f positionMatrix,
+        Vec3d cameraPos,
+        ExplosionWave.Inner_lk inner,
         float var5,
         float var6,
         float var7,
-        float var8,
+        float halfRadius,
         int var9,
         int var10,
         int var11,
@@ -602,43 +602,43 @@ public class ExplosionWave extends Module {
             for (int i = 0; i < b0; i++) {
                 float f = (float) (Math.PI * 2) * (float)i / (float)b0;
                 float f1 = (float) (Math.PI * 2) * (float)(i + 1) / (float)b0;
-                float f2 = MathHelper.cos((double)f) * var8;
-                float f3 = MathHelper.sin((double)f) * var8;
-                float f4 = MathHelper.cos((double)f1) * var8;
-                float f5 = MathHelper.sin((double)f1) * var8;
-                this.priv_kic(var1, var2, var3, var4, var5, var6, var7, var9, var10, var11, var12);
-                this.priv_kic(
-                    var1,
-                    var2,
-                    var3,
-                    var4,
-                    var5 + this.floatValue * f2 + this.floatValue3 * f3,
-                    var6 + this.floatValue4 * f3,
-                    var7 + this.floatValue2 * f2 + this.floatValue5 * f3,
+                float f2 = MathHelper.cos((double)f) * halfRadius;
+                float f3 = MathHelper.sin((double)f) * halfRadius;
+                float f4 = MathHelper.cos((double)f1) * halfRadius;
+                float f5 = MathHelper.sin((double)f1) * halfRadius;
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, var5, var6, var7, var9, var10, var11, var12);
+                this.putVertex(
+                    buffer,
+                    positionMatrix,
+                    cameraPos,
+                    inner,
+                    var5 + this.floatValue18 * f2 + this.floatValue20 * f3,
+                    var6 + this.floatValue21 * f3,
+                    var7 + this.floatValue19 * f2 + this.floatValue22 * f3,
                     var9,
                     var10,
                     var11,
                     var13
                 );
-                this.priv_kic(
-                    var1,
-                    var2,
-                    var3,
-                    var4,
-                    var5 + this.floatValue * f4 + this.floatValue3 * f5,
-                    var6 + this.floatValue4 * f5,
-                    var7 + this.floatValue2 * f4 + this.floatValue5 * f5,
+                this.putVertex(
+                    buffer,
+                    positionMatrix,
+                    cameraPos,
+                    inner,
+                    var5 + this.floatValue18 * f4 + this.floatValue20 * f5,
+                    var6 + this.floatValue21 * f5,
+                    var7 + this.floatValue19 * f4 + this.floatValue22 * f5,
                     var9,
                     var10,
                     var11,
                     var13
                 );
-                this.priv_kic(var1, var2, var3, var4, var5, var6, var7, var9, var10, var11, var12);
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, var5, var6, var7, var9, var10, var11, var12);
             }
         }
     }
 
-    private void priv_jic(VertexConsumer var1, Matrix4f var2, Vec3d var3, ExplosionWave.Inner_lk var4, float var5, int var6, int var7, int var8, int var9) {
+    private void renderGlowSphere(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, ExplosionWave.Inner_lk inner, float var5, int var6, int var7, int var8, int var9) {
         if (var9 > 1 && !(var5 <= 0.05F)) {
             byte b0 = 8;
             byte b1 = 32;
@@ -656,36 +656,36 @@ public class ExplosionWave extends Module {
                 for (int l = 0; l < b1; l++) {
                     float f6 = (float) (Math.PI * 2) * (float)l / (float)b1;
                     float f7 = (float) (Math.PI * 2) * (float)(l + 1) / (float)b1;
-                    float f8 = MathHelper.cos((double)f6);
-                    float f9 = MathHelper.sin((double)f6);
-                    float f10 = MathHelper.cos((double)f7);
-                    float f11 = MathHelper.sin((double)f7);
-                    this.priv_kic(var1, var2, var3, var4, f8 * f4, f2, f9 * f4, var6, var7, var8, j);
-                    this.priv_kic(var1, var2, var3, var4, f8 * f5, f3, f9 * f5, var6, var7, var8, k);
-                    this.priv_kic(var1, var2, var3, var4, f10 * f5, f3, f11 * f5, var6, var7, var8, k);
-                    this.priv_kic(var1, var2, var3, var4, f10 * f4, f2, f11 * f4, var6, var7, var8, j);
+                    float cos = MathHelper.cos((double)f6);
+                    float sin = MathHelper.sin((double)f6);
+                    float cos2 = MathHelper.cos((double)f7);
+                    float sin2 = MathHelper.sin((double)f7);
+                    this.putVertex(buffer, positionMatrix, cameraPos, inner, cos * f4, f2, sin * f4, var6, var7, var8, j);
+                    this.putVertex(buffer, positionMatrix, cameraPos, inner, cos * f5, f3, sin * f5, var6, var7, var8, k);
+                    this.putVertex(buffer, positionMatrix, cameraPos, inner, cos2 * f5, f3, sin2 * f5, var6, var7, var8, k);
+                    this.putVertex(buffer, positionMatrix, cameraPos, inner, cos2 * f4, f2, sin2 * f4, var6, var7, var8, j);
                 }
             }
         }
     }
 
-    private static float[] priv_yib(Random var0, float var1, float var2) {
-        float f = var0.nextFloat() * 2.0F - 1.0F;
-        float f1 = Math.abs(var0.nextFloat() * 2.0F - 1.0F) * 0.8F;
-        float f2 = var0.nextFloat() * 2.0F - 1.0F;
-        float f3 = Math.max(0.05F, (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2)));
-        float f4 = 0.5F + var0.nextFloat() * 0.5F;
-        float f5 = var1 * 0.45F * f4 * (1.0F - (float)Math.exp((double)(-var2 * 6.0F)));
-        float f6 = var2 * var1 * 0.35F;
-        float f7 = var1 * (0.16F + var0.nextFloat() * 0.2F) * (0.6F + var2 * 1.3F);
-        return new float[]{f / f3 * f5, f1 / f3 * f5 + f6, f2 / f3 * f5, f7};
+    private static float[] randomDirection(Random random, float radius, float var2) {
+        float f = random.nextFloat() * 2.0F - 1.0F;
+        float f1 = Math.abs(random.nextFloat() * 2.0F - 1.0F) * 0.8F;
+        float f2 = random.nextFloat() * 2.0F - 1.0F;
+        float length = Math.max(0.05F, (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2)));
+        float f4 = 0.5F + random.nextFloat() * 0.5F;
+        float f5 = radius * 0.45F * f4 * (1.0F - (float)Math.exp((double)(-var2 * 6.0F)));
+        float f6 = var2 * radius * 0.35F;
+        float f7 = radius * (0.16F + random.nextFloat() * 0.2F) * (0.6F + var2 * 1.3F);
+        return new float[]{f / length * f5, f1 / length * f5 + f6, f2 / length * f5, f7};
     }
 
-    private void priv_hic(
-        VertexConsumer var1,
-        Matrix4f var2,
-        Vec3d var3,
-        ExplosionWave.Inner_lk var4,
+    private void renderRibbonSegment(
+        VertexConsumer buffer,
+        Matrix4f positionMatrix,
+        Vec3d cameraPos,
+        ExplosionWave.Inner_lk inner,
         float var5,
         float var6,
         float var7,
@@ -700,66 +700,66 @@ public class ExplosionWave extends Module {
         int var16
     ) {
         if (var16 > 1 && !(var11 <= 0.01F)) {
-            float f = var9 * this.floatValue8 - var10 * this.floatValue7;
-            float f1 = var10 * this.floatValue6 - var8 * this.floatValue8;
-            float f2 = var8 * this.floatValue7 - var9 * this.floatValue6;
-            float f3 = (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2));
-            if (!(f3 < 1.0E-4F)) {
-                f = f / f3 * var12;
-                f1 = f1 / f3 * var12;
-                f2 = f2 / f3 * var12;
+            float f = var9 * this.floatValue25 - var10 * this.floatValue24;
+            float f1 = var10 * this.floatValue23 - var8 * this.floatValue25;
+            float f2 = var8 * this.floatValue24 - var9 * this.floatValue23;
+            float length = (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2));
+            if (!(length < 1.0E-4F)) {
+                f = f / length * var12;
+                f1 = f1 / length * var12;
+                f2 = f2 / length * var12;
                 float f4 = var5 + var8 * var11;
                 float f5 = var6 + var9 * var11;
                 float f6 = var7 + var10 * var11;
-                this.priv_kic(var1, var2, var3, var4, var5 - f, var6 - f1, var7 - f2, var13, var14, var15, var16);
-                this.priv_kic(var1, var2, var3, var4, var5 + f, var6 + f1, var7 + f2, var13, var14, var15, var16);
-                this.priv_kic(var1, var2, var3, var4, f4, f5, f6, var13, var14, var15, 0);
-                this.priv_kic(var1, var2, var3, var4, f4, f5, f6, var13, var14, var15, 0);
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, var5 - f, var6 - f1, var7 - f2, var13, var14, var15, var16);
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, var5 + f, var6 + f1, var7 + f2, var13, var14, var15, var16);
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, f4, f5, f6, var13, var14, var15, 0);
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, f4, f5, f6, var13, var14, var15, 0);
             }
         }
     }
 
-    private void priv_dic() {
+    private void renderScreenDistortion() {
         if (mc.getWindow() != null) {
-            int i = mc.getWindow().getScaledWidth();
-            int j = mc.getWindow().getScaledHeight();
-            float f = (float)mc.getWindow().getScaleFactor();
-            long k = System.currentTimeMillis();
-            long l = this.lifetime.getValue().longValue();
-            ArrayList arraylist = new ArrayList();
+            int scaledWidth = mc.getWindow().getScaledWidth();
+            int scaledHeight = mc.getWindow().getScaledHeight();
+            float scaleFactor = (float)mc.getWindow().getScaleFactor();
+            long now = System.currentTimeMillis();
+            long lifetime = this.lifetime.getValue().longValue();
+            ArrayList list = new ArrayList();
             float f1 = 0.0F;
 
-            for (ExplosionWave.Inner_lk explosionwave$inner_lk : this.list) {
-                float f2 = MathHelper.clamp((float)(k - explosionwave$inner_lk.startTime) / (float)l, 0.0F, 1.0F);
-                if (!(f2 >= 1.0F)) {
+            for (ExplosionWave.Inner_lk inner : this.list17) {
+                float clamped = MathHelper.clamp((float)(now - inner.startTime) / (float)lifetime, 0.0F, 1.0F);
+                if (!(clamped >= 1.0F)) {
                     if (this.screenFlash.getValue()) {
-                        float f3 = (float)(k - explosionwave$inner_lk.startTime) / 180.0F;
+                        float f3 = (float)(now - inner.startTime) / 180.0F;
                         if (f3 < 1.0F) {
-                            float f4 = 1.0F;
+                            float clamped2 = 1.0F;
                             if (mc.player != null) {
-                                double d0 = Math.sqrt(mc.player.squaredDistanceTo(explosionwave$inner_lk.x, explosionwave$inner_lk.y, explosionwave$inner_lk.z));
-                                f4 = MathHelper.clamp(1.0F - (float)(d0 / (double)this.maxDistance.getValue().floatValue()), 0.0F, 1.0F);
+                                double length = Math.sqrt(mc.player.squaredDistanceTo(inner.x, inner.y, inner.z));
+                                clamped2 = MathHelper.clamp(1.0F - (float)(length / (double)this.maxDistance.getValue().floatValue()), 0.0F, 1.0F);
                             }
 
-                            f1 += (1.0F - f3) * (1.0F - f3) * f4;
+                            f1 += (1.0F - f3) * (1.0F - f3) * clamped2;
                         }
                     }
 
                     if (this.screenWave.getValue()) {
-                        float[] afloat = this.priv_qic(explosionwave$inner_lk, i, j);
+                        float[] afloat = this.projectToScreen(inner, scaledWidth, scaledHeight);
                         if (afloat != null) {
-                            float f12 = MathHelper.clamp(f2 * 1.8F, 0.0F, 1.0F);
-                            if (!(f12 >= 1.0F)) {
-                                float f13 = (float)Math.max(i, j) * 0.85F;
-                                float f5 = f12 * f13;
-                                float f6 = this.wavePower.getValue() * (1.0F - f12) * (1.0F - f12);
-                                if (!(f6 <= 0.2F)) {
-                                    float f7 = afloat[0] * f;
-                                    float f8 = ((float)j - afloat[1]) * f;
-                                    float f9 = (90.0F + 140.0F * (1.0F - f12)) * f * this.thickness.getValue();
-                                    float f10 = this.chromatic.getValue() ? this.chromaticPower.getValue() * (1.0F - f12) : 0.0F;
-                                    arraylist.add(new ShockwavePipeline.Data_kb(f7, f8, f5 * f, f9, f6, f10));
-                                    if (arraylist.size() >= 8) {
+                            float clamped2 = MathHelper.clamp(clamped * 1.8F, 0.0F, 1.0F);
+                            if (!(clamped2 >= 1.0F)) {
+                                float f13 = (float)Math.max(scaledWidth, scaledHeight) * 0.85F;
+                                float f5 = clamped2 * f13;
+                                float strength = this.wavePower.getValue() * (1.0F - clamped2) * (1.0F - clamped2);
+                                if (!(strength <= 0.2F)) {
+                                    float originX = afloat[0] * scaleFactor;
+                                    float originY = ((float)scaledHeight - afloat[1]) * scaleFactor;
+                                    float thickness = (90.0F + 140.0F * (1.0F - clamped2)) * scaleFactor * this.thickness.getValue();
+                                    float chroma = this.chromatic.getValue() ? this.chromaticPower.getValue() * (1.0F - clamped2) : 0.0F;
+                                    list.add(new ShockwavePipeline.Data_kb(originX, originY, f5 * scaleFactor, thickness, strength, chroma));
+                                    if (list.size() >= 8) {
                                         break;
                                     }
                                 }
@@ -770,25 +770,25 @@ public class ExplosionWave extends Module {
             }
 
             float f11 = Math.min(1.0F, f1) * this.screenFlashPower.getValue();
-            if (!arraylist.isEmpty() || f11 > 0.01F) {
-                this.shockwavePipeline.draw(arraylist, f11);
+            if (!list.isEmpty() || f11 > 0.01F) {
+                this.shockwavePipeline.draw(list, f11);
             }
         }
     }
 
-    private static float[] priv_cic(float var0, float var1, float var2, float var3, float var4, float var5) {
+    private static float[] rotatePoint(float var0, float var1, float cos, float sin, float cos2, float sin2) {
         float f = MathHelper.cos((double)var0) * var1;
         float f1 = MathHelper.sin((double)var0) * var1;
-        float f2 = f1 * var3;
-        f1 *= var2;
-        return new float[]{f * var4 - f1 * var5, f2, f * var5 + f1 * var4};
+        float f2 = f1 * sin;
+        f1 *= cos;
+        return new float[]{f * cos2 - f1 * sin2, f2, f * sin2 + f1 * cos2};
     }
 
-    private void priv_tic(
-        VertexConsumer var1,
-        Matrix4f var2,
-        Vec3d var3,
-        ExplosionWave.Inner_lk var4,
+    private void renderOrbitRing(
+        VertexConsumer buffer,
+        Matrix4f positionMatrix,
+        Vec3d cameraPos,
+        ExplosionWave.Inner_lk inner,
         float var5,
         float var6,
         float var7,
@@ -799,10 +799,10 @@ public class ExplosionWave extends Module {
         int var12
     ) {
         if (var12 > 1 && !(var5 <= 0.02F)) {
-            float f = MathHelper.cos((double)var7);
-            float f1 = MathHelper.sin((double)var7);
-            float f2 = MathHelper.cos((double)var8);
-            float f3 = MathHelper.sin((double)var8);
+            float cos = MathHelper.cos((double)var7);
+            float sin = MathHelper.sin((double)var7);
+            float cos2 = MathHelper.cos((double)var8);
+            float sin2 = MathHelper.sin((double)var8);
             byte b0 = 64;
             float f4 = Math.max(0.01F, var5 - var6);
             float f5 = var5 + var6;
@@ -810,99 +810,99 @@ public class ExplosionWave extends Module {
             for (int i = 0; i < b0; i++) {
                 float f6 = (float) (Math.PI * 2) * (float)i / (float)b0;
                 float f7 = (float) (Math.PI * 2) * (float)(i + 1) / (float)b0;
-                float[] afloat = priv_cic(f6, f4, f, f1, f2, f3);
-                float[] afloat1 = priv_cic(f6, f5, f, f1, f2, f3);
-                float[] afloat2 = priv_cic(f7, f5, f, f1, f2, f3);
-                float[] afloat3 = priv_cic(f7, f4, f, f1, f2, f3);
-                this.priv_kic(var1, var2, var3, var4, afloat[0], afloat[1], afloat[2], var9, var10, var11, var12 / 3);
-                this.priv_kic(var1, var2, var3, var4, afloat1[0], afloat1[1], afloat1[2], var9, var10, var11, var12);
-                this.priv_kic(var1, var2, var3, var4, afloat2[0], afloat2[1], afloat2[2], var9, var10, var11, var12);
-                this.priv_kic(var1, var2, var3, var4, afloat3[0], afloat3[1], afloat3[2], var9, var10, var11, var12 / 3);
+                float[] afloat = rotatePoint(f6, f4, cos, sin, cos2, sin2);
+                float[] afloat1 = rotatePoint(f6, f5, cos, sin, cos2, sin2);
+                float[] afloat2 = rotatePoint(f7, f5, cos, sin, cos2, sin2);
+                float[] afloat3 = rotatePoint(f7, f4, cos, sin, cos2, sin2);
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, afloat[0], afloat[1], afloat[2], var9, var10, var11, var12 / 3);
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, afloat1[0], afloat1[1], afloat1[2], var9, var10, var11, var12);
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, afloat2[0], afloat2[1], afloat2[2], var9, var10, var11, var12);
+                this.putVertex(buffer, positionMatrix, cameraPos, inner, afloat3[0], afloat3[1], afloat3[2], var9, var10, var11, var12 / 3);
             }
         }
     }
 
-    public void onExplosion(double var1, double var3, double var5, float var7, String var8) {
-        if (this.isEnabled() && this.acceptsExplosionType(var8)) {
+    public void onExplosion(double x, double y, double z, float var7, String text) {
+        if (this.isEnabled() && this.acceptsExplosionType(text)) {
             if (mc.player != null) {
-                double d0 = (double)this.maxDistance.getValue().floatValue();
-                if (mc.player.squaredDistanceTo(var1, var3, var5) > d0 * d0) {
+                double maxDistance = (double)this.maxDistance.getValue().floatValue();
+                if (mc.player.squaredDistanceTo(x, y, z) > maxDistance * maxDistance) {
                     return;
                 }
             }
 
-            long i = System.currentTimeMillis();
+            long now = System.currentTimeMillis();
 
-            for (ExplosionWave.Inner_lk explosionwave$inner_lk : this.list) {
-                if (i - explosionwave$inner_lk.startTime < 150L
-                    && (explosionwave$inner_lk.x - var1) * (explosionwave$inner_lk.x - var1)
-                            + (explosionwave$inner_lk.y - var3) * (explosionwave$inner_lk.y - var3)
-                            + (explosionwave$inner_lk.z - var5) * (explosionwave$inner_lk.z - var5)
+            for (ExplosionWave.Inner_lk inner : this.list17) {
+                if (now - inner.startTime < 150L
+                    && (inner.x - x) * (inner.x - x)
+                            + (inner.y - y) * (inner.y - y)
+                            + (inner.z - z) * (inner.z - z)
                         < 1.0) {
                     return;
                 }
             }
 
-            float f = Math.max(1.8F, var7 * 2.0F * this.radiusScale.getValue());
-            ExplosionWave.Inner_lk explosionwave$inner_lk1 = new ExplosionWave.Inner_lk(
-                var1, var3, var5, f, System.currentTimeMillis(), ThreadLocalRandom.current().nextLong()
+            float radius = Math.max(1.8F, var7 * 2.0F * this.radiusScale.getValue());
+            ExplosionWave.Inner_lk inner = new ExplosionWave.Inner_lk(
+                x, y, z, radius, System.currentTimeMillis(), ThreadLocalRandom.current().nextLong()
             );
-            this.list.add(explosionwave$inner_lk1);
-            if (this.list.size() > 12) {
-                this.list.remove(0);
+            this.list17.add(inner);
+            if (this.list17.size() > 12) {
+                this.list17.remove(0);
             }
 
             if (this.smoke.getValue()) {
-                this.list2.add(explosionwave$inner_lk1);
+                this.list18.add(inner);
             }
         }
     }
 
-    public void onExplosion(double var1, double var3, double var5, float var7) {
-        this.onExplosion(var1, var3, var5, var7, "");
+    public void onExplosion(double x, double y, double z, float var7) {
+        this.onExplosion(x, y, z, var7, "");
     }
 
-    public boolean acceptsExplosionType(String var1) {
-        String s = var1 == null ? "" : var1.toLowerCase();
+    public boolean acceptsExplosionType(String text) {
+        String s = text == null ? "" : text.toLowerCase();
         return !this.explosionFilter.is("Only TNT") && !this.explosionFilter.is("Только TNT") ? true : s.contains("tnt");
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        if (!this.list2.isEmpty()) {
+    public void onTick(TickEvent tickEvent) {
+        if (!this.list18.isEmpty()) {
             if (mc.world != null && mc.particleManager != null && this.isEnabled()) {
-                for (ExplosionWave.Inner_lk explosionwave$inner_lk : this.list2) {
-                    this.priv_gib(explosionwave$inner_lk);
+                for (ExplosionWave.Inner_lk inner : this.list18) {
+                    this.spawnParticles(inner);
                 }
             }
 
-            this.list2.clear();
+            this.list18.clear();
         }
 
         if (mc.world == null) {
-            this.list.clear();
+            this.list17.clear();
             clearShake();
         } else {
-            long j = System.currentTimeMillis();
-            long i = this.lifetime.getValue().longValue();
-            this.list.removeIf(var4x -> j - var4x.startTime > i);
-            if (!this.list.isEmpty() && this.shake.getValue()) {
-                float f = this.shakePower.getValue();
+            long now = System.currentTimeMillis();
+            long lifetime = this.lifetime.getValue().longValue();
+            this.list17.removeIf(inner -> now - inner.startTime > lifetime);
+            if (!this.list17.isEmpty() && this.shake.getValue()) {
+                float shakePower = this.shakePower.getValue();
                 float f1 = 0.0F;
 
-                for (ExplosionWave.Inner_lk explosionwave$inner_lk1 : this.list) {
-                    float f2 = MathHelper.clamp((float)(j - explosionwave$inner_lk1.startTime) / (float)i, 0.0F, 1.0F);
-                    float f3 = 1.0F;
+                for (ExplosionWave.Inner_lk inner : this.list17) {
+                    float clamped = MathHelper.clamp((float)(now - inner.startTime) / (float)lifetime, 0.0F, 1.0F);
+                    float clamped2 = 1.0F;
                     if (mc.player != null) {
-                        double d0 = Math.sqrt(mc.player.squaredDistanceTo(explosionwave$inner_lk1.x, explosionwave$inner_lk1.y, explosionwave$inner_lk1.z));
-                        f3 = MathHelper.clamp(1.0F - (float)(d0 / Math.max(4.0, (double)this.maxDistance.getValue().floatValue() * 0.6)), 0.1F, 1.0F);
+                        double length = Math.sqrt(mc.player.squaredDistanceTo(inner.x, inner.y, inner.z));
+                        clamped2 = MathHelper.clamp(1.0F - (float)(length / Math.max(4.0, (double)this.maxDistance.getValue().floatValue() * 0.6)), 0.1F, 1.0F);
                     }
 
-                    f1 += (1.0F - f2) * (1.0F - f2) * f3;
+                    f1 += (1.0F - clamped) * (1.0F - clamped) * clamped2;
                 }
 
-                float f4 = Math.min(1.0F, f1) * f * 0.3F;
-                float f5 = (float)j / 24.0F;
+                float f4 = Math.min(1.0F, f1) * shakePower * 0.3F;
+                float f5 = (float)now / 24.0F;
                 shakeX = MathHelper.sin((double)f5) * f4;
                 shakeY = MathHelper.cos((double)(f5 * 1.37F)) * f4;
                 shakeZ = MathHelper.sin((double)(f5 * 0.83F)) * f4;
@@ -913,88 +913,88 @@ public class ExplosionWave extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend() && var1.getPacket() instanceof ExplosionS2CPacket explosions2cpacket) {
-            Vec3d vec3d = explosions2cpacket.center();
-            if (vec3d == null) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend() && packetEvent.getPacket() instanceof ExplosionS2CPacket explosionS2CPacket) {
+            Vec3d vec = explosionS2CPacket.center();
+            if (vec == null) {
                 return;
             }
 
-            float f = priv_vib(explosions2cpacket);
-            String s = priv_oib(explosions2cpacket);
+            float f = explosionRadius(explosionS2CPacket);
+            String s = explosionKind(explosionS2CPacket);
             if ("wind_charge".equals(s)) {
                 return;
             }
 
-            this.onExplosion(vec3d.getX(), vec3d.getY(), vec3d.getZ(), f, s);
+            this.onExplosion(vec.getX(), vec.getY(), vec.getZ(), f, s);
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.list.clear();
-        this.list2.clear();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.list17.clear();
+        this.list18.clear();
         clearShake();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (mc.world != null && mc.player != null) {
             boolean flag = this.style.is("Classic");
-            if (!this.list.isEmpty() && (this.wave.getValue() || this.flash.getValue() || !flag)) {
-                long i = System.currentTimeMillis();
-                long j = this.lifetime.getValue().longValue();
-                Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-                MatrixStack matrixstack = var1.getMatrixStack();
-                Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
-                int k = this.priv_ric();
-                this.priv_lib();
-                Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
+            if (!this.list17.isEmpty() && (this.wave.getValue() || this.flash.getValue() || !flag)) {
+                long now = System.currentTimeMillis();
+                long lifetime = this.lifetime.getValue().longValue();
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                MatrixStack matrixStack = renderEvent.getMatrixStack();
+                Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+                int currentColor = this.currentColor();
+                this.updateCameraAxes();
+                Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator17);
                 boolean flag1 = this.style.is("Fireball") && this.smoke.getValue();
                 if (this.wave.getValue() || flag1) {
-                    VertexConsumer vertexconsumer = immediate.getBuffer(RENDER_LAYER);
+                    VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER_8);
 
-                    for (ExplosionWave.Inner_lk explosionwave$inner_lk : this.list) {
-                        float f = MathHelper.clamp((float)(i - explosionwave$inner_lk.startTime) / (float)j, 0.0F, 1.0F);
+                    for (ExplosionWave.Inner_lk inner : this.list17) {
+                        float clamped = MathHelper.clamp((float)(now - inner.startTime) / (float)lifetime, 0.0F, 1.0F);
                         if (this.wave.getValue()) {
-                            this.priv_pib(vertexconsumer, matrix4f, vec3d, explosionwave$inner_lk, f, k);
+                            this.renderFlash(buffer, positionMatrix, cameraPos, inner, clamped, currentColor);
                         }
 
                         if (flag1) {
-                            this.priv_mib(vertexconsumer, matrix4f, vec3d, explosionwave$inner_lk, f);
+                            this.renderLightning(buffer, positionMatrix, cameraPos, inner, clamped);
                         }
                     }
 
-                    immediate.draw();
+                    consumers.draw();
                 }
 
                 if (!flag || this.flash.getValue()) {
-                    VertexConsumer vertexconsumer1 = immediate.getBuffer(RENDER_LAYER_2);
+                    VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER_9);
 
-                    for (ExplosionWave.Inner_lk explosionwave$inner_lk1 : this.list) {
-                        float f1 = MathHelper.clamp((float)(i - explosionwave$inner_lk1.startTime) / (float)j, 0.0F, 1.0F);
-                        String s = this.style.getValue();
-                        switch (s) {
+                    for (ExplosionWave.Inner_lk inner : this.list17) {
+                        float clamped = MathHelper.clamp((float)(now - inner.startTime) / (float)lifetime, 0.0F, 1.0F);
+                        String style = this.style.getValue();
+                        switch (style) {
                             case "Fireball":
-                                this.priv_nib(vertexconsumer1, matrix4f, vec3d, explosionwave$inner_lk1, f1);
+                                this.renderFireball(buffer, positionMatrix, cameraPos, inner, clamped);
                                 break;
                             case "Implosion":
-                                this.priv_aaib(vertexconsumer1, matrix4f, vec3d, explosionwave$inner_lk1, f1, k);
+                                this.renderImplosion(buffer, positionMatrix, cameraPos, inner, clamped, currentColor);
                                 break;
                             case "Nova":
-                                this.priv_bbib(vertexconsumer1, matrix4f, vec3d, explosionwave$inner_lk1, f1, k);
+                                this.renderNova(buffer, positionMatrix, cameraPos, inner, clamped, currentColor);
                                 break;
                             default:
-                                this.priv_wib(vertexconsumer1, matrix4f, vec3d, explosionwave$inner_lk1, f1);
+                                this.renderShockwave(buffer, positionMatrix, cameraPos, inner, clamped);
                         }
                     }
                 }
 
-                immediate.draw();
+                consumers.draw();
             }
 
-            if ((this.screenWave.getValue() || this.screenFlash.getValue()) && !this.list.isEmpty()) {
-                this.priv_dic();
+            if ((this.screenWave.getValue() || this.screenFlash.getValue()) && !this.list17.isEmpty()) {
+                this.renderScreenDistortion();
             }
         }
     }
@@ -1002,8 +1002,8 @@ public class ExplosionWave extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.list.clear();
-        this.list2.clear();
+        this.list17.clear();
+        this.list18.clear();
         clearShake();
         this.shockwavePipeline.close();
     }
@@ -1017,13 +1017,13 @@ public class ExplosionWave extends Module {
         public final long startTime;
         public final long seed;
 
-        public Inner_lk(double var1, double var3, double var5, float var7, long var8, long var10) {
-            this.x = var1;
-            this.y = var3;
-            this.z = var5;
-            this.radius = var7;
-            this.startTime = var8;
-            this.seed = var10;
+        public Inner_lk(double x, double y, double z, float radius, long startTime, long seed) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.radius = radius;
+            this.startTime = startTime;
+            this.seed = seed;
         }
     }
 }

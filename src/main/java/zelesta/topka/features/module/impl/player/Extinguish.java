@@ -29,51 +29,51 @@ import zelesta.topka.other.utils.player.InventoryUtil;
 )
 @Environment(EnvType.CLIENT)
 public class Extinguish extends Module {
-    private static final int INT_VALUE = 2;
-    private static final int INT_VALUE_2 = 20;
-    private static final int INT_VALUE_3 = 10;
-    private BlockPos blockPos;
-    private int intValue = -1;
-    private int intValue2;
-    private int intValue3;
+    private static final int INT_VALUE_92 = 2;
+    private static final int INT_VALUE_93 = 20;
+    private static final int INT_VALUE_94 = 10;
+    private BlockPos blockPos8;
+    private int selectedSlot21 = -1;
+    private int intValue107;
+    private int intValue108;
 
     public static Extinguish get() {
         return Modules.get(Extinguish.class);
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_bgo();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player == null || mc.world == null || mc.interactionManager == null || !mc.player.isAlive()) {
-            this.priv_bgo();
-        } else if (this.blockPos != null) {
-            this.priv_ngn();
-        } else if (this.intValue3 > 0) {
-            this.intValue3--;
-        } else if (this.priv_lgn()) {
-            BlockPos blockpos = mc.player.getBlockPos();
-            if (mc.world.getBlockState(blockpos).getBlock() instanceof AbstractFireBlock) {
-                mc.interactionManager.attackBlock(blockpos, Direction.UP);
+            this.resetState();
+        } else if (this.blockPos8 != null) {
+            this.tickWaterPickup();
+        } else if (this.intValue108 > 0) {
+            this.intValue108--;
+        } else if (this.tryPlaceWater()) {
+            BlockPos blockPos = mc.player.getBlockPos();
+            if (mc.world.getBlockState(blockPos).getBlock() instanceof AbstractFireBlock) {
+                mc.interactionManager.attackBlock(blockPos, Direction.UP);
                 mc.player.swingHand(Hand.MAIN_HAND);
             } else {
-                this.priv_mgn();
+                this.placeWater();
             }
         }
     }
 
-    private void priv_ago() {
-        if (this.intValue != -1 && mc.player != null && mc.interactionManager != null) {
-            this.priv_bbgn(this.intValue);
+    private void restoreSlot() {
+        if (this.selectedSlot21 != -1 && mc.player != null && mc.interactionManager != null) {
+            this.selectSlot(this.selectedSlot21);
         }
 
-        this.intValue = -1;
+        this.selectedSlot21 = -1;
     }
 
-    private boolean priv_lgn() {
+    private boolean tryPlaceWater() {
         if (!mc.player.isOnFire() || !mc.player.isOnGround()) {
             return false;
         } else if (mc.player.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
@@ -85,75 +85,75 @@ public class Extinguish extends Module {
         } else if (mc.player.currentScreenHandler != mc.player.playerScreenHandler) {
             return false;
         } else {
-            BlockPos blockpos = mc.player.getBlockPos();
-            return mc.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.WATER_EVAPORATES_GAMEPLAY, blockpos)
+            BlockPos blockPos = mc.player.getBlockPos();
+            return mc.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.WATER_EVAPORATES_GAMEPLAY, blockPos)
                 ? false
-                : mc.world.getBlockState(blockpos).isReplaceable()
-                    && mc.world.getBlockState(blockpos.down()).isSideSolidFullSquare(mc.world, blockpos.down(), Direction.UP);
+                : mc.world.getBlockState(blockPos).isReplaceable()
+                    && mc.world.getBlockState(blockPos.down()).isSideSolidFullSquare(mc.world, blockPos.down(), Direction.UP);
         }
     }
 
-    private void priv_mgn() {
-        int i = InventoryUtil.getItemInHotBar(Items.WATER_BUCKET);
-        this.intValue = mc.player.getInventory().getSelectedSlot();
-        this.priv_bbgn(i);
-        this.blockPos = mc.player.getBlockPos();
-        this.intValue2 = 0;
-        this.priv_aagn(new Rotation(mc.player.getYaw(), 90.0F));
+    private void placeWater() {
+        int itemInHotBar = InventoryUtil.getItemInHotBar(Items.WATER_BUCKET);
+        this.selectedSlot21 = mc.player.getInventory().getSelectedSlot();
+        this.selectSlot(itemInHotBar);
+        this.blockPos8 = mc.player.getBlockPos();
+        this.intValue107 = 0;
+        this.useBucketWithRotation(new Rotation(mc.player.getYaw(), 90.0F));
     }
 
-    private void priv_aagn(Rotation var1) {
-        float f = mc.player.getYaw();
-        float f1 = mc.player.getPitch();
-        mc.player.setYaw(var1.yaw);
-        mc.player.setPitch(var1.pitch);
-        ((InteractItemAccess)mc.interactionManager).zelesta$interactItemWithRotation(mc.player, Hand.MAIN_HAND, var1);
+    private void useBucketWithRotation(Rotation wallRotation) {
+        float yaw = mc.player.getYaw();
+        float pitch = mc.player.getPitch();
+        mc.player.setYaw(wallRotation.yaw);
+        mc.player.setPitch(wallRotation.pitch);
+        ((InteractItemAccess)mc.interactionManager).zelesta$interactItemWithRotation(mc.player, Hand.MAIN_HAND, wallRotation);
         mc.player.swingHand(Hand.MAIN_HAND);
-        mc.player.setYaw(f);
-        mc.player.setPitch(f1);
+        mc.player.setYaw(yaw);
+        mc.player.setPitch(pitch);
     }
 
-    private static boolean priv_ygn(BlockPos var0) {
-        return mc.world.getFluidState(var0).isStill() && mc.world.getFluidState(var0).isIn(FluidTags.WATER);
+    private static boolean isWaterSource(BlockPos blockPos) {
+        return mc.world.getFluidState(blockPos).isStill() && mc.world.getFluidState(blockPos).isIn(FluidTags.WATER);
     }
 
-    private void priv_bgo() {
-        this.blockPos = null;
-        this.intValue = -1;
-        this.intValue2 = 0;
-        this.intValue3 = 0;
+    private void resetState() {
+        this.blockPos8 = null;
+        this.selectedSlot21 = -1;
+        this.intValue107 = 0;
+        this.intValue108 = 0;
     }
 
-    private void priv_ngn() {
-        this.intValue2++;
-        if (this.intValue2 >= 2) {
-            if (!priv_ygn(this.blockPos) && priv_ygn(this.blockPos.up())) {
-                this.blockPos = this.blockPos.up();
+    private void tickWaterPickup() {
+        this.intValue107++;
+        if (this.intValue107 >= 2) {
+            if (!isWaterSource(this.blockPos8) && isWaterSource(this.blockPos8.up())) {
+                this.blockPos8 = this.blockPos8.up();
             }
 
             boolean flag = mc.player.getMainHandStack().isOf(Items.BUCKET)
-                && priv_ygn(this.blockPos)
-                && mc.player.getEyePos().isInRange(Vec3d.ofCenter(this.blockPos), mc.player.getBlockInteractionRange());
-            if (flag || this.intValue2 >= 20) {
+                && isWaterSource(this.blockPos8)
+                && mc.player.getEyePos().isInRange(Vec3d.ofCenter(this.blockPos8), mc.player.getBlockInteractionRange());
+            if (flag || this.intValue107 >= 20) {
                 if (flag) {
-                    this.priv_aagn(Rotation.between(mc.player.getEyePos(), Vec3d.ofCenter(this.blockPos)));
+                    this.useBucketWithRotation(Rotation.between(mc.player.getEyePos(), Vec3d.ofCenter(this.blockPos8)));
                 }
 
-                this.priv_ago();
-                this.blockPos = null;
-                this.intValue3 = 10;
+                this.restoreSlot();
+                this.blockPos8 = null;
+                this.intValue108 = 10;
             }
         }
     }
 
-    private void priv_bbgn(int var1) {
-        mc.player.getInventory().setSelectedSlot(var1);
+    private void selectSlot(int selectedSlot) {
+        mc.player.getInventory().setSelectedSlot(selectedSlot);
         mc.interactionManager.syncSelectedSlot();
     }
 
     @Override
     public void onDisable() {
-        this.priv_ago();
-        this.priv_bgo();
+        this.restoreSlot();
+        this.resetState();
     }
 }

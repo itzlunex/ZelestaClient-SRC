@@ -57,7 +57,7 @@ public final class MenuPets {
     private final Vector3f vector3f2 = new Vector3f();
     private final Matrix3f matrix3f = new Matrix3f();
     private final Vector3f vector3f3 = new Vector3f();
-    private MainMenuShaderRenderer.Biome biome = MainMenuShaderRenderer.Biome.PLAINS;
+    private MainMenuShaderRenderer.Biome plains = MainMenuShaderRenderer.Biome.PLAINS;
     private int intValue = -1;
     private float floatValue;
     private float floatValue2 = 0.7F;
@@ -66,97 +66,97 @@ public final class MenuPets {
     private MainMenuShaderRenderer.Stage stage = new MainMenuShaderRenderer.Stage(0.0F, 0.0F, 0.0F, 0.0F);
     private float floatValue5;
 
-    public MenuPets(MenuPets.Callback_dm var1) {
-        this.callbackDm = var1;
+    public MenuPets(MenuPets.Callback_dm callback) {
+        this.callbackDm = callback;
 
         for (int i = 0; i < this.innerCvs.length; i++) {
             this.innerCvs[i] = new MenuPets.Inner_cv(new Vector3f(FLOAT_VALUES_3[i], 0.82F, 0.2F));
         }
     }
 
-    public void update(float var1, float var2, float var3) {
-        if (!(var1 <= 0.0F)) {
-            Vector3f vector3fx = this.priv_hpc(var2, var3);
-            int i = this.intValue < 0 ? this.priv_cpc(vector3fx) : this.intValue;
-            int j = Math.max(1, (int)Math.ceil((double)(var1 * 240.0F)));
-            float f = var1 / (float)j;
+    public void update(float frameDt, float var2, float var3) {
+        if (!(frameDt <= 0.0F)) {
+            Vector3f vector3f = this.rayDirection(var2, var3);
+            int i = this.intValue < 0 ? this.petAt(vector3f) : this.intValue;
+            int j = Math.max(1, (int)Math.ceil((double)(frameDt * 240.0F)));
+            float frameDt2 = frameDt / (float)j;
 
             for (int k = 0; k < COUNT; k++) {
-                MenuPets.Inner_cv menupets$inner_cv = this.innerCvs[k];
-                menupets$inner_cv.hover = priv_kpc(menupets$inner_cv.hover, k == i ? 1.0F : 0.0F, var1, 12.0F);
-                switch (menupets$inner_cv.state) {
+                MenuPets.Inner_cv innerCv = this.innerCvs[k];
+                innerCv.hover = approach(innerCv.hover, k == i ? 1.0F : 0.0F, frameDt, 12.0F);
+                switch (innerCv.state) {
                     case HOME:
-                        this.priv_upb(menupets$inner_cv, var1, vector3fx);
+                        this.tickHome(innerCv, frameDt, vector3f);
                         break;
                     case DROP:
-                        this.priv_vpb(menupets$inner_cv, var1);
+                        this.tickDrop(innerCv, frameDt);
                         break;
                     case HELD:
-                        this.priv_opb(menupets$inner_cv, var1, vector3fx);
+                        this.tickHeld(innerCv, frameDt, vector3f);
                     case FREE:
                     default:
                         break;
                     case RETURNING:
-                        this.priv_fpb(menupets$inner_cv, var1);
+                        this.tickReturning(innerCv, frameDt);
                 }
             }
 
             for (int l = 0; l < j; l++) {
-                for (MenuPets.Inner_cv menupets$inner_cv1 : this.innerCvs) {
-                    if (menupets$inner_cv1.state == MenuPets.Mode_ch.FREE) {
-                        this.priv_gpb(menupets$inner_cv1, f);
+                for (MenuPets.Inner_cv innerCv : this.innerCvs) {
+                    if (innerCv.state == MenuPets.Mode_ch.FREE) {
+                        this.tickFree(innerCv, frameDt2);
                     }
                 }
 
-                this.priv_jpb();
+                this.updateOcclusion();
             }
         }
     }
 
     public void release() {
         if (this.intValue >= 0) {
-            MenuPets.Inner_cv menupets$inner_cv = this.innerCvs[this.intValue];
+            MenuPets.Inner_cv innerCv = this.innerCvs[this.intValue];
             this.intValue = -1;
-            float f = menupets$inner_cv.vel.length();
-            if (f > 45.0F) {
-                menupets$inner_cv.vel.mul(45.0F / f);
+            float velLength = innerCv.vel.length();
+            if (velLength > 45.0F) {
+                innerCv.vel.mul(45.0F / velLength);
             }
 
-            menupets$inner_cv.state = MenuPets.Mode_ch.FREE;
-            menupets$inner_cv.freeTime = 0.0F;
+            innerCv.state = MenuPets.Mode_ch.FREE;
+            innerCv.freeTime = 0.0F;
         }
     }
 
-    public void layout(MainMenuShaderRenderer.Biome var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, boolean var9) {
-        this.biome = var1;
-        this.vector3f.set(var2, var3, var4);
+    public void layout(MainMenuShaderRenderer.Biome plains, float x, float var3, float z, float var5, float x2, float var7, float var8, boolean var9) {
+        this.plains = plains;
+        this.vector3f.set(x, var3, z);
         this.floatValue4 = var5;
-        this.floatValue2 = var6;
+        this.floatValue2 = x2;
         this.floatValue3 = var7;
-        float f = 14.0F * var6 * var7;
+        float f = 14.0F * x2 * var7;
         float f1 = 15.95F;
-        float f2 = Math.min(1.7F, f * (1.0F - Math.abs(var8)) * 2.0F * 0.6F / f1);
-        float f3 = var2 + var8 * f;
-        float f4 = var4 - 14.0F;
-        this.floatValue5 = f1 * f2 * 0.5F;
-        float f5 = var1.stageHeight(var2, var4);
-        float f6 = MathHelper.clamp(var1.stageHeight(f3, f4), f5 - 2.0F, f5 + 2.0F);
-        this.stage = new MainMenuShaderRenderer.Stage(f3, this.floatValue5 + 6.5F, f4, f6);
-        float f7 = this.priv_spb(f3, f4);
+        float scale = Math.min(1.7F, f * (1.0F - Math.abs(var8)) * 2.0F * 0.6F / f1);
+        float x3 = x + var8 * f;
+        float z2 = z - 14.0F;
+        this.floatValue5 = f1 * scale * 0.5F;
+        float f5 = plains.stageHeight(x, z);
+        float clamped = MathHelper.clamp(plains.stageHeight(x3, z2), f5 - 2.0F, f5 + 2.0F);
+        this.stage = new MainMenuShaderRenderer.Stage(x3, this.floatValue5 + 6.5F, z2, clamped);
+        float f7 = this.surfaceHeight(x3, z2);
 
         for (int i = 0; i < this.innerCvs.length; i++) {
-            MenuPets.Inner_cv menupets$inner_cv = this.innerCvs[i];
-            menupets$inner_cv.scale = f2;
-            menupets$inner_cv.home.set(f3 + ((float)i - 6.5F) * 1.15F * f2, f7 + 0.82F * f2, f4);
+            MenuPets.Inner_cv innerCv = this.innerCvs[i];
+            innerCv.scale = scale;
+            innerCv.home.set(x3 + ((float)i - 6.5F) * 1.15F * scale, f7 + 0.82F * scale, z2);
             if (var9) {
-                menupets$inner_cv.pos.set(menupets$inner_cv.home).add(0.0F, 9.0F + (float)i * 0.6F, 0.0F);
-                menupets$inner_cv.vel.zero();
-                menupets$inner_cv.spin.zero();
-                menupets$inner_cv.rot.identity();
-                menupets$inner_cv.state = MenuPets.Mode_ch.DROP;
-                menupets$inner_cv.returnTime = (float)(-i) * 0.08F;
-            } else if (menupets$inner_cv.state == MenuPets.Mode_ch.HOME) {
-                menupets$inner_cv.pos.set(menupets$inner_cv.home);
+                innerCv.pos.set(innerCv.home).add(0.0F, 9.0F + (float)i * 0.6F, 0.0F);
+                innerCv.vel.zero();
+                innerCv.spin.zero();
+                innerCv.rot.identity();
+                innerCv.state = MenuPets.Mode_ch.DROP;
+                innerCv.returnTime = (float)(-i) * 0.08F;
+            } else if (innerCv.state == MenuPets.Mode_ch.HOME) {
+                innerCv.pos.set(innerCv.home);
             }
         }
     }
@@ -166,31 +166,31 @@ public final class MenuPets {
     }
 
     public Vector3f[] perches() {
-        Vector3f[] avector3f = new Vector3f[COUNT];
+        Vector3f[] vector3fs = new Vector3f[COUNT];
 
         for (int i = 0; i < this.innerCvs.length; i++) {
-            MenuPets.Inner_cv menupets$inner_cv = this.innerCvs[i];
-            avector3f[i] = new Vector3f(menupets$inner_cv.home)
-                .add(FLOAT_VALUES[i] * menupets$inner_cv.scale, FLOAT_VALUES_2[i] * menupets$inner_cv.scale, 0.0F);
+            MenuPets.Inner_cv innerCv = this.innerCvs[i];
+            vector3fs[i] = new Vector3f(innerCv.home)
+                .add(FLOAT_VALUES[i] * innerCv.scale, FLOAT_VALUES_2[i] * innerCv.scale, 0.0F);
         }
 
-        return avector3f;
+        return vector3fs;
     }
 
     public float clearX() {
-        MenuPets.Inner_cv menupets$inner_cv = this.innerCvs[6];
-        return menupets$inner_cv.home.x + FLOAT_VALUES_3[6] * menupets$inner_cv.scale + 0.55F;
+        MenuPets.Inner_cv innerCv = this.innerCvs[6];
+        return innerCv.home.x + FLOAT_VALUES_3[6] * innerCv.scale + 0.55F;
     }
 
-    public Vector3f pointAt(float var1, float var2, float var3) {
-        Vector3f vector3fx = this.priv_hpc(var1, var2);
-        return vector3fx.mul((var3 - this.vector3f.z) / vector3fx.z).add(this.vector3f);
+    public Vector3f pointAt(float var1, float var2, float planeZ) {
+        Vector3f vector3f = this.rayDirection(var1, var2);
+        return vector3f.mul((planeZ - this.vector3f.z) / vector3f.z).add(this.vector3f);
     }
 
     public Vector3f playerSpot() {
-        float f = Math.max(Math.min(this.stage.x() + this.floatValue5 + 2.2F, this.screenLimitX()), this.clearX() + 0.4F);
-        float f1 = this.frontZ();
-        return new Vector3f(f, this.priv_spb(f, f1), f1);
+        float x = Math.max(Math.min(this.stage.x() + this.floatValue5 + 2.2F, this.screenLimitX()), this.clearX() + 0.4F);
+        float frontZ = this.frontZ();
+        return new Vector3f(x, this.surfaceHeight(x, frontZ), frontZ);
     }
 
     public float frontZ() {
@@ -198,8 +198,8 @@ public final class MenuPets {
     }
 
     public boolean anyAway() {
-        for (MenuPets.Inner_cv menupets$inner_cv : this.innerCvs) {
-            if (menupets$inner_cv.state == MenuPets.Mode_ch.FREE || menupets$inner_cv.state == MenuPets.Mode_ch.HELD) {
+        for (MenuPets.Inner_cv innerCv : this.innerCvs) {
+            if (innerCv.state == MenuPets.Mode_ch.FREE || innerCv.state == MenuPets.Mode_ch.HELD) {
                 return true;
             }
         }
@@ -208,193 +208,193 @@ public final class MenuPets {
     }
 
     public void recallAll() {
-        for (MenuPets.Inner_cv menupets$inner_cv : this.innerCvs) {
-            if (menupets$inner_cv.state != MenuPets.Mode_ch.HOME && menupets$inner_cv.state != MenuPets.Mode_ch.DROP) {
-                menupets$inner_cv.startReturn(1.2F, 9.0F);
+        for (MenuPets.Inner_cv innerCv : this.innerCvs) {
+            if (innerCv.state != MenuPets.Mode_ch.HOME && innerCv.state != MenuPets.Mode_ch.DROP) {
+                innerCv.startReturn(1.2F, 9.0F);
             }
         }
 
         this.intValue = -1;
     }
 
-    private void priv_dpb(MenuPets.Inner_cv var1, float var2, MenuPets.Inner_cv var3, float var4, Vector3f var5, float var6) {
+    private void separate(MenuPets.Inner_cv innerCv, float var2, MenuPets.Inner_cv innerCv2, float var4, Vector3f vector3f, float var6) {
         float f = var2 + var4;
-        var1.pos.fma(-var6 * var2 / f, var5);
-        var3.pos.fma(var6 * var4 / f, var5);
-        Vector3f vector3fx = new Vector3f(var3.vel).sub(var1.vel);
-        float f1 = vector3fx.dot(var5);
+        innerCv.pos.fma(-var6 * var2 / f, vector3f);
+        innerCv2.pos.fma(var6 * var4 / f, vector3f);
+        Vector3f vector3f2 = new Vector3f(innerCv2.vel).sub(innerCv.vel);
+        float f1 = vector3f2.dot(vector3f);
         if (!(f1 >= 0.0F)) {
             if (f1 < -3.0F) {
                 this.callbackDm.landed(-f1 * 0.6F);
             }
 
             float f2 = -1.08F * f1 / f;
-            if (var1.state == MenuPets.Mode_ch.FREE) {
-                var1.vel.fma(-f2 * var2, var5);
-                var1.spin.mul(0.9F);
+            if (innerCv.state == MenuPets.Mode_ch.FREE) {
+                innerCv.vel.fma(-f2 * var2, vector3f);
+                innerCv.spin.mul(0.9F);
             }
 
-            if (var3.state == MenuPets.Mode_ch.FREE) {
-                var3.vel.fma(f2 * var4, var5);
-                var3.spin.mul(0.9F);
+            if (innerCv2.state == MenuPets.Mode_ch.FREE) {
+                innerCv2.vel.fma(f2 * var4, vector3f);
+                innerCv2.spin.mul(0.9F);
             }
         }
     }
 
-    private static void priv_ipb(MenuPets.Inner_cv var0, int var1, Vector3f var2) {
-        var2.set(
-                (var1 & 1) == 0 ? -var0.extents.x : var0.extents.x,
-                (var1 & 2) == 0 ? -var0.extents.y : var0.extents.y,
-                (var1 & 4) == 0 ? -var0.extents.z : var0.extents.z
+    private static void cornerOffset(MenuPets.Inner_cv innerCv, int var1, Vector3f vector3f) {
+        vector3f.set(
+                (var1 & 1) == 0 ? -innerCv.extents.x : innerCv.extents.x,
+                (var1 & 2) == 0 ? -innerCv.extents.y : innerCv.extents.y,
+                (var1 & 4) == 0 ? -innerCv.extents.z : innerCv.extents.z
             )
-            .mul(var0.scale);
-        var0.rot.transform(var2);
+            .mul(innerCv.scale);
+        innerCv.rot.transform(vector3f);
     }
 
-    private float priv_epb(MenuPets.Inner_cv var1) {
+    private float lowestCorner(MenuPets.Inner_cv innerCv) {
         float f = 0.0F;
-        Vector3f vector3fx = new Vector3f();
+        Vector3f vector3f = new Vector3f();
 
         for (int i = 0; i < 8; i++) {
-            priv_ipb(var1, i, vector3fx);
-            f = Math.max(f, this.priv_xpb(var1.pos.x + vector3fx.x, var1.pos.z + vector3fx.z) - (var1.pos.y + vector3fx.y));
+            cornerOffset(innerCv, i, vector3f);
+            f = Math.max(f, this.groundHeight(innerCv.pos.x + vector3f.x, innerCv.pos.z + vector3f.z) - (innerCv.pos.y + vector3f.y));
         }
 
         return f;
     }
 
-    private float priv_xpb(float var1, float var2) {
-        return this.biome.ground(var1, var2, this.stage);
+    private float groundHeight(float x, float z) {
+        return this.plains.ground(x, z, this.stage);
     }
 
-    private static Vector3f[] priv_zpb(Quaternionf var0) {
+    private static Vector3f[] rotationAxes(Quaternionf rot) {
         return new Vector3f[]{
-            var0.transform(new Vector3f(1.0F, 0.0F, 0.0F)), var0.transform(new Vector3f(0.0F, 1.0F, 0.0F)), var0.transform(new Vector3f(0.0F, 0.0F, 1.0F))
+            rot.transform(new Vector3f(1.0F, 0.0F, 0.0F)), rot.transform(new Vector3f(0.0F, 1.0F, 0.0F)), rot.transform(new Vector3f(0.0F, 0.0F, 1.0F))
         };
     }
 
-    private static float priv_rpb(Vector3f[] var0, Vector3f var1, Vector3f var2) {
-        return Math.abs(var0[0].dot(var2)) * var1.x + Math.abs(var0[1].dot(var2)) * var1.y + Math.abs(var0[2].dot(var2)) * var1.z;
+    private static float projectedRadius(Vector3f[] vector3fs, Vector3f vector3f, Vector3f vector3f2) {
+        return Math.abs(vector3fs[0].dot(vector3f2)) * vector3f.x + Math.abs(vector3fs[1].dot(vector3f2)) * vector3f.y + Math.abs(vector3fs[2].dot(vector3f2)) * vector3f.z;
     }
 
-    private static float priv_bbpb(MenuPets.Inner_cv var0) {
-        return Math.max(var0.extents.x, var0.extents.y) * var0.scale + 0.15F;
+    private static float boundingRadius(MenuPets.Inner_cv innerCv) {
+        return Math.max(innerCv.extents.x, innerCv.extents.y) * innerCv.scale + 0.15F;
     }
 
-    private float priv_apc(float var1) {
-        return (this.vector3f.z - var1) * this.floatValue2 * this.floatValue3;
+    private float halfViewWidth(float z) {
+        return (this.vector3f.z - z) * this.floatValue2 * this.floatValue3;
     }
 
-    private static void priv_tpc(MenuPets.Inner_cv var0, float var1) {
-        float f = var0.spin.length();
-        if (!(f < 1.0E-5F)) {
-            Quaternionf quaternionf = new Quaternionf().rotationAxis(f * var1, var0.spin.x / f, var0.spin.y / f, var0.spin.z / f);
-            var0.rot.premul(quaternionf).normalize();
+    private static void applySpin(MenuPets.Inner_cv innerCv, float frameDt) {
+        float spinLength = innerCv.spin.length();
+        if (!(spinLength < 1.0E-5F)) {
+            Quaternionf quaternionf = new Quaternionf().rotationAxis(spinLength * frameDt, innerCv.spin.x / spinLength, innerCv.spin.y / spinLength, innerCv.spin.z / spinLength);
+            innerCv.rot.premul(quaternionf).normalize();
         }
     }
 
-    private float priv_bpc(float var1) {
-        return this.vector3f.y + (this.vector3f.z - var1) * (float)Math.tan(Math.atan((double)this.floatValue2) + (double)this.floatValue4);
+    private float topAt(float z) {
+        return this.vector3f.y + (this.vector3f.z - z) * (float)Math.tan(Math.atan((double)this.floatValue2) + (double)this.floatValue4);
     }
 
-    public float screenLeft(float var1) {
-        return this.vector3f.x - this.priv_apc(var1);
+    public float screenLeft(float z) {
+        return this.vector3f.x - this.halfViewWidth(z);
     }
 
-    private boolean priv_wpb(MenuPets.Inner_cv var1, Vector3f var2, boolean var3) {
-        Vector3f vector3fx = new Vector3f(var1.spin).cross(var2).add(var1.vel);
-        float f = vector3fx.y;
-        if (f >= 0.0F) {
+    private boolean resolveContact(MenuPets.Inner_cv innerCv, Vector3f vector3f, boolean var3) {
+        Vector3f vector3f2 = new Vector3f(innerCv.spin).cross(vector3f).add(innerCv.vel);
+        float y = vector3f2.y;
+        if (y >= 0.0F) {
             return false;
         } else {
-            boolean flag = var3 && f < -2.5F;
+            boolean flag = var3 && y < -2.5F;
             if (flag) {
-                this.callbackDm.landed(-f);
+                this.callbackDm.landed(-y);
             }
 
-            Vector3f vector3f1 = new Vector3f(0.0F, 1.0F, 0.0F);
-            float f1 = -1.35F * f / this.priv_mpb(var1, var2, vector3f1);
-            this.priv_lpb(var1, var2, vector3f1.mul(f1));
-            Vector3f vector3f2x = new Vector3f(var1.spin).cross(var2).add(var1.vel);
-            vector3f2x.y = 0.0F;
-            float f2 = vector3f2x.length();
-            if (f2 > 1.0E-4F) {
-                Vector3f vector3f3x = vector3f2x.div(f2);
-                float f3 = MathHelper.clamp(f2 / this.priv_mpb(var1, var2, vector3f3x), 0.0F, 0.6F * f1);
-                this.priv_lpb(var1, var2, vector3f3x.mul(-f3));
+            Vector3f vector3f3 = new Vector3f(0.0F, 1.0F, 0.0F);
+            float f1 = -1.35F * y / this.angularFactor(innerCv, vector3f, vector3f3);
+            this.applyImpulse(innerCv, vector3f, vector3f3.mul(f1));
+            Vector3f vector3f4 = new Vector3f(innerCv.spin).cross(vector3f).add(innerCv.vel);
+            vector3f4.y = 0.0F;
+            float length = vector3f4.length();
+            if (length > 1.0E-4F) {
+                Vector3f vector3f5 = vector3f4.div(length);
+                float clamped = MathHelper.clamp(length / this.angularFactor(innerCv, vector3f, vector3f5), 0.0F, 0.6F * f1);
+                this.applyImpulse(innerCv, vector3f, vector3f5.mul(-clamped));
             }
 
             return flag;
         }
     }
 
-    private void priv_ppb(MenuPets.Inner_cv var1, float var2) {
+    private void resolveGroundContact(MenuPets.Inner_cv innerCv, float frameDt) {
         float f = 0.0F;
-        Vector3f vector3fx = new Vector3f();
-        boolean flag = var1.airTime >= 0.08F;
+        Vector3f vector3f = new Vector3f();
+        boolean flag = innerCv.airTime >= 0.08F;
 
         for (int i = 0; i < 8; i++) {
-            priv_ipb(var1, i, vector3fx);
-            float f1 = this.priv_xpb(var1.pos.x + vector3fx.x, var1.pos.z + vector3fx.z) - (var1.pos.y + vector3fx.y);
+            cornerOffset(innerCv, i, vector3f);
+            float f1 = this.groundHeight(innerCv.pos.x + vector3f.x, innerCv.pos.z + vector3f.z) - (innerCv.pos.y + vector3f.y);
             if (f1 > 0.0F) {
                 f = Math.max(f, f1);
-                if (this.priv_wpb(var1, vector3fx, flag)) {
+                if (this.resolveContact(innerCv, vector3f, flag)) {
                     flag = false;
                 }
             }
         }
 
-        var1.airTime = f > 0.0F ? 0.0F : var1.airTime + var2;
+        innerCv.airTime = f > 0.0F ? 0.0F : innerCv.airTime + frameDt;
         if (f > 0.0F) {
-            var1.pos.y += f;
-            if (var1.vel.lengthSquared() < 0.05F && var1.spin.lengthSquared() < 0.05F) {
-                var1.vel.mul(1.0F - Math.min(1.0F, 6.0F * var2));
-                var1.spin.mul(1.0F - Math.min(1.0F, 6.0F * var2));
+            innerCv.pos.y += f;
+            if (innerCv.vel.lengthSquared() < 0.05F && innerCv.spin.lengthSquared() < 0.05F) {
+                innerCv.vel.mul(1.0F - Math.min(1.0F, 6.0F * frameDt));
+                innerCv.spin.mul(1.0F - Math.min(1.0F, 6.0F * frameDt));
             }
         }
     }
 
-    private void priv_ypb(MenuPets.Inner_cv var1, float var2) {
-        float f = 1.0F - (float)Math.exp((double)(-10.0F * var2));
-        var1.vel.z *= 1.0F - f;
-        var1.pos.z = MathHelper.clamp(MathHelper.lerp(f, var1.pos.z, var1.home.z), var1.home.z - 0.3F, var1.home.z + 0.3F);
-        float f1 = (float)Math.exp((double)(-12.0F * var2));
-        var1.spin.x *= f1;
-        var1.spin.y *= f1;
-        float f2 = (float)Math.sqrt((double)(var1.rot.z * var1.rot.z + var1.rot.w * var1.rot.w));
-        Quaternionf quaternionf = f2 > 1.0E-4F ? new Quaternionf(0.0F, 0.0F, var1.rot.z / f2, var1.rot.w / f2) : new Quaternionf();
-        var1.rot.slerp(quaternionf, 1.0F - f1).normalize();
+    private void settleUpright(MenuPets.Inner_cv innerCv, float frameDt) {
+        float f = 1.0F - (float)Math.exp((double)(-10.0F * frameDt));
+        innerCv.vel.z *= 1.0F - f;
+        innerCv.pos.z = MathHelper.clamp(MathHelper.lerp(f, innerCv.pos.z, innerCv.home.z), innerCv.home.z - 0.3F, innerCv.home.z + 0.3F);
+        float f1 = (float)Math.exp((double)(-12.0F * frameDt));
+        innerCv.spin.x *= f1;
+        innerCv.spin.y *= f1;
+        float length = (float)Math.sqrt((double)(innerCv.rot.z * innerCv.rot.z + innerCv.rot.w * innerCv.rot.w));
+        Quaternionf quaternionf = length > 1.0E-4F ? new Quaternionf(0.0F, 0.0F, innerCv.rot.z / length, innerCv.rot.w / length) : new Quaternionf();
+        innerCv.rot.slerp(quaternionf, 1.0F - f1).normalize();
     }
 
-    private float priv_mpb(MenuPets.Inner_cv var1, Vector3f var2, Vector3f var3) {
-        Vector3f vector3fx = this.priv_npb(var1, new Vector3f(var2).cross(var3)).cross(var2);
-        return 1.0F + var3.dot(vector3fx);
+    private float angularFactor(MenuPets.Inner_cv innerCv, Vector3f vector3f, Vector3f vector3f2) {
+        Vector3f vector3f3 = this.applyInverseInertia(innerCv, new Vector3f(vector3f).cross(vector3f2)).cross(vector3f);
+        return 1.0F + vector3f2.dot(vector3f3);
     }
 
-    private void priv_lpb(MenuPets.Inner_cv var1, Vector3f var2, Vector3f var3) {
-        var1.vel.add(var3);
-        var1.spin.add(this.priv_npb(var1, new Vector3f(var2).cross(var3)));
+    private void applyImpulse(MenuPets.Inner_cv innerCv, Vector3f vector3f, Vector3f vector3f2) {
+        innerCv.vel.add(vector3f2);
+        innerCv.spin.add(this.applyInverseInertia(innerCv, new Vector3f(vector3f).cross(vector3f2)));
     }
 
-    public float screenTop(float var1) {
-        return this.priv_bpc(var1);
+    public float screenTop(float z) {
+        return this.topAt(z);
     }
 
-    private Vector3f priv_npb(MenuPets.Inner_cv var1, Vector3f var2) {
-        Vector3f vector3fx = new Quaternionf(var1.rot).conjugate().transform(new Vector3f(var2));
-        float f = var1.scale * var1.scale;
-        float f1 = var1.extents.x * 2.0F;
-        float f2 = var1.extents.y * 2.0F;
-        float f3 = var1.extents.z * 2.0F;
-        vector3fx.x /= (f2 * f2 + f3 * f3) * f / 12.0F;
-        vector3fx.y /= (f1 * f1 + f3 * f3) * f / 12.0F;
-        vector3fx.z /= (f1 * f1 + f2 * f2) * f / 12.0F;
-        return var1.rot.transform(vector3fx);
+    private Vector3f applyInverseInertia(MenuPets.Inner_cv innerCv, Vector3f vector3f) {
+        Vector3f vector3f2 = new Quaternionf(innerCv.rot).conjugate().transform(new Vector3f(vector3f));
+        float f = innerCv.scale * innerCv.scale;
+        float f1 = innerCv.extents.x * 2.0F;
+        float f2 = innerCv.extents.y * 2.0F;
+        float f3 = innerCv.extents.z * 2.0F;
+        vector3f2.x /= (f2 * f2 + f3 * f3) * f / 12.0F;
+        vector3f2.y /= (f1 * f1 + f3 * f3) * f / 12.0F;
+        vector3f2.z /= (f1 * f1 + f2 * f2) * f / 12.0F;
+        return innerCv.rot.transform(vector3f2);
     }
 
     public boolean settled() {
-        for (MenuPets.Inner_cv menupets$inner_cv : this.innerCvs) {
-            if (menupets$inner_cv.state != MenuPets.Mode_ch.HOME) {
+        for (MenuPets.Inner_cv innerCv : this.innerCvs) {
+            if (innerCv.state != MenuPets.Mode_ch.HOME) {
                 return false;
             }
         }
@@ -402,17 +402,17 @@ public final class MenuPets {
         return true;
     }
 
-    public boolean threat(Vector3f var1, float var2, Vector3f var3, Vector3f var4) {
+    public boolean threat(Vector3f vector3f, float var2, Vector3f vector3f2, Vector3f vector3f3) {
         float f = var2;
         boolean flag = false;
 
-        for (MenuPets.Inner_cv menupets$inner_cv : this.innerCvs) {
-            if (menupets$inner_cv.state == MenuPets.Mode_ch.FREE || menupets$inner_cv.state == MenuPets.Mode_ch.HELD) {
-                float f1 = menupets$inner_cv.pos.distance(var1);
+        for (MenuPets.Inner_cv innerCv : this.innerCvs) {
+            if (innerCv.state == MenuPets.Mode_ch.FREE || innerCv.state == MenuPets.Mode_ch.HELD) {
+                float f1 = innerCv.pos.distance(vector3f);
                 if (f1 < f) {
                     f = f1;
-                    var3.set(menupets$inner_cv.pos);
-                    var4.set(menupets$inner_cv.vel);
+                    vector3f2.set(innerCv.pos);
+                    vector3f3.set(innerCv.vel);
                     flag = true;
                 }
             }
@@ -421,14 +421,14 @@ public final class MenuPets {
         return flag;
     }
 
-    private int priv_cpc(Vector3f var1) {
+    private int petAt(Vector3f vector3f) {
         int i = -1;
-        float f = Float.MAX_VALUE;
+        float maxValue = Float.MAX_VALUE;
 
         for (int j = 0; j < COUNT; j++) {
-            float f1 = this.priv_jpc(this.innerCvs[j], var1);
-            if (f1 > 0.0F && f1 < f) {
-                f = f1;
+            float maxValue2 = this.rayDistance(this.innerCvs[j], vector3f);
+            if (maxValue2 > 0.0F && maxValue2 < maxValue) {
+                maxValue = maxValue2;
                 i = j;
             }
         }
@@ -436,17 +436,17 @@ public final class MenuPets {
         return i;
     }
 
-    private float priv_jpc(MenuPets.Inner_cv var1, Vector3f var2) {
-        Quaternionf quaternionf = new Quaternionf(var1.rot).conjugate();
-        Vector3f vector3fx = quaternionf.transform(new Vector3f(this.vector3f).sub(var1.pos));
-        Vector3f vector3f1 = quaternionf.transform(new Vector3f(var2));
+    private float rayDistance(MenuPets.Inner_cv innerCv, Vector3f vector3f) {
+        Quaternionf quaternionf = new Quaternionf(innerCv.rot).conjugate();
+        Vector3f vector3f2 = quaternionf.transform(new Vector3f(this.vector3f).sub(innerCv.pos));
+        Vector3f vector3f3 = quaternionf.transform(new Vector3f(vector3f));
         float f = -Float.MAX_VALUE;
-        float f1 = Float.MAX_VALUE;
+        float maxValue = Float.MAX_VALUE;
 
         for (int i = 0; i < 3; i++) {
-            float f2 = vector3fx.get(i);
-            float f3 = vector3f1.get(i);
-            float f4 = var1.extents.get(i) * var1.scale * (i == 2 ? 1.6F : 1.0F);
+            float f2 = vector3f2.get(i);
+            float f3 = vector3f3.get(i);
+            float f4 = innerCv.extents.get(i) * innerCv.scale * (i == 2 ? 1.6F : 1.0F);
             if (Math.abs(f3) < 1.0E-6F) {
                 if (Math.abs(f2) > f4) {
                     return -1.0F;
@@ -455,163 +455,163 @@ public final class MenuPets {
                 float f5 = (-f4 - f2) / f3;
                 float f6 = (f4 - f2) / f3;
                 f = Math.max(f, Math.min(f5, f6));
-                f1 = Math.min(f1, Math.max(f5, f6));
+                maxValue = Math.min(maxValue, Math.max(f5, f6));
             }
         }
 
-        return f <= f1 && f1 > 0.0F ? Math.max(f, 0.0F) : -1.0F;
+        return f <= maxValue && maxValue > 0.0F ? Math.max(f, 0.0F) : -1.0F;
     }
 
-    public float surfaceAt(float var1, float var2) {
-        return this.priv_spb(var1, var2);
+    public float surfaceAt(float x, float z) {
+        return this.surfaceHeight(x, z);
     }
 
-    private void priv_vpb(MenuPets.Inner_cv var1, float var2) {
-        var1.returnTime += var2;
-        if (!(var1.returnTime < 0.0F)) {
-            var1.vel.y -= 20.0F * var2;
-            var1.pos.y = var1.pos.y + var1.vel.y * var2;
-            if (!(var1.pos.y > var1.home.y)) {
-                var1.pos.y = var1.home.y;
-                if (var1.vel.y < -2.0F) {
-                    this.callbackDm.landed(-var1.vel.y);
-                    var1.vel.y = -var1.vel.y * 0.35F;
+    private void tickDrop(MenuPets.Inner_cv innerCv, float frameDt) {
+        innerCv.returnTime += frameDt;
+        if (!(innerCv.returnTime < 0.0F)) {
+            innerCv.vel.y -= 20.0F * frameDt;
+            innerCv.pos.y = innerCv.pos.y + innerCv.vel.y * frameDt;
+            if (!(innerCv.pos.y > innerCv.home.y)) {
+                innerCv.pos.y = innerCv.home.y;
+                if (innerCv.vel.y < -2.0F) {
+                    this.callbackDm.landed(-innerCv.vel.y);
+                    innerCv.vel.y = -innerCv.vel.y * 0.35F;
                 } else {
-                    var1.vel.zero();
-                    var1.state = MenuPets.Mode_ch.HOME;
+                    innerCv.vel.zero();
+                    innerCv.state = MenuPets.Mode_ch.HOME;
                 }
             }
         }
     }
 
-    private void priv_opb(MenuPets.Inner_cv var1, float var2, Vector3f var3) {
-        float f = (this.floatValue - this.vector3f.z) / var3.z;
-        Vector3f vector3fx = new Vector3f(var3).mul(f).add(this.vector3f).add(this.vector3f2);
-        float f1 = priv_bbpb(var1);
-        float f2 = this.priv_apc(vector3fx.z) - f1;
-        vector3fx.x = MathHelper.clamp(vector3fx.x, this.vector3f.x - f2, this.vector3f.x + f2);
-        vector3fx.y = Math.min(vector3fx.y, this.priv_bpc(vector3fx.z) - f1);
-        vector3fx.y = Math.max(vector3fx.y, this.priv_spb(vector3fx.x, vector3fx.z) + 0.82F * var1.scale);
-        Vector3f vector3f1 = new Vector3f(var1.pos);
-        var1.pos.lerp(vector3fx, 1.0F - (float)Math.exp((double)(-24.0F * var2)));
-        Vector3f vector3f2x = new Vector3f(var1.pos).sub(vector3f1).div(var2);
-        var1.vel.lerp(vector3f2x, 1.0F - (float)Math.exp((double)(-18.0F * var2)));
-        Vector3f vector3f3x = new Vector3f(0.0F, 0.0F, -var1.vel.x * 0.22F);
-        var1.spin.lerp(vector3f3x, 1.0F - (float)Math.exp((double)(-8.0F * var2)));
-        priv_tpc(var1, var2);
-        var1.rot.slerp(new Quaternionf(), 1.0F - (float)Math.exp((double)(-2.5F * var2))).normalize();
+    private void tickHeld(MenuPets.Inner_cv innerCv, float frameDt, Vector3f vector3f) {
+        float f = (this.floatValue - this.vector3f.z) / vector3f.z;
+        Vector3f vector3f2 = new Vector3f(vector3f).mul(f).add(this.vector3f).add(this.vector3f2);
+        float f1 = boundingRadius(innerCv);
+        float f2 = this.halfViewWidth(vector3f2.z) - f1;
+        vector3f2.x = MathHelper.clamp(vector3f2.x, this.vector3f.x - f2, this.vector3f.x + f2);
+        vector3f2.y = Math.min(vector3f2.y, this.topAt(vector3f2.z) - f1);
+        vector3f2.y = Math.max(vector3f2.y, this.surfaceHeight(vector3f2.x, vector3f2.z) + 0.82F * innerCv.scale);
+        Vector3f vector3f3 = new Vector3f(innerCv.pos);
+        innerCv.pos.lerp(vector3f2, 1.0F - (float)Math.exp((double)(-24.0F * frameDt)));
+        Vector3f vector3f4 = new Vector3f(innerCv.pos).sub(vector3f3).div(frameDt);
+        innerCv.vel.lerp(vector3f4, 1.0F - (float)Math.exp((double)(-18.0F * frameDt)));
+        Vector3f vector3f5 = new Vector3f(0.0F, 0.0F, -innerCv.vel.x * 0.22F);
+        innerCv.spin.lerp(vector3f5, 1.0F - (float)Math.exp((double)(-8.0F * frameDt)));
+        applySpin(innerCv, frameDt);
+        innerCv.rot.slerp(new Quaternionf(), 1.0F - (float)Math.exp((double)(-2.5F * frameDt))).normalize();
     }
 
-    private static float priv_kpc(float var0, float var1, float var2, float var3) {
-        return var0 + (var1 - var0) * (1.0F - (float)Math.exp((double)(-var3 * var2)));
+    private static float approach(float hover, float var1, float frameDt, float var3) {
+        return hover + (var1 - hover) * (1.0F - (float)Math.exp((double)(-var3 * frameDt)));
     }
 
-    private void priv_upb(MenuPets.Inner_cv var1, float var2, Vector3f var3) {
-        var1.pos.lerp(var1.home, 1.0F - (float)Math.exp((double)(-12.0F * var2)));
-        float f = (var1.home.z - this.vector3f.z) / var3.z;
-        float f1 = this.vector3f.x + var3.x * f;
-        float f2 = MathHelper.clamp((f1 - var1.home.x) * 0.035F, -0.3F, 0.3F);
-        Quaternionf quaternionf = new Quaternionf().rotationY(f2);
-        var1.rot.slerp(quaternionf, 1.0F - (float)Math.exp((double)(-5.0F * var2))).normalize();
-        var1.spin.zero();
-        var1.vel.zero();
+    private void tickHome(MenuPets.Inner_cv innerCv, float frameDt, Vector3f vector3f) {
+        innerCv.pos.lerp(innerCv.home, 1.0F - (float)Math.exp((double)(-12.0F * frameDt)));
+        float f = (innerCv.home.z - this.vector3f.z) / vector3f.z;
+        float f1 = this.vector3f.x + vector3f.x * f;
+        float clamped = MathHelper.clamp((f1 - innerCv.home.x) * 0.035F, -0.3F, 0.3F);
+        Quaternionf quaternionf = new Quaternionf().rotationY(clamped);
+        innerCv.rot.slerp(quaternionf, 1.0F - (float)Math.exp((double)(-5.0F * frameDt))).normalize();
+        innerCv.spin.zero();
+        innerCv.vel.zero();
     }
 
-    private static float priv_qpb(Vector3f var0, Quaternionf var1, Vector3f var2, Vector3f var3, Quaternionf var4, Vector3f var5, Vector3f var6) {
-        Vector3f[] avector3f = priv_zpb(var1);
-        Vector3f[] avector3f1 = priv_zpb(var4);
-        Vector3f vector3fx = new Vector3f(var3).sub(var0);
-        float f = Float.MAX_VALUE;
-        Vector3f vector3f1 = new Vector3f();
+    private static float overlapDepth(Vector3f pos, Quaternionf rot, Vector3f vector3f, Vector3f pos2, Quaternionf rot2, Vector3f vector3f2, Vector3f vector3f3) {
+        Vector3f[] vector3fs = rotationAxes(rot);
+        Vector3f[] vector3fs2 = rotationAxes(rot2);
+        Vector3f vector3f4 = new Vector3f(pos2).sub(pos);
+        float maxValue = Float.MAX_VALUE;
+        Vector3f vector3f5 = new Vector3f();
 
         for (int i = 0; i < 15; i++) {
             if (i < 3) {
-                vector3f1.set(avector3f[i]);
+                vector3f5.set(vector3fs[i]);
             } else if (i < 6) {
-                vector3f1.set(avector3f1[i - 3]);
+                vector3f5.set(vector3fs2[i - 3]);
             } else {
-                avector3f[(i - 6) / 3].cross(avector3f1[(i - 6) % 3], vector3f1);
-                if (vector3f1.lengthSquared() < 1.0E-6F) {
+                vector3fs[(i - 6) / 3].cross(vector3fs2[(i - 6) % 3], vector3f5);
+                if (vector3f5.lengthSquared() < 1.0E-6F) {
                     continue;
                 }
 
-                vector3f1.normalize();
+                vector3f5.normalize();
             }
 
-            float f1 = vector3fx.dot(vector3f1);
-            float f2 = priv_rpb(avector3f, var2, vector3f1) + priv_rpb(avector3f1, var5, vector3f1);
-            float f3 = f2 - Math.abs(f1);
-            if (f3 <= 0.0F) {
+            float f1 = vector3f4.dot(vector3f5);
+            float f2 = projectedRadius(vector3fs, vector3f, vector3f5) + projectedRadius(vector3fs2, vector3f2, vector3f5);
+            float maxValue2 = f2 - Math.abs(f1);
+            if (maxValue2 <= 0.0F) {
                 return 0.0F;
             }
 
-            if (f3 < f) {
-                f = f3;
-                var6.set(vector3f1).mul(f1 < 0.0F ? -1.0F : 1.0F);
+            if (maxValue2 < maxValue) {
+                maxValue = maxValue2;
+                vector3f3.set(vector3f5).mul(f1 < 0.0F ? -1.0F : 1.0F);
             }
         }
 
-        return f;
+        return maxValue;
     }
 
-    private void priv_aapb(MenuPets.Inner_cv var1) {
-        float f = priv_bbpb(var1);
-        float f1 = this.priv_apc(var1.pos.z) - f;
-        if (var1.pos.x > this.vector3f.x + f1) {
-            var1.pos.x = this.vector3f.x + f1;
-            var1.vel.x = -Math.abs(var1.vel.x) * 0.5F;
-            var1.spin.z *= -0.5F;
-        } else if (var1.pos.x < this.vector3f.x - f1) {
-            var1.pos.x = this.vector3f.x - f1;
-            var1.vel.x = Math.abs(var1.vel.x) * 0.5F;
-            var1.spin.z *= -0.5F;
+    private void keepInsideWalls(MenuPets.Inner_cv innerCv) {
+        float f = boundingRadius(innerCv);
+        float f1 = this.halfViewWidth(innerCv.pos.z) - f;
+        if (innerCv.pos.x > this.vector3f.x + f1) {
+            innerCv.pos.x = this.vector3f.x + f1;
+            innerCv.vel.x = -Math.abs(innerCv.vel.x) * 0.5F;
+            innerCv.spin.z *= -0.5F;
+        } else if (innerCv.pos.x < this.vector3f.x - f1) {
+            innerCv.pos.x = this.vector3f.x - f1;
+            innerCv.vel.x = Math.abs(innerCv.vel.x) * 0.5F;
+            innerCv.spin.z *= -0.5F;
         }
 
-        float f2 = this.priv_bpc(var1.pos.z) - f;
-        if (var1.pos.y > f2) {
-            var1.pos.y = f2;
-            var1.vel.y = Math.min(var1.vel.y, 0.0F);
+        float y = this.topAt(innerCv.pos.z) - f;
+        if (innerCv.pos.y > y) {
+            innerCv.pos.y = y;
+            innerCv.vel.y = Math.min(innerCv.vel.y, 0.0F);
         }
     }
 
-    private static float priv_dpc(float var0) {
+    private static float smoothStep(float var0) {
         return var0 * var0 * (3.0F - 2.0F * var0);
     }
 
-    private void priv_gpb(MenuPets.Inner_cv var1, float var2) {
-        var1.freeTime += var2;
-        boolean flag = var1.pos.y < this.biome.waterTop() && this.priv_xpb(var1.pos.x, var1.pos.z) < this.biome.waterTop();
-        if (flag && !var1.inWater) {
-            this.callbackDm.splashed(var1.vel.length());
-            var1.vel.mul(0.45F);
-            var1.spin.mul(0.45F);
+    private void tickFree(MenuPets.Inner_cv innerCv, float frameDt) {
+        innerCv.freeTime += frameDt;
+        boolean inWater = innerCv.pos.y < this.plains.waterTop() && this.groundHeight(innerCv.pos.x, innerCv.pos.z) < this.plains.waterTop();
+        if (inWater && !innerCv.inWater) {
+            this.callbackDm.splashed(innerCv.vel.length());
+            innerCv.vel.mul(0.45F);
+            innerCv.spin.mul(0.45F);
         }
 
-        var1.inWater = flag;
-        if (flag) {
-            var1.vel.y -= 1.5999999F * var2;
-            var1.vel.mul((float)Math.exp((double)(-2.5F * var2)));
-            var1.spin.mul((float)Math.exp((double)(-1.8F * var2)));
-            float f = var1.freeTime + var1.home.x;
-            var1.spin.add(MathHelper.sin((double)(f * 1.3F)) * 0.4F * var2, 0.0F, MathHelper.cos((double)(f * 1.1F)) * 0.4F * var2);
+        innerCv.inWater = inWater;
+        if (inWater) {
+            innerCv.vel.y -= 1.5999999F * frameDt;
+            innerCv.vel.mul((float)Math.exp((double)(-2.5F * frameDt)));
+            innerCv.spin.mul((float)Math.exp((double)(-1.8F * frameDt)));
+            float f = innerCv.freeTime + innerCv.home.x;
+            innerCv.spin.add(MathHelper.sin((double)(f * 1.3F)) * 0.4F * frameDt, 0.0F, MathHelper.cos((double)(f * 1.1F)) * 0.4F * frameDt);
         } else {
-            var1.vel.y -= 20.0F * var2;
-            var1.vel.mul(1.0F - 0.08F * var2);
-            var1.spin.mul(1.0F - 0.25F * var2);
+            innerCv.vel.y -= 20.0F * frameDt;
+            innerCv.vel.mul(1.0F - 0.08F * frameDt);
+            innerCv.spin.mul(1.0F - 0.25F * frameDt);
         }
 
-        var1.pos.fma(var2, var1.vel);
-        priv_tpc(var1, var2);
-        this.priv_ypb(var1, var2);
-        this.priv_ppb(var1, var2);
-        this.priv_aapb(var1);
-        if (var1.freeTime >= 30.0F) {
-            var1.startReturn(3.0F, 6.0F);
+        innerCv.pos.fma(frameDt, innerCv.vel);
+        applySpin(innerCv, frameDt);
+        this.settleUpright(innerCv, frameDt);
+        this.resolveGroundContact(innerCv, frameDt);
+        this.keepInsideWalls(innerCv);
+        if (innerCv.freeTime >= 30.0F) {
+            innerCv.startReturn(3.0F, 6.0F);
         }
     }
 
-    private static float priv_hpb(MenuPets.Inner_cv var0) {
-        return switch (var0.state) {
+    private static float inverseMass(MenuPets.Inner_cv innerCv) {
+        return switch (innerCv.state) {
             case HOME -> 0.3F;
             case DROP, HELD -> 0.0F;
             case FREE -> 1.0F;
@@ -619,121 +619,121 @@ public final class MenuPets {
         };
     }
 
-    private static Vector3f priv_kpb(MenuPets.Inner_cv var0) {
-        return new Vector3f(var0.extents).mul(var0.scale);
+    private static Vector3f scaledExtents(MenuPets.Inner_cv innerCv) {
+        return new Vector3f(innerCv.extents).mul(innerCv.scale);
     }
 
-    private void priv_fpb(MenuPets.Inner_cv var1, float var2) {
-        var1.returnTime += var2;
-        float f = priv_dpc(Math.min(1.0F, var1.returnTime / var1.returnRamp));
-        float f1 = 2.0F * (float)Math.sqrt((double)var1.stiffness) * Math.max(f, 0.35F);
-        float f2 = Math.min(2.5F, Math.abs(var1.home.x - var1.pos.x) + Math.abs(var1.home.z - var1.pos.z)) * 0.3F;
-        Vector3f vector3fx = new Vector3f(var1.home).add(0.0F, f2, 0.0F);
-        Vector3f vector3f1 = vector3fx.sub(var1.pos).mul(var1.stiffness * f).fma(-f1, var1.vel);
-        var1.vel.fma(var2, vector3f1);
-        var1.pos.fma(var2, var1.vel);
-        float f3 = this.priv_epb(var1);
+    private void tickReturning(MenuPets.Inner_cv innerCv, float frameDt) {
+        innerCv.returnTime += frameDt;
+        float f = smoothStep(Math.min(1.0F, innerCv.returnTime / innerCv.returnRamp));
+        float f1 = 2.0F * (float)Math.sqrt((double)innerCv.stiffness) * Math.max(f, 0.35F);
+        float f2 = Math.min(2.5F, Math.abs(innerCv.home.x - innerCv.pos.x) + Math.abs(innerCv.home.z - innerCv.pos.z)) * 0.3F;
+        Vector3f vector3f = new Vector3f(innerCv.home).add(0.0F, f2, 0.0F);
+        Vector3f vector3f2 = vector3f.sub(innerCv.pos).mul(innerCv.stiffness * f).fma(-f1, innerCv.vel);
+        innerCv.vel.fma(frameDt, vector3f2);
+        innerCv.pos.fma(frameDt, innerCv.vel);
+        float f3 = this.lowestCorner(innerCv);
         if (f3 > 0.0F) {
-            var1.pos.y += f3;
-            var1.vel.y = Math.max(var1.vel.y, 0.0F);
+            innerCv.pos.y += f3;
+            innerCv.vel.y = Math.max(innerCv.vel.y, 0.0F);
         }
 
-        var1.spin.mul((float)Math.exp((double)(-3.0F * var2)));
-        priv_tpc(var1, var2);
-        var1.rot.slerp(new Quaternionf(), (1.0F - (float)Math.exp((double)(-3.5F * var2))) * f).normalize();
-        boolean flag = var1.pos.distance(var1.home) < 0.02F && var1.vel.length() < 0.15F && Math.abs(var1.rot.w) > 0.9995F;
+        innerCv.spin.mul((float)Math.exp((double)(-3.0F * frameDt)));
+        applySpin(innerCv, frameDt);
+        innerCv.rot.slerp(new Quaternionf(), (1.0F - (float)Math.exp((double)(-3.5F * frameDt))) * f).normalize();
+        boolean flag = innerCv.pos.distance(innerCv.home) < 0.02F && innerCv.vel.length() < 0.15F && Math.abs(innerCv.rot.w) > 0.9995F;
         if (flag) {
-            var1.state = MenuPets.Mode_ch.HOME;
+            innerCv.state = MenuPets.Mode_ch.HOME;
             this.callbackDm.returned();
         }
     }
 
-    private void priv_jpb() {
-        Vector3f vector3fx = new Vector3f();
+    private void updateOcclusion() {
+        Vector3f vector3f = new Vector3f();
 
         for (int i = 0; i < this.innerCvs.length; i++) {
-            MenuPets.Inner_cv menupets$inner_cv = this.innerCvs[i];
+            MenuPets.Inner_cv innerCv = this.innerCvs[i];
 
             for (int j = i + 1; j < COUNT; j++) {
-                MenuPets.Inner_cv menupets$inner_cv1 = this.innerCvs[j];
-                float f = priv_hpb(menupets$inner_cv);
-                float f1 = priv_hpb(menupets$inner_cv1);
-                if (!(f + f1 <= 0.0F) && (menupets$inner_cv.state == MenuPets.Mode_ch.FREE || menupets$inner_cv1.state == MenuPets.Mode_ch.FREE)) {
-                    float f2 = priv_qpb(
-                        menupets$inner_cv.pos,
-                        menupets$inner_cv.rot,
-                        priv_kpb(menupets$inner_cv),
-                        menupets$inner_cv1.pos,
-                        menupets$inner_cv1.rot,
-                        priv_kpb(menupets$inner_cv1),
-                        vector3fx
+                MenuPets.Inner_cv innerCv2 = this.innerCvs[j];
+                float f = inverseMass(innerCv);
+                float f1 = inverseMass(innerCv2);
+                if (!(f + f1 <= 0.0F) && (innerCv.state == MenuPets.Mode_ch.FREE || innerCv2.state == MenuPets.Mode_ch.FREE)) {
+                    float f2 = overlapDepth(
+                        innerCv.pos,
+                        innerCv.rot,
+                        scaledExtents(innerCv),
+                        innerCv2.pos,
+                        innerCv2.rot,
+                        scaledExtents(innerCv2),
+                        vector3f
                     );
                     if (f2 > 0.0F) {
-                        this.priv_dpb(menupets$inner_cv, f, menupets$inner_cv1, f1, vector3fx, f2);
+                        this.separate(innerCv, f, innerCv2, f1, vector3f, f2);
                     }
                 }
             }
         }
     }
 
-    public float screenRight(float var1) {
-        return this.vector3f.x + this.priv_apc(var1);
+    public float screenRight(float z) {
+        return this.vector3f.x + this.halfViewWidth(z);
     }
 
     public float screenLimitX() {
         return this.vector3f.x + (this.vector3f.z - this.frontZ()) * this.floatValue2 * this.floatValue3 - 1.6F;
     }
 
-    public void uploadStage(MainMenuShaderRenderer var1) {
-        var1.set(81, this.stage.x(), this.stage.halfSpan(), this.stage.z(), this.stage.height());
+    public void uploadStage(MainMenuShaderRenderer mainMenuShaderRenderer) {
+        mainMenuShaderRenderer.set(81, this.stage.x(), this.stage.halfSpan(), this.stage.z(), this.stage.height());
     }
 
     public boolean press(float var1, float var2) {
-        Vector3f vector3fx = this.priv_hpc(var1, var2);
-        int i = this.priv_cpc(vector3fx);
+        Vector3f vector3f = this.rayDirection(var1, var2);
+        int i = this.petAt(vector3f);
         if (i < 0) {
             return false;
         } else {
-            MenuPets.Inner_cv menupets$inner_cv = this.innerCvs[i];
-            float f = this.priv_jpc(menupets$inner_cv, vector3fx);
-            Vector3f vector3f1 = new Vector3f(vector3fx).mul(f).add(this.vector3f);
+            MenuPets.Inner_cv innerCv = this.innerCvs[i];
+            float f = this.rayDistance(innerCv, vector3f);
+            Vector3f vector3f2 = new Vector3f(vector3f).mul(f).add(this.vector3f);
             this.intValue = i;
-            this.floatValue = vector3f1.z;
-            this.vector3f2.set(menupets$inner_cv.pos).sub(vector3f1);
-            menupets$inner_cv.state = MenuPets.Mode_ch.HELD;
-            menupets$inner_cv.vel.zero();
+            this.floatValue = vector3f2.z;
+            this.vector3f2.set(innerCv.pos).sub(vector3f2);
+            innerCv.state = MenuPets.Mode_ch.HELD;
+            innerCv.vel.zero();
             this.callbackDm.grabbed();
             return true;
         }
     }
 
-    public void upload(MainMenuShaderRenderer var1) {
+    public void upload(MainMenuShaderRenderer mainMenuShaderRenderer) {
         for (int i = 0; i < this.innerCvs.length; i++) {
-            MenuPets.Inner_cv menupets$inner_cv = this.innerCvs[i];
-            var1.set(MainMenuShaderRenderer.SLOT_LETTER_POS + i, menupets$inner_cv.pos.x, menupets$inner_cv.pos.y, menupets$inner_cv.pos.z, menupets$inner_cv.scale);
-            menupets$inner_cv.rot.get(this.matrix3f);
+            MenuPets.Inner_cv innerCv = this.innerCvs[i];
+            mainMenuShaderRenderer.set(MainMenuShaderRenderer.SLOT_LETTER_POS + i, innerCv.pos.x, innerCv.pos.y, innerCv.pos.z, innerCv.scale);
+            innerCv.rot.get(this.matrix3f);
 
             for (int j = 0; j < 3; j++) {
                 this.matrix3f.getColumn(j, this.vector3f3);
-                var1.set(MainMenuShaderRenderer.SLOT_LETTER_ROT + i * 3 + j, this.vector3f3.x, this.vector3f3.y, this.vector3f3.z, j == 0 ? menupets$inner_cv.hover : 0.0F);
+                mainMenuShaderRenderer.set(MainMenuShaderRenderer.SLOT_LETTER_ROT + i * 3 + j, this.vector3f3.x, this.vector3f3.y, this.vector3f3.z, j == 0 ? innerCv.hover : 0.0F);
             }
         }
     }
 
-    private float priv_spb(float var1, float var2) {
-        return this.biome.surface(var1, var2, this.stage);
+    private float surfaceHeight(float x, float z) {
+        return this.plains.surface(x, z, this.stage);
     }
 
-    private Vector3f priv_hpc(float var1, float var2) {
-        Vector3f vector3fx = new Vector3f(var1 * this.floatValue2 * this.floatValue3, var2 * this.floatValue2, -1.0F).normalize();
-        float f = MathHelper.cos((double)this.floatValue4);
-        float f1 = MathHelper.sin((double)this.floatValue4);
-        return vector3fx.set(vector3fx.x, vector3fx.y * f - vector3fx.z * f1, vector3fx.y * f1 + vector3fx.z * f);
+    private Vector3f rayDirection(float var1, float var2) {
+        Vector3f vector3f = new Vector3f(var1 * this.floatValue2 * this.floatValue3, var2 * this.floatValue2, -1.0F).normalize();
+        float cos = MathHelper.cos((double)this.floatValue4);
+        float sin = MathHelper.sin((double)this.floatValue4);
+        return vector3f.set(vector3f.x, vector3f.y * cos - vector3f.z * sin, vector3f.y * sin + vector3f.z * cos);
     }
 
     @Environment(EnvType.CLIENT)
     public interface Callback_dm {
-        void splashed(float var1);
+        void splashed(float velLength);
 
         void returned();
 
@@ -760,15 +760,15 @@ public final class MenuPets {
         public float returnRamp;
         public float stiffness;
 
-        public Inner_cv(Vector3f var1) {
-            this.extents = var1;
+        public Inner_cv(Vector3f extents) {
+            this.extents = extents;
         }
 
-        public void startReturn(float var1, float var2) {
+        public void startReturn(float returnRamp, float stiffness) {
             this.state = MenuPets.Mode_ch.RETURNING;
             this.returnTime = 0.0F;
-            this.returnRamp = var1;
-            this.stiffness = var2;
+            this.returnRamp = returnRamp;
+            this.stiffness = stiffness;
         }
     }
 

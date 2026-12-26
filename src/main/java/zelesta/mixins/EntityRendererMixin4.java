@@ -22,15 +22,15 @@ public abstract class EntityRendererMixin4 {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$cars_mountBounds(Entity var1, CallbackInfoReturnable<Box> var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (var1 == minecraftclient.player && minecraftclient.player != null && CarController.visible()) {
-            float f = CarRenderer.partialTick();
-            if (CarController.mounted() || !(CarController.boarding(f) <= 0.0F)) {
-                Vec3d vec3d = CarRenderer.riderOffset(f);
-                Box box = (Box)var2.getReturnValue();
-                Box box1 = box.offset(vec3d).expand(0.8 * (double)minecraftclient.player.getScale());
-                var2.setReturnValue(box.union(box1));
+    private void zelesta$cars_mountBounds(Entity entity, CallbackInfoReturnable<Box> cir) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (entity == client.player && client.player != null && CarController.visible()) {
+            float partialTick = CarRenderer.partialTick();
+            if (CarController.mounted() || !(CarController.boarding(partialTick) <= 0.0F)) {
+                Vec3d vec = CarRenderer.riderOffset(partialTick);
+                Box box = (Box)cir.getReturnValue();
+                Box box1 = box.offset(vec).expand(0.8 * (double)client.player.getScale());
+                cir.setReturnValue(box.union(box1));
             }
         }
     }

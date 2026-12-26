@@ -23,27 +23,27 @@ public abstract class WorldRendererMixin2 {
         at = {@At("HEAD")}
     )
     private void zelesta$cars_mountWorldStart(
-        ObjectAllocator var1,
-        RenderTickCounter var2,
+        ObjectAllocator objectAllocator,
+        RenderTickCounter renderTickCounter,
         boolean var3,
-        Camera var4,
-        Matrix4f var5,
-        Matrix4f var6,
-        Matrix4f var7,
-        GpuBufferSlice var8,
-        Vector4f var9,
+        Camera camera,
+        Matrix4f matrix,
+        Matrix4f matrix2,
+        Matrix4f matrix3,
+        GpuBufferSlice gpuBufferSlice,
+        Vector4f vector4f,
         boolean var10,
-        CallbackInfo var11
+        CallbackInfo ci
     ) {
         CarRenderer.beginWorld();
-        CarRenderer.frameMatrices(var5, var6);
+        CarRenderer.frameMatrices(matrix, matrix2);
     }
 
     @Inject(
         method = {"render"},
         at = {@At("RETURN")}
     )
-    private void zelesta$cars_mountWorldEnd(CallbackInfo var1) {
+    private void zelesta$cars_mountWorldEnd(CallbackInfo ci) {
         CarRenderer.endWorld();
     }
 }

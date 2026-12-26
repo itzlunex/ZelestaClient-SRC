@@ -6,5 +6,5 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Hideable {
-    Setting<?> setVisible(Supplier<Boolean> var1);
+    Setting<?> setVisible(Supplier<Boolean> visible);
 }

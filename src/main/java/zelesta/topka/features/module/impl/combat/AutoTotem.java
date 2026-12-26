@@ -93,10 +93,10 @@ import zelesta.topka.other.utils.other.StopwatchTimer;
 @Environment(EnvType.CLIENT)
 public class AutoTotem extends Module {
     private static volatile boolean nativeModuleGate = true;
-    private static final int INT_VALUE = 40;
-    private static final int INT_VALUE_2 = 45;
-    private static final float FLOAT_VALUE = 4.0F;
-    private static final long LONG_VALUE = 1000L;
+    private static final int INT_VALUE_21 = 40;
+    private static final int INT_VALUE_22 = 45;
+    private static final float FLOAT_VALUE_7 = 4.0F;
+    private static final long LONG_VALUE_7 = 1000L;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private final ModeSetting swapMode = new ModeSetting(this, "Swap mode", "Instant", "Hotbar F-Swap");
     private final BooleanSetting alwaysTotem = new BooleanSetting(this, "Always totem", true);
@@ -172,43 +172,43 @@ public class AutoTotem extends Module {
     private final Deque<Vec3d> deque = new ArrayDeque<>(4);
     private final List<Vec3d> list = new ArrayList<>();
     private final StopwatchTimer stopwatchTimer = new StopwatchTimer();
-    private ItemStack itemStack = ItemStack.EMPTY;
-    private int intValue = -1;
-    private int intValue2;
-    private boolean flag;
-    private int intValue3 = -1;
-    private int intValue4 = -1;
-    private volatile boolean flag2;
+    private ItemStack empty = ItemStack.EMPTY;
+    private int totem = -1;
+    private int intValue11;
+    private boolean flag21;
+    private int totem2 = -1;
+    private int selectedSlot5 = -1;
+    private volatile boolean flag22;
     private AutoTotem.Mode_lb modeLb = AutoTotem.Mode_lb.IDLE;
-    private AutoTotem.Mode_nb modeNb;
-    private int intValue5 = -1;
-    private int intValue6 = -1;
-    private int intValue7 = 40;
-    private int intValue8;
-    private long longValue;
+    private AutoTotem.Mode_nb swapMethod;
+    private int guardHotbarTotem = -1;
+    private int selectedSlot6 = -1;
+    private int intValue12 = 40;
+    private int intValue13;
+    private long lastTime7;
     private long longValue2;
-    private boolean flag3;
-    private boolean flag4;
-    private boolean flag5;
-    private boolean flag6;
-    private double doubleValue = Double.NaN;
+    private boolean flag23;
+    private boolean flag24;
+    private boolean flag25;
+    private boolean isOf;
     private double doubleValue2 = Double.NaN;
+    private double doubleValue3 = Double.NaN;
 
     public static AutoTotem get() {
         return Modules.get(AutoTotem.class);
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
-        if (this.flag4 && mc.player != null) {
-            PlayerInput playerinput = var1.getInput();
-            var1.setForward(0.0F);
-            var1.setStrafe(0.0F);
-            var1.setInput(new PlayerInput(false, false, false, false, false, playerinput.sneak(), false));
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
+        if (this.flag24 && mc.player != null) {
+            PlayerInput input = moveInputEvent.getInput();
+            moveInputEvent.setForward(0.0F);
+            moveInputEvent.setStrafe(0.0F);
+            moveInputEvent.setInput(new PlayerInput(false, false, false, false, false, input.sneak(), false));
         }
     }
 
-    private boolean priv_mda() {
+    private boolean canOperate() {
         boolean flagx;
         if (mc.player != null && mc.world != null && mc.interactionManager != null && mc.player.isAlive() && !mc.player.isSpectator()) {
             flagx = true;
@@ -219,44 +219,44 @@ public class AutoTotem extends Module {
         return flagx;
     }
 
-    private void priv_adb() {
+    private void tickTotemLogic() {
         if (this.modeLb == AutoTotem.Mode_lb.IDLE) {
-            boolean flagx = this.priv_sdc();
-            boolean flag1 = this.priv_xdc();
+            boolean isHealthLow = this.isHealthLow();
+            boolean shouldKeepOrb = this.shouldKeepOrb();
             boolean flag2x;
-            if (!flagx && !flag1 && (!this.item.is("Totem") || !this.alwaysTotem.getValue())) {
+            if (!isHealthLow && !shouldKeepOrb && (!this.item.is("Totem") || !this.alwaysTotem.getValue())) {
                 flag2x = false;
             } else {
                 flag2x = true;
             }
 
-            if (!this.priv_cdb(flagx)) {
+            if (!this.isBusyEating(isHealthLow)) {
                 if (!flag2x) {
-                    if (this.flag && !this.itemStack.isEmpty()) {
+                    if (this.flag21 && !this.empty.isEmpty()) {
                         int i = Math.round(this.swapBackDelay.getValue() * 20.0F);
-                        this.intValue2++;
-                        if (this.intValue2 >= i) {
-                            this.priv_qdb();
+                        this.intValue11++;
+                        if (this.intValue11 >= i) {
+                            this.restoreSavedItem();
                         }
                     } else if (!this.item.is("Totem")) {
-                        this.priv_sdb();
+                        this.swapPreferredItem();
                     }
                 } else {
-                    this.intValue2 = 0;
+                    this.intValue11 = 0;
                     if (!(this.cooldownAfterPop.getValue() > 0.0F)
                         || this.stopwatchTimer.isReached(this.cooldownAfterPop.getValue().longValue())
                         || mc.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) {
-                        this.priv_jdb(flagx);
-                        this.priv_bdb();
+                        this.onTotemNeeded(isHealthLow);
+                        this.refillHotbarTotem();
                     }
                 }
             }
         } else {
-            this.priv_fdb();
+            this.tickSwap();
         }
     }
 
-    private int priv_tdb() {
+    private int guardHotbarTotem() {
         if (this.legitBypass.getValue()
             && !this.bypassMode.is("Silent")
             && this.hotbarTotem.getValue()
@@ -272,9 +272,9 @@ public class AutoTotem extends Module {
         return -1;
     }
 
-    private boolean priv_cdb(boolean var1) {
+    private boolean isBusyEating(boolean isHealthLow) {
         boolean flag1;
-        if (this.noSwapWhileEating.getValue() && mc.player.isUsingItem() && !var1) {
+        if (this.noSwapWhileEating.getValue() && mc.player.isUsingItem() && !isHealthLow) {
             boolean flagx;
             if (mc.player.getActiveItem().getItem() instanceof ShieldItem) {
                 flagx = false;
@@ -290,21 +290,21 @@ public class AutoTotem extends Module {
         return flag1;
     }
 
-    private void priv_wda(PacketEvent var1) {
-        if (this.priv_lda()) {
-            Packet packet = var1.getPacket();
+    private void blockSlotPacket(PacketEvent packetEvent) {
+        if (this.isDuplicateGuardActive()) {
+            Packet packet = packetEvent.getPacket();
             if (packet instanceof UpdateSelectedSlotC2SPacket) {
-                int i = ((UpdateSelectedSlotC2SPacket)packet).getSelectedSlot();
-                if (i != this.intValue4) {
-                    this.intValue4 = i;
+                int selectedSlot = ((UpdateSelectedSlotC2SPacket)packet).getSelectedSlot();
+                if (selectedSlot != this.selectedSlot5) {
+                    this.selectedSlot5 = selectedSlot;
                 } else {
-                    var1.cancel();
+                    packetEvent.cancel();
                 }
             }
         }
     }
 
-    private void priv_nda() {
+    private void processPackets() {
         while (true) {
             Object object = this.queue.poll();
             if (object == null) {
@@ -314,20 +314,20 @@ public class AutoTotem extends Module {
             if (object instanceof EntityStatusS2CPacket) {
                 if (((EntityStatusS2CPacket)object).getStatus() == 35 && ((EntityStatusS2CPacket)object).getEntity(mc.world) == mc.player) {
                     this.stopwatchTimer.reset();
-                    this.intValue3 = -1;
-                    this.intValue2 = 0;
+                    this.totem2 = -1;
+                    this.intValue11 = 0;
                     if (this.instantReTotem.getValue()) {
-                        this.priv_yda();
+                        this.handleTotemPop();
                     }
 
                     if (this.modeLb != AutoTotem.Mode_lb.WAITING) {
-                        int j = this.intValue7;
+                        int j = this.intValue12;
                         if (j == 40) {
                             continue;
                         }
                     }
 
-                    this.priv_aadb(false);
+                    this.endSwap(false);
                 }
             } else if (object instanceof EntitySpawnS2CPacket) {
                 if (((EntitySpawnS2CPacket)object).getEntityType() == EntityType.END_CRYSTAL) {
@@ -335,21 +335,21 @@ public class AutoTotem extends Module {
                 }
             } else if (object instanceof BlockUpdateS2CPacket) {
                 if (((BlockUpdateS2CPacket)object).getState().isOf(Blocks.RESPAWN_ANCHOR)) {
-                    this.intValue2 = 0;
+                    this.intValue11 = 0;
                 }
             } else if (object instanceof ExplosionS2CPacket) {
-                this.intValue2 = 0;
+                this.intValue11 = 0;
             }
         }
     }
 
-    private void priv_yda() {
+    private void handleTotemPop() {
         if (!mc.player.getMainHandStack().isOf(Items.TOTEM_OF_UNDYING) && mc.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) {
             mc.player.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
         }
     }
 
-    private void priv_aada() {
+    private void recordPosition() {
         this.deque.addLast(mc.player.getEntityPos());
 
         while (this.deque.size() > 3) {
@@ -357,23 +357,23 @@ public class AutoTotem extends Module {
         }
     }
 
-    private Vec3d priv_bbda() {
-        Object object1;
+    private Vec3d oldestPosition() {
+        Object object;
         if (this.deque.size() >= 3) {
-            Object object = this.deque.peekFirst();
-            if (object == null) {
-                object1 = object;
+            Object object2 = this.deque.peekFirst();
+            if (object2 == null) {
+                object = object2;
             } else {
-                object1 = object;
+                object = object2;
             }
         } else {
-            object1 = null;
+            object = null;
         }
 
-        return (Vec3d)object1;
+        return (Vec3d)object;
     }
 
-    private boolean priv_lda() {
+    private boolean isDuplicateGuardActive() {
         boolean flagx;
         if ((this.legitBypass.getValue() || this.totemGuardBypass.getValue()) && this.duplicateSlotGuard.getValue()) {
             flagx = true;
@@ -384,25 +384,25 @@ public class AutoTotem extends Module {
         return flagx;
     }
 
-    private void priv_bdb() {
+    private void refillHotbarTotem() {
         if (this.modeLb == AutoTotem.Mode_lb.IDLE) {
-            int i = this.priv_tdb();
-            if (i != -1) {
-                this.priv_odb(i, this.hotbarTotemSlot.getValue().intValue() - 1);
+            int guardHotbarTotem = this.guardHotbarTotem();
+            if (guardHotbarTotem != -1) {
+                this.startSwap(guardHotbarTotem, this.hotbarTotemSlot.getValue().intValue() - 1);
             }
         }
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        if (nativeModuleGate && this.flag2) {
-            this.flag2 = false;
-            if (this.priv_mda()) {
-                this.priv_nda();
-                this.priv_adb();
+    public void onTick(TickEvent tickEvent) {
+        if (nativeModuleGate && this.flag22) {
+            this.flag22 = false;
+            if (this.canOperate()) {
+                this.processPackets();
+                this.tickTotemLogic();
                 this.list.clear();
             } else {
-                this.priv_add(true);
+                this.resetAll(true);
             }
         }
     }
@@ -411,7 +411,7 @@ public class AutoTotem extends Module {
         boolean flagx;
         if (this.isEnabled()
             && (
-                this.flag4
+                this.flag24
                     || this.modeLb == AutoTotem.Mode_lb.EXECUTING
                     || this.modeLb == AutoTotem.Mode_lb.OPENING_INV
                     || this.modeLb == AutoTotem.Mode_lb.CLOSING_INV
@@ -424,54 +424,54 @@ public class AutoTotem extends Module {
         return flagx;
     }
 
-    private AutoTotem.Mode_nb priv_wdb() {
-        int j = this.intValue7;
-        AutoTotem.Mode_nb autototem$mode_nb;
+    private AutoTotem.Mode_nb chooseSwapMethod() {
+        int j = this.intValue12;
+        AutoTotem.Mode_nb swap;
         if (j == 40) {
-            ScreenHandler screenhandler = mc.player.currentScreenHandler;
+            ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
             boolean flagx;
-            if (screenhandler != mc.player.playerScreenHandler) {
+            if (currentScreenHandler != mc.player.playerScreenHandler) {
                 flagx = false;
             } else {
                 flagx = true;
             }
 
-            ArrayList arraylist = new ArrayList();
+            ArrayList list = new ArrayList();
             if (this.swapPatterns.getValue("Swap")) {
-                arraylist.add(AutoTotem.Mode_nb.SWAP);
+                list.add(AutoTotem.Mode_nb.SWAP);
             }
 
-            if (this.swapPatterns.getValue("Pickup") && flagx && screenhandler.getCursorStack().isEmpty()) {
-                arraylist.add(AutoTotem.Mode_nb.PICKUP);
+            if (this.swapPatterns.getValue("Pickup") && flagx && currentScreenHandler.getCursorStack().isEmpty()) {
+                list.add(AutoTotem.Mode_nb.PICKUP);
             }
 
             if (this.swapPatterns.getValue("Number key") && flagx) {
-                int l = this.intValue5;
-                if (l >= 9 && mc.player.getMainHandStack().isEmpty()) {
-                    arraylist.add(AutoTotem.Mode_nb.NUMBER_KEY);
+                int guardHotbarTotem = this.guardHotbarTotem;
+                if (guardHotbarTotem >= 9 && mc.player.getMainHandStack().isEmpty()) {
+                    list.add(AutoTotem.Mode_nb.NUMBER_KEY);
                 }
             }
 
-            if (!arraylist.isEmpty()) {
-                Object object = arraylist.get(SECURE_RANDOM.nextInt(arraylist.size()));
+            if (!list.isEmpty()) {
+                Object object = list.get(SECURE_RANDOM.nextInt(list.size()));
                 return (AutoTotem.Mode_nb)object;
             }
 
-            autototem$mode_nb = AutoTotem.Mode_nb.SWAP;
+            swap = AutoTotem.Mode_nb.SWAP;
         } else {
-            autototem$mode_nb = AutoTotem.Mode_nb.SWAP;
+            swap = AutoTotem.Mode_nb.SWAP;
         }
 
-        return autototem$mode_nb;
+        return swap;
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (nativeModuleGate) {
-            if (!var1.isSend()) {
-                Packet packet = var1.getPacket();
+            if (!packetEvent.isSend()) {
+                Packet packet = packetEvent.getPacket();
                 if (packet instanceof UpdateSelectedSlotS2CPacket) {
-                    this.intValue4 = -1;
+                    this.selectedSlot5 = -1;
                 } else if (packet instanceof EntityStatusS2CPacket
                     || packet instanceof EntitySpawnS2CPacket
                     || packet instanceof BlockUpdateS2CPacket
@@ -481,32 +481,32 @@ public class AutoTotem extends Module {
                     || packet instanceof InventoryS2CPacket) {
                     this.queue.add(packet);
                     if (packet instanceof EntityStatusS2CPacket && ((EntityStatusS2CPacket)packet).getStatus() == 35) {
-                        this.flag2 = true;
+                        this.flag22 = true;
                     } else if (packet instanceof EntitySpawnS2CPacket && ((EntitySpawnS2CPacket)packet).getEntityType() == EntityType.END_CRYSTAL
                         || packet instanceof BlockUpdateS2CPacket && ((BlockUpdateS2CPacket)packet).getState().isOf(Blocks.RESPAWN_ANCHOR)
                         || packet instanceof HealthUpdateS2CPacket
                         || packet instanceof ExplosionS2CPacket
                         || packet instanceof ScreenHandlerSlotUpdateS2CPacket
                         || packet instanceof InventoryS2CPacket) {
-                        this.flag2 = true;
+                        this.flag22 = true;
                     }
                 }
             } else {
-                this.priv_wda(var1);
+                this.blockSlotPacket(packetEvent);
             }
         }
     }
 
-    private boolean priv_ldc() {
+    private boolean isObsidianNearby() {
         if (this.obsidianNearby.getValue()) {
-            int i = this.distanceToObsidian.getValue().intValue();
-            BlockPos blockpos = mc.player.getBlockPos();
+            int distanceToObsidian = this.distanceToObsidian.getValue().intValue();
+            BlockPos blockPos = mc.player.getBlockPos();
             Mutable mutable = new Mutable();
 
-            for (int j = 0 - i; j <= i; j++) {
-                for (int k = 0 - i; k <= i; k++) {
-                    for (int l = 0 - i; l <= i; l++) {
-                        mutable.set(blockpos.getX() + j, blockpos.getY() + k, blockpos.getZ() + l);
+            for (int j = 0 - distanceToObsidian; j <= distanceToObsidian; j++) {
+                for (int k = 0 - distanceToObsidian; k <= distanceToObsidian; k++) {
+                    for (int l = 0 - distanceToObsidian; l <= distanceToObsidian; l++) {
+                        mutable.set(blockPos.getX() + j, blockPos.getY() + k, blockPos.getZ() + l);
                         if (mc.world.getBlockState(mutable).isOf(Blocks.OBSIDIAN)) {
                             return true;
                         }
@@ -519,14 +519,14 @@ public class AutoTotem extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_add(true);
-        this.intValue4 = -1;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetAll(true);
+        this.selectedSlot5 = -1;
     }
 
     public boolean holdsSprint() {
         boolean flagx;
-        if (this.isEnabled() && this.flag4) {
+        if (this.isEnabled() && this.flag24) {
             flagx = true;
         } else {
             flagx = false;
@@ -536,52 +536,52 @@ public class AutoTotem extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (nativeModuleGate) {
-            if (this.priv_mda()) {
-                this.priv_nda();
-                this.priv_aada();
-                this.priv_adb();
+            if (this.canOperate()) {
+                this.processPackets();
+                this.recordPosition();
+                this.tickTotemLogic();
                 this.list.clear();
-                this.flag2 = false;
+                this.flag22 = false;
             } else {
-                this.priv_add(true);
+                this.resetAll(true);
             }
         }
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
-        if (this.bindSwap.getValue() && this.priv_mda() && var1.getKey() == this.swapBind.get() && mc.currentScreen == null) {
-            Item itemx = mc.player.getOffHandStack().getItem();
-            Item item1;
-            if (itemx != Items.TOTEM_OF_UNDYING) {
-                item1 = Items.TOTEM_OF_UNDYING;
+    public void onKey(KeyEvent keyEvent) {
+        if (this.bindSwap.getValue() && this.canOperate() && keyEvent.getKey() == this.swapBind.get() && mc.currentScreen == null) {
+            Item item = mc.player.getOffHandStack().getItem();
+            Item totemOfUndying;
+            if (item != Items.TOTEM_OF_UNDYING) {
+                totemOfUndying = Items.TOTEM_OF_UNDYING;
             } else {
-                Item item3;
+                Item totemOfUndying2;
                 if (!this.item.is("Crystal")) {
-                    Item item2;
-                    if (!this.item.is("Gapple") && this.priv_idb(Items.SHIELD)) {
-                        item2 = Items.SHIELD;
+                    Item totemOfUndying3;
+                    if (!this.item.is("Gapple") && this.hasItem(Items.SHIELD)) {
+                        totemOfUndying3 = Items.SHIELD;
                     } else {
-                        item2 = this.priv_edb();
+                        totemOfUndying3 = this.fallbackItem();
                     }
 
-                    item3 = item2;
+                    totemOfUndying2 = totemOfUndying3;
                 } else {
-                    item3 = Items.END_CRYSTAL;
+                    totemOfUndying2 = Items.END_CRYSTAL;
                 }
 
-                item1 = item3;
+                totemOfUndying = totemOfUndying2;
             }
 
-            if (itemx != item1) {
-                for (int i = 0; i < 36; i++) {
-                    if (mc.player.getInventory().getStack(i).isOf(item1)) {
-                        if (!this.priv_udb()) {
-                            this.priv_kdb(i, false);
+            if (item != totemOfUndying) {
+                for (int totem = 0; totem < 36; totem++) {
+                    if (mc.player.getInventory().getStack(totem).isOf(totemOfUndying)) {
+                        if (!this.usesBypass()) {
+                            this.quickSwap(totem, false);
                         } else {
-                            this.priv_vdb(i);
+                            this.beginSwapFrom(totem);
                         }
                         break;
                     }
@@ -590,18 +590,18 @@ public class AutoTotem extends Module {
         }
     }
 
-    private boolean priv_fdc() {
+    private boolean isAnchorNearby() {
         if (this.anchor.getValue()) {
-            BlockPos blockpos = mc.player.getBlockPos();
-            if (ExplosionUtil.anchorsExplode(blockpos)) {
+            BlockPos blockPos = mc.player.getBlockPos();
+            if (ExplosionUtil.anchorsExplode(blockPos)) {
                 Mutable mutable = new Mutable();
 
                 for (int i = -5; i <= 5; i++) {
                     for (int j = -5; j <= 5; j++) {
                         for (int k = -5; k <= 5; k++) {
-                            mutable.set(blockpos.getX() + i, blockpos.getY() + j, blockpos.getZ() + k);
-                            BlockState blockstate = mc.world.getBlockState(mutable);
-                            if (blockstate.isOf(Blocks.RESPAWN_ANCHOR) && (Integer)blockstate.get(RespawnAnchorBlock.CHARGES) > 0) {
+                            mutable.set(blockPos.getX() + i, blockPos.getY() + j, blockPos.getZ() + k);
+                            BlockState blockState = mc.world.getBlockState(mutable);
+                            if (blockState.isOf(Blocks.RESPAWN_ANCHOR) && (Integer)blockState.get(RespawnAnchorBlock.CHARGES) > 0) {
                                 return true;
                             }
                         }
@@ -613,7 +613,7 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private boolean priv_gdc() {
+    private boolean isCrystalNearby() {
         if (this.endCrystal.getValue() && mc.player != null && mc.world != null) {
             double range = (double)this.distanceToCrystal.getValue().floatValue();
             Box box = mc.player.getBoundingBox().expand(range);
@@ -629,18 +629,18 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private boolean priv_pdc() {
+    private boolean isTntNearby() {
         if (this.dynamite.getValue()) {
-            float f = this.distanceToTNT.getValue();
-            float f1 = this.distanceToTNT.getValue();
+            float distanceToTNT = this.distanceToTNT.getValue();
+            float distanceToTNT2 = this.distanceToTNT.getValue();
             Box box = mc.player.getBoundingBox().expand((double)this.distanceToTNT.getValue().floatValue());
-            ClientWorld clientworld = mc.world;
-            ClientPlayerEntity clientplayerentity = mc.player;
+            ClientWorld world = mc.world;
+            ClientPlayerEntity player = mc.player;
 
-            for (Object object : clientworld.getOtherEntities(clientplayerentity, box)) {
-                if (object instanceof TntEntity || object instanceof TntMinecartEntity) {
-                    double d0 = mc.player.squaredDistanceTo((Entity)object);
-                    if (!(d0 > (double)(f * f1)) && (d0 == (double)(f * f1) || (double)(f * f1) > d0)) {
+            for (Object otherEntity : world.getOtherEntities(player, box)) {
+                if (otherEntity instanceof TntEntity || otherEntity instanceof TntMinecartEntity) {
+                    double squaredDistance = mc.player.squaredDistanceTo((Entity)otherEntity);
+                    if (!(squaredDistance > (double)(distanceToTNT * distanceToTNT2)) && (squaredDistance == (double)(distanceToTNT * distanceToTNT2) || (double)(distanceToTNT * distanceToTNT2) > squaredDistance)) {
                         return true;
                     }
                 }
@@ -650,7 +650,7 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private boolean priv_ndc() {
+    private boolean isTridentNearby() {
         if (this.trident.getValue() && mc.player != null && mc.world != null) {
             double range = (double)this.distanceToTrident.getValue().floatValue();
             Box box = mc.player.getBoundingBox().expand(range);
@@ -666,7 +666,7 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private boolean priv_wdc() {
+    private boolean isCreeperNearby() {
         if (this.creeper.getValue() && mc.player != null && mc.world != null) {
             Box box = mc.player.getBoundingBox().expand(6.0);
 
@@ -680,7 +680,7 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private boolean priv_mdc() {
+    private boolean isFallingMaceNearby() {
         if (this.fallingMace.getValue() && mc.player != null && mc.world != null) {
             double range = (double)this.maceRange.getValue().floatValue();
             double height = (double)this.maceHeight.getValue().floatValue();
@@ -688,10 +688,10 @@ public class AutoTotem extends Module {
 
             for (PlayerEntity player : mc.world.getEntitiesByClass(PlayerEntity.class, box, Entity::isAlive)) {
                 if (player != mc.player && player.getMainHandStack().isOf(Items.MACE)) {
-                    double dx = player.getX() - mc.player.getX();
+                    double deltaX = player.getX() - mc.player.getX();
                     double dz = player.getZ() - mc.player.getZ();
                     double dy = player.getY() - mc.player.getY();
-                    if (!player.isOnGround() && player.fallDistance > 1.5 && dx * dx + dz * dz <= range * range && dy >= -1.0 && dy <= height + 6.0) {
+                    if (!player.isOnGround() && player.fallDistance > 1.5 && deltaX * deltaX + dz * dz <= range * range && dy >= -1.0 && dy <= height + 6.0) {
                         return true;
                     }
                 }
@@ -701,26 +701,26 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private boolean priv_ydc(float var1) {
+    private boolean isFallDangerous(float effectiveHealth) {
         if (this.fall.getValue()
             && !mc.player.isTouchingWater()
             && !mc.player.isClimbing()
             && !mc.player.isGliding()
             && !mc.player.hasStatusEffect(StatusEffects.SLOW_FALLING)) {
-            double d0 = mc.player.fallDistance;
-            if (d0 > 3.0 || d0 != 3.0 && !(3.0 > d0)) {
-                double d1 = Math.ceil(d0 - 3.0);
-                StatusEffectInstance statuseffectinstance = mc.player.getStatusEffect(StatusEffects.RESISTANCE);
+            double fallDistance = mc.player.fallDistance;
+            if (fallDistance > 3.0 || fallDistance != 3.0 && !(3.0 > fallDistance)) {
+                double d1 = Math.ceil(fallDistance - 3.0);
+                StatusEffectInstance statusEffect = mc.player.getStatusEffect(StatusEffects.RESISTANCE);
                 float f;
-                if (statuseffectinstance == null) {
+                if (statusEffect == null) {
                     f = (float)d1;
                 } else {
-                    int i = statuseffectinstance.getAmplifier();
-                    f = Math.max(0.0F, (float)(25 - (i + 1 + (i + 1) * 4)) * (float)d1 / 25.0F);
+                    int amplifier = statusEffect.getAmplifier();
+                    f = Math.max(0.0F, (float)(25 - (amplifier + 1 + (amplifier + 1) * 4)) * (float)d1 / 25.0F);
                 }
 
                 boolean flagx;
-                if (!(f > var1) && f != var1) {
+                if (!(f > effectiveHealth) && f != effectiveHealth) {
                     flagx = false;
                 } else {
                     flagx = true;
@@ -733,15 +733,15 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private void priv_bbdc() {
-        this.itemStack = ItemStack.EMPTY;
-        this.intValue = -1;
-        this.intValue2 = 0;
-        this.flag = false;
-        this.intValue3 = -1;
+    private void clearSavedItem() {
+        this.empty = ItemStack.EMPTY;
+        this.totem = -1;
+        this.intValue11 = 0;
+        this.flag21 = false;
+        this.totem2 = -1;
     }
 
-    private boolean priv_aadc() {
+    private boolean isElytraFallDangerous() {
         boolean flag1;
         if (this.fall.getValue()
             && !mc.player.isOnGround()
@@ -750,9 +750,9 @@ public class AutoTotem extends Module {
             && !mc.player.hasStatusEffect(StatusEffects.SLOW_FALLING)) {
             boolean flagx;
             label25: {
-                if (priv_zdc(mc.player.isOnGround(), mc.player.getVelocity().y) > 0.5F) {
-                    double d0 = mc.player.getVelocity().y;
-                    if (!(d0 > -0.85) && d0 != -0.85 && -0.85 > d0 && mc.player.fallDistance > 5.0) {
+                if (fallBonus(mc.player.isOnGround(), mc.player.getVelocity().y) > 0.5F) {
+                    double y = mc.player.getVelocity().y;
+                    if (!(y > -0.85) && y != -0.85 && -0.85 > y && mc.player.fallDistance > 5.0) {
                         flagx = true;
                         break label25;
                     }
@@ -769,37 +769,37 @@ public class AutoTotem extends Module {
         return flag1;
     }
 
-    private void priv_add(boolean var1) {
+    private void resetAll(boolean var1) {
         this.queue.clear();
         this.list.clear();
         this.deque.clear();
-        this.flag2 = false;
-        this.priv_aadb(var1);
-        this.priv_bbdc();
+        this.flag22 = false;
+        this.endSwap(var1);
+        this.clearSavedItem();
     }
 
-    private boolean priv_sdc() {
-        float f = this.priv_edc();
-        boolean flagx;
-        if (!(priv_rdc(mc.player.getHealth(), f - mc.player.getHealth(), this.health.getValue()) > 0.5F)
+    private boolean isHealthLow() {
+        float effectiveHealth = this.effectiveHealth();
+        boolean isFallDangerous;
+        if (!(elytraBonus(mc.player.getHealth(), effectiveHealth - mc.player.getHealth(), this.health.getValue()) > 0.5F)
             && (
                 !this.healthWithElytra.getValue()
                     || !mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)
-                    || !(priv_rdc(mc.player.getHealth(), f - mc.player.getHealth(), this.healthWhileUsingElytra.getValue()) > 0.5F)
+                    || !(elytraBonus(mc.player.getHealth(), effectiveHealth - mc.player.getHealth(), this.healthWhileUsingElytra.getValue()) > 0.5F)
             )
-            && !this.priv_idc(f)
-            && !this.priv_udc(f)
-            && !this.priv_vdc(f)
-            && !this.priv_mdc()) {
-            flagx = this.priv_ydc(f);
+            && !this.isCrystalLethal(effectiveHealth)
+            && !this.isAnchorLethal(effectiveHealth)
+            && !this.isTntLethal(effectiveHealth)
+            && !this.isFallingMaceNearby()) {
+            isFallDangerous = this.isFallDangerous(effectiveHealth);
         } else {
-            flagx = true;
+            isFallDangerous = true;
         }
 
-        return flagx;
+        return isFallDangerous;
     }
 
-    private boolean priv_xdc() {
+    private boolean shouldKeepOrb() {
         boolean flagx;
         if (this.doNotSwapIfOrb.getValue() && mc.player.getOffHandStack().getItem() instanceof PlayerHeadItem) {
             flagx = true;
@@ -808,9 +808,9 @@ public class AutoTotem extends Module {
         }
 
         boolean flag1;
-        if (flagx || !this.priv_gdc() && !this.priv_fdc() && !this.priv_pdc() && !this.priv_wdc() && !this.priv_ldc()) {
+        if (flagx || !this.isCrystalNearby() && !this.isAnchorNearby() && !this.isTntNearby() && !this.isCreeperNearby() && !this.isObsidianNearby()) {
             boolean flag2x;
-            if (!this.priv_ndc() && !this.priv_aadc()) {
+            if (!this.isTridentNearby() && !this.isElytraFallDangerous()) {
                 flag2x = false;
             } else {
                 flag2x = true;
@@ -824,47 +824,47 @@ public class AutoTotem extends Module {
         return flag1;
     }
 
-    private static float priv_zdc(boolean var0, double var1) {
-        return !var0 && var1 < 0.0 ? 1.0F : 0.0F;
+    private static float fallBonus(boolean isOnGround, double y) {
+        return !isOnGround && y < 0.0 ? 1.0F : 0.0F;
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_add(true);
+        this.resetAll(true);
     }
 
-    private void priv_qdc(ItemStack var1) {
-        if (this.swapNotifications.getValue() && !var1.isEmpty()) {
-            Notifications.send("Totem inserted", Notifications.Mode_nr.MODULE, var1, 1500L);
+    private void notifySwap(ItemStack offHandStack) {
+        if (this.swapNotifications.getValue() && !offHandStack.isEmpty()) {
+            Notifications.send("Totem inserted", Notifications.Mode_nr.MODULE, offHandStack, 1500L);
         }
     }
 
-    private static float priv_rdc(float var0, float var1, float var2) {
-        return var0 + var1 <= var2 ? 1.0F : 0.0F;
+    private static float elytraBonus(float health, float var1, float healthWhileUsingElytra) {
+        return health + var1 <= healthWhileUsingElytra ? 1.0F : 0.0F;
     }
 
-    private boolean priv_idc(float var1) {
+    private boolean isCrystalLethal(float effectiveHealth) {
         if (this.lethalCrystal.getValue()) {
             Box box = mc.player.getBoundingBox().expand(12.0);
-            Vec3d vec3d;
+            Vec3d oldestPosition;
             if (!this.predictPosition.getValue()) {
-                vec3d = null;
+                oldestPosition = null;
             } else {
-                vec3d = this.priv_bbda();
+                oldestPosition = this.oldestPosition();
             }
 
             Iterator iterator = mc.world.getEntitiesByClass(EndCrystalEntity.class, box, Entity::isAlive).iterator();
 
             while (iterator.hasNext()) {
-                if (this.priv_odc(((EndCrystalEntity)iterator.next()).getEntityPos(), 6.0F, null, var1, vec3d)) {
+                if (this.isExplosionLethal(((EndCrystalEntity)iterator.next()).getEntityPos(), 6.0F, null, effectiveHealth, oldestPosition)) {
                     return true;
                 }
             }
 
-            for (Object object : this.list) {
-                double d0 = mc.player.squaredDistanceTo((Vec3d)object);
-                if (!(d0 > 144.0) && (d0 == 144.0 || 144.0 > d0) && this.priv_odc((Vec3d)object, 6.0F, null, var1, vec3d)) {
+            for (Object entityPos : this.list) {
+                double squaredDistance = mc.player.squaredDistanceTo((Vec3d)entityPos);
+                if (!(squaredDistance > 144.0) && (squaredDistance == 144.0 || 144.0 > squaredDistance) && this.isExplosionLethal((Vec3d)entityPos, 6.0F, null, effectiveHealth, oldestPosition)) {
                     return true;
                 }
             }
@@ -873,13 +873,13 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private float priv_edc() {
-        StatusEffectInstance statuseffectinstance = mc.player.getStatusEffect(StatusEffects.ABSORPTION);
-        if (statuseffectinstance != null) {
-            int j = statuseffectinstance.getDuration();
-            if (j > 40) {
-                float f1 = mc.player.getAbsorptionAmount();
-                return f1 + mc.player.getHealth();
+    private float effectiveHealth() {
+        StatusEffectInstance statusEffect = mc.player.getStatusEffect(StatusEffects.ABSORPTION);
+        if (statusEffect != null) {
+            int duration = statusEffect.getDuration();
+            if (duration > 40) {
+                float absorptionAmount = mc.player.getAbsorptionAmount();
+                return absorptionAmount + mc.player.getHealth();
             }
         }
 
@@ -887,15 +887,15 @@ public class AutoTotem extends Module {
         return f + mc.player.getHealth();
     }
 
-    private boolean priv_udc(float var1) {
+    private boolean isAnchorLethal(float effectiveHealth) {
         if (this.anchor.getValue()) {
-            BlockPos blockpos = mc.player.getBlockPos();
-            if (ExplosionUtil.anchorsExplode(blockpos)) {
-                Vec3d vec3d;
+            BlockPos blockPos = mc.player.getBlockPos();
+            if (ExplosionUtil.anchorsExplode(blockPos)) {
+                Vec3d oldestPosition;
                 if (!this.predictPosition.getValue()) {
-                    vec3d = null;
+                    oldestPosition = null;
                 } else {
-                    vec3d = this.priv_bbda();
+                    oldestPosition = this.oldestPosition();
                 }
 
                 Mutable mutable = new Mutable();
@@ -903,11 +903,11 @@ public class AutoTotem extends Module {
                 for (int k = -6; k <= 6; k++) {
                     for (int l1 = -6; l1 <= 6; l1++) {
                         for (int i3 = -6; i3 <= 6; i3++) {
-                            mutable.set(blockpos.getX() + k, blockpos.getY() + l1, blockpos.getZ() + i3);
-                            BlockState blockstate = mc.world.getBlockState(mutable);
-                            if (blockstate.isOf(Blocks.RESPAWN_ANCHOR)
-                                && (Integer)blockstate.get(RespawnAnchorBlock.CHARGES) > 0
-                                && this.priv_odc(Vec3d.ofCenter(mutable), 5.0F, mutable.toImmutable(), var1, vec3d)) {
+                            mutable.set(blockPos.getX() + k, blockPos.getY() + l1, blockPos.getZ() + i3);
+                            BlockState blockState = mc.world.getBlockState(mutable);
+                            if (blockState.isOf(Blocks.RESPAWN_ANCHOR)
+                                && (Integer)blockState.get(RespawnAnchorBlock.CHARGES) > 0
+                                && this.isExplosionLethal(Vec3d.ofCenter(mutable), 5.0F, mutable.toImmutable(), effectiveHealth, oldestPosition)) {
                                 return true;
                             }
                         }
@@ -919,19 +919,19 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private boolean priv_vdc(float var1) {
+    private boolean isTntLethal(float effectiveHealth) {
         if (this.dynamite.getValue()) {
             Box box = mc.player.getBoundingBox().expand(10.0);
-            Vec3d vec3d;
+            Vec3d oldestPosition;
             if (!this.predictPosition.getValue()) {
-                vec3d = null;
+                oldestPosition = null;
             } else {
-                vec3d = this.priv_bbda();
+                oldestPosition = this.oldestPosition();
             }
 
-            for (Object object : mc.world.getOtherEntities(mc.player, box)) {
-                if ((object instanceof TntEntity || object instanceof TntMinecartEntity)
-                    && this.priv_odc(((Entity)object).getEntityPos(), 4.0F, null, var1, vec3d)) {
+            for (Object otherEntity : mc.world.getOtherEntities(mc.player, box)) {
+                if ((otherEntity instanceof TntEntity || otherEntity instanceof TntMinecartEntity)
+                    && this.isExplosionLethal(((Entity)otherEntity).getEntityPos(), 4.0F, null, effectiveHealth, oldestPosition)) {
                     return true;
                 }
             }
@@ -940,28 +940,28 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private boolean priv_odc(Vec3d var1, float var2, BlockPos var3, float var4, Vec3d var5) {
-        float f = ExplosionUtil.damage(var1, var2, mc.player, var3);
-        if (!(f > var4) && f != var4) {
-            Vec3d vec3d = mc.player.getEntityPos();
-            double d0 = vec3d.squaredDistanceTo(var1);
-            if (var5 != null) {
-                double d1 = var5.squaredDistanceTo(var1);
-                if (!(d1 > d0)
-                    && d1 != d0
-                    && d0 > d1
-                    && !(d1 > ((double)var2 + (double)var2) * ((double)var2 + (double)var2))
+    private boolean isExplosionLethal(Vec3d entityPos, float var2, BlockPos pos, float effectiveHealth, Vec3d oldestPosition) {
+        float f = ExplosionUtil.damage(entityPos, var2, mc.player, pos);
+        if (!(f > effectiveHealth) && f != effectiveHealth) {
+            Vec3d entityPos2 = mc.player.getEntityPos();
+            double squaredDistance = entityPos2.squaredDistanceTo(entityPos);
+            if (oldestPosition != null) {
+                double squaredDistance2 = oldestPosition.squaredDistanceTo(entityPos);
+                if (!(squaredDistance2 > squaredDistance)
+                    && squaredDistance2 != squaredDistance
+                    && squaredDistance > squaredDistance2
+                    && !(squaredDistance2 > ((double)var2 + (double)var2) * ((double)var2 + (double)var2))
                     && (
-                        d1 == ((double)var2 + (double)var2) * ((double)var2 + (double)var2)
-                            || ((double)var2 + (double)var2) * ((double)var2 + (double)var2) > d1
+                        squaredDistance2 == ((double)var2 + (double)var2) * ((double)var2 + (double)var2)
+                            || ((double)var2 + (double)var2) * ((double)var2 + (double)var2) > squaredDistance2
                     )) {
                     if (!(f > 0.0F)) {
-                        if (ExplosionUtil.reaches(var5.add(0.0, (double)mc.player.getStandingEyeHeight(), 0.0), var1, var3, mc.player)) {
-                            double d2 = Math.sqrt(d1);
+                        if (ExplosionUtil.reaches(oldestPosition.add(0.0, (double)mc.player.getStandingEyeHeight(), 0.0), entityPos, pos, mc.player)) {
+                            double length = Math.sqrt(squaredDistance2);
                             if ((float)(
                                         (
-                                                    (1.0 - d2 / ((double)var2 + (double)var2)) * (1.0 - d2 / ((double)var2 + (double)var2))
-                                                        + (1.0 - d2 / ((double)var2 + (double)var2))
+                                                    (1.0 - length / ((double)var2 + (double)var2)) * (1.0 - length / ((double)var2 + (double)var2))
+                                                        + (1.0 - length / ((double)var2 + (double)var2))
                                                 )
                                                 * 0.5
                                                 * 7.0
@@ -969,14 +969,14 @@ public class AutoTotem extends Module {
                                             + 1.0
                                     )
                                     * 0.5F
-                                > var4) {
+                                > effectiveHealth) {
                                 return true;
                             }
 
                             if ((float)(
                                         (
-                                                    (1.0 - d2 / ((double)var2 + (double)var2)) * (1.0 - d2 / ((double)var2 + (double)var2))
-                                                        + (1.0 - d2 / ((double)var2 + (double)var2))
+                                                    (1.0 - length / ((double)var2 + (double)var2)) * (1.0 - length / ((double)var2 + (double)var2))
+                                                        + (1.0 - length / ((double)var2 + (double)var2))
                                                 )
                                                 * 0.5
                                                 * 7.0
@@ -984,42 +984,42 @@ public class AutoTotem extends Module {
                                             + 1.0
                                     )
                                     * 0.5F
-                                == var4) {
+                                == effectiveHealth) {
                                 return true;
                             }
                         }
                     } else {
-                        double d3 = Math.sqrt(d0);
-                        double d4 = Math.sqrt(d1);
-                        if (!(d3 / ((double)var2 + (double)var2) > 1.0)
-                            && d3 / ((double)var2 + (double)var2) != 1.0
-                            && 1.0 > d3 / ((double)var2 + (double)var2)
-                            && !(d4 / ((double)var2 + (double)var2) > 1.0)
-                            && d4 / ((double)var2 + (double)var2) != 1.0
-                            && 1.0 > d4 / ((double)var2 + (double)var2)) {
+                        double length = Math.sqrt(squaredDistance);
+                        double length2 = Math.sqrt(squaredDistance2);
+                        if (!(length / ((double)var2 + (double)var2) > 1.0)
+                            && length / ((double)var2 + (double)var2) != 1.0
+                            && 1.0 > length / ((double)var2 + (double)var2)
+                            && !(length2 / ((double)var2 + (double)var2) > 1.0)
+                            && length2 / ((double)var2 + (double)var2) != 1.0
+                            && 1.0 > length2 / ((double)var2 + (double)var2)) {
                             double d5 = Math.max(
                                 0.01,
-                                (1.0 - d3 / ((double)var2 + (double)var2)) * (1.0 - d3 / ((double)var2 + (double)var2))
-                                    + (1.0 - d3 / ((double)var2 + (double)var2))
+                                (1.0 - length / ((double)var2 + (double)var2)) * (1.0 - length / ((double)var2 + (double)var2))
+                                    + (1.0 - length / ((double)var2 + (double)var2))
                             );
                             if ((float)(
                                             (
-                                                    (1.0 - d4 / ((double)var2 + (double)var2)) * (1.0 - d4 / ((double)var2 + (double)var2))
-                                                        + (1.0 - d4 / ((double)var2 + (double)var2))
+                                                    (1.0 - length2 / ((double)var2 + (double)var2)) * (1.0 - length2 / ((double)var2 + (double)var2))
+                                                        + (1.0 - length2 / ((double)var2 + (double)var2))
                                                 )
                                                 / d5
                                         )
                                         * f
-                                    > var4
+                                    > effectiveHealth
                                 || (float)(
                                             (
-                                                    (1.0 - d4 / ((double)var2 + (double)var2)) * (1.0 - d4 / ((double)var2 + (double)var2))
-                                                        + (1.0 - d4 / ((double)var2 + (double)var2))
+                                                    (1.0 - length2 / ((double)var2 + (double)var2)) * (1.0 - length2 / ((double)var2 + (double)var2))
+                                                        + (1.0 - length2 / ((double)var2 + (double)var2))
                                                 )
                                                 / d5
                                         )
                                         * f
-                                    == var4) {
+                                    == effectiveHealth) {
                                 return true;
                             }
                         }
@@ -1027,52 +1027,52 @@ public class AutoTotem extends Module {
                 }
             }
 
-            double d6 = vec3d.add(mc.player.getVelocity()).squaredDistanceTo(var1);
+            double squaredDistance2 = entityPos2.add(mc.player.getVelocity()).squaredDistanceTo(entityPos);
             if (!(f > 0.0F)
-                || d6 > d0
-                || d6 == d0
-                || !(d0 > d6)
-                || d6 > ((double)var2 + (double)var2) * ((double)var2 + (double)var2)
-                || d6 != ((double)var2 + (double)var2) * ((double)var2 + (double)var2) && !(((double)var2 + (double)var2) * ((double)var2 + (double)var2) > d6)
+                || squaredDistance2 > squaredDistance
+                || squaredDistance2 == squaredDistance
+                || !(squaredDistance > squaredDistance2)
+                || squaredDistance2 > ((double)var2 + (double)var2) * ((double)var2 + (double)var2)
+                || squaredDistance2 != ((double)var2 + (double)var2) * ((double)var2 + (double)var2) && !(((double)var2 + (double)var2) * ((double)var2 + (double)var2) > squaredDistance2)
                 )
              {
                 return false;
             }
 
-            double d7 = Math.sqrt(d0);
-            double d8 = Math.sqrt(d6);
-            if (d7 / ((double)var2 + (double)var2) > 1.0
-                || d7 / ((double)var2 + (double)var2) == 1.0
-                || !(1.0 > d7 / ((double)var2 + (double)var2))
-                || d8 / ((double)var2 + (double)var2) > 1.0
-                || d8 / ((double)var2 + (double)var2) == 1.0
-                || !(1.0 > d8 / ((double)var2 + (double)var2))) {
+            double length = Math.sqrt(squaredDistance);
+            double length2 = Math.sqrt(squaredDistance2);
+            if (length / ((double)var2 + (double)var2) > 1.0
+                || length / ((double)var2 + (double)var2) == 1.0
+                || !(1.0 > length / ((double)var2 + (double)var2))
+                || length2 / ((double)var2 + (double)var2) > 1.0
+                || length2 / ((double)var2 + (double)var2) == 1.0
+                || !(1.0 > length2 / ((double)var2 + (double)var2))) {
                 return false;
             }
 
             double d9 = Math.max(
-                0.01, (1.0 - d7 / ((double)var2 + (double)var2)) * (1.0 - d7 / ((double)var2 + (double)var2)) + (1.0 - d7 / ((double)var2 + (double)var2))
+                0.01, (1.0 - length / ((double)var2 + (double)var2)) * (1.0 - length / ((double)var2 + (double)var2)) + (1.0 - length / ((double)var2 + (double)var2))
             );
             if (!(
                 (float)(
                             (
-                                    (1.0 - d8 / ((double)var2 + (double)var2)) * (1.0 - d8 / ((double)var2 + (double)var2))
-                                        + (1.0 - d8 / ((double)var2 + (double)var2))
+                                    (1.0 - length2 / ((double)var2 + (double)var2)) * (1.0 - length2 / ((double)var2 + (double)var2))
+                                        + (1.0 - length2 / ((double)var2 + (double)var2))
                                 )
                                 / d9
                         )
                         * f
-                    > var4
+                    > effectiveHealth
             )) {
                 if ((float)(
                             (
-                                    (1.0 - d8 / ((double)var2 + (double)var2)) * (1.0 - d8 / ((double)var2 + (double)var2))
-                                        + (1.0 - d8 / ((double)var2 + (double)var2))
+                                    (1.0 - length2 / ((double)var2 + (double)var2)) * (1.0 - length2 / ((double)var2 + (double)var2))
+                                        + (1.0 - length2 / ((double)var2 + (double)var2))
                                 )
                                 / d9
                         )
                         * f
-                    == var4) {
+                    == effectiveHealth) {
                     return true;
                 }
 
@@ -1083,28 +1083,28 @@ public class AutoTotem extends Module {
         return true;
     }
 
-    private boolean priv_kdb(int var1, boolean var2) {
-        ScreenHandler screenhandler = mc.player.currentScreenHandler;
-        if (screenhandler != null) {
-            ItemStack itemstack = mc.player.getOffHandStack();
-            if (var2 && !this.flag && !itemstack.isEmpty() && !itemstack.isOf(Items.TOTEM_OF_UNDYING)) {
-                this.itemStack = itemstack.copy();
-                this.intValue = var1;
-                this.flag = true;
+    private boolean quickSwap(int totem, boolean var2) {
+        ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
+        if (currentScreenHandler != null) {
+            ItemStack offHandStack = mc.player.getOffHandStack();
+            if (var2 && !this.flag21 && !offHandStack.isEmpty() && !offHandStack.isOf(Items.TOTEM_OF_UNDYING)) {
+                this.empty = offHandStack.copy();
+                this.totem = totem;
+                this.flag21 = true;
             }
 
-            if (this.swapMode.is("Hotbar F-Swap") && var1 < 9 && mc.currentScreen == null) {
-                this.priv_ddb(var1);
+            if (this.swapMode.is("Hotbar F-Swap") && totem < 9 && mc.currentScreen == null) {
+                this.swapViaHotbar(totem);
                 return true;
             }
 
-            int k = this.priv_jdc(screenhandler, var1);
+            int k = this.toScreenSlot(currentScreenHandler, totem);
             if (k != -1) {
-                ClientPlayerInteractionManager clientplayerinteractionmanager = mc.interactionManager;
-                int i1 = screenhandler.syncId;
-                clientplayerinteractionmanager.clickSlot(i1, k, 40, SlotActionType.SWAP, mc.player);
-                if (mc.currentScreen == null && screenhandler == mc.player.playerScreenHandler) {
-                    mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(screenhandler.syncId));
+                ClientPlayerInteractionManager interactionManager = mc.interactionManager;
+                int syncId = currentScreenHandler.syncId;
+                interactionManager.clickSlot(syncId, k, 40, SlotActionType.SWAP, mc.player);
+                if (mc.currentScreen == null && currentScreenHandler == mc.player.playerScreenHandler) {
+                    mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(currentScreenHandler.syncId));
                 }
 
                 return true;
@@ -1114,31 +1114,31 @@ public class AutoTotem extends Module {
         return false;
     }
 
-    private void priv_ddb(int var1) {
-        int i = mc.player.getInventory().getSelectedSlot();
-        if (var1 != i) {
-            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(var1));
-            mc.player.getInventory().setSelectedSlot(var1);
+    private void swapViaHotbar(int totem) {
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        if (totem != selectedSlot) {
+            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(totem));
+            mc.player.getInventory().setSelectedSlot(totem);
         }
 
-        ItemStack itemstack1 = mc.player.getMainHandStack();
-        ItemStack itemstack = mc.player.getOffHandStack();
-        ClientPlayerEntity clientplayerentity = mc.player;
-        Hand hand = Hand.MAIN_HAND;
-        clientplayerentity.setStackInHand(hand, itemstack);
-        mc.player.setStackInHand(Hand.OFF_HAND, itemstack1);
+        ItemStack mainHandStack = mc.player.getMainHandStack();
+        ItemStack offHandStack = mc.player.getOffHandStack();
+        ClientPlayerEntity player = mc.player;
+        Hand mainHand = Hand.MAIN_HAND;
+        player.setStackInHand(mainHand, offHandStack);
+        mc.player.setStackInHand(Hand.OFF_HAND, mainHandStack);
         mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ORIGIN, Direction.DOWN));
-        if (var1 != i) {
-            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
-            mc.player.getInventory().setSelectedSlot(i);
+        if (totem != selectedSlot) {
+            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
+            mc.player.getInventory().setSelectedSlot(selectedSlot);
         }
     }
 
-    private boolean priv_zdb(ItemStack var1, ItemStack var2) {
+    private boolean isSameItem(ItemStack stack, ItemStack empty) {
         boolean flag1;
-        if (!var1.isEmpty() && !var2.isEmpty()) {
+        if (!stack.isEmpty() && !empty.isEmpty()) {
             boolean flagx;
-            if (var1.getItem() == var2.getItem() && var1.hasGlint() == var2.hasGlint()) {
+            if (stack.getItem() == empty.getItem() && stack.hasGlint() == empty.hasGlint()) {
                 flagx = true;
             } else {
                 flagx = false;
@@ -1152,19 +1152,19 @@ public class AutoTotem extends Module {
         return flag1;
     }
 
-    private void priv_qdb() {
-        if (this.flag && !this.itemStack.isEmpty()) {
-            ItemStack itemstack = mc.player.getOffHandStack();
-            if (!this.priv_zdb(itemstack, this.itemStack) && (itemstack.isEmpty() || itemstack.isOf(Items.TOTEM_OF_UNDYING))) {
-                int i = this.priv_rdb();
-                if (i != -1) {
-                    if (!this.priv_udb()) {
-                        if (this.priv_kdb(i, false)) {
-                            this.priv_bbdc();
+    private void restoreSavedItem() {
+        if (this.flag21 && !this.empty.isEmpty()) {
+            ItemStack offHandStack = mc.player.getOffHandStack();
+            if (!this.isSameItem(offHandStack, this.empty) && (offHandStack.isEmpty() || offHandStack.isOf(Items.TOTEM_OF_UNDYING))) {
+                int savedItemSlot = this.findSavedItemSlot();
+                if (savedItemSlot != -1) {
+                    if (!this.usesBypass()) {
+                        if (this.quickSwap(savedItemSlot, false)) {
+                            this.clearSavedItem();
                             return;
                         }
                     } else {
-                        this.priv_vdb(i);
+                        this.beginSwapFrom(savedItemSlot);
                     }
 
                     return;
@@ -1172,25 +1172,25 @@ public class AutoTotem extends Module {
             }
         }
 
-        this.priv_bbdc();
+        this.clearSavedItem();
     }
 
-    private int priv_rdb() {
-        if (this.intValue >= 0) {
-            int j = this.intValue;
-            if (j < 36 && this.priv_zdb(mc.player.getInventory().getStack(this.intValue), this.itemStack)) {
-                return this.intValue;
+    private int findSavedItemSlot() {
+        if (this.totem >= 0) {
+            int totem = this.totem;
+            if (totem < 36 && this.isSameItem(mc.player.getInventory().getStack(this.totem), this.empty)) {
+                return this.totem;
             }
         }
 
         for (int l = 0; l < 36; l++) {
-            if (ItemStack.areItemsAndComponentsEqual(mc.player.getInventory().getStack(l), this.itemStack)) {
+            if (ItemStack.areItemsAndComponentsEqual(mc.player.getInventory().getStack(l), this.empty)) {
                 return l;
             }
         }
 
         for (int k1 = 0; k1 < 36; k1++) {
-            if (this.priv_zdb(mc.player.getInventory().getStack(k1), this.itemStack)) {
+            if (this.isSameItem(mc.player.getInventory().getStack(k1), this.empty)) {
                 return k1;
             }
         }
@@ -1198,17 +1198,17 @@ public class AutoTotem extends Module {
         return -1;
     }
 
-    private void priv_sdb() {
-        Item itemx = this.priv_xdb();
-        if (itemx != null
-            && !mc.player.getOffHandStack().isOf(itemx)
-            && (itemx != Items.SHIELD || !mc.player.getItemCooldownManager().isCoolingDown(Items.SHIELD.getDefaultStack()))) {
-            for (int i = 0; i < 36; i++) {
-                if (mc.player.getInventory().getStack(i).isOf(itemx)) {
-                    if (!this.priv_udb()) {
-                        this.priv_kdb(i, false);
+    private void swapPreferredItem() {
+        Item preferredItem = this.preferredItem();
+        if (preferredItem != null
+            && !mc.player.getOffHandStack().isOf(preferredItem)
+            && (preferredItem != Items.SHIELD || !mc.player.getItemCooldownManager().isCoolingDown(Items.SHIELD.getDefaultStack()))) {
+            for (int totem = 0; totem < 36; totem++) {
+                if (mc.player.getInventory().getStack(totem).isOf(preferredItem)) {
+                    if (!this.usesBypass()) {
+                        this.quickSwap(totem, false);
                     } else {
-                        this.priv_vdb(i);
+                        this.beginSwapFrom(totem);
                     }
                     break;
                 }
@@ -1216,17 +1216,17 @@ public class AutoTotem extends Module {
         }
     }
 
-    private Item priv_xdb() {
+    private Item preferredItem() {
         if (this.gappleOnUse.getValue() && mc.options.useKey.isPressed()) {
-            ItemStack itemstack = mc.player.getMainHandStack();
-            if (itemstack.isIn(ItemTags.SWORDS)
-                || itemstack.getItem() instanceof AxeItem
-                || itemstack.getItem() instanceof TridentItem) {
-                return this.priv_edb();
+            ItemStack mainHandStack = mc.player.getMainHandStack();
+            if (mainHandStack.isIn(ItemTags.SWORDS)
+                || mainHandStack.getItem() instanceof AxeItem
+                || mainHandStack.getItem() instanceof TridentItem) {
+                return this.fallbackItem();
             }
         }
 
-        Item item1;
+        Item fallbackItem;
         if (!this.item.is("Gapple")) {
             if (this.item.is("Crystal")) {
                 return Items.END_CRYSTAL;
@@ -1236,41 +1236,41 @@ public class AutoTotem extends Module {
                 return Items.TOTEM_OF_UNDYING;
             }
 
-            float f = this.priv_edc();
-            float f1 = this.shieldHP.getValue();
-            if (!(f > f1) && (f == f1 || f1 > f)) {
-                return this.priv_edb();
+            float effectiveHealth = this.effectiveHealth();
+            float shieldHP = this.shieldHP.getValue();
+            if (!(effectiveHealth > shieldHP) && (effectiveHealth == shieldHP || shieldHP > effectiveHealth)) {
+                return this.fallbackItem();
             }
 
             boolean flagx;
-            if (this.priv_idb(Items.SHIELD) && !mc.player.getItemCooldownManager().isCoolingDown(Items.SHIELD.getDefaultStack())) {
+            if (this.hasItem(Items.SHIELD) && !mc.player.getItemCooldownManager().isCoolingDown(Items.SHIELD.getDefaultStack())) {
                 flagx = true;
             } else {
                 flagx = false;
             }
 
-            Item itemx;
+            Item shield;
             if (!flagx) {
-                itemx = this.priv_edb();
+                shield = this.fallbackItem();
             } else {
-                itemx = Items.SHIELD;
+                shield = Items.SHIELD;
             }
 
-            item1 = itemx;
+            fallbackItem = shield;
         } else {
-            item1 = this.priv_edb();
+            fallbackItem = this.fallbackItem();
         }
 
-        return item1;
+        return fallbackItem;
     }
 
-    private boolean priv_idb(Item var1) {
+    private boolean hasItem(Item shield) {
         int i = 0;
 
         boolean flagx;
         while (true) {
             if (i < 36) {
-                if (!mc.player.getInventory().getStack(i).isOf(var1)) {
+                if (!mc.player.getInventory().getStack(i).isOf(shield)) {
                     i++;
                     continue;
                 }
@@ -1286,7 +1286,7 @@ public class AutoTotem extends Module {
         return flagx;
     }
 
-    private boolean priv_udb() {
+    private boolean usesBypass() {
         boolean flagx;
         if (!this.legitBypass.getValue() && !this.totemGuardBypass.getValue()) {
             flagx = false;
@@ -1297,50 +1297,50 @@ public class AutoTotem extends Module {
         return flagx;
     }
 
-    private Item priv_edb() {
-        Item itemx;
+    private Item fallbackItem() {
+        Item goldenApple;
         if (this.crapple.getValue()
-            && this.priv_idb(Items.GOLDEN_APPLE)
-            && (mc.player.hasStatusEffect(StatusEffects.ABSORPTION) || !this.priv_idb(Items.ENCHANTED_GOLDEN_APPLE))) {
-            itemx = Items.GOLDEN_APPLE;
+            && this.hasItem(Items.GOLDEN_APPLE)
+            && (mc.player.hasStatusEffect(StatusEffects.ABSORPTION) || !this.hasItem(Items.ENCHANTED_GOLDEN_APPLE))) {
+            goldenApple = Items.GOLDEN_APPLE;
         } else {
-            itemx = Items.ENCHANTED_GOLDEN_APPLE;
+            goldenApple = Items.ENCHANTED_GOLDEN_APPLE;
         }
 
-        return itemx;
+        return goldenApple;
     }
 
-    private void priv_odb(int var1, int var2) {
+    private void startSwap(int guardHotbarTotem, int var2) {
         if (this.modeLb == AutoTotem.Mode_lb.IDLE) {
-            this.flag6 = false;
-            this.priv_gdb(var1, var2);
+            this.isOf = false;
+            this.startSwapKeepingState(guardHotbarTotem, var2);
         }
     }
 
-    private void priv_gdb(int var1, int var2) {
+    private void startSwapKeepingState(int guardHotbarTotem, int var2) {
         label27: {
-            this.intValue5 = var1;
-            this.intValue7 = var2;
-            this.intValue8 = 0;
-            this.flag3 = false;
-            this.flag5 = false;
+            this.guardHotbarTotem = guardHotbarTotem;
+            this.intValue12 = var2;
+            this.intValue13 = 0;
+            this.flag23 = false;
+            this.flag25 = false;
             if (!this.legitBypass.getValue()) {
                 this.modeLb = AutoTotem.Mode_lb.WAITING;
-                this.longValue = System.currentTimeMillis() + this.priv_cdc(this.reactionMin, this.reactionMax);
+                this.lastTime7 = System.currentTimeMillis() + this.randomDelay(this.reactionMin, this.reactionMax);
             } else {
-                long i = this.priv_cdc(this.legitDelayMin, this.legitDelayMax);
-                long j;
+                long i = this.randomDelay(this.legitDelayMin, this.legitDelayMax);
+                long lastTime;
                 if (!this.bypassMode.is("Strict inv")) {
                     if (!this.bypassMode.is("Open inv")) {
                         this.modeLb = AutoTotem.Mode_lb.WAITING;
-                        j = i + System.currentTimeMillis();
+                        lastTime = i + System.currentTimeMillis();
                     } else {
                         if (mc.currentScreen != null && !(mc.currentScreen instanceof InventoryScreen)) {
                             break label27;
                         }
 
                         this.modeLb = AutoTotem.Mode_lb.WAITING;
-                        j = i + System.currentTimeMillis();
+                        lastTime = i + System.currentTimeMillis();
                     }
                 } else {
                     if (!(mc.currentScreen instanceof InventoryScreen)) {
@@ -1348,70 +1348,70 @@ public class AutoTotem extends Module {
                     }
 
                     this.modeLb = AutoTotem.Mode_lb.WAITING;
-                    j = i + System.currentTimeMillis();
+                    lastTime = i + System.currentTimeMillis();
                 }
 
-                this.longValue = j;
+                this.lastTime7 = lastTime;
             }
 
             return;
         }
 
-        this.priv_aadb(false);
+        this.endSwap(false);
     }
 
-    private void priv_vdb(int var1) {
+    private void beginSwapFrom(int totem) {
         if (this.modeLb == AutoTotem.Mode_lb.IDLE) {
-            ItemStack itemstack = mc.player.getInventory().getStack(var1);
-            if (!itemstack.isEmpty()) {
-                ItemStack itemstack1 = mc.player.getOffHandStack();
-                if (!itemstack.isOf(Items.TOTEM_OF_UNDYING)
-                    || !itemstack1.isOf(Items.TOTEM_OF_UNDYING)
-                    || itemstack.hasGlint() != itemstack1.hasGlint()) {
-                    if (itemstack.isOf(Items.TOTEM_OF_UNDYING)
-                        && !this.flag
-                        && !itemstack1.isEmpty()
-                        && !itemstack1.isOf(Items.TOTEM_OF_UNDYING)) {
-                        this.itemStack = itemstack1.copy();
-                        this.intValue = var1;
-                        this.flag = true;
+            ItemStack stack = mc.player.getInventory().getStack(totem);
+            if (!stack.isEmpty()) {
+                ItemStack offHandStack = mc.player.getOffHandStack();
+                if (!stack.isOf(Items.TOTEM_OF_UNDYING)
+                    || !offHandStack.isOf(Items.TOTEM_OF_UNDYING)
+                    || stack.hasGlint() != offHandStack.hasGlint()) {
+                    if (stack.isOf(Items.TOTEM_OF_UNDYING)
+                        && !this.flag21
+                        && !offHandStack.isEmpty()
+                        && !offHandStack.isOf(Items.TOTEM_OF_UNDYING)) {
+                        this.empty = offHandStack.copy();
+                        this.totem = totem;
+                        this.flag21 = true;
                     }
 
-                    this.flag6 = itemstack.isOf(Items.TOTEM_OF_UNDYING);
-                    this.priv_gdb(var1, 40);
+                    this.isOf = stack.isOf(Items.TOTEM_OF_UNDYING);
+                    this.startSwapKeepingState(totem, 40);
                 }
             }
         }
     }
 
-    private void priv_fdb() {
+    private void tickSwap() {
         if (this.modeLb != AutoTotem.Mode_lb.IDLE) {
-            long i = System.currentTimeMillis();
+            long now = System.currentTimeMillis();
             if (this.modeLb != AutoTotem.Mode_lb.CLOSING_INV) {
-                if (this.intValue5 >= 0 && this.intValue5 < 36) {
+                if (this.guardHotbarTotem >= 0 && this.guardHotbarTotem < 36) {
                     boolean flagx;
-                    if (this.modeLb == AutoTotem.Mode_lb.EXECUTING && this.intValue8 != 0) {
+                    if (this.modeLb == AutoTotem.Mode_lb.EXECUTING && this.intValue13 != 0) {
                         flagx = false;
                     } else {
                         flagx = true;
                     }
 
-                    if (flagx && mc.player.getInventory().getStack(this.intValue5).isEmpty()) {
-                        this.priv_ydb();
+                    if (flagx && mc.player.getInventory().getStack(this.guardHotbarTotem).isEmpty()) {
+                        this.abortSwap();
                     } else if (this.modeLb != AutoTotem.Mode_lb.WAITING) {
                         if (this.modeLb != AutoTotem.Mode_lb.OPENING_INV) {
                             long j = this.longValue2;
                             int k;
-                            if (i == j) {
+                            if (now == j) {
                                 k = 0;
                             } else {
-                                k = i <= j ? -1 : 1;
+                                k = now <= j ? -1 : 1;
                             }
 
                             if (k <= 0) {
                                 if (this.legitBypass.getValue() && this.bypassMode.is("Silent") && this.stopSprint.getValue()) {
-                                    if (!this.flag5) {
-                                        this.flag5 = true;
+                                    if (!this.flag25) {
+                                        this.flag25 = true;
                                         return;
                                     }
                                 } else if (!this.legitBypass.getValue() && mc.player.isSprinting()) {
@@ -1419,122 +1419,122 @@ public class AutoTotem extends Module {
                                 }
 
                                 if (this.legitBypass.getValue() && !this.bypassMode.is("Silent")) {
-                                    Screen screen = mc.currentScreen;
+                                    Screen currentScreen = mc.currentScreen;
                                     boolean flag1;
-                                    if (screen == null) {
+                                    if (currentScreen == null) {
                                         flag1 = false;
                                     } else {
-                                        flag1 = screen instanceof InventoryScreen;
+                                        flag1 = currentScreen instanceof InventoryScreen;
                                     }
 
                                     if (!flag1) {
-                                        this.priv_ydb();
+                                        this.abortSwap();
                                         return;
                                     }
 
-                                    this.priv_bdc((InventoryScreen)screen, this.intValue5);
+                                    this.moveCursorToSlot((InventoryScreen)currentScreen, this.guardHotbarTotem);
                                 }
 
-                                long l = this.longValue;
+                                long lastTime = this.lastTime7;
                                 int i1;
-                                if (i == l) {
+                                if (now == lastTime) {
                                     i1 = 0;
                                 } else {
-                                    i1 = i <= l ? -1 : 1;
+                                    i1 = now <= lastTime ? -1 : 1;
                                 }
 
                                 if (i1 >= 0) {
-                                    this.priv_ldb(i);
+                                    this.performSwap(now);
                                 }
                             } else {
-                                this.priv_ydb();
+                                this.abortSwap();
                             }
                         } else {
-                            Screen screen1 = mc.currentScreen;
+                            Screen currentScreen = mc.currentScreen;
                             boolean flag2x;
-                            if (screen1 == null) {
+                            if (currentScreen == null) {
                                 flag2x = false;
                             } else {
-                                flag2x = screen1 instanceof InventoryScreen;
+                                flag2x = currentScreen instanceof InventoryScreen;
                             }
 
                             if (!flag2x) {
-                                this.priv_aadb(false);
+                                this.endSwap(false);
                             } else {
-                                this.priv_bdc((InventoryScreen)screen1, this.intValue5);
-                                long j1 = this.longValue;
+                                this.moveCursorToSlot((InventoryScreen)currentScreen, this.guardHotbarTotem);
+                                long lastTime = this.lastTime7;
                                 int k1;
-                                if (i == j1) {
+                                if (now == lastTime) {
                                     k1 = 0;
                                 } else {
-                                    k1 = i <= j1 ? -1 : 1;
+                                    k1 = now <= lastTime ? -1 : 1;
                                 }
 
                                 if (k1 >= 0) {
-                                    this.priv_pdb(i);
+                                    this.beginExecution(now);
                                 }
                             }
                         }
-                    } else if (this.flag6 && mc.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING) && this.priv_hdb(mc.player.getOffHandStack())) {
-                        this.priv_aadb(false);
+                    } else if (this.isOf && mc.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING) && this.isPreferredTotem(mc.player.getOffHandStack())) {
+                        this.endSwap(false);
                     } else {
                         if (this.legitBypass.getValue() && this.bypassMode.is("Strict inv")) {
-                            Screen screen2 = mc.currentScreen;
+                            Screen currentScreen = mc.currentScreen;
                             boolean flag3x;
-                            if (screen2 == null) {
+                            if (currentScreen == null) {
                                 flag3x = false;
                             } else {
-                                flag3x = screen2 instanceof InventoryScreen;
+                                flag3x = currentScreen instanceof InventoryScreen;
                             }
 
                             if (!flag3x) {
-                                this.priv_aadb(false);
+                                this.endSwap(false);
                                 return;
                             }
 
-                            this.priv_bdc((InventoryScreen)screen2, this.intValue5);
+                            this.moveCursorToSlot((InventoryScreen)currentScreen, this.guardHotbarTotem);
                         }
 
-                        long l1 = this.longValue;
+                        long lastTime = this.lastTime7;
                         int i2;
-                        if (i == l1) {
+                        if (now == lastTime) {
                             i2 = 0;
                         } else {
-                            i2 = i <= l1 ? -1 : 1;
+                            i2 = now <= lastTime ? -1 : 1;
                         }
 
                         if (i2 >= 0) {
                             if (this.legitBypass.getValue() && this.bypassMode.is("Open inv") && mc.currentScreen == null) {
                                 mc.setScreen(new InventoryScreen(mc.player));
-                                this.flag3 = true;
+                                this.flag23 = true;
                                 this.modeLb = AutoTotem.Mode_lb.OPENING_INV;
-                                this.longValue = i + Math.max(40L, this.priv_cdc(this.legitDelayMin, this.legitDelayMax));
-                                this.longValue2 = i + 1000L;
+                                this.lastTime7 = now + Math.max(40L, this.randomDelay(this.legitDelayMin, this.legitDelayMax));
+                                this.longValue2 = now + 1000L;
                             } else {
-                                this.priv_pdb(i);
+                                this.beginExecution(now);
                             }
                         }
                     }
                 } else {
-                    this.priv_ydb();
+                    this.abortSwap();
                 }
             } else {
-                long j2 = this.longValue;
+                long lastTime = this.lastTime7;
                 int k2;
-                if (i == j2) {
+                if (now == lastTime) {
                     k2 = 0;
                 } else {
-                    k2 = i <= j2 ? -1 : 1;
+                    k2 = now <= lastTime ? -1 : 1;
                 }
 
                 if (k2 >= 0) {
-                    if (this.flag3) {
-                        Screen screen3 = mc.currentScreen;
+                    if (this.flag23) {
+                        Screen currentScreen = mc.currentScreen;
                         boolean flag4x;
-                        if (screen3 == null) {
+                        if (currentScreen == null) {
                             flag4x = false;
                         } else {
-                            flag4x = screen3 instanceof InventoryScreen;
+                            flag4x = currentScreen instanceof InventoryScreen;
                         }
 
                         if (flag4x) {
@@ -1542,18 +1542,18 @@ public class AutoTotem extends Module {
                         }
                     }
 
-                    this.priv_ndb();
+                    this.cancelSwap();
                 }
             }
         }
     }
 
-    private void priv_pdb(long var1) {
-        this.modeNb = this.priv_wdb();
-        this.intValue8 = 0;
+    private void beginExecution(long lastTime) {
+        this.swapMethod = this.chooseSwapMethod();
+        this.intValue13 = 0;
         this.modeLb = AutoTotem.Mode_lb.EXECUTING;
-        this.longValue = var1;
-        this.longValue2 = var1 + 1000L;
+        this.lastTime7 = lastTime;
+        this.longValue2 = lastTime + 1000L;
         boolean flagx;
         if (this.legitBypass.getValue() && (!this.bypassMode.is("Silent") || !this.stopSprint.getValue())) {
             flagx = false;
@@ -1562,9 +1562,9 @@ public class AutoTotem extends Module {
         }
 
         if (!flagx) {
-            this.flag5 = true;
+            this.flag25 = true;
         } else {
-            this.flag4 = true;
+            this.flag24 = true;
             AttackAura.stoptick = 2;
             Sprint sprint = Sprint.get();
             if (sprint != null) {
@@ -1579,257 +1579,257 @@ public class AutoTotem extends Module {
                 flag1 = true;
             }
 
-            this.flag5 = flag1;
+            this.flag25 = flag1;
         }
     }
 
-    private void priv_ldb(long var1) {
-        ScreenHandler screenhandler = mc.player.currentScreenHandler;
-        int i = this.priv_jdc(screenhandler, this.intValue5);
+    private void performSwap(long now) {
+        ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
+        int i = this.toScreenSlot(currentScreenHandler, this.guardHotbarTotem);
         if (i == -1) {
-            this.priv_ydb();
+            this.abortSwap();
         } else {
             label87: {
-                int j = this.modeNb.ordinal();
+                int j = this.swapMethod.ordinal();
                 if (j == 0) {
-                    mc.interactionManager.clickSlot(screenhandler.syncId, i, this.intValue7, SlotActionType.SWAP, mc.player);
-                    this.priv_adc(screenhandler);
-                    this.priv_mdb(this.flag6, var1);
+                    mc.interactionManager.clickSlot(currentScreenHandler.syncId, i, this.intValue12, SlotActionType.SWAP, mc.player);
+                    this.closeScreenSilently(currentScreenHandler);
+                    this.finishSwap(this.isOf, now);
                 } else {
                     label85: {
                         int i5;
-                        int j5;
-                        SlotActionType slotactiontype3;
-                        ClientPlayerEntity clientplayerentity3;
-                        ClientPlayerInteractionManager clientplayerinteractionmanager4;
-                        int k5;
+                        int selectedSlot;
+                        SlotActionType swap;
+                        ClientPlayerEntity player;
+                        ClientPlayerInteractionManager interactionManager;
+                        int syncId;
                         label71: {
-                            boolean flagx;
+                            boolean isOf;
                             label70: {
                                 int j3;
-                                int k3;
-                                SlotActionType slotactiontype1;
-                                ClientPlayerEntity clientplayerentity1;
-                                int l3;
-                                ClientPlayerInteractionManager clientplayerinteractionmanager2;
+                                int selectedSlot2;
+                                SlotActionType pickup;
+                                ClientPlayerEntity player2;
+                                int syncId2;
+                                ClientPlayerInteractionManager interactionManager2;
                                 if (j != 1) {
                                     if (j - 1 != 1) {
                                         break label85;
                                     }
 
-                                    if (this.intValue8 != 0) {
-                                        if (this.intValue6 < 0) {
+                                    if (this.intValue13 != 0) {
+                                        if (this.selectedSlot6 < 0) {
                                             break label87;
                                         }
 
-                                        int k = this.intValue6;
-                                        if (k >= 9 || mc.player.getInventory().getStack(this.intValue6).isEmpty()) {
+                                        int selectedSlot3 = this.selectedSlot6;
+                                        if (selectedSlot3 >= 9 || mc.player.getInventory().getStack(this.selectedSlot6).isEmpty()) {
                                             break label87;
                                         }
 
-                                        int i2 = this.intValue6;
-                                        ClientPlayerInteractionManager clientplayerinteractionmanager = mc.interactionManager;
-                                        int j2 = screenhandler.syncId;
-                                        clientplayerinteractionmanager.clickSlot(j2, i2 + 36, 40, SlotActionType.SWAP, mc.player);
-                                        this.priv_adc(screenhandler);
-                                        flagx = this.flag6;
+                                        int selectedSlot4 = this.selectedSlot6;
+                                        ClientPlayerInteractionManager interactionManager3 = mc.interactionManager;
+                                        int syncId3 = currentScreenHandler.syncId;
+                                        interactionManager3.clickSlot(syncId3, selectedSlot4 + 36, 40, SlotActionType.SWAP, mc.player);
+                                        this.closeScreenSilently(currentScreenHandler);
+                                        isOf = this.isOf;
                                         break label70;
                                     }
 
-                                    this.intValue6 = mc.player.getInventory().getSelectedSlot();
-                                    ClientPlayerInteractionManager clientplayerinteractionmanager1 = mc.interactionManager;
-                                    int l2 = screenhandler.syncId;
-                                    int i3 = this.intValue6;
-                                    SlotActionType slotactiontype = SlotActionType.SWAP;
-                                    ClientPlayerEntity clientplayerentity = mc.player;
+                                    this.selectedSlot6 = mc.player.getInventory().getSelectedSlot();
+                                    ClientPlayerInteractionManager interactionManager3 = mc.interactionManager;
+                                    int syncId3 = currentScreenHandler.syncId;
+                                    int selectedSlot3 = this.selectedSlot6;
+                                    SlotActionType swap2 = SlotActionType.SWAP;
+                                    ClientPlayerEntity player3 = mc.player;
                                     j3 = i;
-                                    k3 = i3;
-                                    slotactiontype1 = slotactiontype;
-                                    clientplayerentity1 = clientplayerentity;
-                                    l3 = l2;
-                                    clientplayerinteractionmanager2 = clientplayerinteractionmanager1;
+                                    selectedSlot2 = selectedSlot3;
+                                    pickup = swap2;
+                                    player2 = player3;
+                                    syncId2 = syncId3;
+                                    interactionManager2 = interactionManager3;
                                 } else {
-                                    int i4 = this.intValue8;
+                                    int i4 = this.intValue13;
                                     if (i4 == 0) {
-                                        if (!screenhandler.getCursorStack().isEmpty()) {
+                                        if (!currentScreenHandler.getCursorStack().isEmpty()) {
                                             break label87;
                                         }
 
-                                        ClientPlayerInteractionManager clientplayerinteractionmanager5 = mc.interactionManager;
-                                        int l5 = screenhandler.syncId;
-                                        SlotActionType slotactiontype4 = SlotActionType.PICKUP;
-                                        ClientPlayerEntity clientplayerentity4 = mc.player;
+                                        ClientPlayerInteractionManager interactionManager3 = mc.interactionManager;
+                                        int syncId3 = currentScreenHandler.syncId;
+                                        SlotActionType pickup2 = SlotActionType.PICKUP;
+                                        ClientPlayerEntity player3 = mc.player;
                                         i5 = i;
-                                        j5 = 0;
-                                        slotactiontype3 = slotactiontype4;
-                                        clientplayerentity3 = clientplayerentity4;
-                                        clientplayerinteractionmanager4 = clientplayerinteractionmanager5;
-                                        k5 = l5;
+                                        selectedSlot = 0;
+                                        swap = pickup2;
+                                        player = player3;
+                                        interactionManager = interactionManager3;
+                                        syncId = syncId3;
                                         break label71;
                                     }
 
                                     if (i4 != 1) {
-                                        if (!screenhandler.getCursorStack().isEmpty()) {
-                                            mc.interactionManager.clickSlot(screenhandler.syncId, i, 0, SlotActionType.PICKUP, mc.player);
+                                        if (!currentScreenHandler.getCursorStack().isEmpty()) {
+                                            mc.interactionManager.clickSlot(currentScreenHandler.syncId, i, 0, SlotActionType.PICKUP, mc.player);
                                         }
 
-                                        this.priv_adc(screenhandler);
-                                        flagx = this.flag6;
+                                        this.closeScreenSilently(currentScreenHandler);
+                                        isOf = this.isOf;
                                         break label70;
                                     }
 
-                                    if (screenhandler.getCursorStack().isEmpty()) {
+                                    if (currentScreenHandler.getCursorStack().isEmpty()) {
                                         break label87;
                                     }
 
-                                    ClientPlayerInteractionManager clientplayerinteractionmanager3 = mc.interactionManager;
-                                    int j4 = screenhandler.syncId;
-                                    SlotActionType slotactiontype2 = SlotActionType.PICKUP;
-                                    ClientPlayerEntity clientplayerentity2 = mc.player;
+                                    ClientPlayerInteractionManager interactionManager3 = mc.interactionManager;
+                                    int syncId3 = currentScreenHandler.syncId;
+                                    SlotActionType pickup2 = SlotActionType.PICKUP;
+                                    ClientPlayerEntity player3 = mc.player;
                                     j3 = 45;
-                                    k3 = 0;
-                                    slotactiontype1 = slotactiontype2;
-                                    clientplayerentity1 = clientplayerentity2;
-                                    l3 = j4;
-                                    clientplayerinteractionmanager2 = clientplayerinteractionmanager3;
+                                    selectedSlot2 = 0;
+                                    pickup = pickup2;
+                                    player2 = player3;
+                                    syncId2 = syncId3;
+                                    interactionManager2 = interactionManager3;
                                 }
 
                                 i5 = j3;
-                                j5 = k3;
-                                slotactiontype3 = slotactiontype1;
-                                clientplayerentity3 = clientplayerentity1;
-                                clientplayerinteractionmanager4 = clientplayerinteractionmanager2;
-                                k5 = l3;
+                                selectedSlot = selectedSlot2;
+                                swap = pickup;
+                                player = player2;
+                                interactionManager = interactionManager2;
+                                syncId = syncId2;
                                 break label71;
                             }
 
-                            this.priv_mdb(flagx, var1);
+                            this.finishSwap(isOf, now);
                             break label85;
                         }
 
-                        clientplayerinteractionmanager4.clickSlot(k5, i5, j5, slotactiontype3, clientplayerentity3);
+                        interactionManager.clickSlot(syncId, i5, selectedSlot, swap, player);
                     }
                 }
 
                 if (this.modeLb == AutoTotem.Mode_lb.EXECUTING) {
-                    this.intValue8++;
-                    this.longValue = var1 + this.priv_tdc();
-                    this.longValue2 = var1 + 1000L;
+                    this.intValue13++;
+                    this.lastTime7 = now + this.nextDelay();
+                    this.longValue2 = now + 1000L;
                 }
 
                 return;
             }
 
-            this.priv_ydb();
+            this.abortSwap();
         }
     }
 
-    private void priv_mdb(boolean var1, long var2) {
-        this.flag4 = false;
-        int j = this.intValue7;
+    private void finishSwap(boolean isOf, long now) {
+        this.flag24 = false;
+        int j = this.intValue12;
         if (j == 40) {
-            if (!var1) {
-                this.priv_bbdc();
+            if (!isOf) {
+                this.clearSavedItem();
             } else {
-                ItemStack itemstack = mc.player.getOffHandStack();
-                if (itemstack.isOf(Items.TOTEM_OF_UNDYING)) {
-                    this.priv_qdc(itemstack.copy());
+                ItemStack offHandStack = mc.player.getOffHandStack();
+                if (offHandStack.isOf(Items.TOTEM_OF_UNDYING)) {
+                    this.notifySwap(offHandStack.copy());
                 }
             }
 
-            int l = this.priv_tdb();
-            if (this.flag3 && l != -1 && mc.currentScreen instanceof InventoryScreen) {
-                this.intValue5 = l;
-                this.intValue7 = this.hotbarTotemSlot.getValue().intValue() + -1;
-                this.flag6 = false;
+            int guardHotbarTotem = this.guardHotbarTotem();
+            if (this.flag23 && guardHotbarTotem != -1 && mc.currentScreen instanceof InventoryScreen) {
+                this.guardHotbarTotem = guardHotbarTotem;
+                this.intValue12 = this.hotbarTotemSlot.getValue().intValue() + -1;
+                this.isOf = false;
                 this.modeLb = AutoTotem.Mode_lb.OPENING_INV;
-                this.longValue = Math.max(40L, this.priv_cdc(this.legitDelayMin, this.legitDelayMax)) + var2;
+                this.lastTime7 = Math.max(40L, this.randomDelay(this.legitDelayMin, this.legitDelayMax)) + now;
                 return;
             }
         }
 
-        if (this.flag3 && mc.currentScreen instanceof InventoryScreen) {
+        if (this.flag23 && mc.currentScreen instanceof InventoryScreen) {
             this.modeLb = AutoTotem.Mode_lb.CLOSING_INV;
-            this.longValue = var2 + Math.max(30L, this.priv_cdc(this.legitDelayMin, this.legitDelayMax));
+            this.lastTime7 = now + Math.max(30L, this.randomDelay(this.legitDelayMin, this.legitDelayMax));
         } else {
-            this.priv_ndb();
+            this.cancelSwap();
         }
     }
 
-    private void priv_aadb(boolean var1) {
+    private void endSwap(boolean var1) {
         if (var1) {
-            this.priv_bbdb();
+            this.returnCursorStack();
         }
 
-        if (this.flag3 && mc.player != null && mc.currentScreen instanceof InventoryScreen) {
+        if (this.flag23 && mc.player != null && mc.currentScreen instanceof InventoryScreen) {
             mc.player.closeHandledScreen();
         }
 
-        this.flag4 = false;
-        this.flag3 = false;
-        this.flag5 = false;
-        this.flag6 = false;
+        this.flag24 = false;
+        this.flag23 = false;
+        this.flag25 = false;
+        this.isOf = false;
         this.modeLb = AutoTotem.Mode_lb.IDLE;
-        this.modeNb = null;
-        this.intValue5 = -1;
-        this.intValue6 = -1;
-        this.intValue7 = 40;
-        this.intValue8 = 0;
-        this.doubleValue = Double.NaN;
+        this.swapMethod = null;
+        this.guardHotbarTotem = -1;
+        this.selectedSlot6 = -1;
+        this.intValue12 = 40;
+        this.intValue13 = 0;
         this.doubleValue2 = Double.NaN;
+        this.doubleValue3 = Double.NaN;
     }
 
-    private void priv_ydb() {
-        this.priv_aadb(true);
+    private void abortSwap() {
+        this.endSwap(true);
     }
 
-    private void priv_ndb() {
-        this.priv_aadb(false);
+    private void cancelSwap() {
+        this.endSwap(false);
     }
 
-    private void priv_bbdb() {
-        if (mc.player != null && mc.interactionManager != null && this.intValue5 >= 0) {
-            ScreenHandler screenhandler = mc.player.currentScreenHandler;
-            if (screenhandler != null && !screenhandler.getCursorStack().isEmpty()) {
-                int i = this.priv_jdc(screenhandler, this.intValue5);
+    private void returnCursorStack() {
+        if (mc.player != null && mc.interactionManager != null && this.guardHotbarTotem >= 0) {
+            ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
+            if (currentScreenHandler != null && !currentScreenHandler.getCursorStack().isEmpty()) {
+                int i = this.toScreenSlot(currentScreenHandler, this.guardHotbarTotem);
                 if (i != -1) {
-                    mc.interactionManager.clickSlot(screenhandler.syncId, i, 0, SlotActionType.PICKUP, mc.player);
+                    mc.interactionManager.clickSlot(currentScreenHandler.syncId, i, 0, SlotActionType.PICKUP, mc.player);
                 }
             }
         }
     }
 
-    private void priv_adc(ScreenHandler var1) {
-        if (mc.currentScreen == null && var1 == mc.player.playerScreenHandler) {
-            mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(var1.syncId));
+    private void closeScreenSilently(ScreenHandler currentScreenHandler) {
+        if (mc.currentScreen == null && currentScreenHandler == mc.player.playerScreenHandler) {
+            mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(currentScreenHandler.syncId));
         }
     }
 
-    private long priv_cdc(NumberSetting var1, NumberSetting var2) {
-        float f = Math.max(0.0F, var1.getValue());
-        float f1 = Math.max(f, var2.getValue());
-        long i;
+    private long randomDelay(NumberSetting legitDelayMin, NumberSetting legitDelayMax) {
+        float legitDelayMin2 = Math.max(0.0F, legitDelayMin.getValue());
+        float f1 = Math.max(legitDelayMin2, legitDelayMax.getValue());
+        long legitDelayMin3;
         if (f1 > 0.0F || f1 != 0.0F && !(0.0F > f1)) {
-            if (!(f > f1) && f == f1) {
-                i = (long)f;
+            if (!(legitDelayMin2 > f1) && legitDelayMin2 == f1) {
+                legitDelayMin3 = (long)legitDelayMin2;
             } else {
-                i = (long)MathHelper2.randomGaussian((double)f, (double)f1);
+                legitDelayMin3 = (long)MathHelper2.randomGaussian((double)legitDelayMin2, (double)f1);
             }
         } else {
-            i = 0L;
+            legitDelayMin3 = 0L;
         }
 
-        return i;
+        return legitDelayMin3;
     }
 
-    private void priv_bdc(InventoryScreen var1, int var2) {
-        if (this.moveCursor.getValue() && var1 != null && mc.getWindow() != null) {
-            ScreenHandler handler = var1.getScreenHandler();
-            if (var2 >= 0 && var2 < handler.slots.size()) {
-                Slot slot = (Slot)handler.slots.get(var2);
+    private void moveCursorToSlot(InventoryScreen currentScreen, int guardHotbarTotem) {
+        if (this.moveCursor.getValue() && currentScreen != null && mc.getWindow() != null) {
+            ScreenHandler handler = currentScreen.getScreenHandler();
+            if (guardHotbarTotem >= 0 && guardHotbarTotem < handler.slots.size()) {
+                Slot slot = (Slot)handler.slots.get(guardHotbarTotem);
                 double scale = (double)mc.getWindow().getScaleFactor();
-                double originX = (double)(var1.width - 176) * 0.5;
-                double originY = (double)(var1.height - 166) * 0.5;
+                double originX = (double)(currentScreen.width - 176) * 0.5;
+                double originY = (double)(currentScreen.height - 166) * 0.5;
                 double targetX = (originX + (double)slot.x + 8.0) * scale;
                 double targetY = (originY + (double)slot.y + 8.0) * scale;
                 GLFW.glfwSetCursorPos(mc.getWindow().getHandle(), targetX, targetY);
@@ -1837,65 +1837,65 @@ public class AutoTotem extends Module {
         }
     }
 
-    private long priv_tdc() {
-        NumberSetting numbersetting2;
-        NumberSetting numbersetting3;
+    private long nextDelay() {
+        NumberSetting legitDelayMin;
+        NumberSetting legitDelayMax;
         if (!this.legitBypass.getValue()) {
-            NumberSetting numbersetting = this.clickDelayMin;
-            NumberSetting numbersetting1 = this.clickDelayMax;
-            numbersetting2 = numbersetting;
-            numbersetting3 = numbersetting1;
+            NumberSetting clickDelayMin = this.clickDelayMin;
+            NumberSetting clickDelayMax = this.clickDelayMax;
+            legitDelayMin = clickDelayMin;
+            legitDelayMax = clickDelayMax;
         } else {
-            NumberSetting numbersetting4 = this.legitDelayMin;
-            NumberSetting numbersetting5 = this.legitDelayMax;
-            numbersetting2 = numbersetting4;
-            numbersetting3 = numbersetting5;
+            NumberSetting legitDelayMin2 = this.legitDelayMin;
+            NumberSetting legitDelayMax2 = this.legitDelayMax;
+            legitDelayMin = legitDelayMin2;
+            legitDelayMax = legitDelayMax2;
         }
 
-        return this.priv_cdc(numbersetting2, numbersetting3);
+        return this.randomDelay(legitDelayMin, legitDelayMax);
     }
 
-    private int priv_jdc(ScreenHandler var1, int var2) {
-        if (var2 >= 0 && var2 < 36) {
-            int k;
-            if (var1 != mc.player.playerScreenHandler) {
-                for (Object object : var1.slots) {
-                    if (((Slot)object).inventory == mc.player.getInventory() && ((Slot)object).getIndex() == var2) {
-                        return ((Slot)object).id;
+    private int toScreenSlot(ScreenHandler currentScreenHandler, int guardHotbarTotem) {
+        if (guardHotbarTotem >= 0 && guardHotbarTotem < 36) {
+            int guardHotbarTotem2;
+            if (currentScreenHandler != mc.player.playerScreenHandler) {
+                for (Object slot : currentScreenHandler.slots) {
+                    if (((Slot)slot).inventory == mc.player.getInventory() && ((Slot)slot).getIndex() == guardHotbarTotem) {
+                        return ((Slot)slot).id;
                     }
                 }
 
-                k = -1;
+                guardHotbarTotem2 = -1;
             } else {
-                int j1;
-                if (var2 >= 9) {
-                    j1 = var2;
+                int guardHotbarTotem3;
+                if (guardHotbarTotem >= 9) {
+                    guardHotbarTotem3 = guardHotbarTotem;
                 } else {
-                    j1 = var2 + 36;
+                    guardHotbarTotem3 = guardHotbarTotem + 36;
                 }
 
-                k = j1;
+                guardHotbarTotem2 = guardHotbarTotem3;
             }
 
-            return k;
+            return guardHotbarTotem2;
         } else {
             return -1;
         }
     }
 
-    private int priv_hdc(boolean var1) {
+    private int findTotem(boolean isOf) {
         boolean flagx = this.totemPreference.is("Enchanted");
         if (!this.totemPreference.is("Any")) {
-            int i = this.priv_kdc(var1x -> var1x.hasGlint() == flagx);
-            if (i != -1) {
-                return i;
+            int preferredSlot = this.findPreferredSlot(stack -> stack.hasGlint() == flagx);
+            if (preferredSlot != -1) {
+                return preferredSlot;
             }
         }
 
-        return var1 ? -1 : this.priv_kdc(var0 -> true);
+        return isOf ? -1 : this.findPreferredSlot(stack -> true);
     }
 
-    private int priv_kdc(Predicate<ItemStack> var1) {
+    private int findPreferredSlot(Predicate<ItemStack> predicate) {
         int k;
         if (!this.takeFromHotbar.getValue()) {
             k = 9;
@@ -1903,12 +1903,12 @@ public class AutoTotem extends Module {
             k = 0;
         }
 
-        int l = mc.player.getInventory().getSelectedSlot();
-        ArrayList arraylist;
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        ArrayList list;
         if (!this.randomTotemSlot.getValue()) {
-            arraylist = null;
+            list = null;
         } else {
-            arraylist = new ArrayList();
+            list = new ArrayList();
         }
 
         int k1 = 9;
@@ -1926,9 +1926,9 @@ public class AutoTotem extends Module {
                     while (l2 < 9) {
                         int l3;
                         label53: {
-                            ItemStack itemstack1 = mc.player.getInventory().getStack(l2);
-                            if (itemstack1.isOf(Items.TOTEM_OF_UNDYING) && var1.test(itemstack1)) {
-                                if (l2 == l) {
+                            ItemStack stack = mc.player.getInventory().getStack(l2);
+                            if (stack.isOf(Items.TOTEM_OF_UNDYING) && predicate.test(stack)) {
+                                if (l2 == selectedSlot) {
                                     l3 = l2;
                                     break label53;
                                 }
@@ -1937,7 +1937,7 @@ public class AutoTotem extends Module {
                                     return l2;
                                 }
 
-                                arraylist.add(l2);
+                                list.add(l2);
                             }
 
                             l3 = i3;
@@ -1950,22 +1950,22 @@ public class AutoTotem extends Module {
                     k2 = i3;
                 }
 
-                if (arraylist != null && !arraylist.isEmpty()) {
-                    j2 = (Integer)arraylist.get(SECURE_RANDOM.nextInt(arraylist.size()));
+                if (list != null && !list.isEmpty()) {
+                    j2 = (Integer)list.get(SECURE_RANDOM.nextInt(list.size()));
                 } else {
                     j2 = k2;
                 }
                 break;
             }
 
-            ItemStack itemstack = mc.player.getInventory().getStack(k1);
-            if (itemstack.isOf(Items.TOTEM_OF_UNDYING) && var1.test(itemstack)) {
+            ItemStack stack = mc.player.getInventory().getStack(k1);
+            if (stack.isOf(Items.TOTEM_OF_UNDYING) && predicate.test(stack)) {
                 if (!this.randomTotemSlot.getValue()) {
                     j2 = k1;
                     break;
                 }
 
-                arraylist.add(k1);
+                list.add(k1);
             }
 
             k1++;
@@ -1974,41 +1974,41 @@ public class AutoTotem extends Module {
         return j2;
     }
 
-    private void priv_ddc(int var1) {
-        if (var1 != this.intValue3) {
-            this.intValue3 = var1;
-            ItemStack itemstack = mc.player.getOffHandStack();
-            if (itemstack.isOf(Items.TOTEM_OF_UNDYING)) {
-                this.priv_qdc(itemstack.copy());
+    private void saveOffhandItem(int totem) {
+        if (totem != this.totem2) {
+            this.totem2 = totem;
+            ItemStack offHandStack = mc.player.getOffHandStack();
+            if (offHandStack.isOf(Items.TOTEM_OF_UNDYING)) {
+                this.notifySwap(offHandStack.copy());
             }
         }
     }
 
-    private void priv_jdb(boolean var1) {
-        ItemStack itemstack = mc.player.getOffHandStack();
-        boolean flagx = itemstack.isOf(Items.TOTEM_OF_UNDYING);
-        if ((!flagx || !this.priv_hdb(itemstack))
-            && (!flagx || !mc.player.isUsingItem() || !this.noSwapWhileEating.getValue())
+    private void onTotemNeeded(boolean isHealthLow) {
+        ItemStack offHandStack = mc.player.getOffHandStack();
+        boolean isOf = offHandStack.isOf(Items.TOTEM_OF_UNDYING);
+        if ((!isOf || !this.isPreferredTotem(offHandStack))
+            && (!isOf || !mc.player.isUsingItem() || !this.noSwapWhileEating.getValue())
             && !mc.player.getItemCooldownManager().isCoolingDown(Items.TOTEM_OF_UNDYING.getDefaultStack())) {
-            int i = this.priv_hdc(flagx);
-            if (i != -1) {
-                if (!this.priv_udb()) {
-                    if (this.priv_kdb(i, true)) {
-                        this.priv_ddc(i);
+            int totem = this.findTotem(isOf);
+            if (totem != -1) {
+                if (!this.usesBypass()) {
+                    if (this.quickSwap(totem, true)) {
+                        this.saveOffhandItem(totem);
                     }
                 } else {
-                    this.priv_vdb(i);
+                    this.beginSwapFrom(totem);
                 }
             }
         }
     }
 
-    private boolean priv_hdb(ItemStack var1) {
+    private boolean isPreferredTotem(ItemStack offHandStack) {
         if (!this.totemPreference.is("Any")) {
             boolean flagx = this.totemPreference.is("Enchanted");
-            if (var1.hasGlint() != flagx) {
+            if (offHandStack.hasGlint() != flagx) {
                 boolean flag1;
-                if (this.priv_kdc(var1x -> var1x.hasGlint() == flagx) != -1) {
+                if (this.findPreferredSlot(stack -> stack.hasGlint() == flagx) != -1) {
                     flag1 = false;
                 } else {
                     flag1 = true;

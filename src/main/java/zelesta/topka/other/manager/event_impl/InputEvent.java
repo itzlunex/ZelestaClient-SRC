@@ -9,13 +9,13 @@ import zelesta.topka.other.manager.CancellableEvent;
 public class InputEvent extends CancellableEvent {
     private PlayerInput input;
 
-    public void setJumping(boolean var1) {
+    public void setJumping(boolean jumping) {
         this.input = new PlayerInput(
             this.input.forward(),
             this.input.backward(),
             this.input.left(),
             this.input.right(),
-            var1,
+            jumping,
             this.input.sneak(),
             this.input.sprint()
         );
@@ -25,14 +25,14 @@ public class InputEvent extends CancellableEvent {
         this.input = new PlayerInput(var1, var2, var3, var4, this.input.jump(), this.input.sneak(), this.input.sprint());
     }
 
-    public void setSneaking(boolean var1) {
+    public void setSneaking(boolean sneaking) {
         this.input = new PlayerInput(
             this.input.forward(),
             this.input.backward(),
             this.input.left(),
             this.input.right(),
             this.input.jump(),
-            var1,
+            sneaking,
             this.input.sprint()
         );
     }
@@ -53,11 +53,11 @@ public class InputEvent extends CancellableEvent {
         return this.input;
     }
 
-    public void setInput(PlayerInput var1) {
-        this.input = var1;
+    public void setInput(PlayerInput input) {
+        this.input = input;
     }
 
-    public InputEvent(PlayerInput var1) {
-        this.input = var1;
+    public InputEvent(PlayerInput input) {
+        this.input = input;
     }
 }

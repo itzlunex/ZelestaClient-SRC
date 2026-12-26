@@ -82,7 +82,7 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 @Environment(EnvType.CLIENT)
 public class NameTag extends Module {
     private static final Random RANDOM = Random.create();
-    private static final float FLOAT_VALUE = 0.6F;
+    private static final float FLOAT_VALUE_95 = 0.6F;
     public BooleanSetting player = new BooleanSetting(this, "Display players", true);
     public BooleanSetting zelestaBadges = new BooleanSetting(this, "Zelesta badges", true).setVisible(() -> this.player.getValue());
     public BooleanSetting anonymous = new BooleanSetting(this, "Anonymous", false).setVisible(() -> this.zelestaBadges.getValue());
@@ -105,141 +105,141 @@ public class NameTag extends Module {
     public ColorSetting teammateColor = new ColorSetting(this, "Teammate color", -13395457).setVisible(() -> this.teammates.is("Team color"));
     public BooleanSetting fill = new BooleanSetting(this, "Fill", true);
     public BooleanSetting predictHealth = new BooleanSetting(this, "Predict health", true).setVisible(() -> this.showHealth.getValue());
-    private final List<Entity> list = new ArrayList<>();
+    private final List<Entity> list35 = new ArrayList<>();
     private final EnchantmentTracker enchantmentTracker = new EnchantmentTracker();
-    private final WeakHashMap<PlayerEntity, Float> weakHashMap = new WeakHashMap<>();
-    private final WeakHashMap<ItemStack, Optional<Sprite>> weakHashMap2 = new WeakHashMap<>();
-    private int intValue;
-    private static final int INT_VALUE = 64;
-    private final float[] floatValues = new float[256];
-    private int intValue2;
-    private boolean flag;
-    private static final Pattern PATTERN = Pattern.compile("\\d+(?:\\.\\d+)?");
-    private static final Pattern PATTERN_2 = Pattern.compile("§#[0-9A-Fa-f]{6}|§.");
-    private static final int INT_VALUE_2 = -10742;
+    private final WeakHashMap<PlayerEntity, Float> weakHashMap2 = new WeakHashMap<>();
+    private final WeakHashMap<ItemStack, Optional<Sprite>> weakHashMap3 = new WeakHashMap<>();
+    private int intValue116;
+    private static final int INT_VALUE_139 = 64;
+    private final float[] floatValues8 = new float[256];
+    private int intValue117;
+    private boolean flag133;
+    private static final Pattern PATTERN_3 = Pattern.compile("\\d+(?:\\.\\d+)?");
+    private static final Pattern PATTERN_4 = Pattern.compile("§#[0-9A-Fa-f]{6}|§.");
+    private static final int INT_VALUE_140 = -10742;
 
     public static NameTag get() {
         return Modules.get(NameTag.class);
     }
 
-    private boolean priv_jja(PlayerEntity var1) {
-        return mc.player != null && var1 != mc.player && TeamUtil.isTeammate(mc.player, var1);
+    private boolean isTeammate(PlayerEntity target) {
+        return mc.player != null && target != mc.player && TeamUtil.isTeammate(mc.player, target);
     }
 
-    private void priv_kja(Entity var1, Vector4d var2, float var3, float var4) {
-        float f = 3.0F * var4;
-        float f1 = 6.0F * var4;
-        float f2 = 16.0F * var4;
-        float f3 = 2.0F * var4;
-        float f4 = 8.0F * var4;
-        float f5 = 6.0F * var4;
-        float f6 = 4.5F * var4;
-        float f7 = 4.0F * var4;
-        float f8 = 4.5F * var4;
-        float f9 = 7.0F * var4;
-        float f10 = 0.8F * var4;
-        float f11 = f6 + 0.5F * var4;
+    private void drawTag(Entity player, Vector4d vector4D, float distance, float scale) {
+        float f = 3.0F * scale;
+        float radius = 6.0F * scale;
+        float width = 16.0F * scale;
+        float height = 2.0F * scale;
+        float size = 8.0F * scale;
+        float size2 = 6.0F * scale;
+        float size3 = 4.5F * scale;
+        float size4 = 4.0F * scale;
+        float f8 = 4.5F * scale;
+        float f9 = 7.0F * scale;
+        float w = 0.8F * scale;
+        float f11 = size3 + 0.5F * scale;
         Font font = FontRegistry.sf_bold;
-        Font font1 = FontRegistry.sf_medium;
-        boolean flagx = false;
+        Font font2 = FontRegistry.sf_medium;
+        boolean isFriend = false;
         boolean flag1 = false;
         float f12 = 0.0F;
         float f13 = 0.0F;
         float f14 = 0.0F;
-        float f15 = 0.0F;
-        float f16 = 0.0F;
-        String s1 = null;
-        String s2 = null;
-        int i = 0;
-        String s3 = null;
-        int j = 0;
-        String s4 = null;
-        List<ItemStack> listx = List.of();
+        float clamped = 0.0F;
+        float clamped2 = 0.0F;
+        String text = null;
+        String text2 = null;
+        int color = 0;
+        String text3 = null;
+        int color2 = 0;
+        String text4 = null;
+        List<ItemStack> list = List.of();
         List object = List.of();
         List<StatusEffectInstance> object1 = List.of();
-        ItemStack itemstack = ItemStack.EMPTY;
-        String s;
-        if (var1 instanceof PlayerEntity playerentity) {
-            flagx = Client.get().friendManager().isFriend(playerentity.getName().getString());
-            s = this.priv_gja(playerentity);
-            flag1 = !flagx && this.teammates.is("Team color") && this.priv_jja(playerentity);
-            if (flagx || flag1) {
-                s = PATTERN_2.matcher(s).replaceAll("");
+        ItemStack empty = ItemStack.EMPTY;
+        String text5;
+        if (player instanceof PlayerEntity player2) {
+            isFriend = Client.get().friendManager().isFriend(player2.getName().getString());
+            text5 = this.displayName(player2);
+            flag1 = !isFriend && this.teammates.is("Team color") && this.isTeammate(player2);
+            if (isFriend || flag1) {
+                text5 = PATTERN_4.matcher(text5).replaceAll("");
             }
 
             if (this.showHealth.getValue()) {
-                float[] afloat = this.displayedHealth(playerentity);
+                float[] afloat = this.displayedHealth(player2);
                 f12 = afloat[0];
                 f13 = afloat[1];
                 f14 = afloat[2];
             }
 
-            int k1 = this.showPing.getValue() ? this.priv_fja(playerentity) : 0;
+            int k1 = this.showPing.getValue() ? this.latency(player2) : 0;
             if (k1 > 0) {
-                s3 = k1 + "ms";
-                j = this.priv_oja(k1);
+                text3 = k1 + "ms";
+                color2 = this.latencyColor(k1);
             }
 
-            if (this.showDistance.getValue() && playerentity != mc.player) {
-                s4 = String.format("%.1fm", mc.player.distanceTo(playerentity));
+            if (this.showDistance.getValue() && player2 != mc.player) {
+                text4 = String.format("%.1fm", mc.player.distanceTo(player2));
             }
 
-            listx = this.priv_zja(playerentity);
+            list = this.equipmentItems(player2);
             object = new ArrayList();
 
-            for (ItemStack itemstack1 : listx) {
-                object.add(this.priv_sja(itemstack1));
+            for (ItemStack stack : list) {
+                object.add(this.visibleEnchantments(stack));
             }
 
             if (this.showEffects.getValue()) {
-                object1 = new ArrayList<>(playerentity.getStatusEffects());
+                object1 = new ArrayList<>(player2.getStatusEffects());
             }
-        } else if (var1 instanceof LivingEntity livingentity) {
-            s = livingentity.getType().getName().getString();
+        } else if (player instanceof LivingEntity player3) {
+            text5 = player3.getType().getName().getString();
             if (this.showHealth.getValue()) {
-                float[] afloat1 = this.displayedHealth(livingentity);
+                float[] afloat1 = this.displayedHealth(player3);
                 f12 = afloat1[0];
                 f13 = afloat1[1];
                 f14 = afloat1[2];
             }
         } else {
-            if (!(var1 instanceof ItemEntity itementity)) {
+            if (!(player instanceof ItemEntity itemEntity)) {
                 return;
             }
 
-            ItemStack itemstack5 = itementity.getStack();
-            itemstack = itemstack5;
-            s = priv_aaja(itemstack5.getFormattedName()) + "§7 x§f" + itemstack5.getCount();
+            ItemStack stack = itemEntity.getStack();
+            empty = stack;
+            text5 = toColoredString(stack.getFormattedName()) + "§7 x§f" + stack.getCount();
         }
 
         if (f14 > 0.0F) {
             float f48 = Math.max(f14, f12 + f13);
-            f15 = MathHelper.clamp(f12 / f48, 0.0F, 1.0F);
-            f16 = MathHelper.clamp(f13 / f48, 0.0F, 1.0F - f15);
-            s1 = priv_nja(f12);
-            i = priv_wja(f12 / f14);
+            clamped = MathHelper.clamp(f12 / f48, 0.0F, 1.0F);
+            clamped2 = MathHelper.clamp(f13 / f48, 0.0F, 1.0F - clamped);
+            text = formatHealth(f12);
+            color = healthColor(f12 / f14);
             if (f13 > 0.05F) {
-                s2 = "+" + priv_nja(f13);
+                text2 = "+" + formatHealth(f13);
             }
         }
 
-        boolean flag4 = s1 != null && !this.hpMode.getValue().equals("Bar");
-        boolean flag5 = s1 != null && !this.hpMode.getValue().equals("Number");
-        float f49 = 3.0F * var4;
-        float f50 = flag4 ? font.getWidth(s1, f5) : 0.0F;
-        float f51 = flag4 && s2 != null ? font.getWidth(s2, f5) : 0.0F;
-        float f17 = flag4 ? f50 + f49 * 2.0F + (s2 != null ? f51 + 2.0F * var4 : 0.0F) : 0.0F;
+        boolean flag4 = text != null && !this.hpMode.getValue().equals("Bar");
+        boolean flag5 = text != null && !this.hpMode.getValue().equals("Number");
+        float f49 = 3.0F * scale;
+        float width2 = flag4 ? font.getWidth(text, size2) : 0.0F;
+        float width3 = flag4 && text2 != null ? font.getWidth(text2, size2) : 0.0F;
+        float w2 = flag4 ? width2 + f49 * 2.0F + (text2 != null ? width3 + 2.0F * scale : 0.0F) : 0.0F;
         float f18 = 0.0F;
         if (flag4) {
-            f18 += f17 + f;
+            f18 += w2 + f;
         }
 
-        if (s3 != null) {
-            f18 += font1.getWidth(s3, f5) + f;
+        if (text3 != null) {
+            f18 += font2.getWidth(text3, size2) + f;
         }
 
-        if (s4 != null) {
-            f18 += font1.getWidth(s4, f5) + f;
+        if (text4 != null) {
+            f18 += font2.getWidth(text4, size2) + f;
         }
 
         if (f18 > 0.0F) {
@@ -249,9 +249,9 @@ public class NameTag extends Module {
         int k = 0;
         boolean flag2 = false;
 
-        for (int l = 0; l < listx.size(); l++) {
-            ItemStack itemstack2 = listx.get(l);
-            if (!itemstack2.isEmpty()) {
+        for (int l = 0; l < list.size(); l++) {
+            ItemStack stack = list.get(l);
+            if (!stack.isEmpty()) {
                 flag2 = true;
             }
 
@@ -260,8 +260,8 @@ public class NameTag extends Module {
 
         boolean flag6 = false;
 
-        for (ItemStack itemstack3 : listx) {
-            if (itemstack3.isDamageable() && itemstack3.isDamaged()) {
+        for (ItemStack stack : list) {
+            if (stack.isDamageable() && stack.isDamaged()) {
                 flag6 = true;
             }
         }
@@ -269,8 +269,8 @@ public class NameTag extends Module {
         boolean var10000;
         label319: {
             if (this.zelestaBadges.getValue()
-                && var1 instanceof PlayerEntity playerentity1
-                && (playerentity1 == mc.player ? !this.anonymous.getValue() : PresenceManager.isOnline(playerentity1.getUuid()))) {
+                && player instanceof PlayerEntity player4
+                && (player4 == mc.player ? !this.anonymous.getValue() : PresenceManager.isOnline(player4.getUuid()))) {
                 var10000 = true;
                 break label319;
             }
@@ -280,340 +280,340 @@ public class NameTag extends Module {
 
         boolean flag7 = var10000;
         float f52 = 2.0F * UiScale.get();
-        int i1 = Math.max(1, Math.round(11.0F * var4 * f52));
-        float f19 = (float)i1 / f52;
-        float f20 = flag7 ? f19 + f : 0.0F;
-        float f21 = font.getWidth(s, f4);
-        float f22 = f20 + f21 + (f18 > 0.0F ? f * 2.0F + f10 + f18 : 0.0F);
-        float f23 = f4 + f8 * 2.0F + (flag5 ? f3 + 1.5F * var4 : 0.0F);
-        float f24 = f22 + f9 * 2.0F;
-        float f25 = (float)MathUtil.centerX(var2);
-        float f26 = (float)var2.y - 2.0F * var4 - this.priv_dja(var1, var2);
-        float f27 = f25 - f24 / 2.0F;
-        float f28 = f26 - f23;
+        int i1 = Math.max(1, Math.round(11.0F * scale * f52));
+        float width4 = (float)i1 / f52;
+        float f20 = flag7 ? width4 + f : 0.0F;
+        float width5 = font.getWidth(text5, size);
+        float f22 = f20 + width5 + (f18 > 0.0F ? f * 2.0F + w + f18 : 0.0F);
+        float height2 = size + f8 * 2.0F + (flag5 ? height + 1.5F * scale : 0.0F);
+        float width6 = f22 + f9 * 2.0F;
+        float f25 = (float)MathUtil.centerX(vector4D);
+        float f26 = (float)vector4D.y - 2.0F * scale - this.hatHeight(player, vector4D);
+        float x = f25 - width6 / 2.0F;
+        float y = f26 - height2;
         float f29 = flag2 && k > 0 ? (float)k * f11 + f : 0.0F;
-        float f30 = flag2 ? f29 + f2 + (flag6 ? f3 + 0.3F * var4 : 0.0F) : 0.0F;
-        float f31 = f28 - f - f30;
-        float f32 = f25 - ((f2 + f) * (float)listx.size() - f) / 2.0F;
-        float f33 = f31 + f29;
-        float f34 = flag2 ? f31 - f : f28 - f;
-        float f35 = f34 - f7 - 0.5F * var4 - f2;
-        float f36 = f25 - ((f2 + f) * (float)object1.size() - f) / 2.0F;
-        boolean flag3 = this.shulkerContents.getValue() && itemstack.contains(DataComponentTypes.CONTAINER);
-        float f37 = (f2 + f) * (float)Math.max(listx.size(), object1.size());
-        float f38 = Math.max(f24, f37) / 2.0F + f2;
-        this.priv_hja(f25 - f38, Math.min(f28, Math.min(f31, f35)) - 2.0F * var4, f25 + f38, f28 + f23 + 2.0F * var4, flag3);
+        float f30 = flag2 ? f29 + width + (flag6 ? height + 0.3F * scale : 0.0F) : 0.0F;
+        float f31 = y - f - f30;
+        float f32 = f25 - ((width + f) * (float)list.size() - f) / 2.0F;
+        float y2 = f31 + f29;
+        float f34 = flag2 ? f31 - f : y - f;
+        float y3 = f34 - size4 - 0.5F * scale - width;
+        float x2 = f25 - ((width + f) * (float)object1.size() - f) / 2.0F;
+        boolean flag3 = this.shulkerContents.getValue() && empty.contains(DataComponentTypes.CONTAINER);
+        float f37 = (width + f) * (float)Math.max(list.size(), object1.size());
+        float f38 = Math.max(width6, f37) / 2.0F + width;
+        this.renderBlurredPanels(f25 - f38, Math.min(y, Math.min(f31, y3)) - 2.0F * scale, f25 + f38, y + height2 + 2.0F * scale, flag3);
 
-        for (int j1 = 0; j1 < listx.size(); j1++) {
-            ItemStack itemstack4 = listx.get(j1);
-            float f39 = f32 + (float)j1 * (f2 + f);
-            if (!itemstack4.isEmpty()) {
-                Sprite sprite = this.priv_rja(itemstack4);
+        for (int j1 = 0; j1 < list.size(); j1++) {
+            ItemStack stack = list.get(j1);
+            float x3 = f32 + (float)j1 * (width + f);
+            if (!stack.isEmpty()) {
+                Sprite spriteForStack = this.itemSprite(stack);
+                if (spriteForStack != null) {
+                    Render2D.drawSprite(spriteForStack, x3, y2, width, width, ColorUtil.getColor(255), true);
+                }
+
+                if (stack.isDamageable() && stack.isDamaged()) {
+                    float f40 = 1.0F - (float)stack.getDamage() / (float)stack.getMaxDamage();
+                    float y4 = y2 + width + 0.3F * scale;
+                    float x4 = x3 + 2.0F * scale;
+                    float w3 = width - 4.0F * scale;
+                    Unnamed_Ddm.Inner_fn.rect(x4, y4, w3, height, backgroundColor(), height / 2.0F);
+                    Unnamed_Ddm.Inner_fn.rect(x4, y4, Math.max(height, w3 * f40), height, healthColor(f40), height / 2.0F);
+                }
+            }
+        }
+
+        SpriteAtlasTexture atlasTexture = mc.getAtlasManager() != null ? mc.getAtlasManager().getAtlasTexture(Atlases.GUI) : null;
+
+        for (StatusEffectInstance statusEffectInstance : object1) {
+            Identifier effectTexture = InGameHud.getEffectTexture(statusEffectInstance.getEffectType());
+            if (atlasTexture != null) {
+                Sprite sprite = atlasTexture.getSprite(effectTexture);
                 if (sprite != null) {
-                    Render2D.drawSprite(sprite, f39, f33, f2, f2, ColorUtil.getColor(255), true);
-                }
-
-                if (itemstack4.isDamageable() && itemstack4.isDamaged()) {
-                    float f40 = 1.0F - (float)itemstack4.getDamage() / (float)itemstack4.getMaxDamage();
-                    float f41 = f33 + f2 + 0.3F * var4;
-                    float f42 = f39 + 2.0F * var4;
-                    float f43 = f2 - 4.0F * var4;
-                    Unnamed_Ddm.Inner_fn.rect(f42, f41, f43, f3, priv_lja(), f3 / 2.0F);
-                    Unnamed_Ddm.Inner_fn.rect(f42, f41, Math.max(f3, f43 * f40), f3, priv_wja(f40), f3 / 2.0F);
-                }
-            }
-        }
-
-        SpriteAtlasTexture spriteatlastexture = mc.getAtlasManager() != null ? mc.getAtlasManager().getAtlasTexture(Atlases.GUI) : null;
-
-        for (StatusEffectInstance statuseffectinstance : object1) {
-            Identifier identifier = InGameHud.getEffectTexture(statuseffectinstance.getEffectType());
-            if (spriteatlastexture != null) {
-                Sprite sprite1 = spriteatlastexture.getSprite(identifier);
-                if (sprite1 != null) {
-                    Render2D.drawSprite(sprite1, f36, f35, f2, f2, ColorUtil.getColor(255), true);
+                    Render2D.drawSprite(sprite, x2, y3, width, width, ColorUtil.getColor(255), true);
                 }
             }
 
-            f36 += f2 + f;
+            x2 += width + f;
         }
 
-        boolean flag8 = GlassUi.isGlass();
+        boolean isGlass = GlassUi.isGlass();
         if (this.fill.getValue()) {
-            priv_yja(f27, f28, f24, f23, f1, var4);
+            drawPanel(x, y, width6, height2, radius, scale);
         }
 
-        float f53 = f28 + f8;
+        float y4 = y + f8;
         if (flag7) {
-            float f54 = (float)Math.round((f27 + f9) * f52) / f52;
-            float f56 = (float)Math.round((f53 + (f4 - f19) / 2.0F) * f52) / f52;
-            Draw.texture(GuiIcons.nametagLogo(i1), f54, f56, f19, f19, 1.0F, 0.0F, -1, true);
+            float x3 = (float)Math.round((x + f9) * f52) / f52;
+            float y5 = (float)Math.round((y4 + (size - width4) / 2.0F) * f52) / f52;
+            Draw.texture(GuiIcons.nametagLogo(i1), x3, y5, width4, width4, 1.0F, 0.0F, -1, true);
         }
 
-        float f55 = f27 + f9 + f20;
-        int l1 = flagx ? this.friendColor.getValue() : (flag1 ? this.teammateColor.getValue() : GlassUi.textBright(1.0F, flag8));
-        font.draw(s, f55, f53, f4, l1);
+        float x3 = x + f9 + f20;
+        int color3 = isFriend ? this.friendColor.getValue() : (flag1 ? this.teammateColor.getValue() : GlassUi.textBright(1.0F, isGlass));
+        font.draw(text5, x3, y4, size, color3);
         if (flag5) {
-            float f57 = f27 + f9;
-            float f60 = f24 - f9 * 2.0F;
-            float f62 = f28 + f23 - f8 * 0.75F - f3;
-            Unnamed_Ddm.Inner_fn.rect(f57, f62, f60, f3, priv_mja(), f3 / 2.0F);
-            if (f15 > 0.0F) {
-                Unnamed_Ddm.Inner_fn.rect(f57, f62, Math.max(f3, f60 * f15), f3, i, f3 / 2.0F);
+            float x4 = x + f9;
+            float w3 = width6 - f9 * 2.0F;
+            float y5 = y + height2 - f8 * 0.75F - height;
+            Unnamed_Ddm.Inner_fn.rect(x4, y5, w3, height, highlightColor(), height / 2.0F);
+            if (clamped > 0.0F) {
+                Unnamed_Ddm.Inner_fn.rect(x4, y5, Math.max(height, w3 * clamped), height, color, height / 2.0F);
             }
 
-            if (f16 > 0.0F) {
-                Unnamed_Ddm.Inner_fn.rect(f57 + f60 * f15, f62, Math.max(f3, f60 * f16), f3, -10742, f3 / 2.0F);
+            if (clamped2 > 0.0F) {
+                Unnamed_Ddm.Inner_fn.rect(x4 + w3 * clamped, y5, Math.max(height, w3 * clamped2), height, -10742, height / 2.0F);
             }
         }
 
         if (f18 > 0.0F) {
-            float f58 = f55 + f21 + f;
-            Unnamed_Ddm.Inner_fn.rect(f58, f53 + var4, f10, f4 - 2.0F * var4, GlassUi.textSecondary(0.35F, flag8), f10 / 2.0F);
-            f58 += f10 + f;
-            float f61 = f53 + (f4 - f5) / 2.0F;
+            float x4 = x3 + width5 + f;
+            Unnamed_Ddm.Inner_fn.rect(x4, y4 + scale, w, size - 2.0F * scale, GlassUi.textSecondary(0.35F, isGlass), w / 2.0F);
+            x4 += w + f;
+            float y5 = y4 + (size - size2) / 2.0F;
             if (flag4) {
-                float f63 = f5 + 2.4F * var4;
-                float f44 = f53 + (f4 - f63) / 2.0F;
-                Unnamed_Ddm.Inner_fn.rect(f58, f44, f17, f63, ColorUtil.replAlpha(i, 0.16F), f63 / 2.0F);
-                font.draw(s1, f58 + f49, f61, f5, i);
-                if (s2 != null) {
-                    font.draw(s2, f58 + f49 + f50 + 2.0F * var4, f61, f5, -10742);
+                float height3 = size2 + 2.4F * scale;
+                float y6 = y4 + (size - height3) / 2.0F;
+                Unnamed_Ddm.Inner_fn.rect(x4, y6, w2, height3, ColorUtil.replAlpha(color, 0.16F), height3 / 2.0F);
+                font.draw(text, x4 + f49, y5, size2, color);
+                if (text2 != null) {
+                    font.draw(text2, x4 + f49 + width2 + 2.0F * scale, y5, size2, -10742);
                 }
 
-                f58 += f17 + f;
+                x4 += w2 + f;
             }
 
-            if (s3 != null) {
-                font1.draw(s3, f58, f61, f5, j);
-                f58 += font1.getWidth(s3, f5) + f;
+            if (text3 != null) {
+                font2.draw(text3, x4, y5, size2, color2);
+                x4 += font2.getWidth(text3, size2) + f;
             }
 
-            if (s4 != null) {
-                font1.draw(s4, f58, f61, f5, GlassUi.textSecondary(1.0F, flag8));
+            if (text4 != null) {
+                font2.draw(text4, x4, y5, size2, GlassUi.textSecondary(1.0F, isGlass));
             }
         }
 
         if (flag2 && k > 0) {
-            for (int i2 = 0; i2 < listx.size(); i2++) {
-                List<NameTag.Data_iu> list1 = (List<NameTag.Data_iu>)object.get(i2);
-                if (!list1.isEmpty()) {
-                    float f64 = f32 + (float)i2 * (f2 + f);
-                    float f65 = f31 + (float)(k - list1.size()) * f11;
+            for (int i2 = 0; i2 < list.size(); i2++) {
+                List<NameTag.Data_iu> list2 = (List<NameTag.Data_iu>)object.get(i2);
+                if (!list2.isEmpty()) {
+                    float f64 = f32 + (float)i2 * (width + f);
+                    float y5 = f31 + (float)(k - list2.size()) * f11;
 
-                    for (NameTag.Data_iu nametag$data_iu : list1) {
-                        float f45 = font1.getWidth(nametag$data_iu.text(), f6);
-                        float f46 = f64 + f2 / 2.0F - f45 / 2.0F;
-                        float f47 = f6 + 0.6F * var4;
-                        Unnamed_Ddm.Inner_fn.rect(f46 - 1.5F * var4, f65 - 0.3F * var4, f45 + 3.0F * var4, f47, priv_lja(), f47 / 2.0F);
-                        font1.draw(nametag$data_iu.text(), f46, f65, f6, nametag$data_iu.color());
-                        f65 += f11;
+                    for (NameTag.Data_iu data : list2) {
+                        float width7 = font2.getWidth(data.text(), size3);
+                        float x4 = f64 + width / 2.0F - width7 / 2.0F;
+                        float height3 = size3 + 0.6F * scale;
+                        Unnamed_Ddm.Inner_fn.rect(x4 - 1.5F * scale, y5 - 0.3F * scale, width7 + 3.0F * scale, height3, backgroundColor(), height3 / 2.0F);
+                        font2.draw(data.text(), x4, y5, size3, data.color());
+                        y5 += f11;
                     }
                 }
             }
         }
 
-        for (int j2 = 0; j2 < listx.size(); j2++) {
-            ItemStack itemstack6 = listx.get(j2);
-            if (!itemstack6.isEmpty() && itemstack6.getCount() > 1) {
-                String s5 = String.valueOf(itemstack6.getCount());
-                float f66 = font1.getWidth(s5, f6 * 0.9F);
-                font1.draw(s5, f32 + (float)j2 * (f2 + f) + f2 - f66, f33 + f2 - f6 * 0.9F, f6 * 0.9F, ColorUtil.getColor(255));
+        for (int j2 = 0; j2 < list.size(); j2++) {
+            ItemStack stack = list.get(j2);
+            if (!stack.isEmpty() && stack.getCount() > 1) {
+                String text6 = String.valueOf(stack.getCount());
+                float width7 = font2.getWidth(text6, size3 * 0.9F);
+                font2.draw(text6, f32 + (float)j2 * (width + f) + width - width7, y2 + width - size3 * 0.9F, size3 * 0.9F, ColorUtil.getColor(255));
             }
         }
 
-        float f59 = f25 - ((f2 + f) * (float)object1.size() - f) / 2.0F;
+        float f59 = f25 - ((width + f) * (float)object1.size() - f) / 2.0F;
 
-        for (StatusEffectInstance statuseffectinstance1 : object1) {
-            int k2 = statuseffectinstance1.getAmplifier();
-            String s6 = k2 > 0 ? this.priv_uja(k2 + 1) : "";
-            if (!s6.isEmpty()) {
-                font.draw(s6, f59 + 0.5F * var4, f35 + 0.5F * var4, f7 + var4, ColorUtil.getColor(255));
+        for (StatusEffectInstance statusEffectInstance : object1) {
+            int amplifier = statusEffectInstance.getAmplifier();
+            String text6 = amplifier > 0 ? this.levelNumeral(amplifier + 1) : "";
+            if (!text6.isEmpty()) {
+                font.draw(text6, f59 + 0.5F * scale, y3 + 0.5F * scale, size4 + scale, ColorUtil.getColor(255));
             }
 
-            String s7 = this.priv_vja(statuseffectinstance1);
-            float f67 = font1.getWidth(s7, f7);
-            font1.draw(s7, f59 + f2 / 2.0F - f67 / 2.0F, f35 + f2 + 0.5F * var4, f7, ColorUtil.getColor(235, 0.85F));
-            f59 += f2 + f;
+            String text7 = this.formatDuration(statusEffectInstance);
+            float width7 = font2.getWidth(text7, size4);
+            font2.draw(text7, f59 + width / 2.0F - width7 / 2.0F, y3 + width + 0.5F * scale, size4, ColorUtil.getColor(235, 0.85F));
+            f59 += width + f;
         }
 
         if (flag3) {
-            this.priv_qja(itemstack, f25, f28 + f23, var4);
+            this.drawContainerContents(empty, f25, y + height2, scale);
             Client.get().render2D().flushAll();
-            this.intValue2 = 0;
+            this.intValue117 = 0;
         }
     }
 
-    private void priv_hja(float var1, float var2, float var3, float var4, boolean var5) {
-        boolean flagx = var5 || !this.flag || this.intValue2 == 64;
+    private void renderBlurredPanels(float var1, float var2, float var3, float var4, boolean var5) {
+        boolean flagx = var5 || !this.flag133 || this.intValue117 == 64;
 
-        for (int i = 0; i < this.intValue2 && !flagx; i++) {
+        for (int i = 0; i < this.intValue117 && !flagx; i++) {
             int j = i * 4;
-            flagx = var1 < this.floatValues[j + 2] && this.floatValues[j] < var3 && var2 < this.floatValues[j + 3] && this.floatValues[j + 1] < var4;
+            flagx = var1 < this.floatValues8[j + 2] && this.floatValues8[j] < var3 && var2 < this.floatValues8[j + 3] && this.floatValues8[j + 1] < var4;
         }
 
         if (flagx) {
             Client.get().render2D().separateLayers();
-            this.intValue2 = 0;
+            this.intValue117 = 0;
         }
 
-        this.flag = true;
-        int k = this.intValue2++ * 4;
-        this.floatValues[k] = var1;
-        this.floatValues[k + 1] = var2;
-        this.floatValues[k + 2] = var3;
-        this.floatValues[k + 3] = var4;
+        this.flag133 = true;
+        int k = this.intValue117++ * 4;
+        this.floatValues8[k] = var1;
+        this.floatValues8[k + 1] = var2;
+        this.floatValues8[k + 2] = var3;
+        this.floatValues8[k + 3] = var4;
     }
 
-    private String priv_gja(PlayerEntity var1) {
-        NameProtect nameprotect = Client.get().moduleManager().get(NameProtect.class);
-        boolean flagx = nameprotect.isEnabled() && nameprotect.friends.getValue() && Client.get().friendManager().isFriend(var1.getNameForScoreboard());
-        String s = flagx ? "Friend" : priv_aaja(var1.getDisplayName()).replace("⚡", "");
-        return NameProtect.apply(s);
+    private String displayName(PlayerEntity target) {
+        NameProtect nameProtect = Client.get().moduleManager().get(NameProtect.class);
+        boolean flagx = nameProtect.isEnabled() && nameProtect.friends.getValue() && Client.get().friendManager().isFriend(target.getNameForScoreboard());
+        String text = flagx ? "Friend" : toColoredString(target.getDisplayName()).replace("⚡", "");
+        return NameProtect.apply(text);
     }
 
-    private int priv_fja(PlayerEntity var1) {
+    private int latency(PlayerEntity target) {
         if (mc.getNetworkHandler() == null) {
             return 0;
         } else {
-            PlayerListEntry playerlistentry = mc.getNetworkHandler().getPlayerListEntry(var1.getUuid());
-            return playerlistentry == null ? 0 : playerlistentry.getLatency();
+            PlayerListEntry playerListEntry = mc.getNetworkHandler().getPlayerListEntry(target.getUuid());
+            return playerListEntry == null ? 0 : playerListEntry.getLatency();
         }
     }
 
-    private int priv_oja(int var1) {
+    private int latencyColor(int var1) {
         return var1 < 80 ? Paint.positive : (var1 < 150 ? Paint.warning : Paint.danger);
     }
 
-    private String priv_vja(StatusEffectInstance var1) {
-        if (var1.isInfinite()) {
+    private String formatDuration(StatusEffectInstance statusEffectInstance) {
+        if (statusEffectInstance.isInfinite()) {
             return "**:**";
         } else {
-            int i = var1.getDuration() / 20;
+            int i = statusEffectInstance.getDuration() / 20;
             return String.format("%d:%02d", i / 60, i % 60);
         }
     }
 
-    private Sprite priv_rja(ItemStack var1) {
-        return var1 != null && !var1.isEmpty() && mc.world != null ? this.weakHashMap2.computeIfAbsent(var1, var0 -> {
+    private Sprite itemSprite(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && mc.world != null ? this.weakHashMap3.computeIfAbsent(stack, stack2 -> {
             try {
-                ItemRenderState itemrenderstate = new ItemRenderState();
-                mc.getItemModelManager().clearAndUpdate(itemrenderstate, var0, ItemDisplayContext.GUI, mc.world, null, 0);
-                return Optional.ofNullable(itemrenderstate.getParticleSprite(RANDOM));
-            } catch (Exception var2) {
+                ItemRenderState itemRenderState = new ItemRenderState();
+                mc.getItemModelManager().clearAndUpdate(itemRenderState, stack2, ItemDisplayContext.GUI, mc.world, null, 0);
+                return Optional.ofNullable(itemRenderState.getParticleSprite(RANDOM));
+            } catch (Exception exception) {
                 return Optional.empty();
             }
         }).orElse(null) : null;
     }
 
-    private String priv_xja(RegistryEntry<Enchantment> var1) {
-        String s = var1.getIdAsString();
-        int i = s.indexOf(58);
-        return i >= 0 ? s.substring(i + 1) : s;
+    private String enchantmentId(RegistryEntry<Enchantment> enchantment) {
+        String idAsString = enchantment.getIdAsString();
+        int index = idAsString.indexOf(58);
+        return index >= 0 ? idAsString.substring(index + 1) : idAsString;
     }
 
-    private List<NameTag.Data_iu> priv_sja(ItemStack var1) {
-        if (this.showEnchants.getValue() && var1 != null && !var1.isEmpty()) {
-            ItemEnchantmentsComponent itemenchantmentscomponent = var1.getEnchantments();
-            if (itemenchantmentscomponent.isEmpty()) {
+    private List<NameTag.Data_iu> visibleEnchantments(ItemStack stack) {
+        if (this.showEnchants.getValue() && stack != null && !stack.isEmpty()) {
+            ItemEnchantmentsComponent enchantments = stack.getEnchantments();
+            if (enchantments.isEmpty()) {
                 return List.of();
             } else {
-                ArrayList arraylist = new ArrayList();
+                ArrayList list = new ArrayList();
 
-                for (RegistryEntry registryentry : itemenchantmentscomponent.getEnchantments()) {
-                    if (arraylist.size() >= 3) {
+                for (RegistryEntry enchantment : enchantments.getEnchantments()) {
+                    if (list.size() >= 3) {
                         break;
                     }
 
-                    int i = itemenchantmentscomponent.getLevel(registryentry);
-                    String s = this.priv_xja(registryentry);
-                    String s1 = this.priv_ija(s);
-                    String s2 = i > 1 ? s1 + " " + this.priv_uja(i) : s1;
-                    int j = s.contains("curse")
+                    int level = enchantments.getLevel(enchantment);
+                    String s = this.enchantmentId(enchantment);
+                    String s1 = this.shortEnchantmentName(s);
+                    String text = level > 1 ? s1 + " " + this.levelNumeral(level) : s1;
+                    int color = s.contains("curse")
                         ? ColorUtil.getColor(255, 70, 70)
-                        : (this.priv_eja(s) ? ColorUtil.getColor(255, 215, 0) : ColorUtil.getColor(255));
-                    arraylist.add(new NameTag.Data_iu(s2, j));
+                        : (this.isSingleLevelEnchantment(s) ? ColorUtil.getColor(255, 215, 0) : ColorUtil.getColor(255));
+                    list.add(new NameTag.Data_iu(text, color));
                 }
 
-                return arraylist;
+                return list;
             }
         } else {
             return List.of();
         }
     }
 
-    private static String priv_nja(float var0) {
+    private static String formatHealth(float var0) {
         float f = (float)Math.round(var0 * 2.0F) / 2.0F;
         return f == (float)((int)f) ? String.valueOf((int)f) : String.format("%.1f", f);
     }
 
-    private static int priv_wja(float var0) {
+    private static int healthColor(float var0) {
         var0 = MathHelper.clamp(var0, 0.0F, 1.0F);
         return var0 < 0.5F ? HudColors.lerp(Paint.danger, Paint.warning, var0 * 2.0F) : HudColors.lerp(Paint.warning, Paint.positive, (var0 - 0.5F) * 2.0F);
     }
 
-    private static void priv_yja(float var0, float var1, float var2, float var3, float var4, float var5) {
-        int i = ColorUtil.client();
-        int j;
-        int k;
+    private static void drawPanel(float x, float y, float width, float height, float radius, float scale) {
+        int color = ColorUtil.client();
+        int color2;
+        int color3;
         if (GlassUi.isBlack()) {
-            j = ColorUtil.getColor(0, 0, 0, 0.86F);
-            k = ColorUtil.getColor(28, 28, 32, 1.0F);
+            color2 = ColorUtil.getColor(0, 0, 0, 0.86F);
+            color3 = ColorUtil.getColor(28, 28, 32, 1.0F);
         } else if (GlassUi.isMirageGlass()) {
-            j = ColorUtil.getColor(10, 12, 18, 0.5F);
-            k = ColorUtil.replAlpha(i, 0.38F);
+            color2 = ColorUtil.getColor(10, 12, 18, 0.5F);
+            color3 = ColorUtil.replAlpha(color, 0.38F);
         } else if (GlassUi.isTintGlass()) {
-            j = ColorUtil.overCol(ColorUtil.getColor(8, 8, 10, 0.62F), ColorUtil.replAlpha(i, 0.62F), 0.22F);
-            k = ColorUtil.replAlpha(i, 0.55F);
+            color2 = ColorUtil.overCol(ColorUtil.getColor(8, 8, 10, 0.62F), ColorUtil.replAlpha(color, 0.62F), 0.22F);
+            color3 = ColorUtil.replAlpha(color, 0.55F);
         } else {
-            j = ColorUtil.getColor(16, 16, 19, 0.7F);
-            k = ColorUtil.getColor(255, 0.09F);
+            color2 = ColorUtil.getColor(16, 16, 19, 0.7F);
+            color3 = ColorUtil.getColor(255, 0.09F);
         }
 
-        Draw.rect(var0, var1, var2, var3, j, var4);
+        Draw.rect(x, y, width, height, color2, radius);
         if (GlassUi.isGlass()) {
-            int l = ColorUtil.getColor(255, 0.05F);
-            int i1 = ColorUtil.getColor(0, 0.0F);
-            Draw.gradientRect(var0, var1, var2, var3, new int[]{l, l, i1, i1}, var4);
+            int color4 = ColorUtil.getColor(255, 0.05F);
+            int color5 = ColorUtil.getColor(0, 0.0F);
+            Draw.gradientRect(x, y, width, height, new int[]{color4, color4, color5, color5}, radius);
         }
 
         if (!GlassUi.isGlass() || GlassUi.hasGlassOutline()) {
-            Draw.outline(var0, var1, var2, var3, 0.6F * var5, k, var4);
+            Draw.outline(x, y, width, height, 0.6F * scale, color3, radius);
         }
     }
 
-    private static String priv_aaja(Text var0) {
-        StringBuilder stringbuilder = new StringBuilder();
-        var0.visit((var1x, var2) -> {
-            TextColor textcolor = var1x.getColor();
-            if (textcolor != null) {
-                stringbuilder.append("§#").append(String.format("%06X", textcolor.getRgb()));
+    private static String toColoredString(Text formattedName) {
+        StringBuilder builder = new StringBuilder();
+        formattedName.visit((style, text) -> {
+            TextColor color = style.getColor();
+            if (color != null) {
+                builder.append("§#").append(String.format("%06X", color.getRgb()));
             }
 
-            stringbuilder.append(var2);
+            builder.append(text);
             return Optional.empty();
         }, Style.EMPTY);
-        return stringbuilder.toString();
+        return builder.toString();
     }
 
-    private static int priv_lja() {
+    private static int backgroundColor() {
         return ColorUtil.getColor(8, 8, 10, 0.55F);
     }
 
-    private String priv_uja(int var1) {
-        return switch (var1) {
+    private String levelNumeral(int level) {
+        return switch (level) {
             case 1 -> "I";
             case 2 -> "II";
             case 3 -> "III";
             case 4 -> "IV";
             case 5 -> "V";
             case 6 -> "VI";
-            default -> String.valueOf(var1);
+            default -> String.valueOf(level);
         };
     }
 
-    private String priv_ija(String var1) {
-        return switch (var1) {
+    private String shortEnchantmentName(String text) {
+        return switch (text) {
             case "sharpness" -> "Sharp";
             case "smite" -> "Smite";
             case "bane_of_arthropods" -> "BoA";
@@ -651,130 +651,130 @@ public class NameTag extends Module {
             case "quick_charge" -> "QC";
             case "soul_speed" -> "SS";
             case "swift_sneak" -> "Sneak";
-            default -> var1.length() > 6 ? var1.substring(0, 6) : var1;
+            default -> text.length() > 6 ? text.substring(0, 6) : text;
         };
     }
 
-    private static int priv_mja() {
+    private static int highlightColor() {
         return 452984831;
     }
 
-    private boolean priv_eja(String var1) {
-        return var1.equals("mending")
-            || var1.equals("silk_touch")
-            || var1.equals("infinity")
-            || var1.equals("flame")
-            || var1.equals("channeling")
-            || var1.equals("multishot");
+    private boolean isSingleLevelEnchantment(String text) {
+        return text.equals("mending")
+            || text.equals("silk_touch")
+            || text.equals("infinity")
+            || text.equals("flame")
+            || text.equals("channeling")
+            || text.equals("multishot");
     }
 
-    private float priv_dja(Entity var1, Vector4d var2) {
+    private float hatHeight(Entity player, Vector4d vector4D) {
         Hats hats = Hats.get();
-        if (var1 instanceof PlayerEntity playerentity && hats.appliesTo(playerentity)) {
-            float f = (float)(var2.w - var2.y) / var1.getHeight();
+        if (player instanceof PlayerEntity player2 && hats.appliesTo(player2)) {
+            float f = (float)(vector4D.w - vector4D.y) / player.getHeight();
             return hats.topExtension() * f;
         }
 
         return 0.0F;
     }
 
-    private List<ItemStack> priv_zja(PlayerEntity var1) {
-        ArrayList arraylist = new ArrayList();
+    private List<ItemStack> equipmentItems(PlayerEntity target) {
+        ArrayList list = new ArrayList();
         if (this.showArmor.getValue()) {
-            arraylist.add(var1.getEquippedStack(EquipmentSlot.HEAD));
-            arraylist.add(var1.getEquippedStack(EquipmentSlot.CHEST));
-            arraylist.add(var1.getEquippedStack(EquipmentSlot.LEGS));
-            arraylist.add(var1.getEquippedStack(EquipmentSlot.FEET));
+            list.add(target.getEquippedStack(EquipmentSlot.HEAD));
+            list.add(target.getEquippedStack(EquipmentSlot.CHEST));
+            list.add(target.getEquippedStack(EquipmentSlot.LEGS));
+            list.add(target.getEquippedStack(EquipmentSlot.FEET));
         }
 
         if (this.handItems.getValue()) {
-            arraylist.add(var1.getMainHandStack());
-            arraylist.add(var1.getOffHandStack());
+            list.add(target.getMainHandStack());
+            list.add(target.getOffHandStack());
         }
 
-        return arraylist;
+        return list;
     }
 
-    private Float priv_pja(PlayerEntity var1) {
-        ScoreboardObjective scoreboardobjective = mc.world == null ? null : mc.world.getScoreboard().getObjectiveForSlot(ScoreboardDisplaySlot.BELOW_NAME);
-        if (scoreboardobjective == null) {
+    private Float scoreboardHealth(PlayerEntity player) {
+        ScoreboardObjective objectiveForSlot = mc.world == null ? null : mc.world.getScoreboard().getObjectiveForSlot(ScoreboardDisplaySlot.BELOW_NAME);
+        if (objectiveForSlot == null) {
             return null;
         } else {
-            ReadableScoreboardScore readablescoreboardscore = mc.world.getScoreboard().getScore(var1, scoreboardobjective);
-            if (readablescoreboardscore == null) {
+            ReadableScoreboardScore score = mc.world.getScoreboard().getScore(player, objectiveForSlot);
+            if (score == null) {
                 return null;
             } else {
-                MutableText mutabletext = ReadableScoreboardScore.getFormattedScore(readablescoreboardscore, scoreboardobjective.getNumberFormatOr(StyledNumberFormat.EMPTY));
-                Matcher matcher = PATTERN.matcher(mutabletext.getString());
+                MutableText formattedScore = ReadableScoreboardScore.getFormattedScore(score, objectiveForSlot.getNumberFormatOr(StyledNumberFormat.EMPTY));
+                Matcher matcher = PATTERN_3.matcher(formattedScore.getString());
                 return matcher.find() ? Float.parseFloat(matcher.group()) : null;
             }
         }
     }
 
-    public static boolean hasArmor(PlayerEntity var0) {
-        return !var0.getEquippedStack(EquipmentSlot.HEAD).isEmpty()
-            || !var0.getEquippedStack(EquipmentSlot.CHEST).isEmpty()
-            || !var0.getEquippedStack(EquipmentSlot.LEGS).isEmpty()
-            || !var0.getEquippedStack(EquipmentSlot.FEET).isEmpty();
+    public static boolean hasArmor(PlayerEntity entity) {
+        return !entity.getEquippedStack(EquipmentSlot.HEAD).isEmpty()
+            || !entity.getEquippedStack(EquipmentSlot.CHEST).isEmpty()
+            || !entity.getEquippedStack(EquipmentSlot.LEGS).isEmpty()
+            || !entity.getEquippedStack(EquipmentSlot.FEET).isEmpty();
     }
 
-    public float[] displayedHealth(LivingEntity var1) {
-        float f = Math.max(1.0F, var1.getMaxHealth());
+    public float[] displayedHealth(LivingEntity target) {
+        float maxHealth = Math.max(1.0F, target.getMaxHealth());
         if (ServerUtil.isCopyTime()) {
-            return new float[]{var1.getHealth(), 0.0F, f};
+            return new float[]{target.getHealth(), 0.0F, maxHealth};
         } else {
-            if (var1 instanceof PlayerEntity playerentity && playerentity != mc.player) {
-                Float f1 = this.priv_pja(playerentity);
+            if (target instanceof PlayerEntity player && player != mc.player) {
+                Float f1 = this.scoreboardHealth(player);
                 if (f1 != null) {
-                    float f2 = this.weakHashMap.merge(playerentity, Float.valueOf(Math.max(f1, f)), Math::max);
-                    return new float[]{Math.max(f1, 0.0F), var1.getAbsorptionAmount(), f2};
+                    float f2 = this.weakHashMap2.merge(player, Float.valueOf(Math.max(f1, maxHealth)), Math::max);
+                    return new float[]{Math.max(f1, 0.0F), target.getAbsorptionAmount(), f2};
                 }
 
-                float[] afloat = this.predictHealth.getValue() ? this.enchantmentTracker.get(playerentity) : null;
+                float[] afloat = this.predictHealth.getValue() ? this.enchantmentTracker.get(player) : null;
                 if (afloat != null) {
-                    return new float[]{afloat[0], afloat[1], f};
+                    return new float[]{afloat[0], afloat[1], maxHealth};
                 }
             }
 
-            return new float[]{MathHelper.clamp(var1.getHealth(), 0.0F, f), var1.getAbsorptionAmount(), f};
+            return new float[]{MathHelper.clamp(target.getHealth(), 0.0F, maxHealth), target.getAbsorptionAmount(), maxHealth};
         }
     }
 
-    private void priv_qja(ItemStack var1, float var2, float var3, float var4) {
-        ContainerComponent containercomponent = (ContainerComponent)var1.get(DataComponentTypes.CONTAINER);
-        if (containercomponent != null) {
-            List<ItemStack> listx = containercomponent.stream().toList();
+    private void drawContainerContents(ItemStack empty, float var2, float var3, float scale) {
+        ContainerComponent containerComponent = (ContainerComponent)empty.get(DataComponentTypes.CONTAINER);
+        if (containerComponent != null) {
+            List<ItemStack> list = containerComponent.stream().toList();
             boolean flagx = false;
 
-            for (ItemStack itemstack : listx) {
-                if (!itemstack.isEmpty()) {
+            for (ItemStack stack : list) {
+                if (!stack.isEmpty()) {
                     flagx = true;
                     break;
                 }
             }
 
             if (flagx) {
-                float f4 = 2.0F * var4;
-                float f5 = 11.0F * var4;
+                float f4 = 2.0F * scale;
+                float width = 11.0F * scale;
                 byte b0 = 9;
-                int i = (listx.size() + b0 - 1) / b0;
-                float f = (float)b0 * f5 + (float)(b0 - 1) * f4 + 6.0F * var4;
-                float f1 = (float)i * f5 + (float)(i - 1) * f4 + 6.0F * var4;
-                float f2 = var2 - f / 2.0F;
-                float f3 = var3 + 3.0F * var4;
+                int i = (list.size() + b0 - 1) / b0;
+                float width2 = (float)b0 * width + (float)(b0 - 1) * f4 + 6.0F * scale;
+                float height = (float)i * width + (float)(i - 1) * f4 + 6.0F * scale;
+                float x = var2 - width2 / 2.0F;
+                float y = var3 + 3.0F * scale;
                 if (this.fill.getValue()) {
-                    priv_yja(f2, f3, f, f1, 6.0F * var4, var4);
+                    drawPanel(x, y, width2, height, 6.0F * scale, scale);
                 }
 
-                for (int j = 0; j < listx.size(); j++) {
-                    ItemStack itemstack1 = listx.get(j);
-                    if (!itemstack1.isEmpty()) {
-                        Sprite sprite = this.priv_rja(itemstack1);
-                        if (sprite != null) {
+                for (int j = 0; j < list.size(); j++) {
+                    ItemStack stack = list.get(j);
+                    if (!stack.isEmpty()) {
+                        Sprite spriteForStack = this.itemSprite(stack);
+                        if (spriteForStack != null) {
                             int k = j % b0;
                             int l = j / b0;
                             Render2D.drawSprite(
-                                sprite, f2 + 3.0F * var4 + (float)k * (f5 + f4), f3 + 3.0F * var4 + (float)l * (f5 + f4), f5, f5, ColorUtil.getColor(255), true
+                                spriteForStack, x + 3.0F * scale + (float)k * (width + f4), y + 3.0F * scale + (float)l * (width + f4), width, width, ColorUtil.getColor(255), true
                             );
                         }
                     }
@@ -784,79 +784,79 @@ public class NameTag extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        this.list.clear();
+    public void onTick(TickEvent tickEvent) {
+        this.list35.clear();
         if (mc.world != null) {
             this.enchantmentTracker.tick(mc.world.getPlayers());
-            if (++this.intValue >= 100) {
-                this.intValue = 0;
-                this.weakHashMap2.clear();
+            if (++this.intValue116 >= 100) {
+                this.intValue116 = 0;
+                this.weakHashMap3.clear();
             }
 
             for (Entity entity : mc.world.getEntities()) {
                 if (entity instanceof PlayerEntity) {
-                    PlayerEntity playerentity = (PlayerEntity)entity;
+                    PlayerEntity entity2 = (PlayerEntity)entity;
                     if (this.player.getValue()
-                        && (playerentity.getCustomName() == null || !playerentity.getCustomName().getString().startsWith("Ghost_"))
-                        && (!this.ignoreNaked.getValue() || hasArmor(playerentity))
-                        && (playerentity != mc.player || this.selfTag.getValue())
-                        && (!this.teammates.is("Hide") || !this.priv_jja(playerentity))) {
-                        this.list.add(entity);
+                        && (entity2.getCustomName() == null || !entity2.getCustomName().getString().startsWith("Ghost_"))
+                        && (!this.ignoreNaked.getValue() || hasArmor(entity2))
+                        && (entity2 != mc.player || this.selfTag.getValue())
+                        && (!this.teammates.is("Hide") || !this.isTeammate(entity2))) {
+                        this.list35.add(entity);
                     }
                 } else if (entity instanceof LivingEntity) {
                     if (this.mobs.getValue()) {
-                        this.list.add(entity);
+                        this.list35.add(entity);
                     }
                 } else if (entity instanceof ItemEntity && this.items.getValue()) {
-                    this.list.add(entity);
+                    this.list35.add(entity);
                 }
             }
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend()) {
-            this.enchantmentTracker.onPacket(var1.getPacket());
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend()) {
+            this.enchantmentTracker.onPacket(packetEvent.getPacket());
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.list.clear();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.list35.clear();
         this.enchantmentTracker.clear();
     }
 
     @Subscribe(
         priority = 500
     )
-    public void onRender(DisplayEvent var1) {
-        float f = var1.getPartialTicks();
-        if (mc.world != null && mc.player != null && !this.list.isEmpty()) {
-            float f1 = this.scale.getValue();
-            this.flag = false;
-            this.intValue2 = 0;
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-            this.list.sort(Comparator.comparingDouble(var1x -> -var1x.squaredDistanceTo(vec3d)));
+    public void onRender(DisplayEvent displayEvent) {
+        float partialTicks = displayEvent.getPartialTicks();
+        if (mc.world != null && mc.player != null && !this.list35.isEmpty()) {
+            float scale = this.scale.getValue();
+            this.flag133 = false;
+            this.intValue117 = 0;
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            this.list35.sort(Comparator.comparingDouble(entity -> -entity.squaredDistanceTo(cameraPos)));
 
-            for (Entity entity : this.list) {
-                Vector4d vector4d = MathUtil.getVector4D(entity, f);
-                float f2 = (float)mc.gameRenderer.getCamera().getCameraPos().distanceTo(entity.getBoundingBox().getCenter());
-                if (!MathUtil.cantSee(vector4d) && !(f2 < 1.0F)) {
-                    this.priv_kja(entity, vector4d, f2, f1);
+            for (Entity player : this.list35) {
+                Vector4d vector4D = MathUtil.getVector4D(player, partialTicks);
+                float distance = (float)mc.gameRenderer.getCamera().getCameraPos().distanceTo(player.getBoundingBox().getCenter());
+                if (!MathUtil.cantSee(vector4D) && !(distance < 1.0F)) {
+                    this.drawTag(player, vector4D, distance, scale);
                 }
             }
 
-            if (this.flag) {
+            if (this.flag133) {
                 Client.get().render2D().flushAll();
             }
         }
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
-        if (var1.getTarget() instanceof LivingEntity livingentity) {
-            this.enchantmentTracker.onOwnAttack(livingentity);
+    public void onAttack(AttackEvent attackEvent) {
+        if (attackEvent.getTarget() instanceof LivingEntity living) {
+            this.enchantmentTracker.onOwnAttack(living);
         }
     }
 

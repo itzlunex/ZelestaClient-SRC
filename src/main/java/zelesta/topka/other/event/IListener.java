@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface IListener {
-    void call(Object var1);
+    void call(Object object);
 
     Class<?> getTarget();
 

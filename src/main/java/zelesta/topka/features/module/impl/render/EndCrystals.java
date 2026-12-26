@@ -55,34 +55,34 @@ public class EndCrystals extends Module {
     public final BooleanSetting breakGhosts = new BooleanSetting(this, "Break ghosts", true);
     public final NumberSetting breakDuration = new NumberSetting(this, "Break duration", 1.0F, 0.1F, 3.0F, 0.05F).setVisible(this.breakGhosts::getValue);
     public final NumberSetting breakScale = new NumberSetting(this, "Break scale", 0.5F, 0.0F, 2.0F, 0.05F).setVisible(this.breakGhosts::getValue);
-    private static final Identifier IDENTIFIER = Identifier.ofVanilla("textures/entity/end_crystal/end_crystal.png");
-    private static final RenderLayer RENDER_LAYER = RenderLayers.entityTranslucent(IDENTIFIER);
-    private final Map<Vec3d, EndCrystals.Data_pp> map = new HashMap<>();
-    private final List<EndCrystals.Inner_ql> list = new ArrayList<>();
-    private EndCrystalEntityModel endCrystalEntityModel;
+    private static final Identifier END_CRYSTAL = Identifier.ofVanilla("textures/entity/end_crystal/end_crystal.png");
+    private static final RenderLayer RENDER_LAYER_3 = RenderLayers.entityTranslucent(END_CRYSTAL);
+    private final Map<Vec3d, EndCrystals.Data_pp> map23 = new HashMap<>();
+    private final List<EndCrystals.Inner_ql> list15 = new ArrayList<>();
+    private EndCrystalEntityModel model;
 
     public static EndCrystals get() {
         return Modules.get(EndCrystals.class);
     }
 
-    private void priv_aia(EndCrystalEntityModel var1) {
-        var1.base.visible = true;
-        var1.outerGlass.visible = this.parts.getValue("Outer glass");
-        var1.innerGlass.visible = this.parts.getValue("Inner glass");
-        var1.cube.visible = this.parts.getValue("Cube");
+    private void applyPartVisibility(EndCrystalEntityModel model) {
+        model.base.visible = true;
+        model.outerGlass.visible = this.parts.getValue("Outer glass");
+        model.innerGlass.visible = this.parts.getValue("Inner glass");
+        model.cube.visible = this.parts.getValue("Cube");
     }
 
-    private void priv_bia(EndCrystalEntityModel var1) {
-        var1.base.visible = true;
-        var1.outerGlass.visible = true;
-        var1.innerGlass.visible = true;
-        var1.cube.visible = true;
+    private void restorePartVisibility(EndCrystalEntityModel model) {
+        model.base.visible = true;
+        model.outerGlass.visible = true;
+        model.innerGlass.visible = true;
+        model.cube.visible = true;
     }
 
     public int resolveColor() {
-        String s = this.colorMode.getValue();
+        String colorMode = this.colorMode.getValue();
 
-        int i = switch (s) {
+        int i = switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.crystalColor.getValue();
             default -> ColorUtil.getClientColor1(1);
@@ -91,68 +91,68 @@ public class EndCrystals extends Module {
     }
 
     public void checkRemovedEntity(int var1) {
-        if (mc.world != null && mc.world.getEntityById(var1) instanceof EndCrystalEntity endcrystalentity) {
-            Vec3d vec3d1 = endcrystalentity.getEntityPos();
-            Vec3d vec3d = null;
-            EndCrystals.Data_pp endcrystals$data_pp = null;
-            double d0 = 0.1;
+        if (mc.world != null && mc.world.getEntityById(var1) instanceof EndCrystalEntity endCrystalEntity) {
+            Vec3d entityPos = endCrystalEntity.getEntityPos();
+            Vec3d pos = null;
+            EndCrystals.Data_pp data = null;
+            double squaredDistance = 0.1;
 
-            for (Entry entry : this.map.entrySet()) {
-                double d1 = ((Vec3d)entry.getKey()).squaredDistanceTo(vec3d1);
-                if (d1 < d0) {
-                    d0 = d1;
-                    vec3d = (Vec3d)entry.getKey();
-                    endcrystals$data_pp = (EndCrystals.Data_pp)entry.getValue();
+            for (Entry entry : this.map23.entrySet()) {
+                double squaredDistance2 = ((Vec3d)entry.getKey()).squaredDistanceTo(entityPos);
+                if (squaredDistance2 < squaredDistance) {
+                    squaredDistance = squaredDistance2;
+                    pos = (Vec3d)entry.getKey();
+                    data = (EndCrystals.Data_pp)entry.getValue();
                 }
             }
 
-            if (vec3d != null && endcrystals$data_pp != null) {
+            if (pos != null && data != null) {
                 int i = (int)(600.0F / this.breakDuration.getValue());
-                this.list.add(new EndCrystals.Inner_ql(vec3d, endcrystals$data_pp.yaw(), endcrystals$data_pp.originY(), i));
-                this.map.remove(vec3d);
+                this.list15.add(new EndCrystals.Inner_ql(pos, data.yaw(), data.originY(), i));
+                this.map23.remove(pos);
             }
         }
     }
 
     public void clearTracking() {
-        this.map.clear();
-        this.list.clear();
+        this.map23.clear();
+        this.list15.clear();
     }
 
-    public void renderCrystal(EndCrystalEntityRenderState var1, MatrixStack var2, EndCrystalEntityModel var3) {
-        this.endCrystalEntityModel = var3;
-        var2.push();
-        var2.translate(0.0F, -0.5F + this.yOffset.getValue(), 0.0F);
-        var2.translate(0.0F, 0.5F, 0.0F);
-        float f = this.size.getValue();
-        var2.scale(f, f, f);
-        var2.translate(0.0F, -0.5F, 0.0F);
-        float f1 = var1.age;
-        var1.age = var1.age * this.spinSpeed.getValue();
-        var3.setAngles(var1);
-        var1.age = f1;
-        this.map
+    public void renderCrystal(EndCrystalEntityRenderState endCrystalEntityRenderState, MatrixStack matrices, EndCrystalEntityModel model) {
+        this.model = model;
+        matrices.push();
+        matrices.translate(0.0F, -0.5F + this.yOffset.getValue(), 0.0F);
+        matrices.translate(0.0F, 0.5F, 0.0F);
+        float size = this.size.getValue();
+        matrices.scale(size, size, size);
+        matrices.translate(0.0F, -0.5F, 0.0F);
+        float age = endCrystalEntityRenderState.age;
+        endCrystalEntityRenderState.age = endCrystalEntityRenderState.age * this.spinSpeed.getValue();
+        model.setAngles(endCrystalEntityRenderState);
+        endCrystalEntityRenderState.age = age;
+        this.map23
             .put(
-                new Vec3d(var1.x, var1.y, var1.z),
-                new EndCrystals.Data_pp(var3.outerGlass.yaw, var3.outerGlass.originY)
+                new Vec3d(endCrystalEntityRenderState.x, endCrystalEntityRenderState.y, endCrystalEntityRenderState.z),
+                new EndCrystals.Data_pp(model.outerGlass.yaw, model.outerGlass.originY)
             );
-        Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
-        VertexConsumer vertexconsumer = immediate.getBuffer(RENDER_LAYER);
-        int i = this.resolveColor();
-        int j = this.resolveGlassColor();
-        var3.base.visible = true;
-        var3.outerGlass.visible = false;
-        var3.innerGlass.visible = false;
-        var3.cube.visible = this.parts.getValue("Cube");
-        var3.render(var2, vertexconsumer, 15728880, OverlayTexture.DEFAULT_UV, i);
-        var3.cube.visible = false;
-        var3.base.visible = false;
-        var3.outerGlass.visible = this.parts.getValue("Outer glass");
-        var3.innerGlass.visible = this.parts.getValue("Inner glass");
-        var3.render(var2, vertexconsumer, 15728880, OverlayTexture.DEFAULT_UV, j);
-        this.priv_bia(var3);
-        immediate.draw();
-        var2.pop();
+        Immediate entityVertexConsumers = mc.getBufferBuilders().getEntityVertexConsumers();
+        VertexConsumer buffer = entityVertexConsumers.getBuffer(RENDER_LAYER_3);
+        int color = this.resolveColor();
+        int glassColor = this.resolveGlassColor();
+        model.base.visible = true;
+        model.outerGlass.visible = false;
+        model.innerGlass.visible = false;
+        model.cube.visible = this.parts.getValue("Cube");
+        model.render(matrices, buffer, 15728880, OverlayTexture.DEFAULT_UV, color);
+        model.cube.visible = false;
+        model.base.visible = false;
+        model.outerGlass.visible = this.parts.getValue("Outer glass");
+        model.innerGlass.visible = this.parts.getValue("Inner glass");
+        model.render(matrices, buffer, 15728880, OverlayTexture.DEFAULT_UV, glassColor);
+        this.restorePartVisibility(model);
+        entityVertexConsumers.draw();
+        matrices.pop();
     }
 
     public int resolveGlassColor() {
@@ -160,48 +160,48 @@ public class EndCrystals extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.map.clear();
-        this.list.clear();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.map23.clear();
+        this.list15.clear();
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        if (this.breakGhosts.getValue() && !this.list.isEmpty() && this.endCrystalEntityModel != null) {
+    public void onRender3D(RenderEvent renderEvent) {
+        if (this.breakGhosts.getValue() && !this.list15.isEmpty() && this.model != null) {
             if (mc.player != null && mc.world != null) {
-                long i = System.currentTimeMillis();
-                this.list.removeIf(var2x -> var2x.isFinished(i));
-                if (!this.list.isEmpty()) {
-                    Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-                    MatrixStack matrixstack = var1.getMatrixStack();
-                    Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
-                    VertexConsumer vertexconsumer = immediate.getBuffer(RENDER_LAYER);
-                    EndCrystalEntityModel endcrystalentitymodel = this.endCrystalEntityModel;
-                    int j = this.resolveColor();
+                long now = System.currentTimeMillis();
+                this.list15.removeIf(inner -> inner.isFinished(now));
+                if (!this.list15.isEmpty()) {
+                    Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                    MatrixStack matrixStack = renderEvent.getMatrixStack();
+                    Immediate entityVertexConsumers = mc.getBufferBuilders().getEntityVertexConsumers();
+                    VertexConsumer buffer = entityVertexConsumers.getBuffer(RENDER_LAYER_3);
+                    EndCrystalEntityModel model = this.model;
+                    int color = this.resolveColor();
 
-                    for (EndCrystals.Inner_ql endcrystals$inner_ql : this.list) {
-                        float f = endcrystals$inner_ql.progress(i);
-                        float f1 = 1.0F - f;
+                    for (EndCrystals.Inner_ql inner : this.list15) {
+                        float f = inner.progress(now);
+                        float alpha = 1.0F - f;
                         float f2 = this.size.getValue() * (1.0F + this.breakScale.getValue() * f);
-                        matrixstack.push();
-                        Vec3d vec3d1 = endcrystals$inner_ql.pos.subtract(vec3d);
-                        matrixstack.translate(vec3d1.x, vec3d1.y, vec3d1.z);
-                        matrixstack.translate(0.0F, -0.5F + this.yOffset.getValue(), 0.0F);
-                        matrixstack.translate(0.0F, 0.5F, 0.0F);
-                        matrixstack.scale(f2, f2, f2);
-                        matrixstack.translate(0.0F, -0.5F, 0.0F);
-                        endcrystalentitymodel.outerGlass.yaw = endcrystals$inner_ql.yaw;
-                        endcrystalentitymodel.outerGlass.originY = endcrystals$inner_ql.originY;
-                        this.priv_aia(endcrystalentitymodel);
-                        endcrystalentitymodel.render(matrixstack, vertexconsumer, 15728880, OverlayTexture.DEFAULT_UV, ColorUtil.replAlpha(j, f1));
-                        this.priv_bia(endcrystalentitymodel);
-                        matrixstack.pop();
+                        matrixStack.push();
+                        Vec3d vec = inner.pos.subtract(cameraPos);
+                        matrixStack.translate(vec.x, vec.y, vec.z);
+                        matrixStack.translate(0.0F, -0.5F + this.yOffset.getValue(), 0.0F);
+                        matrixStack.translate(0.0F, 0.5F, 0.0F);
+                        matrixStack.scale(f2, f2, f2);
+                        matrixStack.translate(0.0F, -0.5F, 0.0F);
+                        model.outerGlass.yaw = inner.yaw;
+                        model.outerGlass.originY = inner.originY;
+                        this.applyPartVisibility(model);
+                        model.render(matrixStack, buffer, 15728880, OverlayTexture.DEFAULT_UV, ColorUtil.replAlpha(color, alpha));
+                        this.restorePartVisibility(model);
+                        matrixStack.pop();
                     }
 
-                    immediate.draw();
+                    entityVertexConsumers.draw();
                 }
             } else {
-                this.list.clear();
+                this.list15.clear();
             }
         }
     }
@@ -209,8 +209,8 @@ public class EndCrystals extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.map.clear();
-        this.list.clear();
+        this.map23.clear();
+        this.list15.clear();
     }
 
     @Environment(EnvType.CLIENT)
@@ -225,20 +225,20 @@ public class EndCrystals extends Module {
         public final long start;
         public final int durationMs;
 
-        public Inner_ql(Vec3d var1, float var2, float var3, int var4) {
-            this.pos = var1;
-            this.yaw = var2;
-            this.originY = var3;
+        public Inner_ql(Vec3d pos, float yaw, float originY, int var4) {
+            this.pos = pos;
+            this.yaw = yaw;
+            this.originY = originY;
             this.start = System.currentTimeMillis();
             this.durationMs = Math.max(50, var4);
         }
 
-        public float progress(long var1) {
-            return MathHelper.clamp((float)(var1 - this.start) / (float)this.durationMs, 0.0F, 1.0F);
+        public float progress(long now) {
+            return MathHelper.clamp((float)(now - this.start) / (float)this.durationMs, 0.0F, 1.0F);
         }
 
-        public boolean isFinished(long var1) {
-            return this.progress(var1) >= 1.0F;
+        public boolean isFinished(long now) {
+            return this.progress(now) >= 1.0F;
         }
     }
 }

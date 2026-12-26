@@ -40,8 +40,8 @@ public final class CapeSimulation {
         this.floatValues[2] = this.floatValues[2] + var3;
     }
 
-    public void setSneaking(boolean var1) {
-        this.sneaking = var1;
+    public void setSneaking(boolean sneaking) {
+        this.sneaking = sneaking;
     }
 
     public void setGravityDirection(float var1, float var2, float var3) {
@@ -50,37 +50,37 @@ public final class CapeSimulation {
         this.floatValues3[2] = var3;
     }
 
-    public void setGravity(float var1) {
-        this.gravity = var1;
+    public void setGravity(float gravity) {
+        this.gravity = gravity;
     }
 
     public void simulate() {
-        this.priv_ybm();
-        this.priv_tbn();
-        this.priv_abn();
-        this.priv_aabm();
-        this.priv_abn();
-        this.priv_bbn();
-        this.priv_bbbm();
+        this.integrate();
+        this.keepBehindAnchor();
+        this.resolveSelfCollisions();
+        this.solveLengths();
+        this.resolveSelfCollisions();
+        this.limitBending();
+        this.constrainDistances();
     }
 
     public boolean isSneaking() {
         return this.sneaking;
     }
 
-    public float lerpZ(int var1, float var2) {
-        return this.floatValues2[var1 * 3 + 2] + (this.floatValues[var1 * 3 + 2] - this.floatValues2[var1 * 3 + 2]) * var2;
+    public float lerpZ(int var1, float tickProgress) {
+        return this.floatValues2[var1 * 3 + 2] + (this.floatValues[var1 * 3 + 2] - this.floatValues2[var1 * 3 + 2]) * tickProgress;
     }
 
-    public float lerpY(int var1, float var2) {
-        return this.floatValues2[var1 * 3 + 1] + (this.floatValues[var1 * 3 + 1] - this.floatValues2[var1 * 3 + 1]) * var2;
+    public float lerpY(int var1, float tickProgress) {
+        return this.floatValues2[var1 * 3 + 1] + (this.floatValues[var1 * 3 + 1] - this.floatValues2[var1 * 3 + 1]) * tickProgress;
     }
 
-    public float lerpX(int var1, float var2) {
-        return this.floatValues2[var1 * 3] + (this.floatValues[var1 * 3] - this.floatValues2[var1 * 3]) * var2;
+    public float lerpX(int var1, float tickProgress) {
+        return this.floatValues2[var1 * 3] + (this.floatValues[var1 * 3] - this.floatValues2[var1 * 3]) * tickProgress;
     }
 
-    private double priv_jbn(int var1, int var2, int var3) {
+    private double angleBetween(int var1, int var2, int var3) {
         float f = this.floatValues[var2 * 3] - this.floatValues[var1 * 3];
         float f1 = this.floatValues[var2 * 3 + 1] - this.floatValues[var1 * 3 + 1];
         float f2 = this.floatValues[var2 * 3] - this.floatValues[var3 * 3];
@@ -88,7 +88,7 @@ public final class CapeSimulation {
         return Math.toDegrees(Math.atan2((double)(f * f3 - f1 * f2), (double)(f * f2 + f1 * f3)));
     }
 
-    private void priv_ybm() {
+    private void integrate() {
         float f = this.gravity * 0.05F;
 
         for (int i = 1; i < 16; i++) {
@@ -102,7 +102,7 @@ public final class CapeSimulation {
         }
     }
 
-    private void priv_abn() {
+    private void resolveSelfCollisions() {
         int i = 0;
 
         boolean flagx;
@@ -120,15 +120,15 @@ public final class CapeSimulation {
                     if (!(f3 >= 0.99F)) {
                         flagx = true;
                         i++;
-                        float f4 = (float)Math.sqrt((double)f3);
-                        if (f4 < 1.0E-4F) {
+                        float length = (float)Math.sqrt((double)f3);
+                        if (length < 1.0E-4F) {
                             f = 0.0F;
                             f1 = 0.0F;
                             f2 = 0.0F;
                         } else {
-                            f /= f4;
-                            f1 /= f4;
-                            f2 /= f4;
+                            f /= length;
+                            f1 /= length;
+                            f2 /= length;
                         }
 
                         float f5 = (this.floatValues[l] + this.floatValues[i1]) * 0.5F;
@@ -149,22 +149,22 @@ public final class CapeSimulation {
         } while (flagx && i < 32);
     }
 
-    private void priv_bbbm() {
+    private void constrainDistances() {
         for (int i = 0; i < 15; i++) {
             int j = i * 3;
             int k = (i + 1) * 3;
             float f = this.floatValues[j] - this.floatValues[k];
             float f1 = this.floatValues[j + 1] - this.floatValues[k + 1];
             float f2 = this.floatValues[j + 2] - this.floatValues[k + 2];
-            float f3 = (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2));
-            if (f3 < 1.0E-4F) {
+            float length = (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2));
+            if (length < 1.0E-4F) {
                 f = 0.0F;
                 f1 = 0.0F;
                 f2 = 0.0F;
             } else {
-                f /= f3;
-                f1 /= f3;
-                f2 /= f3;
+                f /= length;
+                f1 /= length;
+                f2 /= length;
             }
 
             this.floatValues[k] = this.floatValues[j] - f;
@@ -173,30 +173,30 @@ public final class CapeSimulation {
         }
     }
 
-    private void priv_cbn(int var1, int var2, int var3, float var4) {
+    private void rotateAround(int var1, int var2, int var3, float var4) {
         float f = this.floatValues[var2 * 3] - this.floatValues[var3 * 3];
         float f1 = this.floatValues[var2 * 3 + 1] - this.floatValues[var3 * 3 + 1];
         float f2 = this.floatValues[var2 * 3 + 2] - this.floatValues[var3 * 3 + 2];
         float f3 = (float)Math.toRadians((double)var4);
-        float f4 = (float)Math.cos((double)f3);
-        float f5 = (float)Math.sin((double)f3);
-        this.floatValues[var1 * 3] = f4 * f - f5 * f1 + this.floatValues[var2 * 3];
-        this.floatValues[var1 * 3 + 1] = f5 * f + f4 * f1 + this.floatValues[var2 * 3 + 1];
+        float cos = (float)Math.cos((double)f3);
+        float sin = (float)Math.sin((double)f3);
+        this.floatValues[var1 * 3] = cos * f - sin * f1 + this.floatValues[var2 * 3];
+        this.floatValues[var1 * 3 + 1] = sin * f + cos * f1 + this.floatValues[var2 * 3 + 1];
         this.floatValues[var1 * 3 + 2] = f2 + this.floatValues[var2 * 3 + 2];
     }
 
-    private void priv_bbn() {
+    private void limitBending() {
         for (int i = 1; i < 14; i++) {
-            double d0 = this.priv_jbn(i, i - 1, i + 1);
+            double d0 = this.angleBetween(i, i - 1, i + 1);
             if (d0 < -20.0) {
-                this.priv_cbn(i + 1, i, i - 1, -40.0F);
+                this.rotateAround(i + 1, i, i - 1, -40.0F);
             } else if (d0 > 20.0) {
-                this.priv_cbn(i + 1, i, i - 1, 40.0F);
+                this.rotateAround(i + 1, i, i - 1, 40.0F);
             }
         }
     }
 
-    private void priv_tbn() {
+    private void keepBehindAnchor() {
         for (int i = 1; i < 16; i++) {
             int j = i * 3;
             if (this.floatValues[j] - this.floatValues[0] > 0.0F) {
@@ -216,7 +216,7 @@ public final class CapeSimulation {
         }
     }
 
-    private void priv_aabm() {
+    private void solveLengths() {
         for (int i = 0; i < 3; i++) {
             for (int j = 14; j >= 0; j--) {
                 int k = j * 3;
@@ -227,15 +227,15 @@ public final class CapeSimulation {
                 float f3 = this.floatValues[k] - this.floatValues[l];
                 float f4 = this.floatValues[k + 1] - this.floatValues[l + 1];
                 float f5 = this.floatValues[k + 2] - this.floatValues[l + 2];
-                float f6 = (float)Math.sqrt((double)(f3 * f3 + f4 * f4 + f5 * f5));
-                if (f6 < 1.0E-4F) {
+                float length = (float)Math.sqrt((double)(f3 * f3 + f4 * f4 + f5 * f5));
+                if (length < 1.0E-4F) {
                     f3 = 0.0F;
                     f4 = 0.0F;
                     f5 = 0.0F;
                 } else {
-                    f3 /= f6;
-                    f4 /= f6;
-                    f5 /= f6;
+                    f3 /= length;
+                    f4 /= length;
+                    f5 /= length;
                 }
 
                 float f7 = f3 * 0.5F;

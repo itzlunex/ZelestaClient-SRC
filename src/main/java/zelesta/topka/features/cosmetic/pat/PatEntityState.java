@@ -7,5 +7,5 @@ import net.fabricmc.api.Environment;
 public interface PatEntityState {
     int zelesta$getPatEntityId();
 
-    void zelesta$setPatEntityId(int var1);
+    void zelesta$setPatEntityId(int id);
 }

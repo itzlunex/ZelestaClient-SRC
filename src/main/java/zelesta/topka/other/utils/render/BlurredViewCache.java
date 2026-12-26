@@ -13,32 +13,32 @@ public class BlurredViewCache {
     private static GpuTextureView blurredView = null;
     private static int cachedWidth = 0;
     private static int cachedHeight = 0;
-    private static long longValue = -1L;
-    private static int intValue = -1;
-    private static float floatValue = -1.0F;
+    private static long frameToken = -1L;
+    private static int blurIterations = -1;
+    private static float blurRadius = -1.0F;
 
     public static void invalidate() {
         blurredView = null;
-        longValue = -1L;
+        frameToken = -1L;
     }
 
     public static void close() {
         blurredView = null;
-        longValue = -1L;
+        frameToken = -1L;
         KAWASE_BLUR_DOWN.close();
     }
 
     public static void capture() {
-        priv_vsk(3, 2.0F);
+        update(3, 2.0F);
     }
 
-    public static void capture(int var0) {
-        priv_vsk(var0, (float)var0);
+    public static void capture(int blurRadius) {
+        update(blurRadius, (float)blurRadius);
     }
 
     public static void ensure() {
         if (!isReady()) {
-            priv_vsk(3, 2.0F);
+            update(3, 2.0F);
         }
     }
 
@@ -58,41 +58,41 @@ public class BlurredViewCache {
         return blurredView != null;
     }
 
-    private static void priv_vsk(int var0, float var1) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient != null) {
-            Framebuffer framebuffer = minecraftclient.getFramebuffer();
+    private static void update(int blurIterations2, float blurRadius2) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            Framebuffer framebuffer = client.getFramebuffer();
             if (framebuffer != null) {
-                int i = framebuffer.textureWidth;
-                int j = framebuffer.textureHeight;
-                if (i > 0 && j > 0) {
-                    long k = SceneSnapshot.getFrameToken();
+                int textureWidth = framebuffer.textureWidth;
+                int textureHeight = framebuffer.textureHeight;
+                if (textureWidth > 0 && textureHeight > 0) {
+                    long frameToken2 = SceneSnapshot.getFrameToken();
                     if (blurredView == null
                         || blurredView.isClosed()
-                        || i != cachedWidth
-                        || j != cachedHeight
-                        || longValue != k
-                        || var0 != intValue
-                        || var1 != floatValue) {
+                        || textureWidth != cachedWidth
+                        || textureHeight != cachedHeight
+                        || frameToken != frameToken2
+                        || blurIterations2 != blurIterations
+                        || blurRadius2 != blurRadius) {
                         Batch2D.flushPending();
 
                         try {
-                            GpuTexture gputexture = framebuffer.getColorAttachment();
-                            GpuTextureView gputextureview = framebuffer.getColorAttachmentView();
-                            if (gputexture == null || gputextureview == null) {
+                            GpuTexture colorAttachment = framebuffer.getColorAttachment();
+                            GpuTextureView colorAttachmentView = framebuffer.getColorAttachmentView();
+                            if (colorAttachment == null || colorAttachmentView == null) {
                                 blurredView = null;
                                 return;
                             }
 
-                            blurredView = KAWASE_BLUR_DOWN.blur(gputexture, gputextureview, i, j, var0, var1);
+                            blurredView = KAWASE_BLUR_DOWN.blur(colorAttachment, colorAttachmentView, textureWidth, textureHeight, blurIterations2, blurRadius2);
                             if (blurredView != null) {
-                                cachedWidth = i;
-                                cachedHeight = j;
-                                longValue = k;
-                                intValue = var0;
-                                floatValue = var1;
+                                cachedWidth = textureWidth;
+                                cachedHeight = textureHeight;
+                                frameToken = frameToken2;
+                                blurIterations = blurIterations2;
+                                blurRadius = blurRadius2;
                             }
-                        } catch (Exception var10) {
+                        } catch (Exception exception) {
                             blurredView = null;
                         }
                     }

@@ -8,24 +8,24 @@ import org.joml.Matrix4fc;
 @Environment(EnvType.CLIENT)
 public final class HatPatternConsumer implements VertexConsumer {
     private static final float FLOAT_VALUE = 16.0F;
-    private final VertexConsumer vertexConsumer;
-    private final int intValue;
+    private final VertexConsumer buffer;
+    private final int patternCode;
     private Matrix4fc matrix4fc;
     private float floatValue;
     private float floatValue2;
     private float floatValue3;
 
-    public HatPatternConsumer(VertexConsumer var1, int var2) {
-        this.vertexConsumer = var1;
-        this.intValue = var2;
+    public HatPatternConsumer(VertexConsumer buffer, int patternCode) {
+        this.buffer = buffer;
+        this.patternCode = patternCode;
     }
 
     public VertexConsumer normal(float var1, float var2, float var3) {
         return this;
     }
 
-    public VertexConsumer vertex(Matrix4fc var1, float var2, float var3, float var4) {
-        this.matrix4fc = var1;
+    public VertexConsumer vertex(Matrix4fc matrix4fc, float var2, float var3, float var4) {
+        this.matrix4fc = matrix4fc;
         this.floatValue = var2;
         this.floatValue2 = var3;
         this.floatValue3 = var4;
@@ -58,16 +58,16 @@ public final class HatPatternConsumer implements VertexConsumer {
 
     public VertexConsumer color(int var1) {
         if (this.matrix4fc == null) {
-            this.vertexConsumer.vertex(this.floatValue, this.floatValue2, this.floatValue3);
+            this.buffer.vertex(this.floatValue, this.floatValue2, this.floatValue3);
         } else {
-            this.vertexConsumer.vertex(this.matrix4fc, this.floatValue, this.floatValue2, this.floatValue3);
+            this.buffer.vertex(this.matrix4fc, this.floatValue, this.floatValue2, this.floatValue3);
         }
 
-        this.vertexConsumer
+        this.buffer
             .color(var1)
             .texture(this.floatValue * 16.0F, this.floatValue3 * 16.0F)
             .overlay(Math.round(this.floatValue2 * 16.0F * 16.0F), 0)
-            .light(this.intValue)
+            .light(this.patternCode)
             .normal(0.0F, 1.0F, 0.0F);
         return this;
     }

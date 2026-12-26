@@ -12,64 +12,64 @@ public final class InventoryActions {
     private static final int INT_VALUE = 6;
     private static final int INT_VALUE_2 = 40;
 
-    public static boolean drop(MinecraftClient var0, ClientPlayerEntity var1, int var2) {
-        if (!ready(var0, var1)) {
+    public static boolean drop(MinecraftClient client, ClientPlayerEntity player, int trident) {
+        if (!ready(client, player)) {
             return false;
         } else {
-            ItemStack itemstack = var1.getInventory().getStack(var2);
-            if (itemstack.isEmpty()) {
+            ItemStack stack = player.getInventory().getStack(trident);
+            if (stack.isEmpty()) {
                 return false;
             } else {
-                var0.interactionManager.clickSlot(var1.playerScreenHandler.syncId, handlerSlot(var2), 1, SlotActionType.THROW, var1);
+                client.interactionManager.clickSlot(player.playerScreenHandler.syncId, handlerSlot(trident), 1, SlotActionType.THROW, player);
                 return true;
             }
         }
     }
 
-    public static boolean ready(MinecraftClient var0, ClientPlayerEntity var1) {
-        return var0.interactionManager != null && var0.currentScreen == null && var1.currentScreenHandler == var1.playerScreenHandler && var1.playerScreenHandler.getCursorStack().isEmpty();
+    public static boolean ready(MinecraftClient client, ClientPlayerEntity player) {
+        return client.interactionManager != null && client.currentScreen == null && player.currentScreenHandler == player.playerScreenHandler && player.playerScreenHandler.getCursorStack().isEmpty();
     }
 
     private InventoryActions() {
     }
 
-    public static void select(ClientPlayerEntity var0, int var1) {
-        if (var1 >= 0 && var1 < 9 && var0.getInventory().getSelectedSlot() != var1) {
-            var0.getInventory().setSelectedSlot(var1);
+    public static void select(ClientPlayerEntity player, int trident) {
+        if (trident >= 0 && trident < 9 && player.getInventory().getSelectedSlot() != trident) {
+            player.getInventory().setSelectedSlot(trident);
         }
     }
 
-    public static boolean toOffhand(MinecraftClient var0, ClientPlayerEntity var1, int var2) {
-        if (!ready(var0, var1)) {
+    public static boolean toOffhand(MinecraftClient client, ClientPlayerEntity player, int totemSlot) {
+        if (!ready(client, player)) {
             return false;
         } else {
-            var0.interactionManager.clickSlot(var1.playerScreenHandler.syncId, handlerSlot(var2), 40, SlotActionType.SWAP, var1);
+            client.interactionManager.clickSlot(player.playerScreenHandler.syncId, handlerSlot(totemSlot), 40, SlotActionType.SWAP, player);
             return true;
         }
     }
 
-    public static int handlerSlot(int var0) {
-        if (var0 < 9) {
-            return 36 + var0;
+    public static int handlerSlot(int totemSlot) {
+        if (totemSlot < 9) {
+            return 36 + totemSlot;
         } else {
-            return var0 == 40 ? 45 : var0;
+            return totemSlot == 40 ? 45 : totemSlot;
         }
     }
 
-    public static boolean wear(MinecraftClient var0, ClientPlayerEntity var1, int var2, int var3) {
-        if (!ready(var0, var1) || var2 < 0) {
+    public static boolean wear(MinecraftClient client, ClientPlayerEntity player, int spareElytra, int var3) {
+        if (!ready(client, player) || spareElytra < 0) {
             return false;
-        } else if (var2 >= 9) {
-            return toHotbar(var0, var1, var2, var3);
+        } else if (spareElytra >= 9) {
+            return toHotbar(client, player, spareElytra, var3);
         } else {
-            var0.interactionManager.clickSlot(var1.playerScreenHandler.syncId, 6, var2, SlotActionType.SWAP, var1);
+            client.interactionManager.clickSlot(player.playerScreenHandler.syncId, 6, spareElytra, SlotActionType.SWAP, player);
             return true;
         }
     }
 
-    public static boolean toHotbar(MinecraftClient var0, ClientPlayerEntity var1, int var2, int var3) {
-        if (ready(var0, var1) && var2 >= 9 && var2 < 36) {
-            var0.interactionManager.clickSlot(var1.playerScreenHandler.syncId, handlerSlot(var2), var3, SlotActionType.SWAP, var1);
+    public static boolean toHotbar(MinecraftClient client, ClientPlayerEntity player, int trident, int trident2) {
+        if (ready(client, player) && trident >= 9 && trident < 36) {
+            client.interactionManager.clickSlot(player.playerScreenHandler.syncId, handlerSlot(trident), trident2, SlotActionType.SWAP, player);
             return true;
         } else {
             return false;

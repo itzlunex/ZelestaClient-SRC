@@ -8,21 +8,21 @@ import zelesta.topka.features.module.api.settings.Setting;
 public abstract class SettingRow {
     public static final float ROW = 18.8F;
     public static final float LABEL_ROW = 12.0F;
-    public final Setting<?> setting;
+    public final Setting<?> setting9;
     public float lastX;
     public float lastY;
     public float lastWidth;
     public float lastHeight;
 
-    public SettingRow(Setting<?> var1) {
-        this.setting = var1;
+    public SettingRow(Setting<?> setting) {
+        this.setting9 = setting;
     }
 
-    public abstract float render(float var1, float var2, float var3, float var4, float var5, float var6, float var7, boolean var8);
+    public abstract float render(float x, float var2, float var3, float x2, float y, float a, float scale, boolean var8);
 
-    public abstract boolean mouseClicked(float var1, float var2, int var3, float var4);
+    public abstract boolean mouseClicked(float x, float y, int boardKey, float scale);
 
-    public boolean mouseScrolled(float var1, float var2, float var3) {
+    public boolean mouseScrolled(float x, float y, float var3) {
         return false;
     }
 
@@ -30,7 +30,7 @@ public abstract class SettingRow {
         return this.lastHeight;
     }
 
-    public boolean mouseDragged(float var1, float var2, float var3) {
+    public boolean mouseDragged(float mx, float my, float scale) {
         return false;
     }
 
@@ -58,10 +58,10 @@ public abstract class SettingRow {
     }
 
     public Setting<?> getSetting() {
-        return this.setting;
+        return this.setting9;
     }
 
     public boolean isVisible() {
-        return this.setting != null && (this.setting.getVisible() == null || this.setting.getVisible().get());
+        return this.setting9 != null && (this.setting9.getVisible() == null || this.setting9.getVisible().get());
     }
 }

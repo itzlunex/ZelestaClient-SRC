@@ -24,16 +24,16 @@ public final class Gradient {
         return this.centerY;
     }
 
-    private Gradient(Gradient.Mode_v var1, int[] var2, float[] var3, float var4, float var5, float var6, float var7, float var8) {
+    private Gradient(Gradient.Mode_v type, int[] var2, float[] var3, float angle, float startServer, float minX, float centerY, float radius) {
         if (var2.length != 0 && var2.length <= 4) {
-            this.type = var1;
+            this.type = type;
             this.intValues = (int[])var2.clone();
             this.floatValues = (float[])var3.clone();
-            this.angle = var4;
-            this.startServer = var5;
-            this.minX = var6;
-            this.centerY = var7;
-            this.radius = var8;
+            this.angle = angle;
+            this.startServer = startServer;
+            this.minX = minX;
+            this.centerY = centerY;
+            this.radius = radius;
 
             for (int i = 0; i < var2.length; i++) {
                 float[] afloat = HudColors.toOklab(var2[i]);
@@ -59,8 +59,8 @@ public final class Gradient {
         return this.startServer;
     }
 
-    public static Gradient linear(float var0, int... var1) {
-        return new Gradient(Gradient.Mode_v.LINEAR, var1, priv_zbc(var1.length), var0, 0.0F, 0.5F, 0.5F, 1.0F);
+    public static Gradient linear(float angle, int... var1) {
+        return new Gradient(Gradient.Mode_v.LINEAR, var1, evenStops(var1.length), angle, 0.0F, 0.5F, 0.5F, 1.0F);
     }
 
     public float minX() {
@@ -71,7 +71,7 @@ public final class Gradient {
         return this.angle;
     }
 
-    private static float[] priv_zbc(int var0) {
+    private static float[] evenStops(int var0) {
         float[] afloat = new float[var0];
 
         for (int i = 0; i < var0; i++) {
@@ -81,38 +81,38 @@ public final class Gradient {
         return afloat;
     }
 
-    public Gradient spinning(float var1) {
-        return new Gradient(this.type, this.intValues, this.floatValues, this.angle, var1, this.minX, this.centerY, this.radius);
+    public Gradient spinning(float startServer) {
+        return new Gradient(this.type, this.intValues, this.floatValues, this.angle, startServer, this.minX, this.centerY, this.radius);
     }
 
-    public Gradient faded(float var1) {
-        if (var1 >= 1.0F) {
+    public Gradient faded(float alpha) {
+        if (alpha >= 1.0F) {
             return this;
         } else {
             int[] aint = new int[this.intValues.length];
 
             for (int i = 0; i < this.intValues.length; i++) {
-                aint[i] = HudColors.fade(this.intValues[i], var1);
+                aint[i] = HudColors.fade(this.intValues[i], alpha);
             }
 
             return new Gradient(this.type, aint, this.floatValues, this.angle, this.startServer, this.minX, this.centerY, this.radius);
         }
     }
 
-    public static Gradient radial(float var0, float var1, float var2, int... var3) {
-        return new Gradient(Gradient.Mode_v.RADIAL, var3, priv_zbc(var3.length), 0.0F, 0.0F, var0, var1, var2);
+    public static Gradient radial(float minX, float centerY, float radius, int... var3) {
+        return new Gradient(Gradient.Mode_v.RADIAL, var3, evenStops(var3.length), 0.0F, 0.0F, minX, centerY, radius);
     }
 
     public int getColor(int var1) {
         return this.intValues[var1];
     }
 
-    public static Gradient solid(int var0) {
-        return new Gradient(Gradient.Mode_v.SOLID, new int[]{var0}, new float[]{0.0F}, 0.0F, 0.0F, 0.5F, 0.5F, 1.0F);
+    public static Gradient solid(int tint) {
+        return new Gradient(Gradient.Mode_v.SOLID, new int[]{tint}, new float[]{0.0F}, 0.0F, 0.0F, 0.5F, 0.5F, 1.0F);
     }
 
-    public static Gradient conic(float var0, int... var1) {
-        return new Gradient(Gradient.Mode_v.CONIC, var1, priv_zbc(var1.length), var0, 0.0F, 0.5F, 0.5F, 1.0F);
+    public static Gradient conic(float angle, int... var1) {
+        return new Gradient(Gradient.Mode_v.CONIC, var1, evenStops(var1.length), angle, 0.0F, 0.5F, 0.5F, 1.0F);
     }
 
     public Gradient withStops(float... var1) {

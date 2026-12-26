@@ -17,9 +17,9 @@ public abstract class CameraMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$showOwnBody(CallbackInfoReturnable<Boolean> var1) {
+    private void zelesta$showOwnBody(CallbackInfoReturnable<Boolean> cir) {
         if (FreeCam.isActive()) {
-            var1.setReturnValue(true);
+            cir.setReturnValue(true);
         }
     }
 }

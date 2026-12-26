@@ -90,20 +90,20 @@ public final class Unnamed_Dcx {
     public static final String TAG = "#55";
     public static final String COPY = "#1";
 
-    private static void priv_isa(int var0, float var1, float var2, float var3, int var4) {
-        Identifier identifier = GuiIcons.icons();
-        GuiIcons.IconCell guiicons$iconcell = GuiIcons.iconCell(var0);
+    private static void drawIconCell(int var0, float centerX, float centerY, float width, int color) {
+        Identifier icons = GuiIcons.icons();
+        GuiIcons.IconCell iconCell = GuiIcons.iconCell(var0);
         Draw.texture(
-            identifier,
-            guiicons$iconcell.left(var1, var3),
-            guiicons$iconcell.top(var2, var3),
-            var3,
-            var3,
-            guiicons$iconcell.u0(),
-            guiicons$iconcell.v0(),
-            guiicons$iconcell.u1(),
-            guiicons$iconcell.v1(),
-            var4,
+            icons,
+            iconCell.left(centerX, width),
+            iconCell.top(centerY, width),
+            width,
+            width,
+            iconCell.u0(),
+            iconCell.v0(),
+            iconCell.u1(),
+            iconCell.v1(),
+            color,
             1.0F,
             0.0F,
             FilterMode.LINEAR,
@@ -111,53 +111,53 @@ public final class Unnamed_Dcx {
         );
     }
 
-    public static void chevron(float var0, float var1, float var2, float var3, int var4) {
+    public static void chevron(float var0, float centerY, float var2, float var3, int color) {
         float f = var2 * 0.33F;
         float f1 = var2 * 0.14F * var3;
-        float f2 = 0.075F * var2;
-        priv_usa(var0 - f, var1 - f1, var0, var1 + f1, f2, var4);
-        priv_usa(var0, var1 + f1, var0 + f, var1 - f1, f2, var4);
+        float radius = 0.075F * var2;
+        drawDottedLine(var0 - f, centerY - f1, var0, centerY + f1, radius, color);
+        drawDottedLine(var0, centerY + f1, var0 + f, centerY - f1, radius, color);
     }
 
-    private static void priv_usa(float var0, float var1, float var2, float var3, float var4, int var5) {
+    private static void drawDottedLine(float var0, float var1, float var2, float var3, float radius, int color) {
         for (int i = 0; i <= 6; i++) {
             float f = (float)i / 6.0F;
-            Draw.circle(var0 + (var2 - var0) * f, var1 + (var3 - var1) * f, var4, var5);
+            Draw.circle(var0 + (var2 - var0) * f, var1 + (var3 - var1) * f, radius, color);
         }
     }
 
     private Unnamed_Dcx() {
     }
 
-    public static void reset(float var0, float var1, float var2, int var3) {
-        priv_isa(2, var0, var1, var2, var3);
+    public static void reset(float centerX, float centerY, float size, int color) {
+        drawIconCell(2, centerX, centerY, size, color);
     }
 
-    public static void copy(float var0, float var1, float var2, int var3) {
-        priv_isa(1, var0, var1, var2, var3);
+    public static void copy(float centerX, float centerY, float size, int color) {
+        drawIconCell(1, centerX, centerY, size, color);
     }
 
-    public static void check(float var0, float var1, float var2, int var3) {
-        priv_isa(0, var0, var1, var2, var3);
+    public static void check(float centerX, float centerY, float size, int color) {
+        drawIconCell(0, centerX, centerY, size, color);
     }
 
-    public static void draw(String var0, float var1, float var2, float var3, int var4) {
-        char c0 = var0.charAt(0);
+    public static void draw(String icon, float centerX, float centerY, float size, int color) {
+        char c0 = icon.charAt(0);
         if (c0 == '#') {
-            priv_isa(Integer.parseInt(var0, 1, var0.length(), 10), var1, var2, var3, var4);
+            drawIconCell(Integer.parseInt(icon, 1, icon.length(), 10), centerX, centerY, size, color);
         } else {
-            FontRegistry.lucide.drawCentered(var0, var1, var2 - FontRegistry.lucide.getInkCenterY(var0, var3), var3, var4);
+            FontRegistry.lucide.drawCentered(icon, centerX, centerY - FontRegistry.lucide.getInkCenterY(icon, size), size, color);
         }
     }
 
-    public static void drawGradient(String var0, float var1, float var2, float var3, int var4, int var5) {
-        if (var4 != var5 && var0.charAt(0) != '#') {
-            FontRenderer fontrenderer = Client.get().render2D().getFontRenderer();
-            fontrenderer.setGradientEnd(var5);
-            draw(var0, var1, var2, var3, var4);
-            fontrenderer.setGradientEnd(0);
+    public static void drawGradient(String icon, float centerX, float centerY, float size, int color, int gradientEnd) {
+        if (color != gradientEnd && icon.charAt(0) != '#') {
+            FontRenderer fontRenderer = Client.get().render2D().getFontRenderer();
+            fontRenderer.setGradientEnd(gradientEnd);
+            draw(icon, centerX, centerY, size, color);
+            fontRenderer.setGradientEnd(0);
         } else {
-            draw(var0, var1, var2, var3, var4);
+            draw(icon, centerX, centerY, size, color);
         }
     }
 }

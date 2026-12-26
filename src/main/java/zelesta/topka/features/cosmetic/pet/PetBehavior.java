@@ -39,8 +39,8 @@ public abstract class PetBehavior implements IMinecraft {
     private static final int INT_VALUE_2 = 24;
     private static final double DOUBLE_VALUE_19 = 70.0;
     private static final int INT_VALUE_3 = 2;
-    private static final float FLOAT_VALUE = 0.0625F;
-    private static final float FLOAT_VALUE_2 = 1.25F;
+    private static final float FLOAT_VALUE_2 = 0.0625F;
+    private static final float FLOAT_VALUE_3 = 1.25F;
     private static final long LONG_VALUE = 4000L;
     private static final double DOUBLE_VALUE_20 = 1.8;
     private static final double DOUBLE_VALUE_21 = 0.42;
@@ -56,16 +56,16 @@ public abstract class PetBehavior implements IMinecraft {
     public final AngleTracker headPitch = this.channel(false);
     public final AngleTracker limbSwing = this.channel(false);
     public final AngleTracker limbSwingAmount = this.channel(false);
-    private final AngleTracker angleTracker = this.channel(false);
-    private final AngleTracker angleTracker2 = this.channel(false);
-    private final AngleTracker angleTracker3 = this.channel(false);
+    private final AngleTracker angleTracker13 = this.channel(false);
+    private final AngleTracker angleTracker14 = this.channel(false);
+    private final AngleTracker angleTracker15 = this.channel(false);
     private LivingEntity prey;
-    private PetBehavior.AttackPhase attackPhase = PetBehavior.AttackPhase.NONE;
+    private PetBehavior.AttackPhase none = PetBehavior.AttackPhase.NONE;
     private long longValue;
-    private long longValue2;
-    private long longValue3;
-    private long longValue4;
-    private boolean flag;
+    private long lastTime3;
+    private long maxValue;
+    private long lastTime4;
+    private boolean flag2;
     private Vec3d attachPoint = Vec3d.ZERO;
     public Vec3d pos;
     public Vec3d prevPos;
@@ -79,7 +79,7 @@ public abstract class PetBehavior implements IMinecraft {
     private int intValue3;
     private double doubleValue = 1.0;
     private int intValue4;
-    private boolean flag2;
+    private boolean flag3;
     public long nextRollAt;
 
     public void reset() {
@@ -94,174 +94,174 @@ public abstract class PetBehavior implements IMinecraft {
         this.intValue3 = 0;
         this.intValue4 = 0;
         this.prey = null;
-        this.attackPhase = PetBehavior.AttackPhase.NONE;
-        this.list.forEach(var0 -> var0.snap(0.0F));
+        this.none = PetBehavior.AttackPhase.NONE;
+        this.list.forEach(angleTracker -> angleTracker.snap(0.0F));
         this.bodyYaw.snap(mc.player == null ? 0.0F : mc.player.getYaw());
         this.nextRollAt = System.currentTimeMillis() + 1500L;
     }
 
     public AngleTracker channel(boolean var1) {
-        AngleTracker angletracker = new AngleTracker(var1);
-        this.list.add(angletracker);
-        return angletracker;
+        AngleTracker angleTracker = new AngleTracker(var1);
+        this.list.add(angleTracker);
+        return angleTracker;
     }
 
     public final void tick() {
-        AnimatedPet animatedpet = AnimatedPet.get();
-        if (mc.player != null && mc.world != null && animatedpet != null) {
+        AnimatedPet animatedPet = AnimatedPet.get();
+        if (mc.player != null && mc.world != null && animatedPet != null) {
             this.age++;
             this.list.forEach(AngleTracker::begin);
-            long i = System.currentTimeMillis();
-            Vec3d vec3d = mc.player.getEntityPos();
+            long now = System.currentTimeMillis();
+            Vec3d entityPos = mc.player.getEntityPos();
             if (this.pos == null) {
-                this.priv_mlu(vec3d);
-                this.nextRollAt = i + 1500L;
+                this.teleportBehindPlayer(entityPos);
+                this.nextRollAt = now + 1500L;
             }
 
             this.prevPos = this.pos;
-            if (this.pos.distanceTo(vec3d) > (double)animatedpet.maxDistance.getValue().floatValue()) {
-                this.priv_mlu(vec3d);
+            if (this.pos.distanceTo(entityPos) > (double)animatedPet.maxDistance.getValue().floatValue()) {
+                this.teleportBehindPlayer(entityPos);
                 this.onTeleport();
-                this.nextRollAt = i + 2000L;
+                this.nextRollAt = now + 2000L;
             }
 
-            this.behave(animatedpet, vec3d, i);
+            this.behave(animatedPet, entityPos, now);
             this.limbTick();
             this.motion = new Vec3d(this.motion.x * 0.86, 0.0, this.motion.z * 0.86);
         }
     }
 
-    public float getLatch(float var1) {
-        return this.angleTracker2.get(var1);
+    public float getLatch(float tickDelta) {
+        return this.angleTracker14.get(tickDelta);
     }
 
-    public void settle(long var1) {
-        this.nextRollAt = var1 + 2500L + this.random.nextLong(4000L);
+    public void settle(long now) {
+        this.nextRollAt = now + 2500L + this.random.nextLong(4000L);
     }
 
-    private boolean priv_elu(AnimatedPet var1, Vec3d var2, long var3) {
+    private boolean isPreyLost(AnimatedPet animatedPet, Vec3d pos, long now) {
         return this.prey == null
             || !this.prey.isAlive()
             || this.prey.isRemoved()
-            || var3 >= this.longValue
-            || this.prey.getEntityPos().distanceTo(var2) > (double)var1.biteRange.getValue().floatValue() + 4.0;
+            || now >= this.longValue
+            || this.prey.getEntityPos().distanceTo(pos) > (double)animatedPet.biteRange.getValue().floatValue() + 4.0;
     }
 
-    private void priv_glu(AnimatedPet var1, Vec3d var2, long var3) {
-        PetBehavior.LatchShape petbehavior$latchshape = this.latchShape();
-        float f = var1.scale.getValue();
-        Vec3d vec3d = new Vec3d(var2.x - this.pos.x, 0.0, var2.z - this.pos.z);
-        Vec3d vec3d1 = vec3d.lengthSquared() < 1.0E-4
+    private void tickLatched(AnimatedPet animatedPet, Vec3d entityPos, long now) {
+        PetBehavior.LatchShape latchShape = this.latchShape();
+        float scale = animatedPet.scale.getValue();
+        Vec3d vec = new Vec3d(entityPos.x - this.pos.x, 0.0, entityPos.z - this.pos.z);
+        Vec3d motion = vec.lengthSquared() < 1.0E-4
             ? new Vec3d(-Math.sin(Math.toRadians((double)this.bodyYaw.get())), 0.0, Math.cos(Math.toRadians((double)this.bodyYaw.get())))
-            : vec3d.normalize();
-        double d0 = (double)(this.prey.getHeight() * petbehavior$latchshape.heightFraction());
+            : vec.normalize();
+        double d0 = (double)(this.prey.getHeight() * latchShape.heightFraction());
         this.attachPoint = new Vec3d(
-            var2.x - vec3d1.x * (double)this.prey.getWidth() * 0.5,
-            var2.y + d0,
-            var2.z - vec3d1.z * (double)this.prey.getWidth() * 0.5
+            entityPos.x - motion.x * (double)this.prey.getWidth() * 0.5,
+            entityPos.y + d0,
+            entityPos.z - motion.z * (double)this.prey.getWidth() * 0.5
         );
-        double d1 = (double)(petbehavior$latchshape.hangLength() * 0.0625F * f);
-        double d2 = MathHelper.clamp((d0 - 0.03) / d1, -1.0, 1.0);
-        float f1 = MathHelper.clamp((float)Math.asin(d2) - petbehavior$latchshape.hangAngle(), 0.0F, petbehavior$latchshape.maxPitch());
-        this.angleTracker3.approach(f1, 0.35F);
-        double d3 = Math.max(var2.y, this.attachPoint.y - (double)(petbehavior$latchshape.pivotUp() * 0.0625F * f));
-        Vec3d vec3d2 = new Vec3d(
-            this.attachPoint.x - vec3d1.x * (double)petbehavior$latchshape.pivotForward() * 0.0625 * (double)f,
+        double d1 = (double)(latchShape.hangLength() * 0.0625F * scale);
+        double clamped = MathHelper.clamp((d0 - 0.03) / d1, -1.0, 1.0);
+        float clamped2 = MathHelper.clamp((float)Math.asin(clamped) - latchShape.hangAngle(), 0.0F, latchShape.maxPitch());
+        this.angleTracker15.approach(clamped2, 0.35F);
+        double d3 = Math.max(entityPos.y, this.attachPoint.y - (double)(latchShape.pivotUp() * 0.0625F * scale));
+        Vec3d zero = new Vec3d(
+            this.attachPoint.x - motion.x * (double)latchShape.pivotForward() * 0.0625 * (double)scale,
             d3,
-            this.attachPoint.z - vec3d1.z * (double)petbehavior$latchshape.pivotForward() * 0.0625 * (double)f
+            this.attachPoint.z - motion.z * (double)latchShape.pivotForward() * 0.0625 * (double)scale
         );
-        this.pos = lerpVec(this.pos, vec3d2, 0.55);
+        this.pos = lerpVec(this.pos, zero, 0.55);
         this.smoothVel = Vec3d.ZERO;
         this.motion = Vec3d.ZERO;
         this.velY = 0.0;
         this.onGround = false;
-        this.bodyYaw.approachAngle(yawOf(vec3d1), 0.5F);
+        this.bodyYaw.approachAngle(yawOf(motion), 0.5F);
         this.headYaw.approach(0.0F, 0.4F);
         this.headPitch.approach(0.0F, 0.4F);
-        if (var3 >= this.longValue4) {
-            this.longValue4 = var3 + 190L;
-            this.flag = true;
+        if (now >= this.lastTime4) {
+            this.lastTime4 = now + 190L;
+            this.flag2 = true;
         }
 
-        if (var3 >= this.longValue3) {
-            this.smoothVel = new Vec3d(-vec3d1.x * 0.18, 0.0, -vec3d1.z * 0.18);
+        if (now >= this.maxValue) {
+            this.smoothVel = new Vec3d(-motion.x * 0.18, 0.0, -motion.z * 0.18);
             this.velY = 0.18;
-            this.priv_ilu(PetBehavior.AttackPhase.DROP, var3, var3 + 650L);
+            this.setAttackPhase(PetBehavior.AttackPhase.DROP, now, now + 650L);
         }
     }
 
-    private double priv_ulu(Vec3d var1) {
-        double d0 = Math.hypot(var1.x - this.pos.x, var1.z - this.pos.z);
-        return d0 - (double)this.prey.getWidth() * 0.5;
+    private double distanceToPrey(Vec3d pos) {
+        double length = Math.hypot(pos.x - this.pos.x, pos.z - this.pos.z);
+        return length - (double)this.prey.getWidth() * 0.5;
     }
 
-    public abstract void behave(AnimatedPet var1, Vec3d var2, long var3);
+    public abstract void behave(AnimatedPet animatedPet, Vec3d entityPos, long now);
 
     public boolean isEngaged() {
-        return this.attackPhase != PetBehavior.AttackPhase.NONE;
+        return this.none != PetBehavior.AttackPhase.NONE;
     }
 
-    private void priv_olu(Vec3d var1, long var2) {
-        this.steer(this.heading(var1, 0.3), 0.3);
-        this.faceTowards(var1);
-        if (this.priv_ulu(var1) < 0.35) {
-            this.priv_ilu(PetBehavior.AttackPhase.LATCH, var2, var2 + 700L + this.random.nextLong(500L));
-            this.longValue4 = var2;
-        } else if (this.onGround && var2 - this.longValue2 > 200L || var2 >= this.longValue3) {
-            this.priv_ilu(PetBehavior.AttackPhase.CHASE, var2, Long.MAX_VALUE);
+    private void tickLeap(Vec3d pos, long now) {
+        this.steer(this.heading(pos, 0.3), 0.3);
+        this.faceTowards(pos);
+        if (this.distanceToPrey(pos) < 0.35) {
+            this.setAttackPhase(PetBehavior.AttackPhase.LATCH, now, now + 700L + this.random.nextLong(500L));
+            this.lastTime4 = now;
+        } else if (this.onGround && now - this.lastTime3 > 200L || now >= this.maxValue) {
+            this.setAttackPhase(PetBehavior.AttackPhase.CHASE, now, Long.MAX_VALUE);
         }
     }
 
-    private void priv_flu(Vec3d var1, long var2) {
+    private void tickDrop(Vec3d pos, long now) {
         this.steer(Vec3d.ZERO, 0.08);
-        this.faceTowards(var1);
-        if (this.onGround && var2 >= this.longValue3) {
-            this.priv_ilu(PetBehavior.AttackPhase.CHASE, var2, Long.MAX_VALUE);
+        this.faceTowards(pos);
+        if (this.onGround && now >= this.maxValue) {
+            this.setAttackPhase(PetBehavior.AttackPhase.CHASE, now, Long.MAX_VALUE);
         }
     }
 
-    public double moveSpeed(AnimatedPet var1, double var2) {
-        double d0 = var2 > 7.0 ? 0.46 : 0.34;
-        return d0 * (double)var1.speed.getValue().floatValue();
+    public double moveSpeed(AnimatedPet animatedPet, double distance) {
+        double d0 = distance > 7.0 ? 0.46 : 0.34;
+        return d0 * (double)animatedPet.speed.getValue().floatValue();
     }
 
-    public static Vec3d lerpVec(Vec3d var0, Vec3d var1, double var2) {
+    public static Vec3d lerpVec(Vec3d smoothVel, Vec3d zero, double var2) {
         return new Vec3d(
-            var0.x + (var1.x - var0.x) * var2,
-            var0.y + (var1.y - var0.y) * var2,
-            var0.z + (var1.z - var0.z) * var2
+            smoothVel.x + (zero.x - smoothVel.x) * var2,
+            smoothVel.y + (zero.y - smoothVel.y) * var2,
+            smoothVel.z + (zero.z - smoothVel.z) * var2
         );
     }
 
-    public float getLeap(float var1) {
-        return this.angleTracker.get(var1);
+    public float getLeap(float tickDelta) {
+        return this.angleTracker13.get(tickDelta);
     }
 
-    private static Vec3d priv_wlu(Vec3d var0, double var1) {
+    private static Vec3d rotateY(Vec3d vec, double var1) {
         double d0 = Math.toRadians(var1);
-        double d1 = Math.cos(d0);
-        double d2 = Math.sin(d0);
-        return new Vec3d(var0.x * d1 - var0.z * d2, 0.0, var0.x * d2 + var0.z * d1);
+        double cos = Math.cos(d0);
+        double sin = Math.sin(d0);
+        return new Vec3d(vec.x * cos - vec.z * sin, 0.0, vec.x * sin + vec.z * cos);
     }
 
     public Vec3d getPos() {
         return this.pos == null ? Vec3d.ZERO : this.pos;
     }
 
-    public Vec3d getPos(float var1) {
+    public Vec3d getPos(float tickDelta) {
         if (this.pos == null) {
             return Vec3d.ZERO;
         } else {
-            Vec3d vec3d = this.prevPos == null ? this.pos : this.prevPos;
+            Vec3d vec = this.prevPos == null ? this.pos : this.prevPos;
             return new Vec3d(
-                MathHelper.lerp((double)var1, vec3d.x, this.pos.x),
-                MathHelper.lerp((double)var1, vec3d.y, this.pos.y),
-                MathHelper.lerp((double)var1, vec3d.z, this.pos.z)
+                MathHelper.lerp((double)tickDelta, vec.x, this.pos.x),
+                MathHelper.lerp((double)tickDelta, vec.y, this.pos.y),
+                MathHelper.lerp((double)tickDelta, vec.z, this.pos.z)
             );
         }
     }
 
-    private static double priv_aalu(double var0) {
+    private static double jumpHeightFor(double var0) {
         double d0 = 0.0;
 
         for (double d1 = (var0 - 0.08) * 0.98; d1 > 0.0; d1 = (d1 - 0.08) * 0.98) {
@@ -275,10 +275,10 @@ public abstract class PetBehavior implements IMinecraft {
         return this.onGround;
     }
 
-    private static double priv_ylu(double var0) {
+    private static double jumpVelocityFor(double var0) {
         double d0 = 0.5;
 
-        while (priv_aalu(d0) < var0 && d0 < 0.75) {
+        while (jumpHeightFor(d0) < var0 && d0 < 0.75) {
             d0 += 0.02;
         }
 
@@ -292,40 +292,40 @@ public abstract class PetBehavior implements IMinecraft {
         int i = (int)Math.floor((double)(this.limbSwing.get() / (float) Math.PI));
         if (i != this.intValue4) {
             this.intValue4 = i;
-            this.flag2 = this.onGround && this.limbSwingAmount.get() > 0.2F;
+            this.flag3 = this.onGround && this.limbSwingAmount.get() > 0.2F;
         }
     }
 
-    public boolean isSolid(double var1, double var3, double var5) {
+    public boolean isSolid(double x, double var3, double z) {
         if (mc.world == null) {
             return false;
         } else {
-            BlockPos blockpos = BlockPos.ofFloored(var1, var3, var5);
-            VoxelShape voxelshape = mc.world.getBlockState(blockpos).getCollisionShape(mc.world, blockpos);
-            return !voxelshape.isEmpty() && var3 < (double)blockpos.getY() + voxelshape.getMax(Axis.Y) - 1.0E-4;
+            BlockPos pos = BlockPos.ofFloored(x, var3, z);
+            VoxelShape collisionShape = mc.world.getBlockState(pos).getCollisionShape(mc.world, pos);
+            return !collisionShape.isEmpty() && var3 < (double)pos.getY() + collisionShape.getMax(Axis.Y) - 1.0E-4;
         }
     }
 
-    private boolean priv_nlu(double var1, double var3, double var5) {
+    private boolean hasSpaceAt(double x, double y, double z) {
         return mc.world == null
             ? true
-            : !this.isSolid(var1, var3 + 0.1, var5)
-                && !this.isSolid(var1, var3 + 0.55, var5)
-                && !this.isSolid(var1 + 0.32, var3 + 0.1, var5 + 0.32)
-                && !this.isSolid(var1 - 0.32, var3 + 0.1, var5 - 0.32)
-                && !this.isSolid(var1 + 0.32, var3 + 0.1, var5 - 0.32)
-                && !this.isSolid(var1 - 0.32, var3 + 0.1, var5 + 0.32);
+            : !this.isSolid(x, y + 0.1, z)
+                && !this.isSolid(x, y + 0.55, z)
+                && !this.isSolid(x + 0.32, y + 0.1, z + 0.32)
+                && !this.isSolid(x - 0.32, y + 0.1, z - 0.32)
+                && !this.isSolid(x + 0.32, y + 0.1, z - 0.32)
+                && !this.isSolid(x - 0.32, y + 0.1, z + 0.32);
     }
 
-    private double priv_llu(double var1, double var3) {
-        double d0 = Math.hypot(var1, var3);
-        if (d0 < 1.0E-6) {
+    private double obstacleAhead(double x, double z) {
+        double length = Math.hypot(x, z);
+        if (length < 1.0E-6) {
             return -999.0;
         } else {
             double d1 = -999.0;
 
             for (double d2 = 0.4; d2 <= 0.72; d2 += 0.16) {
-                double d3 = this.priv_alv(this.pos.x + var1 / d0 * d2, this.pos.y, this.pos.z + var3 / d0 * d2, 2.0);
+                double d3 = this.groundHeightAt(this.pos.x + x / length * d2, this.pos.y, this.pos.z + z / length * d2, 2.0);
                 d1 = Math.max(d1, d3);
             }
 
@@ -333,13 +333,13 @@ public abstract class PetBehavior implements IMinecraft {
         }
     }
 
-    public static float yawOf(Vec3d var0) {
-        return (float)Math.toDegrees(Math.atan2(-var0.x, var0.z));
+    public static float yawOf(Vec3d motion) {
+        return (float)Math.toDegrees(Math.atan2(-motion.x, motion.z));
     }
 
-    private void priv_mlu(Vec3d var1) {
-        Vec3d vec3d = this.behindPlayer(var1, 1.2);
-        this.pos = this.priv_nlu(vec3d.x, vec3d.y, vec3d.z) ? vec3d : var1;
+    private void teleportBehindPlayer(Vec3d entityPos) {
+        Vec3d vec = this.behindPlayer(entityPos, 1.2);
+        this.pos = this.hasSpaceAt(vec.x, vec.y, vec.z) ? vec : entityPos;
         this.prevPos = this.pos;
         this.motion = Vec3d.ZERO;
         this.smoothVel = Vec3d.ZERO;
@@ -347,17 +347,17 @@ public abstract class PetBehavior implements IMinecraft {
         this.onGround = false;
     }
 
-    public void holdHead(float var1, float var2) {
-        this.headPitch.approach(var1, var2);
-        this.headYaw.approach(0.0F, var2);
+    public void holdHead(float target, float factor) {
+        this.headPitch.approach(target, factor);
+        this.headYaw.approach(0.0F, factor);
     }
 
-    private double priv_bblu(double var1, double var3, double var5) {
-        double d0 = this.priv_alv(var1, var3, var5, 1.0);
-        d0 = Math.max(d0, this.priv_alv(var1 + 0.24, var3, var5 + 0.24, 1.0));
-        d0 = Math.max(d0, this.priv_alv(var1 - 0.24, var3, var5 - 0.24, 1.0));
-        d0 = Math.max(d0, this.priv_alv(var1 + 0.24, var3, var5 - 0.24, 1.0));
-        return Math.max(d0, this.priv_alv(var1 - 0.24, var3, var5 + 0.24, 1.0));
+    private double groundHeightAround(double x, double y, double z) {
+        double d0 = this.groundHeightAt(x, y, z, 1.0);
+        d0 = Math.max(d0, this.groundHeightAt(x + 0.24, y, z + 0.24, 1.0));
+        d0 = Math.max(d0, this.groundHeightAt(x - 0.24, y, z - 0.24, 1.0));
+        d0 = Math.max(d0, this.groundHeightAt(x + 0.24, y, z - 0.24, 1.0));
+        return Math.max(d0, this.groundHeightAt(x - 0.24, y, z + 0.24, 1.0));
     }
 
     public void faceMotion() {
@@ -368,16 +368,16 @@ public abstract class PetBehavior implements IMinecraft {
         this.trackHead();
     }
 
-    private double priv_alv(double var1, double var3, double var5, double var7) {
+    private double groundHeightAt(double x, double y, double z, double var7) {
         if (mc.world == null) {
             return -999.0;
         } else {
             for (double d0 = -var7 - 0.25; d0 <= 4.0; d0 += 0.25) {
-                BlockPos blockpos = BlockPos.ofFloored(var1, var3 - d0 - 0.1, var5);
-                VoxelShape voxelshape = mc.world.getBlockState(blockpos).getCollisionShape(mc.world, blockpos);
-                if (!voxelshape.isEmpty()) {
-                    double d1 = (double)blockpos.getY() + voxelshape.getMax(Axis.Y);
-                    if (d1 <= var3 + var7 + 0.06 && !this.isSolid(var1, d1 + 0.1, var5) && !this.isSolid(var1, d1 + 0.55, var5)) {
+                BlockPos pos = BlockPos.ofFloored(x, y - d0 - 0.1, z);
+                VoxelShape collisionShape = mc.world.getBlockState(pos).getCollisionShape(mc.world, pos);
+                if (!collisionShape.isEmpty()) {
+                    double d1 = (double)pos.getY() + collisionShape.getMax(Axis.Y);
+                    if (d1 <= y + var7 + 0.06 && !this.isSolid(x, d1 + 0.1, z) && !this.isSolid(x, d1 + 0.55, z)) {
                         return d1;
                     }
                 }
@@ -401,32 +401,32 @@ public abstract class PetBehavior implements IMinecraft {
         return this.prey;
     }
 
-    public void engage(LivingEntity var1) {
+    public void engage(LivingEntity prey) {
         if (this.pos != null) {
-            long i = System.currentTimeMillis();
-            boolean flagx = this.attackPhase == PetBehavior.AttackPhase.NONE || this.prey != var1;
-            this.prey = var1;
-            this.longValue = i + 4000L;
+            long now = System.currentTimeMillis();
+            boolean flagx = this.none == PetBehavior.AttackPhase.NONE || this.prey != prey;
+            this.prey = prey;
+            this.longValue = now + 4000L;
             if (flagx) {
-                this.priv_ilu(PetBehavior.AttackPhase.CHASE, i, Long.MAX_VALUE);
+                this.setAttackPhase(PetBehavior.AttackPhase.CHASE, now, Long.MAX_VALUE);
                 this.onEngage();
             }
         }
     }
 
-    private void priv_plu(double var1) {
+    private void jump(double velY) {
         if (this.onGround) {
-            this.velY = var1;
+            this.velY = velY;
             this.onGround = false;
         }
     }
 
-    public void steer(Vec3d var1, double var2) {
-        this.steer(var1, var2, false);
+    public void steer(Vec3d zero, double var2) {
+        this.steer(zero, var2, false);
     }
 
-    public void steer(Vec3d var1, double var2, boolean var4) {
-        this.smoothVel = lerpVec(this.smoothVel, var1, var2);
+    public void steer(Vec3d zero, double var2, boolean var4) {
+        this.smoothVel = lerpVec(this.smoothVel, zero, var2);
         this.motion = new Vec3d(this.smoothVel.x, 0.0, this.smoothVel.z);
         this.moveHorizontal(var4);
         this.moveVertical(var4);
@@ -434,37 +434,37 @@ public abstract class PetBehavior implements IMinecraft {
 
     public void trackHead() {
         if (mc.player != null) {
-            Vec3d vec3d = mc.options.getPerspective().isFirstPerson() ? mc.player.getEyePos() : mc.gameRenderer.getCamera().getCameraPos();
-            Vec3d vec3d1 = this.pos.add(0.0, 0.55, 0.0);
-            double d0 = vec3d.x - vec3d1.x;
-            double d1 = vec3d.y - vec3d1.y;
-            double d2 = vec3d.z - vec3d1.z;
-            float f = (float)Math.toDegrees(Math.atan2(-d0, d2));
-            float f1 = (float)(-Math.toDegrees(Math.atan2(d1, Math.sqrt(d0 * d0 + d2 * d2))));
-            float f2 = MathHelper.wrapDegrees(this.bodyYaw.get() - f);
-            f2 = MathHelper.clamp(f2, -this.headYawLimit(), this.headYawLimit());
-            f1 = MathHelper.clamp(f1, -30.0F, 30.0F);
-            this.headYaw.approach(f2, 0.18F);
-            this.headPitch.approach(f1, 0.18F);
+            Vec3d vec = mc.options.getPerspective().isFirstPerson() ? mc.player.getEyePos() : mc.gameRenderer.getCamera().getCameraPos();
+            Vec3d vec2 = this.pos.add(0.0, 0.55, 0.0);
+            double deltaX = vec.x - vec2.x;
+            double deltaY = vec.y - vec2.y;
+            double deltaZ = vec.z - vec2.z;
+            float angle = (float)Math.toDegrees(Math.atan2(-deltaX, deltaZ));
+            float target = (float)(-Math.toDegrees(Math.atan2(deltaY, Math.sqrt(deltaX * deltaX + deltaZ * deltaZ))));
+            float target2 = MathHelper.wrapDegrees(this.bodyYaw.get() - angle);
+            target2 = MathHelper.clamp(target2, -this.headYawLimit(), this.headYawLimit());
+            target = MathHelper.clamp(target, -30.0F, 30.0F);
+            this.headYaw.approach(target2, 0.18F);
+            this.headPitch.approach(target, 0.18F);
         }
     }
 
     public void startJump() {
-        this.priv_plu(0.3);
+        this.jump(0.3);
     }
 
-    public Vec3d heading(Vec3d var1, double var2) {
-        Vec3d vec3d = new Vec3d(var1.x - this.pos.x, 0.0, var1.z - this.pos.z);
-        if (vec3d.lengthSquared() < 1.0E-6) {
+    public Vec3d heading(Vec3d pos, double var2) {
+        Vec3d vec = new Vec3d(pos.x - this.pos.x, 0.0, pos.z - this.pos.z);
+        if (vec.lengthSquared() < 1.0E-6) {
             return Vec3d.ZERO;
         } else {
-            Vec3d vec3d1 = vec3d.normalize();
-            return new Vec3d(vec3d1.x * var2, 0.0, vec3d1.z * var2);
+            Vec3d vec2 = vec.normalize();
+            return new Vec3d(vec2.x * var2, 0.0, vec2.z * var2);
         }
     }
 
-    public float getBodyYaw(float var1) {
-        return this.bodyYaw.get(var1);
+    public float getBodyYaw(float tickDelta) {
+        return this.bodyYaw.get(tickDelta);
     }
 
     public float getBodyYaw() {
@@ -473,58 +473,58 @@ public abstract class PetBehavior implements IMinecraft {
 
     public abstract PetBehavior.LatchShape latchShape();
 
-    private void priv_ilu(PetBehavior.AttackPhase var1, long var2, long var4) {
-        this.attackPhase = var1;
-        this.longValue2 = var2;
-        this.longValue3 = var4;
+    private void setAttackPhase(PetBehavior.AttackPhase attackPhase, long now, long maxValue) {
+        this.none = attackPhase;
+        this.lastTime3 = now;
+        this.maxValue = maxValue;
     }
 
-    private void priv_vlu(AnimatedPet var1, Vec3d var2, long var3) {
-        this.steer(this.heading(var2, this.moveSpeed(var1, 8.0) * 1.8), 0.3);
-        this.faceTowards(var2);
-        if (this.onGround && this.priv_ulu(var2) < 1.4 * (double)var1.scale.getValue().floatValue()) {
+    private void tickChase(AnimatedPet animatedPet, Vec3d pos, long now) {
+        this.steer(this.heading(pos, this.moveSpeed(animatedPet, 8.0) * 1.8), 0.3);
+        this.faceTowards(pos);
+        if (this.onGround && this.distanceToPrey(pos) < 1.4 * (double)animatedPet.scale.getValue().floatValue()) {
             this.velY = 0.42;
             this.onGround = false;
-            this.smoothVel = this.heading(var2, 0.3);
-            this.priv_ilu(PetBehavior.AttackPhase.LEAP, var3, var3 + 1200L);
+            this.smoothVel = this.heading(pos, 0.3);
+            this.setAttackPhase(PetBehavior.AttackPhase.LEAP, now, now + 1200L);
         }
     }
 
-    public float getHeadYaw(float var1) {
-        return this.headYaw.get(var1);
+    public float getHeadYaw(float tickDelta) {
+        return this.headYaw.get(tickDelta);
     }
 
     public Vec3d getSmoothVel() {
         return this.smoothVel;
     }
 
-    public boolean updateAttack(AnimatedPet var1, Vec3d var2, long var3) {
-        if (this.attackPhase != PetBehavior.AttackPhase.NONE && this.priv_elu(var1, var2, var3)) {
+    public boolean updateAttack(AnimatedPet animatedPet, Vec3d pos, long now) {
+        if (this.none != PetBehavior.AttackPhase.NONE && this.isPreyLost(animatedPet, pos, now)) {
             this.prey = null;
-            this.attackPhase = PetBehavior.AttackPhase.NONE;
-            this.settle(var3);
+            this.none = PetBehavior.AttackPhase.NONE;
+            this.settle(now);
         }
 
-        boolean flagx = this.attackPhase != PetBehavior.AttackPhase.NONE;
-        this.angleTracker.approach(!this.onGround && this.attackPhase != PetBehavior.AttackPhase.LATCH ? 1.0F : 0.0F, 0.35F);
-        this.angleTracker2.approach(this.attackPhase == PetBehavior.AttackPhase.LATCH ? 1.0F : 0.0F, 0.45F);
+        boolean flagx = this.none != PetBehavior.AttackPhase.NONE;
+        this.angleTracker13.approach(!this.onGround && this.none != PetBehavior.AttackPhase.LATCH ? 1.0F : 0.0F, 0.35F);
+        this.angleTracker14.approach(this.none == PetBehavior.AttackPhase.LATCH ? 1.0F : 0.0F, 0.45F);
         if (!flagx) {
-            this.angleTracker3.approach(0.0F, 0.3F);
+            this.angleTracker15.approach(0.0F, 0.3F);
             return false;
         } else {
-            Vec3d vec3d = this.prey.getEntityPos();
-            switch (this.attackPhase) {
+            Vec3d entityPos = this.prey.getEntityPos();
+            switch (this.none) {
                 case CHASE:
-                    this.priv_vlu(var1, vec3d, var3);
+                    this.tickChase(animatedPet, entityPos, now);
                     break;
                 case LEAP:
-                    this.priv_olu(vec3d, var3);
+                    this.tickLeap(entityPos, now);
                     break;
                 case LATCH:
-                    this.priv_glu(var1, vec3d, var3);
+                    this.tickLatched(animatedPet, entityPos, now);
                     break;
                 case DROP:
-                    this.priv_flu(vec3d, var3);
+                    this.tickDrop(entityPos, now);
             }
 
             return true;
@@ -535,47 +535,47 @@ public abstract class PetBehavior implements IMinecraft {
         if (this.motion.horizontalLength() > 0.015) {
             this.bodyYaw.approachAngle(yawOf(this.motion), 0.16F);
         } else if (mc.player != null) {
-            Vec3d vec3d = mc.player.getEntityPos().subtract(this.pos);
-            if (vec3d.horizontalLength() > 0.5) {
-                this.bodyYaw.approachAngle(yawOf(vec3d), 0.05F);
+            Vec3d motion = mc.player.getEntityPos().subtract(this.pos);
+            if (motion.horizontalLength() > 0.5) {
+                this.bodyYaw.approachAngle(yawOf(motion), 0.05F);
             }
         }
 
         this.trackHead();
     }
 
-    public float getHeadPitch(float var1) {
-        return this.headPitch.get(var1);
+    public float getHeadPitch(float tickDelta) {
+        return this.headPitch.get(tickDelta);
     }
 
-    public Vec3d followVelocity(AnimatedPet var1, Vec3d var2) {
-        Vec3d vec3d = this.followAnchor(var2);
-        double d0 = this.pos.distanceTo(vec3d);
-        double d1 = MathHelper.clamp((d0 - 0.4) / 1.1, 0.0, 1.0);
-        Vec3d vec3d1 = this.heading(vec3d, this.moveSpeed(var1, d0) * d1);
-        if (d0 < 0.8) {
+    public Vec3d followVelocity(AnimatedPet animatedPet, Vec3d entityPos) {
+        Vec3d pos = this.followAnchor(entityPos);
+        double distance = this.pos.distanceTo(pos);
+        double clamped = MathHelper.clamp((distance - 0.4) / 1.1, 0.0, 1.0);
+        Vec3d vec = this.heading(pos, this.moveSpeed(animatedPet, distance) * clamped);
+        if (distance < 0.8) {
             this.intValue3 = 0;
         }
 
         if (this.intValue2 > 0) {
             this.intValue2--;
-            return priv_wlu(vec3d1, this.doubleValue * 70.0);
+            return rotateY(vec, this.doubleValue * 70.0);
         } else {
-            boolean flagx = vec3d1.lengthSquared() > 0.0025 && this.motion.horizontalLength() < 0.02;
+            boolean flagx = vec.lengthSquared() > 0.0025 && this.motion.horizontalLength() < 0.02;
             this.intValue = flagx ? this.intValue + 1 : 0;
             if (this.intValue > 12) {
                 this.intValue = 0;
                 this.intValue2 = 24;
                 this.doubleValue = -this.doubleValue;
                 this.intValue3++;
-                if (this.intValue3 > 2 && this.pos.distanceTo(var2) > 3.0) {
-                    this.priv_mlu(var2);
+                if (this.intValue3 > 2 && this.pos.distanceTo(entityPos) > 3.0) {
+                    this.teleportBehindPlayer(entityPos);
                     this.intValue3 = 0;
                     this.intValue2 = 0;
                 }
             }
 
-            return vec3d1;
+            return vec;
         }
     }
 
@@ -584,59 +584,59 @@ public abstract class PetBehavior implements IMinecraft {
     }
 
     public void moveHorizontal(boolean var1) {
-        double d0 = this.motion.x;
-        double d1 = this.motion.z;
-        boolean flagx = this.isSolid(this.pos.x, this.pos.y + 0.2, this.pos.z);
-        if (!var1 && !flagx && !this.priv_nlu(this.pos.x + d0, this.pos.y, this.pos.z + d1)) {
-            double d2 = this.priv_llu(d0, d1);
+        double x = this.motion.x;
+        double z = this.motion.z;
+        boolean isSolid = this.isSolid(this.pos.x, this.pos.y + 0.2, this.pos.z);
+        if (!var1 && !isSolid && !this.hasSpaceAt(this.pos.x + x, this.pos.y, this.pos.z + z)) {
+            double d2 = this.obstacleAhead(x, z);
             if (d2 > this.pos.y + 1.0E-4) {
-                this.priv_plu(priv_ylu(d2 - this.pos.y + 0.3));
-                d0 = 0.0;
-                d1 = 0.0;
+                this.jump(jumpVelocityFor(d2 - this.pos.y + 0.3));
+                x = 0.0;
+                z = 0.0;
                 this.motion = Vec3d.ZERO;
-            } else if (this.priv_nlu(this.pos.x + d0, this.pos.y, this.pos.z)) {
-                d1 = 0.0;
+            } else if (this.hasSpaceAt(this.pos.x + x, this.pos.y, this.pos.z)) {
+                z = 0.0;
                 this.motion = new Vec3d(this.motion.x, 0.0, 0.0);
-            } else if (this.priv_nlu(this.pos.x, this.pos.y, this.pos.z + d1)) {
-                d0 = 0.0;
+            } else if (this.hasSpaceAt(this.pos.x, this.pos.y, this.pos.z + z)) {
+                x = 0.0;
                 this.motion = new Vec3d(0.0, 0.0, this.motion.z);
             } else {
-                d0 = 0.0;
-                d1 = 0.0;
+                x = 0.0;
+                z = 0.0;
                 this.motion = Vec3d.ZERO;
             }
         }
 
-        this.pos = new Vec3d(this.pos.x + d0, this.pos.y, this.pos.z + d1);
+        this.pos = new Vec3d(this.pos.x + x, this.pos.y, this.pos.z + z);
     }
 
-    public Vec3d openSpotNear(Vec3d var1, double var2) {
+    public Vec3d openSpotNear(Vec3d pos, double var2) {
         for (int i = 0; i < 10; i++) {
             float f = this.random.nextFloat() * 360.0F;
             double d0 = var2 * (0.7 + this.random.nextDouble() * 0.5);
-            double d1 = var1.x + Math.cos(Math.toRadians((double)f)) * d0;
-            double d2 = var1.z + Math.sin(Math.toRadians((double)f)) * d0;
-            if (this.priv_nlu(d1, var1.y, d2)) {
-                return new Vec3d(d1, var1.y, d2);
+            double x = pos.x + Math.cos(Math.toRadians((double)f)) * d0;
+            double z = pos.z + Math.sin(Math.toRadians((double)f)) * d0;
+            if (this.hasSpaceAt(x, pos.y, z)) {
+                return new Vec3d(x, pos.y, z);
             }
         }
 
         float f1 = this.random.nextFloat() * 360.0F;
         return new Vec3d(
-            var1.x + Math.cos(Math.toRadians((double)f1)) * var2, var1.y, var1.z + Math.sin(Math.toRadians((double)f1)) * var2
+            pos.x + Math.cos(Math.toRadians((double)f1)) * var2, pos.y, pos.z + Math.sin(Math.toRadians((double)f1)) * var2
         );
     }
 
     public boolean consumeStrike() {
-        boolean flagx = this.flag;
-        this.flag = false;
+        boolean flagx = this.flag2;
+        this.flag2 = false;
         return flagx;
     }
 
-    public void faceTowards(Vec3d var1) {
-        Vec3d vec3d = var1.subtract(this.pos);
-        if (vec3d.horizontalLength() > 0.05) {
-            this.bodyYaw.approachAngle(yawOf(vec3d), 0.3F);
+    public void faceTowards(Vec3d pos) {
+        Vec3d motion = pos.subtract(this.pos);
+        if (motion.horizontalLength() > 0.05) {
+            this.bodyYaw.approachAngle(yawOf(motion), 0.3F);
         }
 
         this.trackHead();
@@ -647,87 +647,87 @@ public abstract class PetBehavior implements IMinecraft {
     }
 
     public PetBehavior.AttackPhase getAttackPhase() {
-        return this.attackPhase;
+        return this.none;
     }
 
-    public float getLatchPitch(float var1) {
-        return this.angleTracker3.get(var1);
+    public float getLatchPitch(float tickDelta) {
+        return this.angleTracker15.get(tickDelta);
     }
 
     public double fixedHeight() {
         return Double.NaN;
     }
 
-    public float getLimbSwing(float var1) {
-        return this.limbSwing.get(var1);
+    public float getLimbSwing(float tickDelta) {
+        return this.limbSwing.get(tickDelta);
     }
 
-    public boolean idleRollDue(AnimatedPet var1, long var2) {
-        if (var2 < this.nextRollAt) {
+    public boolean idleRollDue(AnimatedPet animatedPet, long now) {
+        if (now < this.nextRollAt) {
             return false;
         } else {
-            this.nextRollAt = var2 + (long)(var1.idleInterval.getValue() * 1000.0F) + this.random.nextLong(4000L);
+            this.nextRollAt = now + (long)(animatedPet.idleInterval.getValue() * 1000.0F) + this.random.nextLong(4000L);
             return true;
         }
     }
 
     public void moveVertical(boolean var1) {
-        AnimatedPet animatedpet = AnimatedPet.get();
-        double d0 = this.priv_bblu(this.pos.x, this.pos.y, this.pos.z);
-        double d1 = (d0 > -900.0 ? d0 : mc.player.getY()) + (double)animatedpet.hoverHeight.getValue().floatValue();
-        double d2 = this.fixedHeight();
-        if (!Double.isNaN(d2)) {
-            d1 = d2;
+        AnimatedPet animatedPet = AnimatedPet.get();
+        double d0 = this.groundHeightAround(this.pos.x, this.pos.y, this.pos.z);
+        double y = (d0 > -900.0 ? d0 : mc.player.getY()) + (double)animatedPet.hoverHeight.getValue().floatValue();
+        double fixedHeight = this.fixedHeight();
+        if (!Double.isNaN(fixedHeight)) {
+            y = fixedHeight;
         }
 
         if (var1) {
-            this.pos = new Vec3d(this.pos.x, MathHelper.lerp(0.25, this.pos.y, d1), this.pos.z);
+            this.pos = new Vec3d(this.pos.x, MathHelper.lerp(0.25, this.pos.y, y), this.pos.z);
             this.velY = 0.0;
             this.onGround = true;
         } else {
             this.velY = (this.velY - 0.08) * 0.98;
-            double d3 = this.pos.y + this.velY;
-            if (this.velY > 0.0 && this.isSolid(this.pos.x, d3 + 0.6, this.pos.z)) {
+            double y2 = this.pos.y + this.velY;
+            if (this.velY > 0.0 && this.isSolid(this.pos.x, y2 + 0.6, this.pos.z)) {
                 this.velY = 0.0;
-                d3 = this.pos.y;
+                y2 = this.pos.y;
             }
 
-            this.onGround = d3 <= d1;
+            this.onGround = y2 <= y;
             if (this.onGround) {
-                d3 = d1;
+                y2 = y;
                 this.velY = 0.0;
             }
 
-            this.pos = new Vec3d(this.pos.x, d3, this.pos.z);
+            this.pos = new Vec3d(this.pos.x, y2, this.pos.z);
         }
     }
 
     public boolean consumeStep() {
-        boolean flagx = this.flag2;
-        this.flag2 = false;
+        boolean flagx = this.flag3;
+        this.flag3 = false;
         return flagx;
     }
 
-    public float getLimbSwingAmount(float var1) {
-        return this.limbSwingAmount.get(var1);
+    public float getLimbSwingAmount(float tickDelta) {
+        return this.limbSwingAmount.get(tickDelta);
     }
 
-    public Vec3d followAnchor(Vec3d var1) {
-        float f = (float)Math.toRadians((double)mc.player.getYaw());
+    public Vec3d followAnchor(Vec3d entityPos) {
+        float yaw = (float)Math.toRadians((double)mc.player.getYaw());
         double d0 = Math.sin((double)this.age * 0.008) * 0.9;
         double d1 = 0.9 + Math.sin((double)this.age * 0.005) * 0.3;
-        double d2 = -Math.sin((double)f) * d1 + Math.cos((double)f) * d0;
-        double d3 = Math.cos((double)f) * d1 + Math.sin((double)f) * d0;
-        return new Vec3d(var1.x + d2, var1.y, var1.z + d3);
+        double d2 = -Math.sin((double)yaw) * d1 + Math.cos((double)yaw) * d0;
+        double d3 = Math.cos((double)yaw) * d1 + Math.sin((double)yaw) * d0;
+        return new Vec3d(entityPos.x + d2, entityPos.y, entityPos.z + d3);
     }
 
     public float strideLength() {
         return 3.6F;
     }
 
-    public Vec3d behindPlayer(Vec3d var1, double var2) {
+    public Vec3d behindPlayer(Vec3d entityPos, double var2) {
         float f = (float)Math.toRadians((double)(mc.player.getYaw() + 140.0F));
-        return new Vec3d(var1.x + Math.cos((double)f) * var2, var1.y, var1.z + Math.sin((double)f) * var2);
+        return new Vec3d(entityPos.x + Math.cos((double)f) * var2, entityPos.y, entityPos.z + Math.sin((double)f) * var2);
     }
 
     @Environment(EnvType.CLIENT)

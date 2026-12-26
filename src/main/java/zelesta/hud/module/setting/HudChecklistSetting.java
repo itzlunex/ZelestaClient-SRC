@@ -12,19 +12,19 @@ import net.fabricmc.api.Environment;
 public class HudChecklistSetting extends HudSetting<String> {
     private final Supplier<List<Path>> supplier;
 
-    public HudChecklistSetting(String var1, Supplier<List<Path>> var2) {
-        super(var1, "");
-        this.supplier = var2;
+    public HudChecklistSetting(String text, Supplier<List<Path>> supplier) {
+        super(text, "");
+        this.supplier = supplier;
     }
 
-    public String sanitize(String var1) {
-        return var1 == null ? "" : var1;
+    public String sanitize(String text) {
+        return text == null ? "" : text;
     }
 
     @Override
-    public void fromJson(JsonElement var1) {
-        if (var1.isJsonPrimitive() && var1.getAsJsonPrimitive().isString()) {
-            this.setter(var1.getAsString());
+    public void fromJson(JsonElement jsonElement) {
+        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isString()) {
+            this.setter(jsonElement.getAsString());
         }
     }
 
@@ -34,15 +34,15 @@ public class HudChecklistSetting extends HudSetting<String> {
     }
 
     public Path isChecked() {
-        List<Path> list = this.logs();
+        List<Path> logs = this.logs();
 
-        for (Path path : list) {
-            if (path.getFileName().toString().equals(this.get())) {
-                return path;
+        for (Path log : logs) {
+            if (log.getFileName().toString().equals(this.get())) {
+                return log;
             }
         }
 
-        return list.isEmpty() ? null : list.getFirst();
+        return logs.isEmpty() ? null : logs.getFirst();
     }
 
     public List<Path> logs() {

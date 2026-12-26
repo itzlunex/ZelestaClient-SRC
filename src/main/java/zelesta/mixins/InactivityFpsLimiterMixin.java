@@ -32,9 +32,9 @@ public abstract class InactivityFpsLimiterMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$menuAtRefreshRate(CallbackInfoReturnable<Integer> var1) {
+    private void zelesta$menuAtRefreshRate(CallbackInfoReturnable<Integer> cir) {
         if (this.getLimitReason() == LimitReason.OUT_OF_LEVEL_MENU && (GlassWidgets.enabled() || BootManager.holdsMusic(this.client))) {
-            var1.setReturnValue(Math.min(this.maxFps, Math.max((Integer)var1.getReturnValue(), this.client.getWindow().getRefreshRate())));
+            cir.setReturnValue(Math.min(this.maxFps, Math.max((Integer)cir.getReturnValue(), this.client.getWindow().getRefreshRate())));
         }
     }
 }

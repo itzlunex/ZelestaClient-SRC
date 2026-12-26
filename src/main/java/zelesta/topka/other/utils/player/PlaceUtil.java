@@ -14,17 +14,17 @@ import zelesta.topka.other.utils.combat.CrystalUtil;
 
 @Environment(EnvType.CLIENT)
 public final class PlaceUtil implements IMinecraft {
-    public static boolean place(BlockPos var0, int var1, boolean var2, boolean var3) {
+    public static boolean place(BlockPos blockPos, int slot, boolean var2, boolean swing) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
-            BlockHitResult blockhitresult = CrystalUtil.buildPlacementHit(var0);
-            if (blockhitresult == null) {
+            BlockHitResult placementHit = CrystalUtil.buildPlacementHit(blockPos);
+            if (placementHit == null) {
                 return false;
             } else {
                 if (var2) {
-                    CrystalUtil.aimAt(blockhitresult.getPos());
+                    CrystalUtil.aimAt(placementHit.getPos());
                 }
 
-                return CrystalUtil.place(blockhitresult, var1, var3);
+                return CrystalUtil.place(placementHit, slot, swing);
             }
         } else {
             return false;
@@ -34,29 +34,29 @@ public final class PlaceUtil implements IMinecraft {
     private PlaceUtil() {
     }
 
-    public static void aimAt(Vec3d var0) {
+    public static void aimAt(Vec3d pos) {
         if (mc.player != null) {
-            Vec3d vec3d = var0.subtract(mc.player.getEyePos());
-            float f = (float)Math.toDegrees(Math.atan2(vec3d.z, vec3d.x)) - 90.0F;
-            float f1 = (float)MathHelper.clamp(
-                -Math.toDegrees(Math.atan2(vec3d.y, Math.hypot(vec3d.x, vec3d.z))), -90.0, 90.0
+            Vec3d vec = pos.subtract(mc.player.getEyePos());
+            float f = (float)Math.toDegrees(Math.atan2(vec.z, vec.x)) - 90.0F;
+            float clamped = (float)MathHelper.clamp(
+                -Math.toDegrees(Math.atan2(vec.y, Math.hypot(vec.x, vec.z))), -90.0, 90.0
             );
-            RotationComponent.update(new Rotation(MathHelper.wrapDegrees(f), f1), 180.0F, 180.0F, 0, 3);
+            RotationComponent.update(new Rotation(MathHelper.wrapDegrees(f), clamped), 180.0F, 180.0F, 0, 3);
         }
     }
 
-    public static Direction sideTowardsPlayer(BlockPos var0) {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = Vec3d.ofCenter(var0);
-        double d0 = vec3d.x - vec3d1.x;
-        double d1 = vec3d.y - vec3d1.y;
-        double d2 = vec3d.z - vec3d1.z;
-        if (Math.abs(d0) > Math.abs(d1) && Math.abs(d0) > Math.abs(d2)) {
-            return d0 > 0.0 ? Direction.EAST : Direction.WEST;
-        } else if (Math.abs(d2) > Math.abs(d1)) {
-            return d2 > 0.0 ? Direction.SOUTH : Direction.NORTH;
+    public static Direction sideTowardsPlayer(BlockPos pos) {
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d vec = Vec3d.ofCenter(pos);
+        double deltaX = eyePos.x - vec.x;
+        double deltaY = eyePos.y - vec.y;
+        double deltaZ = eyePos.z - vec.z;
+        if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > Math.abs(deltaZ)) {
+            return deltaX > 0.0 ? Direction.EAST : Direction.WEST;
+        } else if (Math.abs(deltaZ) > Math.abs(deltaY)) {
+            return deltaZ > 0.0 ? Direction.SOUTH : Direction.NORTH;
         } else {
-            return d1 > 0.0 ? Direction.UP : Direction.DOWN;
+            return deltaY > 0.0 ? Direction.UP : Direction.DOWN;
         }
     }
 }

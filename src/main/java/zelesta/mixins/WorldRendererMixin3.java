@@ -27,11 +27,11 @@ public class WorldRendererMixin3 {
             target = "Lnet/minecraft/client/gl/DynamicUniforms$ChunkSectionsValue;<init>(Lorg/joml/Matrix4fc;IIIFII)V"
         )
     )
-    private Matrix4fc zelesta$animateSection(Matrix4fc var1, @Local BuiltChunk var2) {
-        if (var1 instanceof Matrix4f matrix4f) {
-            ChunkAnimator.animate(var2, var2.getOrigin(), matrix4f);
+    private Matrix4fc zelesta$animateSection(Matrix4fc matrix4fc, @Local BuiltChunk builtChunk) {
+        if (matrix4fc instanceof Matrix4f matrix) {
+            ChunkAnimator.animate(builtChunk, builtChunk.getOrigin(), matrix);
         }
 
-        return var1;
+        return matrix4fc;
     }
 }

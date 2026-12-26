@@ -35,34 +35,34 @@ public final class Batch2D {
                 flag = true;
 
                 try {
-                    CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
+                    CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
-                    for (Batch2D.Owner batch2d$owner : ARRAY_LIST_3) {
-                        batch2d$owner.uploadBatch(commandencoder);
+                    for (Batch2D.Owner owner : ARRAY_LIST_3) {
+                        owner.uploadBatch(commandEncoder);
                     }
 
-                    RenderPass renderpass = priv_nrj(commandencoder);
+                    RenderPass pass = createPass(commandEncoder);
 
                     try {
-                        priv_mrj(renderpass);
-                    } catch (Throwable var11) {
-                        if (renderpass != null) {
+                        drawSegments(pass);
+                    } catch (Throwable throwable) {
+                        if (pass != null) {
                             try {
-                                renderpass.close();
-                            } catch (Throwable var10) {
-                                var11.addSuppressed(var10);
+                                pass.close();
+                            } catch (Throwable throwable2) {
+                                throwable.addSuppressed(throwable2);
                             }
                         }
 
-                        throw var11;
+                        throw throwable;
                     }
 
-                    if (renderpass != null) {
-                        renderpass.close();
+                    if (pass != null) {
+                        pass.close();
                     }
                 } finally {
-                    for (Batch2D.Owner batch2d$owner1 : ARRAY_LIST_3) {
-                        batch2d$owner1.dropDrawn();
+                    for (Batch2D.Owner owner : ARRAY_LIST_3) {
+                        owner.dropDrawn();
                     }
 
                     ARRAY_LIST_2.clear();
@@ -73,39 +73,39 @@ public final class Batch2D {
         }
     }
 
-    private static GpuBufferSlice priv_yrj() {
+    private static GpuBufferSlice writeTransforms() {
         return RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
     }
 
-    private static RenderPass priv_nrj(CommandEncoder var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        GpuBufferSlice gpubufferslice = priv_yrj();
-        RenderPass renderpass = var0.createRenderPass(
+    private static RenderPass createPass(CommandEncoder commandEncoder) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        GpuBufferSlice writeTransforms = writeTransforms();
+        RenderPass renderPass = commandEncoder.createRenderPass(
             () -> "client:2d_batch",
-            minecraftclient.getFramebuffer().getColorAttachmentView(),
+            client.getFramebuffer().getColorAttachmentView(),
             OptionalInt.empty(),
-            minecraftclient.getFramebuffer().getDepthAttachmentView(),
+            client.getFramebuffer().getDepthAttachmentView(),
             OptionalDouble.empty()
         );
-        RenderSystem.bindDefaultUniforms(renderpass);
-        renderpass.setUniform("DynamicTransforms", gpubufferslice);
-        return renderpass;
+        RenderSystem.bindDefaultUniforms(renderPass);
+        renderPass.setUniform("DynamicTransforms", writeTransforms);
+        return renderPass;
     }
 
-    private static void priv_mrj(RenderPass var0) {
+    private static void drawSegments(RenderPass pass) {
         int[] aint = null;
 
-        for (Batch2D.Data_ea batch2d$data_ea : ARRAY_LIST_2) {
-            if (batch2d$data_ea.scissor() != aint) {
-                aint = batch2d$data_ea.scissor();
-                RenderStateGuard.apply(var0, aint);
+        for (Batch2D.Data_ea data : ARRAY_LIST_2) {
+            if (data.scissor() != aint) {
+                aint = data.scissor();
+                RenderStateGuard.apply(pass, aint);
             }
 
-            batch2d$data_ea.owner().drawSegment(var0, batch2d$data_ea.count());
+            data.owner().drawSegment(pass, data.count());
         }
 
         if (aint != null) {
-            var0.disableScissor();
+            pass.disableScissor();
         }
     }
 
@@ -116,73 +116,73 @@ public final class Batch2D {
         return enabled;
     }
 
-    public static void register(Batch2D.Owner var0) {
-        if (!ARRAY_LIST.contains(var0)) {
-            ARRAY_LIST.add(var0);
+    public static void register(Batch2D.Owner owner) {
+        if (!ARRAY_LIST.contains(owner)) {
+            ARRAY_LIST.add(owner);
         }
     }
 
-    public static void setEnabled(boolean var0) {
-        if (!var0 && enabled) {
+    public static void setEnabled(boolean enabled2) {
+        if (!enabled2 && enabled) {
             flushPending();
         }
 
-        enabled = var0;
+        enabled = enabled2;
     }
 
-    public static void drawImmediate(Batch2D.Owner var0, boolean var1) {
+    public static void drawImmediate(Batch2D.Owner owner, boolean var1) {
         if (enabled) {
-            register(var0);
+            register(owner);
         } else {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (minecraftclient != null && minecraftclient.getFramebuffer() != null) {
-                CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client != null && client.getFramebuffer() != null) {
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
                 if (var1) {
-                    var0.uploadBatch(commandencoder);
+                    owner.uploadBatch(commandEncoder);
                 }
 
-                GpuBufferSlice gpubufferslice = priv_yrj();
+                GpuBufferSlice writeTransforms = writeTransforms();
 
                 try {
-                    RenderPass renderpass = commandencoder.createRenderPass(
+                    RenderPass renderPass = commandEncoder.createRenderPass(
                         () -> "client:2d_immediate",
-                        minecraftclient.getFramebuffer().getColorAttachmentView(),
+                        client.getFramebuffer().getColorAttachmentView(),
                         OptionalInt.empty(),
-                        minecraftclient.getFramebuffer().getDepthAttachmentView(),
+                        client.getFramebuffer().getDepthAttachmentView(),
                         OptionalDouble.empty()
                     );
 
                     try {
-                        RenderStateGuard.apply(renderpass);
-                        RenderSystem.bindDefaultUniforms(renderpass);
-                        renderpass.setUniform("DynamicTransforms", gpubufferslice);
-                        var0.drawBatch(renderpass);
-                    } catch (Throwable var13) {
-                        if (renderpass != null) {
+                        RenderStateGuard.apply(renderPass);
+                        RenderSystem.bindDefaultUniforms(renderPass);
+                        renderPass.setUniform("DynamicTransforms", writeTransforms);
+                        owner.drawBatch(renderPass);
+                    } catch (Throwable throwable) {
+                        if (renderPass != null) {
                             try {
-                                renderpass.close();
-                            } catch (Throwable var12) {
-                                var13.addSuppressed(var12);
+                                renderPass.close();
+                            } catch (Throwable throwable2) {
+                                throwable.addSuppressed(throwable2);
                             }
                         }
 
-                        throw var13;
+                        throw throwable;
                     }
 
-                    if (renderpass != null) {
-                        renderpass.close();
+                    if (renderPass != null) {
+                        renderPass.close();
                     }
                 } finally {
-                    var0.discardBatch();
+                    owner.discardBatch();
                 }
             } else {
-                var0.discardBatch();
+                owner.discardBatch();
             }
         }
     }
 
-    public static void drawImmediate(Batch2D.Owner var0) {
-        drawImmediate(var0, true);
+    public static void drawImmediate(Batch2D.Owner owner) {
+        drawImmediate(owner, true);
     }
 
     public static void barrier() {
@@ -197,21 +197,21 @@ public final class Batch2D {
                 }
 
                 ARRAY_LIST.sort(COMPARATOR);
-                int[] aint = RenderStateGuard.current();
+                int[] current = RenderStateGuard.current();
                 boolean flagx = false;
 
                 for (int k = 0; k < i; k++) {
-                    Batch2D.Owner batch2d$owner = ARRAY_LIST.get(k);
-                    int l = batch2d$owner.takeSegment();
-                    if (l > 0) {
-                        ARRAY_LIST_2.add(new Batch2D.Data_ea(batch2d$owner, l, aint));
+                    Batch2D.Owner owner = ARRAY_LIST.get(k);
+                    int takeSegment = owner.takeSegment();
+                    if (takeSegment > 0) {
+                        ARRAY_LIST_2.add(new Batch2D.Data_ea(owner, takeSegment, current));
                     }
 
-                    if (!ARRAY_LIST_3.contains(batch2d$owner)) {
-                        ARRAY_LIST_3.add(batch2d$owner);
+                    if (!ARRAY_LIST_3.contains(owner)) {
+                        ARRAY_LIST_3.add(owner);
                     }
 
-                    flagx |= batch2d$owner.segmentsFull();
+                    flagx |= owner.segmentsFull();
                 }
 
                 ARRAY_LIST.clear();
@@ -224,51 +224,51 @@ public final class Batch2D {
 
     public static void flushPending() {
         if (!flag) {
-            for (Batch2D.Owner batch2d$owner : ARRAY_LIST_3) {
-                register(batch2d$owner);
+            for (Batch2D.Owner owner : ARRAY_LIST_3) {
+                register(owner);
             }
 
             int i1 = ARRAY_LIST.size();
             if (i1 != 0) {
-                MinecraftClient minecraftclient = MinecraftClient.getInstance();
-                if (minecraftclient != null && minecraftclient.getFramebuffer() != null) {
+                MinecraftClient client = MinecraftClient.getInstance();
+                if (client != null && client.getFramebuffer() != null) {
                     ARRAY_LIST.sort(COMPARATOR);
                     flag = true;
 
                     try {
-                        CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
+                        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                         for (int j = 0; j < i1; j++) {
-                            ARRAY_LIST.get(j).uploadBatch(commandencoder);
+                            ARRAY_LIST.get(j).uploadBatch(commandEncoder);
                         }
 
                         boolean var17 = false  ;
 
                         try {
                             var17 = true;
-                            RenderPass var25 = priv_nrj(commandencoder);
+                            RenderPass pass = createPass(commandEncoder);
 
                             try {
-                                priv_mrj(var25);
-                                RenderStateGuard.apply(var25);
+                                drawSegments(pass);
+                                RenderStateGuard.apply(pass);
 
                                 for (int k = 0; k < i1; k++) {
-                                    ARRAY_LIST.get(k).drawBatch(var25);
+                                    ARRAY_LIST.get(k).drawBatch(pass);
                                 }
-                            } catch (Throwable var19) {
-                                if (var25 != null) {
+                            } catch (Throwable throwable) {
+                                if (pass != null) {
                                     try {
-                                        var25.close();
-                                    } catch (Throwable var18) {
-                                        var19.addSuppressed(var18);
+                                        pass.close();
+                                    } catch (Throwable throwable2) {
+                                        throwable.addSuppressed(throwable2);
                                     }
                                 }
 
-                                throw var19;
+                                throw throwable;
                             }
 
-                            if (var25 != null) {
-                                var25.close();
+                            if (pass != null) {
+                                pass.close();
                                 var17 = false;
                             } else {
                                 var17 = false;
@@ -321,7 +321,7 @@ public final class Batch2D {
         default void dropDrawn() {
         }
 
-        void drawBatch(RenderPass var1);
+        void drawBatch(RenderPass renderPass);
 
         default boolean segmented() {
             return false;
@@ -331,10 +331,10 @@ public final class Batch2D {
             return false;
         }
 
-        default void drawSegment(RenderPass var1, int var2) {
+        default void drawSegment(RenderPass pass, int var2) {
         }
 
-        void uploadBatch(CommandEncoder var1);
+        void uploadBatch(CommandEncoder commandEncoder);
 
         void discardBatch();
 

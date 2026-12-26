@@ -13,10 +13,10 @@ public final class ItemsHudModule extends HudElement implements Dockable {
     private final WatermarkModule watermarkModule;
     private final String itemKey;
 
-    public ItemsHudModule(WatermarkModule var1, String var2) {
-        super(idFor(var2), false, HudAnchor.TOP_LEFT, 8.0F, 38.0F);
-        this.watermarkModule = var1;
-        this.itemKey = var2;
+    public ItemsHudModule(WatermarkModule watermarkModule, String itemKey) {
+        super(idFor(itemKey), false, HudAnchor.TOP_LEFT, 8.0F, 38.0F);
+        this.watermarkModule = watermarkModule;
+        this.itemKey = itemKey;
     }
 
     @Override
@@ -25,13 +25,13 @@ public final class ItemsHudModule extends HudElement implements Dockable {
     }
 
     @Override
-    public void render(HudContext var1, float var2, float var3) {
-        this.watermarkModule.drawChip(var1, this.itemKey, var2);
+    public void render(HudContext context, float innerWidth, float contentHeight) {
+        this.watermarkModule.drawChip(context, this.itemKey, innerWidth);
     }
 
     @Override
-    public Measure measure(HudContext var1) {
-        return new Measure(this.watermarkModule.chipWidth(var1, this.itemKey), 22.0F);
+    public Measure measure(HudContext context) {
+        return new Measure(this.watermarkModule.chipWidth(context, this.itemKey), 22.0F);
     }
 
     @Override
@@ -40,16 +40,16 @@ public final class ItemsHudModule extends HudElement implements Dockable {
     }
 
     @Override
-    public String dockText(HudContext var1) {
-        return this.watermarkModule.itemText(var1, this.itemKey);
+    public String dockText(HudContext hud) {
+        return this.watermarkModule.itemText(hud, this.itemKey);
     }
 
     public String itemKey() {
         return this.itemKey;
     }
 
-    public static String idFor(String var0) {
-        return "watermark_" + var0;
+    public static String idFor(String itemKey) {
+        return "watermark_" + itemKey;
     }
 
     @Override

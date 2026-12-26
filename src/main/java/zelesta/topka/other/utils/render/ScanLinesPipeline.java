@@ -27,9 +27,9 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class ScanLinesPipeline {
-    private static final Identifier IDENTIFIER = Identifier.of("client", "pipeline/scanlines");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "core/scanlines");
-    private static final Identifier IDENTIFIER_3 = Identifier.of("client", "core/scanlines");
+    private static final Identifier SCANLINES = Identifier.of("client", "pipeline/scanlines");
+    private static final Identifier SCANLINES_2 = Identifier.of("client", "core/scanlines");
+    private static final Identifier SCANLINES_3 = Identifier.of("client", "core/scanlines");
     private static final Vector3f VECTOR3F = new Vector3f(0.0F, 0.0F, 0.0F);
     private static final Matrix4f MATRIX4F = new Matrix4f();
     private static final Vector4f VECTOR4F = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -37,9 +37,9 @@ public class ScanLinesPipeline {
     private static final int INT_VALUE = 64;
     private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
-            .withLocation(IDENTIFIER)
-            .withVertexShader(IDENTIFIER_2)
-            .withFragmentShader(IDENTIFIER_3)
+            .withLocation(SCANLINES)
+            .withVertexShader(SCANLINES_2)
+            .withFragmentShader(SCANLINES_3)
             .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
             .withUniform("ScanLinesData", UniformType.UNIFORM_BUFFER)
             .withBlend(BlendFunction.TRANSLUCENT)
@@ -48,20 +48,20 @@ public class ScanLinesPipeline {
             .withCull(false)
             .build()
     );
-    private GpuBuffer gpuBuffer;
-    private GpuBuffer gpuBuffer2;
+    private GpuBuffer buffer;
+    private GpuBuffer buffer2;
     private ByteBuffer byteBuffer;
     private boolean flag;
 
     public void close() {
-        if (this.gpuBuffer != null) {
-            this.gpuBuffer.close();
-            this.gpuBuffer = null;
+        if (this.buffer != null) {
+            this.buffer.close();
+            this.buffer = null;
         }
 
-        if (this.gpuBuffer2 != null) {
-            this.gpuBuffer2.close();
-            this.gpuBuffer2 = null;
+        if (this.buffer2 != null) {
+            this.buffer2.close();
+            this.buffer2 = null;
         }
 
         if (this.byteBuffer != null) {
@@ -74,14 +74,14 @@ public class ScanLinesPipeline {
 
     public void draw(float var1, float var2, float var3, int var4, float var5, float var6, float var7, float var8, float var9) {
         if (!(var3 <= 0.01F) && !(var1 <= 0.0F) && !(var2 <= 0.0F) && !(var5 <= 0.0F)) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (minecraftclient.getFramebuffer() != null) {
-                this.priv_bbsj();
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.getFramebuffer() != null) {
+                this.ensureInitialized();
                 Batch2D.flushPending();
                 float f = (float)(System.currentTimeMillis() % (long)Math.max(1.0F, var8)) / Math.max(1.0F, var8);
                 this.byteBuffer.clear();
-                this.byteBuffer.putFloat((float)minecraftclient.getWindow().getFramebufferWidth() / 2.0F);
-                this.byteBuffer.putFloat((float)minecraftclient.getWindow().getFramebufferHeight() / 2.0F);
+                this.byteBuffer.putFloat((float)client.getWindow().getFramebufferWidth() / 2.0F);
+                this.byteBuffer.putFloat((float)client.getWindow().getFramebufferHeight() / 2.0F);
                 this.byteBuffer.putFloat(var1);
                 this.byteBuffer.putFloat(var2);
                 this.byteBuffer.putFloat(var5);
@@ -97,62 +97,62 @@ public class ScanLinesPipeline {
                 this.byteBuffer.putFloat(0.0F);
                 this.byteBuffer.putFloat(0.0F);
                 this.byteBuffer.flip();
-                this.priv_ask(minecraftclient);
+                this.render(client);
             }
         }
     }
 
-    private void priv_bbsj() {
+    private void ensureInitialized() {
         if (!this.flag) {
             this.byteBuffer = MemoryUtil.memAlloc(64);
-            ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-            bytebuffer.putInt(0);
-            bytebuffer.flip();
-            this.gpuBuffer2 = RenderSystem.getDevice().createBuffer(() -> "client:scanlines_dummy_vertex", 32, bytebuffer);
-            MemoryUtil.memFree(bytebuffer);
+            ByteBuffer buffer = MemoryUtil.memAlloc(4);
+            buffer.putInt(0);
+            buffer.flip();
+            this.buffer2 = RenderSystem.getDevice().createBuffer(() -> "client:scanlines_dummy_vertex", 32, buffer);
+            MemoryUtil.memFree(buffer);
             this.flag = true;
         }
     }
 
-    private void priv_ask(MinecraftClient var1) {
+    private void render(MinecraftClient client) {
         int i = this.byteBuffer.remaining();
-        if (this.gpuBuffer == null || this.gpuBuffer.size() < (long)i) {
-            if (this.gpuBuffer != null) {
-                this.gpuBuffer.close();
+        if (this.buffer == null || this.buffer.size() < (long)i) {
+            if (this.buffer != null) {
+                this.buffer.close();
             }
 
-            this.gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:scanlines_uniform", 136, (long)i);
+            this.buffer = RenderSystem.getDevice().createBuffer(() -> "client:scanlines_uniform", 136, (long)i);
         }
 
-        CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-        commandencoder.writeToBuffer(this.gpuBuffer.slice(), this.byteBuffer);
-        GpuBufferSlice gpubufferslice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
-        RenderPass renderpass = commandencoder.createRenderPass(
-            () -> "client:scanlines_pass", var1.getFramebuffer().getColorAttachmentView(), OptionalInt.empty(), var1.getFramebuffer().getDepthAttachmentView(), OptionalDouble.empty()
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        commandEncoder.writeToBuffer(this.buffer.slice(), this.byteBuffer);
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
+        RenderPass renderPass = commandEncoder.createRenderPass(
+            () -> "client:scanlines_pass", client.getFramebuffer().getColorAttachmentView(), OptionalInt.empty(), client.getFramebuffer().getDepthAttachmentView(), OptionalDouble.empty()
         );
 
         try {
-            RenderStateGuard.apply(renderpass);
-            renderpass.setPipeline(RENDER_PIPELINE);
-            renderpass.setVertexBuffer(0, this.gpuBuffer2);
-            RenderSystem.bindDefaultUniforms(renderpass);
-            renderpass.setUniform("DynamicTransforms", gpubufferslice);
-            renderpass.setUniform("ScanLinesData", this.gpuBuffer);
-            renderpass.draw(0, 6);
-        } catch (Throwable var9) {
-            if (renderpass != null) {
+            RenderStateGuard.apply(renderPass);
+            renderPass.setPipeline(RENDER_PIPELINE);
+            renderPass.setVertexBuffer(0, this.buffer2);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.setUniform("ScanLinesData", this.buffer);
+            renderPass.draw(0, 6);
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var8) {
-                    var9.addSuppressed(var8);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var9;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 }

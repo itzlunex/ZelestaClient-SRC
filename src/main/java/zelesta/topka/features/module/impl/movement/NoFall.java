@@ -49,12 +49,12 @@ import zelesta.topka.other.utils.player.InventoryUtil;
 )
 @Environment(EnvType.CLIENT)
 public class NoFall extends Module {
-    private static final double DOUBLE_VALUE = 0.05;
-    private static final double DOUBLE_VALUE_2 = 0.25;
-    private static final double DOUBLE_VALUE_3 = 5.5;
-    private static final int INT_VALUE = 12;
-    private static final int INT_VALUE_2 = 2;
-    private static final int INT_VALUE_3 = 4;
+    private static final double DOUBLE_VALUE_74 = 0.05;
+    private static final double DOUBLE_VALUE_75 = 0.25;
+    private static final double DOUBLE_VALUE_76 = 5.5;
+    private static final int INT_VALUE_54 = 12;
+    private static final int INT_VALUE_55 = 2;
+    private static final int INT_VALUE_56 = 4;
     private final ModeSetting mode = new ModeSetting(this, "Mode", "Packet", "Items", "Umgrimaxxing", "FunTime", "Grim Old", "Grim", "HolyWorld");
     private final NumberSetting triggerDistance = new NumberSetting(this, "Trigger distance", 2.5F, 1.0F, 10.0F, 0.1F)
         .setVisible(() -> !this.mode.is("Umgrimaxxing") && !this.mode.is("Grim"));
@@ -64,142 +64,142 @@ public class NoFall extends Module {
     private final BooleanSetting powderSnowBucket = new BooleanSetting(this, "Powder snow bucket", true).setVisible(() -> this.mode.is("Items"));
     private final BooleanSetting retrieveBucket = new BooleanSetting(this, "Retrieve bucket", true)
         .setVisible(() -> this.mode.is("Items") && this.waterBucket.getValue());
-    private final StopwatchTimer stopwatchTimer = new StopwatchTimer();
-    private boolean flag;
-    private boolean flag2;
-    private int intValue;
-    private boolean flag3;
-    private boolean flag4;
-    private double doubleValue;
-    private double doubleValue2;
-    private int intValue2 = -1;
-    private boolean flag5;
-    private boolean flag6;
-    private int intValue3;
-    private int intValue4;
-    private boolean flag7;
-    private boolean flag8;
+    private final StopwatchTimer stopwatchTimer8 = new StopwatchTimer();
+    private boolean flag64;
+    private boolean flag65;
+    private int intValue53;
+    private boolean flag66;
+    private boolean flag67;
+    private double fallDistance;
+    private double doubleValue11;
+    private int intValue54 = -1;
+    private boolean flag68;
+    private boolean flag69;
+    private int intValue55;
+    private int intValue56;
+    private boolean flag70;
+    private boolean isOnGround;
 
     public static NoFall get() {
         return Modules.get(NoFall.class);
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
-        if (this.mode.is("Umgrimaxxing") && (this.flag3 || this.flag4)) {
-            var1.cancel();
-            if (this.flag4) {
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
+        if (this.mode.is("Umgrimaxxing") && (this.flag66 || this.flag67)) {
+            moveInputEvent.cancel();
+            if (this.flag67) {
                 this.setEnabled(false);
             }
         }
     }
 
     @Subscribe
-    public void onMotion(MotionEvent var1) {
+    public void onMotion(MotionEvent motionEvent) {
         if (mc.player != null) {
             if (this.mode.is("Grim")) {
-                if (this.intValue2 >= 0) {
-                    var1.cancel();
-                } else if (this.priv_vfm()) {
-                    this.priv_gfm();
+                if (this.intValue54 >= 0) {
+                    motionEvent.cancel();
+                } else if (this.isSafelyGrounded()) {
+                    this.sendGroundSpoof();
                 }
             } else if (this.mode.is("Umgrimaxxing")) {
                 if (mc.player.getAbilities().flying || mc.player.isGliding()) {
-                    this.intValue = 0;
+                    this.intValue53 = 0;
                 } else if (!mc.player.isOnGround()) {
-                    this.intValue++;
-                } else if (mc.player.verticalCollision && this.intValue > 0) {
-                    Vec3d vec3d = mc.player.getVelocity();
-                    if (vec3d.x == 0.0 && vec3d.z == 0.0) {
-                        this.flag3 = true;
+                    this.intValue53++;
+                } else if (mc.player.verticalCollision && this.intValue53 > 0) {
+                    Vec3d velocity = mc.player.getVelocity();
+                    if (velocity.x == 0.0 && velocity.z == 0.0) {
+                        this.flag66 = true;
                         return;
                     }
 
                     mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_FALL_FLYING));
-                    this.intValue = 0;
+                    this.intValue53 = 0;
                 }
             }
         }
     }
 
     @Subscribe
-    public void onInput(InputEvent var1) {
-        if (this.flag8) {
-            var1.setJumping(true);
-            this.flag8 = false;
+    public void onInput(InputEvent inputEvent) {
+        if (this.isOnGround) {
+            inputEvent.setJumping(true);
+            this.isOnGround = false;
         }
 
-        if (this.mode.is("Umgrimaxxing") && this.flag3) {
-            var1.setJumping(true);
-            this.flag4 = true;
+        if (this.mode.is("Umgrimaxxing") && this.flag66) {
+            inputEvent.setJumping(true);
+            this.flag67 = true;
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (var1.isSend()) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (packetEvent.isSend()) {
             if (this.mode.is("Grim")) {
-                if (var1.getPacket() instanceof PlayerMoveC2SPacket) {
-                    this.flag7 = true;
-                } else if (var1.getPacket() instanceof ClientTickEndC2SPacket) {
-                    if (!this.flag7 && this.intValue4 > 0) {
-                        this.intValue4--;
-                        var1.cancel();
+                if (packetEvent.getPacket() instanceof PlayerMoveC2SPacket) {
+                    this.flag70 = true;
+                } else if (packetEvent.getPacket() instanceof ClientTickEndC2SPacket) {
+                    if (!this.flag70 && this.intValue56 > 0) {
+                        this.intValue56--;
+                        packetEvent.cancel();
                     }
 
-                    this.flag7 = false;
+                    this.flag70 = false;
                 }
             }
         } else if (mc.player != null) {
-            if (var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-                this.flag2 = true;
-                if (this.mode.is("Grim") && this.intValue2 >= 0) {
-                    this.flag5 = true;
+            if (packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+                this.flag65 = true;
+                if (this.mode.is("Grim") && this.intValue54 >= 0) {
+                    this.flag68 = true;
                 }
             } else if (this.mode.is("Grim")
-                && this.flag5
-                && var1.getPacket() instanceof EntityVelocityUpdateS2CPacket entityvelocityupdates2cpacket
-                && entityvelocityupdates2cpacket.getEntityId() == mc.player.getId()) {
-                this.flag6 = true;
+                && this.flag68
+                && packetEvent.getPacket() instanceof EntityVelocityUpdateS2CPacket entityVelocityUpdateS2CPacket
+                && entityVelocityUpdateS2CPacket.getEntityId() == mc.player.getId()) {
+                this.flag69 = true;
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.intValue = 0;
-        this.flag3 = false;
-        this.flag4 = false;
-        this.priv_ffm();
-        this.intValue4 = 0;
-        this.flag8 = false;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.intValue53 = 0;
+        this.flag66 = false;
+        this.flag67 = false;
+        this.resetState();
+        this.intValue56 = 0;
+        this.isOnGround = false;
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.player.isAlive()) {
-            if (this.intValue2 >= 0) {
-                if (!this.flag5 || !this.flag6 && ++this.intValue3 <= 2) {
-                    if (++this.intValue2 > 12) {
-                        this.priv_ffm();
+            if (this.intValue54 >= 0) {
+                if (!this.flag68 || !this.flag69 && ++this.intValue55 <= 2) {
+                    if (++this.intValue54 > 12) {
+                        this.resetState();
                     }
                 } else {
-                    this.flag8 = mc.player.isOnGround();
-                    this.priv_ffm();
+                    this.isOnGround = mc.player.isOnGround();
+                    this.resetState();
                 }
             }
 
-            this.doubleValue = mc.player.fallDistance;
-            this.doubleValue2 = mc.player.getY();
+            this.fallDistance = mc.player.fallDistance;
+            this.doubleValue11 = mc.player.getY();
             if (!mc.player.getAbilities().flying && !mc.player.isGliding()) {
                 boolean flagx = mc.player.fallDistance > (double)this.triggerDistance.getValue().floatValue() && !mc.player.isOnGround();
                 if (this.mode.is("Items")) {
-                    if (this.flag) {
-                        this.priv_nfm();
-                    } else if (flagx && !this.flag2) {
-                        this.priv_wfm();
+                    if (this.flag64) {
+                        this.retrieveBucket();
+                    } else if (flagx && !this.flag65) {
+                        this.placeClutchItem();
                     } else {
-                        this.flag2 = false;
+                        this.flag65 = false;
                     }
                 } else {
                     if (flagx && this.mode.is("Packet")) {
@@ -220,8 +220,8 @@ public class NoFall extends Module {
                     }
 
                     if (this.mode.is("FunTime") && mc.player.fallDistance > 2.0) {
-                        Vec3d vec3d = mc.player.getVelocity();
-                        mc.player.setVelocity(vec3d.x, 0.005, vec3d.z);
+                        Vec3d velocity = mc.player.getVelocity();
+                        mc.player.setVelocity(velocity.x, 0.005, velocity.z);
                     }
 
                     if (this.mode.is("Grim Old") && mc.player.fallDistance > (double)this.triggerDistance.getValue().floatValue()) {
@@ -232,8 +232,8 @@ public class NoFall extends Module {
                                     mc.player.getX(), mc.player.getY(), mc.player.getZ(), true, mc.player.horizontalCollision
                                 )
                             );
-                        Vec3d vec3d1 = mc.player.getVelocity();
-                        mc.player.setVelocity(vec3d1.x, vec3d1.y - 0.91231425, vec3d1.z);
+                        Vec3d velocity = mc.player.getVelocity();
+                        mc.player.setVelocity(velocity.x, velocity.y - 0.91231425, velocity.z);
                     }
 
                     if (this.mode.is("HolyWorld") && mc.player.fallDistance > (double)this.triggerDistance.getValue().floatValue()) {
@@ -253,11 +253,11 @@ public class NoFall extends Module {
                 }
             }
         } else {
-            this.priv_ffm();
+            this.resetState();
         }
     }
 
-    private boolean priv_vfm() {
+    private boolean isSafelyGrounded() {
         return mc.player.isOnGround()
             && !mc.player.hasVehicle()
             && !mc.player.isGliding()
@@ -265,15 +265,15 @@ public class NoFall extends Module {
             && !mc.player.isInLava()
             && !mc.player.getAbilities().flying
             && !mc.player.isInvulnerable()
-            && this.doubleValue > mc.player.getAttributeValue(EntityAttributes.SAFE_FALL_DISTANCE)
-            && this.doubleValue2 - mc.player.getY() > 0.05;
+            && this.fallDistance > mc.player.getAttributeValue(EntityAttributes.SAFE_FALL_DISTANCE)
+            && this.doubleValue11 - mc.player.getY() > 0.05;
     }
 
-    private boolean priv_ofm() {
+    private boolean isEntityNearby() {
         Box box = mc.player.getBoundingBox().expand(5.5);
 
-        for (Entity entity : mc.world.getOtherEntities(mc.player, box)) {
-            if (entity instanceof AbstractBoatEntity || entity instanceof ShulkerEntity || entity instanceof HappyGhastEntity) {
+        for (Entity otherEntity : mc.world.getOtherEntities(mc.player, box)) {
+            if (otherEntity instanceof AbstractBoatEntity || otherEntity instanceof ShulkerEntity || otherEntity instanceof HappyGhastEntity) {
                 return true;
             }
         }
@@ -281,65 +281,65 @@ public class NoFall extends Module {
         return false;
     }
 
-    private boolean priv_pfm(BlockPos var1) {
-        return mc.world.getBlockState(var1).isReplaceable() && mc.world.getBlockState(var1.down()).isReplaceable();
+    private boolean isClearBelow(BlockPos pos) {
+        return mc.world.getBlockState(pos).isReplaceable() && mc.world.getBlockState(pos.down()).isReplaceable();
     }
 
-    private boolean priv_lfm(Item var1, BlockPos var2) {
-        int i = InventoryUtil.getItemInHotBar(var1);
-        if (i == -1) {
+    private boolean useItemAt(Item item, BlockPos pos) {
+        int itemInHotBar = InventoryUtil.getItemInHotBar(item);
+        if (itemInHotBar == -1) {
             return false;
         } else {
-            int j = mc.player.getInventory().getSelectedSlot();
-            mc.player.getInventory().setSelectedSlot(i);
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            mc.player.getInventory().setSelectedSlot(itemInHotBar);
             mc.interactionManager.syncSelectedSlot();
-            Vec3d vec3d = Vec3d.ofCenter(var2);
-            BlockHitResult blockhitresult = new BlockHitResult(vec3d, Direction.UP, var2, false);
-            mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult);
+            Vec3d vec = Vec3d.ofCenter(pos);
+            BlockHitResult hit = new BlockHitResult(vec, Direction.UP, pos, false);
+            mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
             mc.player.swingHand(Hand.MAIN_HAND);
-            mc.player.getInventory().setSelectedSlot(j);
+            mc.player.getInventory().setSelectedSlot(selectedSlot);
             mc.interactionManager.syncSelectedSlot();
             mc.player.fallDistance = 0.0;
             return true;
         }
     }
 
-    private void priv_wfm() {
-        BlockPos blockpos = mc.player.getBlockPos().down();
-        if (this.waterBucket.getValue() && this.priv_pfm(blockpos) && this.priv_lfm(Items.WATER_BUCKET, blockpos)) {
+    private void placeClutchItem() {
+        BlockPos pos = mc.player.getBlockPos().down();
+        if (this.waterBucket.getValue() && this.isClearBelow(pos) && this.useItemAt(Items.WATER_BUCKET, pos)) {
             if (this.retrieveBucket.getValue() && InventoryUtil.getItemInHotBar(Items.BUCKET) != -1) {
-                this.flag = true;
+                this.flag64 = true;
             }
         } else if (this.enderPearl.getValue()
-            && this.stopwatchTimer.finished(5000.0)
+            && this.stopwatchTimer8.finished(5000.0)
             && !mc.player.getItemCooldownManager().isCoolingDown(Items.ENDER_PEARL.getDefaultStack())) {
-            this.priv_mfm(Items.ENDER_PEARL);
-            this.stopwatchTimer.reset();
-        } else if ((!this.cobweb.getValue() || !this.priv_pfm(blockpos) || !this.priv_lfm(Items.COBWEB, blockpos))
+            this.useItemDown(Items.ENDER_PEARL);
+            this.stopwatchTimer8.reset();
+        } else if ((!this.cobweb.getValue() || !this.isClearBelow(pos) || !this.useItemAt(Items.COBWEB, pos))
             && this.powderSnowBucket.getValue()
-            && this.priv_pfm(blockpos)) {
-            this.priv_lfm(Items.POWDER_SNOW_BUCKET, blockpos);
+            && this.isClearBelow(pos)) {
+            this.useItemAt(Items.POWDER_SNOW_BUCKET, pos);
         }
     }
 
-    private void priv_ffm() {
-        this.intValue2 = -1;
-        this.flag5 = false;
-        this.flag6 = false;
-        this.intValue3 = 0;
+    private void resetState() {
+        this.intValue54 = -1;
+        this.flag68 = false;
+        this.flag69 = false;
+        this.intValue55 = 0;
     }
 
-    private void priv_nfm() {
-        this.flag = false;
-        int i = InventoryUtil.getItemInHotBar(Items.BUCKET);
-        if (i != -1) {
-            this.priv_mfm(Items.BUCKET);
+    private void retrieveBucket() {
+        this.flag64 = false;
+        int itemInHotBar = InventoryUtil.getItemInHotBar(Items.BUCKET);
+        if (itemInHotBar != -1) {
+            this.useItemDown(Items.BUCKET);
             Notifications.send("No Fall: bucket retrieved", Notifications.Mode_nr.INFO, 2000L);
         }
     }
 
-    private void priv_gfm() {
-        if (this.priv_ofm()) {
+    private void sendGroundSpoof() {
+        if (this.isEntityNearby()) {
             mc.player
                 .networkHandler
                 .sendPacket(
@@ -361,24 +361,24 @@ public class NoFall extends Module {
                 .sendPacket(
                     new PositionAndOnGround(mc.player.getX(), mc.player.getY(), mc.player.getZ(), true, mc.player.horizontalCollision)
                 );
-            this.intValue4 = Math.min(4, this.intValue4 + 1);
+            this.intValue56 = Math.min(4, this.intValue56 + 1);
         }
 
-        this.intValue2 = 0;
-        this.flag5 = false;
-        this.flag6 = false;
-        this.intValue3 = 0;
+        this.intValue54 = 0;
+        this.flag68 = false;
+        this.flag69 = false;
+        this.intValue55 = 0;
     }
 
-    private void priv_mfm(Item var1) {
-        int i = InventoryUtil.getItemInHotBar(var1);
-        if (i != -1) {
-            int j = mc.player.getInventory().getSelectedSlot();
-            mc.player.getInventory().setSelectedSlot(i);
+    private void useItemDown(Item enderPearl) {
+        int itemInHotBar = InventoryUtil.getItemInHotBar(enderPearl);
+        if (itemInHotBar != -1) {
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            mc.player.getInventory().setSelectedSlot(itemInHotBar);
             mc.interactionManager.syncSelectedSlot();
             mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
             mc.player.swingHand(Hand.MAIN_HAND);
-            mc.player.getInventory().setSelectedSlot(j);
+            mc.player.getInventory().setSelectedSlot(selectedSlot);
             mc.interactionManager.syncSelectedSlot();
         }
     }
@@ -386,11 +386,11 @@ public class NoFall extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.intValue = 0;
-        this.flag3 = false;
-        this.flag4 = false;
-        this.priv_ffm();
-        this.intValue4 = 0;
-        this.flag8 = false;
+        this.intValue53 = 0;
+        this.flag66 = false;
+        this.flag67 = false;
+        this.resetState();
+        this.intValue56 = 0;
+        this.isOnGround = false;
     }
 }

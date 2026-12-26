@@ -18,10 +18,10 @@ public abstract class MouseMixin {
         method = {"onMouseButton"},
         at = {@At("HEAD")}
     )
-    private void minee$countClick(long var1, MouseInput var3, int var4, CallbackInfo var5) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (var4 == 1 && var1 == minecraftclient.getWindow().getHandle() && minecraftclient.currentScreen == null) {
-            ClickCounter.mousePressed(var3.button());
+    private void minee$countClick(long var1, MouseInput mouseInput, int var4, CallbackInfo ci) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (var4 == 1 && var1 == client.getWindow().getHandle() && client.currentScreen == null) {
+            ClickCounter.mousePressed(mouseInput.button());
         }
     }
 }

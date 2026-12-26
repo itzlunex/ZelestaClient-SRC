@@ -19,8 +19,8 @@ public class TridentHitEvent extends Event {
         return this.target;
     }
 
-    public TridentHitEvent(TridentEntity var1, LivingEntity var2) {
-        this.trident = var1;
-        this.target = var2;
+    public TridentHitEvent(TridentEntity trident, LivingEntity target) {
+        this.trident = trident;
+        this.target = target;
     }
 }

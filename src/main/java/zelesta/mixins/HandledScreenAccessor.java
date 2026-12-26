@@ -32,5 +32,5 @@ public interface HandledScreenAccessor {
     ScreenHandler getHandler();
 
     @Invoker("onMouseClick")
-    void invokeOnMouseClick(Slot var1, int var2, int var3, SlotActionType var4);
+    void invokeOnMouseClick(Slot slot, int var2, int var3, SlotActionType slotActionType);
 }

@@ -42,18 +42,18 @@ public abstract class HandledScreenMixin {
         at = {@At("HEAD")},
         require = 0
     )
-    private void zelesta$itemScaleHead(DrawContext var1, Slot var2, int var3, int var4, CallbackInfo var5) {
+    private void zelesta$itemScaleHead(DrawContext context, Slot slot, int var3, int var4, CallbackInfo ci) {
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null && animations.isEnabled() && animations.items.getValue()) {
-            boolean flag = var2 == this.focusedSlot && var2.hasStack();
-            float f = this.zelesta$slotScale.getOrDefault(var2, 1.0F);
+            boolean flag = slot == this.focusedSlot && slot.hasStack();
+            float orDefault = this.zelesta$slotScale.getOrDefault(slot, 1.0F);
             float f1 = flag ? 1.25F : 1.0F;
-            f = MathHelper.lerp(MathHelper.clamp(animations.itemSpeed(), 0.0F, 1.0F), f, f1);
-            this.zelesta$slotScale.put(var2, f);
-            var1.getMatrices().pushMatrix();
-            var1.getMatrices().translate((float)(var2.x + 8), (float)(var2.y + 8));
-            var1.getMatrices().scale(f, f);
-            var1.getMatrices().translate((float)(-(var2.x + 8)), (float)(-(var2.y + 8)));
+            orDefault = MathHelper.lerp(MathHelper.clamp(animations.itemSpeed(), 0.0F, 1.0F), orDefault, f1);
+            this.zelesta$slotScale.put(slot, orDefault);
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate((float)(slot.x + 8), (float)(slot.y + 8));
+            context.getMatrices().scale(orDefault, orDefault);
+            context.getMatrices().translate((float)(-(slot.x + 8)), (float)(-(slot.y + 8)));
         }
     }
 
@@ -62,10 +62,10 @@ public abstract class HandledScreenMixin {
         at = {@At("TAIL")},
         require = 0
     )
-    private void zelesta$itemScaleTail(DrawContext var1, Slot var2, int var3, int var4, CallbackInfo var5) {
+    private void zelesta$itemScaleTail(DrawContext context, Slot slot, int var3, int var4, CallbackInfo ci) {
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null && animations.isEnabled() && animations.items.getValue()) {
-            var1.getMatrices().popMatrix();
+            context.getMatrices().popMatrix();
         }
     }
 
@@ -73,35 +73,35 @@ public abstract class HandledScreenMixin {
         method = {"drawSlot"},
         at = {@At("TAIL")}
     )
-    private void onDrawPresetSlot(DrawContext var1, Slot var2, int var3, int var4, CallbackInfo var5) {
+    private void onDrawPresetSlot(DrawContext context, Slot slot, int var3, int var4, CallbackInfo ci) {
         if ((Object)this instanceof InventoryScreen && Client.get() != null && Client.get().inventoryPresetManager() != null) {
-            InventoryPresetManager inventorypresetmanager = Client.get().inventoryPresetManager();
-            InventoryPreset inventorypreset = inventorypresetmanager.activePreset().orElse(null);
-            if (inventorypreset != null) {
-                int j = InventoryPresetManager.screenToLogicalSlot(var2.id);
-                if (j >= 0) {
-                    InventoryPreset.Entry inventorypreset$entry = inventorypreset.slot(j);
-                    if (!inventorypreset$entry.isEmpty()) {
-                        InventoryPresetManager.SlotState inventorypresetmanager$slotstate = inventorypresetmanager.stateFor(j);
+            InventoryPresetManager inventoryPresetManager = Client.get().inventoryPresetManager();
+            InventoryPreset activePreset = inventoryPresetManager.activePreset().orElse(null);
+            if (activePreset != null) {
+                int sourceSlot = InventoryPresetManager.screenToLogicalSlot(slot.id);
+                if (sourceSlot >= 0) {
+                    InventoryPreset.Entry entry = activePreset.slot(sourceSlot);
+                    if (!entry.isEmpty()) {
+                        InventoryPresetManager.SlotState slotState = inventoryPresetManager.stateFor(sourceSlot);
 
-                        int i = switch (inventorypresetmanager$slotstate) {
+                        int i = switch (slotState) {
                             case CORRECT -> -12400277;
                             case WRONG_SLOT -> -1787569;
                             case MISSING -> -2073503;
                             default -> 0;
                         };
-                        ItemStack itemstack = inventorypreset$entry.toStack();
-                        if (inventorypresetmanager$slotstate != InventoryPresetManager.SlotState.CORRECT && !itemstack.isEmpty()) {
-                            var1.drawItem(itemstack, var2.x, var2.y);
-                            var1.fill(var2.x, var2.y, var2.x + 16, var2.y + 16, 1695156746);
-                            var1.drawStackOverlay(MinecraftClient.getInstance().textRenderer, itemstack, var2.x, var2.y);
+                        ItemStack stack = entry.toStack();
+                        if (slotState != InventoryPresetManager.SlotState.CORRECT && !stack.isEmpty()) {
+                            context.drawItem(stack, slot.x, slot.y);
+                            context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 1695156746);
+                            context.drawStackOverlay(MinecraftClient.getInstance().textRenderer, stack, slot.x, slot.y);
                         }
 
                         if (i != 0) {
-                            var1.fill(var2.x, var2.y, var2.x + 16, var2.y + 1, i);
-                            var1.fill(var2.x, var2.y + 15, var2.x + 16, var2.y + 16, i);
-                            var1.fill(var2.x, var2.y, var2.x + 1, var2.y + 16, i);
-                            var1.fill(var2.x + 15, var2.y, var2.x + 16, var2.y + 16, i);
+                            context.fill(slot.x, slot.y, slot.x + 16, slot.y + 1, i);
+                            context.fill(slot.x, slot.y + 15, slot.x + 16, slot.y + 16, i);
+                            context.fill(slot.x, slot.y, slot.x + 1, slot.y + 16, i);
+                            context.fill(slot.x + 15, slot.y, slot.x + 16, slot.y + 16, i);
                         }
                     }
                 }
@@ -110,19 +110,19 @@ public abstract class HandledScreenMixin {
     }
 
     @Unique
-    private boolean isAuctionScreen(String var1) {
-        return var1.contains("Аукцион")
-            || var1.contains("Auction")
-            || var1.contains("Маркет")
-            || var1.contains("ꈁꀀꈂꌲꈂꀁ")
-            || var1.contains("Аукционы")
-            || var1.contains("Поиск:")
-            || var1.contains("Аукцион")
-            || var1.contains("Аукционы ")
-            || var1.equals("☃️ Аукцион")
-            || var1.startsWith("☃️ П:")
-            || var1.startsWith("☃️ Поиск:")
-            || var1.startsWith("0A2z")
-            || var1.contains("Поиск: ");
+    private boolean isAuctionScreen(String text) {
+        return text.contains("Аукцион")
+            || text.contains("Auction")
+            || text.contains("Маркет")
+            || text.contains("ꈁꀀꈂꌲꈂꀁ")
+            || text.contains("Аукционы")
+            || text.contains("Поиск:")
+            || text.contains("Аукцион")
+            || text.contains("Аукционы ")
+            || text.equals("☃️ Аукцион")
+            || text.startsWith("☃️ П:")
+            || text.startsWith("☃️ Поиск:")
+            || text.startsWith("0A2z")
+            || text.contains("Поиск: ");
     }
 }

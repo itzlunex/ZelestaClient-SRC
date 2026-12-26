@@ -35,19 +35,19 @@ public class NoPush extends Module {
     }
 
     @Subscribe
-    public void onEvent(MotionEvent var1) {
+    public void onEvent(MotionEvent motionEvent) {
         if (mc.player != null && mc.world != null && mc.player.isTouchingWater() && this.xyiOblamova.getValue()) {
-            BlockPos blockpos = mc.player.getBlockPos();
-            BlockState blockstate = mc.world.getBlockState(blockpos);
-            boolean flag = blockstate.getBlock() == Blocks.BUBBLE_COLUMN && !(Boolean)blockstate.get(BubbleColumnBlock.DRAG);
+            BlockPos blockPos = mc.player.getBlockPos();
+            BlockState blockState = mc.world.getBlockState(blockPos);
+            boolean flag = blockState.getBlock() == Blocks.BUBBLE_COLUMN && !(Boolean)blockState.get(BubbleColumnBlock.DRAG);
             if (flag) {
                 mc.player.setVelocity(mc.player.getVelocity().x, 0.0, mc.player.getVelocity().z);
-                boolean flag1 = mc.options.sneakKey.isPressed();
-                boolean flag2 = mc.options.jumpKey.isPressed();
+                boolean isPressed = mc.options.sneakKey.isPressed();
+                boolean isPressed2 = mc.options.jumpKey.isPressed();
                 float f = 0.6F;
-                if (flag1) {
+                if (isPressed) {
                     mc.player.setVelocity(mc.player.getVelocity().x, (double)(-f), mc.player.getVelocity().z);
-                } else if (flag2) {
+                } else if (isPressed2) {
                     mc.player.setVelocity(mc.player.getVelocity().x, (double)f, mc.player.getVelocity().z);
                 }
             }

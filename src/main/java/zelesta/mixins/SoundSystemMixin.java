@@ -32,9 +32,9 @@ public abstract class SoundSystemMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$muteSelectedSounds(SoundInstance var1, CallbackInfoReturnable<PlayResult> var2) {
-        if (Removals.mutes(var1.getId()) || SoundBlocker.shouldMute(var1) || Panic.isPanicActive() && isClientSound(var1)) {
-            var2.setReturnValue(PlayResult.NOT_STARTED);
+    private void zelesta$muteSelectedSounds(SoundInstance soundInstance, CallbackInfoReturnable<PlayResult> cir) {
+        if (Removals.mutes(soundInstance.getId()) || SoundBlocker.shouldMute(soundInstance) || Panic.isPanicActive() && isClientSound(soundInstance)) {
+            cir.setReturnValue(PlayResult.NOT_STARTED);
         }
     }
 
@@ -44,9 +44,9 @@ public abstract class SoundSystemMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$muteDelayedSounds(SoundInstance var1, int var2, CallbackInfo var3) {
-        if (Removals.mutes(var1.getId()) || SoundBlocker.shouldMute(var1) || Panic.isPanicActive() && isClientSound(var1)) {
-            var3.cancel();
+    private void zelesta$muteDelayedSounds(SoundInstance soundInstance, int var2, CallbackInfo ci) {
+        if (Removals.mutes(soundInstance.getId()) || SoundBlocker.shouldMute(soundInstance) || Panic.isPanicActive() && isClientSound(soundInstance)) {
+            ci.cancel();
         }
     }
 
@@ -58,28 +58,28 @@ public abstract class SoundSystemMixin {
         )},
         require = 1
     )
-    private float zelesta$dampenSelectedSounds(float var1, @Local(argsOnly = true) SoundInstance var2) {
-        return SoundBlocker.scaleVolume(var2, var1);
+    private float zelesta$dampenSelectedSounds(float var1, @Local(argsOnly = true) SoundInstance soundInstance) {
+        return SoundBlocker.scaleVolume(soundInstance, var1);
     }
 
     @Unique
-    private static boolean isClientSound(SoundInstance var0) {
-        String s = var0.getId().getNamespace();
-        return s.equals("zelesta") || s.equals("client");
+    private static boolean isClientSound(SoundInstance soundInstance) {
+        String namespace = soundInstance.getId().getNamespace();
+        return namespace.equals("zelesta") || namespace.equals("client");
     }
 
     @Inject(
         method = {"play(Lnet/minecraft/client/sound/SoundInstance;I)V"},
         at = {@At("RETURN")}
     )
-    private void zelesta$onSoundPlayed(SoundInstance var1, int var2, CallbackInfo var3) {
-        SoundEffects soundeffects = SoundEffects.getInstance();
-        if (soundeffects.isActive()) {
-            SourceManager sourcemanager = this.sources.get(var1);
-            if (sourcemanager != null) {
+    private void zelesta$onSoundPlayed(SoundInstance soundInstance, int var2, CallbackInfo ci) {
+        SoundEffects soundEffects = SoundEffects.getInstance();
+        if (soundEffects.isActive()) {
+            SourceManager sourceManager = this.sources.get(soundInstance);
+            if (sourceManager != null) {
                 try {
-                    sourcemanager.run(var2x -> soundeffects.injectToSource(var1, ((SourceAccessor)var2x).getPointer()));
-                } catch (Exception var7) {
+                    sourceManager.run(source -> soundEffects.injectToSource(soundInstance, ((SourceAccessor)source).getPointer()));
+                } catch (Exception exception) {
                 }
             }
         }

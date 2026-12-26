@@ -23,7 +23,7 @@ import zelesta.topka.other.utils.render.ColorUtil;
 
 @Environment(EnvType.CLIENT)
 public final class WarheadsRenderer {
-    private static final Identifier IDENTIFIER = Identifier.of("client", "textures/visuals/targetesps/glow.png");
+    private static final Identifier GLOW = Identifier.of("client", "textures/visuals/targetesps/glow.png");
     private static final float FLOAT_VALUE = (float) (Math.PI * 2);
     private static final int INT_VALUE = 8;
     private static final int INT_VALUE_2 = 120;
@@ -32,70 +32,70 @@ public final class WarheadsRenderer {
     private final List<WarheadsRenderer.Inner_sv> list = new ArrayList<>();
     private final List<WarheadsRenderer.Inner_sq> list2 = new ArrayList<>();
     private float floatValue;
-    private LivingEntity livingEntity;
+    private LivingEntity target;
     private LivingEntity livingEntity2;
     private int intValue;
-    private long longValue;
-    private long longValue2;
+    private long lastTime;
+    private long lastTime2;
 
     public void clear() {
-        this.priv_dmi();
-        this.livingEntity = null;
+        this.clearWarheads();
+        this.target = null;
         this.livingEntity2 = null;
         this.intValue = 0;
     }
 
     public void render(
-        MatrixStack var1,
-        Immediate var2,
-        LivingEntity var3,
-        float var4,
-        float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        int var11,
-        int var12,
-        float var13,
-        float var14
+        MatrixStack matrixStack,
+        Immediate consumers,
+        LivingEntity target,
+        float warheadCount,
+        float warheadDistance,
+        float warheadSize,
+        float warheadSpin,
+        float warheadSpeed,
+        float warheadShards,
+        float warheadTint,
+        int from,
+        int to,
+        float alpha,
+        float tickDelta
     ) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.player != null && minecraftclient.world != null && var3 != null && !(var13 <= 0.001F)) {
-            if (var3 != this.livingEntity) {
-                this.priv_dmi();
-                this.livingEntity = var3;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && client.world != null && target != null && !(alpha <= 0.001F)) {
+            if (target != this.target) {
+                this.clearWarheads();
+                this.target = target;
             }
 
-            long i = Util.getMeasuringTimeMs();
-            if (i - this.longValue > 300L) {
+            long now = Util.getMeasuringTimeMs();
+            if (now - this.lastTime > 300L) {
                 this.livingEntity2 = null;
                 this.intValue = 0;
             }
 
-            float f = this.longValue2 == 0L ? 0.016F : (float)(i - this.longValue2) / 1000.0F;
-            this.longValue2 = i;
-            f = MathHelper.clamp(f, 0.001F, 0.05F);
-            int j = Math.round(var4);
-            this.priv_qmi(j);
-            this.floatValue += f * var7 * (float) (Math.PI * 2);
+            float clamped = this.lastTime2 == 0L ? 0.016F : (float)(now - this.lastTime2) / 1000.0F;
+            this.lastTime2 = now;
+            clamped = MathHelper.clamp(clamped, 0.001F, 0.05F);
+            int warheadCount2 = Math.round(warheadCount);
+            this.syncCount(warheadCount2);
+            this.floatValue += clamped * warheadSpin * (float) (Math.PI * 2);
             if (this.floatValue > (float) (Math.PI * 2)) {
                 this.floatValue -= (float) (Math.PI * 2);
             }
 
-            Vec3d vec3d = var3.getLerpedPos(var14);
-            float f1 = var3.getWidth();
-            float f2 = var3.getHeight();
-            double d0 = vec3d.x;
-            double d1 = vec3d.y + (double)f2 * 0.5;
-            double d2 = vec3d.z;
-            float f3 = f1 * 0.5F + var5;
-            if (this.livingEntity2 == var3 && this.intValue > 0) {
-                for (WarheadsRenderer.Inner_sv warheadsrenderer$inner_sv : this.list) {
-                    if (warheadsrenderer$inner_sv.state == WarheadsRenderer.Mode_tc.ORBITING) {
-                        warheadsrenderer$inner_sv.state = WarheadsRenderer.Mode_tc.LAUNCHED;
-                        warheadsrenderer$inner_sv.launchTime = 0.0F;
+            Vec3d lerpedPos = target.getLerpedPos(tickDelta);
+            float width = target.getWidth();
+            float height = target.getHeight();
+            double x = lerpedPos.x;
+            double y = lerpedPos.y + (double)height * 0.5;
+            double z = lerpedPos.z;
+            float f3 = width * 0.5F + warheadDistance;
+            if (this.livingEntity2 == target && this.intValue > 0) {
+                for (WarheadsRenderer.Inner_sv inner : this.list) {
+                    if (inner.state == WarheadsRenderer.Mode_tc.ORBITING) {
+                        inner.state = WarheadsRenderer.Mode_tc.LAUNCHED;
+                        inner.launchTime = 0.0F;
                         this.intValue--;
                         if (this.intValue <= 0) {
                             break;
@@ -104,188 +104,188 @@ public final class WarheadsRenderer {
                 }
             }
 
-            this.priv_rmi(f, d0, d1, d2, f3, f2, var8, var9);
-            this.priv_smi(f);
-            Camera camera = minecraftclient.gameRenderer.getCamera();
-            Vec3d vec3d1 = camera.getCameraPos();
-            VertexConsumer vertexconsumer = var2.getBuffer(TargetEsp.ROMB_ESP.apply(IDENTIFIER));
-            Entry entry = var1.peek();
-            Matrix4f matrix4f = entry.getPositionMatrix();
-            float f4 = camera.getYaw();
-            float f5 = camera.getPitch();
-            float f6 = (float)Math.toRadians((double)f4);
-            float f7 = (float)Math.toRadians((double)f5);
-            float f8 = (float)Math.cos((double)f6);
-            float f9 = (float)Math.sin((double)f6);
-            float f10 = -f9 * (float)Math.sin((double)f7);
-            float f11 = (float)Math.cos((double)f7);
-            float f12 = f8 * (float)Math.sin((double)f7);
+            this.updateWarheads(clamped, x, y, z, f3, height, warheadSpeed, warheadShards);
+            this.updateShards(clamped);
+            Camera camera = client.gameRenderer.getCamera();
+            Vec3d cameraPos = camera.getCameraPos();
+            VertexConsumer buffer = consumers.getBuffer(TargetEsp.ROMB_ESP.apply(GLOW));
+            Entry entry = matrixStack.peek();
+            Matrix4f positionMatrix = entry.getPositionMatrix();
+            float yaw = camera.getYaw();
+            float pitch = camera.getPitch();
+            float yaw2 = (float)Math.toRadians((double)yaw);
+            float pitch2 = (float)Math.toRadians((double)pitch);
+            float cos = (float)Math.cos((double)yaw2);
+            float sin = (float)Math.sin((double)yaw2);
+            float f10 = -sin * (float)Math.sin((double)pitch2);
+            float cos2 = (float)Math.cos((double)pitch2);
+            float f12 = cos * (float)Math.sin((double)pitch2);
             int k = this.list.size();
 
             for (int l = 0; l < k; l++) {
-                WarheadsRenderer.Inner_sv warheadsrenderer$inner_sv1 = this.list.get(l);
-                if (!(warheadsrenderer$inner_sv1.scale <= 0.01F)) {
-                    float f13 = (float)l / (float)Math.max(1, k);
-                    int i1 = ColorUtil.interpolateColor(var11, var12, f13);
-                    int j1 = ColorUtil.replAlpha(i1, var13 * warheadsrenderer$inner_sv1.scale * var10);
-                    this.priv_xmi(vertexconsumer, matrix4f, warheadsrenderer$inner_sv1, vec3d1, var6 * warheadsrenderer$inner_sv1.scale * 0.4F, j1);
-                    float f14 = var6 * warheadsrenderer$inner_sv1.scale * 0.25F;
-                    float f15 = (float)(warheadsrenderer$inner_sv1.x - vec3d1.x);
-                    float f16 = (float)(warheadsrenderer$inner_sv1.y - vec3d1.y);
-                    float f17 = (float)(warheadsrenderer$inner_sv1.z - vec3d1.z);
-                    int k1 = ColorUtil.replAlpha(i1, var13 * warheadsrenderer$inner_sv1.scale);
-                    vertexconsumer.vertex(matrix4f, f15 - f8 * f14 - f10 * f14, f16 - f11 * f14, f17 - f9 * f14 - f12 * f14)
+                WarheadsRenderer.Inner_sv inner = this.list.get(l);
+                if (!(inner.scale <= 0.01F)) {
+                    float progress = (float)l / (float)Math.max(1, k);
+                    int color = ColorUtil.interpolateColor(from, to, progress);
+                    int j1 = ColorUtil.replAlpha(color, alpha * inner.scale * warheadTint);
+                    this.renderWarhead(buffer, positionMatrix, inner, cameraPos, warheadSize * inner.scale * 0.4F, j1);
+                    float f14 = warheadSize * inner.scale * 0.25F;
+                    float deltaX = (float)(inner.x - cameraPos.x);
+                    float deltaY = (float)(inner.y - cameraPos.y);
+                    float deltaZ = (float)(inner.z - cameraPos.z);
+                    int k1 = ColorUtil.replAlpha(color, alpha * inner.scale);
+                    buffer.vertex(positionMatrix, deltaX - cos * f14 - f10 * f14, deltaY - cos2 * f14, deltaZ - sin * f14 - f12 * f14)
                         .texture(0.0F, 0.0F)
                         .color(k1);
-                    vertexconsumer.vertex(matrix4f, f15 - f8 * f14 + f10 * f14, f16 + f11 * f14, f17 - f9 * f14 + f12 * f14)
+                    buffer.vertex(positionMatrix, deltaX - cos * f14 + f10 * f14, deltaY + cos2 * f14, deltaZ - sin * f14 + f12 * f14)
                         .texture(0.0F, 1.0F)
                         .color(k1);
-                    vertexconsumer.vertex(matrix4f, f15 + f8 * f14 + f10 * f14, f16 + f11 * f14, f17 + f9 * f14 + f12 * f14)
+                    buffer.vertex(positionMatrix, deltaX + cos * f14 + f10 * f14, deltaY + cos2 * f14, deltaZ + sin * f14 + f12 * f14)
                         .texture(1.0F, 1.0F)
                         .color(k1);
-                    vertexconsumer.vertex(matrix4f, f15 + f8 * f14 - f10 * f14, f16 - f11 * f14, f17 + f9 * f14 - f12 * f14)
+                    buffer.vertex(positionMatrix, deltaX + cos * f14 - f10 * f14, deltaY - cos2 * f14, deltaZ + sin * f14 - f12 * f14)
                         .texture(1.0F, 0.0F)
                         .color(k1);
                 }
             }
 
-            for (WarheadsRenderer.Inner_sq warheadsrenderer$inner_sq : this.list2) {
-                float f21 = warheadsrenderer$inner_sq.life / warheadsrenderer$inner_sq.maxLife * var13;
-                int l1 = ColorUtil.replAlpha(warheadsrenderer$inner_sq.color, f21);
-                float f22 = warheadsrenderer$inner_sq.size;
-                float f23 = f8 * f22;
-                float f24 = f9 * f22;
-                float f25 = f10 * f22;
-                float f26 = f11 * f22;
-                float f27 = f12 * f22;
-                float f18 = (float)(warheadsrenderer$inner_sq.x - vec3d1.x);
-                float f19 = (float)(warheadsrenderer$inner_sq.y - vec3d1.y);
-                float f20 = (float)(warheadsrenderer$inner_sq.z - vec3d1.z);
-                vertexconsumer.vertex(matrix4f, f18 - f23 - f25, f19 - f26, f20 - f24 - f27).texture(0.0F, 0.0F).color(l1);
-                vertexconsumer.vertex(matrix4f, f18 - f23 + f25, f19 + f26, f20 - f24 + f27).texture(0.0F, 1.0F).color(l1);
-                vertexconsumer.vertex(matrix4f, f18 + f23 + f25, f19 + f26, f20 + f24 + f27).texture(1.0F, 1.0F).color(l1);
-                vertexconsumer.vertex(matrix4f, f18 + f23 - f25, f19 - f26, f20 + f24 - f27).texture(1.0F, 0.0F).color(l1);
+            for (WarheadsRenderer.Inner_sq inner : this.list2) {
+                float alpha2 = inner.life / inner.maxLife * alpha;
+                int l1 = ColorUtil.replAlpha(inner.color, alpha2);
+                float size = inner.size;
+                float f23 = cos * size;
+                float f24 = sin * size;
+                float f25 = f10 * size;
+                float f26 = cos2 * size;
+                float f27 = f12 * size;
+                float deltaX = (float)(inner.x - cameraPos.x);
+                float deltaY = (float)(inner.y - cameraPos.y);
+                float deltaZ = (float)(inner.z - cameraPos.z);
+                buffer.vertex(positionMatrix, deltaX - f23 - f25, deltaY - f26, deltaZ - f24 - f27).texture(0.0F, 0.0F).color(l1);
+                buffer.vertex(positionMatrix, deltaX - f23 + f25, deltaY + f26, deltaZ - f24 + f27).texture(0.0F, 1.0F).color(l1);
+                buffer.vertex(positionMatrix, deltaX + f23 + f25, deltaY + f26, deltaZ + f24 + f27).texture(1.0F, 1.0F).color(l1);
+                buffer.vertex(positionMatrix, deltaX + f23 - f25, deltaY - f26, deltaZ + f24 - f27).texture(1.0F, 0.0F).color(l1);
             }
         }
     }
 
-    public void requestLaunch(LivingEntity var1) {
-        long i = Util.getMeasuringTimeMs();
-        if (this.livingEntity2 != var1 || i - this.longValue > 300L) {
+    public void requestLaunch(LivingEntity living) {
+        long now = Util.getMeasuringTimeMs();
+        if (this.livingEntity2 != living || now - this.lastTime > 300L) {
             this.intValue = 0;
         }
 
-        this.livingEntity2 = var1;
-        this.longValue = i;
+        this.livingEntity2 = living;
+        this.lastTime = now;
         this.intValue = Math.min(this.intValue + 1, 3);
     }
 
-    private void priv_dmi() {
+    private void clearWarheads() {
         this.list.clear();
         this.list2.clear();
         this.floatValue = 0.0F;
-        this.longValue2 = 0L;
+        this.lastTime2 = 0L;
     }
 
-    private void priv_rmi(float var1, double var2, double var4, double var6, float var8, float var9, float var10, float var11) {
+    private void updateWarheads(float var1, double x, double y, double z, float var8, float height, float warheadSpeed, float warheadShards) {
         int i = this.list.size();
 
         for (int j = 0; j < i; j++) {
-            WarheadsRenderer.Inner_sv warheadsrenderer$inner_sv = this.list.get(j);
-            if (warheadsrenderer$inner_sv.state == WarheadsRenderer.Mode_tc.ORBITING) {
-                if (warheadsrenderer$inner_sv.scale < 1.0F) {
-                    warheadsrenderer$inner_sv.scale = Math.min(1.0F, warheadsrenderer$inner_sv.scale + var1 * 2.5F);
+            WarheadsRenderer.Inner_sv inner = this.list.get(j);
+            if (inner.state == WarheadsRenderer.Mode_tc.ORBITING) {
+                if (inner.scale < 1.0F) {
+                    inner.scale = Math.min(1.0F, inner.scale + var1 * 2.5F);
                 }
 
                 float f = this.floatValue + (float) (Math.PI * 2) * (float)j / (float)Math.max(1, i);
-                float f1 = (float)Math.sin((double)(this.floatValue * 1.5F + (float)j * 1.2F)) * var9 * 0.25F;
-                warheadsrenderer$inner_sv.targetX = var2 + Math.cos((double)f) * (double)var8;
-                warheadsrenderer$inner_sv.targetY = var4 + (double)f1;
-                warheadsrenderer$inner_sv.targetZ = var6 + Math.sin((double)f) * (double)var8;
-                if (!warheadsrenderer$inner_sv.placed) {
-                    warheadsrenderer$inner_sv.x = warheadsrenderer$inner_sv.targetX;
-                    warheadsrenderer$inner_sv.y = warheadsrenderer$inner_sv.targetY;
-                    warheadsrenderer$inner_sv.z = warheadsrenderer$inner_sv.targetZ;
-                    warheadsrenderer$inner_sv.placed = true;
+                float f1 = (float)Math.sin((double)(this.floatValue * 1.5F + (float)j * 1.2F)) * height * 0.25F;
+                inner.targetX = x + Math.cos((double)f) * (double)var8;
+                inner.targetY = y + (double)f1;
+                inner.targetZ = z + Math.sin((double)f) * (double)var8;
+                if (!inner.placed) {
+                    inner.x = inner.targetX;
+                    inner.y = inner.targetY;
+                    inner.z = inner.targetZ;
+                    inner.placed = true;
                 }
 
-                warheadsrenderer$inner_sv.x = warheadsrenderer$inner_sv.x
-                    + (warheadsrenderer$inner_sv.targetX - warheadsrenderer$inner_sv.x) * Math.min(1.0, (double)var1 * 10.0);
-                warheadsrenderer$inner_sv.y = warheadsrenderer$inner_sv.y
-                    + (warheadsrenderer$inner_sv.targetY - warheadsrenderer$inner_sv.y) * Math.min(1.0, (double)var1 * 10.0);
-                warheadsrenderer$inner_sv.z = warheadsrenderer$inner_sv.z
-                    + (warheadsrenderer$inner_sv.targetZ - warheadsrenderer$inner_sv.z) * Math.min(1.0, (double)var1 * 10.0);
-                warheadsrenderer$inner_sv.dirX = -Math.sin((double)f);
-                warheadsrenderer$inner_sv.dirY = 0.0;
-                warheadsrenderer$inner_sv.dirZ = Math.cos((double)f);
-            } else if (warheadsrenderer$inner_sv.state == WarheadsRenderer.Mode_tc.LAUNCHED) {
-                warheadsrenderer$inner_sv.launchTime += var1;
-                double d7 = var2 - warheadsrenderer$inner_sv.x;
-                double d0 = var4 - warheadsrenderer$inner_sv.y;
-                double d1 = var6 - warheadsrenderer$inner_sv.z;
-                double d2 = Math.sqrt(d7 * d7 + d0 * d0 + d1 * d1);
-                if (!(d2 < 0.35) && !(warheadsrenderer$inner_sv.launchTime > 1.2F)) {
-                    double d3 = d7 / d2;
-                    double d4 = d0 / d2;
-                    double d5 = d1 / d2;
-                    warheadsrenderer$inner_sv.dirX = d3;
-                    warheadsrenderer$inner_sv.dirY = d4;
-                    warheadsrenderer$inner_sv.dirZ = d5;
-                    double d6 = 6.0 * (double)var10 * (double)var1;
-                    warheadsrenderer$inner_sv.x += d3 * d6;
-                    warheadsrenderer$inner_sv.y += d4 * d6;
-                    warheadsrenderer$inner_sv.z += d5 * d6;
+                inner.x = inner.x
+                    + (inner.targetX - inner.x) * Math.min(1.0, (double)var1 * 10.0);
+                inner.y = inner.y
+                    + (inner.targetY - inner.y) * Math.min(1.0, (double)var1 * 10.0);
+                inner.z = inner.z
+                    + (inner.targetZ - inner.z) * Math.min(1.0, (double)var1 * 10.0);
+                inner.dirX = -Math.sin((double)f);
+                inner.dirY = 0.0;
+                inner.dirZ = Math.cos((double)f);
+            } else if (inner.state == WarheadsRenderer.Mode_tc.LAUNCHED) {
+                inner.launchTime += var1;
+                double deltaX = x - inner.x;
+                double deltaY = y - inner.y;
+                double deltaZ = z - inner.z;
+                double length = Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+                if (!(length < 0.35) && !(inner.launchTime > 1.2F)) {
+                    double dirX = deltaX / length;
+                    double dirY = deltaY / length;
+                    double dirZ = deltaZ / length;
+                    inner.dirX = dirX;
+                    inner.dirY = dirY;
+                    inner.dirZ = dirZ;
+                    double d6 = 6.0 * (double)warheadSpeed * (double)var1;
+                    inner.x += dirX * d6;
+                    inner.y += dirY * d6;
+                    inner.z += dirZ * d6;
                 } else {
-                    this.priv_zmi(warheadsrenderer$inner_sv.x, warheadsrenderer$inner_sv.y, warheadsrenderer$inner_sv.z, Math.round(var11));
-                    warheadsrenderer$inner_sv.state = WarheadsRenderer.Mode_tc.COOLDOWN;
-                    warheadsrenderer$inner_sv.cooldown = 0.5F;
-                    warheadsrenderer$inner_sv.scale = 0.0F;
+                    this.spawnShards(inner.x, inner.y, inner.z, Math.round(warheadShards));
+                    inner.state = WarheadsRenderer.Mode_tc.COOLDOWN;
+                    inner.cooldown = 0.5F;
+                    inner.scale = 0.0F;
                 }
-            } else if (warheadsrenderer$inner_sv.state == WarheadsRenderer.Mode_tc.COOLDOWN) {
-                warheadsrenderer$inner_sv.cooldown -= var1;
-                if (warheadsrenderer$inner_sv.cooldown <= 0.0F) {
-                    warheadsrenderer$inner_sv.state = WarheadsRenderer.Mode_tc.ORBITING;
-                    warheadsrenderer$inner_sv.scale = 0.0F;
+            } else if (inner.state == WarheadsRenderer.Mode_tc.COOLDOWN) {
+                inner.cooldown -= var1;
+                if (inner.cooldown <= 0.0F) {
+                    inner.state = WarheadsRenderer.Mode_tc.ORBITING;
+                    inner.scale = 0.0F;
                     float f2 = this.floatValue + (float) (Math.PI * 2) * (float)j / (float)Math.max(1, i);
-                    warheadsrenderer$inner_sv.x = var2 + Math.cos((double)f2) * (double)var8;
-                    warheadsrenderer$inner_sv.y = var4;
-                    warheadsrenderer$inner_sv.z = var6 + Math.sin((double)f2) * (double)var8;
+                    inner.x = x + Math.cos((double)f2) * (double)var8;
+                    inner.y = y;
+                    inner.z = z + Math.sin((double)f2) * (double)var8;
                 }
             }
         }
     }
 
-    private void priv_smi(float var1) {
+    private void updateShards(float var1) {
         Iterator iterator = this.list2.iterator();
 
         while (iterator.hasNext()) {
-            WarheadsRenderer.Inner_sq warheadsrenderer$inner_sq = (WarheadsRenderer.Inner_sq)iterator.next();
-            warheadsrenderer$inner_sq.life -= var1;
-            if (warheadsrenderer$inner_sq.life <= 0.0F) {
+            WarheadsRenderer.Inner_sq inner = (WarheadsRenderer.Inner_sq)iterator.next();
+            inner.life -= var1;
+            if (inner.life <= 0.0F) {
                 iterator.remove();
             } else {
-                warheadsrenderer$inner_sq.x = warheadsrenderer$inner_sq.x + warheadsrenderer$inner_sq.vx * (double)var1;
-                warheadsrenderer$inner_sq.y = warheadsrenderer$inner_sq.y + warheadsrenderer$inner_sq.vy * (double)var1;
-                warheadsrenderer$inner_sq.z = warheadsrenderer$inner_sq.z + warheadsrenderer$inner_sq.vz * (double)var1;
-                warheadsrenderer$inner_sq.vy -= 6.0 * (double)var1;
-                warheadsrenderer$inner_sq.vx = warheadsrenderer$inner_sq.vx * Math.pow(0.5, (double)var1);
-                warheadsrenderer$inner_sq.vz = warheadsrenderer$inner_sq.vz * Math.pow(0.5, (double)var1);
+                inner.x = inner.x + inner.vx * (double)var1;
+                inner.y = inner.y + inner.vy * (double)var1;
+                inner.z = inner.z + inner.vz * (double)var1;
+                inner.vy -= 6.0 * (double)var1;
+                inner.vx = inner.vx * Math.pow(0.5, (double)var1);
+                inner.vz = inner.vz * Math.pow(0.5, (double)var1);
             }
         }
     }
 
-    private void priv_xmi(VertexConsumer var1, Matrix4f var2, WarheadsRenderer.Inner_sv var3, Vec3d var4, float var5, int var6) {
-        float f = (float)(var3.x - var4.x);
-        float f1 = (float)(var3.y - var4.y);
-        float f2 = (float)(var3.z - var4.z);
-        double d0 = Math.sqrt(var3.dirX * var3.dirX + var3.dirY * var3.dirY + var3.dirZ * var3.dirZ);
-        if (!(d0 < 1.0E-5)) {
-            float f3 = (float)(var3.dirX / d0);
-            float f4 = (float)(var3.dirY / d0);
-            float f5 = (float)(var3.dirZ / d0);
-            float f6 = f - f3 * var5;
-            float f7 = f1 - f4 * var5;
-            float f8 = f2 - f5 * var5;
+    private void renderWarhead(VertexConsumer buffer, Matrix4f positionMatrix, WarheadsRenderer.Inner_sv inner, Vec3d cameraPos, float var5, int var6) {
+        float deltaX = (float)(inner.x - cameraPos.x);
+        float deltaY = (float)(inner.y - cameraPos.y);
+        float deltaZ = (float)(inner.z - cameraPos.z);
+        double length = Math.sqrt(inner.dirX * inner.dirX + inner.dirY * inner.dirY + inner.dirZ * inner.dirZ);
+        if (!(length < 1.0E-5)) {
+            float f3 = (float)(inner.dirX / length);
+            float f4 = (float)(inner.dirY / length);
+            float f5 = (float)(inner.dirZ / length);
+            float f6 = deltaX - f3 * var5;
+            float f7 = deltaY - f4 * var5;
+            float f8 = deltaZ - f5 * var5;
             float f9 = 0.0F;
             float f10 = 1.0F;
             float f11 = 0.0F;
@@ -297,10 +297,10 @@ public final class WarheadsRenderer {
             float f12 = f4 * f11 - f5 * f10;
             float f13 = f5 * f9 - f3 * f11;
             float f14 = f3 * f10 - f4 * f9;
-            float f15 = (float)Math.sqrt((double)(f12 * f12 + f13 * f13 + f14 * f14));
-            f12 /= f15;
-            f13 /= f15;
-            f14 /= f15;
+            float length2 = (float)Math.sqrt((double)(f12 * f12 + f13 * f13 + f14 * f14));
+            f12 /= length2;
+            f13 /= length2;
+            f14 /= length2;
             float f16 = f13 * f5 - f14 * f4;
             float f17 = f14 * f3 - f12 * f5;
             float f18 = f12 * f4 - f13 * f3;
@@ -320,41 +320,41 @@ public final class WarheadsRenderer {
                 float f30 = f6 + f12 * f25 + f16 * f26;
                 float f31 = f7 + f13 * f25 + f17 * f26;
                 float f32 = f8 + f14 * f25 + f18 * f26;
-                var1.vertex(var2, f, f1, f2).texture(0.5F, 0.5F).color(var6);
-                var1.vertex(var2, f27, f28, f29).texture(0.5F, 0.5F).color(var6);
-                var1.vertex(var2, f30, f31, f32).texture(0.5F, 0.5F).color(var6);
-                var1.vertex(var2, f, f1, f2).texture(0.5F, 0.5F).color(var6);
+                buffer.vertex(positionMatrix, deltaX, deltaY, deltaZ).texture(0.5F, 0.5F).color(var6);
+                buffer.vertex(positionMatrix, f27, f28, f29).texture(0.5F, 0.5F).color(var6);
+                buffer.vertex(positionMatrix, f30, f31, f32).texture(0.5F, 0.5F).color(var6);
+                buffer.vertex(positionMatrix, deltaX, deltaY, deltaZ).texture(0.5F, 0.5F).color(var6);
             }
         }
     }
 
-    private void priv_qmi(int var1) {
-        while (this.list.size() < var1) {
-            WarheadsRenderer.Inner_sv warheadsrenderer$inner_sv = new WarheadsRenderer.Inner_sv(this.list.size());
-            this.list.add(warheadsrenderer$inner_sv);
+    private void syncCount(int warheadCount) {
+        while (this.list.size() < warheadCount) {
+            WarheadsRenderer.Inner_sv inner = new WarheadsRenderer.Inner_sv(this.list.size());
+            this.list.add(inner);
         }
 
-        while (this.list.size() > var1) {
+        while (this.list.size() > warheadCount) {
             this.list.remove(this.list.size() - 1);
         }
     }
 
-    private void priv_zmi(double var1, double var3, double var5, int var7) {
-        int i = Math.min(var7, 120 - this.list2.size());
+    private void spawnShards(double x, double y, double z, int warheadShards) {
+        int i = Math.min(warheadShards, 120 - this.list2.size());
 
         for (int j = 0; j < i; j++) {
-            WarheadsRenderer.Inner_sq warheadsrenderer$inner_sq = new WarheadsRenderer.Inner_sq();
-            warheadsrenderer$inner_sq.x = var1;
-            warheadsrenderer$inner_sq.y = var3;
-            warheadsrenderer$inner_sq.z = var5;
-            warheadsrenderer$inner_sq.vx = (this.random.nextDouble() - 0.5) * 4.0;
-            warheadsrenderer$inner_sq.vy = this.random.nextDouble() * 3.0 + 1.0;
-            warheadsrenderer$inner_sq.vz = (this.random.nextDouble() - 0.5) * 4.0;
-            warheadsrenderer$inner_sq.life = 0.5F + this.random.nextFloat() * 0.4F;
-            warheadsrenderer$inner_sq.maxLife = warheadsrenderer$inner_sq.life;
-            warheadsrenderer$inner_sq.size = 0.04F + this.random.nextFloat() * 0.04F;
-            warheadsrenderer$inner_sq.color = 16777215;
-            this.list2.add(warheadsrenderer$inner_sq);
+            WarheadsRenderer.Inner_sq inner = new WarheadsRenderer.Inner_sq();
+            inner.x = x;
+            inner.y = y;
+            inner.z = z;
+            inner.vx = (this.random.nextDouble() - 0.5) * 4.0;
+            inner.vy = this.random.nextDouble() * 3.0 + 1.0;
+            inner.vz = (this.random.nextDouble() - 0.5) * 4.0;
+            inner.life = 0.5F + this.random.nextFloat() * 0.4F;
+            inner.maxLife = inner.life;
+            inner.size = 0.04F + this.random.nextFloat() * 0.04F;
+            inner.color = 16777215;
+            this.list2.add(inner);
         }
     }
 
@@ -390,8 +390,8 @@ public final class WarheadsRenderer {
         public float launchTime;
         public float cooldown;
 
-        public Inner_sv(int var1) {
-            this.index = var1;
+        public Inner_sv(int index) {
+            this.index = index;
         }
     }
 

@@ -144,7 +144,7 @@ public final class PillarUpTask {
     private final List<BlockPos> list = new ArrayList<>();
     private final Set<BlockPos> set = new HashSet<>();
     private final List<SpawnerScan.All> list2 = new ArrayList<>();
-    private SpawnerScan spawnerScan;
+    private SpawnerScan spawners;
     private int intValue;
     private int intValue2;
     private int intValue3;
@@ -169,9 +169,9 @@ public final class PillarUpTask {
         return this.working;
     }
 
-    public void begin(MinecraftClient var1, ClientPlayerEntity var2, BaseSites.Site var3, SpawnerScan var4, ChunkRect var5) {
-        this.site = var3;
-        this.spawnerScan = var4;
+    public void begin(MinecraftClient client, ClientPlayerEntity player, BaseSites.Site site, SpawnerScan spawners, ChunkRect chunkRect) {
+        this.site = site;
+        this.spawners = spawners;
         this.list.clear();
         this.set.clear();
         this.list2.clear();
@@ -184,13 +184,13 @@ public final class PillarUpTask {
         this.blockPos = null;
         this.damage = CrystalScan.Damage.CLEAR;
         this.working = true;
-        if (var1.world != null) {
-            this.priv_vha(var1.world, var3, true);
-            Vec3d vec3d = var2.getEntityPos();
-            this.list2.addAll(var4.of(var3, SpawnerScan.Kind.OWN));
-            this.list2.addAll(var4.of(var3, SpawnerScan.Kind.DOUBT));
-            this.list2.removeIf(var1x -> var5 != null && var5.shut(var1x.x(), var1x.z()));
-            this.list2.sort(Comparator.comparingDouble(var1x -> var1x.away(vec3d)));
+        if (client.world != null) {
+            this.collectTargets(client.world, site, true);
+            Vec3d entityPos = player.getEntityPos();
+            this.list2.addAll(spawners.of(site, SpawnerScan.Kind.OWN));
+            this.list2.addAll(spawners.of(site, SpawnerScan.Kind.DOUBT));
+            this.list2.removeIf(all -> chunkRect != null && chunkRect.shut(all.x(), all.z()));
+            this.list2.sort(Comparator.comparingDouble(all -> all.away(entityPos)));
             if (this.damage != CrystalScan.Damage.CLEAR) {
                 this.list.clear();
                 this.list2.clear();
@@ -199,28 +199,28 @@ public final class PillarUpTask {
         }
     }
 
-    public void stop(MinecraftClient var1) {
+    public void stop(MinecraftClient client) {
         this.working = false;
         this.flag = false;
         this.blockPos2 = null;
         this.blockPos = null;
-        if (var1.player != null && var1.currentScreen instanceof HandledScreen) {
-            var1.player.closeHandledScreen();
+        if (client.player != null && client.currentScreen instanceof HandledScreen) {
+            client.player.closeHandledScreen();
         }
     }
 
-    public PillarUpTask.Finish finish(MinecraftClient var1, BaseSites.Site var2, boolean var3) {
+    public PillarUpTask.Finish finish(MinecraftClient client, BaseSites.Site site, boolean var3) {
         this.working = false;
         this.flag = false;
-        if (var1.player != null && var1.currentScreen instanceof HandledScreen) {
-            var1.player.closeHandledScreen();
+        if (client.player != null && client.currentScreen instanceof HandledScreen) {
+            client.player.closeHandledScreen();
         }
 
-        if (var1.world == null) {
+        if (client.world == null) {
             return PillarUpTask.Finish.UNSURE;
         } else {
             if (this.damage == CrystalScan.Damage.CLEAR) {
-                this.priv_vha(var1.world, var2, false);
+                this.collectTargets(client.world, site, false);
             }
 
             if (this.damage != CrystalScan.Damage.CLEAR) {
@@ -234,7 +234,7 @@ public final class PillarUpTask {
                 int j = Math.max(this.intValue, this.intValue4 + i);
                 int k = Math.min(j, enough(j));
                 if (this.intValue4 == 0 && this.intValue == 0) {
-                    return this.intValue12 <= 0 && this.intValue3 <= 0 && !var2.certain() ? PillarUpTask.Finish.UNSURE : PillarUpTask.Finish.WHOLE;
+                    return this.intValue12 <= 0 && this.intValue3 <= 0 && !site.certain() ? PillarUpTask.Finish.UNSURE : PillarUpTask.Finish.WHOLE;
                 } else if (this.intValue4 < k) {
                     return i > 0 ? PillarUpTask.Finish.LOOK : PillarUpTask.Finish.UNSURE;
                 } else if (this.intValue4 == 0) {
@@ -250,59 +250,59 @@ public final class PillarUpTask {
         }
     }
 
-    public boolean owns(Screen var1) {
-        return this.working && var1 instanceof HandledScreen;
+    public boolean owns(Screen screen) {
+        return this.working && screen instanceof HandledScreen;
     }
 
-    public void now(BaseSites.Site var1) {
-        this.site = var1;
+    public void now(BaseSites.Site site) {
+        this.site = site;
     }
 
-    public void tick(MinecraftClient var1, ClientPlayerEntity var2, Supplies var3, DigDownTask var4, BotControls var5) {
-        if (this.working && var1.world != null) {
+    public void tick(MinecraftClient client, ClientPlayerEntity player, Supplies supplies, DigDownTask digDownTask, BotControls botControls) {
+        if (this.working && client.world != null) {
             if (++this.intValue8 > 2000) {
-                var4.stop();
+                digDownTask.stop();
                 this.working = false;
             } else if (this.flag) {
-                this.priv_bbha(var1, var2);
-                var5.keys(false, false, false, false, false, false);
+                this.lootContainer(client, player);
+                botControls.keys(false, false, false, false, false, false);
             } else {
                 this.touching = !this.list2.isEmpty();
                 boolean flagx = !this.list2.isEmpty();
-                BlockPos blockpos;
+                BlockPos pos;
                 if (flagx) {
-                    SpawnerScan.All spawnerscan$all = this.list2.get(0);
-                    blockpos = new BlockPos(spawnerscan$all.x(), spawnerscan$all.y(), spawnerscan$all.z());
+                    SpawnerScan.All all = this.list2.get(0);
+                    pos = new BlockPos(all.x(), all.y(), all.z());
                 } else {
                     if (this.blockPos == null) {
-                        this.blockPos = this.priv_fha(var1.world, var2);
+                        this.blockPos = this.nearestTarget(client.world, player);
                     }
 
-                    blockpos = this.blockPos;
+                    pos = this.blockPos;
                 }
 
-                if (blockpos == null) {
+                if (pos == null) {
                     this.working = false;
-                } else if (!flagx && BlockTypes.of(var1.world.getBlockState(blockpos)) == 0) {
-                    this.priv_lha(blockpos);
+                } else if (!flagx && BlockTypes.of(client.world.getBlockState(pos)) == 0) {
+                    this.skipTarget(pos);
                 } else {
-                    BlockHitResult blockhitresult1 = flagx ? null : priv_yha(var1.world, var2, blockpos);
+                    BlockHitResult visibleHit = flagx ? null : findVisibleHit(client.world, player, pos);
                     boolean flag1 = flagx
-                        ? var2.getEyePos().distanceTo(Vec3d.ofCenter(blockpos)) <= 4.2 && priv_aaha(var1.world, var2, blockpos)
-                        : blockhitresult1 != null;
+                        ? player.getEyePos().distanceTo(Vec3d.ofCenter(pos)) <= 4.2 && isVisible(client.world, player, pos)
+                        : visibleHit != null;
                     if (!flag1) {
-                        this.priv_pha(var1, var2, var3, var4, var5, blockpos, flagx);
+                        this.digTowards(client, player, supplies, digDownTask, botControls, pos, flagx);
                     } else {
-                        var4.stop();
+                        digDownTask.stop();
                         this.blockPos2 = null;
                         this.intValue10 = this.intValue11 = 0;
-                        var5.keys(false, false, false, false, var2.isTouchingWater(), false);
+                        botControls.keys(false, false, false, false, player.isTouchingWater(), false);
                         if (flagx) {
-                            var5.lookAt(var2, Vec3d.ofCenter(blockpos), true);
-                            SpawnerScan.All spawnerscan$all1 = this.list2.remove(0);
-                            boolean flag3 = var1.world.getBlockState(blockpos).isOf(Blocks.SPAWNER);
-                            this.spawnerScan.touched(spawnerscan$all1, flag3);
-                            if (flag3) {
+                            botControls.lookAt(player, Vec3d.ofCenter(pos), true);
+                            SpawnerScan.All all = this.list2.remove(0);
+                            boolean isOf = client.world.getBlockState(pos).isOf(Blocks.SPAWNER);
+                            this.spawners.touched(all, isOf);
+                            if (isOf) {
                                 this.intValue12++;
                             }
 
@@ -310,11 +310,11 @@ public final class PillarUpTask {
                         } else {
                             boolean var10000;
                             label94: {
-                                var5.lookAt(var2, blockhitresult1.getPos(), true);
+                                botControls.lookAt(player, visibleHit.getPos(), true);
                                 this.intValue9++;
-                                if (var1.crosshairTarget instanceof BlockHitResult blockhitresult
-                                    && blockhitresult.getType() == Type.BLOCK
-                                    && priv_nha(var1.world, blockhitresult.getBlockPos(), blockpos)) {
+                                if (client.crosshairTarget instanceof BlockHitResult hit
+                                    && hit.getType() == Type.BLOCK
+                                    && isSameContainer(client.world, hit.getBlockPos(), pos)) {
                                     var10000 = true;
                                     break label94;
                                 }
@@ -324,15 +324,15 @@ public final class PillarUpTask {
 
                             boolean flag2x = var10000;
                             if (this.intValue9 >= 4 && (flag2x || this.intValue9 >= 15)) {
-                                if (this.intValue9 <= 45 && var1.interactionManager != null && !var2.isSneaking()) {
-                                    BlockHitResult blockhitresult2 = flag2x ? (BlockHitResult)var1.crosshairTarget : blockhitresult1;
-                                    var1.interactionManager.interactBlock(var2, Hand.MAIN_HAND, blockhitresult2);
-                                    var2.swingHand(Hand.MAIN_HAND);
+                                if (this.intValue9 <= 45 && client.interactionManager != null && !player.isSneaking()) {
+                                    BlockHitResult hit = flag2x ? (BlockHitResult)client.crosshairTarget : visibleHit;
+                                    client.interactionManager.interactBlock(player, Hand.MAIN_HAND, hit);
+                                    player.swingHand(Hand.MAIN_HAND);
                                     this.flag = true;
                                     this.intValue7 = 0;
                                     this.intValue9 = 0;
                                 } else if (this.intValue9 > 45) {
-                                    this.priv_lha(blockpos);
+                                    this.skipTarget(pos);
                                 }
                             }
                         }
@@ -346,72 +346,72 @@ public final class PillarUpTask {
         return this.damage;
     }
 
-    private void priv_lha(BlockPos var1) {
-        this.list.remove(var1);
-        this.set.add(var1);
+    private void skipTarget(BlockPos pos) {
+        this.list.remove(pos);
+        this.set.add(pos);
         this.blockPos = null;
         this.intValue9 = 0;
         this.intValue10 = this.intValue11 = 0;
     }
 
-    private static BlockHitResult priv_yha(ClientWorld var0, ClientPlayerEntity var1, BlockPos var2) {
-        Vec3d vec3d = var1.getEyePos();
-        Vec3d vec3d1 = Vec3d.ofCenter(var2);
-        if (vec3d.distanceTo(vec3d1) > 4.8) {
+    private static BlockHitResult findVisibleHit(ClientWorld world, ClientPlayerEntity player, BlockPos pos) {
+        Vec3d eyePos = player.getEyePos();
+        Vec3d vec = Vec3d.ofCenter(pos);
+        if (eyePos.distanceTo(vec) > 4.8) {
             return null;
         } else {
-            BlockHitResult blockhitresult = null;
-            double d0 = Double.MAX_VALUE;
+            BlockHitResult hit = null;
+            double maxValue = Double.MAX_VALUE;
 
             for (Direction direction : Direction.values()) {
                 for (double d1 : new double[]{0.0, -0.28, 0.28}) {
                     double d2 = 0.43;
                     double d3 = direction == Direction.UP ? 0.37 : 0.49;
-                    Vec3d vec3d2 = vec3d1.add(
+                    Vec3d vec2 = vec.add(
                         (double)direction.getOffsetX() * d2 + (direction.getOffsetX() == 0 ? d1 : 0.0),
                         (double)direction.getOffsetY() * d3,
                         (double)direction.getOffsetZ() * d2 + (direction.getOffsetX() != 0 ? d1 : 0.0)
                     );
-                    double d4 = vec3d.distanceTo(vec3d2);
-                    if (!(d4 > 4.2) && !(d4 >= d0)) {
-                        Vec3d vec3d3 = vec3d2.add(vec3d2.subtract(vec3d).normalize().multiply(0.2));
-                        BlockHitResult blockhitresult1 = var0.raycast(new RaycastContext(vec3d, vec3d3, ShapeType.OUTLINE, FluidHandling.NONE, var1));
-                        if (blockhitresult1.getType() == Type.BLOCK && priv_nha(var0, blockhitresult1.getBlockPos(), var2)) {
-                            blockhitresult = blockhitresult1;
-                            d0 = d4;
+                    double distance = eyePos.distanceTo(vec2);
+                    if (!(distance > 4.2) && !(distance >= maxValue)) {
+                        Vec3d vec3 = vec2.add(vec2.subtract(eyePos).normalize().multiply(0.2));
+                        BlockHitResult hit2 = world.raycast(new RaycastContext(eyePos, vec3, ShapeType.OUTLINE, FluidHandling.NONE, player));
+                        if (hit2.getType() == Type.BLOCK && isSameContainer(world, hit2.getBlockPos(), pos)) {
+                            hit = hit2;
+                            maxValue = distance;
                         }
                     }
                 }
             }
 
-            return blockhitresult;
+            return hit;
         }
     }
 
-    private static boolean priv_oha(ClientWorld var0, BlockPos var1, BlockState var2) {
-        return ChestBlock.isChestBlocked(var0, var1)
+    private static boolean canOpenChest(ClientWorld world, BlockPos pos, BlockState blockState) {
+        return ChestBlock.isChestBlocked(world, pos)
             ? false
-            : var2.get(ChestBlock.CHEST_TYPE) == ChestType.SINGLE
-                || !ChestBlock.isChestBlocked(var0, var1.offset(ChestBlock.getFacing(var2)));
+            : blockState.get(ChestBlock.CHEST_TYPE) == ChestType.SINGLE
+                || !ChestBlock.isChestBlocked(world, pos.offset(ChestBlock.getFacing(blockState)));
     }
 
     public boolean touching() {
         return this.touching;
     }
 
-    private void priv_bbha(MinecraftClient var1, ClientPlayerEntity var2) {
+    private void lootContainer(MinecraftClient client, ClientPlayerEntity player) {
         this.intValue7++;
-        if (var1.currentScreen instanceof HandledScreen && var2.currentScreenHandler != var2.playerScreenHandler) {
-            ScreenHandler screenhandler = var2.currentScreenHandler;
+        if (client.currentScreen instanceof HandledScreen && player.currentScreenHandler != player.playerScreenHandler) {
+            ScreenHandler currentScreenHandler = player.currentScreenHandler;
             int i = 0;
             boolean flagx = false;
 
-            for (Slot slot : screenhandler.slots) {
-                if (slot.inventory != var2.getInventory()) {
-                    ItemStack itemstack = slot.getStack();
-                    if (!itemstack.isEmpty()) {
+            for (Slot slot : currentScreenHandler.slots) {
+                if (slot.inventory != player.getInventory()) {
+                    ItemStack stack = slot.getStack();
+                    if (!stack.isEmpty()) {
                         flagx = true;
-                        i += worth(Registries.ITEM.getId(itemstack.getItem()).getPath());
+                        i += worth(Registries.ITEM.getId(stack.getItem()).getPath());
                     }
                 }
             }
@@ -424,26 +424,26 @@ public final class PillarUpTask {
 
                 this.intValue6 = this.intValue6 + Math.min(i, 8);
                 if (this.blockPos != null) {
-                    this.priv_lha(this.blockPos);
+                    this.skipTarget(this.blockPos);
                 }
 
-                var2.closeHandledScreen();
+                player.closeHandledScreen();
                 this.flag = false;
             }
         } else if (this.intValue7 > 24) {
             this.flag = false;
             if (this.blockPos != null) {
-                this.priv_lha(this.blockPos);
+                this.skipTarget(this.blockPos);
             }
         }
     }
 
-    private void priv_vha(ClientWorld var1, BaseSites.Site var2, boolean var3) {
-        int i = MathHelper.floor(var2.x());
-        int j = MathHelper.floor(var2.y());
-        int k = MathHelper.floor(var2.z());
-        CrystalScan crystalscan = new CrystalScan();
-        ArrayList<BlockPos> arraylist = new ArrayList<>();
+    private void collectTargets(ClientWorld world, BaseSites.Site site, boolean var3) {
+        int i = MathHelper.floor(site.x());
+        int j = MathHelper.floor(site.y());
+        int k = MathHelper.floor(site.z());
+        CrystalScan crystalScan = new CrystalScan();
+        ArrayList<BlockPos> list = new ArrayList<>();
         int l = 0;
         int i1 = 0;
         boolean flagx = false;
@@ -453,34 +453,34 @@ public final class PillarUpTask {
             for (int k1 = -24; k1 <= 24; k1++) {
                 for (int l1 = -24; l1 <= 24; l1++) {
                     mutable.set(i + l1, j + j1, k + k1);
-                    if (!var1.isOutOfHeightLimit(mutable)) {
-                        if (!var1.isChunkLoaded(mutable.getX() >> 4, mutable.getZ() >> 4)) {
+                    if (!world.isOutOfHeightLimit(mutable)) {
+                        if (!world.isChunkLoaded(mutable.getX() >> 4, mutable.getZ() >> 4)) {
                             if (Math.abs(l1) <= 9 && Math.abs(k1) <= 9) {
                                 flagx = true;
                             }
                         } else {
-                            BlockState blockstate = var1.getBlockState(mutable);
-                            Block block = blockstate.getBlock();
+                            BlockState blockState = world.getBlockState(mutable);
+                            Block block = blockState.getBlock();
                             boolean flag1 = block instanceof ChestBlock || block instanceof BarrelBlock || block instanceof ShulkerBoxBlock;
-                            int i2 = blockstate.isAir()
+                            int i2 = blockState.isAir()
                                 ? 1
-                                : (blockstate.isOf(Blocks.OBSIDIAN) ? 4 : (flag1 ? 3 : (blockstate.isOpaqueFullCube() ? 2 : 5)));
-                            crystalscan.put(l1, j1, k1, (byte)i2);
-                            if (!blockstate.isAir()) {
+                                : (blockState.isOf(Blocks.OBSIDIAN) ? 4 : (flag1 ? 3 : (blockState.isOpaqueFullCube() ? 2 : 5)));
+                            crystalScan.put(l1, j1, k1, (byte)i2);
+                            if (!blockState.isAir()) {
                                 if (block instanceof ShulkerBoxBlock) {
-                                    BlockPos blockpos = mutable.offset((Direction)blockstate.get(ShulkerBoxBlock.FACING));
-                                    if (var1.getBlockState(blockpos).getCollisionShape(var1, blockpos).isEmpty()) {
-                                        arraylist.add(mutable.toImmutable());
+                                    BlockPos pos = mutable.offset((Direction)blockState.get(ShulkerBoxBlock.FACING));
+                                    if (world.getBlockState(pos).getCollisionShape(world, pos).isEmpty()) {
+                                        list.add(mutable.toImmutable());
                                     } else {
                                         l++;
                                     }
                                 } else if (block instanceof BeaconBlock) {
                                     i1++;
                                 } else if (block instanceof BarrelBlock) {
-                                    arraylist.add(mutable.toImmutable());
-                                } else if (block instanceof ChestBlock && blockstate.get(ChestBlock.CHEST_TYPE) != ChestType.RIGHT) {
-                                    if (!(block instanceof TrappedChestBlock) && priv_oha(var1, mutable, blockstate)) {
-                                        arraylist.add(mutable.toImmutable());
+                                    list.add(mutable.toImmutable());
+                                } else if (block instanceof ChestBlock && blockState.get(ChestBlock.CHEST_TYPE) != ChestType.RIGHT) {
+                                    if (!(block instanceof TrappedChestBlock) && canOpenChest(world, mutable, blockState)) {
+                                        list.add(mutable.toImmutable());
                                     } else {
                                         l++;
                                     }
@@ -494,111 +494,111 @@ public final class PillarUpTask {
 
         Box box = new Box(new BlockPos(i, j, k)).expand(24.0, 14.0, 24.0);
 
-        for (Entity entity : var1.getEntitiesByClass(
+        for (Entity entity : world.getEntitiesByClass(
             Entity.class,
             box,
-            var0 -> var0.isAlive()
-                    && (var0 instanceof EndCrystalEntity || var0 instanceof ItemEntity itementity && itementity.getStack().isOf(Items.END_CRYSTAL))
+            entity2 -> entity2.isAlive()
+                    && (entity2 instanceof EndCrystalEntity || entity2 instanceof ItemEntity itemEntity && itemEntity.getStack().isOf(Items.END_CRYSTAL))
         )) {
-            crystalscan.crystal(entity.getBlockX() - i, entity.getBlockY() - j, entity.getBlockZ() - k, entity instanceof ItemEntity);
+            crystalScan.crystal(entity.getBlockX() - i, entity.getBlockY() - j, entity.getBlockZ() - k, entity instanceof ItemEntity);
         }
 
-        this.damage = crystalscan.reason();
+        this.damage = crystalScan.reason();
         this.flag2 = flagx;
         this.intValue2 = l;
         this.intValue3 = i1;
         if (var3) {
-            arraylist.sort(Comparator.comparingDouble(var3x -> var3x.getSquaredDistance((double)i, (double)j, (double)k)));
-            if (arraylist.size() > 40) {
-                arraylist.subList(40, arraylist.size()).clear();
+            list.sort(Comparator.comparingDouble(pos -> pos.getSquaredDistance((double)i, (double)j, (double)k)));
+            if (list.size() > 40) {
+                list.subList(40, list.size()).clear();
             }
 
             this.list.clear();
-            this.list.addAll(arraylist);
-            this.intValue = arraylist.size();
+            this.list.addAll(list);
+            this.intValue = list.size();
         }
     }
 
-    private double priv_gha(ClientWorld var1, BlockPos var2, BlockPos var3) {
-        Block block = var1.getBlockState(var3).getBlock();
+    private double towerScore(ClientWorld world, BlockPos blockPos, BlockPos pos) {
+        Block block = world.getBlockState(pos).getBlock();
         double d0 = 8.0;
         int i = 0;
 
-        for (BlockPos blockpos : this.set) {
-            d0 = Math.min(d0, Math.sqrt(blockpos.getSquaredDistance(var3)));
-            if (var1.getBlockState(blockpos).isOf(block)) {
+        for (BlockPos pos2 : this.set) {
+            d0 = Math.min(d0, Math.sqrt(pos2.getSquaredDistance(pos)));
+            if (world.getBlockState(pos2).isOf(block)) {
                 i++;
             }
         }
 
-        return Math.sqrt(var3.getSquaredDistance(var2)) + 5.0 * (double)i - 1.2 * d0 - (block instanceof ShulkerBoxBlock ? 16.0 : 0.0);
+        return Math.sqrt(pos.getSquaredDistance(blockPos)) + 5.0 * (double)i - 1.2 * d0 - (block instanceof ShulkerBoxBlock ? 16.0 : 0.0);
     }
 
-    private BlockPos priv_fha(ClientWorld var1, ClientPlayerEntity var2) {
-        BlockPos blockpos = null;
-        double d0 = Double.MAX_VALUE;
-        BlockPos blockpos1 = var2.getBlockPos();
+    private BlockPos nearestTarget(ClientWorld world, ClientPlayerEntity player) {
+        BlockPos pos = null;
+        double maxValue = Double.MAX_VALUE;
+        BlockPos blockPos = player.getBlockPos();
 
-        for (BlockPos blockpos2 : this.list) {
-            double d1 = this.priv_gha(var1, blockpos1, blockpos2);
-            if (d1 < d0) {
-                d0 = d1;
-                blockpos = blockpos2;
+        for (BlockPos pos2 : this.list) {
+            double maxValue2 = this.towerScore(world, blockPos, pos2);
+            if (maxValue2 < maxValue) {
+                maxValue = maxValue2;
+                pos = pos2;
             }
         }
 
-        return blockpos;
+        return pos;
     }
 
-    private static boolean priv_aaha(ClientWorld var0, ClientPlayerEntity var1, BlockPos var2) {
-        Vec3d vec3d = var1.getEyePos();
-        BlockHitResult blockhitresult = var0.raycast(new RaycastContext(vec3d, Vec3d.ofCenter(var2), ShapeType.OUTLINE, FluidHandling.NONE, var1));
-        return blockhitresult.getBlockPos().equals(var2) || blockhitresult.getType() == Type.MISS;
+    private static boolean isVisible(ClientWorld world, ClientPlayerEntity player, BlockPos pos) {
+        Vec3d eyePos = player.getEyePos();
+        BlockHitResult hit = world.raycast(new RaycastContext(eyePos, Vec3d.ofCenter(pos), ShapeType.OUTLINE, FluidHandling.NONE, player));
+        return hit.getBlockPos().equals(pos) || hit.getType() == Type.MISS;
     }
 
-    private static boolean priv_nha(ClientWorld var0, BlockPos var1, BlockPos var2) {
-        if (var1.equals(var2)) {
+    private static boolean isSameContainer(ClientWorld world, BlockPos blockPos, BlockPos pos) {
+        if (blockPos.equals(pos)) {
             return true;
         } else {
-            BlockState blockstate = var0.getBlockState(var2);
-            return blockstate.getBlock() instanceof ChestBlock
-                && blockstate.get(ChestBlock.CHEST_TYPE) != ChestType.SINGLE
-                && var1.equals(var2.offset(ChestBlock.getFacing(blockstate)));
+            BlockState blockState = world.getBlockState(pos);
+            return blockState.getBlock() instanceof ChestBlock
+                && blockState.get(ChestBlock.CHEST_TYPE) != ChestType.SINGLE
+                && blockPos.equals(pos.offset(ChestBlock.getFacing(blockState)));
         }
     }
 
-    private static BlockPos priv_mha(ClientPlayerEntity var0, BlockPos var1, int var2) {
-        ArrayList<BlockPos> arraylist = new ArrayList<>(List.of(var1.north(), var1.south(), var1.west(), var1.east()));
-        Vec3d vec3d = var0.getEntityPos();
-        arraylist.sort(
+    private static BlockPos standPositionNear(ClientPlayerEntity player, BlockPos pos, int var2) {
+        ArrayList<BlockPos> list = new ArrayList<>(List.of(pos.north(), pos.south(), pos.west(), pos.east()));
+        Vec3d entityPos = player.getEntityPos();
+        list.sort(
             Comparator.comparingDouble(
-                var1x -> Math.abs((double)var1x.getX() + 0.5 - vec3d.x)
-                        + Math.abs((double)var1x.getY() - vec3d.y)
-                        + Math.abs((double)var1x.getZ() + 0.5 - vec3d.z)
+                pos2 -> Math.abs((double)pos2.getX() + 0.5 - entityPos.x)
+                        + Math.abs((double)pos2.getY() - entityPos.y)
+                        + Math.abs((double)pos2.getZ() + 0.5 - entityPos.z)
             )
         );
-        arraylist.add(var1.up());
-        return arraylist.get(Math.min(var2, arraylist.size() - 1));
+        list.add(pos.up());
+        return list.get(Math.min(var2, list.size() - 1));
     }
 
-    public static int worth(String var0) {
-        if (var0.equals("end_crystal") || var0.equals("obsidian")) {
+    public static int worth(String path) {
+        if (path.equals("end_crystal") || path.equals("obsidian")) {
             return 0;
-        } else if (!SET_2.contains(var0) && !var0.endsWith("shulker_box") && !var0.startsWith("netherite_")) {
-            return !SET.contains(var0) && !var0.endsWith("_sapling") && !var0.endsWith("_leaves") ? 1 : 0;
+        } else if (!SET_2.contains(path) && !path.endsWith("shulker_box") && !path.startsWith("netherite_")) {
+            return !SET.contains(path) && !path.endsWith("_sapling") && !path.endsWith("_leaves") ? 1 : 0;
         } else {
             return 100;
         }
     }
 
-    private void priv_wha(BlockPos var1, boolean var2) {
+    private void finishTarget(BlockPos pos, boolean var2) {
         this.intValue10 = this.intValue11 = 0;
         if (var2) {
             if (!this.list2.isEmpty()) {
                 this.list2.remove(0);
             }
         } else {
-            this.priv_lha(var1);
+            this.skipTarget(pos);
         }
     }
 
@@ -606,24 +606,24 @@ public final class PillarUpTask {
         return Math.clamp((long)(4 + (var0 - 8) / 5), 4, 9);
     }
 
-    private void priv_pha(MinecraftClient var1, ClientPlayerEntity var2, Supplies var3, DigDownTask var4, BotControls var5, BlockPos var6, boolean var7) {
+    private void digTowards(MinecraftClient client, ClientPlayerEntity player, Supplies supplies, DigDownTask digDownTask, BotControls botControls, BlockPos pos, boolean var7) {
         this.intValue9 = 0;
         if (++this.intValue10 > 500) {
-            var4.stop();
-            this.priv_wha(var6, var7);
+            digDownTask.stop();
+            this.finishTarget(pos, var7);
         } else {
-            if (var4.state() == DigDownTask.Mode_qw.IDLE || !var6.equals(this.blockPos2)) {
-                BlockPos blockpos = this.intValue11 >= 2 ? priv_mha(var2, var6, this.intValue11 - 2) : var6;
-                this.blockPos2 = var6;
-                var4.to(var2, var3, blockpos.getX(), blockpos.getY(), blockpos.getZ(), this.intValue11 >= 2 ? 0 : 3);
+            if (digDownTask.state() == DigDownTask.Mode_qw.IDLE || !pos.equals(this.blockPos2)) {
+                BlockPos pos2 = this.intValue11 >= 2 ? standPositionNear(player, pos, this.intValue11 - 2) : pos;
+                this.blockPos2 = pos;
+                digDownTask.to(player, supplies, pos2.getX(), pos2.getY(), pos2.getZ(), this.intValue11 >= 2 ? 0 : 3);
             }
 
-            var4.tick(var1, var2, var3, var5);
-            if (var4.state() == DigDownTask.Mode_qw.STUCK || var4.state() == DigDownTask.Mode_qw.THERE) {
-                var4.stop();
+            digDownTask.tick(client, player, supplies, botControls);
+            if (digDownTask.state() == DigDownTask.Mode_qw.STUCK || digDownTask.state() == DigDownTask.Mode_qw.THERE) {
+                digDownTask.stop();
                 this.blockPos2 = null;
                 if (++this.intValue11 >= 6) {
-                    this.priv_wha(var6, var7);
+                    this.finishTarget(pos, var7);
                 }
             }
         }

@@ -18,13 +18,13 @@ public class EasedAnimation {
     private boolean debug = false;
     private Runnable finishAction;
 
-    public EasedAnimation run(double var1, double var3, Easing var5, boolean var6) {
-        if (this.check(var6, var1)) {
+    public EasedAnimation run(double target, double seconds, Easing easing, boolean skipIfSame) {
+        if (this.check(skipIfSame, target)) {
             if (this.isDebug()) {
                 System.out.println("Animate cancelled due to target val equals from val");
             }
         } else {
-            this.setEasing(var5).setDuration(var3 * 1000.0).setStart(Util.getMeasuringTimeMs()).setFromValue(this.getValue()).setToValue(var1);
+            this.setEasing(easing).setDuration(seconds * 1000.0).setStart(Util.getMeasuringTimeMs()).setFromValue(this.getValue()).setToValue(target);
             if (this.isDebug()) {
                 System.out
                     .println(
@@ -42,22 +42,22 @@ public class EasedAnimation {
         return this;
     }
 
-    public EasedAnimation run(double var1, double var3, boolean var5) {
-        return this.run(var1, var3, Easings.LINEAR, var5);
+    public EasedAnimation run(double target, double seconds, boolean easing) {
+        return this.run(target, seconds, Easings.LINEAR, easing);
     }
 
-    public EasedAnimation run(double var1, double var3, Easing var5) {
-        return this.run(var1, var3, var5, false);
+    public EasedAnimation run(double target, double seconds, Easing easing) {
+        return this.run(target, seconds, easing, false);
     }
 
-    public EasedAnimation run(double var1, double var3) {
-        return this.run(var1, var3, Easings.LINEAR, false);
+    public EasedAnimation run(double target, double seconds) {
+        return this.run(target, seconds, Easings.LINEAR, false);
     }
 
     public boolean update() {
         this.setPrevValue(this.getValue());
-        boolean flag = this.isAlive();
-        if (flag) {
+        boolean isAlive = this.isAlive();
+        if (isAlive) {
             this.setValue(this.interpolate(this.getFromValue(), this.getToValue(), this.getEasing().ease(this.calculatePart())));
         } else {
             this.setStart(0L);
@@ -68,7 +68,7 @@ public class EasedAnimation {
             }
         }
 
-        return flag;
+        return isAlive;
     }
 
     public double getValue() {
@@ -79,23 +79,23 @@ public class EasedAnimation {
         return (float)this.getValue();
     }
 
-    public void set(double var1) {
-        this.run(var1, 0.0);
+    public void set(double target) {
+        this.run(target, 0.0);
         this.update();
-        this.setValue(var1);
+        this.setValue(target);
     }
 
     public boolean isAlive() {
         return !this.isFinished();
     }
 
-    public EasedAnimation setValue(double var1) {
-        this.value = var1;
+    public EasedAnimation setValue(double toValue) {
+        this.value = toValue;
         return this;
     }
 
-    public boolean check(boolean var1, double var2) {
-        return var1 && this.isAlive() && (var2 == this.getFromValue() || var2 == this.getToValue() || var2 == this.getValue());
+    public boolean check(boolean skipIfSame, double target) {
+        return skipIfSame && this.isAlive() && (target == this.getFromValue() || target == this.getToValue() || target == this.getValue());
     }
 
     public boolean isDebug() {
@@ -106,21 +106,21 @@ public class EasedAnimation {
         return this.duration;
     }
 
-    public EasedAnimation setStart(long var1) {
-        this.start = var1;
+    public EasedAnimation setStart(long start) {
+        this.start = start;
         return this;
     }
 
-    public double interpolate(double var1, double var3, double var5) {
-        return var1 + (var3 - var1) * var5;
+    public double interpolate(double fromValue, double toValue, double var5) {
+        return fromValue + (toValue - fromValue) * var5;
     }
 
     public double getFromValue() {
         return this.fromValue;
     }
 
-    public EasedAnimation setPrevValue(double var1) {
-        this.prevValue = var1;
+    public EasedAnimation setPrevValue(double prevValue) {
+        this.prevValue = prevValue;
         return this;
     }
 
@@ -132,8 +132,8 @@ public class EasedAnimation {
         return (double)(Util.getMeasuringTimeMs() - this.getStart()) / this.getDuration();
     }
 
-    public EasedAnimation setDuration(double var1) {
-        this.duration = var1;
+    public EasedAnimation setDuration(double duration) {
+        this.duration = duration;
         return this;
     }
 
@@ -141,18 +141,18 @@ public class EasedAnimation {
         return this.finishAction;
     }
 
-    public EasedAnimation setFromValue(double var1) {
-        this.fromValue = var1;
+    public EasedAnimation setFromValue(double fromValue) {
+        this.fromValue = fromValue;
         return this;
     }
 
-    public EasedAnimation setEasing(Easing var1) {
-        this.easing = var1;
+    public EasedAnimation setEasing(Easing easing) {
+        this.easing = easing;
         return this;
     }
 
-    public EasedAnimation setToValue(double var1) {
-        this.toValue = var1;
+    public EasedAnimation setToValue(double toValue) {
+        this.toValue = toValue;
         return this;
     }
 
@@ -172,13 +172,13 @@ public class EasedAnimation {
         return this.start;
     }
 
-    public EasedAnimation setDebug(boolean var1) {
-        this.debug = var1;
+    public EasedAnimation setDebug(boolean debug) {
+        this.debug = debug;
         return this;
     }
 
-    public EasedAnimation onFinished(Runnable var1) {
-        this.finishAction = var1;
+    public EasedAnimation onFinished(Runnable finishAction) {
+        this.finishAction = finishAction;
         return this;
     }
 

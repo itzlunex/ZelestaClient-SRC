@@ -6,5 +6,5 @@ import net.fabricmc.api.Environment;
 @FunctionalInterface
 @Environment(EnvType.CLIENT)
 public interface Easing {
-    double ease(double var1);
+    double ease(double part);
 }

@@ -43,60 +43,60 @@ import zelesta.topka.other.manager.rotation.Rotation;
 @Environment(EnvType.CLIENT)
 public final class PearlFeint extends Module {
     private static volatile boolean nativeModuleGate = true;
-    private static final int INT_VALUE = 20;
-    private static final double DOUBLE_VALUE = 1.5;
-    private int intValue;
-    private EnderPearlEntity enderPearlEntity;
-    private boolean flag;
-    private int intValue2;
+    private static final int INT_VALUE_36 = 20;
+    private static final double DOUBLE_VALUE_42 = 1.5;
+    private int intValue26;
+    private EnderPearlEntity player;
+    private boolean flag35;
+    private int intValue27;
 
-    private int priv_idt() {
-        ClientPlayNetworkHandler clientplaynetworkhandler = mc.getNetworkHandler();
-        PlayerListEntry playerlistentry;
-        if (clientplaynetworkhandler != null) {
-            playerlistentry = clientplaynetworkhandler.getPlayerListEntry(mc.player.getUuid());
+    private int latencyTicks() {
+        ClientPlayNetworkHandler networkHandler = mc.getNetworkHandler();
+        PlayerListEntry playerListEntry;
+        if (networkHandler != null) {
+            playerListEntry = networkHandler.getPlayerListEntry(mc.player.getUuid());
         } else {
-            playerlistentry = null;
+            playerListEntry = null;
         }
 
-        int i2;
-        if (playerlistentry != null) {
-            int i = playerlistentry.getLatency();
-            int j1 = (i + 49) / 50;
-            i2 = Math.clamp((long)j1, 0, 20);
+        int clamped;
+        if (playerListEntry != null) {
+            int latency = playerListEntry.getLatency();
+            int j1 = (latency + 49) / 50;
+            clamped = Math.clamp((long)j1, 0, 20);
         } else {
-            i2 = 0;
+            clamped = 0;
         }
 
-        return i2;
+        return clamped;
     }
 
-    private int priv_edt(EnderPearlEntity var1, Vec3d var2, Vec3d var3) {
-        Object object;
-        if (var1 != null) {
-            object = var1;
+    private int simulateFlightTicks(EnderPearlEntity player, Vec3d entityPos, Vec3d velocity) {
+        Object player2;
+        if (player != null) {
+            player2 = player;
         } else {
-            object = mc.player;
+            player2 = mc.player;
         }
 
         boolean flagx;
-        if (var1 != null && var1.hasNoGravity()) {
+        if (player != null && player.hasNoGravity()) {
             flagx = true;
         } else {
             flagx = false;
         }
 
         Box box;
-        if (var1 != null) {
-            box = var1.getBoundingBox().offset(var2.negate());
+        if (player != null) {
+            box = player.getBoundingBox().offset(entityPos.negate());
         } else {
             box = null;
         }
 
         int i = 1;
-        Vec3d vec3d = var2;
+        Vec3d entityPos2 = entityPos;
         Box box1 = box;
-        Vec3d vec3d1 = var3;
+        Vec3d velocity2 = velocity;
 
         int i1;
         while (true) {
@@ -105,25 +105,25 @@ public final class PearlFeint extends Module {
                 break;
             }
 
-            BlockPos blockpos = BlockPos.ofFloored(vec3d);
-            if (!mc.world.getBlockState(blockpos).isOf(Blocks.BUBBLE_COLUMN)) {
-                FluidState fluidstate = mc.world.getFluidState(blockpos);
-                boolean flag1;
-                if (i == 1 && var1 != null) {
-                    flag1 = var1.isTouchingWater();
+            BlockPos pos = BlockPos.ofFloored(entityPos2);
+            if (!mc.world.getBlockState(pos).isOf(Blocks.BUBBLE_COLUMN)) {
+                FluidState fluidState = mc.world.getFluidState(pos);
+                boolean isTouchingWater;
+                if (i == 1 && player != null) {
+                    isTouchingWater = player.isTouchingWater();
                 } else {
                     label91: {
-                        if (fluidstate.isIn(FluidTags.WATER)) {
-                            double d0 = vec3d.y;
-                            int l = blockpos.getY();
-                            float f = fluidstate.getHeight(mc.world, blockpos);
-                            if (!(d0 > (double)(f + (float)l)) && d0 != (double)(f + (float)l) && (double)(f + (float)l) > d0) {
-                                flag1 = true;
+                        if (fluidState.isIn(FluidTags.WATER)) {
+                            double y = entityPos2.y;
+                            int y2 = pos.getY();
+                            float height = fluidState.getHeight(mc.world, pos);
+                            if (!(y > (double)(height + (float)y2)) && y != (double)(height + (float)y2) && (double)(height + (float)y2) > y) {
+                                isTouchingWater = true;
                                 break label91;
                             }
                         }
 
-                        flag1 = false;
+                        isTouchingWater = false;
                     }
                 }
 
@@ -134,34 +134,34 @@ public final class PearlFeint extends Module {
                     d1 = 0.0;
                 }
 
-                Vec3d vec3d2 = vec3d1.add(0.0, d1, 0.0);
+                Vec3d vec = velocity2.add(0.0, d1, 0.0);
                 double d2;
-                if (!flag1) {
+                if (!isTouchingWater) {
                     d2 = 0.99F;
                 } else {
                     d2 = 0.8F;
                 }
 
-                Vec3d vec3d3 = vec3d2.multiply(d2);
-                Vec3d vec3d4 = vec3d.add(vec3d3);
-                BlockPos blockpos1 = BlockPos.ofFloored(vec3d4);
-                if (mc.world.isChunkLoaded(blockpos1.getX() >> 4, blockpos1.getZ() >> 4)) {
+                Vec3d velocity3 = vec.multiply(d2);
+                Vec3d entityPos3 = entityPos2.add(velocity3);
+                BlockPos pos2 = BlockPos.ofFloored(entityPos3);
+                if (mc.world.isChunkLoaded(pos2.getX() >> 4, pos2.getZ() >> 4)) {
                     label57:
                     if (mc.world
-                            .raycast(new RaycastContext(vec3d, vec3d4, ShapeType.COLLIDER, FluidHandling.NONE, (Entity)object))
+                            .raycast(new RaycastContext(entityPos2, entityPos3, ShapeType.COLLIDER, FluidHandling.NONE, (Entity)player2))
                             .getType()
                         == Type.MISS) {
                         Box box2;
-                        if (var1 == null) {
+                        if (player == null) {
                             box2 = box1;
                         } else {
                             if (ProjectileUtil.getEntityCollision(
                                     mc.world,
-                                    var1,
-                                    vec3d,
-                                    vec3d4,
-                                    box1.offset(vec3d).stretch(vec3d3).expand(1.0),
-                                    var0 -> var0 != mc.player && var0.canBeHitByProjectile()
+                                    player,
+                                    entityPos2,
+                                    entityPos3,
+                                    box1.offset(entityPos2).stretch(velocity3).expand(1.0),
+                                    entity -> entity != mc.player && entity.canBeHitByProjectile()
                                 )
                                 != null) {
                                 break label57;
@@ -171,9 +171,9 @@ public final class PearlFeint extends Module {
                         }
 
                         i++;
-                        vec3d = vec3d4;
+                        entityPos2 = entityPos3;
                         box1 = box2;
-                        vec3d1 = vec3d3;
+                        velocity2 = velocity3;
                         continue;
                     }
 
@@ -189,61 +189,61 @@ public final class PearlFeint extends Module {
         return i1;
     }
 
-    private void priv_udt(Rotation var1) {
-        Hand hand2;
-        if (!this.priv_vdt(mc.player.getMainHandStack())) {
-            if (!this.priv_vdt(mc.player.getOffHandStack())) {
-                PlayerInventory playerinventory = mc.player.getInventory();
+    private void throwPearl(Rotation rotation) {
+        Hand mainHand;
+        if (!this.isReadyPearl(mc.player.getMainHandStack())) {
+            if (!this.isReadyPearl(mc.player.getOffHandStack())) {
+                PlayerInventory inventory = mc.player.getInventory();
 
                 for (int i = 0; i < 36; i++) {
-                    if (this.priv_vdt(playerinventory.getStack(i))) {
-                        int l = playerinventory.getSelectedSlot();
+                    if (this.isReadyPearl(inventory.getStack(i))) {
+                        int selectedSlot = inventory.getSelectedSlot();
                         if (i >= 9) {
                             if (mc.player.currentScreenHandler != mc.player.playerScreenHandler) {
                                 return;
                             }
 
-                            int k1 = mc.player.playerScreenHandler.syncId;
-                            mc.interactionManager.clickSlot(k1, i, l, SlotActionType.SWAP, mc.player);
+                            int syncId = mc.player.playerScreenHandler.syncId;
+                            mc.interactionManager.clickSlot(syncId, i, selectedSlot, SlotActionType.SWAP, mc.player);
 
-                            MinecraftClient minecraftclient;
+                            MinecraftClient client;
                             try {
-                                minecraftclient = mc;
-                            } catch (Throwable var11) {
-                                mc.interactionManager.clickSlot(k1, i, l, SlotActionType.SWAP, mc.player);
-                                throw var11;
+                                client = mc;
+                            } catch (Throwable throwable) {
+                                mc.interactionManager.clickSlot(syncId, i, selectedSlot, SlotActionType.SWAP, mc.player);
+                                throw throwable;
                             }
 
-                            if (this.priv_vdt(minecraftclient.player.getMainHandStack())) {
-                                Hand hand;
+                            if (this.isReadyPearl(client.player.getMainHandStack())) {
+                                Hand mainHand2;
                                 try {
-                                    hand = Hand.MAIN_HAND;
-                                } catch (Throwable var10) {
-                                    mc.interactionManager.clickSlot(k1, i, l, SlotActionType.SWAP, mc.player);
-                                    throw var10;
+                                    mainHand2 = Hand.MAIN_HAND;
+                                } catch (Throwable throwable) {
+                                    mc.interactionManager.clickSlot(syncId, i, selectedSlot, SlotActionType.SWAP, mc.player);
+                                    throw throwable;
                                 }
 
-                                this.priv_odt(hand, var1);
+                                this.usePearl(mainHand2, rotation);
                             }
 
-                            mc.interactionManager.clickSlot(k1, i, l, SlotActionType.SWAP, mc.player);
+                            mc.interactionManager.clickSlot(syncId, i, selectedSlot, SlotActionType.SWAP, mc.player);
                             return;
                         }
 
-                        playerinventory.setSelectedSlot(i);
+                        inventory.setSelectedSlot(i);
 
-                        Hand hand1;
+                        Hand mainHand2;
                         try {
-                            hand1 = Hand.MAIN_HAND;
-                        } catch (Throwable var12) {
-                            playerinventory.setSelectedSlot(l);
-                            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(l));
-                            throw var12;
+                            mainHand2 = Hand.MAIN_HAND;
+                        } catch (Throwable throwable) {
+                            inventory.setSelectedSlot(selectedSlot);
+                            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
+                            throw throwable;
                         }
 
-                        this.priv_odt(hand1, var1);
-                        playerinventory.setSelectedSlot(l);
-                        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(l));
+                        this.usePearl(mainHand2, rotation);
+                        inventory.setSelectedSlot(selectedSlot);
+                        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
                         return;
                     }
                 }
@@ -251,36 +251,36 @@ public final class PearlFeint extends Module {
                 return;
             }
 
-            hand2 = Hand.OFF_HAND;
+            mainHand = Hand.OFF_HAND;
         } else {
-            hand2 = Hand.MAIN_HAND;
+            mainHand = Hand.MAIN_HAND;
         }
 
-        this.priv_odt(hand2, var1);
+        this.usePearl(mainHand, rotation);
     }
 
-    private void priv_odt(Hand var1, Rotation var2) {
-        if (mc.player != null && mc.interactionManager != null && var1 != null && var2 != null) {
+    private void usePearl(Hand mainHand, Rotation rotation) {
+        if (mc.player != null && mc.interactionManager != null && mainHand != null && rotation != null) {
             float prevYaw = mc.player.getYaw();
             float prevPitch = mc.player.getPitch();
-            this.flag = true;
+            this.flag35 = true;
 
             try {
-                mc.player.setYaw(var2.yaw);
-                mc.player.setPitch(var2.pitch);
-                mc.interactionManager.interactItem(mc.player, var1);
-                mc.player.swingHand(var1);
+                mc.player.setYaw(rotation.yaw);
+                mc.player.setPitch(rotation.pitch);
+                mc.interactionManager.interactItem(mc.player, mainHand);
+                mc.player.swingHand(mainHand);
             } finally {
                 mc.player.setYaw(prevYaw);
                 mc.player.setPitch(prevPitch);
-                this.flag = false;
+                this.flag35 = false;
             }
         }
     }
 
-    private boolean priv_vdt(ItemStack var1) {
+    private boolean isReadyPearl(ItemStack mainHandStack) {
         boolean flagx;
-        if (var1.isOf(Items.ENDER_PEARL) && !mc.player.getItemCooldownManager().isCoolingDown(var1)) {
+        if (mainHandStack.isOf(Items.ENDER_PEARL) && !mc.player.getItemCooldownManager().isCoolingDown(mainHandStack)) {
             flagx = true;
         } else {
             flagx = false;
@@ -294,86 +294,86 @@ public final class PearlFeint extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (nativeModuleGate) {
-            this.intValue2++;
+            this.intValue27++;
             if (mc.world != null && mc.player != null && mc.player.isAlive() && !mc.player.isSpectator()) {
-                EnderPearlEntity enderpearlentity = this.enderPearlEntity;
-                if (enderpearlentity != null) {
-                    if (!enderpearlentity.isAlive() || enderpearlentity.getOwner() != mc.player) {
-                        this.enderPearlEntity = null;
-                    } else if (this.intValue <= this.intValue2 && mc.currentScreen == null && !mc.player.isUsingItem() && mc.interactionManager != null) {
-                        int i = this.priv_edt(enderpearlentity, enderpearlentity.getEntityPos(), enderpearlentity.getVelocity());
-                        int j = this.priv_idt();
-                        if (i >= Math.max(1, j)) {
-                            Vec3d vec3d = mc.player.getMovement();
-                            double d0 = vec3d.horizontalLengthSquared();
+                EnderPearlEntity player = this.player;
+                if (player != null) {
+                    if (!player.isAlive() || player.getOwner() != mc.player) {
+                        this.player = null;
+                    } else if (this.intValue26 <= this.intValue27 && mc.currentScreen == null && !mc.player.isUsingItem() && mc.interactionManager != null) {
+                        int i = this.simulateFlightTicks(player, player.getEntityPos(), player.getVelocity());
+                        int latencyTicks = this.latencyTicks();
+                        if (i >= Math.max(1, latencyTicks)) {
+                            Vec3d movement = mc.player.getMovement();
+                            double d0 = movement.horizontalLengthSquared();
                             if (!(d0 > 2.25) && d0 != 2.25) {
-                                double d1 = Math.sqrt(2.25 - d0);
-                                Vec3d vec3d1 = new Vec3d(-vec3d.x, -d1, -vec3d.z);
-                                double d2;
+                                double length = Math.sqrt(2.25 - d0);
+                                Vec3d vec = new Vec3d(-movement.x, -length, -movement.z);
+                                double y;
                                 if (!mc.player.isOnGround()) {
-                                    d2 = vec3d.y;
+                                    y = movement.y;
                                 } else {
-                                    d2 = 0.0;
+                                    y = 0.0;
                                 }
 
-                                Vec3d vec3d2 = new Vec3d(0.0, -d1 + d2, 0.0);
-                                Vec3d vec3d3 = mc.player.getEyePos().add(0.0, -0.1, 0.0);
-                                int k = this.priv_edt(null, vec3d3, vec3d2);
-                                if (k != 0 && i <= j + Math.max(1, k + -1)) {
+                                Vec3d velocity = new Vec3d(0.0, -length + y, 0.0);
+                                Vec3d entityPos = mc.player.getEyePos().add(0.0, -0.1, 0.0);
+                                int k = this.simulateFlightTicks(null, entityPos, velocity);
+                                if (k != 0 && i <= latencyTicks + Math.max(1, k + -1)) {
                                     Rotation rotation;
                                     if (!(d0 > 0.0) && d0 == 0.0) {
                                         rotation = new Rotation(mc.player.getYaw(), 90.0F);
                                     } else {
-                                        rotation = Rotation.between(Vec3d.ZERO, vec3d1);
+                                        rotation = Rotation.between(Vec3d.ZERO, vec);
                                     }
 
-                                    this.priv_udt(rotation);
+                                    this.throwPearl(rotation);
                                 }
                             }
                         }
                     }
                 }
             } else {
-                this.priv_gdt();
+                this.resetState();
             }
         }
     }
 
-    private void priv_gdt() {
-        this.enderPearlEntity = null;
-        this.intValue = 0;
+    private void resetState() {
+        this.player = null;
+        this.intValue26 = 0;
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_gdt();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
-    public void observeSpawn(EnderPearlEntity var1) {
-        if (this.intValue > this.intValue2 && mc.player != null && var1.getOwner() == mc.player) {
-            this.enderPearlEntity = var1;
-            this.intValue = 0;
+    public void observeSpawn(EnderPearlEntity player) {
+        if (this.intValue26 > this.intValue27 && mc.player != null && player.getOwner() == mc.player) {
+            this.player = player;
+            this.intValue26 = 0;
         }
     }
 
-    public void observeItemUse(Hand var1) {
-        ClientPlayerEntity clientplayerentity = mc.player;
-        if (!this.flag
-            && clientplayerentity != null
+    public void observeItemUse(Hand hand) {
+        ClientPlayerEntity player = mc.player;
+        if (!this.flag35
+            && player != null
             && mc.world != null
-            && !clientplayerentity.isSpectator()
-            && this.priv_vdt(clientplayerentity.getStackInHand(var1))) {
-            int i = this.intValue2;
-            int l = this.priv_idt();
-            this.intValue = i + 20 + l;
+            && !player.isSpectator()
+            && this.isReadyPearl(player.getStackInHand(hand))) {
+            int i = this.intValue27;
+            int latencyTicks = this.latencyTicks();
+            this.intValue26 = i + 20 + latencyTicks;
         }
     }
 
     @Override
     public void onDisable() {
-        this.priv_gdt();
+        this.resetState();
     }
 
     static {

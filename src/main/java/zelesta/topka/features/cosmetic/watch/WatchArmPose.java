@@ -17,35 +17,35 @@ public final class WatchArmPose {
     private WatchArmPose() {
     }
 
-    public static float raise(long var0, long var2) {
-        float f = priv_aaca(var0, var2);
-        return !(f <= 0.0F) && !(f >= 1.0F) ? priv_acb(priv_bbca(f), 1.45F, 1.15F) : f;
+    public static float raise(long elapsed, long var2) {
+        float f = progress(elapsed, var2);
+        return !(f <= 0.0F) && !(f >= 1.0F) ? bezier(solveBezier(f), 1.45F, 1.15F) : f;
     }
 
-    public static float retract(long var0, long var2) {
-        float f = priv_aaca(var0, var2);
+    public static float retract(long elapsed, long var2) {
+        float f = progress(elapsed, var2);
         return f * f * f;
     }
 
-    private static float priv_aaca(long var0, long var2) {
-        return MathHelper.clamp((float)var0 / (float)var2, 0.0F, 1.0F);
+    private static float progress(long elapsed, long var2) {
+        return MathHelper.clamp((float)elapsed / (float)var2, 0.0F, 1.0F);
     }
 
-    private static float priv_bcb(float var0, float var1, float var2) {
+    private static float bezierSlope(float var0, float var1, float var2) {
         float f = 1.0F - var0;
         return 3.0F * f * f * var1 + 6.0F * f * var0 * (var2 - var1) + 3.0F * var0 * var0 * (1.0F - var2);
     }
 
-    private static float priv_bbca(float var0) {
+    private static float solveBezier(float var0) {
         float f = var0;
 
         for (int i = 0; i < 8; i++) {
-            float f1 = priv_acb(f, 0.45F, 0.49F) - var0;
+            float f1 = bezier(f, 0.45F, 0.49F) - var0;
             if (Math.abs(f1) < 1.0E-6F) {
                 return f;
             }
 
-            float f2 = priv_bcb(f, 0.45F, 0.49F);
+            float f2 = bezierSlope(f, 0.45F, 0.49F);
             if (Math.abs(f2) < 1.0E-6F) {
                 break;
             }
@@ -58,7 +58,7 @@ public final class WatchArmPose {
         f = var0;
 
         for (int j = 0; j < 32; j++) {
-            float f3 = priv_acb(f, 0.45F, 0.49F);
+            float f3 = bezier(f, 0.45F, 0.49F);
             if (Math.abs(f3 - var0) < 1.0E-6F) {
                 return f;
             }
@@ -75,13 +75,13 @@ public final class WatchArmPose {
         return f;
     }
 
-    private static float priv_acb(float var0, float var1, float var2) {
+    private static float bezier(float var0, float var1, float var2) {
         float f = 1.0F - var0;
         return 3.0F * f * f * var0 * var1 + 3.0F * f * var0 * var0 * var2 + var0 * var0 * var0;
     }
 
-    public static float ease(long var0, long var2) {
-        float f = priv_aaca(var0, var2);
+    public static float ease(long elapsed, long var2) {
+        float f = progress(elapsed, var2);
         float f1 = f - 1.0F;
         return f1 * f1 * f1 + 1.0F;
     }

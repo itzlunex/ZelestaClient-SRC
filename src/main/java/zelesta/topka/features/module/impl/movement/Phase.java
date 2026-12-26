@@ -56,26 +56,26 @@ public class Phase extends Module {
     public final NumberSetting step = new NumberSetting(this, "Step", 0.3F, 0.1F, 2.0F, 0.05F).setVisible(() -> this.mode.is("TP"));
     public final NumberSetting delay = new NumberSetting(this, "Delay (ticks)", 1.0F, 0.0F, 10.0F, 1.0F).setVisible(() -> this.mode.is("TP"));
     public final BooleanSetting autoDisable = new BooleanSetting(this, "Auto disable", true).setVisible(() -> this.mode.is("TP"));
-    private static final long LONG_VALUE = 150L;
-    private static final double DOUBLE_VALUE = 5.941588215E-315;
-    private GameMode gameMode;
-    private Vec3d vec3d = Vec3d.ZERO;
-    private long longValue;
-    private boolean flag;
-    private Vec3d vec3d2 = Vec3d.ZERO;
-    private double doubleValue;
-    private double doubleValue2;
-    private boolean flag2;
-    private int intValue;
-    private final List<Packet<?>> list = new ArrayList<>();
-    private boolean flag3;
-    private boolean flag4;
+    private static final long LONG_VALUE_22 = 150L;
+    private static final double DOUBLE_VALUE_79 = 5.941588215E-315;
+    private GameMode gameModeRaw;
+    private Vec3d zero7 = Vec3d.ZERO;
+    private long lastTime15;
+    private boolean flag74;
+    private Vec3d zero8 = Vec3d.ZERO;
+    private double doubleValue12;
+    private double doubleValue13;
+    private boolean flag75;
+    private int intValue59;
+    private final List<Packet<?>> list4 = new ArrayList<>();
+    private boolean flag76;
+    private boolean flag77;
 
     public static Phase get() {
         return Modules.get(Phase.class);
     }
 
-    private void priv_efo() {
+    private void throwPearlDown() {
         int i = -1;
 
         for (int j = 0; j < 9; j++) {
@@ -86,26 +86,26 @@ public class Phase extends Module {
         }
 
         if (i != -1 && !mc.player.getItemCooldownManager().isCoolingDown(Items.ENDER_PEARL.getDefaultStack())) {
-            Vec3d vec3dx = new Vec3d(Math.floor(mc.player.getX()) + 0.5, 0.0, Math.floor(mc.player.getZ()) + 0.5);
-            double d0 = vec3dx.x - mc.player.getX();
-            double d1 = vec3dx.z - mc.player.getZ();
-            float f = (float)Math.toDegrees(Math.atan2(d1, d0)) - 90.0F + 180.0F;
-            float f1 = this.pitch.getValue();
-            int k = mc.player.getInventory().getSelectedSlot();
-            boolean flagx = k != i;
+            Vec3d vec = new Vec3d(Math.floor(mc.player.getX()) + 0.5, 0.0, Math.floor(mc.player.getZ()) + 0.5);
+            double deltaX = vec.x - mc.player.getX();
+            double deltaZ = vec.z - mc.player.getZ();
+            float f = (float)Math.toDegrees(Math.atan2(deltaZ, deltaX)) - 90.0F + 180.0F;
+            float pitch = this.pitch.getValue();
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            boolean flagx = selectedSlot != i;
             if (flagx) {
                 mc.player.getInventory().setSelectedSlot(i);
                 mc.interactionManager.syncSelectedSlot();
             }
 
-            RotationComponent.update(new Rotation(MathHelper.wrapDegrees(f), f1), 180.0F, 180.0F, 0, 12);
-            InventoryUtil.sendSequencedPacket(var2x -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, var2x, f, f1));
+            RotationComponent.update(new Rotation(MathHelper.wrapDegrees(f), pitch), 180.0F, 180.0F, 0, 12);
+            InventoryUtil.sendSequencedPacket(var2x -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, var2x, f, pitch));
             if (this.swing.getValue()) {
                 mc.player.swingHand(Hand.MAIN_HAND);
             }
 
             if (flagx) {
-                mc.player.getInventory().setSelectedSlot(k);
+                mc.player.getInventory().setSelectedSlot(selectedSlot);
                 mc.interactionManager.syncSelectedSlot();
             }
 
@@ -115,16 +115,16 @@ public class Phase extends Module {
         }
     }
 
-    private void priv_ufo() {
+    private void tickCollision() {
         if (mc.player.horizontalCollision || !mc.world.getBlockState(mc.player.getBlockPos()).isReplaceable()) {
-            BlockPos blockpos = mc.player.getBlockPos();
+            BlockPos blockPos = mc.player.getBlockPos();
 
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
                     for (int k = -1; k <= 1; k++) {
-                        BlockPos blockpos1 = blockpos.add(i, j, k);
-                        if (mc.player.getBoundingBox().intersects(new Box(blockpos1)) && !mc.world.getBlockState(blockpos1).isReplaceable()) {
-                            mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.STOP_DESTROY_BLOCK, blockpos1, Direction.UP));
+                        BlockPos pos = blockPos.add(i, j, k);
+                        if (mc.player.getBoundingBox().intersects(new Box(pos)) && !mc.world.getBlockState(pos).isReplaceable()) {
+                            mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.STOP_DESTROY_BLOCK, pos, Direction.UP));
                         }
                     }
                 }
@@ -132,13 +132,13 @@ public class Phase extends Module {
         }
     }
 
-    private void priv_ifo() {
+    private void tickBlockClip() {
         mc.player.setVelocity(mc.player.getVelocity().x, 0.0, mc.player.getVelocity().z);
         Box box = mc.player.getBoundingBox().expand(0.001);
         long i = 0L;
         long j = 0L;
 
-        for (BlockPos blockpos : BlockPos.iterate(
+        for (BlockPos pos : BlockPos.iterate(
             MathHelper.floor(box.minX),
             MathHelper.floor(box.minY),
             MathHelper.floor(box.minZ),
@@ -147,15 +147,15 @@ public class Phase extends Module {
             MathHelper.floor(box.maxZ)
         )) {
             i++;
-            BlockState blockstate = mc.world.getBlockState(blockpos);
-            if (blockstate.isSolidBlock(mc.world, blockpos)) {
+            BlockState blockState = mc.world.getBlockState(pos);
+            if (blockState.isSolidBlock(mc.world, pos)) {
                 j++;
             }
         }
 
         boolean flagx = j == 0L;
         boolean flag1 = j > 0L && j < i;
-        if (!this.flag3 && flag1) {
+        if (!this.flag76 && flag1) {
             mc.player
                 .networkHandler
                 .sendPacket(
@@ -182,103 +182,103 @@ public class Phase extends Module {
                         mc.player.horizontalCollision
                     )
                 );
-            this.flag3 = true;
-        } else if (this.flag3 && flagx) {
-            this.flag4 = true;
+            this.flag76 = true;
+        } else if (this.flag76 && flagx) {
+            this.flag77 = true;
             this.setEnabled(false);
         }
     }
 
-    private void priv_vfo() {
+    private void tickPackets() {
         if (this.delay.getValue() > 0.0F) {
-            this.intValue++;
-            if ((float)this.intValue < this.delay.getValue()) {
+            this.intValue59++;
+            if ((float)this.intValue59 < this.delay.getValue()) {
                 return;
             }
 
-            this.intValue = 0;
+            this.intValue59 = 0;
         }
 
-        if (this.doubleValue2 <= this.doubleValue) {
-            this.flag2 = false;
+        if (this.doubleValue13 <= this.doubleValue12) {
+            this.flag75 = false;
             if (this.autoDisable.getValue()) {
                 this.setEnabled(false);
             }
         } else {
-            double d0 = Math.max(this.doubleValue, this.doubleValue2 - (double)this.step.getValue().floatValue());
-            mc.player.setPosition(this.vec3d2.x, d0, this.vec3d2.z);
-            mc.player.networkHandler.sendPacket(new PositionAndOnGround(this.vec3d2.x, d0, this.vec3d2.z, false, mc.player.horizontalCollision));
-            this.doubleValue2 = d0;
+            double y = Math.max(this.doubleValue12, this.doubleValue13 - (double)this.step.getValue().floatValue());
+            mc.player.setPosition(this.zero8.x, y, this.zero8.z);
+            mc.player.networkHandler.sendPacket(new PositionAndOnGround(this.zero8.x, y, this.zero8.z, false, mc.player.horizontalCollision));
+            this.doubleValue13 = y;
         }
     }
 
     @Subscribe
-    public void onMotion(MotionEvent var1) {
-        if (this.flag && mc.player != null) {
+    public void onMotion(MotionEvent motionEvent) {
+        if (this.flag74 && mc.player != null) {
             mc.player.noClip = true;
             mc.player.setVelocity(mc.player.getVelocity().x, 0.0, mc.player.getVelocity().z);
         }
     }
 
     @Subscribe
-    public void onSpectatorTick(TickEvent var1) {
-        if (this.flag && mc.player != null && System.currentTimeMillis() - this.longValue >= 150L) {
+    public void onSpectatorTick(TickEvent tickEvent) {
+        if (this.flag74 && mc.player != null && System.currentTimeMillis() - this.lastTime15 >= 150L) {
             this.setEnabled(false);
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (mc.player != null) {
-            if (this.flag) {
-                if (var1.isSend() && var1.getPacket() instanceof PlayerMoveC2SPacket) {
-                    var1.cancel();
+            if (this.flag74) {
+                if (packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerMoveC2SPacket) {
+                    packetEvent.cancel();
                 }
 
-                if (!var1.isSend() && var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-                    var1.cancel();
+                if (!packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+                    packetEvent.cancel();
                 }
-            } else if (this.mode.is("Packet") && var1.isSend() && var1.getPacket() instanceof PlayerMoveC2SPacket playermovec2spacket) {
-                this.list.add(playermovec2spacket);
-                var1.cancel();
+            } else if (this.mode.is("Packet") && packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerMoveC2SPacket playerMoveC2SPacket) {
+                this.list4.add(playerMoveC2SPacket);
+                packetEvent.cancel();
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.flag2 = false;
-        this.intValue = 0;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.flag75 = false;
+        this.intValue59 = 0;
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             if (this.mode.is("Sand")) {
                 mc.player.noClip = true;
                 mc.player.fallDistance = 0.0;
-                double d2 = mc.player.getVelocity().y;
+                double y = mc.player.getVelocity().y;
                 if (mc.options.jumpKey.isPressed()) {
-                    d2 = 0.3;
+                    y = 0.3;
                 } else if (mc.options.sneakKey.isPressed()) {
-                    d2 = -0.3;
+                    y = -0.3;
                 } else {
-                    d2 = 0.0;
+                    y = 0.0;
                 }
 
-                mc.player.setVelocity(mc.player.getVelocity().x, d2, mc.player.getVelocity().z);
+                mc.player.setVelocity(mc.player.getVelocity().x, y, mc.player.getVelocity().z);
             } else if (this.mode.is("Force mine")) {
-                this.priv_ufo();
+                this.tickCollision();
             } else if (this.mode.is("Packet")) {
-                this.priv_ifo();
-            } else if (this.mode.is("TP") && this.flag2) {
-                this.priv_vfo();
+                this.tickBlockClip();
+            } else if (this.mode.is("TP") && this.flag75) {
+                this.tickPackets();
             } else if (this.mode.is("Clip") && mc.player.isOnGround() && !mc.player.hasVehicle()) {
-                Vec3d vec3dx = mc.player.getBlockPos().toCenterPos();
-                boolean flagx = vec3dx.x - mc.player.getX() > 0.0;
-                boolean flag1 = vec3dx.z - mc.player.getZ() > 0.0;
-                double d0 = vec3dx.x + (double)(this.distance.getValue() * (float)(flagx ? -1 : 1));
-                double d1 = vec3dx.z + (double)(this.distance.getValue() * (float)(flag1 ? -1 : 1));
+                Vec3d vec = mc.player.getBlockPos().toCenterPos();
+                boolean flagx = vec.x - mc.player.getX() > 0.0;
+                boolean flag1 = vec.z - mc.player.getZ() > 0.0;
+                double d0 = vec.x + (double)(this.distance.getValue() * (float)(flagx ? -1 : 1));
+                double d1 = vec.z + (double)(this.distance.getValue() * (float)(flag1 ? -1 : 1));
                 mc.player.setPosition(d0, mc.player.getY(), d1);
                 this.setEnabled(false);
             }
@@ -289,21 +289,21 @@ public class Phase extends Module {
     public void onDisable() {
         if (mc.player != null) {
             mc.player.noClip = false;
-            if (this.flag2) {
-                this.flag2 = false;
+            if (this.flag75) {
+                this.flag75 = false;
                 mc.player
                     .networkHandler
-                    .sendPacket(new PositionAndOnGround(this.vec3d2.x, this.doubleValue2, this.vec3d2.z, false, mc.player.horizontalCollision));
+                    .sendPacket(new PositionAndOnGround(this.zero8.x, this.doubleValue13, this.zero8.z, false, mc.player.horizontalCollision));
             }
 
-            if (this.flag) {
-                this.flag = false;
-                if (mc.player.networkHandler.getPlayerListEntry(mc.player.getUuid()) instanceof PlayerListEntryAccessor PlayerListEntryAccessor) {
-                    PlayerListEntryAccessor.setGameModeRaw(this.gameMode);
+            if (this.flag74) {
+                this.flag74 = false;
+                if (mc.player.networkHandler.getPlayerListEntry(mc.player.getUuid()) instanceof PlayerListEntryAccessor playerListEntryAccessor) {
+                    playerListEntryAccessor.setGameModeRaw(this.gameModeRaw);
                 }
 
                 mc.player.setVelocity(Vec3d.ZERO);
-                mc.player.setPosition(this.vec3d.x, this.vec3d.y, this.vec3d.z);
+                mc.player.setPosition(this.zero7.x, this.zero7.y, this.zero7.z);
 
                 for (int i = 0; i < 4; i++) {
                     mc.player
@@ -321,7 +321,7 @@ public class Phase extends Module {
             }
 
             if (this.mode.is("Packet")) {
-                if (this.flag3 && !this.flag4) {
+                if (this.flag76 && !this.flag77) {
                     mc.player
                         .networkHandler
                         .sendPacket(
@@ -350,17 +350,17 @@ public class Phase extends Module {
                         );
                 }
 
-                for (Packet packet : this.list) {
+                for (Packet packet : this.list4) {
                     mc.player.networkHandler.sendPacket(packet);
                 }
 
-                this.list.clear();
+                this.list4.clear();
             }
         }
 
-        this.flag3 = false;
-        this.flag4 = false;
-        this.intValue = 0;
+        this.flag76 = false;
+        this.flag77 = false;
+        this.intValue59 = 0;
         super.onDisable();
     }
 
@@ -369,40 +369,40 @@ public class Phase extends Module {
         super.onEnable();
         if (mc.player != null && mc.world != null) {
             if (this.mode.is("Packet")) {
-                this.list.clear();
-                this.flag3 = false;
-                this.flag4 = false;
+                this.list4.clear();
+                this.flag76 = false;
+                this.flag77 = false;
             }
 
             if (this.mode.is("Pearl")) {
-                this.priv_efo();
+                this.throwPearlDown();
             }
 
             if (this.mode.is("Spectator")) {
-                PlayerListEntry playerlistentry = mc.player.networkHandler.getPlayerListEntry(mc.player.getUuid());
-                if (playerlistentry == null) {
+                PlayerListEntry playerListEntry = mc.player.networkHandler.getPlayerListEntry(mc.player.getUuid());
+                if (playerListEntry == null) {
                     this.setEnabled(false);
                     return;
                 }
 
-                this.gameMode = playerlistentry.getGameMode();
-                if (this.gameMode == GameMode.SPECTATOR) {
+                this.gameModeRaw = playerListEntry.getGameMode();
+                if (this.gameModeRaw == GameMode.SPECTATOR) {
                     this.setEnabled(false);
                     return;
                 }
 
-                ((PlayerListEntryAccessor)playerlistentry).setGameModeRaw(GameMode.SPECTATOR);
-                this.vec3d = mc.player.getEntityPos();
-                this.longValue = System.currentTimeMillis();
-                this.flag = true;
+                ((PlayerListEntryAccessor)playerListEntry).setGameModeRaw(GameMode.SPECTATOR);
+                this.zero7 = mc.player.getEntityPos();
+                this.lastTime15 = System.currentTimeMillis();
+                this.flag74 = true;
             }
 
             if (this.mode.is("TP")) {
-                this.vec3d2 = mc.player.getEntityPos();
-                this.doubleValue2 = this.vec3d2.y;
-                this.doubleValue = this.vec3d2.y - (double)this.depth.getValue().floatValue();
-                this.flag2 = true;
-                this.intValue = 0;
+                this.zero8 = mc.player.getEntityPos();
+                this.doubleValue13 = this.zero8.y;
+                this.doubleValue12 = this.zero8.y - (double)this.depth.getValue().floatValue();
+                this.flag75 = true;
+                this.intValue59 = 0;
             }
         } else {
             this.setEnabled(false);

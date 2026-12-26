@@ -49,8 +49,8 @@ public abstract class HudElement extends HudModule {
     public float restingContentHeight;
     public float smallestContentHeight;
     private PieceLayout pieceLayout;
-    private int intValue;
-    private int intValue2 = -1;
+    private int settingCount;
+    private int settingCount2 = -1;
     private boolean customPosition = false;
 
     public final void markMotion() {
@@ -61,26 +61,26 @@ public abstract class HudElement extends HudModule {
         return Math.clamp(this.spring.getFloat(), 0.0F, 1.0F);
     }
 
-    public final void place(HudAnchor var1, float var2, float var3) {
+    public final void place(HudAnchor hudAnchor, float var2, float var3) {
         this.customPosition = true;
-        this.resetPosition.setter(var1);
+        this.resetPosition.setter(hudAnchor);
         this.hudNumberSetting.setter(Double.valueOf((double)var2));
         this.hudNumberSetting2.setter(Double.valueOf((double)var3));
     }
 
-    public HudElement(String var1, boolean var2, HudAnchor var3, float var4, float var5) {
-        super(var1, Category.HUD, var2);
+    public HudElement(String text, boolean enabledByDefault, HudAnchor hudAnchor, float defaultValue, float defaultValue2) {
+        super(text, Category.HUD, enabledByDefault);
         this.section("placement_hud", 57633);
         this.scale = this.add(new HudNumberSetting("scale", 100.0, 50.0, 300.0, 1.0, "zelesta.unit.percent")).translatedAs("zelesta.hud.style");
         this.add(new HudButtonSetting("reset_position", 57672, () -> {
             this.resetPlacement();
             this.setScale(1.0F);
         })).translatedAs("zelesta.hud.placement");
-        this.resetPosition = this.add(new HudModeSetting<>("anchor", var3)).visibleWhen(() -> false);
-        this.hudNumberSetting = this.add(new HudNumberSetting("x", (double)var4, -8192.0, 8192.0, 0.5, "")).visibleWhen(() -> false);
-        this.hudNumberSetting2 = this.add(new HudNumberSetting("y", (double)var5, -8192.0, 8192.0, 0.5, "")).visibleWhen(() -> false);
+        this.resetPosition = this.add(new HudModeSetting<>("anchor", hudAnchor)).visibleWhen(() -> false);
+        this.hudNumberSetting = this.add(new HudNumberSetting("x", (double)defaultValue, -8192.0, 8192.0, 0.5, "")).visibleWhen(() -> false);
+        this.hudNumberSetting2 = this.add(new HudNumberSetting("y", (double)defaultValue2, -8192.0, 8192.0, 0.5, "")).visibleWhen(() -> false);
         this.section("");
-        this.intValue = this.settings().size();
+        this.settingCount = this.settings().size();
     }
 
     public final float x() {
@@ -103,8 +103,8 @@ public abstract class HudElement extends HudModule {
         return this.scale.floatValue() / 100.0F;
     }
 
-    public final void setScale(float var1) {
-        this.scale.setter(Double.valueOf((double)Math.round(Math.clamp(var1, 0.5F, 3.0F) * 100.0F)));
+    public final void setScale(float scale) {
+        this.scale.setter(Double.valueOf((double)Math.round(Math.clamp(scale, 0.5F, 3.0F) * 100.0F)));
     }
 
     public final boolean shadow() {
@@ -115,19 +115,19 @@ public abstract class HudElement extends HudModule {
         return HudElement.Background.GLASS;
     }
 
-    public final void setCustomPosition(boolean var1) {
-        this.customPosition = var1;
+    public final void setCustomPosition(boolean customPosition) {
+        this.customPosition = customPosition;
     }
 
     public float defaultRoundness() {
         return 0.45F;
     }
 
-    public abstract void render(HudContext var1, float var2, float var3);
+    public abstract void render(HudContext context, float innerWidth, float contentHeight);
 
     @Override
     public void onRegistered() {
-        this.intValue2 = this.settings().size();
+        this.settingCount2 = this.settings().size();
     }
 
     public final int backgroundColor() {
@@ -144,14 +144,14 @@ public abstract class HudElement extends HudModule {
         return true;
     }
 
-    public abstract Measure measure(HudContext var1);
+    public abstract Measure measure(HudContext context);
 
     public final boolean reshaping() {
-        return priv_aak(this.animatedX)
-            || priv_aak(this.animatedY)
-            || priv_aak(this.animatedWidth)
-            || priv_aak(this.animatedHeight)
-            || priv_aak(this.animatedScale);
+        return isMoving(this.animatedX)
+            || isMoving(this.animatedY)
+            || isMoving(this.animatedWidth)
+            || isMoving(this.animatedHeight)
+            || isMoving(this.animatedScale);
     }
 
     public final void rollMotion() {
@@ -164,9 +164,9 @@ public abstract class HudElement extends HudModule {
         }
     }
 
-    public final void finishPieces(PieceLayout var1) {
+    public final void finishPieces(PieceLayout pieceLayout) {
         this.section("");
-        this.pieceLayout = var1;
+        this.pieceLayout = pieceLayout;
     }
 
     public final void resetPlacement() {
@@ -203,7 +203,7 @@ public abstract class HudElement extends HudModule {
         return 1.0F;
     }
 
-    public float[] trackedPosition(HudContext var1, float var2, float var3, float var4, float var5) {
+    public float[] trackedPosition(HudContext context, float bound, float bound2, float width, float scaledWindowHeight) {
         return null;
     }
 
@@ -211,16 +211,16 @@ public abstract class HudElement extends HudModule {
         return true;
     }
 
-    public final float displayScale(float var1) {
-        return this.popScale(var1);
+    public final float displayScale(float alpha) {
+        return this.popScale(alpha);
     }
 
-    public boolean hasEnoughInfo(HudContext var1) {
+    public boolean hasEnoughInfo(HudContext context) {
         return true;
     }
 
-    public final void addPiece(HudSetting<?> var1) {
-        this.add(var1);
+    public final void addPiece(HudSetting<?> hudSetting) {
+        this.add(hudSetting);
     }
 
     public final PieceLayout pieceLayout() {
@@ -228,13 +228,13 @@ public abstract class HudElement extends HudModule {
     }
 
     public final List<HudSetting<?>> ownSettings() {
-        List list = this.settings();
-        return list.subList(Math.min(this.intValue, list.size()), this.intValue2 < 0 ? list.size() : this.intValue2);
+        List settings = this.settings();
+        return settings.subList(Math.min(this.settingCount, settings.size()), this.settingCount2 < 0 ? settings.size() : this.settingCount2);
     }
 
-    public final void snapPosition(float var1, float var2) {
-        this.animatedX.snap((double)var1);
-        this.animatedY.snap((double)var2);
+    public final void snapPosition(float bound, float bound2) {
+        this.animatedX.snap((double)bound);
+        this.animatedY.snap((double)bound2);
     }
 
     public final float roundness() {
@@ -246,15 +246,15 @@ public abstract class HudElement extends HudModule {
         return new PieceLayout.Pieces(this);
     }
 
-    private static boolean priv_aak(Spring var0) {
-        return Math.abs(var0.velocity()) > 0.02 || Math.abs(var0.get() - var0.owner()) > 0.01;
+    private static boolean isMoving(Spring spring) {
+        return Math.abs(spring.velocity()) > 0.02 || Math.abs(spring.get() - spring.owner()) > 0.01;
     }
 
     public final boolean settling() {
-        return this.reshaping() || priv_aak(this.pushX) || priv_aak(this.pushY) || priv_aak(this.lift) || this.presence.getFloat() < 0.995F;
+        return this.reshaping() || isMoving(this.pushX) || isMoving(this.pushY) || isMoving(this.lift) || this.presence.getFloat() < 0.995F;
     }
 
-    public float popScale(float var1) {
+    public float popScale(float alpha) {
         return 1.0F;
     }
 

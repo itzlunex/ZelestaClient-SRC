@@ -16,9 +16,9 @@ public final class SkinPartFilter {
     private final SkinPartFilter.Inner_gy innerGy = new SkinPartFilter.Inner_gy(0.1F, 0.8F);
     private final SkinPartFilter.Inner_gy innerGy2 = new SkinPartFilter.Inner_gy(0.1F, 0.8F);
     private final SkinPartFilter.Inner_gy innerGy3 = new SkinPartFilter.Inner_gy(0.1F, 0.8F);
-    private float floatValue;
-    private boolean flag;
-    private long longValue;
+    private float bodyYaw;
+    private boolean isSneaking;
+    private long lastTime;
 
     public SkinPartFilter() {
         for (int i = 0; i < this.innerGys.length; i++) {
@@ -26,100 +26,100 @@ public final class SkinPartFilter {
         }
     }
 
-    public void apply(GeoModel var1, AbstractClientPlayerEntity var2) {
-        float f = this.priv_nby();
-        Vec3d vec3d = var2.getVelocity();
-        double d0 = priv_lby(var2, vec3d);
-        double d1 = vec3d.y;
-        double d2 = priv_mby(var2, vec3d);
-        float f1 = var2.getBodyYaw();
-        float f2 = MathHelper.clamp(MathHelper.wrapDegrees(f1 - this.floatValue), -20.0F, 20.0F);
-        this.floatValue = f1;
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        long i = minecraftclient.world != null ? minecraftclient.world.getTime() : (long)var2.age;
-        boolean flagx = var2.isGliding() || var2.isInSwimmingPose();
-        this.priv_fby(var1, f, i, d0, d1, d2, f2, flagx);
-        this.priv_pby(var1, f, var2, d0, d1, d2);
+    public void apply(GeoModel model, AbstractClientPlayerEntity player) {
+        float frameDelta = this.frameDelta();
+        Vec3d velocity = player.getVelocity();
+        double d0 = forwardSpeed(player, velocity);
+        double y = velocity.y;
+        double d2 = sidewaysSpeed(player, velocity);
+        float bodyYaw = player.getBodyYaw();
+        float deltaBodyYaw = MathHelper.clamp(MathHelper.wrapDegrees(bodyYaw - this.bodyYaw), -20.0F, 20.0F);
+        this.bodyYaw = bodyYaw;
+        MinecraftClient client = MinecraftClient.getInstance();
+        long i = client.world != null ? client.world.getTime() : (long)player.age;
+        boolean flagx = player.isGliding() || player.isInSwimmingPose();
+        this.swayTail(model, frameDelta, i, d0, y, d2, deltaBodyYaw, flagx);
+        this.animateBody(model, frameDelta, player, d0, y, d2);
     }
 
-    private void priv_fby(GeoModel var1, float var2, long var3, double var5, double var7, double var9, float var11, boolean var12) {
-        float f = (float)(2.0 / (Math.abs(var7 * 30.0) + var5 * 30.0 + 1.0));
+    private void swayTail(GeoModel model, float frameDelta, long var3, double var5, double y, double var9, float deltaBodyYaw, boolean var12) {
+        float f = (float)(2.0 / (Math.abs(y * 30.0) + var5 * 30.0 + 1.0));
 
         for (int i = 1; i <= TEXTS.length; i++) {
-            float f1 = (float)Math.sin((double)((float)var3 * 1.2F) / 10.0 - (double)i);
-            float f2 = (float)(Math.sin((double)((float)var3) / 10.0 - (double)i) * 8.0);
-            f1 += var11 * f + (float)(var9 * (double)f * 40.0);
-            f2 += (float)(var7 * 15.0 * (double)f);
+            float sin = (float)Math.sin((double)((float)var3 * 1.2F) / 10.0 - (double)i);
+            float sin2 = (float)(Math.sin((double)((float)var3) / 10.0 - (double)i) * 8.0);
+            sin += deltaBodyYaw * f + (float)(var9 * (double)f * 40.0);
+            sin2 += (float)(y * 15.0 * (double)f);
             if (i == 1 && var12) {
-                f2 = 90.0F;
+                sin2 = 90.0F;
             }
 
-            SkinPartFilter.Inner_gy[] askinpartfilter$inner_gy = this.innerGys[i - 1];
-            float f3 = askinpartfilter$inner_gy[1].step(f2, var2);
-            float f4 = askinpartfilter$inner_gy[0].step(f1, var2);
-            priv_wby(var1, TEXTS[i - 1], f3, f4, 0.0F);
+            SkinPartFilter.Inner_gy[] innerGy = this.innerGys[i - 1];
+            float f3 = innerGy[1].step(sin2, frameDelta);
+            float f4 = innerGy[0].step(sin, frameDelta);
+            rotateBone(model, TEXTS[i - 1], f3, f4, 0.0F);
         }
     }
 
-    private float priv_nby() {
-        long i = System.nanoTime();
-        if (this.longValue == 0L) {
-            this.longValue = i;
+    private float frameDelta() {
+        long lastTime = System.nanoTime();
+        if (this.lastTime == 0L) {
+            this.lastTime = lastTime;
             return 1.0F;
         } else {
-            float f = MathHelper.clamp((float)(i - this.longValue) / 5.0E7F, 0.05F, 2.0F);
-            this.longValue = i;
-            return f;
+            float clamped = MathHelper.clamp((float)(lastTime - this.lastTime) / 5.0E7F, 0.05F, 2.0F);
+            this.lastTime = lastTime;
+            return clamped;
         }
     }
 
-    private static double priv_mby(AbstractClientPlayerEntity var0, Vec3d var1) {
-        double d0 = Math.toRadians((double)var0.getYaw());
-        return var1.x * Math.cos(d0) - var1.z * Math.sin(d0);
+    private static double sidewaysSpeed(AbstractClientPlayerEntity player, Vec3d velocity) {
+        double yaw = Math.toRadians((double)player.getYaw());
+        return velocity.x * Math.cos(yaw) - velocity.z * Math.sin(yaw);
     }
 
-    private static void priv_wby(GeoModel var0, String var1, float var2, float var3, float var4) {
-        GeoBone geobone = var0.bone(var1);
-        if (geobone != null) {
-            float[] afloat = var0.basePose(geobone);
-            geobone.rotX = afloat[0] + (float)Math.toRadians((double)(-var2));
-            geobone.rotY = afloat[1] + (float)Math.toRadians((double)(-var3));
-            geobone.rotZ = afloat[2] + (float)Math.toRadians((double)var4);
+    private static void rotateBone(GeoModel model, String text, float var2, float var3, float var4) {
+        GeoBone root = model.bone(text);
+        if (root != null) {
+            float[] afloat = model.basePose(root);
+            root.rotX = afloat[0] + (float)Math.toRadians((double)(-var2));
+            root.rotY = afloat[1] + (float)Math.toRadians((double)(-var3));
+            root.rotZ = afloat[2] + (float)Math.toRadians((double)var4);
         }
     }
 
-    private static double priv_lby(AbstractClientPlayerEntity var0, Vec3d var1) {
-        Vec3d vec3d = var0.getRotationVector();
-        double d0 = Math.sqrt(vec3d.x * vec3d.x + vec3d.z * vec3d.z);
-        return d0 < 1.0E-6 ? 0.0 : (var1.x * vec3d.x + var1.z * vec3d.z) / d0;
+    private static double forwardSpeed(AbstractClientPlayerEntity player, Vec3d velocity) {
+        Vec3d rotationVector = player.getRotationVector();
+        double length = Math.sqrt(rotationVector.x * rotationVector.x + rotationVector.z * rotationVector.z);
+        return length < 1.0E-6 ? 0.0 : (velocity.x * rotationVector.x + velocity.z * rotationVector.z) / length;
     }
 
-    public static boolean applies(GeoModel var0) {
-        return var0.bone("Tail") != null || var0.bone("LeftEar") != null;
+    public static boolean applies(GeoModel geoModel) {
+        return geoModel.bone("Tail") != null || geoModel.bone("LeftEar") != null;
     }
 
-    private void priv_pby(GeoModel var1, float var2, AbstractClientPlayerEntity var3, double var4, double var6, double var8) {
-        float f = (float)MathHelper.clamp(var4, -0.75, 0.75);
-        float f1 = (float)(MathHelper.clamp(var6, -1.5, 1.5) * 5.0);
-        float f2 = (float)MathHelper.clamp(var8, -0.5, 0.5);
-        float f3 = MathHelper.wrapDegrees(var3.getPitch());
-        float f4 = MathHelper.wrapDegrees(var3.getHeadYaw() - var3.getBodyYaw());
-        boolean flagx = var3.isSneaking();
-        if (flagx && !this.flag) {
+    private void animateBody(GeoModel model, float frameDelta, AbstractClientPlayerEntity player, double var4, double y, double var8) {
+        float clamped = (float)MathHelper.clamp(var4, -0.75, 0.75);
+        float f1 = (float)(MathHelper.clamp(y, -1.5, 1.5) * 5.0);
+        float clamped2 = (float)MathHelper.clamp(var8, -0.5, 0.5);
+        float pitch = MathHelper.wrapDegrees(player.getPitch());
+        float f4 = MathHelper.wrapDegrees(player.getHeadYaw() - player.getBodyYaw());
+        boolean isSneaking = player.isSneaking();
+        if (isSneaking && !this.isSneaking) {
             this.innerGy.floatValue4 += 20.0F;
-        } else if (!flagx && this.flag) {
+        } else if (!isSneaking && this.isSneaking) {
             this.innerGy.floatValue4 -= 20.0F;
         }
 
-        this.flag = flagx;
-        float f5 = f3 < -22.5F ? -4.0F : 4.0F;
-        float f6 = f3 + 2.0F * f5 * (f1 + f * 15.0F);
-        float f7 = f4 - f2 * 400.0F;
-        float f8 = this.innerGy.step(f6, var2);
-        float f9 = this.innerGy2.step(f7, var2);
-        float f10 = this.innerGy3.step(f7, var2);
-        priv_wby(var1, "LeftEar", f8, f9 / 4.0F, f9 / 4.0F);
-        priv_wby(var1, "RightEar", f8, f10 / 4.0F, f10 / 4.0F);
+        this.isSneaking = isSneaking;
+        float f5 = pitch < -22.5F ? -4.0F : 4.0F;
+        float sin = pitch + 2.0F * f5 * (f1 + clamped * 15.0F);
+        float sin2 = f4 - clamped2 * 400.0F;
+        float f8 = this.innerGy.step(sin, frameDelta);
+        float f9 = this.innerGy2.step(sin2, frameDelta);
+        float f10 = this.innerGy3.step(sin2, frameDelta);
+        rotateBone(model, "LeftEar", f8, f9 / 4.0F, f9 / 4.0F);
+        rotateBone(model, "RightEar", f8, f10 / 4.0F, f10 / 4.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -134,10 +134,10 @@ public final class SkinPartFilter {
             this.floatValue2 = var2;
         }
 
-        public float step(float var1, float var2) {
-            float f = var1 - this.floatValue3;
-            this.floatValue4 = this.floatValue4 + f * Math.min(this.floatValue, 1.0F) * var2;
-            this.floatValue3 = this.floatValue3 + (f * (1.0F - Math.min(this.floatValue2, 1.0F)) + this.floatValue4) * var2;
+        public float step(float sin, float frameDelta) {
+            float f = sin - this.floatValue3;
+            this.floatValue4 = this.floatValue4 + f * Math.min(this.floatValue, 1.0F) * frameDelta;
+            this.floatValue3 = this.floatValue3 + (f * (1.0F - Math.min(this.floatValue2, 1.0F)) + this.floatValue4) * frameDelta;
             return this.floatValue3;
         }
     }

@@ -26,11 +26,11 @@ public class HeldItemFeatureRendererMixin {
         )}
     )
     private void zelesta$patternHeldItem(
-        ItemRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, int var4, int var5, int var6, Operation<Void> var7, @Local(argsOnly = true) ArmedEntityRenderState var8
+        ItemRenderState itemRenderState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var4, int var5, int var6, Operation<Void> operation, @Local(argsOnly = true) ArmedEntityRenderState armedEntityRenderState
     ) {
-        var7.call(new Object[]{var1, var2, var3, var4, var5, var6});
-        if (ItemChams.get().isThirdPersonTarget(var8)) {
-            var7.call(new Object[]{var1, var2, ShaderEspModelRenderer.patternQueue(var3), var4, var5, 0});
+        operation.call(new Object[]{itemRenderState, matrices, orderedRenderCommandQueue, var4, var5, var6});
+        if (ItemChams.get().isThirdPersonTarget(armedEntityRenderState)) {
+            operation.call(new Object[]{itemRenderState, matrices, ShaderEspModelRenderer.patternQueue(orderedRenderCommandQueue), var4, var5, 0});
         }
     }
 }

@@ -38,14 +38,14 @@ import zelesta.topka.other.utils.other.StopwatchTimer;
 @Environment(EnvType.CLIENT)
 public class CrystalAura extends Module {
     private static volatile boolean nativeModuleGate = true;
-    private final InteractionSettings interactionSettings = new InteractionSettings(this);
-    private final CrystalSettings crystalSettings = new CrystalSettings(this, this.interactionSettings);
-    private final TargetFinder targetFinder = new TargetFinder(this);
-    private final SafetySettings safetySettings = new SafetySettings(this, 8.0F);
-    private static final int INT_VALUE = 4;
-    private static final int INT_VALUE_2 = 2;
-    private static final int INT_VALUE_3 = 3;
-    private static final double DOUBLE_VALUE = 1.0;
+    private final InteractionSettings interactionSettings5 = new InteractionSettings(this);
+    private final CrystalSettings crystalSettings = new CrystalSettings(this, this.interactionSettings5);
+    private final TargetFinder targetFinder2 = new TargetFinder(this);
+    private final SafetySettings safetySettings3 = new SafetySettings(this, 8.0F);
+    private static final int INT_VALUE_23 = 4;
+    private static final int INT_VALUE_24 = 2;
+    private static final int INT_VALUE_25 = 3;
+    private static final double DOUBLE_VALUE_28 = 1.0;
     private final NumberSetting range = new NumberSetting(this, "Range", 5.0F, 1.0F, 10.0F, 0.5F);
     private final NumberSetting placeDelayMs = new NumberSetting(this, "Place delay (ms)", 50.0F, 0.0F, 1000.0F, 25.0F);
     private final NumberSetting breakDelayMs = new NumberSetting(this, "Break delay (ms)", 50.0F, 0.0F, 1000.0F, 25.0F);
@@ -59,41 +59,41 @@ public class CrystalAura extends Module {
     private final BooleanSetting placeFromOffhand = new BooleanSetting(this, "Place from offhand", false);
     private final BooleanSetting autoObsidian = new BooleanSetting(this, "Auto obsidian", true);
     private final NumberSetting delayJitterMs = new NumberSetting(this, "Delay jitter (ms)", 0.0F, 0.0F, 150.0F, 5.0F);
-    private final StopwatchTimer stopwatchTimer = new StopwatchTimer();
     private final StopwatchTimer stopwatchTimer2 = new StopwatchTimer();
-    private BlockPos blockPos;
-    private long longValue;
-    private long longValue2;
+    private final StopwatchTimer stopwatchTimer3 = new StopwatchTimer();
+    private BlockPos placePosition;
+    private long randomJitter;
+    private long randomJitter2;
 
     public PlayerEntity currentTarget() {
-        PlayerEntity playerentity;
+        PlayerEntity player;
         if (this.isEnabled() && mc.player != null && mc.world != null) {
-            playerentity = this.targetFinder.find(this.enemyRange.getValue());
+            player = this.targetFinder2.find(this.enemyRange.getValue());
         } else {
-            playerentity = null;
+            player = null;
         }
 
-        return playerentity;
+        return player;
     }
 
     @Subscribe
-    public void update(UpdateEvent var1) {
-        if (nativeModuleGate && !this.safetySettings.paused() && !AntiAnchor.get().isShielding()) {
-            PlayerEntity playerentity = this.currentTarget();
-            if (playerentity != null && !this.priv_jdj()) {
+    public void update(UpdateEvent updateEvent) {
+        if (nativeModuleGate && !this.safetySettings3.paused() && !AntiAnchor.get().isShielding()) {
+            PlayerEntity currentTarget = this.currentTarget();
+            if (currentTarget != null && !this.isAuraAboutToAttack()) {
                 if (this.crystalSettings.breaking()) {
-                    long i = this.stopwatchTimer2.getTime();
-                    long j = this.interactionSettings.delay(this.breakDelayMs.getValue().longValue() + this.longValue2);
-                    if (i == j || i > j) {
-                        EndCrystalEntity endcrystalentity = this.priv_qdj(playerentity);
-                        if (endcrystalentity != null) {
-                            if (!this.crystalSettings.attack(endcrystalentity, this.aimAtBlock.getValue())) {
+                    long time = this.stopwatchTimer3.getTime();
+                    long j = this.interactionSettings5.delay(this.breakDelayMs.getValue().longValue() + this.randomJitter2);
+                    if (time == j || time > j) {
+                        EndCrystalEntity crystal = this.findCrystal(currentTarget);
+                        if (crystal != null) {
+                            if (!this.crystalSettings.attack(crystal, this.aimAtBlock.getValue())) {
                                 return;
                             }
 
-                            this.stopwatchTimer2.reset();
-                            this.longValue2 = this.priv_kdj();
-                            if (this.interactionSettings.singleAction() || endcrystalentity.isAlive()) {
+                            this.stopwatchTimer3.reset();
+                            this.randomJitter2 = this.randomJitter();
+                            if (this.interactionSettings5.singleAction() || crystal.isAlive()) {
                                 return;
                             }
                         }
@@ -101,9 +101,9 @@ public class CrystalAura extends Module {
                 }
 
                 if (this.crystalSettings.placing()) {
-                    long k = this.stopwatchTimer.getTime();
-                    long l = this.interactionSettings.delay(this.placeDelayMs.getValue().longValue() + this.longValue);
-                    if (k == l || k > l) {
+                    long time = this.stopwatchTimer2.getTime();
+                    long l = this.interactionSettings5.delay(this.placeDelayMs.getValue().longValue() + this.randomJitter);
+                    if (time == l || time > l) {
                         boolean flag;
                         if (this.placeFromOffhand.getValue() && mc.player.getOffHandStack().isOf(Items.END_CRYSTAL)) {
                             flag = true;
@@ -111,26 +111,26 @@ public class CrystalAura extends Module {
                             flag = false;
                         }
 
-                        int i1;
+                        int slot;
                         if (!flag) {
-                            Item[] aitem = new Item[]{Items.END_CRYSTAL};
-                            i1 = CrystalUtil.findHotbarSlot(aitem);
+                            Item[] items = new Item[]{Items.END_CRYSTAL};
+                            slot = CrystalUtil.findHotbarSlot(items);
                         } else {
-                            i1 = -1;
+                            slot = -1;
                         }
 
-                        if (flag || i1 != -1) {
-                            BlockPos blockpos = this.priv_rdj(playerentity);
-                            this.blockPos = blockpos;
-                            if (blockpos != null) {
-                                BlockHitResult blockhitresult = this.priv_tdj(blockpos);
-                                if (blockhitresult != null
-                                    && this.interactionSettings.aim(blockhitresult, this.aimAtBlock.getValue())
-                                    && this.priv_ddj(blockhitresult, i1, flag)) {
-                                    this.priv_cdj();
+                        if (flag || slot != -1) {
+                            BlockPos placePosition = this.findPlacePosition(currentTarget);
+                            this.placePosition = placePosition;
+                            if (placePosition != null) {
+                                BlockHitResult hit = this.interactHit(placePosition);
+                                if (hit != null
+                                    && this.interactionSettings5.aim(hit, this.aimAtBlock.getValue())
+                                    && this.placeCrystal(hit, slot, flag)) {
+                                    this.onCrystalPlaced();
                                 }
                             } else {
-                                this.priv_hdj(playerentity);
+                                this.placeObsidian(currentTarget);
                             }
                         }
                     }
@@ -143,9 +143,9 @@ public class CrystalAura extends Module {
         return Modules.get(CrystalAura.class);
     }
 
-    private boolean priv_xdj(Block var1) {
+    private boolean isCrystalBase(Block block) {
         boolean flag;
-        if (var1 != Blocks.OBSIDIAN && (this.onlyObsidian.getValue() || var1 != Blocks.BEDROCK)) {
+        if (block != Blocks.OBSIDIAN && (this.onlyObsidian.getValue() || block != Blocks.BEDROCK)) {
             flag = false;
         } else {
             flag = true;
@@ -154,48 +154,48 @@ public class CrystalAura extends Module {
         return flag;
     }
 
-    private void priv_idj() {
-        this.priv_cdj();
-        this.stopwatchTimer2.reset();
-        this.longValue2 = this.priv_kdj();
-        this.blockPos = null;
+    private void onCrystalBroken() {
+        this.onCrystalPlaced();
+        this.stopwatchTimer3.reset();
+        this.randomJitter2 = this.randomJitter();
+        this.placePosition = null;
     }
 
-    private double priv_zdj(BlockPos var1, PlayerEntity var2, Vec3d var3, double var4) {
-        if (this.priv_xdj(mc.world.getBlockState(var1).getBlock()) && mc.world.getBlockState(var1.up()).isAir()) {
-            Vec3d vec3d = var1.toCenterPos().add(0.0, 0.5, 0.0);
-            if (!(var3.squaredDistanceTo(vec3d) > var4)
-                && this.interactionSettings.reachable(this.priv_tdj(var1), (double)this.range.getValue().floatValue())
-                && CrystalSettings.fits(var1)
-                && this.safetySettings.crystal(vec3d)) {
-                return (double)ExplosionUtil.damage(vec3d, 6.0F, var2, null);
+    private double scorePosition(BlockPos placePosition, PlayerEntity currentTarget, Vec3d eyePos, double var4) {
+        if (this.isCrystalBase(mc.world.getBlockState(placePosition).getBlock()) && mc.world.getBlockState(placePosition.up()).isAir()) {
+            Vec3d entityPos = placePosition.toCenterPos().add(0.0, 0.5, 0.0);
+            if (!(eyePos.squaredDistanceTo(entityPos) > var4)
+                && this.interactionSettings5.reachable(this.interactHit(placePosition), (double)this.range.getValue().floatValue())
+                && CrystalSettings.fits(placePosition)
+                && this.safetySettings3.crystal(entityPos)) {
+                return (double)ExplosionUtil.damage(entityPos, 6.0F, currentTarget, null);
             }
         }
 
         return -1.0;
     }
 
-    private boolean priv_ddj(BlockHitResult var1, int var2, boolean var3) {
-        boolean flag;
+    private boolean placeCrystal(BlockHitResult hit, int slot, boolean var3) {
+        boolean isAccepted;
         if (!var3) {
-            flag = CrystalUtil.place(var1, var2, true);
+            isAccepted = CrystalUtil.place(hit, slot, true);
         } else {
-            boolean flag1 = mc.interactionManager.interactBlock(mc.player, Hand.OFF_HAND, var1).isAccepted();
-            if (flag1) {
+            boolean isAccepted2 = mc.interactionManager.interactBlock(mc.player, Hand.OFF_HAND, hit).isAccepted();
+            if (isAccepted2) {
                 mc.player.swingHand(Hand.OFF_HAND);
             }
 
-            flag = flag1;
+            isAccepted = isAccepted2;
         }
 
-        return flag;
+        return isAccepted;
     }
 
-    private long priv_kdj() {
-        long i = this.delayJitterMs.getValue().longValue();
+    private long randomJitter() {
+        long delayJitterMs = this.delayJitterMs.getValue().longValue();
         long j;
-        if (i != 0L && i > 0L) {
-            j = ThreadLocalRandom.current().nextLong(i + 1L);
+        if (delayJitterMs != 0L && delayJitterMs > 0L) {
+            j = ThreadLocalRandom.current().nextLong(delayJitterMs + 1L);
         } else {
             j = 0L;
         }
@@ -203,129 +203,129 @@ public class CrystalAura extends Module {
         return j;
     }
 
-    private BlockHitResult priv_tdj(BlockPos var1) {
-        BlockHitResult blockhitresult;
-        if (!this.interactionSettings.singleAction()) {
-            blockhitresult = new BlockHitResult(var1.toCenterPos().add(0.0, 0.5, 0.0), Direction.UP, var1, false);
+    private BlockHitResult interactHit(BlockPos blockPos) {
+        BlockHitResult hit;
+        if (!this.interactionSettings5.singleAction()) {
+            hit = new BlockHitResult(blockPos.toCenterPos().add(0.0, 0.5, 0.0), Direction.UP, blockPos, false);
         } else {
-            blockhitresult = this.interactionSettings.interact(var1);
+            hit = this.interactionSettings5.interact(blockPos);
         }
 
-        return blockhitresult;
+        return hit;
     }
 
-    private void priv_hdj(PlayerEntity var1) {
+    private void placeObsidian(PlayerEntity player) {
         if (this.autoObsidian.getValue()) {
-            Item[] aitem = new Item[]{Items.OBSIDIAN};
-            int i = CrystalUtil.findHotbarSlot(aitem);
-            if (i != -1) {
-                BlockHitResult blockhitresult = this.priv_sdj(var1);
-                if (blockhitresult != null
-                    && this.interactionSettings.aim(blockhitresult, this.aimAtBlock.getValue())
-                    && CrystalUtil.place(blockhitresult, i, true)) {
-                    this.priv_cdj();
+            Item[] items = new Item[]{Items.OBSIDIAN};
+            int hotbarSlot = CrystalUtil.findHotbarSlot(items);
+            if (hotbarSlot != -1) {
+                BlockHitResult obsidianHit = this.findObsidianHit(player);
+                if (obsidianHit != null
+                    && this.interactionSettings5.aim(obsidianHit, this.aimAtBlock.getValue())
+                    && CrystalUtil.place(obsidianHit, hotbarSlot, true)) {
+                    this.onCrystalPlaced();
                 }
             }
         }
     }
 
-    private void priv_cdj() {
-        this.stopwatchTimer.reset();
-        this.longValue = this.priv_kdj();
+    private void onCrystalPlaced() {
+        this.stopwatchTimer2.reset();
+        this.randomJitter = this.randomJitter();
     }
 
-    private EndCrystalEntity priv_qdj(PlayerEntity var1) {
-        float f = this.priv_edj(var1);
+    private EndCrystalEntity findCrystal(PlayerEntity player) {
+        float f = this.requiredDamageFor(player);
         Iterator iterator = mc.world
             .getEntitiesByClass(EndCrystalEntity.class, mc.player.getBoundingBox().expand(this.crystalSettings.range()), Entity::isAlive)
             .iterator();
-        Object object = null;
+        Object crystal = null;
         float f1 = f;
 
         while (iterator.hasNext()) {
-            Object object1 = iterator.next();
-            Object object2;
+            Object crystal2 = iterator.next();
+            Object crystal3;
             float f2;
-            if (!this.crystalSettings.eligible((EndCrystalEntity)object1)) {
-                object2 = object;
+            if (!this.crystalSettings.eligible((EndCrystalEntity)crystal2)) {
+                crystal3 = crystal;
                 f2 = f1;
             } else {
-                Vec3d vec3d = ((EndCrystalEntity)object1).getEntityPos();
-                float f3 = ExplosionUtil.damage(vec3d, 6.0F, var1, null);
+                Vec3d entityPos = ((EndCrystalEntity)crystal2).getEntityPos();
+                float f3 = ExplosionUtil.damage(entityPos, 6.0F, player, null);
                 if (!(f3 > f1) && f3 != f1 && f1 > f3) {
-                    object2 = object;
+                    crystal3 = crystal;
                     f2 = f1;
-                } else if (!this.safetySettings.crystal(vec3d)) {
-                    object2 = object;
+                } else if (!this.safetySettings3.crystal(entityPos)) {
+                    crystal3 = crystal;
                     f2 = f1;
                 } else {
-                    object2 = object1;
+                    crystal3 = crystal2;
                     f2 = f3;
                 }
             }
 
-            object = object2;
+            crystal = crystal3;
             f1 = f2;
         }
 
-        return (EndCrystalEntity)object;
+        return (EndCrystalEntity)crystal;
     }
 
-    private BlockPos priv_rdj(PlayerEntity var1) {
-        float f = this.range.getValue();
-        float f1 = this.range.getValue();
-        Vec3d vec3d = mc.player.getEyePos();
-        float f2 = this.priv_edj(var1);
+    private BlockPos findPlacePosition(PlayerEntity player) {
+        float range = this.range.getValue();
+        float range2 = this.range.getValue();
+        Vec3d eyePos = mc.player.getEyePos();
+        float f2 = this.requiredDamageFor(player);
         double d0;
-        if (this.blockPos != null) {
-            d0 = this.priv_zdj(this.blockPos, var1, vec3d, (double)(f1 * f));
+        if (this.placePosition != null) {
+            d0 = this.scorePosition(this.placePosition, player, eyePos, (double)(range2 * range));
         } else {
             d0 = -1.0;
         }
 
-        BlockPos blockpos = var1.getBlockPos();
-        Iterator iterator = BlockPos.iterate(blockpos.add(-4, -2, -4), blockpos.add(4, 1, 4)).iterator();
+        BlockPos blockPos = player.getBlockPos();
+        Iterator iterator = BlockPos.iterate(blockPos.add(-4, -2, -4), blockPos.add(4, 1, 4)).iterator();
         double d1 = 0.0;
-        BlockPos blockpos1 = null;
+        BlockPos placePosition = null;
 
         while (iterator.hasNext()) {
-            Object object = iterator.next();
-            double d2 = this.priv_zdj((BlockPos)object, var1, vec3d, (double)(f1 * f));
+            Object blockPos2 = iterator.next();
+            double d2 = this.scorePosition((BlockPos)blockPos2, player, eyePos, (double)(range2 * range));
             double d3;
-            BlockPos blockpos2;
+            BlockPos placePosition2;
             if (!(d2 > (double)f2) && d2 != (double)f2 && (double)f2 > d2 || !(d2 > d1) && (d2 == d1 || d1 > d2)) {
                 d3 = d1;
-                blockpos2 = blockpos1;
+                placePosition2 = placePosition;
             } else {
-                BlockPos blockpos4 = ((BlockPos)object).toImmutable();
+                BlockPos placePosition3 = ((BlockPos)blockPos2).toImmutable();
                 d3 = d2;
-                blockpos2 = blockpos4;
+                placePosition2 = placePosition3;
             }
 
             d1 = d3;
-            blockpos1 = blockpos2;
+            placePosition = placePosition2;
         }
 
-        BlockPos blockpos3;
+        BlockPos placePosition2;
         if (!(d0 > (double)f2) && d0 != (double)f2 || !(d0 > d1 - 1.0) && d0 != d1 - 1.0) {
-            blockpos3 = blockpos1;
+            placePosition2 = placePosition;
         } else {
-            blockpos3 = this.blockPos;
+            placePosition2 = this.placePosition;
         }
 
-        return blockpos3;
+        return placePosition2;
     }
 
-    private float priv_edj(PlayerEntity var1) {
+    private float requiredDamageFor(PlayerEntity player) {
         return ChargeDamage.requiredDamage(
-            this.minDamage.getValue(), SafetySettings.health(var1), this.facePlace.getValue(), this.facePlaceHP.getValue(), this.facePlaceDamage.getValue()
+            this.minDamage.getValue(), SafetySettings.health(player), this.facePlace.getValue(), this.facePlaceHP.getValue(), this.facePlaceDamage.getValue()
         );
     }
 
-    private boolean priv_jdj() {
-        AttackAura attackaura = AttackAura.get();
+    private boolean isAuraAboutToAttack() {
+        AttackAura attackAura = AttackAura.get();
         boolean flag;
-        if (attackaura.isEnabled() && attackaura.canAttackIn(AttackAura.target, 3)) {
+        if (attackAura.isEnabled() && attackAura.canAttackIn(AttackAura.target, 3)) {
             flag = true;
         } else {
             flag = false;
@@ -334,92 +334,92 @@ public class CrystalAura extends Module {
         return flag;
     }
 
-    private BlockHitResult priv_sdj(PlayerEntity var1) {
-        float f1 = this.range.getValue();
-        float f2 = this.range.getValue();
-        float f = this.priv_edj(var1);
-        BlockPos blockpos = var1.getBlockPos();
-        Iterator iterator = BlockPos.iterate(blockpos.add(-2, -1, -2), blockpos.add(2, 0, 2)).iterator();
+    private BlockHitResult findObsidianHit(PlayerEntity player) {
+        float range = this.range.getValue();
+        float range2 = this.range.getValue();
+        float f = this.requiredDamageFor(player);
+        BlockPos blockPos = player.getBlockPos();
+        Iterator iterator = BlockPos.iterate(blockPos.add(-2, -1, -2), blockPos.add(2, 0, 2)).iterator();
         double d0 = 0.0;
-        BlockHitResult blockhitresult = null;
+        BlockHitResult crosshair = null;
 
         while (iterator.hasNext()) {
             Object object = iterator.next();
-            Vec3d vec3d = ((BlockPos)object).toCenterPos().add(0.0, 0.5, 0.0);
+            Vec3d entityPos = ((BlockPos)object).toCenterPos().add(0.0, 0.5, 0.0);
             double d1;
-            BlockHitResult blockhitresult1;
-            if (!(mc.player.getEyePos().squaredDistanceTo(vec3d) > (double)(f2 * f1))) {
-                float f3 = ExplosionUtil.damage(vec3d, 6.0F, var1, 1.0F);
+            BlockHitResult hit;
+            if (!(mc.player.getEyePos().squaredDistanceTo(entityPos) > (double)(range2 * range))) {
+                float f3 = ExplosionUtil.damage(entityPos, 6.0F, player, 1.0F);
                 double d2 = Math.max((double)f, d0);
                 if (!((double)f3 > d2) && (double)f3 != d2 && d2 > (double)f3) {
                     d1 = d0;
-                    blockhitresult1 = blockhitresult;
+                    hit = crosshair;
                 } else {
-                    BlockPos blockpos1 = ((BlockPos)object).toImmutable();
-                    if (CrystalUtil.canPlaceAt(blockpos1) && CrystalSettings.fits(blockpos1)) {
-                        BlockHitResult blockhitresult2 = this.interactionSettings.placement(blockpos1);
+                    BlockPos pos = ((BlockPos)object).toImmutable();
+                    if (CrystalUtil.canPlaceAt(pos) && CrystalSettings.fits(pos)) {
+                        BlockHitResult crosshair2 = this.interactionSettings5.placement(pos);
                         double d3;
-                        BlockHitResult blockhitresult3;
-                        if (!this.interactionSettings.reachable(blockhitresult2, (double)this.range.getValue().floatValue())) {
+                        BlockHitResult hit2;
+                        if (!this.interactionSettings5.reachable(crosshair2, (double)this.range.getValue().floatValue())) {
                             d3 = d0;
-                            blockhitresult3 = blockhitresult;
-                        } else if (!this.safetySettings.crystal(vec3d)) {
+                            hit2 = crosshair;
+                        } else if (!this.safetySettings3.crystal(entityPos)) {
                             d3 = d0;
-                            blockhitresult3 = blockhitresult;
+                            hit2 = crosshair;
                         } else {
-                            float f4 = ExplosionUtil.damage(vec3d, 6.0F, var1, null);
+                            float f4 = ExplosionUtil.damage(entityPos, 6.0F, player, null);
                             if (!(f4 > f) && f4 != f && f > f4) {
                                 d3 = d0;
-                                blockhitresult3 = blockhitresult;
+                                hit2 = crosshair;
                             } else {
                                 label70: {
                                     if (!((double)f4 > d0)) {
                                         if ((double)f4 == d0) {
                                             d3 = d0;
-                                            blockhitresult3 = blockhitresult;
+                                            hit2 = crosshair;
                                             break label70;
                                         }
 
                                         if (d0 > (double)f4) {
                                             d3 = d0;
-                                            blockhitresult3 = blockhitresult;
+                                            hit2 = crosshair;
                                             break label70;
                                         }
                                     }
 
                                     d3 = (double)f4;
-                                    blockhitresult3 = blockhitresult2;
+                                    hit2 = crosshair2;
                                 }
                             }
                         }
 
                         d1 = d3;
-                        blockhitresult1 = blockhitresult3;
+                        hit = hit2;
                     } else {
                         d1 = d0;
-                        blockhitresult1 = blockhitresult;
+                        hit = crosshair;
                     }
                 }
             } else {
                 d1 = d0;
-                blockhitresult1 = blockhitresult;
+                hit = crosshair;
             }
 
             d0 = d1;
-            blockhitresult = blockhitresult1;
+            crosshair = hit;
         }
 
-        return blockhitresult;
+        return crosshair;
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_idj();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.onCrystalBroken();
     }
 
     @Override
     public void onDisable() {
-        this.priv_idj();
+        this.onCrystalBroken();
         super.onDisable();
     }
 

@@ -32,10 +32,10 @@ public final class DugRooms {
         return this.radius;
     }
 
-    public DugRooms(int var1) {
-        this.radius = var1;
-        this.side = (2 * var1 + 1) * 4;
-        this.chunkLayerss = new ChunkLayers[(2 * var1 + 1) * (2 * var1 + 1)];
+    public DugRooms(int radius) {
+        this.radius = radius;
+        this.side = (2 * radius + 1) * 4;
+        this.chunkLayerss = new ChunkLayers[(2 * radius + 1) * (2 * radius + 1)];
         int i = this.side * this.side * 32;
         this.lit = new boolean[i];
         this.home = new boolean[i];
@@ -43,25 +43,25 @@ public final class DugRooms {
         this.intValues = new int[i];
     }
 
-    public int at(int var1, int var2, int var3) {
+    public int at(int var1, int defaultOffset, int var3) {
         int i = (var1 + this.radius) * 4 + (var3 & 3);
-        int j = (var2 + this.radius) * 4 + (var3 >> 2 & 3);
+        int j = (defaultOffset + this.radius) * 4 + (var3 >> 2 & 3);
         return ((var3 >> 4) * this.side + j) * this.side + i;
     }
 
-    public ChunkLayers chunk(int var1, int var2) {
-        return this.chunkLayerss[(var2 + this.radius) * (2 * this.radius + 1) + var1 + this.radius];
+    public ChunkLayers chunk(int var1, int defaultOffset) {
+        return this.chunkLayerss[(defaultOffset + this.radius) * (2 * this.radius + 1) + var1 + this.radius];
     }
 
     public int side() {
         return this.side;
     }
 
-    public void markHome(int var1, int var2, int var3) {
+    public void markHome(int blockX, int blockY, int blockZ) {
         this.clearHome();
-        int i = var1 - this.originX >> 2;
-        int j = var3 - this.originZ >> 2;
-        int k = var2 - -64 >> 2;
+        int i = blockX - this.originX >> 2;
+        int j = blockZ - this.originZ >> 2;
+        int k = blockY - -64 >> 2;
         if (i >= 0 && j >= 0 && k >= 0 && i < this.side && j < this.side && k < 32) {
             int l = (k * this.side + j) * this.side + i;
             int i1 = this.side * this.side;
@@ -114,23 +114,23 @@ public final class DugRooms {
         }
     }
 
-    private ChunkLayers priv_fnk(int var1) {
+    private ChunkLayers layersAt(int var1) {
         int i = var1 % this.side;
         int j = var1 / this.side % this.side;
         return this.chunkLayerss[(j >> 2) * (2 * this.radius + 1) + (i >> 2)];
     }
 
-    private void priv_wnk(int var1) {
-        if (this.priv_lnk(var1, false) <= 0) {
+    private void markSolid(int var1) {
+        if (this.roomSize(var1, false) <= 0) {
             this.fields[var1] = (byte)(this.fields[var1] | 1);
         } else {
-            int i = this.priv_mnk(var1, 1, false);
+            int i = this.floodFill(var1, 1, false);
             int b0 = 0;
             boolean flag = false;
 
             for (int j = 0; j < i; j++) {
                 int k = this.intValues[j];
-                b0 += this.priv_fnk(k).open[this.priv_pnk(k)];
+                b0 += this.layersAt(k).open[this.localIndex(k)];
                 int l = k % this.side;
                 int i1 = k / this.side % this.side;
                 flag |= l == 0 || i1 == 0 || l == this.side - 1 || i1 == this.side - 1;
@@ -144,77 +144,77 @@ public final class DugRooms {
         }
     }
 
-    private DugRooms.Cave priv_nnk(int var1) {
-        if (this.priv_lnk(var1, true) <= 0) {
+    private DugRooms.Cave measureCave(int var1) {
+        if (this.roomSize(var1, true) <= 0) {
             this.fields[var1] = (byte)(this.fields[var1] | 2);
             return null;
         } else {
-            int i = this.priv_mnk(var1, 2, true);
-            int b0 = 0;
+            int i = this.floodFill(var1, 2, true);
+            int spots = 0;
             int j = -1;
             byte b1 = 0;
-            byte b2 = 0;
-            int k = Integer.MAX_VALUE;
+            byte spot = 0;
+            int maxValue = Integer.MAX_VALUE;
             int l = 0;
-            int i1 = Integer.MAX_VALUE;
+            int maxValue2 = Integer.MAX_VALUE;
             int j1 = 0;
-            int k1 = Integer.MAX_VALUE;
+            int maxValue3 = Integer.MAX_VALUE;
             int l1 = 0;
 
             for (int i2 = 0; i2 < i; i2++) {
                 int j2 = this.intValues[i2];
-                int k2 = this.priv_pnk(j2);
-                ChunkLayers chunklayers = this.priv_fnk(j2);
-                b0 += chunklayers.spots[k2];
-                if (chunklayers.flight[k2] > b1 || chunklayers.flight[k2] == b1 && (chunklayers.spots[k2] > b2 || chunklayers.spots[k2] == b2 && j2 < j)) {
-                    b1 = chunklayers.flight[k2];
-                    b2 = chunklayers.spots[k2];
+                int k2 = this.localIndex(j2);
+                ChunkLayers chunkLayers = this.layersAt(j2);
+                spots += chunkLayers.spots[k2];
+                if (chunkLayers.flight[k2] > b1 || chunkLayers.flight[k2] == b1 && (chunkLayers.spots[k2] > spot || chunkLayers.spots[k2] == spot && j2 < j)) {
+                    b1 = chunkLayers.flight[k2];
+                    spot = chunkLayers.spots[k2];
                     j = j2;
                 }
 
                 int l2 = j2 % this.side;
                 int i3 = j2 / this.side % this.side;
                 int j3 = j2 / (this.side * this.side);
-                k = Math.min(k, l2);
+                maxValue = Math.min(maxValue, l2);
                 l = Math.max(l, l2);
-                i1 = Math.min(i1, j3);
+                maxValue2 = Math.min(maxValue2, j3);
                 j1 = Math.max(j1, j3);
-                k1 = Math.min(k1, i3);
+                maxValue3 = Math.min(maxValue3, i3);
                 l1 = Math.max(l1, i3);
             }
 
-            int k3 = rating(b0);
-            if (k3 == 0) {
+            int rating = rating(spots);
+            if (rating == 0) {
                 return null;
             } else {
-                ChunkLayers chunklayers1 = this.priv_fnk(j);
-                short short1 = chunklayers1.spot[this.priv_pnk(j)];
+                ChunkLayers chunkLayers = this.layersAt(j);
+                short short1 = chunkLayers.spot[this.localIndex(j)];
                 return new DugRooms.Cave(
-                    (double)((chunklayers1.cx << 4) + (short1 & 15)) + 0.5,
-                    (double)(chunklayers1.base + (short1 >> 8)) + 0.5,
-                    (double)((chunklayers1.cz << 4) + (short1 >> 4 & 15)) + 0.5,
-                    k3,
-                    (l - k + 1) * 4,
-                    (l1 - k1 + 1) * 4,
-                    (j1 - i1 + 1) * 4,
-                    chunklayers1.base + i1 * 4,
-                    b0
+                    (double)((chunkLayers.cx << 4) + (short1 & 15)) + 0.5,
+                    (double)(chunkLayers.base + (short1 >> 8)) + 0.5,
+                    (double)((chunkLayers.cz << 4) + (short1 >> 4 & 15)) + 0.5,
+                    rating,
+                    (l - maxValue + 1) * 4,
+                    (l1 - maxValue3 + 1) * 4,
+                    (j1 - maxValue2 + 1) * 4,
+                    chunkLayers.base + maxValue2 * 4,
+                    spots
                 );
             }
         }
     }
 
-    private int priv_lnk(int var1, boolean var2) {
-        ChunkLayers chunklayers = this.priv_fnk(var1);
-        if (chunklayers == null) {
+    private int roomSize(int var1, boolean var2) {
+        ChunkLayers chunkLayers = this.layersAt(var1);
+        if (chunkLayers == null) {
             return 0;
         } else {
-            int i = this.priv_pnk(var1);
-            return var2 ? chunklayers.flight[i] - 2 : chunklayers.open[i];
+            int i = this.localIndex(var1);
+            return var2 ? chunkLayers.flight[i] - 2 : chunkLayers.open[i];
         }
     }
 
-    private int priv_pnk(int var1) {
+    private int localIndex(int var1) {
         int i = var1 % this.side;
         int j = var1 / this.side % this.side;
         int k = var1 / (this.side * this.side);
@@ -222,11 +222,11 @@ public final class DugRooms {
     }
 
     public int roomAt(int var1) {
-        ChunkLayers chunklayers = this.priv_fnk(var1);
-        return chunklayers == null ? 0 : chunklayers.room[this.priv_pnk(var1)];
+        ChunkLayers chunkLayers = this.layersAt(var1);
+        return chunkLayers == null ? 0 : chunkLayers.room[this.localIndex(var1)];
     }
 
-    private int priv_mnk(int var1, int var2, boolean var3) {
+    private int floodFill(int var1, int var2, boolean var3) {
         int i = 1;
         this.intValues[0] = var1;
         this.fields[var1] = (byte)(this.fields[var1] | (byte)var2);
@@ -247,7 +247,7 @@ public final class DugRooms {
                     case 4 -> k1 > 0 ? l - j : -1;
                     default -> k1 < 31 ? l + j : -1;
                 };
-                if (i2 >= 0 && (this.fields[i2] & var2) == 0 && this.priv_lnk(i2, var3) > 0) {
+                if (i2 >= 0 && (this.fields[i2] & var2) == 0 && this.roomSize(i2, var3) > 0) {
                     this.fields[i2] = (byte)(this.fields[i2] | (byte)var2);
                     this.intValues[i++] = i2;
                 }
@@ -261,46 +261,46 @@ public final class DugRooms {
         return this.originZ;
     }
 
-    public static int rating(int var0) {
+    public static int rating(int spots) {
         int i = 0;
 
-        while (i < 7 && var0 >= INT_VALUES[i]) {
+        while (i < 7 && spots >= INT_VALUES[i]) {
             i++;
         }
 
         return i;
     }
 
-    public List<DugRooms.Cave> look(Long2ObjectMap<ChunkLayers> var1, int var2, int var3) {
+    public List<DugRooms.Cave> look(Long2ObjectMap<ChunkLayers> long2ObjectMap, int cx, int cz) {
         int i = 2 * this.radius + 1;
-        this.originX = var2 - this.radius << 4;
-        this.originZ = var3 - this.radius << 4;
+        this.originX = cx - this.radius << 4;
+        this.originZ = cz - this.radius << 4;
 
         for (int j = 0; j < i; j++) {
             for (int k = 0; k < i; k++) {
-                this.chunkLayerss[j * i + k] = (ChunkLayers)var1.get(ChunkPos.toLong(var2 - this.radius + k, var3 - this.radius + j));
+                this.chunkLayerss[j * i + k] = (ChunkLayers)long2ObjectMap.get(ChunkPos.toLong(cx - this.radius + k, cz - this.radius + j));
             }
         }
 
         Arrays.fill(this.lit, false);
         Arrays.fill(this.fields, (byte)0);
-        ArrayList<DugRooms.Cave> arraylist = new ArrayList<>();
+        ArrayList<DugRooms.Cave> list = new ArrayList<>();
 
         for (int l = 0; l < this.fields.length; l++) {
             if ((this.fields[l] & 1) == 0) {
-                this.priv_wnk(l);
+                this.markSolid(l);
             }
 
             if ((this.fields[l] & 2) == 0) {
-                DugRooms.Cave dugrooms$cave = this.priv_nnk(l);
-                if (dugrooms$cave != null) {
-                    arraylist.add(dugrooms$cave);
+                DugRooms.Cave cave = this.measureCave(l);
+                if (cave != null) {
+                    list.add(cave);
                 }
             }
         }
 
-        arraylist.sort((var0, var1x) -> Integer.compare(var1x.spots, var0.spots));
-        return arraylist;
+        list.sort((cave, cave2) -> Integer.compare(cave2.spots, cave.spots));
+        return list;
     }
 
     @Environment(EnvType.CLIENT)

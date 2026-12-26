@@ -19,10 +19,10 @@ public class ClickableWidgetMixin {
         cancellable = true,
         require = 1
     )
-    private static void zelesta$creamyClick(SoundManager var0, CallbackInfo var1) {
+    private static void zelesta$creamyClick(SoundManager soundManager, CallbackInfo ci) {
         if (!UiSounds.muted(UiSounds.Category.MENU)) {
             UiSounds.play(UiSounds.Mode_b.PRESS);
-            var1.cancel();
+            ci.cancel();
         }
     }
 }

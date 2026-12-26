@@ -22,20 +22,20 @@ public abstract class AbstractClientPlayerEntityMixin {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void replaceCape(CallbackInfoReturnable<SkinTextures> var1) {
-        AbstractClientPlayerEntity abstractclientplayerentity = (AbstractClientPlayerEntity)(Object)this;
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.player != null && Client.get() != null) {
-            boolean flag = abstractclientplayerentity.getUuid().equals(minecraftclient.player.getUuid());
-            boolean flag1 = Client.get().friendManager().isFriend(abstractclientplayerentity.getName().getString());
+    private void replaceCape(CallbackInfoReturnable<SkinTextures> cir) {
+        AbstractClientPlayerEntity player = (AbstractClientPlayerEntity)(Object)this;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && Client.get() != null) {
+            boolean flag = player.getUuid().equals(client.player.getUuid());
+            boolean isFriend = Client.get().friendManager().isFriend(player.getName().getString());
             Capes capes = Capes.get();
             if (capes != null) {
-                Identifier identifier = capes.capeFor(flag, flag1);
-                if (identifier != null) {
-                    TextureAssetInfo textureassetinfo = new TextureAssetInfo(identifier);
-                    SkinTextures skintextures = (SkinTextures)var1.getReturnValue();
-                    var1.setReturnValue(
-                        new SkinTextures(skintextures.body(), textureassetinfo, textureassetinfo, skintextures.model(), skintextures.secure())
+                Identifier id = capes.capeFor(flag, isFriend);
+                if (id != null) {
+                    TextureAssetInfo textureAssetInfo = new TextureAssetInfo(id);
+                    SkinTextures returnValue = (SkinTextures)cir.getReturnValue();
+                    cir.setReturnValue(
+                        new SkinTextures(returnValue.body(), textureAssetInfo, textureAssetInfo, returnValue.model(), returnValue.secure())
                     );
                 }
             }

@@ -7,5 +7,5 @@ import net.fabricmc.api.Environment;
 public interface Dockable {
     int dockIcon();
 
-    String dockText(HudContext var1);
+    String dockText(HudContext hud);
 }

@@ -20,9 +20,9 @@ public abstract class GuiRenderStateMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$menuText(TextGuiElementRenderState var1, CallbackInfo var2) {
-        if (MenuFrame.menuText() && MenuText.draw((GuiRenderState)(Object)this, var1)) {
-            var2.cancel();
+    private void zelesta$menuText(TextGuiElementRenderState textGuiElementRenderState, CallbackInfo ci) {
+        if (MenuFrame.menuText() && MenuText.draw((GuiRenderState)(Object)this, textGuiElementRenderState)) {
+            ci.cancel();
         }
     }
 }

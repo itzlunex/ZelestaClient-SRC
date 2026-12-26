@@ -107,44 +107,44 @@ public class Scaffold extends Module {
         .setVisible(() -> this.render.getValue() && this.colorMode.is("Custom"));
     public final ColorSetting lineColor = new ColorSetting(this, "Line color", -1640449)
         .setVisible(() -> this.render.getValue() && this.colorMode.is("Custom"));
-    private static final long LONG_VALUE = 600L;
-    private static final int INT_VALUE = Integer.MIN_VALUE;
-    private static final int INT_VALUE_2 = 20;
-    private static final int INT_VALUE_3 = 10;
-    private static final float FLOAT_VALUE = 45.0F;
-    private static final double[] DOUBLE_VALUES = new double[]{0.0, -0.15, 0.15, -0.3, 0.3, -0.42, 0.42};
-    private final BufferAllocator bufferAllocator = new BufferAllocator(4096);
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
-    private final CooldownTimer cooldownTimer2 = new CooldownTimer();
-    private final List<Scaffold.Data_nv> list = new ArrayList<>();
-    private Scaffold.Data_me dataMe;
-    private Rotation rotation;
-    private int intValue = Integer.MIN_VALUE;
-    private int intValue2;
-    private int intValue3;
-    private long longValue;
-    private int intValue4 = -1;
-    private int intValue5 = -1;
-    private int intValue6 = -1;
-    private float floatValue;
-    private double doubleValue = 0.45;
-    private long longValue2;
+    private static final long LONG_VALUE_23 = 600L;
+    private static final int MIN_VALUE = Integer.MIN_VALUE;
+    private static final int INT_VALUE_58 = 20;
+    private static final int INT_VALUE_59 = 10;
+    private static final float FLOAT_VALUE_25 = 45.0F;
+    private static final double[] DOUBLE_VALUES_2 = new double[]{0.0, -0.15, 0.15, -0.3, 0.3, -0.42, 0.42};
+    private final BufferAllocator bufferAllocator6 = new BufferAllocator(4096);
+    private final CooldownTimer cooldownTimer16 = new CooldownTimer();
+    private final CooldownTimer cooldownTimer17 = new CooldownTimer();
+    private final List<Scaffold.Data_nv> list5 = new ArrayList<>();
+    private Scaffold.Data_me placement;
+    private Rotation rotation3;
+    private int minValue = Integer.MIN_VALUE;
+    private int intValue60;
+    private int intValue61;
+    private long placeDelay3;
+    private int blockSlot = -1;
+    private int selectedSlot12 = -1;
+    private int selectedSlot13 = -1;
+    private float floatValue7;
+    private double doubleValue14 = 0.45;
+    private long lastTime16;
 
     public static Scaffold get() {
         return Modules.get(Scaffold.class);
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
         if (nativeModuleGate && mc.player != null && mc.world != null) {
-            boolean flag = this.priv_gfp();
-            if (!flag) {
+            boolean isBridging = this.isBridging();
+            if (!isBridging) {
                 if (this.technique.is("Breezily")) {
-                    this.priv_efq(var1);
+                    this.tickSafeWalk(moveInputEvent);
                 }
 
                 boolean flag1;
-                if (!this.autoJump.getValue() && (!this.technique.is("Telly") || !this.priv_rfq())) {
+                if (!this.autoJump.getValue() && (!this.technique.is("Telly") || !this.hasBlocks())) {
                     flag1 = false;
                 } else {
                     flag1 = true;
@@ -152,37 +152,37 @@ public class Scaffold extends Module {
 
                 label90:
                 if (flag1 && mc.player.isOnGround()) {
-                    float f = var1.getForward();
-                    if (!(f > 0.0F) && f == 0.0F) {
-                        float f1 = var1.getStrafe();
-                        if (!(f1 > 0.0F) && f1 == 0.0F) {
+                    float forward = moveInputEvent.getForward();
+                    if (!(forward > 0.0F) && forward == 0.0F) {
+                        float strafe = moveInputEvent.getStrafe();
+                        if (!(strafe > 0.0F) && strafe == 0.0F) {
                             break label90;
                         }
                     }
 
-                    PlayerInput playerinput = var1.getInput();
-                    var1.setInput(
+                    PlayerInput input = moveInputEvent.getInput();
+                    moveInputEvent.setInput(
                         new PlayerInput(
-                            playerinput.forward(),
-                            playerinput.backward(),
-                            playerinput.left(),
-                            playerinput.right(),
+                            input.forward(),
+                            input.backward(),
+                            input.left(),
+                            input.right(),
                             true,
-                            playerinput.sneak(),
-                            playerinput.sprint()
+                            input.sneak(),
+                            input.sprint()
                         )
                     );
                 }
             }
 
             if (RotationComponent.isRotating()) {
-                MovementUtil.fixMovement(var1, mc.player.getYaw(), this.priv_ffp());
+                MovementUtil.fixMovement(moveInputEvent, mc.player.getYaw(), this.viewYaw());
             }
 
-            if (!flag) {
-                PlayerInput playerinput1 = var1.getInput();
-                boolean flag2 = playerinput1.sneak();
-                boolean flag3 = playerinput1.sprint();
+            if (!isBridging) {
+                PlayerInput input = moveInputEvent.getInput();
+                boolean flag2 = input.sneak();
+                boolean flag3 = input.sprint();
                 boolean flag4;
                 if (!this.technique.is("Normal") && !this.technique.is("Breezily")) {
                     flag4 = false;
@@ -191,7 +191,7 @@ public class Scaffold extends Module {
                 }
 
                 boolean flag5;
-                if (this.intValue2 <= 0) {
+                if (this.intValue60 <= 0) {
                     flag5 = flag3;
                 } else if (!flag4) {
                     flag5 = flag3;
@@ -211,23 +211,23 @@ public class Scaffold extends Module {
                 boolean flag8;
                 if (!flag7) {
                     flag8 = flag2;
-                } else if (playerinput1.jump()) {
+                } else if (input.jump()) {
                     flag8 = flag2;
                 } else if (!mc.player.isOnGround()) {
                     flag8 = flag2;
-                } else if (!this.priv_rfq()) {
+                } else if (!this.hasBlocks()) {
                     flag8 = flag2;
                 } else {
-                    flag8 = !this.priv_sfq() ? flag2 : true;
+                    flag8 = !this.isNearEdge() ? flag2 : true;
                 }
 
-                var1.setInput(
+                moveInputEvent.setInput(
                     new PlayerInput(
-                        playerinput1.forward(),
-                        playerinput1.backward(),
-                        playerinput1.left(),
-                        playerinput1.right(),
-                        playerinput1.jump(),
+                        input.forward(),
+                        input.backward(),
+                        input.left(),
+                        input.right(),
+                        input.jump(),
                         flag8,
                         flag5
                     )
@@ -236,45 +236,45 @@ public class Scaffold extends Module {
         }
     }
 
-    private int priv_ffq(int var1, int var2) {
+    private int findBlockSlot(int var1, int var2) {
         int i = -1;
         int j = var1;
-        int k = 0;
+        int count = 0;
 
         while (j < var2) {
-            ItemStack itemstack = mc.player.getInventory().getStack(j);
+            ItemStack stack = mc.player.getInventory().getStack(j);
             int l;
-            int i1;
-            if (this.priv_ofq(itemstack)) {
-                if (itemstack.getCount() <= k) {
+            int count2;
+            if (this.isUsableBlock(stack)) {
+                if (stack.getCount() <= count) {
                     l = i;
-                    i1 = k;
+                    count2 = count;
                 } else {
-                    int j1 = itemstack.getCount();
+                    int count3 = stack.getCount();
                     l = j;
-                    i1 = j1;
+                    count2 = count3;
                 }
             } else {
                 l = i;
-                i1 = k;
+                count2 = count;
             }
 
             int k1 = j + 1;
             i = l;
             j = k1;
-            k = i1;
+            count = count2;
         }
 
         return i;
     }
 
-    private boolean priv_gfq(BlockState var1) {
+    private boolean isReplaceable(BlockState blockState) {
         boolean flag1;
-        if (!var1.isReplaceable()) {
+        if (!blockState.isReplaceable()) {
             boolean flag;
             label15: {
-                if (var1.isOf(Blocks.SNOW)) {
-                    int j = (Integer)var1.get(SnowBlock.LAYERS);
+                if (blockState.isOf(Blocks.SNOW)) {
+                    int j = (Integer)blockState.get(SnowBlock.LAYERS);
                     if (j < 8) {
                         flag = true;
                         break label15;
@@ -292,13 +292,13 @@ public class Scaffold extends Module {
         return flag1;
     }
 
-    private int[] priv_wfq(int var1) {
-        return new int[]{var1, var1, var1, var1};
+    private int[] solidColors(int lineColor) {
+        return new int[]{lineColor, lineColor, lineColor, lineColor};
     }
 
-    private boolean priv_xfq() {
+    private boolean isUnstable() {
         boolean flag;
-        if (mc.player.isOnGround() && !this.priv_sfq()) {
+        if (mc.player.isOnGround() && !this.isNearEdge()) {
             flag = false;
         } else {
             flag = true;
@@ -307,17 +307,17 @@ public class Scaffold extends Module {
         return flag;
     }
 
-    private void priv_efq(MoveInputEvent var1) {
-        PlayerInput playerinput = var1.getInput();
-        if (playerinput.forward() && !playerinput.sneak()) {
-            BlockPos blockpos = BlockPos.ofFloored(mc.player.getX(), mc.player.getY() + -0.01, mc.player.getZ());
-            long i = System.currentTimeMillis();
-            if (!mc.world.getBlockState(blockpos).isAir()) {
-                if (i - this.longValue2 > 500L) {
+    private void tickSafeWalk(MoveInputEvent moveInputEvent) {
+        PlayerInput input = moveInputEvent.getInput();
+        if (input.forward() && !input.sneak()) {
+            BlockPos pos = BlockPos.ofFloored(mc.player.getX(), mc.player.getY() + -0.01, mc.player.getZ());
+            long now = System.currentTimeMillis();
+            if (!mc.world.getBlockState(pos).isAir()) {
+                if (now - this.lastTime16 > 500L) {
                     return;
                 }
             } else {
-                this.longValue2 = i;
+                this.lastTime16 = now;
             }
 
             float f6;
@@ -326,12 +326,12 @@ public class Scaffold extends Module {
                 label142: {
                     float f2;
                     int k;
-                    double d0 = mc.player.getX();
-                    double d1 = Math.floor(mc.player.getX());
-                    double d2 = mc.player.getZ();
-                    double d3 = Math.floor(mc.player.getZ());
-                    double d4 = this.doubleValue;
-                    int j = Math.floorMod(Math.round(this.priv_ffp() / 90.0F), 4);
+                    double x = mc.player.getX();
+                    double x2 = Math.floor(mc.player.getX());
+                    double z = mc.player.getZ();
+                    double z2 = Math.floor(mc.player.getZ());
+                    double d4 = this.doubleValue14;
+                    int j = Math.floorMod(Math.round(this.viewYaw() / 90.0F), 4);
                     label122:
                     if (j != 0) {
                         float f4;
@@ -339,67 +339,67 @@ public class Scaffold extends Module {
                         if (j != 2) {
                             if (j != 3) {
                                 float f;
-                                if (d2 - d3 > 1.0 - d4) {
+                                if (z - z2 > 1.0 - d4) {
                                     f = 1.0F;
                                 } else {
                                     f = 0.0F;
                                 }
 
-                                if (d2 - d3 > d4) {
+                                if (z - z2 > d4) {
                                     f1 = f;
                                     break label142;
                                 }
 
-                                if (d2 - d3 == d4) {
+                                if (z - z2 == d4) {
                                     f1 = f;
                                     break label142;
                                 }
 
-                                int j1 = !(d4 > d2 - d3) ? 1 : -1;
+                                int j1 = !(d4 > z - z2) ? 1 : -1;
                                 f2 = f;
                                 k = j1;
                                 break label122;
                             }
 
                             float f3;
-                            if (d2 - d3 > 1.0 - d4) {
+                            if (z - z2 > 1.0 - d4) {
                                 f3 = -1.0F;
                             } else {
                                 f3 = 0.0F;
                             }
 
-                            if (d2 - d3 > d4) {
+                            if (z - z2 > d4) {
                                 f1 = f3;
                                 break label142;
                             }
 
-                            if (d2 - d3 == d4) {
+                            if (z - z2 == d4) {
                                 f1 = f3;
                                 break label142;
                             }
 
-                            int i1 = !(d4 > d2 - d3) ? 1 : -1;
+                            int i1 = !(d4 > z - z2) ? 1 : -1;
                             f4 = f3;
                             l = i1;
                         } else {
                             float f5;
-                            if (d0 - d1 > 1.0 - d4) {
+                            if (x - x2 > 1.0 - d4) {
                                 f5 = -1.0F;
                             } else {
                                 f5 = 0.0F;
                             }
 
-                            if (d0 - d1 > d4) {
+                            if (x - x2 > d4) {
                                 f1 = f5;
                                 break label142;
                             }
 
-                            if (d0 - d1 == d4) {
+                            if (x - x2 == d4) {
                                 f1 = f5;
                                 break label142;
                             }
 
-                            int k1 = !(d4 > d0 - d1) ? 1 : -1;
+                            int k1 = !(d4 > x - x2) ? 1 : -1;
                             f4 = f5;
                             l = k1;
                         }
@@ -412,23 +412,23 @@ public class Scaffold extends Module {
                         break label125;
                     } else {
                         float f7;
-                        if (d0 - d1 > 1.0 - d4) {
+                        if (x - x2 > 1.0 - d4) {
                             f7 = 1.0F;
                         } else {
                             f7 = 0.0F;
                         }
 
-                        if (d0 - d1 > d4) {
+                        if (x - x2 > d4) {
                             f1 = f7;
                             break label142;
                         }
 
-                        if (d0 - d1 == d4) {
+                        if (x - x2 == d4) {
                             f1 = f7;
                             break label142;
                         }
 
-                        int l1 = !(d4 > d0 - d1) ? 1 : -1;
+                        int l1 = !(d4 > x - x2) ? 1 : -1;
                         f2 = f7;
                         k = l1;
                     }
@@ -445,22 +445,22 @@ public class Scaffold extends Module {
             }
 
             if (f6 > 0.0F || f6 != 0.0F) {
-                float f8 = this.floatValue;
+                float f8 = this.floatValue7;
                 if (f6 > f8 || f6 != f8) {
-                    this.floatValue = f6;
-                    this.doubleValue = (double)this.edgeDistance.getValue().floatValue()
+                    this.floatValue7 = f6;
+                    this.doubleValue14 = (double)this.edgeDistance.getValue().floatValue()
                         + ThreadLocalRandom.current()
                             .nextDouble((double)(-this.edgeJitter.getValue()), (double)this.edgeJitter.getValue().floatValue() + 1.0E-6);
                 }
             }
 
-            var1.setStrafe(-this.floatValue);
+            moveInputEvent.setStrafe(-this.floatValue7);
         }
     }
 
-    private boolean priv_sfq() {
+    private boolean isNearEdge() {
         boolean flag;
-        if (this.priv_zfq(mc.player.getVelocity().multiply(1.5))) {
+        if (this.hasGroundAt(mc.player.getVelocity().multiply(1.5))) {
             flag = false;
         } else {
             flag = true;
@@ -469,8 +469,8 @@ public class Scaffold extends Module {
         return flag;
     }
 
-    private boolean priv_vfq(BlockPos var1) {
-        Box box = new Box(var1);
+    private boolean isObstructed(BlockPos pos) {
+        Box box = new Box(pos);
         Iterator iterator = mc.world.getEntities().iterator();
 
         boolean flag;
@@ -496,8 +496,8 @@ public class Scaffold extends Module {
         return flag;
     }
 
-    private boolean priv_ofq(ItemStack var1) {
-        Item item = var1.getItem();
+    private boolean isUsableBlock(ItemStack offHandStack) {
+        Item item = offHandStack.getItem();
         boolean flag1;
         if (item instanceof BlockItem) {
             Block block = ((BlockItem)item).getBlock();
@@ -519,18 +519,18 @@ public class Scaffold extends Module {
         return flag1;
     }
 
-    private int priv_ufq() {
-        String s = this.colorMode.getValue();
-        int i = s.hashCode();
+    private int currentColor() {
+        String colorMode = this.colorMode.getValue();
+        int i = colorMode.hashCode();
         int j;
         if (i != -1656737386) {
-            if (i == 2029746065 && s.equals("Custom")) {
+            if (i == 2029746065 && colorMode.equals("Custom")) {
                 j = 1;
             } else {
                 j = -1;
             }
         } else {
-            j = !s.equals("Rainbow") ? -1 : 0;
+            j = !colorMode.equals("Rainbow") ? -1 : 0;
         }
 
         int k;
@@ -547,113 +547,113 @@ public class Scaffold extends Module {
         return k;
     }
 
-    private void priv_ifq(Immediate var1, Matrix4f var2, Vec3d var3, Box var4, float var5) {
+    private void renderBox(Immediate consumers, Matrix4f matrix, Vec3d cameraPos, Box box, float var5) {
         int i;
         if (!this.colorMode.is("Custom")) {
-            i = this.priv_ufq();
+            i = this.currentColor();
         } else {
             i = this.fillColor.getValue();
         }
 
-        int j;
+        int lineColor;
         if (!this.colorMode.is("Custom")) {
-            j = this.priv_ufq();
+            lineColor = this.currentColor();
         } else {
-            j = this.lineColor.getValue();
+            lineColor = this.lineColor.getValue();
         }
 
-        int[] aint = this.priv_wfq(i);
-        int[] aint1 = this.priv_wfq(j);
-        VertexConsumer vertexconsumer = var1.getBuffer(EntityEsp.BOX_FILL_LAYER);
-        double d0 = var4.minX;
-        double d1 = var3.x;
-        double d2 = var4.minY;
-        double d3 = var3.y;
-        double d4 = var4.minZ;
-        double d5 = var3.z;
-        double d6 = var4.maxX;
-        double d7 = var3.x;
-        double d8 = var4.maxY;
-        double d9 = var3.y;
-        double d10 = var4.maxZ;
-        double d11 = var3.z;
-        float f = this.fillOpacity.getValue();
-        EntityEsp.drawBoxFill(vertexconsumer, var2, d0 - d1, d2 - d3, d4 - d5, d6 - d7, d8 - d9, d10 - d11, aint, (int)(f * 255.0F * var5));
-        VertexConsumer vertexconsumer1 = var1.getBuffer(EntityEsp.BOX_LINE_LAYER);
-        double d12 = var4.minX;
-        double d13 = var3.x;
-        double d14 = var4.minY;
-        double d15 = var3.y;
-        double d16 = var4.minZ;
-        double d17 = var3.z;
-        double d18 = var4.maxX;
-        double d19 = var3.x;
-        double d20 = var4.maxY;
-        double d21 = var3.y;
-        double d22 = var4.maxZ;
-        double d23 = var3.z;
+        int[] colors = this.solidColors(i);
+        int[] colors2 = this.solidColors(lineColor);
+        VertexConsumer buffer = consumers.getBuffer(EntityEsp.BOX_FILL_LAYER);
+        double minX = box.minX;
+        double x = cameraPos.x;
+        double minY = box.minY;
+        double y = cameraPos.y;
+        double minZ = box.minZ;
+        double z = cameraPos.z;
+        double maxX = box.maxX;
+        double x2 = cameraPos.x;
+        double maxY = box.maxY;
+        double y2 = cameraPos.y;
+        double maxZ = box.maxZ;
+        double z2 = cameraPos.z;
+        float fillOpacity = this.fillOpacity.getValue();
+        EntityEsp.drawBoxFill(buffer, matrix, minX - x, minY - y, minZ - z, maxX - x2, maxY - y2, maxZ - z2, colors, (int)(fillOpacity * 255.0F * var5));
+        VertexConsumer buffer2 = consumers.getBuffer(EntityEsp.BOX_LINE_LAYER);
+        double minX2 = box.minX;
+        double x3 = cameraPos.x;
+        double minY2 = box.minY;
+        double y3 = cameraPos.y;
+        double minZ2 = box.minZ;
+        double z3 = cameraPos.z;
+        double maxX2 = box.maxX;
+        double x4 = cameraPos.x;
+        double maxY2 = box.maxY;
+        double y4 = cameraPos.y;
+        double maxZ2 = box.maxZ;
+        double z4 = cameraPos.z;
         EntityEsp.drawBoxOutline(
-            vertexconsumer1, var2, d12 - d13, d14 - d15, d16 - d17, d18 - d19, d20 - d21, d22 - d23, aint1, (int)(var5 * 230.0F), 1000000.0, 0.0
+            buffer2, matrix, minX2 - x3, minY2 - y3, minZ2 - z3, maxX2 - x4, maxY2 - y4, maxZ2 - z4, colors2, (int)(var5 * 230.0F), 1000000.0, 0.0
         );
     }
 
-    private void priv_qfq() {
+    private void restoreSlot() {
         if (mc.player != null && mc.interactionManager != null) {
-            if (this.intValue4 != -1) {
-                this.priv_dfq(this.intValue4, this.intValue5);
+            if (this.blockSlot != -1) {
+                this.swapSlots(this.blockSlot, this.selectedSlot12);
             }
 
-            if (this.intValue6 != -1) {
-                mc.player.getInventory().setSelectedSlot(this.intValue6);
+            if (this.selectedSlot13 != -1) {
+                mc.player.getInventory().setSelectedSlot(this.selectedSlot13);
             }
         }
     }
 
-    private void priv_pfq() {
-        this.dataMe = null;
-        this.rotation = null;
-        this.intValue = Integer.MIN_VALUE;
-        this.intValue2 = 0;
-        this.intValue3 = 0;
-        this.longValue = 0L;
-        this.cooldownTimer2.reset();
-        this.intValue4 = -1;
-        this.intValue5 = -1;
-        this.intValue6 = -1;
-        this.list.clear();
+    private void resetState() {
+        this.placement = null;
+        this.rotation3 = null;
+        this.minValue = Integer.MIN_VALUE;
+        this.intValue60 = 0;
+        this.intValue61 = 0;
+        this.placeDelay3 = 0L;
+        this.cooldownTimer17.reset();
+        this.blockSlot = -1;
+        this.selectedSlot12 = -1;
+        this.selectedSlot13 = -1;
+        this.list5.clear();
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_pfq();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (nativeModuleGate && mc.player != null && mc.world != null && mc.interactionManager != null) {
-            long i = System.currentTimeMillis();
-            this.list.removeIf(var2x -> i - var2x.time() >= 600L);
-            if (this.intValue2 > 0) {
-                this.intValue2--;
+            long now = System.currentTimeMillis();
+            this.list5.removeIf(data -> now - data.time() >= 600L);
+            if (this.intValue60 > 0) {
+                this.intValue60--;
             }
 
             int j;
             if (!mc.player.isOnGround()) {
-                j = this.intValue3 + 1;
+                j = this.intValue61 + 1;
             } else {
                 j = 0;
             }
 
-            this.intValue3 = j;
-            this.dataMe = null;
-            if (!this.priv_gfp() && this.priv_rfq()) {
-                float[] afloat;
+            this.intValue61 = j;
+            this.placement = null;
+            if (!this.isBridging() && this.hasBlocks()) {
+                float[] movementInput;
                 boolean flag;
                 label110: {
-                    afloat = this.priv_pfp();
-                    float f = afloat[0];
+                    movementInput = this.movementInput();
+                    float f = movementInput[0];
                     if (!(f > 0.0F) && f == 0.0F) {
-                        float f1 = afloat[1];
+                        float f1 = movementInput[1];
                         if (!(f1 > 0.0F) && f1 == 0.0F) {
                             flag = false;
                             break label110;
@@ -677,160 +677,160 @@ public class Scaffold extends Module {
                     flag2 = false;
                 }
 
-                int k = this.priv_wfp(flag1, flag2);
+                int k = this.targetY(flag1, flag2);
                 if (!this.technique.is("Eagle")) {
-                    if (!flag2 || this.intValue3 >= 2) {
+                    if (!flag2 || this.intValue61 >= 2) {
                         boolean flag3 = this.technique.is("Blatant");
-                        List listx = this.priv_mfp(k, afloat);
-                        float f2;
+                        List list = this.predictPositions(k, movementInput);
+                        float viewYaw;
                         if (!flag) {
-                            f2 = this.priv_ffp();
+                            viewYaw = this.viewYaw();
                         } else {
-                            f2 = MovementUtil.calcMoveYaw(this.priv_ffp(), afloat[0], afloat[1]);
+                            viewYaw = MovementUtil.calcMoveYaw(this.viewYaw(), movementInput[0], movementInput[1]);
                         }
 
-                        float f3 = MathHelper.wrapDegrees((float)Math.round(f2 / 45.0F) * 45.0F + 180.0F);
-                        Iterator iterator = listx.iterator();
+                        float f3 = MathHelper.wrapDegrees((float)Math.round(viewYaw / 45.0F) * 45.0F + 180.0F);
+                        Iterator iterator = list.iterator();
 
                         while (iterator.hasNext()) {
-                            this.dataMe = this.priv_afq((BlockPos)iterator.next(), f3);
-                            if (this.dataMe != null) {
+                            this.placement = this.findPlacement((BlockPos)iterator.next(), f3);
+                            if (this.placement != null) {
                                 break;
                             }
                         }
 
                         if (!flag3) {
-                            if (this.dataMe == null) {
-                                if (this.intValue2 > 0 && !listx.isEmpty()) {
-                                    this.intValue2 = 10;
+                            if (this.placement == null) {
+                                if (this.intValue60 > 0 && !list.isEmpty()) {
+                                    this.intValue60 = 10;
                                 }
                             } else {
-                                this.rotation = this.dataMe.rotation();
-                                this.intValue2 = 10;
+                                this.rotation3 = this.placement.rotation();
+                                this.intValue60 = 10;
                             }
 
-                            if (this.intValue2 != 0 && this.rotation != null) {
-                                float f4;
-                                if (!flag2 && !this.priv_xfq()) {
-                                    f4 = this.turnSpeed.getValue();
+                            if (this.intValue60 != 0 && this.rotation3 != null) {
+                                float turnSpeed;
+                                if (!flag2 && !this.isUnstable()) {
+                                    turnSpeed = this.turnSpeed.getValue();
                                 } else {
-                                    f4 = 180.0F;
+                                    turnSpeed = 180.0F;
                                 }
 
-                                RotationComponent.update(this.rotation, f4, 45.0F, 3, 20);
-                                BlockHitResult blockhitresult = this.priv_tfq(listx, k);
-                                if (blockhitresult != null) {
-                                    this.priv_vfp(blockhitresult, flag1);
+                                RotationComponent.update(this.rotation3, turnSpeed, 45.0F, 3, 20);
+                                BlockHitResult crosshairHit = this.findCrosshairHit(list, k);
+                                if (crosshairHit != null) {
+                                    this.tryPlace(crosshairHit, flag1);
                                 }
                             }
                         } else {
-                            this.intValue2 = 0;
-                            if (this.dataMe != null) {
-                                this.priv_vfp(this.dataMe.hit(), flag1);
+                            this.intValue60 = 0;
+                            if (this.placement != null) {
+                                this.tryPlace(this.placement.hit(), flag1);
                             }
                         }
-                    } else if (this.intValue2 > 0) {
-                        RotationComponent.update(new Rotation(this.priv_ffp(), mc.player.getPitch()), 180.0F, 45.0F, 3, 20);
+                    } else if (this.intValue60 > 0) {
+                        RotationComponent.update(new Rotation(this.viewYaw(), mc.player.getPitch()), 180.0F, 45.0F, 3, 20);
                     }
                 } else {
-                    this.intValue2 = 0;
-                    BlockHitResult blockhitresult1 = this.priv_ofp(k);
-                    if (blockhitresult1 != null) {
-                        this.priv_vfp(blockhitresult1, flag1);
+                    this.intValue60 = 0;
+                    BlockHitResult rotationHit = this.findRotationHit(k);
+                    if (rotationHit != null) {
+                        this.tryPlace(rotationHit, flag1);
                     }
                 }
             } else {
-                this.intValue2 = 0;
-                this.rotation = null;
+                this.intValue60 = 0;
+                this.rotation3 = null;
             }
         }
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        if (this.render.getValue() && mc.player != null && mc.world != null && (this.dataMe != null || !this.list.isEmpty())) {
-            MatrixStack matrixstack = var1.getMatrixStack();
-            Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            long i = System.currentTimeMillis();
+    public void onRender3D(RenderEvent renderEvent) {
+        if (this.render.getValue() && mc.player != null && mc.world != null && (this.placement != null || !this.list5.isEmpty())) {
+            MatrixStack matrixStack = renderEvent.getMatrixStack();
+            Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator6);
+            long now = System.currentTimeMillis();
 
-            for (Scaffold.Data_nv scaffold$data_nv : this.list) {
-                this.priv_ifq(immediate, matrix4f, vec3d, new Box(scaffold$data_nv.pos()), 1.0F - (float)(i - scaffold$data_nv.time()) / 600.0F);
+            for (Scaffold.Data_nv data : this.list5) {
+                this.renderBox(consumers, positionMatrix, cameraPos, new Box(data.pos()), 1.0F - (float)(now - data.time()) / 600.0F);
             }
 
-            if (this.dataMe != null) {
-                this.priv_ifq(immediate, matrix4f, vec3d, new Box(this.dataMe.hit().getBlockPos().offset(this.dataMe.hit().getSide())), 1.0F);
+            if (this.placement != null) {
+                this.renderBox(consumers, positionMatrix, cameraPos, new Box(this.placement.hit().getBlockPos().offset(this.placement.hit().getSide())), 1.0F);
             }
 
-            immediate.draw();
+            consumers.draw();
         }
     }
 
-    private boolean priv_jfq(BlockHitResult var1) {
-        PlayerInventory playerinventory = mc.player.getInventory();
-        Hand hand;
-        if (!this.priv_ofq(mc.player.getOffHandStack())) {
-            if (!this.priv_ofq(mc.player.getMainHandStack())) {
+    private boolean placeBlock(BlockHitResult rotationHit) {
+        PlayerInventory inventory = mc.player.getInventory();
+        Hand offHand;
+        if (!this.isUsableBlock(mc.player.getOffHandStack())) {
+            if (!this.isUsableBlock(mc.player.getMainHandStack())) {
                 if (!this.switchMode.is("None")) {
-                    int i = playerinventory.getSelectedSlot();
-                    int j = this.priv_ffq(0, 9);
-                    if (j != -1) {
-                        if (this.intValue6 == -1) {
-                            this.intValue6 = i;
+                    int selectedSlot = inventory.getSelectedSlot();
+                    int blockSlot = this.findBlockSlot(0, 9);
+                    if (blockSlot != -1) {
+                        if (this.selectedSlot13 == -1) {
+                            this.selectedSlot13 = selectedSlot;
                         }
 
-                        playerinventory.setSelectedSlot(j);
-                        boolean flag = this.priv_hfq(Hand.MAIN_HAND, var1);
+                        inventory.setSelectedSlot(blockSlot);
+                        boolean flag = this.interactBlock(Hand.MAIN_HAND, rotationHit);
                         if (this.switchMode.is("Silent")) {
-                            playerinventory.setSelectedSlot(i);
-                            this.intValue6 = -1;
+                            inventory.setSelectedSlot(selectedSlot);
+                            this.selectedSlot13 = -1;
                         }
 
                         return flag;
                     }
 
-                    this.priv_kfq(i);
+                    this.selectSlot(selectedSlot);
                 }
 
                 return false;
             }
 
-            hand = Hand.MAIN_HAND;
+            offHand = Hand.MAIN_HAND;
         } else {
-            hand = Hand.OFF_HAND;
+            offHand = Hand.OFF_HAND;
         }
 
-        return this.priv_hfq(hand, var1);
+        return this.interactBlock(offHand, rotationHit);
     }
 
     @Subscribe
-    public void onMove(MoveEvent var1) {
+    public void onMove(MoveEvent moveEvent) {
         if (mc.player != null
             && mc.world != null
             && this.technique.is("Blatant")
             && this.safeWalk.getValue()
-            && !this.priv_gfp()
+            && !this.isBridging()
             && !mc.options.jumpKey.isPressed()
-            && this.priv_rfq()) {
-            SafeWalk.clampToLedge(var1);
+            && this.hasBlocks()) {
+            SafeWalk.clampToLedge(moveEvent);
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_qfq();
-        this.priv_pfq();
+        this.restoreSlot();
+        this.resetState();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_pfq();
+        this.resetState();
     }
 
-    private boolean priv_gfp() {
+    private boolean isBridging() {
         boolean flag;
         if (!mc.player.getAbilities().flying && !mc.player.isSpectator() && (!mc.options.sneakKey.isPressed() || this.allowSneak.getValue())
             )
@@ -843,28 +843,28 @@ public class Scaffold extends Module {
         return flag;
     }
 
-    private void priv_vfp(BlockHitResult var1, boolean var2) {
-        BlockPos blockpos = var1.getBlockPos().offset(var1.getSide());
-        if (this.cooldownTimer.finished((double)this.longValue) && !this.priv_vfq(blockpos) && this.priv_jfq(var1)) {
-            this.list.add(new Scaffold.Data_nv(blockpos, System.currentTimeMillis()));
-            this.cooldownTimer.reset();
-            this.longValue = this.placeDelay.getValue().longValue();
+    private void tryPlace(BlockHitResult rotationHit, boolean var2) {
+        BlockPos pos = rotationHit.getBlockPos().offset(rotationHit.getSide());
+        if (this.cooldownTimer16.finished((double)this.placeDelay3) && !this.isObstructed(pos) && this.placeBlock(rotationHit)) {
+            this.list5.add(new Scaffold.Data_nv(pos, System.currentTimeMillis()));
+            this.cooldownTimer16.reset();
+            this.placeDelay3 = this.placeDelay.getValue().longValue();
             if (this.technique.is("Eagle")) {
-                this.longValue = this.longValue + ThreadLocalRandom.current().nextLong(40L, 91L);
+                this.placeDelay3 = this.placeDelay3 + ThreadLocalRandom.current().nextLong(40L, 91L);
             }
 
             if (var2 && this.technique.is("Blatant")) {
-                if (!this.cooldownTimer2.finished(1500.0)) {
+                if (!this.cooldownTimer17.finished(1500.0)) {
                     mc.player.setVelocity(0.0, 0.42, 0.0);
                 } else {
                     mc.player.setVelocity(0.0, -0.28, 0.0);
-                    this.cooldownTimer2.reset();
+                    this.cooldownTimer17.reset();
                 }
             }
         }
     }
 
-    private float[] priv_pfp() {
+    private float[] movementInput() {
         float f4;
         float[] afloat1;
         if (mc.currentScreen == null) {
@@ -909,73 +909,73 @@ public class Scaffold extends Module {
         return afloat1;
     }
 
-    private float priv_ffp() {
-        float f;
+    private float viewYaw() {
+        float yaw;
         if (!FreeLookComponent.active) {
-            f = mc.player.getYaw();
+            yaw = mc.player.getYaw();
         } else {
-            f = FreeLookComponent.freeYaw;
+            yaw = FreeLookComponent.freeYaw;
         }
 
-        return f;
+        return yaw;
     }
 
-    private BlockHitResult priv_ofp(int var1) {
-        BlockHitResult blockhitresult = this.priv_bfq(mc.player.getYaw(), mc.player.getPitch());
-        if (blockhitresult.getType() == Type.BLOCK && this.priv_cfq(blockhitresult.getBlockPos())) {
-            BlockPos blockpos = blockhitresult.getBlockPos().offset(blockhitresult.getSide());
-            if (blockpos.getY() == var1 && this.priv_gfq(mc.world.getBlockState(blockpos))) {
-                int i = blockpos.getX();
-                double d0 = mc.player.getX();
-                int j = blockpos.getZ();
-                double d1 = mc.player.getZ();
-                BlockHitResult blockhitresult1;
-                if (!(((double)j + 0.5 - d1) * ((double)j + 0.5 - d1) + ((double)i + 0.5 - d0) * ((double)i + 0.5 - d0) > 2.25)
+    private BlockHitResult findRotationHit(int var1) {
+        BlockHitResult hit = this.raycast(mc.player.getYaw(), mc.player.getPitch());
+        if (hit.getType() == Type.BLOCK && this.canPlaceAgainst(hit.getBlockPos())) {
+            BlockPos pos = hit.getBlockPos().offset(hit.getSide());
+            if (pos.getY() == var1 && this.isReplaceable(mc.world.getBlockState(pos))) {
+                int x = pos.getX();
+                double x2 = mc.player.getX();
+                int z = pos.getZ();
+                double z2 = mc.player.getZ();
+                BlockHitResult hit2;
+                if (!(((double)z + 0.5 - z2) * ((double)z + 0.5 - z2) + ((double)x + 0.5 - x2) * ((double)x + 0.5 - x2) > 2.25)
                     && (
-                        ((double)j + 0.5 - d1) * ((double)j + 0.5 - d1) + ((double)i + 0.5 - d0) * ((double)i + 0.5 - d0) == 2.25
-                            || 2.25 > ((double)j + 0.5 - d1) * ((double)j + 0.5 - d1) + ((double)i + 0.5 - d0) * ((double)i + 0.5 - d0)
+                        ((double)z + 0.5 - z2) * ((double)z + 0.5 - z2) + ((double)x + 0.5 - x2) * ((double)x + 0.5 - x2) == 2.25
+                            || 2.25 > ((double)z + 0.5 - z2) * ((double)z + 0.5 - z2) + ((double)x + 0.5 - x2) * ((double)x + 0.5 - x2)
                     )) {
-                    blockhitresult1 = blockhitresult;
+                    hit2 = hit;
                 } else {
-                    blockhitresult1 = null;
+                    hit2 = null;
                 }
 
-                return blockhitresult1;
+                return hit2;
             }
         }
 
         return null;
     }
 
-    private int priv_wfp(boolean var1, boolean var2) {
+    private int targetY(boolean var1, boolean var2) {
         int i = MathHelper.floor(mc.player.getY() + 0.001);
         if ((!this.sameY.is("Off") || var2) && !var1) {
-            int k = this.intValue;
-            if (k != Integer.MIN_VALUE
-                && i + -1 >= this.intValue
+            int minValue = this.minValue;
+            if (minValue != Integer.MIN_VALUE
+                && i + -1 >= this.minValue
                 && !mc.player.isOnGround()
                 && (!this.sameY.is("Update on jump") || !mc.options.jumpKey.isPressed())) {
-                return this.intValue;
+                return this.minValue;
             }
         }
 
-        this.intValue = i + -1;
-        return this.intValue;
+        this.minValue = i + -1;
+        return this.minValue;
     }
 
-    private Vec3d priv_lfp() {
+    private Vec3d horizontalMotion() {
         return new Vec3d(mc.player.getX() - mc.player.lastX, 0.0, mc.player.getZ() - mc.player.lastZ);
     }
 
-    private List<BlockPos> priv_mfp(int n, float[] fArray) {
-        ArrayList<BlockPos> arrayList = new ArrayList<>();
-        Vec3d vec3d = this.priv_lfp();
+    private List<BlockPos> predictPositions(int n, float[] fArray) {
+        ArrayList<BlockPos> list = new ArrayList<>();
+        Vec3d horizontalMotion = this.horizontalMotion();
 
         for (int i = 0; i <= 2; i++) {
-            this.priv_yfp(
-                arrayList,
+            this.addIfReplaceable(
+                list,
                 BlockPos.ofFloored(
-                    mc.player.getX() + (double)i * vec3d.x, (double)n, mc.player.getZ() + (double)i * vec3d.z
+                    mc.player.getX() + (double)i * horizontalMotion.x, (double)n, mc.player.getZ() + (double)i * horizontalMotion.z
                 )
             );
         }
@@ -983,11 +983,11 @@ public class Scaffold extends Module {
         float f;
         float f2;
         if (this.technique.is("Blatant") && ((f2 = fArray[0]) > 0.0F || f2 != 0.0F || (f = fArray[1]) > 0.0F || f != 0.0F)) {
-            double d = Math.toRadians((double)MovementUtil.calcMoveYaw(this.priv_ffp(), fArray[0], fArray[1]));
+            double d = Math.toRadians((double)MovementUtil.calcMoveYaw(this.viewYaw(), fArray[0], fArray[1]));
 
             for (int i = 1; i <= this.extend.getValue().intValue(); i++) {
-                this.priv_yfp(
-                    arrayList,
+                this.addIfReplaceable(
+                    list,
                     BlockPos.ofFloored(
                         mc.player.getX() - (double)i * Math.sin(d), (double)n, mc.player.getZ() + (double)i * Math.cos(d)
                     )
@@ -995,60 +995,60 @@ public class Scaffold extends Module {
             }
         }
 
-        int n2 = arrayList.size();
+        int n2 = list.size();
 
         for (int i = 0; i < n2; i++) {
-            Object e = arrayList.get(i);
-            if (!this.priv_nfp((BlockPos)e)) {
-                ArrayList<BlockPos> arrayList2 = new ArrayList<>();
+            Object object = list.get(i);
+            if (!this.hasNeighbor((BlockPos)object)) {
+                ArrayList<BlockPos> list2 = new ArrayList<>();
                 Iterator<Direction> iterator = Direction.Type.HORIZONTAL.iterator();
 
                 while (iterator.hasNext()) {
-                    arrayList2.add(((BlockPos)e).offset(iterator.next()));
+                    list2.add(((BlockPos)object).offset(iterator.next()));
                 }
 
-                arrayList2.sort(Comparator.comparingDouble(blockPos -> blockPos.getSquaredDistance(mc.player.getEntityPos())));
-                arrayList2.forEach(blockPos -> this.priv_yfp(arrayList, blockPos));
+                list2.sort(Comparator.comparingDouble(pos -> pos.getSquaredDistance(mc.player.getEntityPos())));
+                list2.forEach(pos -> this.addIfReplaceable(list, pos));
             }
         }
 
-        return arrayList;
+        return list;
     }
 
-    private static float priv_aafp(double var0, double var2) {
-        return (float)MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(var2, var0)) - 90.0);
+    private static float yawTowards(double x, double z) {
+        return (float)MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(z, x)) - 90.0);
     }
 
-    private static float priv_bbfp(double var0, double var2, double var4) {
-        return (float)(-Math.toDegrees(Math.atan2(var2, Math.hypot(var0, var4))));
+    private static float pitchTowards(double x, double y, double z) {
+        return (float)(-Math.toDegrees(Math.atan2(y, Math.hypot(x, z))));
     }
 
-    private Scaffold.Data_me priv_afq(BlockPos var1, float var2) {
-        Vec3d vec3d = mc.player.getEyePos();
-        double d0 = mc.player.getBlockInteractionRange();
-        Rotation rotationx = new Rotation(mc.player);
-        ArrayList arraylist = new ArrayList();
+    private Scaffold.Data_me findPlacement(BlockPos pos, float var2) {
+        Vec3d eyePos = mc.player.getEyePos();
+        double blockInteractionRange = mc.player.getBlockInteractionRange();
+        Rotation rotation = new Rotation(mc.player);
+        ArrayList list = new ArrayList();
 
         for (Direction direction : Direction.values()) {
-            BlockPos blockpos = var1.offset(direction);
-            if (this.priv_cfq(blockpos)) {
-                Direction direction1 = direction.getOpposite();
-                Vec3d vec3d1 = Vec3d.of(direction1.getVector());
-                Vec3d vec3d2 = Vec3d.ofCenter(blockpos).add(vec3d1.multiply(0.5));
-                double d1 = vec3d.subtract(vec3d2).dotProduct(vec3d1);
-                if (d1 > 0.02 || d1 != 0.02 && !(0.02 > d1)) {
-                    for (double d2 : DOUBLE_VALUES) {
-                        for (double d3 : DOUBLE_VALUES) {
+            BlockPos blockPos = pos.offset(direction);
+            if (this.canPlaceAgainst(blockPos)) {
+                Direction opposite = direction.getOpposite();
+                Vec3d vec = Vec3d.of(opposite.getVector());
+                Vec3d vec2 = Vec3d.ofCenter(blockPos).add(vec.multiply(0.5));
+                double dot = eyePos.subtract(vec2).dotProduct(vec);
+                if (dot > 0.02 || dot != 0.02 && !(0.02 > dot)) {
+                    for (double d2 : DOUBLE_VALUES_2) {
+                        for (double d3 : DOUBLE_VALUES_2) {
                             double d4;
-                            if (direction1.getAxis() != Axis.X) {
+                            if (opposite.getAxis() != Axis.X) {
                                 d4 = d2;
                             } else {
                                 d4 = 0.0;
                             }
 
                             double d5;
-                            if (direction1.getAxis() != Axis.Y) {
-                                if (direction1.getAxis() != Axis.X) {
+                            if (opposite.getAxis() != Axis.Y) {
+                                if (opposite.getAxis() != Axis.X) {
                                     d5 = d3;
                                 } else {
                                     d5 = d2;
@@ -1058,23 +1058,23 @@ public class Scaffold extends Module {
                             }
 
                             double d6;
-                            if (direction1.getAxis() != Axis.Z) {
+                            if (opposite.getAxis() != Axis.Z) {
                                 d6 = d3;
                             } else {
                                 d6 = 0.0;
                             }
 
-                            Vec3d vec3d3 = vec3d2.add(d4, d5, d6);
-                            if (!(vec3d.distanceTo(vec3d3) > d0)) {
-                                Vec3d vec3d4 = vec3d3.subtract(vec3d);
-                                Rotation rotation1 = new Rotation(
-                                    priv_aafp(vec3d4.x, vec3d4.z),
-                                    MathHelper.clamp(priv_bbfp(vec3d4.x, vec3d4.y, vec3d4.z), -89.5F, 89.5F)
+                            Vec3d vec3 = vec2.add(d4, d5, d6);
+                            if (!(eyePos.distanceTo(vec3) > blockInteractionRange)) {
+                                Vec3d vec4 = vec3.subtract(eyePos);
+                                Rotation rotation2 = new Rotation(
+                                    yawTowards(vec4.x, vec4.z),
+                                    MathHelper.clamp(pitchTowards(vec4.x, vec4.y, vec4.z), -89.5F, 89.5F)
                                 );
-                                float f = rotationx.getDelta(rotation1);
-                                float f1 = Math.abs(MathHelper.wrapDegrees(rotation1.yaw - var2));
-                                BlockHitResult blockhitresult = new BlockHitResult(vec3d3, direction1, blockpos, false);
-                                arraylist.add(new Scaffold.Data_me(blockhitresult, rotation1, f1 + f));
+                                float delta = rotation.getDelta(rotation2);
+                                float f1 = Math.abs(MathHelper.wrapDegrees(rotation2.yaw - var2));
+                                BlockHitResult hit = new BlockHitResult(vec3, opposite, blockPos, false);
+                                list.add(new Scaffold.Data_me(hit, rotation2, f1 + delta));
                             }
                         }
                     }
@@ -1082,46 +1082,46 @@ public class Scaffold extends Module {
             }
         }
 
-        arraylist.sort(Comparator.comparingDouble(Scaffold.Data_me::cost));
-        Iterator iterator = arraylist.iterator();
+        list.sort(Comparator.comparingDouble(Scaffold.Data_me::cost));
+        Iterator iterator = list.iterator();
 
-        Object object1;
+        Object object;
         while (true) {
             if (iterator.hasNext()) {
-                Object object = iterator.next();
-                BlockHitResult blockhitresult1 = this.priv_bfq(((Scaffold.Data_me)object).rotation().yaw, ((Scaffold.Data_me)object).rotation().pitch);
-                if (blockhitresult1.getType() != Type.BLOCK
-                    || !blockhitresult1.getBlockPos().equals(((Scaffold.Data_me)object).hit().getBlockPos())
-                    || blockhitresult1.getSide() != ((Scaffold.Data_me)object).hit().getSide()) {
+                Object object2 = iterator.next();
+                BlockHitResult hit = this.raycast(((Scaffold.Data_me)object2).rotation().yaw, ((Scaffold.Data_me)object2).rotation().pitch);
+                if (hit.getType() != Type.BLOCK
+                    || !hit.getBlockPos().equals(((Scaffold.Data_me)object2).hit().getBlockPos())
+                    || hit.getSide() != ((Scaffold.Data_me)object2).hit().getSide()) {
                     continue;
                 }
 
-                object1 = object;
+                object = object2;
                 break;
             }
 
-            object1 = null;
+            object = null;
             break;
         }
 
-        return (Scaffold.Data_me)object1;
+        return (Scaffold.Data_me)object;
     }
 
-    private void priv_yfp(List<BlockPos> var1, BlockPos var2) {
-        if (!var1.contains(var2) && this.priv_gfq(mc.world.getBlockState(var2))) {
-            var1.add(var2);
+    private void addIfReplaceable(List<BlockPos> list, BlockPos pos) {
+        if (!list.contains(pos) && this.isReplaceable(mc.world.getBlockState(pos))) {
+            list.add(pos);
         }
     }
 
-    private boolean priv_nfp(BlockPos var1) {
-        Direction[] adirection = Direction.values();
-        int i = adirection.length;
+    private boolean hasNeighbor(BlockPos pos) {
+        Direction[] directions = Direction.values();
+        int i = directions.length;
         int j = 0;
 
         boolean flag;
         while (true) {
             if (j < i) {
-                if (!this.priv_cfq(var1.offset(adirection[j]))) {
+                if (!this.canPlaceAgainst(pos.offset(directions[j]))) {
                     j++;
                     continue;
                 }
@@ -1137,42 +1137,42 @@ public class Scaffold extends Module {
         return flag;
     }
 
-    private BlockHitResult priv_bfq(float var1, float var2) {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = vec3d.add(Vec3d.fromPolar(var2, var1).multiply(mc.player.getBlockInteractionRange()));
-        ClientWorld clientworld = mc.world;
-        ShapeType shapetype = ShapeType.OUTLINE;
-        FluidHandling fluidhandling = FluidHandling.NONE;
-        ClientPlayerEntity clientplayerentity = mc.player;
-        return clientworld.raycast(new RaycastContext(vec3d, vec3d1, shapetype, fluidhandling, clientplayerentity));
+    private BlockHitResult raycast(float yaw, float pitch) {
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d vec = eyePos.add(Vec3d.fromPolar(pitch, yaw).multiply(mc.player.getBlockInteractionRange()));
+        ClientWorld world = mc.world;
+        ShapeType outline = ShapeType.OUTLINE;
+        FluidHandling none = FluidHandling.NONE;
+        ClientPlayerEntity player = mc.player;
+        return world.raycast(new RaycastContext(eyePos, vec, outline, none, player));
     }
 
-    private void priv_kfq(int var1) {
+    private void selectSlot(int selectedSlot) {
         if (this.switchMode.is("Inventory") && mc.currentScreen == null) {
-            if (this.intValue4 == -1) {
-                int i1 = this.priv_ffq(9, 36);
-                if (i1 != -1) {
-                    this.priv_dfq(i1, var1);
-                    this.intValue4 = i1;
-                    this.intValue5 = var1;
+            if (this.blockSlot == -1) {
+                int blockSlot = this.findBlockSlot(9, 36);
+                if (blockSlot != -1) {
+                    this.swapSlots(blockSlot, selectedSlot);
+                    this.blockSlot = blockSlot;
+                    this.selectedSlot12 = selectedSlot;
                 }
             } else {
-                this.priv_dfq(this.intValue4, this.intValue5);
-                this.intValue4 = -1;
+                this.swapSlots(this.blockSlot, this.selectedSlot12);
+                this.blockSlot = -1;
             }
         }
     }
 
-    private void priv_dfq(int var1, int var2) {
-        int i = mc.player.playerScreenHandler.syncId;
-        mc.interactionManager.clickSlot(i, var1, var2, SlotActionType.SWAP, mc.player);
-        mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(i));
+    private void swapSlots(int blockSlot, int selectedSlot) {
+        int syncId = mc.player.playerScreenHandler.syncId;
+        mc.interactionManager.clickSlot(syncId, blockSlot, selectedSlot, SlotActionType.SWAP, mc.player);
+        mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(syncId));
     }
 
-    private boolean priv_hfq(Hand var1, BlockHitResult var2) {
+    private boolean interactBlock(Hand mainHand, BlockHitResult rotationHit) {
         boolean flag;
-        if (mc.interactionManager.interactBlock(mc.player, var1, var2).isAccepted()) {
-            mc.player.swingHand(var1);
+        if (mc.interactionManager.interactBlock(mc.player, mainHand, rotationHit).isAccepted()) {
+            mc.player.swingHand(mainHand);
             flag = true;
         } else {
             flag = false;
@@ -1181,33 +1181,33 @@ public class Scaffold extends Module {
         return flag;
     }
 
-    private BlockHitResult priv_tfq(List<BlockPos> var1, int var2) {
-        BlockHitResult blockhitresult = this.priv_bfq(mc.player.getYaw(), mc.player.getPitch());
-        BlockHitResult blockhitresult2;
-        if (blockhitresult.getType() == Type.BLOCK && this.priv_cfq(blockhitresult.getBlockPos())) {
-            BlockPos blockpos = blockhitresult.getBlockPos().offset(blockhitresult.getSide());
-            BlockHitResult blockhitresult1;
-            if (blockpos.getY() == var2 && var1.contains(blockpos)) {
-                blockhitresult1 = blockhitresult;
+    private BlockHitResult findCrosshairHit(List<BlockPos> list, int var2) {
+        BlockHitResult hit = this.raycast(mc.player.getYaw(), mc.player.getPitch());
+        BlockHitResult hit2;
+        if (hit.getType() == Type.BLOCK && this.canPlaceAgainst(hit.getBlockPos())) {
+            BlockPos pos = hit.getBlockPos().offset(hit.getSide());
+            BlockHitResult hit3;
+            if (pos.getY() == var2 && list.contains(pos)) {
+                hit3 = hit;
             } else {
-                blockhitresult1 = null;
+                hit3 = null;
             }
 
-            blockhitresult2 = blockhitresult1;
+            hit2 = hit3;
         } else {
-            blockhitresult2 = null;
+            hit2 = null;
         }
 
-        return blockhitresult2;
+        return hit2;
     }
 
-    private boolean priv_cfq(BlockPos var1) {
-        BlockState blockstate = mc.world.getBlockState(var1);
+    private boolean canPlaceAgainst(BlockPos blockPos) {
+        BlockState blockState = mc.world.getBlockState(blockPos);
         boolean flag1;
-        if (blockstate.isReplaceable() || blockstate.getOutlineShape(mc.world, var1).isEmpty()) {
+        if (blockState.isReplaceable() || blockState.getOutlineShape(mc.world, blockPos).isEmpty()) {
             flag1 = false;
         } else if (!mc.player.isSneaking()) {
-            Block block = blockstate.getBlock();
+            Block block = blockState.getBlock();
             boolean flag;
             if (!(block instanceof BlockWithEntity)
                 && !(block instanceof CraftingTableBlock)
@@ -1231,9 +1231,9 @@ public class Scaffold extends Module {
         return flag1;
     }
 
-    private boolean priv_rfq() {
+    private boolean hasBlocks() {
         boolean flag1;
-        if (this.priv_ofq(mc.player.getOffHandStack()) || this.priv_ofq(mc.player.getMainHandStack())) {
+        if (this.isUsableBlock(mc.player.getOffHandStack()) || this.isUsableBlock(mc.player.getMainHandStack())) {
             flag1 = true;
         } else if (!this.switchMode.is("None")) {
             int i;
@@ -1248,7 +1248,7 @@ public class Scaffold extends Module {
             }
 
             boolean flag;
-            if (this.priv_ffq(0, j - i) == -1) {
+            if (this.findBlockSlot(0, j - i) == -1) {
                 flag = false;
             } else {
                 flag = true;
@@ -1262,9 +1262,9 @@ public class Scaffold extends Module {
         return flag1;
     }
 
-    private boolean priv_zfq(Vec3d var1) {
+    private boolean hasGroundAt(Vec3d vec) {
         return mc.world
-            .getBlockCollisions(mc.player, mc.player.getBoundingBox().expand(-0.1, 0.0, -0.1).offset(var1.x, -0.6, var1.z))
+            .getBlockCollisions(mc.player, mc.player.getBoundingBox().expand(-0.1, 0.0, -0.1).offset(vec.x, -0.6, vec.z))
             .iterator()
             .hasNext();
     }

@@ -42,9 +42,9 @@ public class Animations extends Module {
     private final Animations.Inner_nx innerNx3 = new Animations.Inner_nx();
     private final Animations.Inner_nx innerNx4 = new Animations.Inner_nx();
     private float slot2 = -1.0F;
-    private long longValue = -1L;
+    private long lastTime24 = -1L;
 
-    private float priv_fhh(float var1) {
+    private float easeProgress(float var1) {
         if (!this.smoothEase.getValue()) {
             return var1;
         } else if (var1 <= 0.0F) {
@@ -63,10 +63,10 @@ public class Animations extends Module {
     }
 
     public float tab() {
-        return this.priv_fhh(this.innerNx.get());
+        return this.easeProgress(this.innerNx.get());
     }
 
-    private void priv_phh(float var1) {
+    private void updateAnimations(float var1) {
         this.innerNx.smoothValue(mc.options.playerListKey.isPressed(), this.tabSpeed.getValue(), var1);
         this.innerNx3.smoothValue(mc.currentScreen instanceof HandledScreen, this.inventorySpeed.getValue(), var1);
         this.innerNx2.smoothValue(mc.currentScreen instanceof ChatScreen, this.hotbarSpeed.getValue(), var1);
@@ -82,38 +82,38 @@ public class Animations extends Module {
     }
 
     public float perspective() {
-        return this.priv_fhh(this.innerNx4.get());
+        return this.easeProgress(this.innerNx4.get());
     }
 
     public float inventory() {
-        return this.priv_fhh(this.innerNx3.get());
+        return this.easeProgress(this.innerNx3.get());
     }
 
     public float chat() {
-        return this.priv_fhh(this.innerNx2.get());
+        return this.easeProgress(this.innerNx2.get());
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
-        long i = System.nanoTime();
-        if (this.longValue == -1L) {
-            this.longValue = i;
+    public void onDisplay(DisplayEvent displayEvent) {
+        long lastTime = System.nanoTime();
+        if (this.lastTime24 == -1L) {
+            this.lastTime24 = lastTime;
         }
 
-        float f = (float)(i - this.longValue) / 1.0E9F;
+        float f = (float)(lastTime - this.lastTime24) / 1.0E9F;
         if (f > 0.2F) {
             f = 0.2F;
         }
 
-        this.longValue = i;
-        this.priv_phh(Math.max(0.0F, f));
+        this.lastTime24 = lastTime;
+        this.updateAnimations(Math.max(0.0F, f));
         if (mc.player != null) {
-            int j = mc.player.getInventory().getSelectedSlot();
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
             if (this.slot2 < 0.0F) {
-                this.slot2 = (float)j;
+                this.slot2 = (float)selectedSlot;
             }
 
-            this.slot2 = MathHelper.lerp(MathHelper.clamp(this.slotSpeed.getValue(), 0.0F, 1.0F), this.slot2, (float)j);
+            this.slot2 = MathHelper.lerp(MathHelper.clamp(this.slotSpeed.getValue(), 0.0F, 1.0F), this.slot2, (float)selectedSlot);
         }
     }
 
@@ -130,7 +130,7 @@ public class Animations extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        this.longValue = -1L;
+        this.lastTime24 = -1L;
         if (mc.options != null && !mc.options.getPerspective().isFirstPerson()) {
             this.innerNx4.set(1.0F, true);
         }
@@ -155,13 +155,13 @@ public class Animations extends Module {
             this.flag = var2;
         }
 
-        public void smoothValue(boolean var1, float var2, float var3) {
-            if (var1 && !this.flag) {
+        public void smoothValue(boolean isPressed, float var2, float var3) {
+            if (isPressed && !this.flag) {
                 this.flag = true;
             }
 
             float f = 1.0F - (float)Math.exp((double)(-var2 * var3 * 60.0F));
-            float f1 = var1 ? 1.0F : 0.0F;
+            float f1 = isPressed ? 1.0F : 0.0F;
             this.get = this.get + (f1 - this.get) * MathHelper.clamp(f, 0.0F, 1.0F);
         }
     }

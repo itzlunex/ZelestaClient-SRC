@@ -24,25 +24,25 @@ public class CoordsMask extends Module {
     }
 
     @Subscribe
-    public void onText(TextEvent var1) {
-        String s = var1.getText();
-        if (s != null) {
-            if (!s.startsWith("XYZ:")) {
-                if (!s.startsWith("Block:")) {
-                    if (!s.startsWith("Chunk:")) {
-                        if (this.targeted.getValue() && s.startsWith("Targeted Block:")) {
-                            var1.setText("Targeted Block: ***, ***, ***");
-                        } else if (this.targeted.getValue() && s.startsWith("Targeted Fluid:")) {
-                            var1.setText("Targeted Fluid: ***, ***, ***");
+    public void onText(TextEvent textEvent) {
+        String text = textEvent.getText();
+        if (text != null) {
+            if (!text.startsWith("XYZ:")) {
+                if (!text.startsWith("Block:")) {
+                    if (!text.startsWith("Chunk:")) {
+                        if (this.targeted.getValue() && text.startsWith("Targeted Block:")) {
+                            textEvent.setText("Targeted Block: ***, ***, ***");
+                        } else if (this.targeted.getValue() && text.startsWith("Targeted Fluid:")) {
+                            textEvent.setText("Targeted Fluid: ***, ***, ***");
                         }
                     } else {
-                        var1.setText("Chunk: *** *** ***");
+                        textEvent.setText("Chunk: *** *** ***");
                     }
                 } else {
-                    var1.setText("Block: *** *** ***");
+                    textEvent.setText("Block: *** *** ***");
                 }
             } else {
-                var1.setText("XYZ: *** / *** / ***");
+                textEvent.setText("XYZ: *** / *** / ***");
             }
         }
     }

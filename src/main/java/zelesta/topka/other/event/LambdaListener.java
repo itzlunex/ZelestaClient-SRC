@@ -24,51 +24,51 @@ public class LambdaListener implements IListener {
     private final Consumer<Object> consumer;
     public final Class<?> owner;
 
-    public LambdaListener(LambdaListener.Factory var1, Class<?> var2, Object var3, Method var4) {
-        this.target = var4.getParameters()[0].getType();
-        this.staticValue = Modifier.isStatic(var4.getModifiers());
-        this.priority = var4.getAnnotation(Subscribe.class).priority();
-        this.owner = var2;
+    public LambdaListener(LambdaListener.Factory factory, Class<?> owner, Object object, Method declaredMethod) {
+        this.target = declaredMethod.getParameters()[0].getType();
+        this.staticValue = Modifier.isStatic(declaredMethod.getModifiers());
+        this.priority = declaredMethod.getAnnotation(Subscribe.class).priority();
+        this.owner = owner;
 
         try {
-            this.consumer = this.staticValue ? (Consumer)priv_coi(var1, var2, var4).invoke() : (Consumer)priv_joi(var1, var2, var4).invoke((Object)var3);
-        } catch (Throwable var6) {
-            throw new RuntimeException(var6);
+            this.consumer = this.staticValue ? (Consumer)createHandle(factory, owner, declaredMethod).invoke() : (Consumer)handleFor(factory, owner, declaredMethod).invoke((Object)object);
+        } catch (Throwable throwable) {
+            throw new RuntimeException(throwable);
         }
     }
 
-    private static MethodHandle priv_coi(LambdaListener.Factory var0, Class<?> var1, Method var2) throws Throwable {
-        String s = var2.getName();
-        Lookup lookup = INNER_SZ.of(var0, var1);
-        MethodType methodtype = MethodType.methodType(void.class, var2.getParameters()[0].getType());
-        MethodHandle methodhandle = lookup.findStatic(var1, s, methodtype);
-        MethodType methodtype1 = MethodType.methodType(Consumer.class);
-        return LambdaMetafactory.metafactory(lookup, "accept", methodtype1, MethodType.methodType(void.class, Object.class), methodhandle, methodtype)
+    private static MethodHandle createHandle(LambdaListener.Factory factory, Class<?> owner, Method declaredMethod) throws Throwable {
+        String name = declaredMethod.getName();
+        Lookup lookup = INNER_SZ.of(factory, owner);
+        MethodType methodType = MethodType.methodType(void.class, declaredMethod.getParameters()[0].getType());
+        MethodHandle methodHandle = lookup.findStatic(owner, name, methodType);
+        MethodType methodType2 = MethodType.methodType(Consumer.class);
+        return LambdaMetafactory.metafactory(lookup, "accept", methodType2, MethodType.methodType(void.class, Object.class), methodHandle, methodType)
             .getTarget();
     }
 
-    private static MethodHandle priv_joi(LambdaListener.Factory var0, Class<?> var1, Method var2) throws Throwable {
-        MethodHandle methodhandle = MAP.get(var2);
-        if (methodhandle != null) {
-            return methodhandle;
+    private static MethodHandle handleFor(LambdaListener.Factory factory, Class<?> owner, Method declaredMethod) throws Throwable {
+        MethodHandle target = MAP.get(declaredMethod);
+        if (target != null) {
+            return target;
         } else {
-            String s = var2.getName();
-            Lookup lookup = INNER_SZ.of(var0, var1);
-            MethodType methodtype = MethodType.methodType(void.class, var2.getParameters()[0].getType());
-            MethodHandle methodhandle1 = lookup.findVirtual(var1, s, methodtype);
-            MethodType methodtype1 = MethodType.methodType(Consumer.class, var1);
-            methodhandle = LambdaMetafactory.metafactory(
-                    lookup, "accept", methodtype1, MethodType.methodType(void.class, Object.class), methodhandle1, methodtype
+            String name = declaredMethod.getName();
+            Lookup lookup = INNER_SZ.of(factory, owner);
+            MethodType methodType = MethodType.methodType(void.class, declaredMethod.getParameters()[0].getType());
+            MethodHandle virtual = lookup.findVirtual(owner, name, methodType);
+            MethodType methodType2 = MethodType.methodType(Consumer.class, owner);
+            target = LambdaMetafactory.metafactory(
+                    lookup, "accept", methodType2, MethodType.methodType(void.class, Object.class), virtual, methodType
                 )
                 .getTarget();
-            MAP.put(var2, methodhandle);
-            return methodhandle;
+            MAP.put(declaredMethod, target);
+            return target;
         }
     }
 
     @Override
-    public void call(Object var1) {
-        this.consumer.accept(var1);
+    public void call(Object object) {
+        this.consumer.accept(object);
     }
 
     @Override
@@ -91,51 +91,51 @@ public class LambdaListener implements IListener {
     }
 
     static {
-        LambdaListener.Inner_sz lambdalistener$inner_sz;
+        LambdaListener.Inner_sz inner;
         try {
             try {
-                final Method method = MethodHandles.class.getDeclaredMethod("privateLookupIn", Class.class, Lookup.class);
-                lambdalistener$inner_sz = new LambdaListener.Inner_sz(true) {
+                final Method declaredMethod = MethodHandles.class.getDeclaredMethod("privateLookupIn", Class.class, Lookup.class);
+                inner = new LambdaListener.Inner_sz(true) {
                     @Override
-                    public Lookup of(LambdaListener.Factory var1, Class<?> var2) throws ReflectiveOperationException {
-                        return var1.create(method, var2);
+                    public Lookup of(LambdaListener.Factory factory, Class<?> owner) throws ReflectiveOperationException {
+                        return factory.create(declaredMethod, owner);
                     }
                 };
-            } catch (NoSuchMethodException var3) {
-                final Constructor constructor = Lookup.class.getDeclaredConstructor(Class.class);
-                constructor.setAccessible(true);
-                lambdalistener$inner_sz = new LambdaListener.Inner_sz(false) {
+            } catch (NoSuchMethodException noSuchMethodException) {
+                final Constructor declaredConstructor = Lookup.class.getDeclaredConstructor(Class.class);
+                declaredConstructor.setAccessible(true);
+                inner = new LambdaListener.Inner_sz(false) {
                     @Override
-                    public Lookup of(LambdaListener.Factory var1, Class<?> var2) throws ReflectiveOperationException {
-                        return (Lookup)constructor.newInstance(var2);
+                    public Lookup of(LambdaListener.Factory factory, Class<?> owner) throws ReflectiveOperationException {
+                        return (Lookup)declaredConstructor.newInstance(owner);
                     }
                 };
             }
-        } catch (ReflectiveOperationException | SecurityException var4) {
-            lambdalistener$inner_sz = new LambdaListener.Inner_sz(false) {
+        } catch (ReflectiveOperationException | SecurityException exception) {
+            inner = new LambdaListener.Inner_sz(false) {
                 @Override
-                public Lookup of(LambdaListener.Factory var1, Class<?> var2) {
-                    return MethodHandles.publicLookup().in(var2);
+                public Lookup of(LambdaListener.Factory factory, Class<?> owner) {
+                    return MethodHandles.publicLookup().in(owner);
                 }
             };
         }
 
-        INNER_SZ = lambdalistener$inner_sz;
+        INNER_SZ = inner;
     }
 
     @Environment(EnvType.CLIENT)
     public interface Factory {
-        Lookup create(Method var1, Class<?> var2) throws ReflectiveOperationException;
+        Lookup create(Method declaredMethod, Class<?> owner) throws ReflectiveOperationException;
     }
 
     @Environment(EnvType.CLIENT)
     private abstract static class Inner_sz {
         public final boolean requireLambdaFactory;
 
-        public Inner_sz(boolean var1) {
-            this.requireLambdaFactory = var1;
+        public Inner_sz(boolean requireLambdaFactory) {
+            this.requireLambdaFactory = requireLambdaFactory;
         }
 
-        public abstract Lookup of(LambdaListener.Factory var1, Class<?> var2) throws ReflectiveOperationException;
+        public abstract Lookup of(LambdaListener.Factory factory, Class<?> owner) throws ReflectiveOperationException;
     }
 }

@@ -14,9 +14,9 @@ public class HudColorSetting extends HudSetting<Integer> {
     private final boolean hasAlpha;
     private boolean rainbow;
 
-    public HudColorSetting(String var1, int var2, boolean var3) {
-        super(var1, var2);
-        this.hasAlpha = var3;
+    public HudColorSetting(String text, int defaultValue, boolean hasAlpha) {
+        super(text, defaultValue);
+        this.hasAlpha = hasAlpha;
     }
 
     @Override
@@ -29,35 +29,35 @@ public class HudColorSetting extends HudSetting<Integer> {
     }
 
     @Override
-    public void fromJson(JsonElement var1) {
-        if (var1.isJsonObject()) {
-            JsonObject jsonobject = var1.getAsJsonObject();
-            if (jsonobject.has("color") && jsonobject.get("color").isJsonPrimitive()) {
-                String s = jsonobject.get("color").getAsString().replace("#", "");
+    public void fromJson(JsonElement jsonElement) {
+        if (jsonElement.isJsonObject()) {
+            JsonObject json = jsonElement.getAsJsonObject();
+            if (json.has("color") && json.get("color").isJsonPrimitive()) {
+                String s = json.get("color").getAsString().replace("#", "");
 
                 try {
                     this.setter(Integer.valueOf(Integer.parseUnsignedInt(s, 16)));
-                } catch (NumberFormatException var5) {
+                } catch (NumberFormatException numberFormatException) {
                 }
             }
 
-            if (jsonobject.has("rainbow") && jsonobject.get("rainbow").isJsonPrimitive()) {
-                this.rainbow = jsonobject.get("rainbow").getAsBoolean();
+            if (json.has("rainbow") && json.get("rainbow").isJsonPrimitive()) {
+                this.rainbow = json.get("rainbow").getAsBoolean();
             }
         }
     }
 
     @Override
     public JsonElement toJson() {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("color", String.format(Locale.ROOT, "#%08X", this.get()));
-        jsonobject.addProperty("rainbow", this.rainbow);
-        return jsonobject;
+        JsonObject json = new JsonObject();
+        json.addProperty("color", String.format(Locale.ROOT, "#%08X", this.get()));
+        json.addProperty("rainbow", this.rainbow);
+        return json;
     }
 
-    public void setRainbow(boolean var1) {
-        if (this.rainbow != var1) {
-            this.rainbow = var1;
+    public void setRainbow(boolean rainbow) {
+        if (this.rainbow != rainbow) {
+            this.rainbow = rainbow;
             ConfigStorage.markDirty();
         }
     }
@@ -71,13 +71,13 @@ public class HudColorSetting extends HudSetting<Integer> {
     }
 
     public int getColor() {
-        int i = this.get();
+        int specularColor = this.get();
         if (!this.rainbow) {
-            return i;
+            return specularColor;
         } else {
-            float[] afloat = HudColors.toHsb(i);
+            float[] afloat = HudColors.toHsb(specularColor);
             float f = (float)(System.currentTimeMillis() % 6000L) / 6000.0F;
-            return HudColors.hsb(afloat[0] + f, Math.max(afloat[1], 0.5F), Math.max(afloat[2], 0.6F), HudColors.getAlpha(i));
+            return HudColors.hsb(afloat[0] + f, Math.max(afloat[1], 0.5F), Math.max(afloat[2], 0.6F), HudColors.getAlpha(specularColor));
         }
     }
 

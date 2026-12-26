@@ -13,13 +13,13 @@ public class ButtonSetting extends Setting<Boolean> {
     private final Runnable runnable;
     public final EasedAnimation pressAnim = new EasedAnimation();
 
-    public ButtonSetting(Module var1, String var2, Runnable var3) {
-        super(var1, var2, false);
-        this.runnable = var3;
+    public ButtonSetting(Module parent, String name, Runnable action) {
+        super(parent, name, false);
+        this.runnable = action;
     }
 
-    public ButtonSetting setVisible(Supplier<Boolean> var1) {
-        return (ButtonSetting)super.setVisible(var1);
+    public ButtonSetting setVisible(Supplier<Boolean> visible) {
+        return (ButtonSetting)super.setVisible(visible);
     }
 
     public void press() {

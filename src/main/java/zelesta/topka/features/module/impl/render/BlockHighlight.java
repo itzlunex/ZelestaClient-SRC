@@ -88,13 +88,13 @@ public class BlockHighlight extends Module {
         .setVisible(() -> !this.mode.is("Name") && this.style.is("Glass"));
     public final BooleanSetting glassShimmer = new BooleanSetting(this, "Shimmer", true)
         .setVisible(() -> !this.mode.is("Name") && this.style.is("Glass") && this.glassGlow.getValue() > 0.0F);
-    private final List<Box> list = new ArrayList<>();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(16384);
-    private BlockPos blockPos;
+    private final List<Box> list11 = new ArrayList<>();
+    private final BufferAllocator bufferAllocator11 = new BufferAllocator(16384);
+    private BlockPos blockPos10;
     private Box box;
     private Box box2;
     private Box box3;
-    private long longValue;
+    private long lastTime26;
     private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
             .withLocation(Identifier.of("client", "glass_block_mask"))
@@ -113,130 +113,130 @@ public class BlockHighlight extends Module {
         return Modules.get(BlockHighlight.class);
     }
 
-    private void priv_yhn(RenderEvent var1, Box var2) {
-        int i = this.priv_aho();
+    private void renderHighlight(RenderEvent renderEvent, Box box2) {
+        int currentColor = this.currentColor();
         if (this.style.is("Glass")) {
-            this.priv_aahn(var1, i);
+            this.renderGlass(renderEvent, currentColor);
         } else {
             GlassBlockScene.getInstance().setEnabled(false);
             if (this.style.is("Smoke")) {
                 float f3 = (float)System.currentTimeMillis() / 1000.0F * this.smokeSpeed.getValue();
-                float f4 = this.smokeScale.getValue();
-                int j = this.smokeAlpha.getValue().intValue();
-                float f5 = 0.04F * f4 * (float)Math.sin((double)f3 * 3.5);
-                Box boxx = var2.expand(0.02 * (double)f4 + (double)f5);
-                BoxPipeline.draw(var1, this.bufferAllocator, boxx, i, true, true, true, 0.6F * f4, 2.2F, j / 3, j);
-                float f6 = 0.02F * f4 * (float)Math.cos((double)f3 * 2.8);
-                Box box1 = var2.expand(-0.01 * (double)f4 + (double)f6);
-                BoxPipeline.draw(var1, this.bufferAllocator, box1, i, true, false, false, 0.3F, 1.0F, j / 4, 0);
+                float smokeScale = this.smokeScale.getValue();
+                int smokeAlpha = this.smokeAlpha.getValue().intValue();
+                float f5 = 0.04F * smokeScale * (float)Math.sin((double)f3 * 3.5);
+                Box boxx = box2.expand(0.02 * (double)smokeScale + (double)f5);
+                BoxPipeline.draw(renderEvent, this.bufferAllocator11, boxx, currentColor, true, true, true, 0.6F * smokeScale, 2.2F, smokeAlpha / 3, smokeAlpha);
+                float f6 = 0.02F * smokeScale * (float)Math.cos((double)f3 * 2.8);
+                Box box1 = box2.expand(-0.01 * (double)smokeScale + (double)f6);
+                BoxPipeline.draw(renderEvent, this.bufferAllocator11, box1, currentColor, true, false, false, 0.3F, 1.0F, smokeAlpha / 4, 0);
             } else {
-                Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-                MatrixStack matrixstack = var1.getMatrixStack();
-                Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
-                Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-                float f = this.fillOpacity.getValue();
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                MatrixStack matrixStack = renderEvent.getMatrixStack();
+                Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+                Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator11);
+                float fillOpacity = this.fillOpacity.getValue();
                 if (this.fill.getValue() && !this.fillStyle.is("Solid")) {
                     float f1 = (float)System.currentTimeMillis() / 1000.0F * this.waveSpeed.getValue();
                     float f2 = 0.5F + 0.5F * (float)Math.sin((double)f1 * Math.PI * 2.0);
-                    f *= 0.35F + 0.65F * f2;
+                    fillOpacity *= 0.35F + 0.65F * f2;
                     if (this.fillStyle.is("Rainbow") && !this.colorMode.is("Rainbow")) {
-                        i = Color.getHSBColor(f1 * 0.35F % 1.0F, 0.75F, 1.0F).getRGB();
+                        currentColor = Color.getHSBColor(f1 * 0.35F % 1.0F, 0.75F, 1.0F).getRGB();
                     }
                 }
 
-                int[] aint = new int[]{i, i, i, i};
+                int[] colors = new int[]{currentColor, currentColor, currentColor, currentColor};
                 if (this.fill.getValue()) {
                     EntityEsp.drawBoxFill(
-                        immediate.getBuffer(EntityEsp.BOX_FILL_LAYER),
-                        matrix4f,
-                        var2.minX - vec3d.x,
-                        var2.minY - vec3d.y,
-                        var2.minZ - vec3d.z,
-                        var2.maxX - vec3d.x,
-                        var2.maxY - vec3d.y,
-                        var2.maxZ - vec3d.z,
-                        aint,
-                        (int)(f * 255.0F)
+                        consumers.getBuffer(EntityEsp.BOX_FILL_LAYER),
+                        positionMatrix,
+                        box2.minX - cameraPos.x,
+                        box2.minY - cameraPos.y,
+                        box2.minZ - cameraPos.z,
+                        box2.maxX - cameraPos.x,
+                        box2.maxY - cameraPos.y,
+                        box2.maxZ - cameraPos.z,
+                        colors,
+                        (int)(fillOpacity * 255.0F)
                     );
                 }
 
                 EntityEsp.drawBoxOutline(
-                    immediate.getBuffer(EntityEsp.BOX_LINE_LAYER),
-                    matrix4f,
-                    var2.minX - vec3d.x,
-                    var2.minY - vec3d.y,
-                    var2.minZ - vec3d.z,
-                    var2.maxX - vec3d.x,
-                    var2.maxY - vec3d.y,
-                    var2.maxZ - vec3d.z,
-                    aint,
+                    consumers.getBuffer(EntityEsp.BOX_LINE_LAYER),
+                    positionMatrix,
+                    box2.minX - cameraPos.x,
+                    box2.minY - cameraPos.y,
+                    box2.minZ - cameraPos.z,
+                    box2.maxX - cameraPos.x,
+                    box2.maxY - cameraPos.y,
+                    box2.maxZ - cameraPos.z,
+                    colors,
                     220,
                     1000000.0,
                     0.0
                 );
-                immediate.draw();
+                consumers.draw();
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         GlassBlockScene.getInstance().invalidate();
-        this.blockPos = null;
+        this.blockPos10 = null;
         this.box = null;
-        this.longValue = 0L;
+        this.lastTime26 = 0L;
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (!this.mode.is("Name") && mc.player != null && mc.world != null) {
-            if (this.entityHitbox.getValue() && mc.crosshairTarget instanceof EntityHitResult entityhitresult) {
-                Box box1 = entityhitresult.getEntity().getBoundingBox();
-                this.list.clear();
-                this.list.add(box1);
-                this.priv_yhn(var1, box1);
-            } else if (mc.crosshairTarget instanceof BlockHitResult blockhitresult && blockhitresult.getType() == Type.BLOCK) {
-                BlockPos blockpos = blockhitresult.getBlockPos();
-                VoxelShape voxelshape = mc.world.getBlockState(blockpos).getOutlineShape(mc.world, blockpos);
-                if (!voxelshape.isEmpty()) {
-                    Box boxx = voxelshape.getBoundingBox().offset(blockpos);
+            if (this.entityHitbox.getValue() && mc.crosshairTarget instanceof EntityHitResult entityHit) {
+                Box box1 = entityHit.getEntity().getBoundingBox();
+                this.list11.clear();
+                this.list11.add(box1);
+                this.renderHighlight(renderEvent, box1);
+            } else if (mc.crosshairTarget instanceof BlockHitResult hit && hit.getType() == Type.BLOCK) {
+                BlockPos blockPos = hit.getBlockPos();
+                VoxelShape outlineShape = mc.world.getBlockState(blockPos).getOutlineShape(mc.world, blockPos);
+                if (!outlineShape.isEmpty()) {
+                    Box boxx = outlineShape.getBoundingBox().offset(blockPos);
                     if (!(boxx.maxX < boxx.minX) && !(boxx.maxY < boxx.minY) && !(boxx.maxZ < boxx.minZ)) {
-                        if (!blockpos.equals(this.blockPos)) {
-                            this.blockPos = blockpos;
+                        if (!blockPos.equals(this.blockPos10)) {
+                            this.blockPos10 = blockPos;
                             if (this.smoothTransition.getValue() && this.box != null) {
                                 this.box2 = this.box;
                                 this.box3 = boxx;
-                                this.longValue = System.currentTimeMillis();
+                                this.lastTime26 = System.currentTimeMillis();
                             } else {
                                 this.box = boxx;
-                                this.longValue = 0L;
+                                this.lastTime26 = 0L;
                             }
                         }
 
-                        if (this.longValue > 0L) {
+                        if (this.lastTime26 > 0L) {
                             float f = 1500.0F / this.transitionSpeed.getValue();
-                            float f1 = MathHelper.clamp((float)(System.currentTimeMillis() - this.longValue) / f, 0.0F, 1.0F);
-                            if (f1 >= 1.0F) {
+                            float clamped = MathHelper.clamp((float)(System.currentTimeMillis() - this.lastTime26) / f, 0.0F, 1.0F);
+                            if (clamped >= 1.0F) {
                                 this.box = this.box3;
-                                this.longValue = 0L;
+                                this.lastTime26 = 0L;
                             } else {
-                                float f2 = 1.0F - (1.0F - f1) * (1.0F - f1);
-                                this.box = priv_bho(this.box2, this.box3, f2);
+                                float f2 = 1.0F - (1.0F - clamped) * (1.0F - clamped);
+                                this.box = lerpBox(this.box2, this.box3, f2);
                             }
                         } else {
                             this.box = boxx;
                         }
 
-                        this.list.clear();
-                        if (this.longValue > 0L) {
-                            this.list.add(this.box);
+                        this.list11.clear();
+                        if (this.lastTime26 > 0L) {
+                            this.list11.add(this.box);
                         } else {
-                            for (Box box2x : voxelshape.getBoundingBoxes()) {
-                                this.list.add(box2x.offset(blockpos));
+                            for (Box box2x : outlineShape.getBoundingBoxes()) {
+                                this.list11.add(box2x.offset(blockPos));
                             }
                         }
 
-                        this.priv_yhn(var1, this.box);
+                        this.renderHighlight(renderEvent, this.box);
                     }
                 }
             }
@@ -244,27 +244,27 @@ public class BlockHighlight extends Module {
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
+    public void onDisplay(DisplayEvent displayEvent) {
         if (!this.mode.is("Highlight")
             && mc.player != null
             && mc.world != null
-            && mc.crosshairTarget instanceof BlockHitResult blockhitresult
-            && blockhitresult.getType() == Type.BLOCK) {
-            BlockPos blockpos = blockhitresult.getBlockPos();
-            double d0 = (double)blockpos.getX() + 0.5 - mc.player.getX();
-            double d1 = (double)blockpos.getY() + 0.5 - mc.player.getY();
-            double d2 = (double)blockpos.getZ() + 0.5 - mc.player.getZ();
-            if (!(d0 * d0 + d1 * d1 + d2 * d2 > 36.0) && mc.world.getBlockState(blockpos).getBlock() != Blocks.WATER) {
-                Vec3d vec3d = MathUtil.worldSpaceToScreenSpace(
-                    new Vec3d((double)blockpos.getX() + 0.5, (double)blockpos.getY() + 0.7, (double)blockpos.getZ() + 0.5)
+            && mc.crosshairTarget instanceof BlockHitResult hit
+            && hit.getType() == Type.BLOCK) {
+            BlockPos blockPos = hit.getBlockPos();
+            double d0 = (double)blockPos.getX() + 0.5 - mc.player.getX();
+            double d1 = (double)blockPos.getY() + 0.5 - mc.player.getY();
+            double d2 = (double)blockPos.getZ() + 0.5 - mc.player.getZ();
+            if (!(d0 * d0 + d1 * d1 + d2 * d2 > 36.0) && mc.world.getBlockState(blockPos).getBlock() != Blocks.WATER) {
+                Vec3d vec = MathUtil.worldSpaceToScreenSpace(
+                    new Vec3d((double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.7, (double)blockPos.getZ() + 0.5)
                 );
-                if (!(vec3d.z <= 0.0) && !(vec3d.z >= 1.0)) {
-                    String s = mc.world.getBlockState(blockpos).getBlock().getName().getString();
-                    float f = 12.0F;
-                    float f1 = FontRegistry.sf_medium.getWidth(s, f);
-                    float f2 = (float)vec3d.x - f1 / 2.0F;
-                    float f3 = (float)vec3d.y;
-                    FontRegistry.sf_medium.draw(s, f2, f3, f, -1);
+                if (!(vec.z <= 0.0) && !(vec.z >= 1.0)) {
+                    String text = mc.world.getBlockState(blockPos).getBlock().getName().getString();
+                    float size = 12.0F;
+                    float width = FontRegistry.sf_medium.getWidth(text, size);
+                    float x = (float)vec.x - width / 2.0F;
+                    float y = (float)vec.y;
+                    FontRegistry.sf_medium.draw(text, x, y, size, -1);
                 }
             }
         }
@@ -273,9 +273,9 @@ public class BlockHighlight extends Module {
     @Override
     public void onDisable() {
         GlassBlockScene.getInstance().setEnabled(false);
-        this.blockPos = null;
+        this.blockPos10 = null;
         this.box = null;
-        this.longValue = 0L;
+        this.lastTime26 = 0L;
     }
 
     @Override
@@ -283,81 +283,81 @@ public class BlockHighlight extends Module {
         GlassBlockScene.getInstance().invalidate();
     }
 
-    private void priv_aahn(RenderEvent var1, int var2) {
-        GlassBlockScene glassblockscene = GlassBlockScene.getInstance();
-        glassblockscene.setEnabled(true);
-        float f = this.glassBlur.getValue();
-        glassblockscene.setBlurEnabled(f > 0.0F);
-        glassblockscene.setBlurRadius(Math.max(1.0F, f));
-        glassblockscene.setBlurIterations(3);
-        glassblockscene.setSaturation(0.0F);
-        glassblockscene.setReflect(true);
-        glassblockscene.setTintColor(var2);
-        glassblockscene.setTintIntensity(this.glassTint.getValue());
-        float f1 = this.glassGlow.getValue();
-        glassblockscene.setOutlineEnabled(f1 > 0.0F);
-        if (f1 > 0.0F) {
-            glassblockscene.setOutlineGlowStrength(f1 * 20.0F);
-            glassblockscene.setOutlineColor(var2);
-            glassblockscene.setShimmerEnabled(this.glassShimmer.getValue());
-            glassblockscene.setShimmerWidth(0.04F);
-            glassblockscene.setShimmerPeriodSec(5.0F);
+    private void renderGlass(RenderEvent renderEvent, int var2) {
+        GlassBlockScene glassBlockScene = GlassBlockScene.getInstance();
+        glassBlockScene.setEnabled(true);
+        float glassBlur = this.glassBlur.getValue();
+        glassBlockScene.setBlurEnabled(glassBlur > 0.0F);
+        glassBlockScene.setBlurRadius(Math.max(1.0F, glassBlur));
+        glassBlockScene.setBlurIterations(3);
+        glassBlockScene.setSaturation(0.0F);
+        glassBlockScene.setReflect(true);
+        glassBlockScene.setTintColor(var2);
+        glassBlockScene.setTintIntensity(this.glassTint.getValue());
+        float glassGlow = this.glassGlow.getValue();
+        glassBlockScene.setOutlineEnabled(glassGlow > 0.0F);
+        if (glassGlow > 0.0F) {
+            glassBlockScene.setOutlineGlowStrength(glassGlow * 20.0F);
+            glassBlockScene.setOutlineColor(var2);
+            glassBlockScene.setShimmerEnabled(this.glassShimmer.getValue());
+            glassBlockScene.setShimmerWidth(0.04F);
+            glassBlockScene.setShimmerPeriodSec(5.0F);
         }
 
-        if (!this.list.isEmpty() && glassblockscene.captureSceneBeforeBlock()) {
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            VertexConsumer vertexconsumer = immediate.getBuffer(RENDER_LAYER);
-            Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
+        if (!this.list11.isEmpty() && glassBlockScene.captureSceneBeforeBlock()) {
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator11);
+            VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER);
+            Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
 
-            for (Box boxx : this.list) {
-                priv_bbhn(vertexconsumer, matrix4f, boxx.offset(-vec3d.x, -vec3d.y, -vec3d.z));
+            for (Box boxx : this.list11) {
+                putBoxVertices(buffer, positionMatrix, boxx.offset(-cameraPos.x, -cameraPos.y, -cameraPos.z));
             }
 
-            immediate.draw();
-            glassblockscene.captureSceneAfterBlock();
-            glassblockscene.renderGlassEffect();
+            consumers.draw();
+            glassBlockScene.captureSceneAfterBlock();
+            glassBlockScene.renderGlassEffect();
         }
     }
 
-    private static void priv_bbhn(VertexConsumer var0, Matrix4f var1, Box var2) {
-        float f = (float)var2.minX;
-        float f1 = (float)var2.maxX;
-        float f2 = (float)var2.minY;
-        float f3 = (float)var2.maxY;
-        float f4 = (float)var2.minZ;
-        float f5 = (float)var2.maxZ;
+    private static void putBoxVertices(VertexConsumer buffer, Matrix4f positionMatrix, Box box) {
+        float minX = (float)box.minX;
+        float maxX = (float)box.maxX;
+        float minY = (float)box.minY;
+        float maxY = (float)box.maxY;
+        float minZ = (float)box.minZ;
+        float maxZ = (float)box.maxZ;
         float[][] afloat = new float[][]{
-            {f, f2, f4, f1, f2, f4, f1, f2, f5, f, f2, f5},
-            {f, f3, f4, f, f3, f5, f1, f3, f5, f1, f3, f4},
-            {f, f2, f5, f1, f2, f5, f1, f3, f5, f, f3, f5},
-            {f1, f2, f4, f, f2, f4, f, f3, f4, f1, f3, f4},
-            {f, f2, f4, f, f2, f5, f, f3, f5, f, f3, f4},
-            {f1, f2, f5, f1, f2, f4, f1, f3, f4, f1, f3, f5}
+            {minX, minY, minZ, maxX, minY, minZ, maxX, minY, maxZ, minX, minY, maxZ},
+            {minX, maxY, minZ, minX, maxY, maxZ, maxX, maxY, maxZ, maxX, maxY, minZ},
+            {minX, minY, maxZ, maxX, minY, maxZ, maxX, maxY, maxZ, minX, maxY, maxZ},
+            {maxX, minY, minZ, minX, minY, minZ, minX, maxY, minZ, maxX, maxY, minZ},
+            {minX, minY, minZ, minX, minY, maxZ, minX, maxY, maxZ, minX, maxY, minZ},
+            {maxX, minY, maxZ, maxX, minY, minZ, maxX, maxY, minZ, maxX, maxY, maxZ}
         };
 
         for (float[] afloat1 : afloat) {
             for (int b0 = 0; b0 < 12; b0 += 3) {
-                var0.vertex(var1, afloat1[b0], afloat1[b0 + 1], afloat1[b0 + 2]).color(-1);
+                buffer.vertex(positionMatrix, afloat1[b0], afloat1[b0 + 1], afloat1[b0 + 2]).color(-1);
             }
         }
     }
 
-    private static Box priv_bho(Box var0, Box var1, float var2) {
+    private static Box lerpBox(Box box2, Box box3, float var2) {
         return new Box(
-            MathHelper.lerp((double)var2, var0.minX, var1.minX),
-            MathHelper.lerp((double)var2, var0.minY, var1.minY),
-            MathHelper.lerp((double)var2, var0.minZ, var1.minZ),
-            MathHelper.lerp((double)var2, var0.maxX, var1.maxX),
-            MathHelper.lerp((double)var2, var0.maxY, var1.maxY),
-            MathHelper.lerp((double)var2, var0.maxZ, var1.maxZ)
+            MathHelper.lerp((double)var2, box2.minX, box3.minX),
+            MathHelper.lerp((double)var2, box2.minY, box3.minY),
+            MathHelper.lerp((double)var2, box2.minZ, box3.minZ),
+            MathHelper.lerp((double)var2, box2.maxX, box3.maxX),
+            MathHelper.lerp((double)var2, box2.maxY, box3.maxY),
+            MathHelper.lerp((double)var2, box2.maxZ, box3.maxZ)
         );
     }
 
-    private int priv_aho() {
-        String s = this.colorMode.getValue();
+    private int currentColor() {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
             default -> GlassTheme.getVisualColor();

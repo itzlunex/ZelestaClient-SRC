@@ -19,9 +19,9 @@ public class SkyRenderingMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void cvCancelDarkDisc(CallbackInfo var1) {
+    private void cvCancelDarkDisc(CallbackInfo ci) {
         if (ShaderSky.replacesVanilla()) {
-            var1.cancel();
+            ci.cancel();
         }
     }
 
@@ -30,9 +30,9 @@ public class SkyRenderingMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void cvCancelTopSky(int var1, CallbackInfo var2) {
+    private void cvCancelTopSky(int var1, CallbackInfo ci) {
         if (ShaderSky.replacesVanilla()) {
-            var2.cancel();
+            ci.cancel();
         }
     }
 
@@ -41,9 +41,9 @@ public class SkyRenderingMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void cvCancelCelestialBodies(MatrixStack var1, float var2, float var3, float var4, MoonPhase var5, float var6, float var7, CallbackInfo var8) {
+    private void cvCancelCelestialBodies(MatrixStack matrices, float var2, float var3, float var4, MoonPhase moonPhase, float var6, float var7, CallbackInfo ci) {
         if (ShaderSky.replacesVanilla()) {
-            var8.cancel();
+            ci.cancel();
         }
     }
 
@@ -52,9 +52,9 @@ public class SkyRenderingMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void cvCancelGlowingSky(MatrixStack var1, float var2, int var3, CallbackInfo var4) {
+    private void cvCancelGlowingSky(MatrixStack matrices, float var2, int var3, CallbackInfo ci) {
         if (ShaderSky.replacesVanilla()) {
-            var4.cancel();
+            ci.cancel();
         }
     }
 
@@ -63,9 +63,9 @@ public class SkyRenderingMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void cvCancelEndSky(CallbackInfo var1) {
+    private void cvCancelEndSky(CallbackInfo ci) {
         if (ShaderSky.replacesVanilla()) {
-            var1.cancel();
+            ci.cancel();
         }
     }
 }

@@ -30,15 +30,15 @@ public final class SetHomeTask {
         return this.working;
     }
 
-    public void begin(String var1) {
+    public void begin(String text) {
         this.working = true;
         this.home = SetHomeTask.Home.NONE;
         this.flag = false;
         this.intValue3 = 0;
         this.intValue = 0;
-        this.text2 = var1;
+        this.text2 = text;
         this.intValue4 = 0;
-        this.text = this.priv_aagy();
+        this.text = this.nextHomeName();
     }
 
     public String id() {
@@ -53,7 +53,7 @@ public final class SetHomeTask {
         return this.home;
     }
 
-    public void tick(MinecraftClient var1, TpaReplies var2, String var3) {
+    public void tick(MinecraftClient client, TpaReplies tpaReplies, String homeCommand) {
         if (this.working) {
             this.intValue++;
             if (this.flag) {
@@ -65,7 +65,7 @@ public final class SetHomeTask {
                         this.flag = false;
                     }
                 }
-            } else if (var1.currentScreen == null && var2.send(var1, (var3.startsWith("/") ? var3.substring(1) : var3) + " " + this.text)) {
+            } else if (client.currentScreen == null && tpaReplies.send(client, (homeCommand.startsWith("/") ? homeCommand.substring(1) : homeCommand) + " " + this.text)) {
                 this.flag = true;
                 this.intValue2 = this.intValue;
             } else if (this.intValue > 120) {
@@ -75,13 +75,13 @@ public final class SetHomeTask {
         }
     }
 
-    private String priv_aagy() {
+    private String nextHomeName() {
         return this.text2 + Long.toString(System.currentTimeMillis() / 1000L, 36) + (this.intValue4 == 0 ? "" : Integer.toString(this.intValue4));
     }
 
-    public boolean heard(String var1) {
+    public boolean heard(String text) {
         if (this.working && this.flag) {
-            String s = var1.toLowerCase();
+            String s = text.toLowerCase();
             if (PATTERN.matcher(s).find() && !PATTERN_2.matcher(s).find()) {
                 this.home = SetHomeTask.Home.SET;
                 this.working = false;
@@ -96,7 +96,7 @@ public final class SetHomeTask {
                 }
             } else {
                 this.intValue4++;
-                this.text = this.priv_aagy();
+                this.text = this.nextHomeName();
                 this.flag = false;
                 return true;
             }

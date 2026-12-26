@@ -65,116 +65,116 @@ import zelesta.topka.other.utils.render.BoxPipeline;
 @Environment(EnvType.CLIENT)
 public class BackTrack extends Module {
     private static volatile boolean nativeModuleGate = true;
-    private static final Logger LOGGER = LoggerFactory.getLogger("client/BackTrack");
-    private static final float FLOAT_VALUE = 400.0F;
-    private static final long LONG_VALUE = 2000L;
-    private static final long LONG_VALUE_2 = 200L;
-    private static final long LONG_VALUE_3 = 1500L;
-    private static final double DOUBLE_VALUE = 0.1;
-    private static final double DOUBLE_VALUE_2 = 1.0E-4;
-    private static final long LONG_VALUE_4 = 50L;
-    private static final float FLOAT_VALUE_2 = 30000.0F;
+    private static final Logger LOGGER_2 = LoggerFactory.getLogger("client/BackTrack");
+    private static final float FLOAT_VALUE_8 = 400.0F;
+    private static final long LONG_VALUE_8 = 2000L;
+    private static final long LONG_VALUE_9 = 200L;
+    private static final long LONG_VALUE_10 = 1500L;
+    private static final double DOUBLE_VALUE_26 = 0.1;
+    private static final double DOUBLE_VALUE_27 = 1.0E-4;
+    private static final long LONG_VALUE_11 = 50L;
+    private static final float FLOAT_VALUE_9 = 30000.0F;
     public final NumberSetting minRange = new NumberSetting(this, "Min range", 0.0F, 0.0F, 10.0F, 0.1F);
     public final NumberSetting maxRange = new NumberSetting(this, "Max range", 6.0F, 0.0F, 10.0F, 0.1F);
     public final NumberSetting delay = new NumberSetting(this, "Delay", 30000.0F, 0.0F, 30000.0F, 10.0F);
     public final BooleanSetting onlyWhenAhead = new BooleanSetting(this, "Only when ahead", false);
     public final ColorSetting boxColor = new ColorSetting(this, "Box color", -4806145);
-    private final ArrayDeque<BackTrack.Data_mb> arrayDeque = new ArrayDeque<>();
-    private final TrackedPosition trackedPosition = new TrackedPosition();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(16384);
-    private volatile int intValue = -1;
+    private final ArrayDeque<BackTrack.Data_mb> arrayDeque2 = new ArrayDeque<>();
+    private final TrackedPosition trackedPosition2 = new TrackedPosition();
+    private final BufferAllocator bufferAllocator2 = new BufferAllocator(16384);
+    private volatile int id2 = -1;
     private volatile BackTrack.Data_ji dataJi;
-    private volatile long longValue;
-    private volatile long longValue2;
     private volatile long longValue3;
-    private volatile boolean flag;
-    private long longValue4;
+    private volatile long longValue4;
+    private volatile long longValue5;
+    private volatile boolean flag26;
+    private long lastTime8;
     private float floatValue;
-    private Vec3d vec3d;
+    private Vec3d pos;
 
     public static BackTrack get() {
         return Modules.get(BackTrack.class);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (nativeModuleGate) {
             if (mc.player != null && mc.world != null) {
-                AttackAura attackaura = AttackAura.get();
-                if (attackaura != null && attackaura.isEnabled() && AttackAura.target != null) {
-                    this.priv_pde(AttackAura.target);
+                AttackAura attackAura = AttackAura.get();
+                if (attackAura != null && attackAura.isEnabled() && AttackAura.target != null) {
+                    this.switchTarget(AttackAura.target);
                 }
 
-                this.priv_ude();
+                this.releaseDelayedPackets();
             } else {
-                this.priv_fde();
+                this.clearState();
             }
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (nativeModuleGate) {
-            ClientPlayerEntity clientplayerentity = mc.player;
-            if (clientplayerentity != null && mc.world != null) {
-                Packet packet = var1.getPacket();
-                if (var1.isSend()) {
+            ClientPlayerEntity player = mc.player;
+            if (player != null && mc.world != null) {
+                Packet packet = packetEvent.getPacket();
+                if (packetEvent.isSend()) {
                     if (packet instanceof PlayerInteractEntityC2SPacket) {
-                        this.priv_pde(mc.world.getEntityById(((PlayerInteractEntityC2SPacketAccessor)packet).getEntityId()));
+                        this.switchTarget(mc.world.getEntityById(((PlayerInteractEntityC2SPacketAccessor)packet).getEntityId()));
                     }
-                } else if (packet instanceof EntityVelocityUpdateS2CPacket && ((EntityVelocityUpdateS2CPacket)packet).getEntityId() == clientplayerentity.getId()) {
-                    var1.cancel();
-                } else if (!this.priv_zde(packet, clientplayerentity)) {
-                    long i = this.priv_sde(packet);
+                } else if (packet instanceof EntityVelocityUpdateS2CPacket && ((EntityVelocityUpdateS2CPacket)packet).getEntityId() == player.getId()) {
+                    packetEvent.cancel();
+                } else if (!this.shouldFlushFor(packet, player)) {
+                    long i = this.packetDelay(packet);
                     if (i != 0L && i > 0L) {
-                        this.longValue2 = System.currentTimeMillis() + i;
-                        this.flag = false;
+                        this.longValue4 = System.currentTimeMillis() + i;
+                        this.flag26 = false;
                         boolean queued = false;
-                        synchronized (this.arrayDeque) {
-                            if (!this.arrayDeque.isEmpty()) {
-                                this.arrayDeque.addLast(new BackTrack.Data_mb(packet, System.currentTimeMillis()));
-                                var1.cancel();
+                        synchronized (this.arrayDeque2) {
+                            if (!this.arrayDeque2.isEmpty()) {
+                                this.arrayDeque2.addLast(new BackTrack.Data_mb(packet, System.currentTimeMillis()));
+                                packetEvent.cancel();
                                 queued = true;
                             }
                         }
 
                         if (queued) {
-                            mc.execute(() -> this.priv_gde(0L));
+                            mc.execute(() -> this.releaseUntil(0L));
                         }
 
                         return;
                     }
 
-                    synchronized (this.arrayDeque) {
-                        if (this.arrayDeque.isEmpty() && !this.priv_xde(packet)) {
+                    synchronized (this.arrayDeque2) {
+                        if (this.arrayDeque2.isEmpty() && !this.tryDelay(packet)) {
                             return;
                         }
 
-                        Vec3d vec3dx = this.priv_ide(packet, this.intValue);
-                        if (vec3dx != null) {
-                            this.trackedPosition.setPos(vec3dx);
+                        Vec3d vec = this.trackedPositionFrom(packet, this.id2);
+                        if (vec != null) {
+                            this.trackedPosition2.setPos(vec);
                         }
 
-                        this.arrayDeque.addLast(new BackTrack.Data_mb(packet, System.currentTimeMillis()));
+                        this.arrayDeque2.addLast(new BackTrack.Data_mb(packet, System.currentTimeMillis()));
                     }
 
-                    var1.cancel();
+                    packetEvent.cancel();
                     return;
                 }
             } else {
-                this.priv_fde();
+                this.clearState();
             }
         }
     }
 
-    private long priv_sde(Packet<?> var1) {
+    private long packetDelay(Packet<?> packet) {
         long i;
-        if (!(var1 instanceof PlayerPositionLookS2CPacket)
-            && !(var1 instanceof DisconnectS2CPacket)
-            && !(var1 instanceof GameJoinS2CPacket)
-            && !(var1 instanceof PlayerRespawnS2CPacket)
-            && !(var1 instanceof EnterReconfigurationS2CPacket)) {
-            if (var1 instanceof EntitiesDestroyS2CPacket && ((EntitiesDestroyS2CPacket)var1).getEntityIds().contains(this.intValue)) {
+        if (!(packet instanceof PlayerPositionLookS2CPacket)
+            && !(packet instanceof DisconnectS2CPacket)
+            && !(packet instanceof GameJoinS2CPacket)
+            && !(packet instanceof PlayerRespawnS2CPacket)
+            && !(packet instanceof EnterReconfigurationS2CPacket)) {
+            if (packet instanceof EntitiesDestroyS2CPacket && ((EntitiesDestroyS2CPacket)packet).getEntityIds().contains(this.id2)) {
                 i = 200L;
             } else {
                 i = 0L;
@@ -186,9 +186,9 @@ public class BackTrack extends Module {
         return i;
     }
 
-    private boolean priv_wde(Entity var1) {
+    private boolean isTrackable(Entity target) {
         boolean flagx;
-        if (var1 instanceof PlayerEntity && var1 != mc.player && var1.isAlive()) {
+        if (target instanceof PlayerEntity && target != mc.player && target.isAlive()) {
             flagx = true;
         } else {
             flagx = false;
@@ -197,22 +197,22 @@ public class BackTrack extends Module {
         return flagx;
     }
 
-    private void priv_ude() {
-        this.priv_vde();
+    private void releaseDelayedPackets() {
+        this.updateRenderPosition();
         ArrayList<Packet<?>> toReplay = null;
         boolean flushAll = false;
-        synchronized (this.arrayDeque) {
-            if (this.arrayDeque.isEmpty()) {
+        synchronized (this.arrayDeque2) {
+            if (this.arrayDeque2.isEmpty()) {
                 return;
             }
 
             long now = System.currentTimeMillis();
-            boolean infiniteDelay = this.priv_lde();
-            if (this.priv_ode(now) && (infiniteDelay || now - this.arrayDeque.peekFirst().timestamp() < 1500L)) {
+            boolean infiniteDelay = this.isMaxDelay();
+            if (this.isOutOfRangeOrExpired(now) && (infiniteDelay || now - this.arrayDeque2.peekFirst().timestamp() < 1500L)) {
                 if (!infiniteDelay) {
-                    for (; !this.arrayDeque.isEmpty(); toReplay.add(this.arrayDeque.pollFirst().packet())) {
-                        long age = now - this.arrayDeque.peekFirst().timestamp();
-                        if (age <= this.longValue3) {
+                    for (; !this.arrayDeque2.isEmpty(); toReplay.add(this.arrayDeque2.pollFirst().packet())) {
+                        long age = now - this.arrayDeque2.peekFirst().timestamp();
+                        if (age <= this.longValue5) {
                             break;
                         }
 
@@ -222,113 +222,113 @@ public class BackTrack extends Module {
                     }
                 }
             } else {
-                this.flag = false;
+                this.flag26 = false;
                 flushAll = true;
             }
         }
 
         if (flushAll) {
-            this.priv_gde(50L);
+            this.releaseUntil(50L);
         } else if (toReplay != null) {
             for (Packet<?> packet : toReplay) {
-                this.priv_nde(packet);
+                this.applyPacket(packet);
             }
         }
     }
 
-    private Vec3d priv_ede(Packet<?> var1, BackTrack.Data_ji var2) {
-        Vec3d vec3dx = this.trackedPosition.getPos();
-        this.trackedPosition.setPos(var2.trackedPosition());
-        Vec3d vec3d1 = this.priv_ide(var1, var2.id());
-        this.trackedPosition.setPos(vec3dx);
-        return vec3d1;
+    private Vec3d trackPosition(Packet<?> packet, BackTrack.Data_ji data) {
+        Vec3d pos = this.trackedPosition2.getPos();
+        this.trackedPosition2.setPos(data.trackedPosition());
+        Vec3d vec = this.trackedPositionFrom(packet, data.id());
+        this.trackedPosition2.setPos(pos);
+        return vec;
     }
 
-    private Vec3d priv_ide(Packet<?> var1, int var2) {
-        if (var2 != -1) {
-            if (var1 instanceof BundleS2CPacket) {
-                Vec3d vec3dx = this.trackedPosition.getPos();
-                Iterator iterator = ((BundleS2CPacket)var1).getPackets().iterator();
-                Vec3d vec3d1 = null;
+    private Vec3d trackedPositionFrom(Packet<?> packet, int id) {
+        if (id != -1) {
+            if (packet instanceof BundleS2CPacket) {
+                Vec3d pos = this.trackedPosition2.getPos();
+                Iterator iterator = ((BundleS2CPacket)packet).getPackets().iterator();
+                Vec3d vec = null;
 
                 while (iterator.hasNext()) {
-                    Vec3d vec3d2 = this.priv_ide((Packet<?>)iterator.next(), var2);
-                    Vec3d vec3d3;
-                    if (vec3d2 != null) {
-                        this.trackedPosition.setPos(vec3d2);
-                        vec3d3 = vec3d2;
+                    Vec3d vec2 = this.trackedPositionFrom((Packet<?>)iterator.next(), id);
+                    Vec3d vec3;
+                    if (vec2 != null) {
+                        this.trackedPosition2.setPos(vec2);
+                        vec3 = vec2;
                     } else {
-                        vec3d3 = vec3d1;
+                        vec3 = vec;
                     }
 
-                    vec3d1 = vec3d3;
+                    vec = vec3;
                 }
 
-                this.trackedPosition.setPos(vec3dx);
-                return vec3d1;
+                this.trackedPosition2.setPos(pos);
+                return vec;
             }
 
-            if (var1 instanceof EntityPositionS2CPacket && ((EntityPositionS2CPacket)var1).entityId() == var2) {
-                EntityPosition entityposition1 = ((EntityPositionS2CPacket)var1).change();
-                return entityposition1.position();
+            if (packet instanceof EntityPositionS2CPacket && ((EntityPositionS2CPacket)packet).entityId() == id) {
+                EntityPosition entityPosition = ((EntityPositionS2CPacket)packet).change();
+                return entityPosition.position();
             }
 
-            if (var1 instanceof EntityPositionSyncS2CPacket && ((EntityPositionSyncS2CPacket)var1).id() == var2) {
-                EntityPosition entityposition = ((EntityPositionSyncS2CPacket)var1).values();
-                return entityposition.position();
+            if (packet instanceof EntityPositionSyncS2CPacket && ((EntityPositionSyncS2CPacket)packet).id() == id) {
+                EntityPosition entityPosition = ((EntityPositionSyncS2CPacket)packet).values();
+                return entityPosition.position();
             }
 
-            if (var1 instanceof EntityS2CPacket && ((EntityS2CPacket)var1).id == var2 && ((EntityS2CPacket)var1).isPositionChanged()) {
-                return this.trackedPosition
-                    .withDelta((long)((EntityS2CPacket)var1).getDeltaX(), (long)((EntityS2CPacket)var1).getDeltaY(), (long)((EntityS2CPacket)var1).getDeltaZ());
+            if (packet instanceof EntityS2CPacket && ((EntityS2CPacket)packet).id == id && ((EntityS2CPacket)packet).isPositionChanged()) {
+                return this.trackedPosition2
+                    .withDelta((long)((EntityS2CPacket)packet).getDeltaX(), (long)((EntityS2CPacket)packet).getDeltaY(), (long)((EntityS2CPacket)packet).getDeltaZ());
             }
         }
 
         return null;
     }
 
-    private void priv_nde(Packet<?> var1) {
-        if (var1 != null && mc.getNetworkHandler() != null) {
+    private void applyPacket(Packet<?> packet) {
+        if (packet != null && mc.getNetworkHandler() != null) {
             try {
-                ((Packet)var1).apply(mc.getNetworkHandler());
-            } catch (Throwable var3) {
+                ((Packet)packet).apply(mc.getNetworkHandler());
+            } catch (Throwable throwable) {
             }
         }
     }
 
-    private static double priv_yde(Vec3d var0, Box var1) {
+    private static double squaredDistanceToBox(Vec3d vec, Box box) {
         return new Vec3d(
-                MathHelper.clamp(var0.x, var1.minX, var1.maxX),
-                MathHelper.clamp(var0.y, var1.minY, var1.maxY),
-                MathHelper.clamp(var0.z, var1.minZ, var1.maxZ)
+                MathHelper.clamp(vec.x, box.minX, box.maxX),
+                MathHelper.clamp(vec.y, box.minY, box.maxY),
+                MathHelper.clamp(vec.z, box.minZ, box.maxZ)
             )
-            .squaredDistanceTo(var0);
+            .squaredDistanceTo(vec);
     }
 
-    private void priv_vde() {
-        Entity entity;
+    private void updateRenderPosition() {
+        Entity target;
         if (mc.world == null) {
-            entity = null;
+            target = null;
         } else {
-            entity = mc.world.getEntityById(this.intValue);
+            target = mc.world.getEntityById(this.id2);
         }
 
-        BackTrack.Data_ji backtrack$data_ji;
-        if (!this.priv_wde(entity)) {
-            backtrack$data_ji = null;
+        BackTrack.Data_ji data;
+        if (!this.isTrackable(target)) {
+            data = null;
         } else {
-            backtrack$data_ji = new BackTrack.Data_ji(
-                entity.getId(), entity.getBoundingBox(), entity.getEntityPos(), entity.getTrackedPosition().getPos(), mc.player.getEyePos()
+            data = new BackTrack.Data_ji(
+                target.getId(), target.getBoundingBox(), target.getEntityPos(), target.getTrackedPosition().getPos(), mc.player.getEyePos()
             );
         }
 
-        this.dataJi = backtrack$data_ji;
+        this.dataJi = data;
     }
 
-    private boolean priv_lde() {
-        float f = this.delay.getValue();
+    private boolean isMaxDelay() {
+        float delay = this.delay.getValue();
         boolean flagx;
-        if (!(f > 30000.0F) && f != 30000.0F) {
+        if (!(delay > 30000.0F) && delay != 30000.0F) {
             flagx = false;
         } else {
             flagx = true;
@@ -337,51 +337,51 @@ public class BackTrack extends Module {
         return flagx;
     }
 
-    private void priv_fde() {
-        synchronized (this.arrayDeque) {
-            this.arrayDeque.clear();
-            this.intValue = -1;
-            this.flag = false;
+    private void clearState() {
+        synchronized (this.arrayDeque2) {
+            this.arrayDeque2.clear();
+            this.id2 = -1;
+            this.flag26 = false;
             this.dataJi = null;
-            this.vec3d = null;
+            this.pos = null;
         }
     }
 
-    private void priv_gde(long var1) {
+    private void releaseUntil(long var1) {
         ArrayList<Packet<?>> drained;
-        synchronized (this.arrayDeque) {
-            if (this.arrayDeque.isEmpty()) {
+        synchronized (this.arrayDeque2) {
+            if (this.arrayDeque2.isEmpty()) {
                 drained = null;
             } else {
-                drained = new ArrayList<>(this.arrayDeque.size());
+                drained = new ArrayList<>(this.arrayDeque2.size());
 
-                while (!this.arrayDeque.isEmpty()) {
-                    drained.add(this.arrayDeque.pollFirst().packet());
+                while (!this.arrayDeque2.isEmpty()) {
+                    drained.add(this.arrayDeque2.pollFirst().packet());
                 }
             }
 
-            this.longValue = (long)((ThreadLocalRandom.current().nextDouble() * 0.5 + 0.75) * (double)var1) + System.currentTimeMillis();
+            this.longValue3 = (long)((ThreadLocalRandom.current().nextDouble() * 0.5 + 0.75) * (double)var1) + System.currentTimeMillis();
         }
 
         if (drained != null) {
             for (Packet<?> packet : drained) {
-                this.priv_nde(packet);
+                this.applyPacket(packet);
             }
         }
     }
 
-    private boolean priv_zde(Packet<?> var1, ClientPlayerEntity var2) {
+    private boolean shouldFlushFor(Packet<?> packet, ClientPlayerEntity player) {
         boolean flagx;
-        if (!(var1 instanceof PlaySoundS2CPacket)
-            && !(var1 instanceof PlaySoundFromEntityS2CPacket)
-            && !(var1 instanceof ParticleS2CPacket)
-            && !(var1 instanceof EntityAnimationS2CPacket)
-            && !(var1 instanceof GameMessageS2CPacket)
-            && !(var1 instanceof ChatMessageS2CPacket)
-            && !(var1 instanceof HealthUpdateS2CPacket)
-            && (!(var1 instanceof EntityTrackerUpdateS2CPacket) || ((EntityTrackerUpdateS2CPacket)var1).id() == var2.getId())
-            && (!(var1 instanceof KeepAliveS2CPacket) || !this.priv_lde())
-            && (!(var1 instanceof EntityDamageS2CPacket) || ((EntityDamageS2CPacket)var1).entityId() == var2.getId())) {
+        if (!(packet instanceof PlaySoundS2CPacket)
+            && !(packet instanceof PlaySoundFromEntityS2CPacket)
+            && !(packet instanceof ParticleS2CPacket)
+            && !(packet instanceof EntityAnimationS2CPacket)
+            && !(packet instanceof GameMessageS2CPacket)
+            && !(packet instanceof ChatMessageS2CPacket)
+            && !(packet instanceof HealthUpdateS2CPacket)
+            && (!(packet instanceof EntityTrackerUpdateS2CPacket) || ((EntityTrackerUpdateS2CPacket)packet).id() == player.getId())
+            && (!(packet instanceof KeepAliveS2CPacket) || !this.isMaxDelay())
+            && (!(packet instanceof EntityDamageS2CPacket) || ((EntityDamageS2CPacket)packet).entityId() == player.getId())) {
             flagx = false;
         } else {
             flagx = true;
@@ -390,18 +390,18 @@ public class BackTrack extends Module {
         return flagx;
     }
 
-    private boolean priv_ode(long var1) {
-        BackTrack.Data_ji backtrack$data_ji = this.dataJi;
-        if (backtrack$data_ji != null) {
-            long i = this.longValue2;
-            if ((var1 == i || var1 > i) && !mc.player.isDead()) {
-                double d0 = priv_yde(
-                    backtrack$data_ji.eye(),
-                    backtrack$data_ji.box().offset(this.trackedPosition.getPos().subtract(backtrack$data_ji.entityPosition()))
+    private boolean isOutOfRangeOrExpired(long now) {
+        BackTrack.Data_ji data = this.dataJi;
+        if (data != null) {
+            long i = this.longValue4;
+            if ((now == i || now > i) && !mc.player.isDead()) {
+                double d0 = squaredDistanceToBox(
+                    data.eye(),
+                    data.box().offset(this.trackedPosition2.getPos().subtract(data.entityPosition()))
                 );
-                if (this.priv_mde(d0)) {
+                if (this.isInRange(d0)) {
                     boolean flagx;
-                    if (this.onlyWhenAhead.getValue() && !(d0 > priv_yde(backtrack$data_ji.eye(), backtrack$data_ji.box()) + 1.0E-4)) {
+                    if (this.onlyWhenAhead.getValue() && !(d0 > squaredDistanceToBox(data.eye(), data.box()) + 1.0E-4)) {
                         flagx = false;
                     } else {
                         flagx = true;
@@ -415,19 +415,19 @@ public class BackTrack extends Module {
         return false;
     }
 
-    private boolean priv_rde() {
-        synchronized (this.arrayDeque) {
-            return !this.arrayDeque.isEmpty();
+    private boolean hasDelayedPackets() {
+        synchronized (this.arrayDeque2) {
+            return !this.arrayDeque2.isEmpty();
         }
     }
 
-    private boolean priv_mde(double var1) {
-        float f = this.minRange.getValue();
-        float f1 = this.maxRange.getValue();
+    private boolean isInRange(double var1) {
+        float minRange = this.minRange.getValue();
+        float maxRange = this.maxRange.getValue();
         boolean flagx;
-        if ((var1 > (double)f * (double)f || var1 == (double)f * (double)f)
-            && !(var1 > (double)f1 * (double)f1)
-            && (var1 == (double)f1 * (double)f1 || (double)f1 * (double)f1 > var1)) {
+        if ((var1 > (double)minRange * (double)minRange || var1 == (double)minRange * (double)minRange)
+            && !(var1 > (double)maxRange * (double)maxRange)
+            && (var1 == (double)maxRange * (double)maxRange || (double)maxRange * (double)maxRange > var1)) {
             flagx = true;
         } else {
             flagx = false;
@@ -436,39 +436,39 @@ public class BackTrack extends Module {
         return flagx;
     }
 
-    private boolean priv_xde(Packet<?> var1) {
-        BackTrack.Data_ji backtrack$data_ji = this.dataJi;
-        long i = System.currentTimeMillis();
-        if (this.flag && backtrack$data_ji != null) {
-            long j = this.longValue;
-            if (i == j || i > j) {
-                long k = this.longValue2;
-                if (i == k || i > k) {
-                    float f = this.delay.getValue();
-                    if (f > 0.0F || f != 0.0F && !(0.0F > f)) {
+    private boolean tryDelay(Packet<?> packet) {
+        BackTrack.Data_ji data = this.dataJi;
+        long now = System.currentTimeMillis();
+        if (this.flag26 && data != null) {
+            long j = this.longValue3;
+            if (now == j || now > j) {
+                long k = this.longValue4;
+                if (now == k || now > k) {
+                    float delay = this.delay.getValue();
+                    if (delay > 0.0F || delay != 0.0F && !(0.0F > delay)) {
                         if (this.onlyWhenAhead.getValue()) {
-                            Vec3d vec3dx = this.priv_ede(var1, backtrack$data_ji);
-                            if (vec3dx == null) {
+                            Vec3d vec = this.trackPosition(packet, data);
+                            if (vec == null) {
                                 return false;
                             }
 
-                            double d0 = priv_yde(
-                                backtrack$data_ji.eye(), backtrack$data_ji.box().offset(vec3dx.subtract(backtrack$data_ji.entityPosition()))
+                            double d0 = squaredDistanceToBox(
+                                data.eye(), data.box().offset(vec.subtract(data.entityPosition()))
                             );
-                            if (!this.priv_mde(d0)) {
+                            if (!this.isInRange(d0)) {
                                 return false;
                             }
 
-                            double d1 = priv_yde(backtrack$data_ji.eye(), backtrack$data_ji.box());
+                            double d1 = squaredDistanceToBox(data.eye(), data.box());
                             if (!(d0 > d1 + 1.0E-4) && (d0 == d1 + 1.0E-4 || d1 + 1.0E-4 > d0)) {
                                 return false;
                             }
                         }
 
-                        this.trackedPosition.setPos(backtrack$data_ji.trackedPosition());
-                        float f1 = this.delay.getValue();
+                        this.trackedPosition2.setPos(data.trackedPosition());
+                        float delay2 = this.delay.getValue();
                         double d2 = ThreadLocalRandom.current().nextDouble();
-                        this.longValue3 = (long)(((d2 * 2.0 - 1.0) * 0.1 + 1.0) * (double)f1);
+                        this.longValue5 = (long)(((d2 * 2.0 - 1.0) * 0.1 + 1.0) * (double)delay2);
                         return true;
                     }
                 }
@@ -478,70 +478,70 @@ public class BackTrack extends Module {
         return false;
     }
 
-    private void priv_pde(Entity var1) {
-        if (this.priv_wde(var1) && var1.getId() != this.intValue) {
-            if (this.priv_rde()) {
-                mc.execute(() -> this.priv_gde(0L));
+    private void switchTarget(Entity target) {
+        if (this.isTrackable(target) && target.getId() != this.id2) {
+            if (this.hasDelayedPackets()) {
+                mc.execute(() -> this.releaseUntil(0L));
             }
 
-            this.intValue = var1.getId();
-            this.flag = false;
-            this.priv_vde();
+            this.id2 = target.getId();
+            this.flag26 = false;
+            this.updateRenderPosition();
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_fde();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.clearState();
         this.floatValue = 0.0F;
     }
 
     public boolean isHoldingTarget() {
-        return this.priv_rde();
+        return this.hasDelayedPackets();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null) {
-            this.priv_ude();
-            long i = System.nanoTime();
-            float f = this.longValue4 > 0L ? (float)(i - this.longValue4) / 1.0E9F : 0.016F;
-            this.longValue4 = i;
-            f = Math.clamp(f, 0.001F, 0.05F);
-            BackTrack.Data_ji backtrack$data_ji = this.dataJi;
-            boolean flagx = this.priv_rde() && backtrack$data_ji != null;
+            this.releaseDelayedPackets();
+            long now = System.nanoTime();
+            float clamped = this.lastTime8 > 0L ? (float)(now - this.lastTime8) / 1.0E9F : 0.016F;
+            this.lastTime8 = now;
+            clamped = Math.clamp(clamped, 0.001F, 0.05F);
+            BackTrack.Data_ji data = this.dataJi;
+            boolean flagx = this.hasDelayedPackets() && data != null;
             float f1 = flagx ? 1.0F : 0.0F;
             float f2 = flagx ? 20.0F : 14.0F;
-            this.floatValue = this.floatValue + (f1 - this.floatValue) * Math.min(1.0F, f * f2);
-            if (!(this.floatValue <= 0.002F) && backtrack$data_ji != null) {
-                float f3 = MathHelper.clamp(this.floatValue, 0.0F, 1.0F);
-                float f4 = f3 * f3 * (3.0F - 2.0F * f3);
-                Vec3d vec3dx = this.trackedPosition.getPos();
-                if (this.vec3d == null) {
-                    this.vec3d = vec3dx;
+            this.floatValue = this.floatValue + (f1 - this.floatValue) * Math.min(1.0F, clamped * f2);
+            if (!(this.floatValue <= 0.002F) && data != null) {
+                float clamped2 = MathHelper.clamp(this.floatValue, 0.0F, 1.0F);
+                float f4 = clamped2 * clamped2 * (3.0F - 2.0F * clamped2);
+                Vec3d pos = this.trackedPosition2.getPos();
+                if (this.pos == null) {
+                    this.pos = pos;
                 } else {
-                    this.vec3d = this.vec3d.lerp(vec3dx, 1.0 - Math.exp(-32.0 * (double)f));
+                    this.pos = this.pos.lerp(pos, 1.0 - Math.exp(-32.0 * (double)clamped));
                 }
 
-                Box box = backtrack$data_ji.box().offset(this.vec3d.subtract(backtrack$data_ji.entityPosition()));
+                Box box = data.box().offset(this.pos.subtract(data.entityPosition()));
                 if (!(box.squaredMagnitude(mc.player.getEntityPos()) > 400.0)) {
                     float f5 = 0.94F + 0.06F * f4;
                     if (f5 < 0.999F) {
-                        Vec3d vec3d1 = box.getCenter();
+                        Vec3d center = box.getCenter();
                         box = new Box(
-                            vec3d1.x + (box.minX - vec3d1.x) * (double)f5,
-                            vec3d1.y + (box.minY - vec3d1.y) * (double)f5,
-                            vec3d1.z + (box.minZ - vec3d1.z) * (double)f5,
-                            vec3d1.x + (box.maxX - vec3d1.x) * (double)f5,
-                            vec3d1.y + (box.maxY - vec3d1.y) * (double)f5,
-                            vec3d1.z + (box.maxZ - vec3d1.z) * (double)f5
+                            center.x + (box.minX - center.x) * (double)f5,
+                            center.y + (box.minY - center.y) * (double)f5,
+                            center.z + (box.minZ - center.z) * (double)f5,
+                            center.x + (box.maxX - center.x) * (double)f5,
+                            center.y + (box.maxY - center.y) * (double)f5,
+                            center.z + (box.maxZ - center.z) * (double)f5
                         );
                     }
 
-                    int k = (int)(55.0F * f4);
-                    int j = (int)(225.0F * f4);
-                    if (k > 0 || j > 0) {
-                        BoxPipeline.draw(var1, this.bufferAllocator, box, this.boxColor.getValue(), true, true, true, 0.45F, 1.6F * f4, k, j);
+                    int alpha = (int)(55.0F * f4);
+                    int smokeAlpha = (int)(225.0F * f4);
+                    if (alpha > 0 || smokeAlpha > 0) {
+                        BoxPipeline.draw(renderEvent, this.bufferAllocator2, box, this.boxColor.getValue(), true, true, true, 0.45F, 1.6F * f4, alpha, smokeAlpha);
                     }
                 }
             }
@@ -549,19 +549,19 @@ public class BackTrack extends Module {
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
+    public void onAttack(AttackEvent attackEvent) {
         if (mc.player != null && mc.world != null) {
-            this.priv_pde(var1.getTarget());
-            if (var1.getTarget().getId() == this.intValue) {
-                this.flag = true;
+            this.switchTarget(attackEvent.getTarget());
+            if (attackEvent.getTarget().getId() == this.id2) {
+                this.flag26 = true;
             }
         }
     }
 
     @Override
     public void onDisable() {
-        this.priv_gde(0L);
-        this.priv_fde();
+        this.releaseUntil(0L);
+        this.clearState();
         this.floatValue = 0.0F;
         super.onDisable();
     }
@@ -569,9 +569,9 @@ public class BackTrack extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_fde();
+        this.clearState();
         this.floatValue = 0.0F;
-        this.longValue4 = 0L;
+        this.lastTime8 = 0L;
     }
 
     static {

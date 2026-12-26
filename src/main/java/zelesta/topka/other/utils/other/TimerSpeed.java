@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 public interface TimerSpeed {
     float getSpeed();
 
-    void setSpeed(float var1);
+    void setSpeed(float speed);
 
     default void resetSpeed() {
         this.setSpeed(1.0F);

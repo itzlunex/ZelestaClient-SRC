@@ -74,10 +74,10 @@ public class ItemReplacer extends Module {
     public final NumberSetting rotationZ = new NumberSetting(this, "Rotation Z", 0.0F, -180.0F, 180.0F, 5.0F);
     public final BooleanSetting spinAnimation = new BooleanSetting(this, "Spin animation", false);
     public final NumberSetting spinSpeed = new NumberSetting(this, "Spin speed", 1.5F, 0.5F, 5.0F, 0.1F).setVisible(() -> this.spinAnimation.getValue());
-    private static final float FLOAT_VALUE = 32.0F;
-    private final BufferAllocator bufferAllocator = new BufferAllocator(262144);
-    private final Map<String, List<ItemReplacer.Data_ng>> map = new HashMap<>();
-    private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
+    private static final float FLOAT_VALUE_85 = 32.0F;
+    private final BufferAllocator bufferAllocator26 = new BufferAllocator(262144);
+    private final Map<String, List<ItemReplacer.Data_ng>> map30 = new HashMap<>();
+    private static final RenderPipeline RENDER_PIPELINE_17 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/weapon_triangles"))
             .withVertexFormat(VertexFormats.POSITION_COLOR, DrawMode.TRIANGLES)
@@ -88,207 +88,207 @@ public class ItemReplacer extends Module {
             .build()
     );
     public static final RenderLayer WEAPON_TRIANGLES_LAYER = RenderLayer.of(
-        "client:weapon_triangles", RenderSetup.builder(RENDER_PIPELINE).expectedBufferSize(16384).build()
+        "client:weapon_triangles", RenderSetup.builder(RENDER_PIPELINE_17).expectedBufferSize(16384).build()
     );
 
     public static ItemReplacer get() {
         return Modules.get(ItemReplacer.class);
     }
 
-    public void renderCustomWeapon(LivingEntity var1, ItemStack var2, ItemDisplayContext var3, MatrixStack var4, OrderedRenderCommandQueue var5, int var6) {
+    public void renderCustomWeapon(LivingEntity living, ItemStack stack, ItemDisplayContext itemDisplayContext, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var6) {
         if (mc.player != null && mc.world != null) {
-            var4.push();
-            var4.translate(this.offsetX.getValue(), this.offsetY.getValue(), this.offsetZ.getValue());
-            float f = this.scale.getValue();
-            var4.scale(f, f, f);
+            matrices.push();
+            matrices.translate(this.offsetX.getValue(), this.offsetY.getValue(), this.offsetZ.getValue());
+            float scale = this.scale.getValue();
+            matrices.scale(scale, scale, scale);
             if (this.rotationX.getValue() != 0.0F) {
-                var4.multiply(RotationAxis.POSITIVE_X.rotationDegrees(this.rotationX.getValue()));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(this.rotationX.getValue()));
             }
 
             if (this.rotationY.getValue() != 0.0F) {
-                var4.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(this.rotationY.getValue()));
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(this.rotationY.getValue()));
             }
 
             if (this.rotationZ.getValue() != 0.0F) {
-                var4.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(this.rotationZ.getValue()));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(this.rotationZ.getValue()));
             }
 
             if (this.spinAnimation.getValue()) {
                 float f1 = (float)(System.currentTimeMillis() % 360000L) * 0.36F * this.spinSpeed.getValue();
-                var4.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f1));
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f1));
             }
 
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            VertexConsumer vertexconsumer = immediate.getBuffer(WEAPON_TRIANGLES_LAYER);
-            Matrix4f matrix4f = var4.peek().getPositionMatrix();
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator26);
+            VertexConsumer buffer = consumers.getBuffer(WEAPON_TRIANGLES_LAYER);
+            Matrix4f positionMatrix = matrices.peek().getPositionMatrix();
             String s = this.weaponModel.getValue().toLowerCase().replace(" ", "_");
-            List<ItemReplacer.Data_ng> list = this.priv_liq(s);
-            if (list != null && !list.isEmpty()) {
-                for (ItemReplacer.Data_ng itemreplacer$data_ng : list) {
-                    this.priv_fiq(
-                        vertexconsumer,
-                        matrix4f,
-                        itemreplacer$data_ng.minX,
-                        itemreplacer$data_ng.minY,
-                        itemreplacer$data_ng.minZ,
-                        itemreplacer$data_ng.maxX,
-                        itemreplacer$data_ng.maxY,
-                        itemreplacer$data_ng.maxZ,
-                        itemreplacer$data_ng.color
+            List<ItemReplacer.Data_ng> model = this.loadModel(s);
+            if (model != null && !model.isEmpty()) {
+                for (ItemReplacer.Data_ng data : model) {
+                    this.putBox(
+                        buffer,
+                        positionMatrix,
+                        data.minX,
+                        data.minY,
+                        data.minZ,
+                        data.maxX,
+                        data.maxY,
+                        data.maxZ,
+                        data.color
                     );
                 }
             } else {
-                this.priv_xiq(vertexconsumer, matrix4f, this.weaponModel.getValue());
+                this.drawWeapon(buffer, positionMatrix, this.weaponModel.getValue());
             }
 
-            immediate.draw();
-            var4.pop();
+            consumers.draw();
+            matrices.pop();
         }
     }
 
-    public boolean shouldReplace(LivingEntity var1, ItemStack var2) {
-        if (!this.isEnabled() || var2 == null || var2.isEmpty()) {
+    public boolean shouldReplace(LivingEntity living, ItemStack stack) {
+        if (!this.isEnabled() || stack == null || stack.isEmpty()) {
             return false;
-        } else if (this.selfOnly.getValue() && var1 != mc.player) {
+        } else if (this.selfOnly.getValue() && living != mc.player) {
             return false;
-        } else if (var2.isIn(ItemTags.SWORDS) && this.applyTo.get("Swords").getValue()) {
+        } else if (stack.isIn(ItemTags.SWORDS) && this.applyTo.get("Swords").getValue()) {
             return true;
-        } else if (var2.isIn(ItemTags.AXES) && this.applyTo.get("Axes").getValue()) {
+        } else if (stack.isIn(ItemTags.AXES) && this.applyTo.get("Axes").getValue()) {
             return true;
         } else {
-            return var2.isOf(Items.MACE) && this.applyTo.get("Maces").getValue()
+            return stack.isOf(Items.MACE) && this.applyTo.get("Maces").getValue()
                 ? true
-                : var2.isOf(Items.CROSSBOW) && this.applyTo.get("Crossbows").getValue();
+                : stack.isOf(Items.CROSSBOW) && this.applyTo.get("Crossbows").getValue();
         }
     }
 
-    private List<ItemReplacer.Data_ng> priv_liq(String var1) {
-        if (this.map.containsKey(var1)) {
-            return this.map.get(var1);
+    private List<ItemReplacer.Data_ng> loadModel(String text) {
+        if (this.map30.containsKey(text)) {
+            return this.map30.get(text);
         } else {
-            Identifier identifier = Identifier.of("client", "zelesta/weapon_models/" + var1 + ".json");
+            Identifier id = Identifier.of("client", "zelesta/weapon_models/" + text + ".json");
 
             try {
-                ArrayList arraylist1;
-                try (InputStream inputstream = MinecraftClient.getInstance().getResourceManager().open(identifier)) {
-                    JsonObject jsonobject = JsonParser.parseReader(new InputStreamReader(inputstream, StandardCharsets.UTF_8)).getAsJsonObject();
-                    ArrayList arraylist = new ArrayList();
-                    if (jsonobject.has("elements")) {
-                        for (JsonElement jsonelement : jsonobject.getAsJsonArray("elements")) {
-                            if (jsonelement.isJsonObject()) {
-                                JsonObject jsonobject1 = jsonelement.getAsJsonObject();
-                                JsonArray jsonarray = jsonobject1.getAsJsonArray("from");
-                                JsonArray jsonarray1 = jsonobject1.getAsJsonArray("to");
-                                float f = (jsonarray.get(0).getAsFloat() - 8.0F) / 16.0F;
-                                float f1 = (jsonarray.get(1).getAsFloat() - 8.0F) / 16.0F;
-                                float f2 = (jsonarray.get(2).getAsFloat() - 8.0F) / 16.0F;
-                                float f3 = (jsonarray1.get(0).getAsFloat() - 8.0F) / 16.0F;
-                                float f4 = (jsonarray1.get(1).getAsFloat() - 8.0F) / 16.0F;
-                                float f5 = (jsonarray1.get(2).getAsFloat() - 8.0F) / 16.0F;
-                                int i = jsonobject1.has("color") ? jsonobject1.get("color").getAsInt() : -2236963;
-                                arraylist.add(new ItemReplacer.Data_ng(f, f1, f2, f3, f4, f5, i));
+                ArrayList list;
+                try (InputStream input = MinecraftClient.getInstance().getResourceManager().open(id)) {
+                    JsonObject reader = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
+                    ArrayList list2 = new ArrayList();
+                    if (reader.has("elements")) {
+                        for (JsonElement jsonElement : reader.getAsJsonArray("elements")) {
+                            if (jsonElement.isJsonObject()) {
+                                JsonObject json = jsonElement.getAsJsonObject();
+                                JsonArray from = json.getAsJsonArray("from");
+                                JsonArray to = json.getAsJsonArray("to");
+                                float minX = (from.get(0).getAsFloat() - 8.0F) / 16.0F;
+                                float minY = (from.get(1).getAsFloat() - 8.0F) / 16.0F;
+                                float minZ = (from.get(2).getAsFloat() - 8.0F) / 16.0F;
+                                float maxX = (to.get(0).getAsFloat() - 8.0F) / 16.0F;
+                                float maxY = (to.get(1).getAsFloat() - 8.0F) / 16.0F;
+                                float maxZ = (to.get(2).getAsFloat() - 8.0F) / 16.0F;
+                                int color = json.has("color") ? json.get("color").getAsInt() : -2236963;
+                                list2.add(new ItemReplacer.Data_ng(minX, minY, minZ, maxX, maxY, maxZ, color));
                             }
                         }
                     }
 
-                    this.map.put(var1, arraylist);
-                    arraylist1 = arraylist;
+                    this.map30.put(text, list2);
+                    list = list2;
                 }
 
-                return arraylist1;
-            } catch (Throwable var21) {
-                this.map.put(var1, null);
+                return list;
+            } catch (Throwable throwable) {
+                this.map30.put(text, null);
                 return null;
             }
         }
     }
 
-    private void priv_fiq(VertexConsumer var1, Matrix4f var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9) {
-        int i = var9 >> 16 & 0xFF;
-        int j = var9 >> 8 & 0xFF;
-        int k = var9 & 0xFF;
-        int l = var9 >> 24 & 0xFF;
+    private void putBox(VertexConsumer buffer, Matrix4f positionMatrix, float minX, float minY, float minZ, float minX2, float maxY, float minZ2, int color) {
+        int i = color >> 16 & 0xFF;
+        int j = color >> 8 & 0xFF;
+        int k = color & 0xFF;
+        int l = color >> 24 & 0xFF;
         if (l == 0) {
             l = 255;
         }
 
-        this.priv_piq(var1, var2, var3, var4, var8, var6, var4, var8, var6, var7, var8, var3, var7, var8, i, j, k, l);
-        this.priv_piq(var1, var2, var6, var4, var5, var3, var4, var5, var3, var7, var5, var6, var7, var5, i, j, k, l);
-        this.priv_piq(
-            var1,
-            var2,
-            var3,
-            var4,
-            var5,
-            var3,
-            var4,
-            var8,
-            var3,
-            var7,
-            var8,
-            var3,
-            var7,
-            var5,
+        this.putQuad(buffer, positionMatrix, minX, minY, minZ2, minX2, minY, minZ2, minX2, maxY, minZ2, minX, maxY, minZ2, i, j, k, l);
+        this.putQuad(buffer, positionMatrix, minX2, minY, minZ, minX, minY, minZ, minX, maxY, minZ, minX2, maxY, minZ, i, j, k, l);
+        this.putQuad(
+            buffer,
+            positionMatrix,
+            minX,
+            minY,
+            minZ,
+            minX,
+            minY,
+            minZ2,
+            minX,
+            maxY,
+            minZ2,
+            minX,
+            maxY,
+            minZ,
             (int)((float)i * 0.8F),
             (int)((float)j * 0.8F),
             (int)((float)k * 0.8F),
             l
         );
-        this.priv_piq(
-            var1,
-            var2,
-            var6,
-            var4,
-            var8,
-            var6,
-            var4,
-            var5,
-            var6,
-            var7,
-            var5,
-            var6,
-            var7,
-            var8,
+        this.putQuad(
+            buffer,
+            positionMatrix,
+            minX2,
+            minY,
+            minZ2,
+            minX2,
+            minY,
+            minZ,
+            minX2,
+            maxY,
+            minZ,
+            minX2,
+            maxY,
+            minZ2,
             (int)((float)i * 0.8F),
             (int)((float)j * 0.8F),
             (int)((float)k * 0.8F),
             l
         );
-        this.priv_piq(
-            var1,
-            var2,
-            var3,
-            var7,
-            var5,
-            var3,
-            var7,
-            var8,
-            var6,
-            var7,
-            var8,
-            var6,
-            var7,
-            var5,
+        this.putQuad(
+            buffer,
+            positionMatrix,
+            minX,
+            maxY,
+            minZ,
+            minX,
+            maxY,
+            minZ2,
+            minX2,
+            maxY,
+            minZ2,
+            minX2,
+            maxY,
+            minZ,
             (int)Math.min(255.0F, (float)i * 1.15F),
             (int)Math.min(255.0F, (float)j * 1.15F),
             (int)Math.min(255.0F, (float)k * 1.15F),
             l
         );
-        this.priv_piq(
-            var1,
-            var2,
-            var3,
-            var4,
-            var8,
-            var3,
-            var4,
-            var5,
-            var6,
-            var4,
-            var5,
-            var6,
-            var4,
-            var8,
+        this.putQuad(
+            buffer,
+            positionMatrix,
+            minX,
+            minY,
+            minZ2,
+            minX,
+            minY,
+            minZ,
+            minX2,
+            minY,
+            minZ,
+            minX2,
+            minY,
+            minZ2,
             (int)((float)i * 0.65F),
             (int)((float)j * 0.65F),
             (int)((float)k * 0.65F),
@@ -296,163 +296,163 @@ public class ItemReplacer extends Module {
         );
     }
 
-    private void priv_oiq(VertexConsumer var1, Matrix4f var2) {
-        this.priv_fiq(var1, var2, -0.02F, -0.24F, -0.02F, 0.02F, -0.04F, 0.02F, -14606047);
-        this.priv_fiq(var1, var2, -0.035F, -0.28F, -0.035F, 0.035F, -0.24F, 0.035F, -5194043);
-        this.priv_fiq(var1, var2, -0.08F, -0.04F, -0.03F, 0.08F, -0.02F, 0.03F, -12434878);
-        this.priv_fiq(var1, var2, -0.035F, -0.02F, -0.012F, 0.035F, 0.38F, 0.012F, -1249295);
-        this.priv_fiq(var1, var2, -0.02F, 0.38F, -0.008F, 0.02F, 0.46F, 0.008F, -1249295);
-        this.priv_fiq(var1, var2, 0.035F, 0.02F, -0.01F, 0.055F, 0.18F, 0.01F, -3155748);
+    private void drawDagger(VertexConsumer buffer, Matrix4f positionMatrix) {
+        this.putBox(buffer, positionMatrix, -0.02F, -0.24F, -0.02F, 0.02F, -0.04F, 0.02F, -14606047);
+        this.putBox(buffer, positionMatrix, -0.035F, -0.28F, -0.035F, 0.035F, -0.24F, 0.035F, -5194043);
+        this.putBox(buffer, positionMatrix, -0.08F, -0.04F, -0.03F, 0.08F, -0.02F, 0.03F, -12434878);
+        this.putBox(buffer, positionMatrix, -0.035F, -0.02F, -0.012F, 0.035F, 0.38F, 0.012F, -1249295);
+        this.putBox(buffer, positionMatrix, -0.02F, 0.38F, -0.008F, 0.02F, 0.46F, 0.008F, -1249295);
+        this.putBox(buffer, positionMatrix, 0.035F, 0.02F, -0.01F, 0.055F, 0.18F, 0.01F, -3155748);
     }
 
-    private void priv_xiq(VertexConsumer var1, Matrix4f var2, String var3) {
-        switch (var3) {
+    private void drawWeapon(VertexConsumer buffer, Matrix4f positionMatrix, String weaponModel) {
+        switch (weaponModel) {
             case "Cyber Katana":
-                this.priv_eiq(var1, var2);
+                this.drawCyberKatana(buffer, positionMatrix);
                 break;
             case "Scythe":
-                this.priv_iiq(var1, var2);
+                this.drawScythe(buffer, positionMatrix);
                 break;
             case "Excalibur":
-                this.priv_uiq(var1, var2);
+                this.drawExcalibur(buffer, positionMatrix);
                 break;
             case "Warhammer":
-                this.priv_viq(var1, var2);
+                this.drawWarhammer(buffer, positionMatrix);
                 break;
             case "Dagger":
-                this.priv_oiq(var1, var2);
+                this.drawDagger(buffer, positionMatrix);
                 break;
             default:
-                this.priv_giq(var1, var2);
+                this.drawDefaultWeapon(buffer, positionMatrix);
         }
     }
 
-    private void priv_uiq(VertexConsumer var1, Matrix4f var2) {
-        this.priv_fiq(var1, var2, -0.025F, -0.38F, -0.025F, 0.025F, -0.06F, 0.025F, -12703965);
-        this.priv_fiq(var1, var2, -0.045F, -0.44F, -0.045F, 0.045F, -0.38F, 0.045F, -10496);
-        this.priv_fiq(var1, var2, -0.22F, -0.06F, -0.04F, 0.22F, -0.02F, 0.04F, -10496);
-        this.priv_fiq(var1, var2, -0.25F, -0.04F, -0.03F, -0.21F, 0.04F, 0.03F, -3365632);
-        this.priv_fiq(var1, var2, 0.21F, -0.04F, -0.03F, 0.25F, 0.04F, 0.03F, -3365632);
-        this.priv_fiq(var1, var2, -0.06F, -0.02F, -0.015F, 0.06F, 0.95F, 0.015F, -1182985);
-        this.priv_fiq(var1, var2, -0.015F, -0.02F, -0.018F, 0.015F, 0.85F, 0.018F, -10496);
-        this.priv_fiq(var1, var2, -0.04F, 0.95F, -0.01F, 0.04F, 1.05F, 0.01F, -1182985);
+    private void drawExcalibur(VertexConsumer buffer, Matrix4f positionMatrix) {
+        this.putBox(buffer, positionMatrix, -0.025F, -0.38F, -0.025F, 0.025F, -0.06F, 0.025F, -12703965);
+        this.putBox(buffer, positionMatrix, -0.045F, -0.44F, -0.045F, 0.045F, -0.38F, 0.045F, -10496);
+        this.putBox(buffer, positionMatrix, -0.22F, -0.06F, -0.04F, 0.22F, -0.02F, 0.04F, -10496);
+        this.putBox(buffer, positionMatrix, -0.25F, -0.04F, -0.03F, -0.21F, 0.04F, 0.03F, -3365632);
+        this.putBox(buffer, positionMatrix, 0.21F, -0.04F, -0.03F, 0.25F, 0.04F, 0.03F, -3365632);
+        this.putBox(buffer, positionMatrix, -0.06F, -0.02F, -0.015F, 0.06F, 0.95F, 0.015F, -1182985);
+        this.putBox(buffer, positionMatrix, -0.015F, -0.02F, -0.018F, 0.015F, 0.85F, 0.018F, -10496);
+        this.putBox(buffer, positionMatrix, -0.04F, 0.95F, -0.01F, 0.04F, 1.05F, 0.01F, -1182985);
     }
 
-    private void priv_viq(VertexConsumer var1, Matrix4f var2) {
-        this.priv_fiq(var1, var2, -0.03F, -0.6F, -0.03F, 0.03F, 0.75F, 0.03F, -13154481);
-        this.priv_fiq(var1, var2, -0.04F, 0.5F, -0.04F, 0.04F, 0.56F, 0.04F, -3155748);
-        this.priv_fiq(var1, var2, -0.16F, 0.6F, -0.16F, 0.16F, 0.88F, 0.16F, -12232092);
-        this.priv_fiq(var1, var2, -0.18F, 0.62F, -0.18F, 0.18F, 0.86F, -0.16F, -7297874);
-        this.priv_fiq(var1, var2, -0.18F, 0.62F, 0.16F, 0.18F, 0.86F, 0.18F, -7297874);
-        this.priv_fiq(var1, var2, -0.04F, 0.7F, 0.16F, 0.04F, 0.78F, 0.45F, -13154481);
-        this.priv_fiq(var1, var2, -0.02F, 0.72F, 0.45F, 0.02F, 0.76F, 0.55F, -3155748);
-        this.priv_fiq(var1, var2, -0.03F, 0.88F, -0.03F, 0.03F, 1.02F, 0.03F, -3155748);
+    private void drawWarhammer(VertexConsumer buffer, Matrix4f positionMatrix) {
+        this.putBox(buffer, positionMatrix, -0.03F, -0.6F, -0.03F, 0.03F, 0.75F, 0.03F, -13154481);
+        this.putBox(buffer, positionMatrix, -0.04F, 0.5F, -0.04F, 0.04F, 0.56F, 0.04F, -3155748);
+        this.putBox(buffer, positionMatrix, -0.16F, 0.6F, -0.16F, 0.16F, 0.88F, 0.16F, -12232092);
+        this.putBox(buffer, positionMatrix, -0.18F, 0.62F, -0.18F, 0.18F, 0.86F, -0.16F, -7297874);
+        this.putBox(buffer, positionMatrix, -0.18F, 0.62F, 0.16F, 0.18F, 0.86F, 0.18F, -7297874);
+        this.putBox(buffer, positionMatrix, -0.04F, 0.7F, 0.16F, 0.04F, 0.78F, 0.45F, -13154481);
+        this.putBox(buffer, positionMatrix, -0.02F, 0.72F, 0.45F, 0.02F, 0.76F, 0.55F, -3155748);
+        this.putBox(buffer, positionMatrix, -0.03F, 0.88F, -0.03F, 0.03F, 1.02F, 0.03F, -3155748);
     }
 
-    private void priv_wiq(
-        VertexConsumer var1, Matrix4f var2, float var3, float var4, float var5, boolean var6, boolean var7, int var8, int var9, int var10, int var11
+    private void putTexturedVertex(
+        VertexConsumer buffer, Matrix4f positionMatrix, float minX, float minY, float minZ, boolean var6, boolean var7, int var8, int var9, int var10, int var11
     ) {
-        float f = (var6 ? var5 : var3) * 32.0F;
-        float f1 = (var7 ? var5 : var4) * 32.0F;
-        var1.vertex(var2, var3, var4, var5).color(var8, var9, var10, var11).texture(f, f1);
+        float f = (var6 ? minZ : minX) * 32.0F;
+        float f1 = (var7 ? minZ : minY) * 32.0F;
+        buffer.vertex(positionMatrix, minX, minY, minZ).color(var8, var9, var10, var11).texture(f, f1);
     }
 
-    private void priv_eiq(VertexConsumer var1, Matrix4f var2) {
-        this.priv_fiq(var1, var2, -0.025F, -0.4F, -0.025F, 0.025F, -0.05F, 0.025F, -14937301);
-        this.priv_fiq(var1, var2, -0.03F, -0.42F, -0.03F, 0.03F, -0.4F, 0.03F, -16718337);
-        this.priv_fiq(var1, var2, -0.1F, -0.05F, -0.08F, 0.1F, -0.03F, 0.08F, -15658730);
-        this.priv_fiq(var1, var2, -0.08F, -0.051F, -0.06F, 0.08F, -0.029F, 0.06F, -16718337);
-        float f = 0.0F;
+    private void drawCyberKatana(VertexConsumer buffer, Matrix4f positionMatrix) {
+        this.putBox(buffer, positionMatrix, -0.025F, -0.4F, -0.025F, 0.025F, -0.05F, 0.025F, -14937301);
+        this.putBox(buffer, positionMatrix, -0.03F, -0.42F, -0.03F, 0.03F, -0.4F, 0.03F, -16718337);
+        this.putBox(buffer, positionMatrix, -0.1F, -0.05F, -0.08F, 0.1F, -0.03F, 0.08F, -15658730);
+        this.putBox(buffer, positionMatrix, -0.08F, -0.051F, -0.06F, 0.08F, -0.029F, 0.06F, -16718337);
+        float minZ = 0.0F;
 
         for (int i = 0; i < 14; i++) {
-            float f1 = -0.03F + (float)i * 0.08F;
-            float f2 = f1 + 0.08F;
-            float f3 = f;
-            f += 0.005F * (float)i;
-            this.priv_fiq(var1, var2, -0.012F, f1, f3, 0.012F, f2, f + 0.06F, -2038292);
-            this.priv_fiq(var1, var2, -0.006F, f1, f + 0.058F, 0.006F, f2, f + 0.075F, -16718337);
+            float minY = -0.03F + (float)i * 0.08F;
+            float maxY = minY + 0.08F;
+            float minZ2 = minZ;
+            minZ += 0.005F * (float)i;
+            this.putBox(buffer, positionMatrix, -0.012F, minY, minZ2, 0.012F, maxY, minZ + 0.06F, -2038292);
+            this.putBox(buffer, positionMatrix, -0.006F, minY, minZ + 0.058F, 0.006F, maxY, minZ + 0.075F, -16718337);
         }
     }
 
-    private void priv_giq(VertexConsumer var1, Matrix4f var2) {
-        this.priv_fiq(var1, var2, -0.03F, -0.38F, -0.03F, 0.03F, -0.05F, 0.03F, -15007744);
-        this.priv_fiq(var1, var2, -0.05F, -0.42F, -0.05F, 0.05F, -0.38F, 0.05F, -59580);
-        this.priv_fiq(var1, var2, -0.18F, -0.05F, -0.05F, 0.18F, 0.0F, 0.05F, -14613500);
-        this.priv_fiq(var1, var2, -0.06F, -0.06F, -0.06F, 0.06F, 0.02F, 0.06F, -59580);
+    private void drawDefaultWeapon(VertexConsumer buffer, Matrix4f positionMatrix) {
+        this.putBox(buffer, positionMatrix, -0.03F, -0.38F, -0.03F, 0.03F, -0.05F, 0.03F, -15007744);
+        this.putBox(buffer, positionMatrix, -0.05F, -0.42F, -0.05F, 0.05F, -0.38F, 0.05F, -59580);
+        this.putBox(buffer, positionMatrix, -0.18F, -0.05F, -0.05F, 0.18F, 0.0F, 0.05F, -14613500);
+        this.putBox(buffer, positionMatrix, -0.06F, -0.06F, -0.06F, 0.06F, 0.02F, 0.06F, -59580);
 
         for (int i = 0; i < 11; i++) {
-            float f = (float)i * 0.08F;
-            float f1 = f + 0.08F;
+            float minY = (float)i * 0.08F;
+            float maxY = minY + 0.08F;
             float f2 = i % 2 == 0 ? 0.025F : -0.01F;
-            this.priv_fiq(var1, var2, -0.05F - f2, f, -0.018F, 0.05F + f2, f1, 0.018F, -15464434);
-            this.priv_fiq(var1, var2, -0.06F - f2, f, -0.008F, -0.05F - f2, f1, 0.008F, -59580);
-            this.priv_fiq(var1, var2, 0.05F + f2, f, -0.008F, 0.06F + f2, f1, 0.008F, -59580);
+            this.putBox(buffer, positionMatrix, -0.05F - f2, minY, -0.018F, 0.05F + f2, maxY, 0.018F, -15464434);
+            this.putBox(buffer, positionMatrix, -0.06F - f2, minY, -0.008F, -0.05F - f2, maxY, 0.008F, -59580);
+            this.putBox(buffer, positionMatrix, 0.05F + f2, minY, -0.008F, 0.06F + f2, maxY, 0.008F, -59580);
         }
 
-        this.priv_fiq(var1, var2, -0.02F, 0.88F, -0.01F, 0.02F, 1.0F, 0.01F, -59580);
+        this.putBox(buffer, positionMatrix, -0.02F, 0.88F, -0.01F, 0.02F, 1.0F, 0.01F, -59580);
     }
 
-    private void priv_iiq(VertexConsumer var1, Matrix4f var2) {
-        this.priv_fiq(var1, var2, -0.03F, -0.7F, -0.03F, 0.03F, 0.8F, 0.03F, -14409688);
-        this.priv_fiq(var1, var2, -0.035F, 0.1F, -0.035F, 0.035F, 0.15F, 0.035F, -6862849);
-        this.priv_fiq(var1, var2, -0.035F, -0.2F, -0.035F, 0.035F, -0.15F, 0.035F, -6862849);
-        this.priv_fiq(var1, var2, -0.05F, 0.75F, -0.05F, 0.05F, 0.85F, 0.05F, -15066590);
-        float f = 0.0F;
+    private void drawScythe(VertexConsumer buffer, Matrix4f positionMatrix) {
+        this.putBox(buffer, positionMatrix, -0.03F, -0.7F, -0.03F, 0.03F, 0.8F, 0.03F, -14409688);
+        this.putBox(buffer, positionMatrix, -0.035F, 0.1F, -0.035F, 0.035F, 0.15F, 0.035F, -6862849);
+        this.putBox(buffer, positionMatrix, -0.035F, -0.2F, -0.035F, 0.035F, -0.15F, 0.035F, -6862849);
+        this.putBox(buffer, positionMatrix, -0.05F, 0.75F, -0.05F, 0.05F, 0.85F, 0.05F, -15066590);
+        float minX = 0.0F;
         float f1 = 0.0F;
 
         for (int i = 0; i < 12; i++) {
-            float f2 = f;
-            f += 0.07F;
+            float minX2 = minX;
+            minX += 0.07F;
             float f3 = 0.85F - f1;
             f1 += 0.015F * (float)i;
             float f4 = 0.85F - f1;
-            this.priv_fiq(var1, var2, f2, Math.min(f3, f4), -0.02F, f, Math.max(f3, f4) + 0.08F, 0.02F, -13752008);
-            this.priv_fiq(var1, var2, f2, Math.min(f3, f4) - 0.03F, -0.01F, f, Math.min(f3, f4), 0.01F, -4177665);
+            this.putBox(buffer, positionMatrix, minX2, Math.min(f3, f4), -0.02F, minX, Math.max(f3, f4) + 0.08F, 0.02F, -13752008);
+            this.putBox(buffer, positionMatrix, minX2, Math.min(f3, f4) - 0.03F, -0.01F, minX, Math.min(f3, f4), 0.01F, -4177665);
         }
 
-        this.priv_fiq(var1, var2, -0.15F, 0.76F, -0.02F, 0.0F, 0.82F, 0.02F, -5230354);
+        this.putBox(buffer, positionMatrix, -0.15F, 0.76F, -0.02F, 0.0F, 0.82F, 0.02F, -5230354);
     }
 
-    private void priv_piq(
-        VertexConsumer var1,
-        Matrix4f var2,
-        float var3,
-        float var4,
-        float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        float var11,
-        float var12,
-        float var13,
-        float var14,
+    private void putQuad(
+        VertexConsumer buffer,
+        Matrix4f positionMatrix,
+        float minX,
+        float minY,
+        float minZ,
+        float minX2,
+        float minY2,
+        float minZ2,
+        float minX3,
+        float maxY,
+        float minZ3,
+        float minX4,
+        float maxY2,
+        float minZ4,
         int var15,
         int var16,
         int var17,
         int var18
     ) {
-        boolean flag = var3 == var6 && var6 == var9;
-        boolean flag1 = !flag && var4 == var7 && var7 == var10;
-        this.priv_wiq(var1, var2, var3, var4, var5, flag, flag1, var15, var16, var17, var18);
-        this.priv_wiq(var1, var2, var6, var7, var8, flag, flag1, var15, var16, var17, var18);
-        this.priv_wiq(var1, var2, var9, var10, var11, flag, flag1, var15, var16, var17, var18);
-        this.priv_wiq(var1, var2, var3, var4, var5, flag, flag1, var15, var16, var17, var18);
-        this.priv_wiq(var1, var2, var9, var10, var11, flag, flag1, var15, var16, var17, var18);
-        this.priv_wiq(var1, var2, var12, var13, var14, flag, flag1, var15, var16, var17, var18);
+        boolean flag = minX == minX2 && minX2 == minX3;
+        boolean flag1 = !flag && minY == minY2 && minY2 == maxY;
+        this.putTexturedVertex(buffer, positionMatrix, minX, minY, minZ, flag, flag1, var15, var16, var17, var18);
+        this.putTexturedVertex(buffer, positionMatrix, minX2, minY2, minZ2, flag, flag1, var15, var16, var17, var18);
+        this.putTexturedVertex(buffer, positionMatrix, minX3, maxY, minZ3, flag, flag1, var15, var16, var17, var18);
+        this.putTexturedVertex(buffer, positionMatrix, minX, minY, minZ, flag, flag1, var15, var16, var17, var18);
+        this.putTexturedVertex(buffer, positionMatrix, minX3, maxY, minZ3, flag, flag1, var15, var16, var17, var18);
+        this.putTexturedVertex(buffer, positionMatrix, minX4, maxY2, minZ4, flag, flag1, var15, var16, var17, var18);
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.bufferAllocator.clear();
-        this.map.clear();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.bufferAllocator26.clear();
+        this.map30.clear();
     }
 
     @Override
     public void onDisable() {
-        this.bufferAllocator.clear();
-        this.map.clear();
+        this.bufferAllocator26.clear();
+        this.map30.clear();
     }
 
     @Environment(EnvType.CLIENT)

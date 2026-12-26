@@ -47,78 +47,78 @@ public class TrapEscaper extends Module {
     public final BooleanSetting autoObsidian = new BooleanSetting(this, "Auto Obsidian", false);
     public final NumberSetting delay = new NumberSetting(this, "Delay", 0.0F, 0.0F, 500.0F, 10.0F);
     public final BooleanSetting waterLever = new BooleanSetting(this, "Water Lever", true);
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
-    private int intValue = -1;
-    private BlockPos blockPos;
+    private final CooldownTimer cooldownTimer10 = new CooldownTimer();
+    private int selectedSlot10 = -1;
+    private BlockPos blockPos7;
 
     public static TrapEscaper get() {
         return Modules.get(TrapEscaper.class);
     }
 
-    private void priv_dea() {
-        if (this.returnToSlot.getValue() && this.intValue != -1 && mc.player != null) {
-            mc.player.getInventory().setSelectedSlot(this.intValue);
+    private void restoreSlot() {
+        if (this.returnToSlot.getValue() && this.selectedSlot10 != -1 && mc.player != null) {
+            mc.player.getInventory().setSelectedSlot(this.selectedSlot10);
             mc.interactionManager.syncSelectedSlot();
         }
 
-        this.intValue = -1;
+        this.selectedSlot10 = -1;
     }
 
-    private void priv_cea() {
-        for (int i = 0; i < 9; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (itemstack.isIn(ItemTags.SWORDS)) {
-                this.priv_kea(i);
+    private void selectSword() {
+        for (int blockSlot = 0; blockSlot < 9; blockSlot++) {
+            ItemStack stack = mc.player.getInventory().getStack(blockSlot);
+            if (stack.isIn(ItemTags.SWORDS)) {
+                this.selectSlot(blockSlot);
                 return;
             }
         }
     }
 
-    private boolean priv_tea() {
-        BlockPos blockpos = mc.player.getBlockPos();
+    private boolean escapeTrap() {
+        BlockPos blockPos = mc.player.getBlockPos();
         if (this.waterLever.getValue()) {
-            for (BlockPos blockpos1 : BlockPos.iterate(blockpos.add(-2, -1, -2), blockpos.add(2, 2, 2))) {
-                BlockState blockstate = mc.world.getBlockState(blockpos1);
-                if (blockstate.getBlock() instanceof LeverBlock) {
-                    BlockHitResult blockhitresult = new BlockHitResult(Vec3d.ofCenter(blockpos1), Direction.UP, blockpos1, false);
-                    mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult);
+            for (BlockPos pos : BlockPos.iterate(blockPos.add(-2, -1, -2), blockPos.add(2, 2, 2))) {
+                BlockState blockState = mc.world.getBlockState(pos);
+                if (blockState.getBlock() instanceof LeverBlock) {
+                    BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(pos), Direction.UP, pos, false);
+                    mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
                     mc.player.swingHand(Hand.MAIN_HAND);
                     return true;
                 }
             }
         }
 
-        ArrayList<BlockPos> arraylist = new ArrayList<>();
-        arraylist.add(blockpos);
-        arraylist.add(blockpos.up());
+        ArrayList<BlockPos> list = new ArrayList<>();
+        list.add(blockPos);
+        list.add(blockPos.up());
 
         for (Direction direction : Type.HORIZONTAL) {
-            arraylist.add(blockpos.offset(direction));
+            list.add(blockPos.offset(direction));
         }
 
-        for (BlockPos blockpos3 : arraylist) {
-            BlockState blockstate1 = mc.world.getBlockState(blockpos3);
-            if (blockstate1.isOf(Blocks.COBWEB)
-                || blockstate1.isOf(Blocks.ANVIL)
-                || blockstate1.isOf(Blocks.CHIPPED_ANVIL)
-                || blockstate1.isOf(Blocks.DAMAGED_ANVIL)) {
-                this.priv_jea(blockstate1);
-                mc.interactionManager.attackBlock(blockpos3, Direction.UP);
-                mc.interactionManager.updateBlockBreakingProgress(blockpos3, Direction.UP);
+        for (BlockPos pos : list) {
+            BlockState blockState = mc.world.getBlockState(pos);
+            if (blockState.isOf(Blocks.COBWEB)
+                || blockState.isOf(Blocks.ANVIL)
+                || blockState.isOf(Blocks.CHIPPED_ANVIL)
+                || blockState.isOf(Blocks.DAMAGED_ANVIL)) {
+                this.selectBestTool(blockState);
+                mc.interactionManager.attackBlock(pos, Direction.UP);
+                mc.interactionManager.updateBlockBreakingProgress(pos, Direction.UP);
                 mc.player.swingHand(Hand.MAIN_HAND);
-                this.blockPos = blockpos3;
+                this.blockPos7 = pos;
                 return true;
             }
         }
 
         if (this.autoObsidian.getValue()) {
-            BlockPos blockpos2 = blockpos.up(2);
-            if (mc.world.getBlockState(blockpos2).isAir()) {
-                int i = this.priv_hea();
-                if (i != -1) {
-                    this.priv_kea(i);
-                    BlockHitResult blockhitresult1 = new BlockHitResult(Vec3d.ofCenter(blockpos2), Direction.UP, blockpos2, false);
-                    mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult1);
+            BlockPos pos = blockPos.up(2);
+            if (mc.world.getBlockState(pos).isAir()) {
+                int blockSlot = this.findBlockSlot();
+                if (blockSlot != -1) {
+                    this.selectSlot(blockSlot);
+                    BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(pos), Direction.UP, pos, false);
+                    mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
                     mc.player.swingHand(Hand.MAIN_HAND);
                     return true;
                 }
@@ -128,29 +128,29 @@ public class TrapEscaper extends Module {
         return false;
     }
 
-    private void priv_jea(BlockState var1) {
-        int i = -1;
-        float f = 1.0F;
+    private void selectBestTool(BlockState blockState) {
+        int blockSlot = -1;
+        float miningSpeedMultiplier = 1.0F;
 
-        for (int j = 0; j < 9; j++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(j);
-            float f1 = itemstack.getMiningSpeedMultiplier(var1);
-            if (f1 > f) {
-                f = f1;
-                i = j;
+        for (int blockSlot2 = 0; blockSlot2 < 9; blockSlot2++) {
+            ItemStack stack = mc.player.getInventory().getStack(blockSlot2);
+            float miningSpeedMultiplier2 = stack.getMiningSpeedMultiplier(blockState);
+            if (miningSpeedMultiplier2 > miningSpeedMultiplier) {
+                miningSpeedMultiplier = miningSpeedMultiplier2;
+                blockSlot = blockSlot2;
             }
         }
 
-        if (i != -1) {
-            this.priv_kea(i);
+        if (blockSlot != -1) {
+            this.selectSlot(blockSlot);
         }
     }
 
-    private int priv_hea() {
+    private int findBlockSlot() {
         for (int i = 0; i < 9; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (itemstack.getItem() instanceof BlockItem blockitem
-                && (blockitem.getBlock() == Blocks.OBSIDIAN || blockitem.getBlock() == Blocks.CRYING_OBSIDIAN)) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (stack.getItem() instanceof BlockItem blockItem
+                && (blockItem.getBlock() == Blocks.OBSIDIAN || blockItem.getBlock() == Blocks.CRYING_OBSIDIAN)) {
                 return i;
             }
         }
@@ -158,30 +158,30 @@ public class TrapEscaper extends Module {
         return -1;
     }
 
-    private void priv_kea(int var1) {
-        if (this.intValue == -1) {
-            this.intValue = mc.player.getInventory().getSelectedSlot();
+    private void selectSlot(int blockSlot) {
+        if (this.selectedSlot10 == -1) {
+            this.selectedSlot10 = mc.player.getInventory().getSelectedSlot();
         }
 
-        mc.player.getInventory().setSelectedSlot(var1);
+        mc.player.getInventory().setSelectedSlot(blockSlot);
         mc.interactionManager.syncSelectedSlot();
     }
 
-    private boolean priv_bea() {
+    private boolean attackBreakable() {
         double d0 = (double)(this.range.getValue() * this.range.getValue());
         Box box = mc.player.getBoundingBox().expand((double)this.range.getValue().floatValue());
 
-        for (Entity entity : mc.world.getOtherEntities(mc.player, box)) {
-            if (!(mc.player.squaredDistanceTo(entity) > d0) && (this.throughWalls.getValue() || mc.player.canSee(entity))) {
-                boolean flag = entity instanceof AbstractMinecartEntity;
-                boolean flag1 = entity instanceof ArmorStandEntity;
-                boolean flag2 = entity instanceof ItemFrameEntity || entity instanceof PaintingEntity;
+        for (Entity otherEntity : mc.world.getOtherEntities(mc.player, box)) {
+            if (!(mc.player.squaredDistanceTo(otherEntity) > d0) && (this.throughWalls.getValue() || mc.player.canSee(otherEntity))) {
+                boolean flag = otherEntity instanceof AbstractMinecartEntity;
+                boolean flag1 = otherEntity instanceof ArmorStandEntity;
+                boolean flag2 = otherEntity instanceof ItemFrameEntity || otherEntity instanceof PaintingEntity;
                 if (flag && this.breakMinecarts.getValue() || flag1 && this.breakArmorStands.getValue() || flag2) {
                     if (flag && this.swordForMinecart.getValue()) {
-                        this.priv_cea();
+                        this.selectSword();
                     }
 
-                    mc.interactionManager.attackEntity(mc.player, entity);
+                    mc.interactionManager.attackEntity(mc.player, otherEntity);
                     mc.player.swingHand(Hand.MAIN_HAND);
                     return true;
                 }
@@ -192,14 +192,14 @@ public class TrapEscaper extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
-        if (mc.player != null && mc.world != null && mc.interactionManager != null && this.cooldownTimer.finished((double)this.delay.getValue().longValue())) {
-            if (this.priv_bea()) {
-                this.cooldownTimer.reset();
-            } else if (this.priv_tea()) {
-                this.cooldownTimer.reset();
+    public void onUpdate(UpdateEvent updateEvent) {
+        if (mc.player != null && mc.world != null && mc.interactionManager != null && this.cooldownTimer10.finished((double)this.delay.getValue().longValue())) {
+            if (this.attackBreakable()) {
+                this.cooldownTimer10.reset();
+            } else if (this.escapeTrap()) {
+                this.cooldownTimer10.reset();
             } else {
-                this.priv_dea();
+                this.restoreSlot();
             }
         }
     }
@@ -207,7 +207,7 @@ public class TrapEscaper extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_dea();
-        this.blockPos = null;
+        this.restoreSlot();
+        this.blockPos7 = null;
     }
 }

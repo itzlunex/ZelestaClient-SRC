@@ -30,102 +30,102 @@ public final class GlassMaterial {
     public boolean lightFollowsMouse = false;
 
     public static GlassMaterial light() {
-        GlassMaterial glassmaterial = new GlassMaterial();
-        glassmaterial.blur = 0.85F;
-        glassmaterial.refraction = 6.0F;
-        glassmaterial.specular = 0.45F;
-        glassmaterial.rim = 0.35F;
-        glassmaterial.tint = Gradient.solid(1945301751);
-        glassmaterial.getName = -14935010;
-        return glassmaterial;
+        GlassMaterial glassMaterial = new GlassMaterial();
+        glassMaterial.blur = 0.85F;
+        glassMaterial.refraction = 6.0F;
+        glassMaterial.specular = 0.45F;
+        glassMaterial.rim = 0.35F;
+        glassMaterial.tint = Gradient.solid(1945301751);
+        glassMaterial.getName = -14935010;
+        return glassMaterial;
     }
 
     public static GlassMaterial clear() {
-        GlassMaterial glassmaterial = new GlassMaterial();
-        glassmaterial.blur = 0.05F;
-        glassmaterial.refraction = 9.0F;
-        glassmaterial.dispersion = 0.35F;
-        glassmaterial.specular = 0.6F;
-        glassmaterial.rim = 0.4F;
-        glassmaterial.saturation = 1.4F;
-        glassmaterial.depth = 0.05F;
-        glassmaterial.tint = Gradient.solid(520093696);
-        return glassmaterial;
+        GlassMaterial glassMaterial = new GlassMaterial();
+        glassMaterial.blur = 0.05F;
+        glassMaterial.refraction = 9.0F;
+        glassMaterial.dispersion = 0.35F;
+        glassMaterial.specular = 0.6F;
+        glassMaterial.rim = 0.4F;
+        glassMaterial.saturation = 1.4F;
+        glassMaterial.depth = 0.05F;
+        glassMaterial.tint = Gradient.solid(520093696);
+        return glassMaterial;
     }
 
     public GlassMaterial copy() {
-        GlassMaterial glassmaterial = new GlassMaterial();
-        glassmaterial.blur = this.blur;
-        glassmaterial.refraction = this.refraction;
-        glassmaterial.bevel = this.bevel;
-        glassmaterial.curve = this.curve;
-        glassmaterial.magnify = this.magnify;
-        glassmaterial.dispersion = this.dispersion;
-        glassmaterial.specular = this.specular;
-        glassmaterial.sharpness = this.sharpness;
-        glassmaterial.specularColor = this.specularColor;
-        glassmaterial.rim = this.rim;
-        glassmaterial.rimWidth = this.rimWidth;
-        glassmaterial.fresnel = this.fresnel;
-        glassmaterial.saturation = this.saturation;
-        glassmaterial.fs = this.fs;
-        glassmaterial.contrast = this.contrast;
-        glassmaterial.grain = this.grain;
-        glassmaterial.wobble = this.wobble;
-        glassmaterial.wobbleScale = this.wobbleScale;
-        glassmaterial.wobbleSpeed = this.wobbleSpeed;
-        glassmaterial.depth = this.depth;
-        glassmaterial.tint = this.tint;
-        glassmaterial.getName = this.getName;
-        glassmaterial.lightFollowsMouse = this.lightFollowsMouse;
-        return glassmaterial;
+        GlassMaterial glassMaterial = new GlassMaterial();
+        glassMaterial.blur = this.blur;
+        glassMaterial.refraction = this.refraction;
+        glassMaterial.bevel = this.bevel;
+        glassMaterial.curve = this.curve;
+        glassMaterial.magnify = this.magnify;
+        glassMaterial.dispersion = this.dispersion;
+        glassMaterial.specular = this.specular;
+        glassMaterial.sharpness = this.sharpness;
+        glassMaterial.specularColor = this.specularColor;
+        glassMaterial.rim = this.rim;
+        glassMaterial.rimWidth = this.rimWidth;
+        glassMaterial.fresnel = this.fresnel;
+        glassMaterial.saturation = this.saturation;
+        glassMaterial.fs = this.fs;
+        glassMaterial.contrast = this.contrast;
+        glassMaterial.grain = this.grain;
+        glassMaterial.wobble = this.wobble;
+        glassMaterial.wobbleScale = this.wobbleScale;
+        glassMaterial.wobbleSpeed = this.wobbleSpeed;
+        glassMaterial.depth = this.depth;
+        glassMaterial.tint = this.tint;
+        glassMaterial.getName = this.getName;
+        glassMaterial.lightFollowsMouse = this.lightFollowsMouse;
+        return glassMaterial;
     }
 
-    private static float priv_abc(float var0, float var1, float var2) {
-        return var0 + (var1 - var0) * var2;
+    private static float lerp(float var0, float var1, float progress) {
+        return var0 + (var1 - var0) * progress;
     }
 
-    public static GlassMaterial lerp(GlassMaterial var0, GlassMaterial var1, float var2) {
-        GlassMaterial glassmaterial = (var2 < 0.5F ? var0 : var1).copy();
-        glassmaterial.blur = priv_abc(var0.blur, var1.blur, var2);
-        glassmaterial.refraction = priv_abc(var0.refraction, var1.refraction, var2);
-        glassmaterial.bevel = priv_abc(var0.bevel, var1.bevel, var2);
-        glassmaterial.curve = priv_abc(var0.curve, var1.curve, var2);
-        glassmaterial.magnify = priv_abc(var0.magnify, var1.magnify, var2);
-        glassmaterial.dispersion = priv_abc(var0.dispersion, var1.dispersion, var2);
-        glassmaterial.specular = priv_abc(var0.specular, var1.specular, var2);
-        glassmaterial.sharpness = priv_abc(var0.sharpness, var1.sharpness, var2);
-        glassmaterial.specularColor = HudColors.lerp(var0.specularColor, var1.specularColor, var2);
-        glassmaterial.rim = priv_abc(var0.rim, var1.rim, var2);
-        glassmaterial.rimWidth = priv_abc(var0.rimWidth, var1.rimWidth, var2);
-        glassmaterial.fresnel = priv_abc(var0.fresnel, var1.fresnel, var2);
-        glassmaterial.saturation = priv_abc(var0.saturation, var1.saturation, var2);
-        glassmaterial.fs = priv_abc(var0.fs, var1.fs, var2);
-        glassmaterial.contrast = priv_abc(var0.contrast, var1.contrast, var2);
-        glassmaterial.grain = priv_abc(var0.grain, var1.grain, var2);
-        glassmaterial.wobble = priv_abc(var0.wobble, var1.wobble, var2);
-        glassmaterial.wobbleScale = priv_abc(var0.wobbleScale, var1.wobbleScale, var2);
-        glassmaterial.wobbleSpeed = priv_abc(var0.wobbleSpeed, var1.wobbleSpeed, var2);
-        glassmaterial.depth = priv_abc(var0.depth, var1.depth, var2);
-        glassmaterial.getName = HudColors.lerp(var0.getName, var1.getName, var2);
-        if (var0.tint.type() == Gradient.Mode_v.SOLID && var1.tint.type() == Gradient.Mode_v.SOLID) {
-            glassmaterial.tint = Gradient.solid(HudColors.lerp(var0.tint.getColor(0), var1.tint.getColor(0), var2));
+    public static GlassMaterial lerp(GlassMaterial dark, GlassMaterial dark2, float progress) {
+        GlassMaterial dark3 = (progress < 0.5F ? dark : dark2).copy();
+        dark3.blur = lerp(dark.blur, dark2.blur, progress);
+        dark3.refraction = lerp(dark.refraction, dark2.refraction, progress);
+        dark3.bevel = lerp(dark.bevel, dark2.bevel, progress);
+        dark3.curve = lerp(dark.curve, dark2.curve, progress);
+        dark3.magnify = lerp(dark.magnify, dark2.magnify, progress);
+        dark3.dispersion = lerp(dark.dispersion, dark2.dispersion, progress);
+        dark3.specular = lerp(dark.specular, dark2.specular, progress);
+        dark3.sharpness = lerp(dark.sharpness, dark2.sharpness, progress);
+        dark3.specularColor = HudColors.lerp(dark.specularColor, dark2.specularColor, progress);
+        dark3.rim = lerp(dark.rim, dark2.rim, progress);
+        dark3.rimWidth = lerp(dark.rimWidth, dark2.rimWidth, progress);
+        dark3.fresnel = lerp(dark.fresnel, dark2.fresnel, progress);
+        dark3.saturation = lerp(dark.saturation, dark2.saturation, progress);
+        dark3.fs = lerp(dark.fs, dark2.fs, progress);
+        dark3.contrast = lerp(dark.contrast, dark2.contrast, progress);
+        dark3.grain = lerp(dark.grain, dark2.grain, progress);
+        dark3.wobble = lerp(dark.wobble, dark2.wobble, progress);
+        dark3.wobbleScale = lerp(dark.wobbleScale, dark2.wobbleScale, progress);
+        dark3.wobbleSpeed = lerp(dark.wobbleSpeed, dark2.wobbleSpeed, progress);
+        dark3.depth = lerp(dark.depth, dark2.depth, progress);
+        dark3.getName = HudColors.lerp(dark.getName, dark2.getName, progress);
+        if (dark.tint.type() == Gradient.Mode_v.SOLID && dark2.tint.type() == Gradient.Mode_v.SOLID) {
+            dark3.tint = Gradient.solid(HudColors.lerp(dark.tint.getColor(0), dark2.tint.getColor(0), progress));
         }
 
-        return glassmaterial;
+        return dark3;
     }
 
     public static GlassMaterial lens() {
-        GlassMaterial glassmaterial = new GlassMaterial();
-        glassmaterial.blur = 0.0F;
-        glassmaterial.refraction = 5.0F;
-        glassmaterial.bevel = 8.0F;
-        glassmaterial.dispersion = 0.28F;
-        glassmaterial.specular = 0.9F;
-        glassmaterial.rim = 0.55F;
-        glassmaterial.saturation = 1.15F;
-        glassmaterial.tint = Gradient.solid(184549375);
-        return glassmaterial;
+        GlassMaterial glassMaterial = new GlassMaterial();
+        glassMaterial.blur = 0.0F;
+        glassMaterial.refraction = 5.0F;
+        glassMaterial.bevel = 8.0F;
+        glassMaterial.dispersion = 0.28F;
+        glassMaterial.specular = 0.9F;
+        glassMaterial.rim = 0.55F;
+        glassMaterial.saturation = 1.15F;
+        glassMaterial.tint = Gradient.solid(184549375);
+        return glassMaterial;
     }
 
     public float labelBrightness() {
@@ -138,12 +138,12 @@ public final class GlassMaterial {
     }
 
     public static GlassMaterial dark() {
-        GlassMaterial glassmaterial = new GlassMaterial();
-        glassmaterial.blur = 0.8F;
-        glassmaterial.refraction = 6.0F;
-        glassmaterial.specular = 0.35F;
-        glassmaterial.rim = 0.22F;
-        glassmaterial.tint = Gradient.solid(-2146562542);
-        return glassmaterial;
+        GlassMaterial glassMaterial = new GlassMaterial();
+        glassMaterial.blur = 0.8F;
+        glassMaterial.refraction = 6.0F;
+        glassMaterial.specular = 0.35F;
+        glassMaterial.rim = 0.22F;
+        glassMaterial.tint = Gradient.solid(-2146562542);
+        return glassMaterial;
     }
 }

@@ -27,18 +27,18 @@ public final class Cosmetic implements CosmeticItem {
         return CosmeticSlot.HATS;
     }
 
-    private Cosmetic(String var1, String var2, String var3, float var4) {
-        this.key = var1;
-        this.displayName = var2;
+    private Cosmetic(String text, String displayName, String text2, float offsetY) {
+        this.key = text;
+        this.displayName = displayName;
         this.model = new CosmeticModel(
-            "cosmetic/hats/" + var3 + ".geo.json",
+            "cosmetic/hats/" + text2 + ".geo.json",
             null,
             null,
-            CosmeticResources.id("textures/cosmetic/hats/" + var1 + ".png"),
+            CosmeticResources.id("textures/cosmetic/hats/" + text + ".png"),
             TextureStrip.STATIC,
             1.0F,
             0.0F,
-            var4,
+            offsetY,
             0.0F,
             0.0F
         );

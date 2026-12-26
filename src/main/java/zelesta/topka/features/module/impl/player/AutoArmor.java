@@ -52,67 +52,67 @@ public class AutoArmor extends Module {
     public final BooleanSetting autoElytra = new BooleanSetting(this, "Auto elytra", true);
     public final NumberSetting delay = new NumberSetting(this, "Delay (ms)", 100.0F, 0.0F, 1000.0F, 10.0F);
     public final BooleanSetting randomOrder = new BooleanSetting(this, "Random order", false);
-    private static final float FLOAT_VALUE = 41.0F;
-    private static final float FLOAT_VALUE_2 = 20.0F;
-    private static final double DOUBLE_VALUE = 1.0E-4;
+    private static final float FLOAT_VALUE_31 = 41.0F;
+    private static final float FLOAT_VALUE_32 = 20.0F;
+    private static final double DOUBLE_VALUE_93 = 1.0E-4;
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = new EquipmentSlot[]{
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
-    private final List<Integer> list = new ArrayList<>(List.of(0, 1, 2, 3));
+    private final CooldownTimer cooldownTimer21 = new CooldownTimer();
+    private final List<Integer> list6 = new ArrayList<>(List.of(0, 1, 2, 3));
 
     public static AutoArmor get() {
         return Modules.get(AutoArmor.class);
     }
 
-    private boolean priv_jgb(ItemStack var1, EquipmentSlot var2) {
-        if (var1 != null && !var1.isEmpty()) {
-            EquippableComponent equippablecomponent = (EquippableComponent)var1.get(DataComponentTypes.EQUIPPABLE);
-            if (equippablecomponent == null || equippablecomponent.slot() != var2) {
+    private boolean isBetterArmor(ItemStack equippedStack, EquipmentSlot equipmentSlot) {
+        if (equippedStack != null && !equippedStack.isEmpty()) {
+            EquippableComponent equippableComponent = (EquippableComponent)equippedStack.get(DataComponentTypes.EQUIPPABLE);
+            if (equippableComponent == null || equippableComponent.slot() != equipmentSlot) {
                 return false;
-            } else if (var2 == EquipmentSlot.CHEST && var1.isOf(Items.ELYTRA)) {
+            } else if (equipmentSlot == EquipmentSlot.CHEST && equippedStack.isOf(Items.ELYTRA)) {
                 return false;
             } else {
-                if (var1.getMaxDamage() > 0) {
-                    float f = (float)(var1.getMaxDamage() - var1.getDamage()) / (float)var1.getMaxDamage() * 100.0F;
+                if (equippedStack.getMaxDamage() > 0) {
+                    float f = (float)(equippedStack.getMaxDamage() - equippedStack.getDamage()) / (float)equippedStack.getMaxDamage() * 100.0F;
                     if (f < this.minDurability.getValue()) {
                         return false;
                     }
                 }
 
-                return !this.noBinding.getValue() || this.priv_hgb(var1, Enchantments.BINDING_CURSE) <= 0;
+                return !this.noBinding.getValue() || this.enchantmentLevel(equippedStack, Enchantments.BINDING_CURSE) <= 0;
             }
         } else {
             return false;
         }
     }
 
-    private int priv_hgb(ItemStack var1, RegistryKey<Enchantment> var2) {
-        Registry<Enchantment> registry = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
-        var optional = registry.getEntry(var2.getValue());
-        return optional.<Integer>map(var1xx -> EnchantmentHelper.getLevel(var1xx, var1)).orElse(0);
+    private int enchantmentLevel(ItemStack stack, RegistryKey<Enchantment> registryKey) {
+        Registry<Enchantment> orThrow = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+        var optional = orThrow.getEntry(registryKey.getValue());
+        return optional.<Integer>map(reference -> EnchantmentHelper.getLevel(reference, stack)).orElse(0);
     }
 
-    private float priv_qgb(ItemStack var1) {
-        if (var1.isEmpty()) {
+    private float armorScore(ItemStack equippedStack) {
+        if (equippedStack.isEmpty()) {
             return 0.0F;
         } else {
             float f = 0.0F;
-            Registry registry = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
-            Optional optional = registry.getEntry(Enchantments.PROTECTION.getValue());
+            Registry orThrow = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+            Optional optional = orThrow.getEntry(Enchantments.PROTECTION.getValue());
             if (optional.isPresent()) {
-                f += (float)EnchantmentHelper.getLevel((RegistryEntry)optional.get(), var1);
+                f += (float)EnchantmentHelper.getLevel((RegistryEntry)optional.get(), equippedStack);
             }
 
             if (this.enchantPriority.is("Blast protection")) {
-                f += 100.0F * (float)this.priv_hgb(var1, Enchantments.BLAST_PROTECTION);
+                f += 100.0F * (float)this.enchantmentLevel(equippedStack, Enchantments.BLAST_PROTECTION);
             } else if (this.enchantPriority.is("Projectile protection")) {
-                f += 100.0F * (float)this.priv_hgb(var1, Enchantments.PROJECTILE_PROTECTION);
+                f += 100.0F * (float)this.enchantmentLevel(equippedStack, Enchantments.PROJECTILE_PROTECTION);
             }
 
-            AttributeModifiersComponent attributemodifierscomponent = (AttributeModifiersComponent)var1.get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
-            if (attributemodifierscomponent != null) {
-                for (Entry entry : attributemodifierscomponent.modifiers()) {
+            AttributeModifiersComponent attributeModifiersComponent = (AttributeModifiersComponent)equippedStack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
+            if (attributeModifiersComponent != null) {
+                for (Entry entry : attributeModifiersComponent.modifiers()) {
                     if (entry.attribute() == EntityAttributes.ARMOR || entry.attribute() == EntityAttributes.ARMOR_TOUGHNESS) {
                         f = (float)((double)f + entry.modifier().value());
                     }
@@ -123,12 +123,12 @@ public class AutoArmor extends Module {
         }
     }
 
-    private int priv_tgb() {
+    private int findElytraSlot() {
         for (int i = 0; i < 36; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (this.priv_jgb(itemstack, EquipmentSlot.CHEST)) {
-                float f = this.priv_qgb(itemstack);
-                if (f > this.priv_qgb(mc.player.getEquippedStack(EquipmentSlot.CHEST))) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (this.isBetterArmor(stack, EquipmentSlot.CHEST)) {
+                float f = this.armorScore(stack);
+                if (f > this.armorScore(mc.player.getEquippedStack(EquipmentSlot.CHEST))) {
                     return i;
                 }
             }
@@ -137,22 +137,22 @@ public class AutoArmor extends Module {
         return -1;
     }
 
-    private void priv_agb() {
+    private void tickElytraReplace() {
         if (mc.player.isGliding()) {
-            if (!mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA) && this.priv_bgb() != -1) {
+            if (!mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA) && this.findElytraItem() != -1) {
                 ArmorSwapUtil.equipChest(Items.ELYTRA);
             }
         } else if (mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)
             && mc.player.isOnGround()
             && mc.player.getVelocity().horizontalLengthSquared() < 1.0E-4) {
-            int i = this.priv_tgb();
-            if (i != -1) {
-                ArmorSwapUtil.swapIntoArmorHandler(i < 9 ? i + 36 : i, 6);
+            int elytraSlot = this.findElytraSlot();
+            if (elytraSlot != -1) {
+                ArmorSwapUtil.swapIntoArmorHandler(elytraSlot < 9 ? elytraSlot + 36 : elytraSlot, 6);
             }
         }
     }
 
-    private int priv_bgb() {
+    private int findElytraItem() {
         for (int i = 0; i < 36; i++) {
             if (mc.player.getInventory().getStack(i).isOf(Items.ELYTRA)) {
                 return i;
@@ -162,26 +162,26 @@ public class AutoArmor extends Module {
         return -1;
     }
 
-    private float priv_dgb(ItemStack var1) {
-        return var1.isEmpty() ? 0.0F : (float)(var1.getMaxDamage() - var1.getDamage());
+    private float remainingDurability(ItemStack equippedStack) {
+        return equippedStack.isEmpty() ? 0.0F : (float)(equippedStack.getMaxDamage() - equippedStack.getDamage());
     }
 
-    private boolean priv_kgb(ItemStack var1) {
-        return !var1.isEmpty() && var1.getMaxDamage() > 0 && (float)(var1.getMaxDamage() - var1.getDamage()) < 41.0F;
+    private boolean isAlmostBroken(ItemStack equippedStack) {
+        return !equippedStack.isEmpty() && equippedStack.getMaxDamage() > 0 && (float)(equippedStack.getMaxDamage() - equippedStack.getDamage()) < 41.0F;
     }
 
-    private boolean priv_cgb(int var1) {
-        EquipmentSlot equipmentslot = EQUIPMENT_SLOTS[var1];
-        ItemStack itemstack = mc.player.getEquippedStack(equipmentslot);
-        boolean flag = this.priv_kgb(itemstack);
-        float f = flag ? this.priv_dgb(itemstack) + 20.0F : this.priv_qgb(itemstack);
+    private boolean equipBest(int var1) {
+        EquipmentSlot equipmentSlot = EQUIPMENT_SLOTS[var1];
+        ItemStack equippedStack = mc.player.getEquippedStack(equipmentSlot);
+        boolean isAlmostBroken = this.isAlmostBroken(equippedStack);
+        float f = isAlmostBroken ? this.remainingDurability(equippedStack) + 20.0F : this.armorScore(equippedStack);
         int i = -1;
         int j = -1;
 
         for (int k = 0; k < 36; k++) {
-            ItemStack itemstack1 = mc.player.getInventory().getStack(k);
-            if (this.priv_jgb(itemstack1, equipmentslot)) {
-                float f1 = flag ? this.priv_dgb(itemstack1) : this.priv_qgb(itemstack1);
+            ItemStack stack = mc.player.getInventory().getStack(k);
+            if (this.isBetterArmor(stack, equipmentSlot)) {
+                float f1 = isAlmostBroken ? this.remainingDurability(stack) : this.armorScore(stack);
                 if (f1 > f) {
                     f = f1;
                     i = k;
@@ -189,12 +189,12 @@ public class AutoArmor extends Module {
                 }
             }
 
-            BundleContentsComponent bundlecontentscomponent = (BundleContentsComponent)itemstack1.get(DataComponentTypes.BUNDLE_CONTENTS);
-            if (bundlecontentscomponent != null) {
-                for (int l = 0; l < bundlecontentscomponent.size(); l++) {
-                    ItemStack itemstack2 = bundlecontentscomponent.get(l);
-                    if (this.priv_jgb(itemstack2, equipmentslot)) {
-                        float f2 = flag ? this.priv_dgb(itemstack2) : this.priv_qgb(itemstack2);
+            BundleContentsComponent bundleContentsComponent = (BundleContentsComponent)stack.get(DataComponentTypes.BUNDLE_CONTENTS);
+            if (bundleContentsComponent != null) {
+                for (int l = 0; l < bundleContentsComponent.size(); l++) {
+                    ItemStack stack2 = bundleContentsComponent.get(l);
+                    if (this.isBetterArmor(stack2, equipmentSlot)) {
+                        float f2 = isAlmostBroken ? this.remainingDurability(stack2) : this.armorScore(stack2);
                         if (f2 > f) {
                             f = f2;
                             i = k;
@@ -234,7 +234,7 @@ public class AutoArmor extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null
             && mc.world != null
             && mc.interactionManager != null
@@ -242,15 +242,15 @@ public class AutoArmor extends Module {
             && (!this.onlyPvp.getValue() || ServerUtil.isPvp())) {
             boolean flag = false;
 
-            for (EquipmentSlot equipmentslot : EQUIPMENT_SLOTS) {
-                if (this.priv_kgb(mc.player.getEquippedStack(equipmentslot))) {
+            for (EquipmentSlot equipmentSlot : EQUIPMENT_SLOTS) {
+                if (this.isAlmostBroken(mc.player.getEquippedStack(equipmentSlot))) {
                     flag = true;
                     break;
                 }
             }
 
             if (!flag) {
-                if (!this.cooldownTimer.finished((double)this.delay.getValue().floatValue())) {
+                if (!this.cooldownTimer21.finished((double)this.delay.getValue().floatValue())) {
                     return;
                 }
 
@@ -261,17 +261,17 @@ public class AutoArmor extends Module {
 
             boolean flag1 = false;
             if (this.randomOrder.getValue()) {
-                Collections.shuffle(this.list);
+                Collections.shuffle(this.list6);
             } else {
-                this.list.sort(null);
+                this.list6.sort(null);
             }
 
-            for (int i : this.list) {
+            for (int i : this.list6) {
                 if (!this.autoElytra.getValue()
                     || i != 1
                     || !mc.player.isGliding() && !mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
-                    if (this.priv_cgb(i)) {
-                        this.cooldownTimer.reset();
+                    if (this.equipBest(i)) {
+                        this.cooldownTimer21.reset();
                         return;
                     }
                 } else {
@@ -280,7 +280,7 @@ public class AutoArmor extends Module {
             }
 
             if (flag1) {
-                this.priv_agb();
+                this.tickElytraReplace();
             }
         }
     }
@@ -293,6 +293,6 @@ public class AutoArmor extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        this.cooldownTimer.reset();
+        this.cooldownTimer21.reset();
     }
 }

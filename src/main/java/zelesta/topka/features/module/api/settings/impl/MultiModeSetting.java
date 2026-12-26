@@ -16,51 +16,51 @@ import zelesta.topka.other.utils.animation.EasedAnimation;
 
 @Environment(EnvType.CLIENT)
 public class MultiModeSetting extends Setting<Map<String, BooleanSetting>> {
-    private final Map<String, BooleanSetting> map = new LinkedHashMap<>();
+    private final Map<String, BooleanSetting> map2 = new LinkedHashMap<>();
     public EasedAnimation animation = new EasedAnimation();
     public Animation expandAnimation = new DecelerateAnimation(300, 1.0);
     public boolean opened = true;
 
     public String getNames() {
-        ArrayList arraylist = new ArrayList();
+        ArrayList list = new ArrayList();
 
-        for (BooleanSetting booleansetting : this.getValues()) {
-            if (booleansetting.getValue()) {
-                arraylist.add(booleansetting.getName());
+        for (BooleanSetting booleanSetting : this.getValues()) {
+            if (booleanSetting.getValue()) {
+                list.add(booleanSetting.getName());
             }
         }
 
-        return String.join(", ", arraylist);
+        return String.join(", ", list);
     }
 
-    public MultiModeSetting(Module var1, String var2, BooleanSetting... var3) {
-        super(var1, var2, new LinkedHashMap<>());
+    public MultiModeSetting(Module parent, String name, BooleanSetting... booleanSettings) {
+        super(parent, name, new LinkedHashMap<>());
 
-        for (BooleanSetting booleansetting : var3) {
-            this.getValue().put(booleansetting.getName().toLowerCase(), booleansetting);
-            this.map.put(booleansetting.getName().toLowerCase(), booleansetting);
+        for (BooleanSetting booleanSetting : booleanSettings) {
+            this.getValue().put(booleanSetting.getName().toLowerCase(), booleanSetting);
+            this.map2.put(booleanSetting.getName().toLowerCase(), booleanSetting);
         }
     }
 
-    public boolean getValue(String var1) {
-        BooleanSetting booleansetting = this.get(var1);
-        return booleansetting != null && booleansetting.getValue() && this.getVisible().get();
+    public boolean getValue(String label) {
+        BooleanSetting booleanSetting = this.get(label);
+        return booleanSetting != null && booleanSetting.getValue() && this.getVisible().get();
     }
 
-    public BooleanSetting get(String var1) {
-        return this.map.get(var1.toLowerCase());
+    public BooleanSetting get(String label) {
+        return this.map2.get(label.toLowerCase());
     }
 
     public Animation getExpandAnimation() {
         return this.expandAnimation;
     }
 
-    public MultiModeSetting onSetVisible(Runnable var1) {
-        return (MultiModeSetting)super.onSetVisible(var1);
+    public MultiModeSetting onSetVisible(Runnable onSetVisible) {
+        return (MultiModeSetting)super.onSetVisible(onSetVisible);
     }
 
-    public MultiModeSetting setVisible(Supplier<Boolean> var1) {
-        return (MultiModeSetting)super.setVisible(var1);
+    public MultiModeSetting setVisible(Supplier<Boolean> visible) {
+        return (MultiModeSetting)super.setVisible(visible);
     }
 
     @Override
@@ -74,8 +74,8 @@ public class MultiModeSetting extends Setting<Map<String, BooleanSetting>> {
     }
 
     public boolean isAnyTrue() {
-        for (BooleanSetting booleansetting : this.map.values()) {
-            if (booleansetting.getValue()) {
+        for (BooleanSetting booleanSetting : this.map2.values()) {
+            if (booleanSetting.getValue()) {
                 return true;
             }
         }
@@ -83,8 +83,8 @@ public class MultiModeSetting extends Setting<Map<String, BooleanSetting>> {
         return false;
     }
 
-    public MultiModeSetting onAction(Runnable var1) {
-        return (MultiModeSetting)super.onAction(var1);
+    public MultiModeSetting onAction(Runnable onAction) {
+        return (MultiModeSetting)super.onAction(onAction);
     }
 
     public Collection<BooleanSetting> getValues() {

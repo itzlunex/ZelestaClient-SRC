@@ -20,11 +20,11 @@ public abstract class TabManagerMixin {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$fadeInTab(Tab var1, boolean var2, CallbackInfo var3) {
+    private void zelesta$fadeInTab(Tab tab, boolean var2, CallbackInfo ci) {
         if (VanillaScreenRestyle.styled()) {
-            ArrayList arraylist = new ArrayList();
-            var1.forEachChild(arraylist::add);
-            FadeAnimation.fadeIn(arraylist);
+            ArrayList list = new ArrayList();
+            tab.forEachChild(list::add);
+            FadeAnimation.fadeIn(list);
         }
     }
 }

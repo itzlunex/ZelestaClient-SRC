@@ -25,73 +25,73 @@ public class AutoRespawn extends Module {
     private final NumberSetting delay = new NumberSetting(this, "Delay", 500.0F, 0.0F, 3000.0F, 50.0F);
     private final BooleanSetting disableAttackAura = new BooleanSetting(this, "Disable Attack Aura", false);
     private final StringSetting commandAfterRespawn = new StringSetting(this, "Command after respawn", "");
-    private final LegacyTimer legacyTimer = new LegacyTimer();
-    private boolean flag;
-    private boolean flag2;
-    private boolean flag3;
+    private final LegacyTimer legacyTimer6 = new LegacyTimer();
+    private boolean flag107;
+    private boolean flag108;
+    private boolean flag109;
 
     public static AutoRespawn get() {
         return Modules.get(AutoRespawn.class);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
             if (mc.player.isAlive()) {
-                if (this.flag && this.flag2) {
-                    this.flag = false;
-                    this.flag2 = false;
-                    String s = this.commandAfterRespawn.getValue().trim();
-                    if (!s.isEmpty()) {
-                        this.flag3 = true;
+                if (this.flag107 && this.flag108) {
+                    this.flag107 = false;
+                    this.flag108 = false;
+                    String commandAfterRespawn = this.commandAfterRespawn.getValue().trim();
+                    if (!commandAfterRespawn.isEmpty()) {
+                        this.flag109 = true;
                     }
 
                     if (this.disableAttackAura.getValue()) {
-                        AttackAura attackaura = AttackAura.get();
-                        if (attackaura != null && attackaura.isEnabled()) {
-                            attackaura.setEnabled(false);
+                        AttackAura attackAura = AttackAura.get();
+                        if (attackAura != null && attackAura.isEnabled()) {
+                            attackAura.setEnabled(false);
                         }
                     }
                 } else {
-                    this.flag = false;
-                    this.flag2 = false;
+                    this.flag107 = false;
+                    this.flag108 = false;
                 }
-            } else if (!this.flag) {
-                this.flag = true;
-                this.flag2 = false;
-                this.legacyTimer.reset();
-            } else if (!this.flag2 && this.legacyTimer.isReached(this.delay.getValue().longValue()) || this.flag2 && this.legacyTimer.isReached(1000L)) {
+            } else if (!this.flag107) {
+                this.flag107 = true;
+                this.flag108 = false;
+                this.legacyTimer6.reset();
+            } else if (!this.flag108 && this.legacyTimer6.isReached(this.delay.getValue().longValue()) || this.flag108 && this.legacyTimer6.isReached(1000L)) {
                 mc.player.requestRespawn();
-                this.flag2 = true;
-                this.legacyTimer.reset();
+                this.flag108 = true;
+                this.legacyTimer6.reset();
             }
 
-            if (this.flag3 && mc.player.isAlive() && mc.player.networkHandler != null) {
-                this.flag3 = false;
-                String s1 = this.commandAfterRespawn.getValue().trim();
-                if (s1.startsWith("/")) {
-                    mc.player.networkHandler.sendChatCommand(s1.substring(1));
+            if (this.flag109 && mc.player.isAlive() && mc.player.networkHandler != null) {
+                this.flag109 = false;
+                String commandAfterRespawn = this.commandAfterRespawn.getValue().trim();
+                if (commandAfterRespawn.startsWith("/")) {
+                    mc.player.networkHandler.sendChatCommand(commandAfterRespawn.substring(1));
                 } else {
-                    mc.player.networkHandler.sendChatMessage(s1);
+                    mc.player.networkHandler.sendChatMessage(commandAfterRespawn);
                 }
             }
         } else {
-            this.flag = false;
-            this.flag2 = false;
+            this.flag107 = false;
+            this.flag108 = false;
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.flag = false;
-        this.flag2 = false;
-        this.flag3 = false;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.flag107 = false;
+        this.flag108 = false;
+        this.flag109 = false;
     }
 
     @Override
     public void onDisable() {
-        this.flag = false;
-        this.flag2 = false;
-        this.flag3 = false;
+        this.flag107 = false;
+        this.flag108 = false;
+        this.flag109 = false;
     }
 }

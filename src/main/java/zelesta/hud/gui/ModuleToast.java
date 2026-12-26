@@ -20,27 +20,27 @@ public final class ModuleToast {
     private static final Spring SPRING = new Spring(0.0, 0.42, 0.78);
     private static final Spring SPRING_2 = new Spring(0.0, 0.5, 0.66);
     private static ModuleToast.Data_ar dataAr;
-    private static ModuleToast.Mode_as modeAs = ModuleToast.Mode_as.IDLE;
+    private static ModuleToast.Mode_as idle = ModuleToast.Mode_as.IDLE;
     private static long longValue;
 
     private ModuleToast() {
     }
 
-    public static void render(DrawContext var0) {
+    public static void render(DrawContext penalizedPathLength) {
     }
 
-    public static void moduleToggled(HudModule var0) {
-        NotificationsHudModule.push(var0.name(), var0.isEnabled());
+    public static void moduleToggled(HudModule hudModule) {
+        NotificationsHudModule.push(hudModule.name(), hudModule.isEnabled());
     }
 
     public static ModuleToast.Shown shown() {
         return null;
     }
 
-    public static void show(ModuleToast.Kind var0, String var1, String var2) {
-        String s = var1 + (var2 != null && !var2.isEmpty() ? " - " + var2 : "");
-        boolean flag = var0 != ModuleToast.Kind.ERROR && var0 != ModuleToast.Kind.WARNING;
-        NotificationsHudModule.push(s, flag);
+    public static void show(ModuleToast.Kind info, String name, String renderer) {
+        String name2 = name + (renderer != null && !renderer.isEmpty() ? " - " + renderer : "");
+        boolean enabled = info != ModuleToast.Kind.ERROR && info != ModuleToast.Kind.WARNING;
+        NotificationsHudModule.push(name2, enabled);
         UiSounds.play(UiSounds.Mode_b.NOTIFY);
     }
 

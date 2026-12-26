@@ -14,25 +14,25 @@ public final class KeyUtil implements IMinecraft {
     private KeyUtil() {
     }
 
-    public static boolean isDown(KeyBinding var0) {
+    public static boolean isDown(KeyBinding sneakKey) {
         try {
-            Key key = InputUtil.fromTranslationKey(var0.getBoundKeyTranslationKey());
-            int i = key.getCode();
-            if (i > 0) {
+            Key key = InputUtil.fromTranslationKey(sneakKey.getBoundKeyTranslationKey());
+            int code = key.getCode();
+            if (code > 0) {
                 if (key.getCategory() == Type.MOUSE) {
-                    return GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), i) == 1;
+                    return GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), code) == 1;
                 }
 
-                return InputUtil.isKeyPressed(mc.getWindow(), i);
+                return InputUtil.isKeyPressed(mc.getWindow(), code);
             }
-        } catch (Exception var3) {
+        } catch (Exception exception) {
         }
 
-        int j = var0.getDefaultKey().getCode();
-        return j > 0 && InputUtil.isKeyPressed(mc.getWindow(), j);
+        int code = sneakKey.getDefaultKey().getCode();
+        return code > 0 && InputUtil.isKeyPressed(mc.getWindow(), code);
     }
 
-    public static void restore(KeyBinding var0) {
-        var0.setPressed(mc.currentScreen == null && isDown(var0));
+    public static void restore(KeyBinding sprintKey) {
+        sprintKey.setPressed(mc.currentScreen == null && isDown(sprintKey));
     }
 }

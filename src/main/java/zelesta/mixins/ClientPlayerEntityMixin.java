@@ -57,7 +57,7 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         method = {"tick"},
         at = {@At("HEAD")}
     )
-    private void onTickHead(CallbackInfo var1) {
+    private void onTickHead(CallbackInfo ci) {
         new UpdateEvent().hook();
     }
 
@@ -67,9 +67,9 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         cancellable = true,
         require = 1
     )
-    private void holdSprintForAura(CallbackInfoReturnable<Boolean> var1) {
+    private void holdSprintForAura(CallbackInfoReturnable<Boolean> cir) {
         if (AttackAura.get().isSprintPaused() || TriggerBot.get().isSprintPaused() || AutoTotem.get().holdsSprint()) {
-            var1.setReturnValue(false);
+            cir.setReturnValue(false);
         }
     }
 
@@ -82,11 +82,11 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         require = 2
     )
     private boolean allowTPAuraSprint(boolean var1) {
-        ClientPlayerEntity clientplayerentity = (ClientPlayerEntity)(Object)this;
+        ClientPlayerEntity player = (ClientPlayerEntity)(Object)this;
         return var1
             || (Speed.isTPAuraActive() || Speed.holdsNcpSprint())
-                && clientplayerentity.input.playerInput.sprint()
-                && clientplayerentity.input.getMovementInput().lengthSquared() > 0.0F;
+                && player.input.playerInput.sprint()
+                && player.input.getMovementInput().lengthSquared() > 0.0F;
     }
 
     @Inject(
@@ -94,7 +94,7 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         at = {@At("HEAD")},
         require = 1
     )
-    private void clearTPAuraAutoJump(CallbackInfo var1) {
+    private void clearTPAuraAutoJump(CallbackInfo ci) {
         if (Speed.isTPAuraActive()) {
             this.ticksToNextAutoJump = 0;
         }
@@ -103,8 +103,8 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
     @Shadow
     public abstract boolean isUsingItem();
 
-    public ClientPlayerEntityMixin(ClientWorld var1, GameProfile var2) {
-        super(var1, var2);
+    public ClientPlayerEntityMixin(ClientWorld world, GameProfile gameProfile) {
+        super(world, gameProfile);
     }
 
     @Inject(
@@ -113,12 +113,12 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         cancellable = true,
         require = 1
     )
-    private void zelesta$itemUseSpeedMultiplier(CallbackInfoReturnable<Float> var1) {
+    private void zelesta$itemUseSpeedMultiplier(CallbackInfoReturnable<Float> cir) {
         if (this.isUsingItem() && !this.hasVehicle()) {
-            UseItemEvent useitemevent = new UseItemEvent((byte)1);
-            useitemevent.hook();
-            if (useitemevent.isCancelled() && useitemevent.getSpeedMultiplier() != var1.getReturnValueF()) {
-                var1.setReturnValue(useitemevent.getSpeedMultiplier());
+            UseItemEvent useItemEvent = new UseItemEvent((byte)1);
+            useItemEvent.hook();
+            if (useItemEvent.isCancelled() && useItemEvent.getSpeedMultiplier() != cir.getReturnValueF()) {
+                cir.setReturnValue(useItemEvent.getSpeedMultiplier());
             }
         }
     }
@@ -127,10 +127,10 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         method = {"tickMovementInput"},
         at = {@At("TAIL")}
     )
-    private void fixCameraRenderAngles(CallbackInfo var1) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.player != null && minecraftclient.player == (Object)this) {
-            Camera camera = minecraftclient.gameRenderer.getCamera();
+    private void fixCameraRenderAngles(CallbackInfo ci) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && client.player == (Object)this) {
+            Camera camera = client.gameRenderer.getCamera();
             this.renderPitch = this.lastRenderPitch + (camera.getPitch() - this.lastRenderPitch) * 0.5F;
             this.renderYaw = this.lastRenderYaw + (camera.getYaw() - this.lastRenderYaw) * 0.5F;
         }
@@ -141,15 +141,15 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void preMotion(CallbackInfo var1) {
+    private void preMotion(CallbackInfo ci) {
         this.zelesta$grimSilentRotation = null;
         AttackAura.get().refreshHvHRotationAfterMovement();
-        MotionEvent motionevent = new MotionEvent(
+        MotionEvent motionEvent = new MotionEvent(
             this.getX(), this.getY(), this.getZ(), (double)this.getYaw(1.0F), (double)this.getPitch(1.0F), this.isOnGround()
         );
-        motionevent.hook();
-        if (motionevent.isCancelled()) {
-            var1.cancel();
+        motionEvent.hook();
+        if (motionEvent.isCancelled()) {
+            ci.cancel();
         } else {
             this.zelesta$grimSilentRotation = AttackAura.get().grimSilentMovementRotation();
         }
@@ -183,7 +183,7 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         method = {"sendMovementPackets"},
         at = {@At("TAIL")}
     )
-    private void postMotion(CallbackInfo var1) {
+    private void postMotion(CallbackInfo ci) {
         this.zelesta$grimSilentRotation = null;
     }
 
@@ -192,15 +192,15 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         at = {@At("HEAD")},
         cancellable = true
     )
-    public void pushOutOfBlocks(double var1, double var3, CallbackInfo var5) {
-        NoPush nopush = Client.get().moduleManager().get(NoPush.class);
-        if (nopush != null && nopush.block.getValue() && nopush.isEnabled()) {
-            var5.cancel();
+    public void pushOutOfBlocks(double var1, double var3, CallbackInfo ci) {
+        NoPush noPush = Client.get().moduleManager().get(NoPush.class);
+        if (noPush != null && noPush.block.getValue() && noPush.isEnabled()) {
+            ci.cancel();
         }
     }
 
     @Shadow
-    protected abstract void autoJump(float var1, float var2);
+    protected abstract void autoJump(float deltaX, float deltaZ);
 
     @Inject(
         method = {"move"},
@@ -210,17 +210,17 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         )},
         cancellable = true
     )
-    public void onMoveHook(MovementType var1, Vec3d var2, CallbackInfo var3) {
-        MoveEvent moveevent = new MoveEvent(var1, var2);
-        moveevent.hook();
-        double d0 = this.getX();
-        double d1 = this.getZ();
-        super.move(var1, moveevent.getMovement());
+    public void onMoveHook(MovementType movementType, Vec3d movement, CallbackInfo ci) {
+        MoveEvent moveEvent = new MoveEvent(movementType, movement);
+        moveEvent.hook();
+        double x = this.getX();
+        double z = this.getZ();
+        super.move(movementType, moveEvent.getMovement());
         if (!Speed.isTPAuraActive()) {
-            this.autoJump((float)(this.getX() - d0), (float)(this.getZ() - d1));
+            this.autoJump((float)(this.getX() - x), (float)(this.getZ() - z));
         }
 
-        var3.cancel();
+        ci.cancel();
     }
 
     @WrapOperation(
@@ -231,9 +231,9 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         )}
     )
     private static EntityHitResult wrapCrosshairRaycast(
-        Entity var0, Vec3d var1, Vec3d var2, Box var3, Predicate<Entity> var4, double var5, Operation<EntityHitResult> var7
+        Entity entity, Vec3d vec, Vec3d vec2, Box box, Predicate<Entity> predicate, double var5, Operation<EntityHitResult> operation
     ) {
-        Predicate<Entity> predicate = var1x -> var4.test(var1x) && !AntiTrap.shouldIgnore(var1x);
-        return (EntityHitResult)var7.call(new Object[]{var0, var1, var2, var3, predicate, var5});
+        Predicate<Entity> predicate2 = target -> predicate.test(target) && !AntiTrap.shouldIgnore(target);
+        return (EntityHitResult)operation.call(new Object[]{entity, vec, vec2, box, predicate2, var5});
     }
 }

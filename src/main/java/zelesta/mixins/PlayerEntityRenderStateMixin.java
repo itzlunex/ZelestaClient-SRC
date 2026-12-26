@@ -41,10 +41,10 @@ public class PlayerEntityRenderStateMixin implements EmoteState {
     }
 
     @Override
-    public void stampEmote(Emote var1, float var2, float var3, boolean var4) {
-        this.stampedEmote = var1;
-        this.stampedTime = var2;
-        this.stampedWeight = var3;
-        this.stampedPreview = var4;
+    public void stampEmote(Emote stampedEmote, float stampedTime, float stampedWeight, boolean stampedPreview) {
+        this.stampedEmote = stampedEmote;
+        this.stampedTime = stampedTime;
+        this.stampedWeight = stampedWeight;
+        this.stampedPreview = stampedPreview;
     }
 }

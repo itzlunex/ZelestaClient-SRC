@@ -10,16 +10,16 @@ public abstract class Animation {
     public double endPoint;
     public Direction direction;
 
-    public Animation(int var1, double var2) {
-        this.duration = var1;
-        this.endPoint = var2;
+    public Animation(int duration, double endPoint) {
+        this.duration = duration;
+        this.endPoint = endPoint;
         this.direction = Direction.FORWARDS;
     }
 
-    public Animation(int var1, double var2, Direction var4) {
-        this.duration = var1;
-        this.endPoint = var2;
-        this.direction = var4;
+    public Animation(int duration, double endPoint, Direction direction) {
+        this.duration = duration;
+        this.endPoint = endPoint;
+        this.direction = direction;
     }
 
     public void reset() {
@@ -30,8 +30,8 @@ public abstract class Animation {
         return this.timerUtil.hasReached((double)this.duration);
     }
 
-    public boolean finished(Direction var1) {
-        return this.isDone() && this.direction.equals(var1);
+    public boolean finished(Direction direction) {
+        return this.isDone() && this.direction.equals(direction);
     }
 
     public Direction getDirection() {
@@ -48,8 +48,8 @@ public abstract class Animation {
         } else if (this.isDone()) {
             return 0.0F;
         } else if (this.correctOutput()) {
-            double d0 = (double)Math.min((long)this.duration, Math.max(0L, (long)this.duration - this.timerUtil.getTimePassed()));
-            return (float)(this.getEquation(d0) * this.endPoint);
+            double timePassed = (double)Math.min((long)this.duration, Math.max(0L, (long)this.duration - this.timerUtil.getTimePassed()));
+            return (float)(this.getEquation(timePassed) * this.endPoint);
         } else {
             return (float)((1.0 - this.getEquation((double)this.timerUtil.getTimePassed())) * this.endPoint);
         }
@@ -59,15 +59,15 @@ public abstract class Animation {
         this.setDirection(this.direction.opposite());
     }
 
-    public void setEndPoint(double var1) {
-        this.endPoint = var1;
+    public void setEndPoint(double endPoint) {
+        this.endPoint = endPoint;
     }
 
     public boolean correctOutput() {
         return false;
     }
 
-    public abstract double getEquation(double var1);
+    public abstract double getEquation(double timePassed);
 
     public double getEndPoint() {
         return this.endPoint;
@@ -77,14 +77,14 @@ public abstract class Animation {
         return 1.0 - (double)this.timerUtil.getTimePassed() / (double)this.duration * this.endPoint;
     }
 
-    public void setDirection(Direction var1) {
-        if (this.direction != var1) {
-            this.direction = var1;
+    public void setDirection(Direction direction) {
+        if (this.direction != direction) {
+            this.direction = direction;
             this.timerUtil.setTime(System.currentTimeMillis() - ((long)this.duration - Math.min((long)this.duration, this.timerUtil.getTimePassed())));
         }
     }
 
-    public void setDuration(int var1) {
-        this.duration = var1;
+    public void setDuration(int duration) {
+        this.duration = duration;
     }
 }

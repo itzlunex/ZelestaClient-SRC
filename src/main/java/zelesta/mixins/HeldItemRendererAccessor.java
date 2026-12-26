@@ -14,5 +14,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin({HeldItemRenderer.class})
 public interface HeldItemRendererAccessor {
     @Invoker("applyEatOrDrinkTransformation")
-    void zelesta$applyEatOrDrinkTransformation(MatrixStack var1, float var2, Arm var3, ItemStack var4, PlayerEntity var5);
+    void zelesta$applyEatOrDrinkTransformation(MatrixStack matrices, float tickProgress, Arm opposite, ItemStack stackInHand, PlayerEntity player);
 }

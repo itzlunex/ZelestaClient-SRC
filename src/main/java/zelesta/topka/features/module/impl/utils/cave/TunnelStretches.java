@@ -23,7 +23,7 @@ public final class TunnelStretches {
     private boolean[] flags2 = new boolean[16384];
     private int stretches;
     private OpenSpace openSpace;
-    private boolean flag;
+    private boolean compared;
     private double doubleValue;
     private double doubleValue2;
     private double doubleValue3;
@@ -36,50 +36,50 @@ public final class TunnelStretches {
     private final boolean[] flags3 = new boolean[801];
     private final double[] doubleValues4 = new double[801];
 
-    public List<TunnelStretches.Tunnel> find(OpenSpace var1, boolean var2, double var3) {
-        this.openSpace = var1;
-        this.flag = var1.compared;
-        this.priv_gnn(var1.compared ? var1.dug : var1.open);
-        boolean flagx = var2 && this.flag;
-        ArrayList arraylist = new ArrayList();
-        int i = var1.wide;
+    public List<TunnelStretches.Tunnel> find(OpenSpace openSpace, boolean narrow, double shortest) {
+        this.openSpace = openSpace;
+        this.compared = openSpace.compared;
+        this.computeRuns(openSpace.compared ? openSpace.dug : openSpace.open);
+        boolean flagx = narrow && this.compared;
+        ArrayList list = new ArrayList();
+        int wide = openSpace.wide;
 
-        for (int j = 0; j < i * i; j++) {
-            if ((j % i + j / i & 1) == 0) {
+        for (int j = 0; j < wide * wide; j++) {
+            if ((j % wide + j / wide & 1) == 0) {
                 for (int k = this.intValues[j]; k < this.intValues[j + 1]; k++) {
                     if (!this.flags[k] && !this.flags2[k] && this.fields2[k] >= (flagx ? 2 : 3)) {
-                        TunnelStretches.Inner_np tunnelstretches$inner_np = this.priv_wnn(j % i, j / i, k, flagx);
-                        if (tunnelstretches$inner_np != null) {
-                            this.priv_bno(tunnelstretches$inner_np);
-                            arraylist.add(tunnelstretches$inner_np);
+                        TunnelStretches.Inner_np inner = this.traceStretch(j % wide, j / wide, k, flagx);
+                        if (inner != null) {
+                            this.markStretch(inner);
+                            list.add(inner);
                         } else {
-                            this.priv_onn(j % i, j / i, this.fields[k]);
+                            this.markAround(j % wide, j / wide, this.fields[k]);
                         }
                     }
                 }
             }
         }
 
-        List<TunnelStretches.Tunnel> list = this.priv_tno(arraylist, var3);
-        if (!var1.veiled) {
-            return list;
+        List<TunnelStretches.Tunnel> list2 = this.linkStretches(list, shortest);
+        if (!openSpace.veiled) {
+            return list2;
         } else {
-            ArrayList arraylist1 = new ArrayList();
+            ArrayList list3 = new ArrayList();
 
-            for (TunnelStretches.Tunnel tunnelstretches$tunnel : list) {
-                if (var1.bare(tunnelstretches$tunnel.light()) < 0.3) {
-                    arraylist1.add(tunnelstretches$tunnel);
+            for (TunnelStretches.Tunnel tunnel : list2) {
+                if (openSpace.bare(tunnel.light()) < 0.3) {
+                    list3.add(tunnel);
                 }
             }
 
-            return arraylist1;
+            return list3;
         }
     }
 
-    private int priv_pnn(int var1, int var2, double var3, double var5) {
-        int i = this.openSpace.wide;
-        if (var1 >= 0 && var2 >= 0 && var1 < i && var2 < i) {
-            int j = var2 * i + var1;
+    private int floorIndexAt(int var1, int var2, double var3, double var5) {
+        int wide = this.openSpace.wide;
+        if (var1 >= 0 && var2 >= 0 && var1 < wide && var2 < wide) {
+            int j = var2 * wide + var1;
             int k = -1;
 
             for (int l = this.intValues[j]; l < this.intValues[j + 1]; l++) {
@@ -96,21 +96,21 @@ public final class TunnelStretches {
         }
     }
 
-    private void priv_mnn(int var1) {
-        int i = 400 + var1;
+    private void recordSample(int from) {
+        int i = 400 + from;
         this.doubleValues[i] = (this.doubleValue + this.doubleValue2) / 2.0;
         this.doubleValues3[i] = this.doubleValue2 - this.doubleValue + 0.5;
         this.doubleValues2[i] = this.doubleValue3;
     }
 
-    private int priv_lnn(TunnelStretches.Inner_np var1, int var2, boolean var3) {
+    private int countMatching(TunnelStretches.Inner_np inner, int var2, boolean var3) {
         int i = 0;
         int j = 0;
 
         for (int k = 0; k <= 400; k++) {
             int l = 400 + k * var2;
-            this.flags3[l] = this.priv_nnn(var1, (double)(k * var2), var3);
-            this.priv_mnn(k * var2);
+            this.flags3[l] = this.sampleAt(inner, (double)(k * var2), var3);
+            this.recordSample(k * var2);
             if (this.flags3[l]) {
                 i = k;
                 j = 0;
@@ -122,7 +122,7 @@ public final class TunnelStretches {
         return i;
     }
 
-    private boolean priv_aann(TunnelStretches.Inner_np var1) {
+    private boolean fitCenterLine(TunnelStretches.Inner_np inner) {
         double d0 = 0.0;
         double d1 = 0.0;
         double d2 = 0.0;
@@ -131,16 +131,16 @@ public final class TunnelStretches {
         double d5 = 0.0;
         double d6 = 0.0;
 
-        for (int i = var1.from; i <= var1.to; i++) {
-            int j = 400 + i;
+        for (int from = inner.from; from <= inner.to; from++) {
+            int j = 400 + from;
             if (this.flags3[j]) {
                 d0++;
-                d1 += (double)i;
-                d2 += (double)i * (double)i;
+                d1 += (double)from;
+                d2 += (double)from * (double)from;
                 d3 += this.doubleValues[j];
-                d4 += (double)i * this.doubleValues[j];
+                d4 += (double)from * this.doubleValues[j];
                 d5 += this.doubleValues2[j];
-                d6 += (double)i * this.doubleValues2[j];
+                d6 += (double)from * this.doubleValues2[j];
             }
         }
 
@@ -149,31 +149,31 @@ public final class TunnelStretches {
             double d7 = (d4 - d1 * d3 / d0) / d14;
             double d8 = (d3 - d7 * d1) / d0;
             double d9 = (d6 - d1 * d5 / d0) / d14;
-            double d10 = (d5 - d9 * d1) / d0;
-            var1.x = var1.x - var1.uz * d8;
-            var1.z = var1.z + var1.ux * d8;
-            double d11 = var1.ux - var1.uz * d7;
-            double d12 = var1.uz + var1.ux * d7;
-            double d13 = Math.sqrt(d11 * d11 + d12 * d12);
-            var1.ux = d11 / d13;
-            var1.uz = d12 / d13;
-            var1.rise = Math.clamp(d9, -1.2, 1.2);
-            var1.floor = d10;
+            double floor = (d5 - d9 * d1) / d0;
+            inner.x = inner.x - inner.uz * d8;
+            inner.z = inner.z + inner.ux * d8;
+            double d11 = inner.ux - inner.uz * d7;
+            double d12 = inner.uz + inner.ux * d7;
+            double length = Math.sqrt(d11 * d11 + d12 * d12);
+            inner.ux = d11 / length;
+            inner.uz = d12 / length;
+            inner.rise = Math.clamp(d9, -1.2, 1.2);
+            inner.floor = floor;
             return true;
         } else {
             return false;
         }
     }
 
-    private boolean priv_fnn(int var1, int var2, int var3) {
+    private boolean isWallBlocked(int var1, int var2, int var3) {
         return OpenSpace.bit(this.openSpace.solid, var1 * 2, var2 - 1) && OpenSpace.bit(this.openSpace.solid, var1 * 2, var3);
     }
 
-    private boolean priv_bbnn(TunnelStretches.Inner_np var1, boolean var2) {
-        int i = var1.from;
-        int j = var1.to;
+    private boolean trimStretch(TunnelStretches.Inner_np inner, boolean var2) {
+        int from = inner.from;
+        int to = inner.to;
         int k = 0;
-        int l = j - i + 1;
+        int l = to - from + 1;
         if ((double)l < 7.0) {
             return false;
         } else {
@@ -186,24 +186,24 @@ public final class TunnelStretches {
             int k2 = 0;
             double d0 = 0.0;
 
-            for (int l2 = i; l2 <= j; l2++) {
-                int i3 = 400 + l2;
-                this.flags3[i3] = this.priv_nnn(var1, (double)l2, var2);
-                this.priv_mnn(l2);
+            for (int from2 = from; from2 <= to; from2++) {
+                int i3 = 400 + from2;
+                this.flags3[i3] = this.sampleAt(inner, (double)from2, var2);
+                this.recordSample(from2);
                 if (this.flags3[i3]) {
                     this.doubleValues4[k++] = this.doubleValues3[i3];
                     i1 += this.intValue >= 3 ? 1 : 0;
                     k2 += this.flag2 && Math.abs(this.doubleValues[i3]) <= 1.0 ? 1 : 0;
                     d0 += Math.abs(this.doubleValues[i3]);
-                    double d1 = var1.x + var1.ux * (double)l2;
-                    double d2 = var1.z + var1.uz * (double)l2;
+                    double d1 = inner.x + inner.ux * (double)from2;
+                    double d2 = inner.z + inner.uz * (double)from2;
                     int k3 = (int)Math.round(this.doubleValue3);
-                    j1 += (this.priv_ano(d1, d2, var1, this.doubleValue - 1.0, k3) ? 1 : 0)
-                        + (this.priv_ano(d1, d2, var1, this.doubleValue2 + 1.0, k3) ? 1 : 0);
+                    j1 += (this.isSolidAt(d1, d2, inner, this.doubleValue - 1.0, k3) ? 1 : 0)
+                        + (this.isSolidAt(d1, d2, inner, this.doubleValue2 + 1.0, k3) ? 1 : 0);
                     double d3 = this.doubleValues[i3];
-                    int l3 = (int)Math.floor(d1 - var1.uz * d3);
-                    int i4 = (int)Math.floor(d2 + var1.ux * d3);
-                    int j4 = this.priv_pnn(l3, i4, this.doubleValue3, 2.5);
+                    int l3 = (int)Math.floor(d1 - inner.uz * d3);
+                    int i4 = (int)Math.floor(d2 + inner.ux * d3);
+                    int j4 = this.floorIndexAt(l3, i4, this.doubleValue3, 2.5);
                     if (j4 >= 0) {
                         int k4 = this.fields[j4] + this.fields2[j4];
                         k1 += this.openSpace.is(this.openSpace.solid, l3, this.fields[j4] - 1, i4) && this.openSpace.is(this.openSpace.solid, l3, k4, i4)
@@ -216,8 +216,8 @@ public final class TunnelStretches {
                         double d4 = l5 == 0
                             ? this.doubleValue - 0.8
                             : (l5 == 1 ? this.doubleValue2 + 0.8 : (l5 == 2 ? this.doubleValue : (l5 == 3 ? this.doubleValue2 : d3)));
-                        int l4 = (int)Math.floor(d1 - var1.uz * d4);
-                        int i5 = (int)Math.floor(d2 + var1.ux * d4);
+                        int l4 = (int)Math.floor(d1 - inner.uz * d4);
+                        int i5 = (int)Math.floor(d2 + inner.ux * d4);
 
                         for (int j5 = k3 - 1; j5 <= k3 + 3; j5++) {
                             if (this.openSpace.is(this.openSpace.solid, l4, j5, i5)) {
@@ -231,25 +231,25 @@ public final class TunnelStretches {
 
             if (k >= 5 && !((double)k < 0.78 * (double)l) && !((double)j2 > 0.5 * (double)k)) {
                 Arrays.sort(this.doubleValues4, 0, k);
-                double d5 = this.doubleValues4[k / 2];
+                double width = this.doubleValues4[k / 2];
                 int k5 = 0;
 
                 for (int j3 = 0; j3 < k; j3++) {
-                    k5 += Math.abs(this.doubleValues4[j3] - d5) <= 1.1 ? 1 : 0;
+                    k5 += Math.abs(this.doubleValues4[j3] - width) <= 1.1 ? 1 : 0;
                 }
 
-                var1.width = d5;
-                var1.drill = d5 >= 3.0 * Math.max(Math.abs(var1.ux), Math.abs(var1.uz)) - 0.45 && (double)i1 >= 0.75 * (double)k;
-                if ((double)l < 7.0 + d5 || d0 / (double)k > 0.8) {
+                inner.width = width;
+                inner.drill = width >= 3.0 * Math.max(Math.abs(inner.ux), Math.abs(inner.uz)) - 0.45 && (double)i1 >= 0.75 * (double)k;
+                if ((double)l < 7.0 + width || d0 / (double)k > 0.8) {
                     return false;
                 } else if ((double)l1 > 0.45 * (double)k || (double)i2 > 1.2 * (double)k) {
                     return false;
-                } else if (!var1.drill && !var2) {
+                } else if (!inner.drill && !var2) {
                     return false;
                 } else {
-                    return this.flag
+                    return this.compared
                         ? (double)k5 >= 0.62 * (double)k && (double)j1 >= 0.8 * (double)k && (double)k1 >= 0.4 * (double)k
-                        : Math.abs(var1.rise) < 0.03
+                        : Math.abs(inner.rise) < 0.03
                             && l >= 16
                             && (double)k >= 0.9 * (double)l
                             && (double)k2 >= 0.88 * (double)k
@@ -263,19 +263,19 @@ public final class TunnelStretches {
         }
     }
 
-    private boolean priv_nnn(TunnelStretches.Inner_np var1, double var2, boolean var4) {
-        double d0 = var1.x + var1.ux * var2;
-        double d1 = var1.z + var1.uz * var2;
-        double d2 = var1.floor + var1.rise * var2;
+    private boolean sampleAt(TunnelStretches.Inner_np inner, double from, boolean var4) {
+        double d0 = inner.x + inner.ux * from;
+        double d1 = inner.z + inner.uz * from;
+        double d2 = inner.floor + inner.rise * from;
         this.doubleValue = this.doubleValue2 = 0.0;
         this.doubleValue3 = d2;
-        double d3 = 1.3 + Math.abs(var1.rise);
+        double d3 = 1.3 + Math.abs(inner.rise);
         int i = 0;
         int j = -1;
 
         for (int k = 0; k <= 4 && j < 0; k++) {
             i = (k & 1) == 0 ? k / 2 : -(k + 1) / 2;
-            j = this.priv_ynn(d0, d1, var1, i, d2, d3);
+            j = this.floorAtOffset(d0, d1, inner, i, d2, d3);
         }
 
         if (j < 0) {
@@ -290,7 +290,7 @@ public final class TunnelStretches {
             double d4 = (double)this.fields[j];
 
             double d5;
-            for (d5 = 1.0; l - i < 8 && (j = this.priv_ynn(d0, d1, var1, l + 1, d2, d3)) >= 0; d5++) {
+            for (d5 = 1.0; l - i < 8 && (j = this.floorAtOffset(d0, d1, inner, l + 1, d2, d3)) >= 0; d5++) {
                 l++;
                 d4 += (double)this.fields[j];
                 b0 += this.fields2[j];
@@ -299,7 +299,7 @@ public final class TunnelStretches {
                 k1 = Math.max(k1, this.fields2[j]);
             }
 
-            while (i - i2 < 8 && (j = this.priv_ynn(d0, d1, var1, i2 - 1, d2, d3)) >= 0) {
+            while (i - i2 < 8 && (j = this.floorAtOffset(d0, d1, inner, i2 - 1, d2, d3)) >= 0) {
                 i2--;
                 d4 += (double)this.fields[j];
                 b0 += this.fields2[j];
@@ -313,23 +313,23 @@ public final class TunnelStretches {
             this.doubleValue2 = (double)l * 0.5;
             this.doubleValue3 = d4 / d5;
             this.intValue = (int)Math.round((double)b0 / d5);
-            int l1 = Math.abs(var1.rise) > 0.08 ? 1 : 0;
+            int l1 = Math.abs(inner.rise) > 0.08 ? 1 : 0;
             this.flag2 = j1 - i1 <= l1 && k1 <= 3 + l1;
             double d6 = this.doubleValue2 - this.doubleValue + 0.5;
             return d6 <= 6.0 && (var4 || d6 >= 1.5);
         }
     }
 
-    private int priv_ynn(double var1, double var3, TunnelStretches.Inner_np var5, int var6, double var7, double var9) {
+    private int floorAtOffset(double var1, double var3, TunnelStretches.Inner_np inner, int var6, double var7, double var9) {
         double d0 = (double)var6 * 0.5;
-        return this.priv_pnn((int)Math.floor(var1 - var5.uz * d0), (int)Math.floor(var3 + var5.ux * d0), var7, var9);
+        return this.floorIndexAt((int)Math.floor(var1 - inner.uz * d0), (int)Math.floor(var3 + inner.ux * d0), var7, var9);
     }
 
-    private boolean priv_ano(double var1, double var3, TunnelStretches.Inner_np var5, double var6, int var8) {
+    private boolean isSolidAt(double var1, double var3, TunnelStretches.Inner_np inner, double var6, int var8) {
         for (double d0 = 0.0; d0 <= 0.5; d0 += 0.5) {
             double d1 = var6 < 0.0 ? var6 - d0 : var6 + d0;
-            int i = (int)Math.floor(var1 - var5.uz * d1);
-            int j = (int)Math.floor(var3 + var5.ux * d1);
+            int i = (int)Math.floor(var1 - inner.uz * d1);
+            int j = (int)Math.floor(var3 + inner.ux * d1);
             if (this.openSpace.is(this.openSpace.solid, i, var8, j) && this.openSpace.is(this.openSpace.solid, i, var8 + 1, j)) {
                 return true;
             }
@@ -338,102 +338,102 @@ public final class TunnelStretches {
         return false;
     }
 
-    private static int priv_cno(int[] var0, int var1) {
-        while (var0[var1] != var1) {
-            var1 = var0[var1] = var0[var0[var1]];
+    private static int findRoot(int[] var0, int b) {
+        while (var0[b] != b) {
+            b = var0[b] = var0[var0[b]];
         }
 
-        return var1;
+        return b;
     }
 
-    private TunnelStretches.Tunnel priv_jno(List<TunnelStretches.Inner_np> var1, int[][] var2, int var3, boolean var4) {
-        ArrayList arraylist = new ArrayList();
-        Int2IntOpenHashMap int2intopenhashmap = new Int2IntOpenHashMap();
+    private TunnelStretches.Tunnel buildTunnel(List<TunnelStretches.Inner_np> list, int[][] var2, int var3, boolean bFar) {
+        ArrayList list2 = new ArrayList();
+        Int2IntOpenHashMap int2IntOpenHashMap = new Int2IntOpenHashMap();
         double d0 = 0.0;
         double d1 = 0.0;
         double d2 = 0.0;
         double d3 = 0.0;
         double d4 = 0.0;
         double d5 = 0.0;
-        TunnelStretches.Mode_qa tunnelstretches$mode_qa = this.priv_hno(var1.get(var3), var4);
+        TunnelStretches.Mode_qa from = this.endKind(list.get(var3), bFar);
         int i = var3;
 
         while (true) {
-            TunnelStretches.Inner_np tunnelstretches$inner_np = var1.get(i);
-            tunnelstretches$inner_np.used = true;
-            double d6 = tunnelstretches$inner_np.length();
-            d1 += d6;
-            d0 += d6;
-            d2 += tunnelstretches$inner_np.width * d6;
-            d5 += tunnelstretches$inner_np.drill ? d6 : 0.0;
-            double d7 = Math.toDegrees(Math.atan2(Math.abs(tunnelstretches$inner_np.uz), Math.abs(tunnelstretches$inner_np.ux)));
-            d3 += Math.min(d7, 90.0 - d7) * d6;
-            d4 += Math.toDegrees(Math.atan(Math.abs(tunnelstretches$inner_np.rise))) * d6;
-            double[] adouble = new double[]{tunnelstretches$inner_np.endX(var4), tunnelstretches$inner_np.endY(var4), tunnelstretches$inner_np.endZ(var4)};
-            double[] adouble1 = new double[]{tunnelstretches$inner_np.endX(!var4), tunnelstretches$inner_np.endY(!var4), tunnelstretches$inner_np.endZ(!var4)};
-            if (!arraylist.isEmpty()) {
-                double[] adouble2 = (double[])arraylist.get(arraylist.size() - 1);
-                double d8 = Math.sqrt(
+            TunnelStretches.Inner_np inner = list.get(i);
+            inner.used = true;
+            double length = inner.length();
+            d1 += length;
+            d0 += length;
+            d2 += inner.width * length;
+            d5 += inner.drill ? length : 0.0;
+            double angle = Math.toDegrees(Math.atan2(Math.abs(inner.uz), Math.abs(inner.ux)));
+            d3 += Math.min(angle, 90.0 - angle) * length;
+            d4 += Math.toDegrees(Math.atan(Math.abs(inner.rise))) * length;
+            double[] adouble = new double[]{inner.endX(bFar), inner.endY(bFar), inner.endZ(bFar)};
+            double[] adouble1 = new double[]{inner.endX(!bFar), inner.endY(!bFar), inner.endZ(!bFar)};
+            if (!list2.isEmpty()) {
+                double[] adouble2 = (double[])list2.get(list2.size() - 1);
+                double length2 = Math.sqrt(
                     (adouble[0] - adouble2[0]) * (adouble[0] - adouble2[0])
                         + (adouble[1] - adouble2[1]) * (adouble[1] - adouble2[1])
                         + (adouble[2] - adouble2[2]) * (adouble[2] - adouble2[2])
                 );
-                d0 += d8;
-                if (d8 < 5.0) {
+                d0 += length2;
+                if (length2 < 5.0) {
                     for (int k = 0; k < 3; k++) {
                         adouble2[k] = (adouble2[k] + adouble[k]) / 2.0;
                     }
                 } else {
-                    arraylist.add(adouble);
+                    list2.add(adouble);
                 }
             } else {
-                arraylist.add(adouble);
+                list2.add(adouble);
             }
 
-            arraylist.add(adouble1);
-            this.priv_kno(tunnelstretches$inner_np, int2intopenhashmap, d0 - d6, var4);
-            int j1 = var2[i][var4 ? 0 : 1];
+            list2.add(adouble1);
+            this.collectBlocks(inner, int2IntOpenHashMap, d0 - length, bFar);
+            int j1 = var2[i][bFar ? 0 : 1];
             if (j1 < 0) {
-                TunnelStretches.Mode_qa tunnelstretches$mode_qa1 = this.priv_hno(tunnelstretches$inner_np, !var4);
-                int j = arraylist.size();
-                double[] adouble5 = new double[j];
-                double[] adouble3 = new double[j];
-                double[] adouble4 = new double[j];
+                TunnelStretches.Mode_qa to = this.endKind(inner, !bFar);
+                int j = list2.size();
+                double[] x = new double[j];
+                double[] y = new double[j];
+                double[] z = new double[j];
 
                 for (int l = 0; l < j; l++) {
-                    adouble5[l] = (double)this.openSpace.originX + ((double[])arraylist.get(l))[0];
-                    adouble3[l] = (double)this.openSpace.base + ((double[])arraylist.get(l))[1];
-                    adouble4[l] = (double)this.openSpace.originZ + ((double[])arraylist.get(l))[2];
+                    x[l] = (double)this.openSpace.originX + ((double[])list2.get(l))[0];
+                    y[l] = (double)this.openSpace.base + ((double[])list2.get(l))[1];
+                    z[l] = (double)this.openSpace.originZ + ((double[])list2.get(l))[2];
                 }
 
-                int[] aint1 = int2intopenhashmap.keySet().toIntArray();
-                int[] aint = new int[aint1.length];
+                int[] light = int2IntOpenHashMap.keySet().toIntArray();
+                int[] along = new int[light.length];
 
-                for (int i1 = 0; i1 < aint1.length; i1++) {
-                    aint[i1] = int2intopenhashmap.get(aint1[i1]);
+                for (int i1 = 0; i1 < light.length; i1++) {
+                    along[i1] = int2IntOpenHashMap.get(light[i1]);
                 }
 
                 return new TunnelStretches.Tunnel(
-                    adouble5, adouble3, adouble4, d0, d2 / d1, d5 > d1 * 0.4, d3 / d1, d4 / d1, tunnelstretches$mode_qa, tunnelstretches$mode_qa1, aint1, aint
+                    x, y, z, d0, d2 / d1, d5 > d1 * 0.4, d3 / d1, d4 / d1, from, to, light, along
                 );
             }
 
             i = j1 >> 1;
-            var4 = (j1 & 1) != 0;
+            bFar = (j1 & 1) != 0;
         }
     }
 
-    private TunnelStretches.Mode_qa priv_hno(TunnelStretches.Inner_np var1, boolean var2) {
-        int i = var2 ? 1 : -1;
-        int j = var2 ? var1.to : var1.from;
+    private TunnelStretches.Mode_qa endKind(TunnelStretches.Inner_np inner, boolean bFar) {
+        int i = bFar ? 1 : -1;
+        int j = bFar ? inner.to : inner.from;
         int k = 0;
         int l = 0;
 
         for (int i1 = 1; i1 <= 3; i1++) {
             double d0 = (double)j + (double)i * ((double)i1 + 0.5);
-            int j1 = (int)Math.floor(var1.x + var1.ux * d0);
-            int k1 = (int)Math.floor(var1.z + var1.uz * d0);
-            int l1 = (int)Math.round(var1.floor + var1.rise * d0) + 1;
+            int j1 = (int)Math.floor(inner.x + inner.ux * d0);
+            int k1 = (int)Math.floor(inner.z + inner.uz * d0);
+            int l1 = (int)Math.round(inner.floor + inner.rise * d0) + 1;
             if (this.openSpace.is(this.openSpace.solid, j1, l1, k1)) {
                 k++;
             } else if (!this.openSpace.is(this.openSpace.open, j1, l1, k1) && !this.openSpace.is(this.openSpace.lava, j1, l1, k1)) {
@@ -444,21 +444,21 @@ public final class TunnelStretches {
         return k >= 2 ? TunnelStretches.Mode_qa.DEAD : (l >= 2 ? TunnelStretches.Mode_qa.EDGE : TunnelStretches.Mode_qa.OPEN);
     }
 
-    private void priv_kno(TunnelStretches.Inner_np var1, Int2IntOpenHashMap var2, double var3, boolean var5) {
-        double d0 = var1.width / 2.0 + 0.5;
+    private void collectBlocks(TunnelStretches.Inner_np inner, Int2IntOpenHashMap int2IntOpenHashMap, double var3, boolean bFar) {
+        double d0 = inner.width / 2.0 + 0.5;
 
-        for (int i = var1.from; i <= var1.to; i++) {
-            double d1 = var1.x + var1.ux * (double)i;
-            double d2 = var1.z + var1.uz * (double)i;
-            double d3 = var1.floor + var1.rise * (double)i;
+        for (int from = inner.from; from <= inner.to; from++) {
+            double d1 = inner.x + inner.ux * (double)from;
+            double d2 = inner.z + inner.uz * (double)from;
+            double d3 = inner.floor + inner.rise * (double)from;
 
             for (double d4 = -d0; d4 <= d0; d4 += 0.5) {
-                int j = (int)Math.floor(d1 - var1.uz * d4);
-                int k = (int)Math.floor(d2 + var1.ux * d4);
-                int l = this.priv_pnn(j, k, d3, 2.0 + Math.abs(var1.rise));
+                int j = (int)Math.floor(d1 - inner.uz * d4);
+                int k = (int)Math.floor(d2 + inner.ux * d4);
+                int l = this.floorIndexAt(j, k, d3, 2.0 + Math.abs(inner.rise));
                 if (l >= 0) {
                     for (int i1 = this.fields[l]; i1 < this.fields[l] + this.fields2[l]; i1++) {
-                        var2.putIfAbsent(j & -2 | (k & -2) << 9 | (i1 & -2) << 18, (int)(var3 + (double)(var5 ? var1.to - i : i - var1.from)));
+                        int2IntOpenHashMap.putIfAbsent(j & -2 | (k & -2) << 9 | (i1 & -2) << 18, (int)(var3 + (double)(bFar ? inner.to - from : from - inner.from)));
                     }
                 }
             }
@@ -469,17 +469,17 @@ public final class TunnelStretches {
         return this.stretches;
     }
 
-    private void priv_onn(int var1, int var2, int var3) {
+    private void markAround(int var1, int var2, int var3) {
         for (int i = 0; i < 9; i++) {
-            int j = this.priv_pnn(var1 + i % 3 - 1, var2 + i / 3 - 1, (double)var3, 1.0);
+            int j = this.floorIndexAt(var1 + i % 3 - 1, var2 + i / 3 - 1, (double)var3, 1.0);
             if (j >= 0) {
                 this.flags2[j] = true;
             }
         }
     }
 
-    private TunnelStretches.Inner_np priv_wnn(int var1, int var2, int var3, boolean var4) {
-        TunnelStretches.Inner_np tunnelstretches$inner_np = new TunnelStretches.Inner_np();
+    private TunnelStretches.Inner_np traceStretch(int var1, int var2, int var3, boolean var4) {
+        TunnelStretches.Inner_np inner = new TunnelStretches.Inner_np();
         byte b0 = this.fields[var3];
         double d0 = 0.0;
         double d1 = 0.0;
@@ -494,7 +494,7 @@ public final class TunnelStretches {
         for (int i = -6; i <= 6; i++) {
             for (int j = -6; j <= 6; j++) {
                 int k = Math.max(Math.abs(j), Math.abs(i));
-                int l = this.priv_pnn(var1 + j, var2 + i, (double)b0, 1.0 + (double)k * 0.75);
+                int l = this.floorIndexAt(var1 + j, var2 + i, (double)b0, 1.0 + (double)k * 0.75);
                 if (l >= 0 && this.fields2[l] >= (var4 ? 2 : 3)) {
                     double d9 = (double)(this.fields[l] - b0);
                     d0++;
@@ -517,52 +517,52 @@ public final class TunnelStretches {
             double d10 = d4 / d0 - d18 * d18;
             double d11 = d5 / d0 - d17 * d18;
             double d12 = (d19 + d10) / 2.0;
-            double d13 = Math.sqrt((d19 - d10) * (d19 - d10) / 4.0 + d11 * d11);
-            if (d12 - d13 > 0.42 * (d12 + d13)) {
+            double length = Math.sqrt((d19 - d10) * (d19 - d10) / 4.0 + d11 * d11);
+            if (d12 - length > 0.42 * (d12 + length)) {
                 return null;
             } else {
                 double d14 = 0.5 * Math.atan2(2.0 * d11, d19 - d10);
-                tunnelstretches$inner_np.ux = Math.cos(d14);
-                tunnelstretches$inner_np.uz = Math.sin(d14);
-                tunnelstretches$inner_np.x = (double)var1 + 0.5 + d17;
-                tunnelstretches$inner_np.z = (double)var2 + 0.5 + d18;
+                inner.ux = Math.cos(d14);
+                inner.uz = Math.sin(d14);
+                inner.x = (double)var1 + 0.5 + d17;
+                inner.z = (double)var2 + 0.5 + d18;
                 double d15 = d6 / d0;
-                double d16 = (d7 / d0 - d17 * d15) * tunnelstretches$inner_np.ux + (d8 / d0 - d18 * d15) * tunnelstretches$inner_np.uz;
-                tunnelstretches$inner_np.rise = Math.clamp(d16 / Math.max(0.5, d12 + d13), -1.2, 1.2);
-                tunnelstretches$inner_np.floor = (double)b0 + d15;
+                double d16 = (d7 / d0 - d17 * d15) * inner.ux + (d8 / d0 - d18 * d15) * inner.uz;
+                inner.rise = Math.clamp(d16 / Math.max(0.5, d12 + length), -1.2, 1.2);
+                inner.floor = (double)b0 + d15;
 
                 for (int i1 = 0; i1 < 7; i1++) {
-                    int j1 = this.priv_lnn(tunnelstretches$inner_np, 1, var4);
-                    int k1 = -this.priv_lnn(tunnelstretches$inner_np, -1, var4);
-                    if (j1 - k1 < 4) {
+                    int to = this.countMatching(inner, 1, var4);
+                    int from = -this.countMatching(inner, -1, var4);
+                    if (to - from < 4) {
                         return null;
                     }
 
-                    boolean flagx = k1 < tunnelstretches$inner_np.from || j1 > tunnelstretches$inner_np.to;
-                    tunnelstretches$inner_np.from = k1;
-                    tunnelstretches$inner_np.to = j1;
-                    if (!this.priv_aann(tunnelstretches$inner_np) || !flagx && i1 > 0) {
+                    boolean flagx = from < inner.from || to > inner.to;
+                    inner.from = from;
+                    inner.to = to;
+                    if (!this.fitCenterLine(inner) || !flagx && i1 > 0) {
                         break;
                     }
                 }
 
-                return this.priv_bbnn(tunnelstretches$inner_np, var4) ? tunnelstretches$inner_np : null;
+                return this.trimStretch(inner, var4) ? inner : null;
             }
         } else {
             return null;
         }
     }
 
-    private void priv_bno(TunnelStretches.Inner_np var1) {
-        double d0 = var1.width / 2.0 + 1.0;
+    private void markStretch(TunnelStretches.Inner_np inner) {
+        double d0 = inner.width / 2.0 + 1.0;
 
-        for (int i = var1.from - 1; i <= var1.to + 1; i++) {
-            double d1 = var1.x + var1.ux * (double)i;
-            double d2 = var1.z + var1.uz * (double)i;
-            double d3 = var1.floor + var1.rise * (double)i;
+        for (int i = inner.from - 1; i <= inner.to + 1; i++) {
+            double d1 = inner.x + inner.ux * (double)i;
+            double d2 = inner.z + inner.uz * (double)i;
+            double d3 = inner.floor + inner.rise * (double)i;
 
             for (double d4 = -d0; d4 <= d0; d4 += 0.5) {
-                int j = this.priv_pnn((int)Math.floor(d1 - var1.uz * d4), (int)Math.floor(d2 + var1.ux * d4), d3, 2.0 + Math.abs(var1.rise));
+                int j = this.floorIndexAt((int)Math.floor(d1 - inner.uz * d4), (int)Math.floor(d2 + inner.ux * d4), d3, 2.0 + Math.abs(inner.rise));
                 if (j >= 0) {
                     this.flags[j] = true;
                 }
@@ -570,32 +570,32 @@ public final class TunnelStretches {
         }
     }
 
-    private List<TunnelStretches.Tunnel> priv_tno(List<TunnelStretches.Inner_np> var1, double var2) {
-        int i = var1.size();
-        ArrayList<TunnelStretches.Data_rm> arraylist = new ArrayList<>();
+    private List<TunnelStretches.Tunnel> linkStretches(List<TunnelStretches.Inner_np> list, double shortest) {
+        int i = list.size();
+        ArrayList<TunnelStretches.Data_rm> list2 = new ArrayList<>();
 
-        for (int j = 0; j < i; j++) {
-            for (int k = j + 1; k < i; k++) {
-                TunnelStretches.Inner_np tunnelstretches$inner_np = var1.get(j);
-                TunnelStretches.Inner_np tunnelstretches$inner_np1 = var1.get(k);
-                if (tunnelstretches$inner_np.drill == tunnelstretches$inner_np1.drill
-                    || !(Math.abs(tunnelstretches$inner_np.width - tunnelstretches$inner_np1.width) > 1.5)) {
+        for (int a = 0; a < i; a++) {
+            for (int b = a + 1; b < i; b++) {
+                TunnelStretches.Inner_np inner = list.get(a);
+                TunnelStretches.Inner_np inner2 = list.get(b);
+                if (inner.drill == inner2.drill
+                    || !(Math.abs(inner.width - inner2.width) > 1.5)) {
                     for (int l = 0; l < 4; l++) {
-                        boolean flagx = (l & 1) != 0;
-                        boolean flag1 = (l & 2) != 0;
-                        double d0 = tunnelstretches$inner_np1.endX(flag1) - tunnelstretches$inner_np.endX(flagx);
-                        double d1 = tunnelstretches$inner_np1.endZ(flag1) - tunnelstretches$inner_np.endZ(flagx);
-                        double d2 = tunnelstretches$inner_np1.endY(flag1) - tunnelstretches$inner_np.endY(flagx);
-                        double d3 = Math.sqrt(d0 * d0 + d1 * d1);
-                        if (!(d3 > 15.0) && !(Math.abs(d2) > 3.5 + d3 * 0.6)) {
-                            double d4 = flagx ? tunnelstretches$inner_np.ux : -tunnelstretches$inner_np.ux;
-                            double d5 = flagx ? tunnelstretches$inner_np.uz : -tunnelstretches$inner_np.uz;
-                            double d6 = flag1 ? -tunnelstretches$inner_np1.ux : tunnelstretches$inner_np1.ux;
-                            double d7 = flag1 ? -tunnelstretches$inner_np1.uz : tunnelstretches$inner_np1.uz;
-                            double d8 = d4 * d6 + d5 * d7;
-                            boolean flag2x = d8 > 0.9 && (d3 < 3.0 || (d0 * d4 + d1 * d5) / d3 > 0.85);
-                            if (flag2x || d3 <= 6.0 && d8 > -0.35) {
-                                arraylist.add(new TunnelStretches.Data_rm(j, flagx, k, flag1, d3 + (1.0 - d8) * 6.0 + Math.abs(d2)));
+                        boolean bFar = (l & 1) != 0;
+                        boolean bFar2 = (l & 2) != 0;
+                        double d0 = inner2.endX(bFar2) - inner.endX(bFar);
+                        double d1 = inner2.endZ(bFar2) - inner.endZ(bFar);
+                        double d2 = inner2.endY(bFar2) - inner.endY(bFar);
+                        double length = Math.sqrt(d0 * d0 + d1 * d1);
+                        if (!(length > 15.0) && !(Math.abs(d2) > 3.5 + length * 0.6)) {
+                            double ux = bFar ? inner.ux : -inner.ux;
+                            double uz = bFar ? inner.uz : -inner.uz;
+                            double ux2 = bFar2 ? -inner2.ux : inner2.ux;
+                            double uz2 = bFar2 ? -inner2.uz : inner2.uz;
+                            double d8 = ux * ux2 + uz * uz2;
+                            boolean flag2x = d8 > 0.9 && (length < 3.0 || (d0 * ux + d1 * uz) / length > 0.85);
+                            if (flag2x || length <= 6.0 && d8 > -0.35) {
+                                list2.add(new TunnelStretches.Data_rm(a, bFar, b, bFar2, length + (1.0 - d8) * 6.0 + Math.abs(d2)));
                             }
                         }
                     }
@@ -603,7 +603,7 @@ public final class TunnelStretches {
             }
         }
 
-        arraylist.sort((var0, var1x) -> Double.compare(var0.cost, var1x.cost));
+        list2.sort((data, data2) -> Double.compare(data.cost, data2.cost));
         int[][] aint = new int[i][2];
         int[] aint1 = new int[i];
 
@@ -611,44 +611,44 @@ public final class TunnelStretches {
             aint[i1][0] = aint[i1][1] = -1;
         }
 
-        for (TunnelStretches.Data_rm tunnelstretches$data_rm : arraylist) {
-            int k1 = tunnelstretches$data_rm.aFar ? 1 : 0;
-            int l1 = tunnelstretches$data_rm.bFar ? 1 : 0;
-            if (aint[tunnelstretches$data_rm.a][k1] < 0
-                && aint[tunnelstretches$data_rm.b][l1] < 0
-                && priv_cno(aint1, tunnelstretches$data_rm.a) != priv_cno(aint1, tunnelstretches$data_rm.b)) {
-                aint[tunnelstretches$data_rm.a][k1] = tunnelstretches$data_rm.b << 1 | l1;
-                aint[tunnelstretches$data_rm.b][l1] = tunnelstretches$data_rm.a << 1 | k1;
-                aint1[priv_cno(aint1, tunnelstretches$data_rm.a)] = priv_cno(aint1, tunnelstretches$data_rm.b);
+        for (TunnelStretches.Data_rm data : list2) {
+            int k1 = data.aFar ? 1 : 0;
+            int l1 = data.bFar ? 1 : 0;
+            if (aint[data.a][k1] < 0
+                && aint[data.b][l1] < 0
+                && findRoot(aint1, data.a) != findRoot(aint1, data.b)) {
+                aint[data.a][k1] = data.b << 1 | l1;
+                aint[data.b][l1] = data.a << 1 | k1;
+                aint1[findRoot(aint1, data.a)] = findRoot(aint1, data.b);
             }
         }
 
-        ArrayList<TunnelStretches.Tunnel> arraylist1 = new ArrayList<>();
+        ArrayList<TunnelStretches.Tunnel> list3 = new ArrayList<>();
 
         for (int j1 = 0; j1 < i; j1++) {
-            TunnelStretches.Inner_np tunnelstretches$inner_np2 = var1.get(j1);
-            if (!tunnelstretches$inner_np2.used && (aint[j1][0] < 0 || aint[j1][1] < 0)) {
-                TunnelStretches.Tunnel tunnelstretches$tunnel = this.priv_jno(var1, aint, j1, aint[j1][0] >= 0);
-                if (tunnelstretches$tunnel.length >= var2) {
-                    arraylist1.add(tunnelstretches$tunnel);
+            TunnelStretches.Inner_np inner = list.get(j1);
+            if (!inner.used && (aint[j1][0] < 0 || aint[j1][1] < 0)) {
+                TunnelStretches.Tunnel tunnel = this.buildTunnel(list, aint, j1, aint[j1][0] >= 0);
+                if (tunnel.length >= shortest) {
+                    list3.add(tunnel);
                 }
             }
         }
 
-        arraylist1.sort((var0, var1x) -> Double.compare(var1x.length, var0.length));
-        return arraylist1;
+        list3.sort((tunnel, tunnel2) -> Double.compare(tunnel2.length, tunnel.length));
+        return list3;
     }
 
-    private void priv_gnn(long[] var1) {
+    private void computeRuns(long[] var1) {
         int i = this.openSpace.wide * this.openSpace.wide;
         if (this.intValues.length != i + 1) {
             this.intValues = new int[i + 1];
         }
 
-        int j = 0;
+        int stretches = 0;
 
         for (int k = 0; k < i; k++) {
-            this.intValues[k] = j;
+            this.intValues[k] = stretches;
             long l = var1[k * 2] & ~this.openSpace.hall[k * 2];
             long i1 = var1[k * 2 + 1] & ~this.openSpace.hall[k * 2 + 1];
 
@@ -662,24 +662,24 @@ public final class TunnelStretches {
 
                 l &= ~CaveLabels.under(k1, 0);
                 i1 &= ~CaveLabels.under(k1, 1);
-                if (k1 - j1 >= 2 && k1 - j1 <= (this.flag ? 6 : 4) && (this.flag || this.priv_fnn(k, j1, k1))) {
-                    if (j == this.fields.length) {
-                        this.fields = Arrays.copyOf(this.fields, j * 2);
-                        this.fields2 = Arrays.copyOf(this.fields2, j * 2);
-                        this.flags = new boolean[j * 2];
-                        this.flags2 = new boolean[j * 2];
+                if (k1 - j1 >= 2 && k1 - j1 <= (this.compared ? 6 : 4) && (this.compared || this.isWallBlocked(k, j1, k1))) {
+                    if (stretches == this.fields.length) {
+                        this.fields = Arrays.copyOf(this.fields, stretches * 2);
+                        this.fields2 = Arrays.copyOf(this.fields2, stretches * 2);
+                        this.flags = new boolean[stretches * 2];
+                        this.flags2 = new boolean[stretches * 2];
                     }
 
-                    this.fields[j] = (byte)j1;
-                    this.fields2[j++] = (byte)(k1 - j1);
+                    this.fields[stretches] = (byte)j1;
+                    this.fields2[stretches++] = (byte)(k1 - j1);
                 }
             }
         }
 
-        this.intValues[i] = j;
-        this.stretches = j;
-        Arrays.fill(this.flags, 0, j, false);
-        Arrays.fill(this.flags2, 0, j, false);
+        this.intValues[i] = stretches;
+        this.stretches = stretches;
+        Arrays.fill(this.flags, 0, stretches, false);
+        Arrays.fill(this.flags2, 0, stretches, false);
     }
 
     @Environment(EnvType.CLIENT)
@@ -705,16 +705,16 @@ public final class TunnelStretches {
             return d0 * Math.sqrt(1.0 + this.rise * this.rise);
         }
 
-        public double endX(boolean var1) {
-            return this.x + this.ux * (double)(var1 ? this.to : this.from);
+        public double endX(boolean bFar) {
+            return this.x + this.ux * (double)(bFar ? this.to : this.from);
         }
 
-        public double endZ(boolean var1) {
-            return this.z + this.uz * (double)(var1 ? this.to : this.from);
+        public double endZ(boolean bFar) {
+            return this.z + this.uz * (double)(bFar ? this.to : this.from);
         }
 
-        public double endY(boolean var1) {
-            return this.floor + this.rise * (double)(var1 ? this.to : this.from);
+        public double endY(boolean bFar) {
+            return this.floor + this.rise * (double)(bFar ? this.to : this.from);
         }
     }
 
@@ -744,19 +744,19 @@ public final class TunnelStretches {
             double d0 = this.length / 2.0;
 
             for (int i = 1; i < var1.length; i++) {
-                double d1 = Math.sqrt(priv_gnm(this.x[i] - this.x[i - 1]) + priv_gnm(this.y[i] - this.y[i - 1]) + priv_gnm(this.z[i] - this.z[i - 1]));
-                if (d0 <= d1 || i == var1.length - 1) {
-                    double d2 = d1 < 1.0E-6 ? 0.0 : Math.min(1.0, d0 / d1);
+                double length = Math.sqrt(square(this.x[i] - this.x[i - 1]) + square(this.y[i] - this.y[i - 1]) + square(this.z[i] - this.z[i - 1]));
+                if (d0 <= length || i == var1.length - 1) {
+                    double d2 = length < 1.0E-6 ? 0.0 : Math.min(1.0, d0 / length);
                     return var1[i - 1] + (var1[i] - var1[i - 1]) * d2;
                 }
 
-                d0 -= d1;
+                d0 -= length;
             }
 
             return var1[0];
         }
 
-        private static double priv_gnm(double var0) {
+        private static double square(double var0) {
             return var0 * var0;
         }
     }

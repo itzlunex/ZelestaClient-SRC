@@ -24,30 +24,30 @@ public class Ambience extends Module {
         .setVisible(() -> this.changeTime.getValue());
     public final NumberSetting customTime = new NumberSetting(this, "Custom time", 12.0F, 0.0F, 24.0F, 0.5F)
         .setVisible(() -> this.changeTime.getValue() && this.timeMode.is("Slider"));
-    private static final int INT_VALUE = 86400;
+    private static final int INT_VALUE_100 = 86400;
 
     public static Ambience get() {
         return Modules.get(Ambience.class);
     }
 
     public long getTicks() {
-        String s = this.timeMode.getValue();
+        String timeMode = this.timeMode.getValue();
 
-        return switch (s) {
+        return switch (timeMode) {
             case "Dawn" -> 23000L;
             case "Morning" -> 1000L;
             case "Day" -> 6000L;
             case "Evening" -> 12000L;
             case "Sunset" -> 13000L;
             case "Night" -> 18000L;
-            case "Real time" -> this.priv_ekr();
+            case "Real time" -> this.realTimeSeconds();
             default -> (long)(this.customTime.getValue() * 1000.0F);
         };
     }
 
-    private long priv_ekr() {
-        LocalTime localtime = LocalTime.now();
-        int i = localtime.getHour() * 3600 + localtime.getMinute() * 60 + localtime.getSecond();
+    private long realTimeSeconds() {
+        LocalTime localTime = LocalTime.now();
+        int i = localTime.getHour() * 3600 + localTime.getMinute() * 60 + localTime.getSecond();
         int j = (i - 21600) % 86400;
         if (j < 0) {
             j += 86400;

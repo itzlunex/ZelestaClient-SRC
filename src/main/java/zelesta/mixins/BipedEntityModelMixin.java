@@ -18,9 +18,9 @@ public class BipedEntityModelMixin {
         method = {"setAngles"},
         at = {@At("TAIL")}
     )
-    private void zelesta$onArmorAnglesPosed(BipedEntityRenderState var1, CallbackInfo var2) {
+    private void zelesta$onArmorAnglesPosed(BipedEntityRenderState bipedEntityRenderState, CallbackInfo ci) {
         if (!((Object)this instanceof PlayerEntityModel)) {
-            Emotes.onModelPosed(var1, (BipedEntityModel<?>)(Object)this);
+            Emotes.onModelPosed(bipedEntityRenderState, (BipedEntityModel<?>)(Object)this);
         }
     }
 }

@@ -28,7 +28,7 @@ public final class RtpTask {
     private int intValue5;
     private boolean refused;
     private String text = "";
-    private Vec3d vec3d;
+    private Vec3d entityPos;
     private World world;
     public int jumps;
 
@@ -52,12 +52,12 @@ public final class RtpTask {
         return this.state;
     }
 
-    public boolean tick(MinecraftClient var1, ClientPlayerEntity var2) {
+    public boolean tick(MinecraftClient client, ClientPlayerEntity player) {
         this.intValue++;
-        Vec3d vec3dx = var2.getEntityPos();
-        boolean flag = this.vec3d != null && (var1.world != this.world || vec3dx.squaredDistanceTo(this.vec3d) > 3600.0);
-        this.vec3d = vec3dx;
-        this.world = var1.world;
+        Vec3d entityPos = player.getEntityPos();
+        boolean flag = this.entityPos != null && (client.world != this.world || entityPos.squaredDistanceTo(this.entityPos) > 3600.0);
+        this.entityPos = entityPos;
+        this.world = client.world;
         if (flag && this.working()) {
             this.state = RtpTask.Mode_pn.LANDED;
             this.jumps++;
@@ -77,28 +77,28 @@ public final class RtpTask {
         return this.why;
     }
 
-    public void send(MinecraftClient var1, TpaReplies var2, String var3, String var4) {
-        if (this.state == RtpTask.Mode_pn.DUE && this.intValue >= this.intValue3 && var1.currentScreen == null && var1.player != null) {
-            if (var2.status(var1) == TpaReplies.Answer.CHAT_HIDDEN) {
+    public void send(MinecraftClient client, TpaReplies tpaReplies, String command, String region) {
+        if (this.state == RtpTask.Mode_pn.DUE && this.intValue >= this.intValue3 && client.currentScreen == null && client.player != null) {
+            if (tpaReplies.status(client) == TpaReplies.Answer.CHAT_HIDDEN) {
                 this.state = RtpTask.Mode_pn.FAILED;
                 this.why = "your chat is hidden";
             } else {
-                String s = var3.strip();
-                if (s.startsWith("/")) {
-                    s = s.substring(1);
+                String text = command.strip();
+                if (text.startsWith("/")) {
+                    text = text.substring(1);
                 }
 
-                if (s.isEmpty()) {
+                if (text.isEmpty()) {
                     this.state = RtpTask.Mode_pn.FAILED;
                     this.why = "no command to go somewhere new";
                 } else {
-                    if (!var4.isBlank()) {
-                        String s1 = var4.strip();
-                        s = s + " " + s1;
+                    if (!region.isBlank()) {
+                        String region2 = region.strip();
+                        text = text + " " + region2;
                     }
 
-                    if (var2.send(var1, s)) {
-                        this.text = s;
+                    if (tpaReplies.send(client, text)) {
+                        this.text = text;
                         this.state = RtpTask.Mode_pn.WAITING;
                         this.intValue2 = this.intValue;
                     }
@@ -117,13 +117,13 @@ public final class RtpTask {
         }
     }
 
-    public void heard(String var1) {
+    public void heard(String text) {
         if (this.state == RtpTask.Mode_pn.WAITING) {
-            if (var1.startsWith("unknown command") || var1.startsWith("unknown or incomplete command")) {
+            if (text.startsWith("unknown command") || text.startsWith("unknown or incomplete command")) {
                 this.state = RtpTask.Mode_pn.FAILED;
                 String s = this.text.split(" ")[0];
                 this.why = "this server has no /" + s;
-            } else if (NOT_NOW.matcher(var1).find()) {
+            } else if (NOT_NOW.matcher(text).find()) {
                 this.refused = true;
                 if (++this.intValue5 >= 85) {
                     this.state = RtpTask.Mode_pn.FAILED;

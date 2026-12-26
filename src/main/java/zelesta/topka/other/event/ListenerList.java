@@ -8,16 +8,16 @@ import net.fabricmc.api.Environment;
 public class ListenerList {
     private static final int INT_VALUE = 8;
 
-    public static IListener remove(List<IListener> var0, IListener var1) {
-        int i = var1.getPriority();
+    public static IListener remove(List<IListener> list, IListener iListener) {
+        int priority = iListener.getPriority();
 
-        for (int j = 0; j < var0.size(); j++) {
-            IListener ilistener = var0.get(j);
-            if (ilistener == var1) {
-                return var0.remove(j);
+        for (int j = 0; j < list.size(); j++) {
+            IListener iListener2 = list.get(j);
+            if (iListener2 == iListener) {
+                return list.remove(j);
             }
 
-            if (ilistener.getPriority() < i) {
+            if (iListener2.getPriority() < priority) {
                 break;
             }
         }
@@ -25,15 +25,15 @@ public class ListenerList {
         return null;
     }
 
-    public static boolean contains(List<IListener> var0, IListener var1) {
-        int i = var1.getPriority();
+    public static boolean contains(List<IListener> ifAbsent, IListener iListener) {
+        int priority = iListener.getPriority();
 
-        for (IListener ilistener : var0) {
-            if (ilistener == var1) {
+        for (IListener iListener2 : ifAbsent) {
+            if (iListener2 == iListener) {
                 return true;
             }
 
-            if (ilistener.getPriority() < i) {
+            if (iListener2.getPriority() < priority) {
                 break;
             }
         }
@@ -41,31 +41,31 @@ public class ListenerList {
         return false;
     }
 
-    public static void insert(List<IListener> var0, IListener var1) {
-        int i = var0.size() < 8 ? priv_koi(var0, var1) : priv_doi(var0, var1);
-        var0.add(i, var1);
+    public static void insert(List<IListener> ifAbsent, IListener iListener) {
+        int i = ifAbsent.size() < 8 ? linearInsertIndex(ifAbsent, iListener) : binaryInsertIndex(ifAbsent, iListener);
+        ifAbsent.add(i, iListener);
     }
 
-    private static int priv_koi(List<IListener> var0, IListener var1) {
-        int i = var0.size();
+    private static int linearInsertIndex(List<IListener> ifAbsent, IListener iListener) {
+        int ifAbsentSize = ifAbsent.size();
 
-        for (int j = 0; j < i; j++) {
-            if (var1.getPriority() > var0.get(j).getPriority()) {
+        for (int j = 0; j < ifAbsentSize; j++) {
+            if (iListener.getPriority() > ifAbsent.get(j).getPriority()) {
                 return j;
             }
         }
 
-        return i;
+        return ifAbsentSize;
     }
 
-    private static int priv_doi(List<IListener> var0, IListener var1) {
+    private static int binaryInsertIndex(List<IListener> ifAbsent, IListener iListener) {
         int i = 0;
-        int j = var0.size() - 1;
+        int j = ifAbsent.size() - 1;
 
         while (i <= j) {
             int k = i + (j - i) / 2;
-            IListener ilistener = var0.get(k);
-            int l = Integer.compare(var1.getPriority(), ilistener.getPriority());
+            IListener iListener2 = ifAbsent.get(k);
+            int l = Integer.compare(iListener.getPriority(), iListener2.getPriority());
             if (l == 0) {
                 return k;
             }

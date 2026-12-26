@@ -23,84 +23,84 @@ public final class ColorFormatUtil {
         return "${reset}";
     }
 
-    public static String get(String var0) {
-        if (var0 == null || var0.isEmpty()) {
-            return var0;
-        } else if (var0.indexOf("${") < 0) {
-            return var0;
+    public static String get(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        } else if (text.indexOf("${") < 0) {
+            return text;
         } else {
-            String s = var0;
+            String text2 = text;
 
             for (Entry entry : HASH_MAP.entrySet()) {
-                s = s.replace((CharSequence)entry.getKey(), (CharSequence)entry.getValue());
+                text2 = text2.replace((CharSequence)entry.getKey(), (CharSequence)entry.getValue());
             }
 
-            return s;
+            return text2;
         }
     }
 
-    public static String removeFormatting(String var0) {
-        if (var0 != null && !var0.isEmpty()) {
-            return var0.indexOf("${") < 0 ? var0 : PATTERN.matcher(var0).replaceAll("");
+    public static String removeFormatting(String text) {
+        if (text != null && !text.isEmpty()) {
+            return text.indexOf("${") < 0 ? text : PATTERN.matcher(text).replaceAll("");
         } else {
-            return var0;
+            return text;
         }
     }
 
-    public static String stripForWidth(String var0) {
-        return var0 != null && !var0.isEmpty() ? removeFormatting(get(var0)) : var0;
+    public static String stripForWidth(String text) {
+        return text != null && !text.isEmpty() ? removeFormatting(get(text)) : text;
     }
 
-    public static String replaceColor(String var0, int var1, int var2, int var3) {
-        return PATTERN.matcher(var0).replaceAll(Matcher.quoteReplacement(getColor(var1, var2, var3)));
+    public static String replaceColor(String text, int var1, int var2, int var3) {
+        return PATTERN.matcher(text).replaceAll(Matcher.quoteReplacement(getColor(var1, var2, var3)));
     }
 
-    public static String replaceColor(String var0, int var1, int var2, int var3, int var4) {
-        return PATTERN.matcher(var0).replaceAll(Matcher.quoteReplacement(getColor(var1, var2, var3, var4)));
+    public static String replaceColor(String text, int var1, int var2, int var3, int var4) {
+        return PATTERN.matcher(text).replaceAll(Matcher.quoteReplacement(getColor(var1, var2, var3, var4)));
     }
 
-    public static int overColor(int var0, int var1, float var2) {
-        return ColorUtil.overCol(var0, var1, var2);
+    public static int overColor(int from, int to, float progress) {
+        return ColorUtil.overCol(from, to, progress);
     }
 
     public static String typeRGBA() {
         return "rgba";
     }
 
-    public static ColorFormatUtil.ParseTag parseTag(String var0, int var1, int var2) {
-        if (var0 == null || var1 < 0 || var1 >= var0.length() - 1) {
+    public static ColorFormatUtil.ParseTag parseTag(String text, int var1, int color) {
+        if (text == null || var1 < 0 || var1 >= text.length() - 1) {
             return null;
-        } else if (var0.charAt(var1) == '$' && var0.charAt(var1 + 1) == '{') {
-            Matcher matcher = PATTERN.matcher(var0);
+        } else if (text.charAt(var1) == '$' && text.charAt(var1 + 1) == '{') {
+            Matcher matcher = PATTERN.matcher(text);
             if (!matcher.find(var1) || matcher.start() != var1) {
                 return null;
             } else if (matcher.group().equalsIgnoreCase(reset())) {
-                return new ColorFormatUtil.ParseTag(var2, matcher.end() - var1);
+                return new ColorFormatUtil.ParseTag(color, matcher.end() - var1);
             } else {
                 String s = matcher.group(1).toLowerCase();
-                int i = priv_iqz(Integer.parseInt(matcher.group(2)));
-                int j = priv_iqz(Integer.parseInt(matcher.group(3)));
-                int k = priv_iqz(Integer.parseInt(matcher.group(4)));
-                int l = s.equals(typeRGBA()) && matcher.group(5) != null ? priv_iqz(Integer.parseInt(matcher.group(5))) : ColorUtil.alpha(var2);
-                return new ColorFormatUtil.ParseTag(ColorUtil.getColor(i, j, k, l), matcher.end() - var1);
+                int red = clampByte(Integer.parseInt(matcher.group(2)));
+                int green = clampByte(Integer.parseInt(matcher.group(3)));
+                int blue = clampByte(Integer.parseInt(matcher.group(4)));
+                int alpha = s.equals(typeRGBA()) && matcher.group(5) != null ? clampByte(Integer.parseInt(matcher.group(5))) : ColorUtil.alpha(color);
+                return new ColorFormatUtil.ParseTag(ColorUtil.getColor(red, green, blue, alpha), matcher.end() - var1);
             }
         } else {
             return null;
         }
     }
 
-    public static Text gradient(String var0) {
-        MutableText mutabletext = Text.empty();
+    public static Text gradient(String text) {
+        MutableText text2 = Text.empty();
 
-        for (int i = 0; i < var0.length(); i++) {
-            int j = ColorUtil.fade(i);
-            mutabletext.append(Text.literal(String.valueOf(var0.charAt(i))).styled(var1x -> var1x.withColor(j)));
+        for (int colorIndex = 0; colorIndex < text.length(); colorIndex++) {
+            int j = ColorUtil.fade(colorIndex);
+            text2.append(Text.literal(String.valueOf(text.charAt(colorIndex))).styled(style -> style.withColor(j)));
         }
 
-        return mutabletext;
+        return text2;
     }
 
-    private static int priv_iqz(int var0) {
+    private static int clampByte(int var0) {
         return Math.max(0, Math.min(255, var0));
     }
 
@@ -108,8 +108,8 @@ public final class ColorFormatUtil {
         return "rgb";
     }
 
-    public static String getColor(int var0) {
-        return getColor(ColorUtil.red(var0), ColorUtil.green(var0), ColorUtil.blue(var0), ColorUtil.alpha(var0));
+    public static String getColor(int color) {
+        return getColor(ColorUtil.red(color), ColorUtil.green(color), ColorUtil.blue(color), ColorUtil.alpha(color));
     }
 
     public static String getColor(int var0, int var1, int var2) {

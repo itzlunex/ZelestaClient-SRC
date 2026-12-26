@@ -18,18 +18,18 @@ import zelesta.topka.other.manager.event_impl.UpdateEvent;
 @Environment(EnvType.CLIENT)
 public class AirJump extends Module {
     private final BooleanSetting maintainLevel = new BooleanSetting(this, "Maintain level", true);
-    private int intValue;
+    private int blockY;
 
     public static AirJump get() {
         return Modules.get(AirJump.class);
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null
             && !mc.player.isOnGround()
             && mc.options.jumpKey.isPressed()
-            && (!this.maintainLevel.getValue() || mc.player.getBlockY() == this.intValue)) {
+            && (!this.maintainLevel.getValue() || mc.player.getBlockY() == this.blockY)) {
             mc.player.jump();
         }
     }
@@ -37,6 +37,6 @@ public class AirJump extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        this.intValue = mc.player != null ? mc.player.getBlockY() : 0;
+        this.blockY = mc.player != null ? mc.player.getBlockY() : 0;
     }
 }

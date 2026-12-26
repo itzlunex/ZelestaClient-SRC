@@ -48,11 +48,11 @@ import zelesta.topka.other.utils.other.TimerUtil;
 @Environment(EnvType.CLIENT)
 public class TriggerBot extends Module {
     private static volatile boolean nativeModuleGate = true;
-    private static final float FLOAT_VALUE = 0.999F;
-    private static final float FLOAT_VALUE_2 = 0.93F;
-    private static final double DOUBLE_VALUE = 1.5;
-    private static final double DOUBLE_VALUE_2 = 0.1;
-    private static final double DOUBLE_VALUE_3 = 0.5;
+    private static final float FLOAT_VALUE_17 = 0.999F;
+    private static final float FLOAT_VALUE_18 = 0.93F;
+    private static final double DOUBLE_VALUE_56 = 1.5;
+    private static final double DOUBLE_VALUE_57 = 0.1;
+    private static final double DOUBLE_VALUE_58 = 0.5;
     public NumberSetting attackRange = new NumberSetting(this, "Attack range", 3.0F, 2.5F, 5.0F, 0.1F);
     public NumberSetting preRange = new NumberSetting(this, "Detection range", 1.0F, 0.0F, 3.0F, 0.1F);
     public BooleanSetting player = new BooleanSetting(this, "Attack players", true);
@@ -72,20 +72,20 @@ public class TriggerBot extends Module {
     public NumberSetting cooldownPercent = new NumberSetting(this, "Cooldown threshold", 100.0F, 0.0F, 100.0F, 5.0F).setVisible(this.customCooldown::getValue);
     public ModeSetting mode = new ModeSetting(this, "Trigger mode", "Aura", "Hidden");
     public NumberSetting hiddenDelay = new NumberSetting(this, "Click delay", 500.0F, 100.0F, 5000.0F, 100.0F).setVisible(() -> this.mode.is("Hidden"));
-    private final TimerUtil timerUtil = new TimerUtil();
-    private boolean flag;
+    private final TimerUtil timerUtil3 = new TimerUtil();
+    private boolean flag43;
     public static LivingEntity lastShieldBreakTarget = null;
     public static long lastShieldBreakTime = 0L;
 
-    private static float priv_gea(float var0, boolean var1, boolean var2, boolean var3, boolean var4) {
-        return var0 > 0.0F && !var1 && !var2 && !var3 && !var4 ? 1.0F : 0.0F;
+    private static float fallCritScore(float fallDistance, boolean isOnGround, boolean isTouchingWater, boolean isClimbing, boolean hasVehicle) {
+        return fallDistance > 0.0F && !isOnGround && !isTouchingWater && !isClimbing && !hasVehicle ? 1.0F : 0.0F;
     }
 
     public static TriggerBot get() {
         return Modules.get(TriggerBot.class);
     }
 
-    private int priv_mea() {
+    private int findAxeSlot() {
         int i = 0;
 
         int l;
@@ -106,10 +106,10 @@ public class TriggerBot extends Module {
         return l;
     }
 
-    private boolean priv_pea() {
+    private boolean isFalling() {
         if (RotationMathUtil.canCritEnvironment() && !mc.player.isOnGround()) {
-            double d0 = mc.player.getVelocity().y;
-            if (!(d0 > 0.1) && d0 != 0.1 && 0.1 > d0) {
+            double y = mc.player.getVelocity().y;
+            if (!(y > 0.1) && y != 0.1 && 0.1 > y) {
                 return true;
             }
         }
@@ -117,57 +117,57 @@ public class TriggerBot extends Module {
         return false;
     }
 
-    private void priv_lea(LivingEntity var1, boolean var2) {
+    private void attack(LivingEntity lastShieldBreakTarget2, boolean var2) {
         if (var2 && mc.player.isSprinting() && this.typeSprint.is("Packet")) {
             mc.player.setSprinting(false);
             mc.player.sendSprintingPacket();
         }
 
-        Hand hand;
+        Hand activeHand;
         if (!mc.player.isBlocking()) {
-            hand = null;
+            activeHand = null;
         } else {
-            hand = mc.player.getActiveHand();
+            activeHand = mc.player.getActiveHand();
         }
 
-        if (hand != null) {
+        if (activeHand != null) {
             mc.getNetworkHandler().sendPacket(new PlayerActionC2SPacket(Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.DOWN));
         }
 
-        int i = mc.player.getInventory().getSelectedSlot();
-        int j;
-        if (var1 instanceof PlayerEntity && var1.isBlocking()) {
-            j = this.priv_mea();
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        int axeSlot;
+        if (lastShieldBreakTarget2 instanceof PlayerEntity && lastShieldBreakTarget2.isBlocking()) {
+            axeSlot = this.findAxeSlot();
         } else {
-            j = -1;
+            axeSlot = -1;
         }
 
-        if (j != -1) {
-            mc.player.getInventory().setSelectedSlot(j);
-            lastShieldBreakTarget = var1;
+        if (axeSlot != -1) {
+            mc.player.getInventory().setSelectedSlot(axeSlot);
+            lastShieldBreakTarget = lastShieldBreakTarget2;
             lastShieldBreakTime = System.currentTimeMillis();
         }
 
-        mc.interactionManager.attackEntity(mc.player, var1);
+        mc.interactionManager.attackEntity(mc.player, lastShieldBreakTarget2);
         mc.player.swingHand(Hand.MAIN_HAND);
-        if (j != -1) {
-            mc.player.getInventory().setSelectedSlot(i);
+        if (axeSlot != -1) {
+            mc.player.getInventory().setSelectedSlot(selectedSlot);
         }
 
-        if (hand != null) {
-            mc.getNetworkHandler().sendPacket(new PlayerInteractItemC2SPacket(hand, 0, mc.player.getYaw(), mc.player.getPitch()));
+        if (activeHand != null) {
+            mc.getNetworkHandler().sendPacket(new PlayerInteractItemC2SPacket(activeHand, 0, mc.player.getYaw(), mc.player.getPitch()));
         }
     }
 
-    private boolean priv_aaea(LivingEntity var1) {
-        if (!(var1 instanceof ArmorStandEntity) && (!var1.isInvisible() || this.invisible.getValue())) {
-            if (!(var1 instanceof PlayerEntity)) {
-                if (var1 instanceof AnimalEntity) {
+    private boolean isValidTarget(LivingEntity target) {
+        if (!(target instanceof ArmorStandEntity) && (!target.isInvisible() || this.invisible.getValue())) {
+            if (!(target instanceof PlayerEntity)) {
+                if (target instanceof AnimalEntity) {
                     return this.animals.getValue();
                 }
 
                 boolean flag1;
-                if (var1 instanceof MobEntity && !this.mobs.getValue()) {
+                if (target instanceof MobEntity && !this.mobs.getValue()) {
                     flag1 = false;
                 } else {
                     flag1 = true;
@@ -177,11 +177,11 @@ public class TriggerBot extends Module {
             }
 
             if (this.player.getValue()
-                && !((PlayerEntity)var1).isCreative()
-                && !AntiBot.isBot((PlayerEntity)var1)
-                && (!Client.get().friendManager().isFriend(((PlayerEntity)var1).getName().getString()) || this.friend.getValue())) {
+                && !((PlayerEntity)target).isCreative()
+                && !AntiBot.isBot((PlayerEntity)target)
+                && (!Client.get().friendManager().isFriend(((PlayerEntity)target).getName().getString()) || this.friend.getValue())) {
                 boolean flagx;
-                if (!(((PlayerEntity)var1).getArmorVisibility() > 0.0F) && !this.golyPlayer.getValue()) {
+                if (!(((PlayerEntity)target).getArmorVisibility() > 0.0F) && !this.golyPlayer.getValue()) {
                     flagx = false;
                 } else {
                     flagx = true;
@@ -194,14 +194,14 @@ public class TriggerBot extends Module {
         return false;
     }
 
-    private boolean priv_vea() {
+    private boolean canAttack() {
         boolean flag1;
         if (mc.player.isAlive()
             && !mc.player.isSpectator()
             && (!this.nohitead.getValue() || !mc.player.isUsingItem())
             && (!this.pauseContainer.getValue() || mc.currentScreen == null)) {
             boolean flagx;
-            if (this.requireWeapon.getValue() && !this.priv_nea()) {
+            if (this.requireWeapon.getValue() && !this.isHoldingWeapon()) {
                 flagx = false;
             } else {
                 flagx = true;
@@ -215,10 +215,10 @@ public class TriggerBot extends Module {
         return flag1;
     }
 
-    private boolean priv_nea() {
-        ItemStack itemstack = mc.player.getMainHandStack();
+    private boolean isHoldingWeapon() {
+        ItemStack mainHandStack = mc.player.getMainHandStack();
         boolean flagx;
-        if (!itemstack.contains(DataComponentTypes.WEAPON) && !(itemstack.getItem() instanceof AxeItem)) {
+        if (!mainHandStack.contains(DataComponentTypes.WEAPON) && !(mainHandStack.getItem() instanceof AxeItem)) {
             flagx = false;
         } else {
             flagx = true;
@@ -227,16 +227,16 @@ public class TriggerBot extends Module {
         return flagx;
     }
 
-    private static float priv_oea(float var0, float var1) {
-        return var0 * 100.0F >= var1 ? 1.0F : 0.0F;
+    private static float cooldownScore(float attackCooldownProgress, float cooldownPercent) {
+        return attackCooldownProgress * 100.0F >= cooldownPercent ? 1.0F : 0.0F;
     }
 
-    private LivingEntity priv_yea(double var1) {
+    private LivingEntity findTarget(double attackRange) {
         if (mc.player != null && mc.world != null) {
             Vec3d eyePos = mc.player.getCameraPosVec(1.0F);
             Vec3d lookVec = mc.player.getRotationVec(1.0F);
-            Vec3d endPos = eyePos.add(lookVec.multiply(var1));
-            double maxDistSq = var1 * var1;
+            Vec3d endPos = eyePos.add(lookVec.multiply(attackRange));
+            double maxDistSq = attackRange * attackRange;
             if (!this.hitOfBlock.getValue()) {
                 BlockHitResult blockHit = mc.world.raycast(new RaycastContext(eyePos, endPos, ShapeType.OUTLINE, FluidHandling.NONE, mc.player));
                 if (blockHit.getType() != Type.MISS) {
@@ -244,13 +244,13 @@ public class TriggerBot extends Module {
                 }
             }
 
-            Box searchBox = mc.player.getBoundingBox().stretch(lookVec.multiply(var1)).expand(1.0);
+            Box searchBox = mc.player.getBoundingBox().stretch(lookVec.multiply(attackRange)).expand(1.0);
             LivingEntity bestTarget = null;
             double bestDistSq = maxDistSq;
 
-            for (Entity entity : mc.world.getOtherEntities(mc.player, searchBox, e -> e instanceof LivingEntity && !e.isSpectator() && e.canHit())) {
-                LivingEntity living = (LivingEntity)entity;
-                if (living.isAlive() && this.priv_aaea(living)) {
+            for (Entity living2 : mc.world.getOtherEntities(mc.player, searchBox, entity -> entity instanceof LivingEntity && !entity.isSpectator() && entity.canHit())) {
+                LivingEntity living = (LivingEntity)living2;
+                if (living.isAlive() && this.isValidTarget(living)) {
                     Box entityBox = living.getBoundingBox().expand((double)living.getTargetingMargin());
                     Optional<Vec3d> hit = entityBox.raycast(eyePos, endPos);
                     if (hit.isPresent()) {
@@ -269,7 +269,7 @@ public class TriggerBot extends Module {
         }
     }
 
-    private boolean priv_wea(boolean var1) {
+    private boolean isCritConditionMet(boolean var1) {
         if (!var1) {
             if (this.onlyCrits.getValue()) {
                 return true;
@@ -294,18 +294,18 @@ public class TriggerBot extends Module {
         return false;
     }
 
-    private void priv_uea() {
-        if (this.priv_vea()) {
-            LivingEntity target = this.priv_yea((double)this.attackRange.getValue().floatValue());
-            if (target != null && this.timerUtil.isReached(this.hiddenDelay.getValue().longValue())) {
-                this.priv_lea(target, false);
-                this.timerUtil.reset();
+    private void tryAttack() {
+        if (this.canAttack()) {
+            LivingEntity target = this.findTarget((double)this.attackRange.getValue().floatValue());
+            if (target != null && this.timerUtil3.isReached(this.hiddenDelay.getValue().longValue())) {
+                this.attack(target, false);
+                this.timerUtil3.reset();
             }
         }
     }
 
-    private boolean priv_fea(boolean var1, float var2) {
-        float f = mc.player.getAttackCooldownProgress(var2);
+    private boolean isCooldownReady(boolean var1, float var2) {
+        float attackCooldownProgress = mc.player.getAttackCooldownProgress(var2);
         if (!this.customCooldown.getValue()) {
             float f1;
             if (!var1) {
@@ -314,10 +314,10 @@ public class TriggerBot extends Module {
                 f1 = 0.93F;
             }
 
-            if (!(f > f1) && f != f1) {
+            if (!(attackCooldownProgress > f1) && attackCooldownProgress != f1) {
                 return false;
             }
-        } else if (!(priv_oea(f, Math.min(this.cooldownPercent.getValue(), 99.9F)) > 0.5F)) {
+        } else if (!(cooldownScore(attackCooldownProgress, Math.min(this.cooldownPercent.getValue(), 99.9F)) > 0.5F)) {
             return false;
         }
 
@@ -326,7 +326,7 @@ public class TriggerBot extends Module {
 
     public boolean isSprintPaused() {
         boolean flagx;
-        if (this.isEnabled() && this.flag) {
+        if (this.isEnabled() && this.flag43) {
             flagx = true;
         } else {
             flagx = false;
@@ -336,17 +336,17 @@ public class TriggerBot extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (nativeModuleGate) {
-            this.flag = false;
+            this.flag43 = false;
             if (mc.player != null && mc.world != null && mc.interactionManager != null) {
                 if (!this.mode.is("Hidden")) {
-                    if (this.priv_vea()) {
-                        LivingEntity livingentity = this.priv_yea((double)(this.attackRange.getValue() + this.preRange.getValue()));
-                        if (livingentity != null) {
+                    if (this.canAttack()) {
+                        LivingEntity target = this.findTarget((double)(this.attackRange.getValue() + this.preRange.getValue()));
+                        if (target != null) {
                             boolean flagx;
                             if (RotationMathUtil.canCritEnvironment()
-                                && priv_gea(
+                                && fallCritScore(
                                         (float)mc.player.fallDistance,
                                         mc.player.isOnGround(),
                                         mc.player.isTouchingWater(),
@@ -359,15 +359,15 @@ public class TriggerBot extends Module {
                                 flagx = false;
                             }
 
-                            if (this.typeSprint.is("Silent") && (flagx || this.priv_pea()) && this.priv_fea(true, 1.5F)) {
-                                this.flag = true;
+                            if (this.typeSprint.is("Silent") && (flagx || this.isFalling()) && this.isCooldownReady(true, 1.5F)) {
+                                this.flag43 = true;
                                 if (mc.player.isSprinting()) {
                                     mc.player.setSprinting(false);
                                     return;
                                 }
                             }
 
-                            if (this.priv_yea((double)this.attackRange.getValue().floatValue()) == livingentity) {
+                            if (this.findTarget((double)this.attackRange.getValue().floatValue()) == target) {
                                 boolean flag1;
                                 if (mc.player.getMainHandStack().isOf(Items.MACE)
                                     && !mc.player.isOnGround()
@@ -377,14 +377,14 @@ public class TriggerBot extends Module {
                                     flag1 = false;
                                 }
 
-                                if (flag1 || this.priv_fea(flagx, 0.5F) && !this.priv_wea(flagx)) {
-                                    this.priv_lea(livingentity, flagx);
+                                if (flag1 || this.isCooldownReady(flagx, 0.5F) && !this.isCritConditionMet(flagx)) {
+                                    this.attack(target, flagx);
                                 }
                             }
                         }
                     }
                 } else {
-                    this.priv_uea();
+                    this.tryAttack();
                 }
             }
         }
@@ -393,7 +393,7 @@ public class TriggerBot extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag = false;
+        this.flag43 = false;
     }
 
     static {

@@ -37,12 +37,12 @@ public final class UseCooldowns implements IMinecraft {
     private UseCooldowns() {
     }
 
-    public static void trigger(PlayerEntity var0, UseCooldowns.Mode_ek var1) {
-        MAP.computeIfAbsent(var0.getUuid(), var0x -> new EnumMap<>(UseCooldowns.Mode_ek.class))
-            .put(var1, System.currentTimeMillis() + (long)var1.seconds * 1000L);
+    public static void trigger(PlayerEntity player, UseCooldowns.Mode_ek mode) {
+        MAP.computeIfAbsent(player.getUuid(), uuid -> new EnumMap<>(UseCooldowns.Mode_ek.class))
+            .put(mode, System.currentTimeMillis() + (long)mode.seconds * 1000L);
 
-        for (BiConsumer biconsumer : LIST) {
-            biconsumer.accept(var0, var1);
+        for (BiConsumer biConsumer : LIST) {
+            biConsumer.accept(player, mode);
         }
     }
 
@@ -55,115 +55,115 @@ public final class UseCooldowns implements IMinecraft {
         return String.format("%d:%02d", var0 / 60, var0 % 60);
     }
 
-    public static Map<UseCooldowns.Mode_ek, Long> of(UUID var0) {
-        Map map = var0 == null ? null : MAP.get(var0);
+    public static Map<UseCooldowns.Mode_ek, Long> of(UUID uuid) {
+        Map map = uuid == null ? null : MAP.get(uuid);
         return map == null ? Map.of() : map;
     }
 
-    public static int remaining(UUID var0, UseCooldowns.Mode_ek var1) {
-        if (var0 == null) {
+    public static int remaining(UUID uuid, UseCooldowns.Mode_ek mode) {
+        if (uuid == null) {
             return 0;
         } else {
-            Map map = MAP.get(var0);
+            Map map = MAP.get(uuid);
             if (map == null) {
                 return 0;
             } else {
-                Long olong = (Long)map.get(var1);
+                Long olong = (Long)map.get(mode);
                 return olong == null ? 0 : (int)Math.max(0.0, Math.ceil((double)(olong - System.currentTimeMillis()) / 1000.0));
             }
         }
     }
 
-    public static void listen(BiConsumer<PlayerEntity, UseCooldowns.Mode_ek> var0) {
-        LIST.add(var0);
+    public static void listen(BiConsumer<PlayerEntity, UseCooldowns.Mode_ek> biConsumer) {
+        LIST.add(biConsumer);
     }
 
-    public static void tick(UpdateEvent var0) {
-        if (var0 != updateEvent) {
-            updateEvent = var0;
+    public static void tick(UpdateEvent updateEvent2) {
+        if (updateEvent2 != updateEvent) {
+            updateEvent = updateEvent2;
             if (mc.player != null && mc.world != null) {
-                HashSet hashset = new HashSet();
+                HashSet set = new HashSet();
 
-                for (PlayerEntity playerentity : mc.world.getPlayers()) {
-                    if (playerentity != mc.player) {
-                        hashset.add(playerentity.getUuid());
-                        UseCooldowns.Inner_dz usecooldowns$inner_dz = MAP_2.computeIfAbsent(playerentity.getUuid(), var0x -> new UseCooldowns.Inner_dz());
-                        boolean flag = playerentity.isUsingItem();
-                        if (flag && !usecooldowns$inner_dz.active) {
-                            ItemStack itemstack = playerentity.getActiveItem();
-                            if (itemstack.isEmpty()) {
-                                itemstack = playerentity.getMainHandStack();
+                for (PlayerEntity player : mc.world.getPlayers()) {
+                    if (player != mc.player) {
+                        set.add(player.getUuid());
+                        UseCooldowns.Inner_dz ifAbsent = MAP_2.computeIfAbsent(player.getUuid(), uuid -> new UseCooldowns.Inner_dz());
+                        boolean isUsingItem = player.isUsingItem();
+                        if (isUsingItem && !ifAbsent.active) {
+                            ItemStack activeItem = player.getActiveItem();
+                            if (activeItem.isEmpty()) {
+                                activeItem = player.getMainHandStack();
                             }
 
-                            if (itemstack.isEmpty()) {
-                                itemstack = playerentity.getOffHandStack();
+                            if (activeItem.isEmpty()) {
+                                activeItem = player.getOffHandStack();
                             }
 
-                            usecooldowns$inner_dz.stack = itemstack.copy();
-                            usecooldowns$inner_dz.ticks = 0;
+                            ifAbsent.stack = activeItem.copy();
+                            ifAbsent.ticks = 0;
                         }
 
-                        if (flag) {
-                            usecooldowns$inner_dz.ticks++;
+                        if (isUsingItem) {
+                            ifAbsent.ticks++;
                         }
 
-                        if (!flag && usecooldowns$inner_dz.active) {
-                            int i = usecooldowns$inner_dz.stack.isEmpty() ? 0 : usecooldowns$inner_dz.stack.getMaxUseTime(playerentity);
-                            if (debug && i > 0) {
+                        if (!isUsingItem && ifAbsent.active) {
+                            int maxUseTime = ifAbsent.stack.isEmpty() ? 0 : ifAbsent.stack.getMaxUseTime(player);
+                            if (debug && maxUseTime > 0) {
                                 Notifications.send(
-                                    playerentity.getName().getString()
+                                    player.getName().getString()
                                         + ": "
-                                        + usecooldowns$inner_dz.stack.getItem().getName().getString()
+                                        + ifAbsent.stack.getItem().getName().getString()
                                         + " "
-                                        + usecooldowns$inner_dz.ticks
+                                        + ifAbsent.ticks
                                         + "/"
-                                        + i,
+                                        + maxUseTime,
                                     Notifications.Mode_nr.INFO
                                 );
                             }
 
-                            if (i > 0 && usecooldowns$inner_dz.ticks >= i - 8) {
-                                priv_nrd(playerentity, usecooldowns$inner_dz.stack);
+                            if (maxUseTime > 0 && ifAbsent.ticks >= maxUseTime - 8) {
+                                handleItemUse(player, ifAbsent.stack);
                             }
 
-                            usecooldowns$inner_dz.stack = ItemStack.EMPTY;
-                            usecooldowns$inner_dz.ticks = 0;
+                            ifAbsent.stack = ItemStack.EMPTY;
+                            ifAbsent.ticks = 0;
                         }
 
-                        usecooldowns$inner_dz.active = flag;
+                        ifAbsent.active = isUsingItem;
                     }
                 }
 
-                MAP_2.keySet().retainAll(hashset);
-                priv_yrd();
+                MAP_2.keySet().retainAll(set);
+                removeExpired();
             }
         }
     }
 
-    private static void priv_nrd(PlayerEntity var0, ItemStack var1) {
-        if (var1.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
-            trigger(var0, UseCooldowns.Mode_ek.NOTCH);
-        } else if (var1.isOf(Items.GOLDEN_APPLE)) {
-            trigger(var0, UseCooldowns.Mode_ek.GAPPLE);
-        } else if (var1.isOf(Items.CHORUS_FRUIT)) {
-            trigger(var0, UseCooldowns.Mode_ek.CHORUS);
-        } else if (var1.isOf(Items.DRIED_KELP)) {
-            trigger(var0, UseCooldowns.Mode_ek.KELP);
-        } else if (var1.isOf(Items.NETHERITE_SCRAP)) {
-            trigger(var0, UseCooldowns.Mode_ek.SCRAP);
-        } else if (var1.isOf(Items.POTION)) {
-            PotionContentsComponent potioncontentscomponent = (PotionContentsComponent)var1.get(DataComponentTypes.POTION_CONTENTS);
-            if (potioncontentscomponent == null) {
+    private static void handleItemUse(PlayerEntity player, ItemStack stack) {
+        if (stack.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
+            trigger(player, UseCooldowns.Mode_ek.NOTCH);
+        } else if (stack.isOf(Items.GOLDEN_APPLE)) {
+            trigger(player, UseCooldowns.Mode_ek.GAPPLE);
+        } else if (stack.isOf(Items.CHORUS_FRUIT)) {
+            trigger(player, UseCooldowns.Mode_ek.CHORUS);
+        } else if (stack.isOf(Items.DRIED_KELP)) {
+            trigger(player, UseCooldowns.Mode_ek.KELP);
+        } else if (stack.isOf(Items.NETHERITE_SCRAP)) {
+            trigger(player, UseCooldowns.Mode_ek.SCRAP);
+        } else if (stack.isOf(Items.POTION)) {
+            PotionContentsComponent potionContentsComponent = (PotionContentsComponent)stack.get(DataComponentTypes.POTION_CONTENTS);
+            if (potionContentsComponent == null) {
                 return;
             }
 
-            for (StatusEffectInstance statuseffectinstance : potioncontentscomponent.getEffects()) {
-                if (statuseffectinstance.getEffectType().value() == StatusEffects.INSTANT_HEALTH.value()) {
-                    trigger(var0, UseCooldowns.Mode_ek.HEAL);
+            for (StatusEffectInstance effect : potionContentsComponent.getEffects()) {
+                if (effect.getEffectType().value() == StatusEffects.INSTANT_HEALTH.value()) {
+                    trigger(player, UseCooldowns.Mode_ek.HEAL);
                 }
 
-                if (statuseffectinstance.getEffectType().value() == StatusEffects.NAUSEA.value()) {
-                    trigger(var0, UseCooldowns.Mode_ek.NAUSEA);
+                if (effect.getEffectType().value() == StatusEffects.NAUSEA.value()) {
+                    trigger(player, UseCooldowns.Mode_ek.NAUSEA);
                 }
             }
         }
@@ -173,10 +173,10 @@ public final class UseCooldowns implements IMinecraft {
         return MAP.size();
     }
 
-    private static void priv_yrd() {
-        long i = System.currentTimeMillis();
-        MAP.values().forEach(var2 -> var2.values().removeIf(var2x -> var2x <= i));
-        MAP.entrySet().removeIf(var0x -> var0x.getValue().isEmpty());
+    private static void removeExpired() {
+        long now = System.currentTimeMillis();
+        MAP.values().forEach(map -> map.values().removeIf(var2x -> var2x <= now));
+        MAP.entrySet().removeIf(entry -> entry.getValue().isEmpty());
     }
 
     @Environment(EnvType.CLIENT)
@@ -199,10 +199,10 @@ public final class UseCooldowns implements IMinecraft {
         public final RegistryEntry<StatusEffect> effect;
         public final int color;
 
-        private Mode_ej(String var3, RegistryEntry<StatusEffect> var4, int var5) {
-            this.label = var3;
-            this.effect = var4;
-            this.color = var5;
+        private Mode_ej(String label, RegistryEntry<StatusEffect> registryEntry, int color) {
+            this.label = label;
+            this.effect = registryEntry;
+            this.color = color;
         }
     }
 
@@ -220,10 +220,10 @@ public final class UseCooldowns implements IMinecraft {
         public final int seconds;
         public final Item icon;
 
-        private Mode_ek(String var3, int var4, Item var5) {
-            this.label = var3;
-            this.seconds = var4;
-            this.icon = var5;
+        private Mode_ek(String label, int seconds, Item item) {
+            this.label = label;
+            this.seconds = seconds;
+            this.icon = item;
         }
     }
 }

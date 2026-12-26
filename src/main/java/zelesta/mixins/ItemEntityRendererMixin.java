@@ -29,8 +29,8 @@ public class ItemEntityRendererMixin {
         method = {"updateRenderState"},
         at = {@At("TAIL")}
     )
-    private void zelesta$captureGround(ItemEntity var1, ItemEntityRenderState var2, float var3, CallbackInfo var4) {
-        zelesta$groundState.put(var2, var1.isOnGround());
+    private void zelesta$captureGround(ItemEntity itemEntity, ItemEntityRenderState itemEntityRenderState, float var3, CallbackInfo ci) {
+        zelesta$groundState.put(itemEntityRenderState, itemEntity.isOnGround());
     }
 
     @ModifyArg(
@@ -52,7 +52,7 @@ public class ItemEntityRendererMixin {
             target = "Lnet/minecraft/entity/ItemEntity;getRotation(FF)F"
         )
     )
-    private static float zelesta$cancelSpin(float var0, float var1, ItemEntityRenderState var2, MatrixStack var3, OrderedRenderCommandQueue var4, CameraRenderState var5) {
+    private static float zelesta$cancelSpin(float var0, float var1, ItemEntityRenderState itemEntityRenderState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState) {
         return zelesta$physicsOn() ? 0.0F : ItemEntity.getRotation(var0, var1);
     }
 
@@ -63,26 +63,26 @@ public class ItemEntityRendererMixin {
             target = "Lnet/minecraft/client/render/entity/ItemEntityRenderer;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;ILnet/minecraft/client/render/entity/state/ItemStackEntityRenderState;Lnet/minecraft/util/math/random/Random;Lnet/minecraft/util/math/Box;)V"
         )}
     )
-    private void zelesta$applyPhysics(ItemEntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
+    private void zelesta$applyPhysics(ItemEntityRenderState itemEntityRenderState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
         if (zelesta$physicsOn()) {
-            ItemPhysics itemphysics = ItemPhysics.get();
-            if (itemphysics.reduceSize.getValue()) {
-                float f = itemphysics.groundScale.getValue();
-                var2.scale(f, f, f);
+            ItemPhysics itemPhysics = ItemPhysics.get();
+            if (itemPhysics.reduceSize.getValue()) {
+                float groundScale = itemPhysics.groundScale.getValue();
+                matrices.scale(groundScale, groundScale, groundScale);
             }
 
-            boolean flag = zelesta$groundState.getOrDefault(var1, Boolean.FALSE);
-            if (flag && itemphysics.laysOnGround()) {
-                var2.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-            } else if (!flag && itemphysics.spinsInAir()) {
-                var2.multiply(RotationAxis.POSITIVE_X.rotationDegrees(var1.age * 30.0F * itemphysics.spinSpeed.getValue() % 360.0F));
+            boolean orDefault = zelesta$groundState.getOrDefault(itemEntityRenderState, Boolean.FALSE);
+            if (orDefault && itemPhysics.laysOnGround()) {
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
+            } else if (!orDefault && itemPhysics.spinsInAir()) {
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(itemEntityRenderState.age * 30.0F * itemPhysics.spinSpeed.getValue() % 360.0F));
             }
         }
     }
 
     @Unique
     private static boolean zelesta$physicsOn() {
-        ItemPhysics itemphysics = ItemPhysics.get();
-        return itemphysics != null && itemphysics.isEnabled();
+        ItemPhysics itemPhysics = ItemPhysics.get();
+        return itemPhysics != null && itemPhysics.isEnabled();
     }
 }

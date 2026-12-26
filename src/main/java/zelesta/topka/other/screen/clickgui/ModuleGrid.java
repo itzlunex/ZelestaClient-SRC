@@ -30,147 +30,147 @@ public final class ModuleGrid {
     private final List<ModuleGrid.Inner_fa> list = new ArrayList<>();
     private final List<ModuleGrid.Inner_fa> list2 = new ArrayList<>();
     private final Spring spring = new Spring(0.0, 0.28, 1.0);
-    private Category category;
+    private Category render;
     private String text;
-    private String text2 = "";
-    private float floatValue;
+    private String signature2 = "";
+    private float owner;
     private float floatValue2;
-    private Module module;
+    private Module module2;
     private WindowFrame windowFrame;
-    private float floatValue3 = 1.0F;
+    private float scale = 1.0F;
 
     public void reset() {
         this.text = null;
-        this.category = null;
-        this.floatValue = 0.0F;
+        this.render = null;
+        this.owner = 0.0F;
         this.spring.snap(0.0);
         this.list2.clear();
 
-        for (ModuleGrid.Inner_fa modulegrid$inner_fa : this.map2.values()) {
-            modulegrid$inner_fa.placed = false;
-            modulegrid$inner_fa.listed = false;
-            modulegrid$inner_fa.settings = null;
+        for (ModuleGrid.Inner_fa inner : this.map2.values()) {
+            inner.placed = false;
+            inner.listed = false;
+            inner.settings = null;
         }
     }
 
-    public void update(Category var1, String var2) {
-        ModuleManager modulemanager = Client.get().moduleManager();
-        if (this.map2.size() != modulemanager.size()) {
+    public void update(Category render, String text) {
+        ModuleManager moduleManager = Client.get().moduleManager();
+        if (this.map2.size() != moduleManager.size()) {
             this.map2.clear();
             this.map.clear();
 
-            for (Module modulex : modulemanager.values()) {
-                this.map2.put(modulex, new ModuleGrid.Inner_fa(modulex));
-                this.map.merge(modulex.getCategory(), 1, Integer::sum);
+            for (Module module : moduleManager.values()) {
+                this.map2.put(module, new ModuleGrid.Inner_fa(module));
+                this.map.merge(module.getCategory(), 1, Integer::sum);
             }
 
             this.text = null;
         }
 
-        String s = var2.strip().toLowerCase(Locale.ROOT);
-        if (var1 != this.category || !s.equals(this.text)) {
-            boolean flag = var1 != this.category && s.isEmpty() || this.text == null;
-            this.category = var1;
-            this.text = s;
-            this.text2 = var1.name() + "/" + s;
+        String text2 = text.strip().toLowerCase(Locale.ROOT);
+        if (render != this.render || !text2.equals(this.text)) {
+            boolean flag = render != this.render && text2.isEmpty() || this.text == null;
+            this.render = render;
+            this.text = text2;
+            this.signature2 = render.name() + "/" + text2;
             this.list.clear();
-            if (s.isEmpty()) {
-                List listx = ModuleIcons.order(var1);
+            if (text2.isEmpty()) {
+                List list = ModuleIcons.order(render);
 
-                for (ModuleGrid.Inner_fa modulegrid$inner_fa : this.map2.values()) {
-                    if (modulegrid$inner_fa.module.getCategory() == var1) {
-                        this.list.add(modulegrid$inner_fa);
+                for (ModuleGrid.Inner_fa inner : this.map2.values()) {
+                    if (inner.module3.getCategory() == render) {
+                        this.list.add(inner);
                     }
                 }
 
                 this.list
                     .sort(
-                        Comparator.<ModuleGrid.Inner_fa>comparingInt(var1x -> listx.indexOf(ModuleIcons.group(var1x.module)))
-                            .thenComparing(var0 -> var0.module.getBigName(), String.CASE_INSENSITIVE_ORDER)
+                        Comparator.<ModuleGrid.Inner_fa>comparingInt(inner -> list.indexOf(ModuleIcons.group(inner.module3)))
+                            .thenComparing(inner -> inner.module3.getBigName(), String.CASE_INSENSITIVE_ORDER)
                     );
             } else {
-                for (ModuleGrid.Inner_fa modulegrid$inner_fa1 : this.map2.values()) {
-                    if (modulegrid$inner_fa1.rank(s) != Integer.MAX_VALUE) {
-                        this.list.add(modulegrid$inner_fa1);
+                for (ModuleGrid.Inner_fa inner : this.map2.values()) {
+                    if (inner.rank(text2) != Integer.MAX_VALUE) {
+                        this.list.add(inner);
                     }
                 }
 
                 this.list
                     .sort(
-                        Comparator.<ModuleGrid.Inner_fa>comparingInt(var1x -> var1x.rank(s))
-                            .thenComparing(var0 -> var0.module.getBigName(), String.CASE_INSENSITIVE_ORDER)
+                        Comparator.<ModuleGrid.Inner_fa>comparingInt(inner -> inner.rank(text2))
+                            .thenComparing(inner -> inner.module3.getBigName(), String.CASE_INSENSITIVE_ORDER)
                     );
             }
 
             if (flag) {
-                for (ModuleGrid.Inner_fa modulegrid$inner_fa2 : this.map2.values()) {
-                    modulegrid$inner_fa2.placed = false;
-                    modulegrid$inner_fa2.listed = false;
+                for (ModuleGrid.Inner_fa inner : this.map2.values()) {
+                    inner.placed = false;
+                    inner.listed = false;
                 }
 
                 this.list2.clear();
             }
 
-            this.floatValue = 0.0F;
+            this.owner = 0.0F;
             this.spring.snap(0.0);
         }
     }
 
-    public int count(Category var1) {
-        return this.map.getOrDefault(var1, 0);
+    public int count(Category category) {
+        return this.map.getOrDefault(category, 0);
     }
 
-    public boolean isOpen(Module var1) {
-        ModuleGrid.Inner_fa modulegrid$inner_fa = this.map2.get(var1);
-        return modulegrid$inner_fa != null && modulegrid$inner_fa.open;
+    public boolean isOpen(Module module) {
+        ModuleGrid.Inner_fa inner = this.map2.get(module);
+        return inner != null && inner.open;
     }
 
     public Module first() {
-        return this.list.isEmpty() ? null : this.list.getFirst().module;
+        return this.list.isEmpty() ? null : this.list.getFirst().module3;
     }
 
     public int total() {
         return this.map2.size();
     }
 
-    public ModuleGrid.Hit hit(float var1, float var2, Module var3) {
-        if (this.windowFrame != null && this.windowFrame.contains(var1, var2)) {
-            float f = this.floatValue3;
-            WindowFrame windowframe = new WindowFrame(this.windowFrame.x(), this.windowFrame.y() - 44.0F * f, this.windowFrame.w(), 0.0F);
+    public ModuleGrid.Hit hit(float x, float y, Module module) {
+        if (this.windowFrame != null && this.windowFrame.contains(x, y)) {
+            float scale = this.scale;
+            WindowFrame window = new WindowFrame(this.windowFrame.x(), this.windowFrame.y() - 44.0F * scale, this.windowFrame.w(), 0.0F);
             float f1 = this.spring.getFloat();
 
-            for (ModuleGrid.Inner_fa modulegrid$inner_fa : this.list) {
-                WindowFrame windowframe1 = this.priv_nql(modulegrid$inner_fa, windowframe, f1, f);
-                if (windowframe1.contains(var1, var2)) {
-                    if (!(var2 < windowframe1.y() + 25.0F * f)) {
-                        if (!modulegrid$inner_fa.open) {
+            for (ModuleGrid.Inner_fa module2 : this.list) {
+                WindowFrame main = this.cardFrame(module2, window, f1, scale);
+                if (main.contains(x, y)) {
+                    if (!(y < main.y() + 25.0F * scale)) {
+                        if (!module2.open) {
                             return null;
                         }
 
-                        if (priv_aqm(modulegrid$inner_fa, windowframe1, f, modulegrid$inner_fa.module == var3).contains(var1, var2)) {
-                            return new ModuleGrid.Hit(modulegrid$inner_fa.module, ModuleGrid.Part.BIND);
+                        if (keybindFrame(module2, main, scale, module2.module3 == module).contains(x, y)) {
+                            return new ModuleGrid.Hit(module2.module3, ModuleGrid.Part.BIND);
                         }
 
-                        if (priv_bbql(modulegrid$inner_fa, windowframe1, f).contains(var1, var2)) {
-                            return new ModuleGrid.Hit(modulegrid$inner_fa.module, ModuleGrid.Part.RESET);
+                        if (collapseFrame(module2, main, scale).contains(x, y)) {
+                            return new ModuleGrid.Hit(module2.module3, ModuleGrid.Part.RESET);
                         }
 
-                        return new ModuleGrid.Hit(modulegrid$inner_fa.module, ModuleGrid.Part.SETTINGS);
+                        return new ModuleGrid.Hit(module2.module3, ModuleGrid.Part.SETTINGS);
                     }
 
-                    String s = modulegrid$inner_fa.keyLabel();
-                    if (!s.isEmpty() || modulegrid$inner_fa.module == var3) {
-                        float f2 = ScrollBar.keycapWidth(modulegrid$inner_fa.module == var3 ? "..." : s, f);
-                        if (var1 >= windowframe1.right() - 42.0F * f - f2 && var1 < windowframe1.right() - 42.0F * f) {
-                            return new ModuleGrid.Hit(modulegrid$inner_fa.module, ModuleGrid.Part.BIND);
+                    String keyLabel = module2.keyLabel();
+                    if (!keyLabel.isEmpty() || module2.module3 == module) {
+                        float f2 = ScrollBar.keycapWidth(module2.module3 == module ? "..." : keyLabel, scale);
+                        if (x >= main.right() - 42.0F * scale - f2 && x < main.right() - 42.0F * scale) {
+                            return new ModuleGrid.Hit(module2.module3, ModuleGrid.Part.BIND);
                         }
                     }
 
-                    if (var1 >= windowframe1.right() - 42.0F * f && var1 < windowframe1.right() - 27.0F * f) {
-                        return new ModuleGrid.Hit(modulegrid$inner_fa.module, ModuleGrid.Part.EXPAND);
+                    if (x >= main.right() - 42.0F * scale && x < main.right() - 27.0F * scale) {
+                        return new ModuleGrid.Hit(module2.module3, ModuleGrid.Part.EXPAND);
                     }
 
-                    return new ModuleGrid.Hit(modulegrid$inner_fa.module, ModuleGrid.Part.TOGGLE);
+                    return new ModuleGrid.Hit(module2.module3, ModuleGrid.Part.TOGGLE);
                 }
             }
 
@@ -181,215 +181,215 @@ public final class ModuleGrid {
     }
 
     public List<SettingRow> openSettings() {
-        ArrayList arraylist = new ArrayList();
+        ArrayList list = new ArrayList();
 
-        for (ModuleGrid.Inner_fa modulegrid$inner_fa : this.list) {
-            if (modulegrid$inner_fa.open && modulegrid$inner_fa.settings != null) {
-                arraylist.addAll(modulegrid$inner_fa.settings);
+        for (ModuleGrid.Inner_fa inner : this.list) {
+            if (inner.open && inner.settings != null) {
+                list.addAll(inner.settings);
             }
         }
 
-        return arraylist;
+        return list;
     }
 
-    public void refresh(Module var1) {
-        ModuleGrid.Inner_fa modulegrid$inner_fa = this.map2.get(var1);
-        if (modulegrid$inner_fa != null) {
-            modulegrid$inner_fa.settings = null;
+    public void refresh(Module module) {
+        ModuleGrid.Inner_fa inner = this.map2.get(module);
+        if (inner != null) {
+            inner.settings = null;
         }
     }
 
-    public void render(WindowFrame var1, float var2, float var3, float var4, float var5, Module var6) {
-        this.floatValue3 = var4;
-        this.windowFrame = new WindowFrame(var1.x(), var1.y() + 44.0F * var4, var1.w(), 314.0F * var4 - 0.6F * var4);
+    public void render(WindowFrame window, float x, float y, float scale, float a, Module module) {
+        this.scale = scale;
+        this.windowFrame = new WindowFrame(window.x(), window.y() + 44.0F * scale, window.w(), 314.0F * scale - 0.6F * scale);
         float[] afloat = new float[3];
         float[] afloat1 = new float[3];
         boolean flag = true;
 
-        for (ModuleGrid.Inner_fa modulegrid$inner_fa : this.list) {
-            if (modulegrid$inner_fa.placed) {
+        for (ModuleGrid.Inner_fa inner : this.list) {
+            if (inner.placed) {
                 flag = false;
             }
         }
 
-        ArrayList<ModuleGrid.Inner_fa> arraylist = new ArrayList<>();
+        ArrayList<ModuleGrid.Inner_fa> list = new ArrayList<>();
 
-        for (ModuleGrid.Inner_fa modulegrid$inner_fa1 : this.map2.values()) {
-            if (modulegrid$inner_fa1.listed) {
-                arraylist.add(modulegrid$inner_fa1);
+        for (ModuleGrid.Inner_fa inner : this.map2.values()) {
+            if (inner.listed) {
+                list.add(inner);
             }
         }
 
-        for (ModuleGrid.Inner_fa modulegrid$inner_fa2 : this.list) {
-            modulegrid$inner_fa2.listed = true;
+        for (ModuleGrid.Inner_fa inner : this.list) {
+            inner.listed = true;
         }
 
-        for (ModuleGrid.Inner_fa modulegrid$inner_fa3 : arraylist) {
-            if (!this.list.contains(modulegrid$inner_fa3)) {
-                modulegrid$inner_fa3.listed = false;
-                modulegrid$inner_fa3.shown.configure(0.22, 1.0).setOwner(0.0);
-                if (!this.list2.contains(modulegrid$inner_fa3)) {
-                    this.list2.add(modulegrid$inner_fa3);
+        for (ModuleGrid.Inner_fa inner : list) {
+            if (!this.list.contains(inner)) {
+                inner.listed = false;
+                inner.shown.configure(0.22, 1.0).setOwner(0.0);
+                if (!this.list2.contains(inner)) {
+                    this.list2.add(inner);
                 }
             }
         }
 
         for (int j = 0; j < this.list.size(); j++) {
-            ModuleGrid.Inner_fa modulegrid$inner_fa4 = this.list.get(j);
+            ModuleGrid.Inner_fa inner = this.list.get(j);
             int i = j % 3;
             float f = (float)i * 181.33333F;
             float f1 = afloat[i];
-            float f2 = modulegrid$inner_fa4.estimate();
-            float f3 = Math.max(0.0F, modulegrid$inner_fa4.grow.setOwner(modulegrid$inner_fa4.open ? (double)f2 : 0.0).getFloat());
+            float estimate = inner.estimate();
+            float f3 = Math.max(0.0F, inner.grow.setOwner(inner.open ? (double)estimate : 0.0).getFloat());
             afloat[i] += 25.0F + f3 + 4.0F;
-            afloat1[i] += 25.0F + (modulegrid$inner_fa4.open ? f2 : 0.0F) + 4.0F;
-            this.list2.remove(modulegrid$inner_fa4);
-            if (!modulegrid$inner_fa4.placed) {
-                modulegrid$inner_fa4.placed = true;
-                modulegrid$inner_fa4.signature = this.text2;
-                modulegrid$inner_fa4.offsetX.snap(0.0);
-                modulegrid$inner_fa4.offsetY.snap(0.0);
-                modulegrid$inner_fa4.shown.configure(0.28, 1.0).snap(flag ? 1.0 : 0.0);
-            } else if (!this.text2.equals(modulegrid$inner_fa4.signature)) {
-                modulegrid$inner_fa4.offsetX.snap((double)(modulegrid$inner_fa4.x - f));
-                modulegrid$inner_fa4.offsetY.snap((double)(modulegrid$inner_fa4.y - f1));
-                modulegrid$inner_fa4.signature = this.text2;
+            afloat1[i] += 25.0F + (inner.open ? estimate : 0.0F) + 4.0F;
+            this.list2.remove(inner);
+            if (!inner.placed) {
+                inner.placed = true;
+                inner.signature = this.signature2;
+                inner.offsetX.snap(0.0);
+                inner.offsetY.snap(0.0);
+                inner.shown.configure(0.28, 1.0).snap(flag ? 1.0 : 0.0);
+            } else if (!this.signature2.equals(inner.signature)) {
+                inner.offsetX.snap((double)(inner.x - f));
+                inner.offsetY.snap((double)(inner.y - f1));
+                inner.signature = this.signature2;
             }
 
-            modulegrid$inner_fa4.shown.configure(0.28, 1.0).setOwner(1.0);
-            modulegrid$inner_fa4.x = f + modulegrid$inner_fa4.offsetX.setOwner(0.0).getFloat();
-            modulegrid$inner_fa4.y = f1 + modulegrid$inner_fa4.offsetY.setOwner(0.0).getFloat();
+            inner.shown.configure(0.28, 1.0).setOwner(1.0);
+            inner.x = f + inner.offsetX.setOwner(0.0).getFloat();
+            inner.y = f1 + inner.offsetY.setOwner(0.0).getFloat();
         }
 
         float f4 = Math.max(afloat1[0], Math.max(afloat1[1], afloat1[2]));
         this.floatValue2 = Math.max(0.0F, f4 - 4.0F + 10.0F + 4.0F - 314.0F);
-        this.floatValue = Math.min(this.floatValue, this.floatValue2);
-        float f5 = this.spring.setOwner((double)this.floatValue).getFloat();
+        this.owner = Math.min(this.owner, this.floatValue2);
+        float f5 = this.spring.setOwner((double)this.owner).getFloat();
         RenderStateGuard.enable(this.windowFrame.x(), this.windowFrame.y(), this.windowFrame.w(), this.windowFrame.h());
-        this.list2.removeIf(var7x -> {
-            float fx = var7x.shown.getFloat();
-            if (fx < 0.02F) {
-                var7x.placed = false;
+        this.list2.removeIf(module2 -> {
+            float shown = module2.shown.getFloat();
+            if (shown < 0.02F) {
+                module2.placed = false;
                 return true;
             } else {
-                this.priv_yql(var7x, var1, f5, Float.NEGATIVE_INFINITY, var3, var4, var5 * fx, var6);
+                this.drawCard(module2, window, f5, Float.NEGATIVE_INFINITY, y, scale, a * shown, module);
                 return false;
             }
         });
-        boolean flag1 = this.windowFrame.contains(var2, var3);
+        boolean flag1 = this.windowFrame.contains(x, y);
 
-        for (ModuleGrid.Inner_fa modulegrid$inner_fa5 : this.list) {
-            float f6 = Math.min(1.0F, modulegrid$inner_fa5.shown.getFloat());
-            this.priv_yql(modulegrid$inner_fa5, var1, f5, flag1 ? var2 : Float.NEGATIVE_INFINITY, var3, var4, var5 * f6, var6);
+        for (ModuleGrid.Inner_fa module2 : this.list) {
+            float shown = Math.min(1.0F, module2.shown.getFloat());
+            this.drawCard(module2, window, f5, flag1 ? x : Float.NEGATIVE_INFINITY, y, scale, a * shown, module);
         }
 
         RenderStateGuard.disable();
     }
 
-    private WindowFrame priv_nql(ModuleGrid.Inner_fa var1, WindowFrame var2, float var3, float var4) {
-        float f = 25.0F + Math.max(0.0F, var1.grow.getFloat());
-        return new WindowFrame(var2.x() + (10.0F + var1.x) * var4, var2.y() + (44.0F + var1.y - var3) * var4, 177.33333F * var4, f * var4);
+    private WindowFrame cardFrame(ModuleGrid.Inner_fa module, WindowFrame window, float var3, float scale) {
+        float f = 25.0F + Math.max(0.0F, module.grow.getFloat());
+        return new WindowFrame(window.x() + (10.0F + module.x) * scale, window.y() + (44.0F + module.y - var3) * scale, 177.33333F * scale, f * scale);
     }
 
-    public void toggleOpen(Module var1) {
-        ModuleGrid.Inner_fa modulegrid$inner_fa = this.map2.get(var1);
-        if (modulegrid$inner_fa != null) {
-            modulegrid$inner_fa.open = !modulegrid$inner_fa.open;
-            UiSoundPlayer.expand(modulegrid$inner_fa.open);
+    public void toggleOpen(Module module) {
+        ModuleGrid.Inner_fa inner = this.map2.get(module);
+        if (inner != null) {
+            inner.open = !inner.open;
+            UiSoundPlayer.expand(inner.open);
         }
     }
 
-    private void priv_yql(ModuleGrid.Inner_fa var1, WindowFrame var2, float var3, float var4, float var5, float var6, float var7, Module var8) {
-        WindowFrame windowframe = this.priv_nql(var1, var2, var3, var6);
-        if (!(windowframe.y() > this.windowFrame.bottom()) && !(windowframe.bottom() < this.windowFrame.y()) && !(var7 < 0.004F)) {
-            boolean flag = var1.module.isToggled();
-            float f = Math.clamp(var1.on.setOwner(flag ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
-            var1.hover = var1.hover + ((windowframe.contains(var4, var5) ? 1.0F : 0.0F) - var1.hover) * 0.25F;
-            float f1 = Math.clamp(var1.press.setOwner(var1.module == this.module ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
-            float f2 = var1.estimate();
-            float f3 = Math.max(0.0F, var1.grow.getFloat());
-            float f4 = f2 <= 0.0F ? 0.0F : Math.clamp(f3 / f2, 0.0F, 1.0F);
-            ScrollBar.panel(windowframe, f, var1.hover, var6, var7);
-            RenderStateGuard.enable(windowframe.x(), windowframe.y(), windowframe.w(), windowframe.h());
-            float f5 = windowframe.x();
-            float f6 = windowframe.y();
-            float f7 = windowframe.w();
-            float f8 = f6 + 12.5F * var6;
-            if (f3 > 0.5F) {
-                this.priv_aaql(var1, windowframe, var4, var5, var6, var7, var8);
+    private void drawCard(ModuleGrid.Inner_fa module, WindowFrame window, float var3, float x, float y, float scale, float a, Module module2) {
+        WindowFrame main = this.cardFrame(module, window, var3, scale);
+        if (!(main.y() > this.windowFrame.bottom()) && !(main.bottom() < this.windowFrame.y()) && !(a < 0.004F)) {
+            boolean isToggled = module.module3.isToggled();
+            float clamped = Math.clamp(module.on.setOwner(isToggled ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
+            module.hover = module.hover + ((main.contains(x, y) ? 1.0F : 0.0F) - module.hover) * 0.25F;
+            float clamped2 = Math.clamp(module.press.setOwner(module.module3 == this.module2 ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
+            float estimate = module.estimate();
+            float grow = Math.max(0.0F, module.grow.getFloat());
+            float clamped3 = estimate <= 0.0F ? 0.0F : Math.clamp(grow / estimate, 0.0F, 1.0F);
+            ScrollBar.panel(main, clamped, module.hover, scale, a);
+            RenderStateGuard.enable(main.x(), main.y(), main.w(), main.h());
+            float f5 = main.x();
+            float f6 = main.y();
+            float f7 = main.w();
+            float centerY = f6 + 12.5F * scale;
+            if (grow > 0.5F) {
+                this.drawSettings(module, main, x, y, scale, a, module2);
             }
 
-            String s = var1.keyLabel();
-            boolean flag1 = var1.module == var8;
-            float f9 = s.isEmpty() && !flag1 ? 0.0F : ScrollBar.keycapWidth(flag1 ? "..." : s, var6) + 3.0F * var6;
-            ScrollBar.tile(var1.icon, f5 + 5.0F * var6, f6 + 4.5F * var6, 16.0F * var6, f, var7);
+            String keyLabel = module.keyLabel();
+            boolean listening = module.module3 == module2;
+            float f9 = keyLabel.isEmpty() && !listening ? 0.0F : ScrollBar.keycapWidth(listening ? "..." : keyLabel, scale) + 3.0F * scale;
+            ScrollBar.tile(module.icon, f5 + 5.0F * scale, f6 + 4.5F * scale, 16.0F * scale, clamped, a);
             ScrollBar.label(
                 FontRegistry.sf_bold,
-                var1.module.getBigName(),
-                f5 + 26.0F * var6,
-                f8,
-                9.8F * var6,
-                f7 - 26.0F * var6 - 40.0F * var6 - f9,
-                ScrollBar.tint(ScrollBar.mix(-1107296257, -1, Math.max(f, f4 * 0.9F)), var7)
+                module.module3.getBigName(),
+                f5 + 26.0F * scale,
+                centerY,
+                9.8F * scale,
+                f7 - 26.0F * scale - 40.0F * scale - f9,
+                ScrollBar.tint(ScrollBar.mix(-1107296257, -1, Math.max(clamped, clamped3 * 0.9F)), a)
             );
-            ScrollBar.toggle(f5 + f7 - 25.0F * var6, f8 - 5.5F * var6, 19.0F * var6, 11.0F * var6, var1.on.getFloat(), var1.hover, f1, var6, var7);
-            Unnamed_Dcx.chevron(f5 + f7 - 34.0F * var6, f8, 9.4F * var6, 1.0F - 2.0F * f4, ScrollBar.tint(ScrollBar.mix(1560281087, -1, f4), var7));
+            ScrollBar.toggle(f5 + f7 - 25.0F * scale, centerY - 5.5F * scale, 19.0F * scale, 11.0F * scale, module.on.getFloat(), module.hover, clamped2, scale, a);
+            Unnamed_Dcx.chevron(f5 + f7 - 34.0F * scale, centerY, 9.4F * scale, 1.0F - 2.0F * clamped3, ScrollBar.tint(ScrollBar.mix(1560281087, -1, clamped3), a));
             if (f9 > 0.0F) {
-                float f10 = f9 - 3.0F * var6;
-                ScrollBar.keycap(var1, f5 + f7 - 42.0F * var6 - f10, f8 - 6.5F * var6, f10, 13.0F * var6, s, 0.0F, flag1, var6, var7);
+                float width = f9 - 3.0F * scale;
+                ScrollBar.keycap(module, f5 + f7 - 42.0F * scale - width, centerY - 6.5F * scale, width, 13.0F * scale, keyLabel, 0.0F, listening, scale, a);
             }
 
             RenderStateGuard.disable();
         }
     }
 
-    private void priv_aaql(ModuleGrid.Inner_fa var1, WindowFrame var2, float var3, float var4, float var5, float var6, Module var7) {
-        float f = var2.x() + 10.0F * var5;
-        float f1 = var2.w() - 20.0F * var5;
-        float f2 = var2.y() + 26.0F * var5;
+    private void drawSettings(ModuleGrid.Inner_fa module, WindowFrame main, float x, float y, float scale, float a, Module module2) {
+        float x2 = main.x() + 10.0F * scale;
+        float f1 = main.w() - 20.0F * scale;
+        float f2 = main.y() + 26.0F * scale;
         float f3 = f2;
 
-        for (SettingRow settingrow : var1.settings()) {
-            if (settingrow.isVisible()) {
-                f2 += settingrow.render(f, f2, f1, var3, var4, var6, var5, true) + 2.0F * var5;
+        for (SettingRow setting : module.settings()) {
+            if (setting.isVisible()) {
+                f2 += setting.render(x2, f2, f1, x, y, a, scale, true) + 2.0F * scale;
             }
         }
 
-        var1.full = (f2 - f3) / var5 + 28.0F;
-        float f4 = var2.y() + (25.0F + var1.full - 15.0F) * var5;
-        ScrollBar.label(FontRegistry.sf_medium, "Keybind", f, f4, 8.6F * var5, f1 - 60.0F * var5, ScrollBar.tint(-1107296257, var6));
-        WindowFrame windowframe1 = priv_bbql(var1, var2, var5);
-        Unnamed_Dcx.reset(windowframe1.cx(), windowframe1.cy(), 9.4F * var5, ScrollBar.tint(windowframe1.contains(var3, var4) ? -1 : -1962934273, var6));
-        WindowFrame windowframe = priv_aqm(var1, var2, var5, var1.module == var7);
+        module.full = (f2 - f3) / scale + 28.0F;
+        float centerY = main.y() + (25.0F + module.full - 15.0F) * scale;
+        ScrollBar.label(FontRegistry.sf_medium, "Keybind", x2, centerY, 8.6F * scale, f1 - 60.0F * scale, ScrollBar.tint(-1107296257, a));
+        WindowFrame windowFrame = collapseFrame(module, main, scale);
+        Unnamed_Dcx.reset(windowFrame.cx(), windowFrame.cy(), 9.4F * scale, ScrollBar.tint(windowFrame.contains(x, y) ? -1 : -1962934273, a));
+        WindowFrame windowFrame2 = keybindFrame(module, main, scale, module.module3 == module2);
         ScrollBar.keycap(
-            var1.module,
-            windowframe.x(),
-            windowframe.y(),
-            windowframe.w(),
-            windowframe.h(),
-            var1.keyLabel().isEmpty() ? "None" : var1.keyLabel(),
-            windowframe.contains(var3, var4) ? 1.0F : 0.0F,
-            var1.module == var7,
-            var5,
-            var6
+            module.module3,
+            windowFrame2.x(),
+            windowFrame2.y(),
+            windowFrame2.w(),
+            windowFrame2.h(),
+            module.keyLabel().isEmpty() ? "None" : module.keyLabel(),
+            windowFrame2.contains(x, y) ? 1.0F : 0.0F,
+            module.module3 == module2,
+            scale,
+            a
         );
     }
 
-    private static WindowFrame priv_bbql(ModuleGrid.Inner_fa var0, WindowFrame var1, float var2) {
-        float f = var1.y() + (25.0F + var0.full - 15.0F) * var2;
-        return new WindowFrame(var1.right() - 24.0F * var2, f - 9.0F * var2, 18.0F * var2, 18.0F * var2);
+    private static WindowFrame collapseFrame(ModuleGrid.Inner_fa module, WindowFrame main, float scale) {
+        float f = main.y() + (25.0F + module.full - 15.0F) * scale;
+        return new WindowFrame(main.right() - 24.0F * scale, f - 9.0F * scale, 18.0F * scale, 18.0F * scale);
     }
 
-    private static WindowFrame priv_aqm(ModuleGrid.Inner_fa var0, WindowFrame var1, float var2, boolean var3) {
-        String s = var0.keyLabel().isEmpty() ? "None" : var0.keyLabel();
-        float f = ScrollBar.keycapWidth(var3 ? "..." : s, var2);
-        float f1 = var1.y() + (25.0F + var0.full - 15.0F) * var2;
-        return new WindowFrame(var1.right() - 26.0F * var2 - f, f1 - 6.5F * var2, f, 13.0F * var2);
+    private static WindowFrame keybindFrame(ModuleGrid.Inner_fa module, WindowFrame main, float scale, boolean var3) {
+        String keyLabel = module.keyLabel().isEmpty() ? "None" : module.keyLabel();
+        float w = ScrollBar.keycapWidth(var3 ? "..." : keyLabel, scale);
+        float f1 = main.y() + (25.0F + module.full - 15.0F) * scale;
+        return new WindowFrame(main.right() - 26.0F * scale - w, f1 - 6.5F * scale, w, 13.0F * scale);
     }
 
-    public List<SettingRow> settingsOf(Module var1) {
-        ModuleGrid.Inner_fa modulegrid$inner_fa = this.map2.get(var1);
-        return modulegrid$inner_fa == null ? List.of() : modulegrid$inner_fa.settings();
+    public List<SettingRow> settingsOf(Module module) {
+        ModuleGrid.Inner_fa inner = this.map2.get(module);
+        return inner == null ? List.of() : inner.settings();
     }
 
     public int shown() {
@@ -400,14 +400,14 @@ public final class ModuleGrid {
         if (this.floatValue2 <= 0.0F) {
             return false;
         } else {
-            this.floatValue = Math.clamp(this.floatValue - var1 * 40.0F, 0.0F, this.floatValue2);
+            this.owner = Math.clamp(this.owner - var1 * 40.0F, 0.0F, this.floatValue2);
             UiSoundPlayer.scroll();
             return true;
         }
     }
 
-    public void hold(Module var1) {
-        this.module = var1;
+    public void hold(Module module) {
+        this.module2 = module;
     }
 
     @Environment(EnvType.CLIENT)
@@ -416,7 +416,7 @@ public final class ModuleGrid {
 
     @Environment(EnvType.CLIENT)
     public static final class Inner_fa {
-        public final Module module;
+        public final Module module3;
         public final String name;
         public final String display;
         public final String words;
@@ -439,27 +439,27 @@ public final class ModuleGrid {
         public int key = Integer.MIN_VALUE;
         public String keyLabel;
 
-        public Inner_fa(Module var1) {
-            this.module = var1;
-            this.name = var1.getName().toLowerCase(Locale.ROOT);
-            this.display = var1.getBigName().toLowerCase(Locale.ROOT);
-            String s = this.display;
-            this.words = " " + s;
-            this.icon = ModuleIconCells.of(var1.getBigName(), ModuleIcons.categoryIcon(var1.getCategory()));
-            this.on = ScrollBar.switchSpring(var1.isToggled());
+        public Inner_fa(Module module) {
+            this.module3 = module;
+            this.name = module.getName().toLowerCase(Locale.ROOT);
+            this.display = module.getBigName().toLowerCase(Locale.ROOT);
+            String display = this.display;
+            this.words = " " + display;
+            this.icon = ModuleIconCells.of(module.getBigName(), ModuleIcons.categoryIcon(module.getCategory()));
+            this.on = ScrollBar.switchSpring(module.isToggled());
         }
 
         public List<SettingRow> settings() {
             if (this.settings == null) {
-                this.settings = ModuleSettingsPanel.createComponents(this.module);
+                this.settings = ModuleSettingsPanel.createComponents(this.module3);
             }
 
             return this.settings;
         }
 
         public String keyLabel() {
-            if (this.key != this.module.getKey()) {
-                this.key = this.module.getKey();
+            if (this.key != this.module3.getKey()) {
+                this.key = this.module3.getKey();
                 this.keyLabel = BindRow.shortKey(this.key);
             }
 
@@ -472,8 +472,8 @@ public final class ModuleGrid {
             } else {
                 int i = 0;
 
-                for (SettingRow settingrow : this.settings()) {
-                    if (settingrow.isVisible()) {
+                for (SettingRow setting : this.settings()) {
+                    if (setting.isVisible()) {
                         i++;
                     }
                 }
@@ -482,14 +482,14 @@ public final class ModuleGrid {
             }
         }
 
-        public int rank(String var1) {
-            if (this.name.equals(var1) || this.display.equals(var1)) {
+        public int rank(String text) {
+            if (this.name.equals(text) || this.display.equals(text)) {
                 return 0;
-            } else if (!this.name.startsWith(var1) && !this.display.startsWith(var1)) {
-                if (this.words.contains(" " + var1)) {
+            } else if (!this.name.startsWith(text) && !this.display.startsWith(text)) {
+                if (this.words.contains(" " + text)) {
                     return 2;
                 } else {
-                    return !this.name.contains(var1) && !this.display.contains(var1) ? Integer.MAX_VALUE : 3;
+                    return !this.name.contains(text) && !this.display.contains(text) ? Integer.MAX_VALUE : 3;
                 }
             } else {
                 return 1;

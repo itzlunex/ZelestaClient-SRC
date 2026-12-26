@@ -31,18 +31,18 @@ public abstract class BossBarHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void minee$glassBossbar(DrawContext var1, CallbackInfo var2) {
-        GlassBossbarModule glassbossbarmodule = HudModules.glassBossbar();
-        if (glassbossbarmodule != null && glassbossbarmodule.isEnabled()) {
-            glassbossbarmodule.render(var1, this.bossBars.values());
-            var2.cancel();
+    private void minee$glassBossbar(DrawContext context, CallbackInfo ci) {
+        GlassBossbarModule glassBossbar = HudModules.glassBossbar();
+        if (glassBossbar != null && glassBossbar.isEnabled()) {
+            glassBossbar.render(context, this.bossBars.values());
+            ci.cancel();
         } else {
             this.minee$shift = HudModules.island() != null && !this.bossBars.isEmpty()
-                ? Math.max(0.0F, HudModules.island().reservedTop((float)var1.getScaledWindowWidth()) - 7.0F)
+                ? Math.max(0.0F, HudModules.island().reservedTop((float)context.getScaledWindowWidth()) - 7.0F)
                 : 0.0F;
             if (this.minee$shift > 0.0F) {
-                var1.getMatrices().pushMatrix();
-                var1.getMatrices().translate(0.0F, this.minee$shift);
+                context.getMatrices().pushMatrix();
+                context.getMatrices().translate(0.0F, this.minee$shift);
             }
         }
     }
@@ -51,9 +51,9 @@ public abstract class BossBarHudMixin {
         method = {"render"},
         at = {@At("RETURN")}
     )
-    private void minee$restoreBossbar(DrawContext var1, CallbackInfo var2) {
+    private void minee$restoreBossbar(DrawContext context, CallbackInfo ci) {
         if (this.minee$shift > 0.0F) {
-            var1.getMatrices().popMatrix();
+            context.getMatrices().popMatrix();
             this.minee$shift = 0.0F;
         }
     }

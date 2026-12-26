@@ -26,14 +26,14 @@ public class ItemListSetting extends Setting<List<String>> implements RegistryLi
     public String input = "";
     public boolean pickerOpen = false;
     public final Animation pickerAnim = new DecelerateAnimation(220, 1.0);
-    private static List<String> list;
+    private static List<String> list2;
     private static String[] texts;
-    private static final Map<String, String> MAP = new HashMap<>();
-    private static final Map<String, Integer> MAP_2 = new HashMap<>();
+    private static final Map<String, String> MAP_3 = new HashMap<>();
+    private static final Map<String, Integer> MAP_4 = new HashMap<>();
 
     @Override
-    public boolean addId(String var1) {
-        String s = normalize(var1);
+    public boolean addId(String id) {
+        String s = normalize(id);
         if (s != null && !this.getValue().contains(s)) {
             this.getValue().add(s);
             return true;
@@ -53,91 +53,91 @@ public class ItemListSetting extends Setting<List<String>> implements RegistryLi
     }
 
     @Override
-    public boolean containsId(String var1) {
-        String s = normalize(var1);
+    public boolean containsId(String id) {
+        String s = normalize(id);
         return s != null && this.getValue().contains(s);
     }
 
-    public ItemListSetting(Module var1, String var2) {
-        super(var1, var2, new ArrayList<>());
+    public ItemListSetting(Module parent, String name) {
+        super(parent, name, new ArrayList<>());
     }
 
     @Override
-    public void remove(String var1) {
-        this.getValue().remove(var1);
+    public void remove(String id) {
+        this.getValue().remove(id);
     }
 
     @Override
-    public List<String> search(String var1) {
-        if (list == null) {
-            priv_cch();
+    public List<String> search(String text) {
+        if (list2 == null) {
+            loadEntries();
         }
 
-        String s = var1 == null ? "" : var1.trim().toLowerCase();
-        if (s.isEmpty()) {
-            return list;
+        String text2 = text == null ? "" : text.trim().toLowerCase();
+        if (text2.isEmpty()) {
+            return list2;
         } else {
-            ArrayList arraylist = new ArrayList();
+            ArrayList list = new ArrayList();
 
-            for (int i = 0; i < list.size(); i++) {
-                if (texts[i].contains(s)) {
-                    arraylist.add(list.get(i));
+            for (int i = 0; i < list2.size(); i++) {
+                if (texts[i].contains(text2)) {
+                    list.add(list2.get(i));
                 }
             }
 
-            return arraylist;
+            return list;
         }
     }
 
     @Override
-    public String displayName(String var1) {
-        return MAP.computeIfAbsent(var1, ItemListSetting::priv_jch);
+    public String displayName(String id) {
+        return MAP_3.computeIfAbsent(id, ItemListSetting::displayNameOf);
     }
 
-    public static String normalize(String var0) {
-        if (var0 == null) {
+    public static String normalize(String id) {
+        if (id == null) {
             return null;
         } else {
-            String s = var0.trim().toLowerCase();
-            if (s.isEmpty()) {
+            String id2 = id.trim().toLowerCase();
+            if (id2.isEmpty()) {
                 return null;
             } else {
-                if (!s.contains(":")) {
-                    s = "minecraft:" + s;
+                if (!id2.contains(":")) {
+                    id2 = "minecraft:" + id2;
                 }
 
-                Identifier identifier = Identifier.tryParse(s);
-                return identifier != null && Registries.ITEM.containsId(identifier) ? s : null;
+                Identifier id3 = Identifier.tryParse(id2);
+                return id3 != null && Registries.ITEM.containsId(id3) ? id2 : null;
             }
         }
     }
 
-    public static String shortName(String var0) {
-        int i = var0.indexOf(58);
-        return i >= 0 ? var0.substring(i + 1) : var0;
+    public static String shortName(String text) {
+        int index = text.indexOf(58);
+        return index >= 0 ? text.substring(index + 1) : text;
     }
 
     @Override
-    public void setInput(String var1) {
-        this.input = var1 == null ? "" : var1;
+    public void setInput(String input) {
+        this.input = input == null ? "" : input;
     }
 
     public Set<Item> resolveItems() {
-        HashSet hashset = new HashSet();
+        HashSet set = new HashSet();
 
         for (String s : this.getValue()) {
-            Identifier identifier = Identifier.tryParse(s);
-            if (identifier != null) {
-                Registries.ITEM.getOptionalValue(identifier).ifPresent(hashset::add);
+            Identifier id = Identifier.tryParse(s);
+            if (id != null) {
+                Registries.ITEM.getOptionalValue(id).ifPresent(set::add);
             }
         }
 
-        return hashset;
+        return set;
     }
 
     @Override
-    public void setPickerOpen(boolean var1) {
-        this.pickerOpen = var1;
+    public void setPickerOpen(boolean pickerOpen) {
+        this.pickerOpen = pickerOpen;
     }
 
     @Override
@@ -156,8 +156,8 @@ public class ItemListSetting extends Setting<List<String>> implements RegistryLi
     }
 
     @Override
-    public int swatchColor(String var1) {
-        return MAP_2.computeIfAbsent(var1, ItemListSetting::priv_hch);
+    public int swatchColor(String text) {
+        return MAP_4.computeIfAbsent(text, ItemListSetting::colorOf);
     }
 
     @Override
@@ -165,26 +165,26 @@ public class ItemListSetting extends Setting<List<String>> implements RegistryLi
         return this.pickerAnim;
     }
 
-    public ItemListSetting setVisible(Supplier<Boolean> var1) {
-        return (ItemListSetting)super.setVisible(var1);
+    public ItemListSetting setVisible(Supplier<Boolean> visible) {
+        return (ItemListSetting)super.setVisible(visible);
     }
 
     public static List<String> allIds() {
-        if (list == null) {
-            priv_cch();
+        if (list2 == null) {
+            loadEntries();
         }
 
-        return list;
+        return list2;
     }
 
-    private static int priv_hch(String var0) {
-        Identifier identifier = Identifier.tryParse(var0);
-        if (identifier != null) {
-            Optional optional = Registries.ITEM.getOptionalValue(identifier);
-            if (optional.isPresent() && optional.get() instanceof BlockItem blockitem) {
-                int i = blockitem.getBlock().getDefaultMapColor().color;
-                if (i != 0) {
-                    return 0xFF000000 | i & 16777215;
+    private static int colorOf(String text) {
+        Identifier id = Identifier.tryParse(text);
+        if (id != null) {
+            Optional optionalValue = Registries.ITEM.getOptionalValue(id);
+            if (optionalValue.isPresent() && optionalValue.get() instanceof BlockItem blockItem) {
+                int color = blockItem.getBlock().getDefaultMapColor().color;
+                if (color != 0) {
+                    return 0xFF000000 | color & 16777215;
                 }
             }
         }
@@ -192,61 +192,61 @@ public class ItemListSetting extends Setting<List<String>> implements RegistryLi
         return -7631989;
     }
 
-    private static String priv_jch(String var0) {
-        Identifier identifier = Identifier.tryParse(var0);
-        if (identifier != null) {
-            Optional optional = Registries.ITEM.getOptionalValue(identifier);
-            if (optional.isPresent()) {
-                return new ItemStack((ItemConvertible)optional.get()).getName().getString();
+    private static String displayNameOf(String text) {
+        Identifier id = Identifier.tryParse(text);
+        if (id != null) {
+            Optional optionalValue = Registries.ITEM.getOptionalValue(id);
+            if (optionalValue.isPresent()) {
+                return new ItemStack((ItemConvertible)optionalValue.get()).getName().getString();
             }
         }
 
-        return shortName(var0);
+        return shortName(text);
     }
 
-    private static void priv_cch() {
-        ArrayList<String> arraylist = new ArrayList<>();
+    private static void loadEntries() {
+        ArrayList<String> list = new ArrayList<>();
 
         try {
-            for (Identifier identifier : Registries.ITEM.getIds()) {
-                arraylist.add(identifier.toString());
+            for (Identifier id : Registries.ITEM.getIds()) {
+                list.add(id.toString());
             }
-        } catch (Exception var9) {
+        } catch (Exception exception) {
         }
 
-        arraylist.sort(String::compareTo);
-        String[] astring = new String[arraylist.size()];
+        list.sort(String::compareTo);
+        String[] texts2 = new String[list.size()];
 
-        for (int j = 0; j < arraylist.size(); j++) {
-            String s = arraylist.get(j);
+        for (int j = 0; j < list.size(); j++) {
+            String s = list.get(j);
 
             String s1;
             try {
-                s1 = priv_jch(s);
-            } catch (Exception var8) {
+                s1 = displayNameOf(s);
+            } catch (Exception exception) {
                 s1 = shortName(s);
             }
 
             int i;
             try {
-                i = priv_hch(s);
-            } catch (Exception var7) {
+                i = colorOf(s);
+            } catch (Exception exception) {
                 i = -7631989;
             }
 
-            MAP.put(s, s1);
-            MAP_2.put(s, i);
+            MAP_3.put(s, s1);
+            MAP_4.put(s, i);
             String s2 = shortName(s);
-            astring[j] = (s2 + " " + s1 + " " + s).toLowerCase();
+            texts2[j] = (s2 + " " + s1 + " " + s).toLowerCase();
         }
 
-        texts = astring;
-        list = arraylist;
+        texts = texts2;
+        list2 = list;
     }
 
     @Override
-    public boolean toggle(String var1) {
-        String s = normalize(var1);
+    public boolean toggle(String id) {
+        String s = normalize(id);
         if (s == null) {
             return false;
         } else if (this.getValue().contains(s)) {

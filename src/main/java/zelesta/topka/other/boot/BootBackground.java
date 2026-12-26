@@ -22,10 +22,10 @@ public final class BootBackground {
     private static final float FLOAT_VALUE_6 = 0.85F;
     private static final float FLOAT_VALUE_7 = 0.3F;
     private static final BootBackground.Inner_cg INNER_CG = new BootBackground.Inner_cg(2000000000L);
-    private static float floatValue;
-    private static float floatValue2 = -1.0F;
+    private static float progress;
+    private static float progress2 = -1.0F;
     private static float floatValue3;
-    private static float floatValue4 = -1.0F;
+    private static float advance = -1.0F;
     public static final float LAUNCH_AT = 650.0F;
     public static final float LAUNCH_MS = 650.0F;
     public static final float REVEAL_AT = 1050.0F;
@@ -38,172 +38,172 @@ public final class BootBackground {
     private BootBackground() {
     }
 
-    public static int color(int var0, float var1) {
-        return Math.round(priv_mnv(var1) * 255.0F) << 24 | var0;
+    public static int color(int var0, float progress) {
+        return Math.round(clamp01(progress) * 255.0F) << 24 | var0;
     }
 
     public static float introFrame() {
-        float f = INNER_CG.advance();
-        if (floatValue2 < 0.0F) {
-            floatValue2 = floatValue;
-            floatValue3 = Math.max(f, 1000.0F) + 200.0F;
+        float advance2 = INNER_CG.advance();
+        if (progress2 < 0.0F) {
+            progress2 = progress;
+            floatValue3 = Math.max(advance2, 1000.0F) + 200.0F;
         }
 
-        float f1 = smooth((f - floatValue3) / 1200.0F);
-        floatValue = floatValue2 + (1.0F - floatValue2) * f1;
-        if (floatValue4 < 0.0F && f1 >= 1.0F) {
-            floatValue4 = f;
+        float f1 = smooth((advance2 - floatValue3) / 1200.0F);
+        progress = progress2 + (1.0F - progress2) * f1;
+        if (advance < 0.0F && f1 >= 1.0F) {
+            advance = advance2;
         }
 
-        return floatValue4 < 0.0F ? -1.0F : f - floatValue4;
+        return advance < 0.0F ? -1.0F : advance2 - advance;
     }
 
-    public static float smooth(float var0) {
-        float f = priv_mnv(var0);
+    public static float smooth(float progress) {
+        float f = clamp01(progress);
         return f * f * (3.0F - 2.0F * f);
     }
 
-    public static void background(DrawContext var0, float var1) {
-        if (var1 > 0.0F) {
-            var0.fill(0, 0, var0.getScaledWindowWidth(), var0.getScaledWindowHeight(), color(855309, var1));
+    public static void background(DrawContext context, float progress) {
+        if (progress > 0.0F) {
+            context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), color(855309, progress));
         }
     }
 
-    public static void farewell(DrawContext var0, float var1) {
-        priv_onv(var0);
-        if (var1 < 1750.0F) {
-            float f = priv_lnv((var1 - 1360.0F) / 420.0F);
-            BootBackground.Data_bh bootbackground$data_bh = priv_xnv(priv_fnv(), priv_pnv(), (var1 - 100.0F) / 850.0F);
-            priv_inv(
-                var0,
+    public static void farewell(DrawContext context, float advance) {
+        pushScale(context);
+        if (advance < 1750.0F) {
+            float f = pulse((advance - 1360.0F) / 420.0F);
+            BootBackground.Data_bh data = animatedLogo(windowWidth(), windowHeight(), (advance - 100.0F) / 850.0F);
+            drawLogo(
+                context,
                 new BootBackground.Data_bh(
-                    bootbackground$data_bh.x, bootbackground$data_bh.y, bootbackground$data_bh.size * (1.0F + 0.05F * f * f), bootbackground$data_bh.angle
+                    data.x, data.y, data.size * (1.0F + 0.05F * f * f), data.angle
                 ),
-                smooth((var1 - 100.0F) / 300.0F)
+                smooth((advance - 100.0F) / 300.0F)
             );
         } else {
-            priv_env(var0, (var1 - 1750.0F) / 650.0F, -1.0F, 1.0F);
+            drawOutro(context, (advance - 1750.0F) / 650.0F, -1.0F, 1.0F);
         }
 
-        priv_gnv(var0);
+        popScale(context);
     }
 
-    public static void intro(DrawContext var0, float var1) {
-        priv_onv(var0);
-        if (var1 < 0.0F) {
-            priv_znv(var0, INNER_CG.floatValue);
+    public static void intro(DrawContext context, float introFrame) {
+        pushScale(context);
+        if (introFrame < 0.0F) {
+            drawLoading(context, INNER_CG.floatValue);
         } else {
-            priv_vnv(var0, floatValue, 1.0F - smooth((var1 - 350.0F) / 250.0F));
-            priv_env(var0, (var1 - 650.0F) / 650.0F, 1.0F, 1.0F);
+            drawProgressBar(context, progress, 1.0F - smooth((introFrame - 350.0F) / 250.0F));
+            drawOutro(context, (introFrame - 650.0F) / 650.0F, 1.0F, 1.0F);
         }
 
-        priv_gnv(var0);
+        popScale(context);
     }
 
-    private static float priv_pnv() {
+    private static float windowHeight() {
         return (float)MinecraftClient.getInstance().getWindow().getFramebufferHeight();
     }
 
-    private static void priv_vnv(DrawContext var0, float var1, float var2) {
-        if (!(var2 <= 0.0F)) {
-            float f = priv_fnv();
-            float f1 = priv_pnv();
-            BootBackground.Data_bh bootbackground$data_bh = priv_snv(f, f1);
-            float f2 = (float)Math.round(bootbackground$data_bh.size * 0.75F) * 2.0F;
-            int i = priv_unv(f1);
-            float f3 = (float)Math.round((f - f2) / 2.0F);
-            float f4 = (float)Math.round(bootbackground$data_bh.y + bootbackground$data_bh.size * 0.44F);
-            GlowSpriteCache.capsule(var0, f3, f4, f2, i, color(2368551, var2));
-            float f5 = priv_mnv(var1);
+    private static void drawProgressBar(DrawContext context, float progress, float progress2) {
+        if (!(progress2 <= 0.0F)) {
+            float windowWidth = windowWidth();
+            float windowHeight = windowHeight();
+            BootBackground.Data_bh data = restingLogo(windowWidth, windowHeight);
+            float f2 = (float)Math.round(data.size * 0.75F) * 2.0F;
+            int i = progressBarHeight(windowHeight);
+            float f3 = (float)Math.round((windowWidth - f2) / 2.0F);
+            float f4 = (float)Math.round(data.y + data.size * 0.44F);
+            GlowSpriteCache.capsule(context, f3, f4, f2, i, color(2368551, progress2));
+            float f5 = clamp01(progress);
             if (!(f5 <= 0.001F)) {
                 float f6 = Math.max((float)i, f2 * f5);
-                GlowSpriteCache.halo(var0, f3, f4, f6, i, color(15592943, (0.14F + 0.32F * f5) * var2));
-                GlowSpriteCache.capsule(var0, f3, f4, f6, i, color(15592943, var2));
+                GlowSpriteCache.halo(context, f3, f4, f6, i, color(15592943, (0.14F + 0.32F * f5) * progress2));
+                GlowSpriteCache.capsule(context, f3, f4, f6, i, color(15592943, progress2));
             }
         }
     }
 
-    public static void loading(DrawContext var0, float var1, float var2, boolean var3) {
-        background(var0, var1);
+    public static void loading(DrawContext context, float progress2, float progress3, boolean var3) {
+        background(context, progress2);
         if (!var3 || BootManager.introOn()) {
-            priv_onv(var0);
+            pushScale(context);
             if (var3) {
-                GlowSpriteCache.preload(priv_unv(priv_pnv()));
+                GlowSpriteCache.preload(progressBarHeight(windowHeight()));
                 if (INNER_CG.advance() >= 1000.0F) {
-                    float f = priv_mnv(var2) * 0.85F;
-                    floatValue = Math.max(floatValue, floatValue + (f - floatValue) * (1.0F - (float)Math.exp((double)(-INNER_CG.floatValue2 / 160.0F))));
+                    float f = clamp01(progress3) * 0.85F;
+                    progress = Math.max(progress, progress + (f - progress) * (1.0F - (float)Math.exp((double)(-INNER_CG.floatValue2 / 160.0F))));
                 }
 
-                priv_znv(var0, INNER_CG.floatValue);
+                drawLoading(context, INNER_CG.floatValue);
             } else {
-                priv_vnv(var0, var2, var1);
+                drawProgressBar(context, progress3, progress2);
             }
 
-            priv_gnv(var0);
+            popScale(context);
         }
     }
 
-    private static BootBackground.Data_bh priv_snv(float var0, float var1) {
-        return new BootBackground.Data_bh(var0 / 2.0F, var1 * 0.46F, Math.min(var0 * 0.16F, var1 * 0.27F), 0.0F);
+    private static BootBackground.Data_bh restingLogo(float windowWidth, float windowHeight) {
+        return new BootBackground.Data_bh(windowWidth / 2.0F, windowHeight * 0.46F, Math.min(windowWidth * 0.16F, windowHeight * 0.27F), 0.0F);
     }
 
-    private static float priv_wnv(float var0, float var1, float var2, float var3) {
+    private static float bezier(float var0, float y, float y2, float var3) {
         float f = 1.0F - var3;
-        return f * f * var0 + 2.0F * f * var3 * var1 + var3 * var3 * var2;
+        return f * f * var0 + 2.0F * f * var3 * y + var3 * var3 * y2;
     }
 
-    private static int priv_unv(float var0) {
-        return Math.max(10, Math.round(var0 * 0.0095F)) & -2;
+    private static int progressBarHeight(float windowHeight) {
+        return Math.max(10, Math.round(windowHeight * 0.0095F)) & -2;
     }
 
-    private static void priv_gnv(DrawContext var0) {
-        var0.getMatrices().popMatrix();
+    private static void popScale(DrawContext context) {
+        context.getMatrices().popMatrix();
     }
 
-    private static void priv_onv(DrawContext var0) {
-        Matrix3x2fStack matrix3x2fstack = var0.getMatrices();
-        matrix3x2fstack.pushMatrix();
-        matrix3x2fstack.scale(1.0F / (float)MinecraftClient.getInstance().getWindow().getScaleFactor());
+    private static void pushScale(DrawContext context) {
+        Matrix3x2fStack matrices = context.getMatrices();
+        matrices.pushMatrix();
+        matrices.scale(1.0F / (float)MinecraftClient.getInstance().getWindow().getScaleFactor());
     }
 
-    private static float priv_fnv() {
+    private static float windowWidth() {
         return (float)MinecraftClient.getInstance().getWindow().getFramebufferWidth();
     }
 
-    private static void priv_znv(DrawContext var0, float var1) {
-        priv_inv(var0, priv_xnv(priv_fnv(), priv_pnv(), var1 / 1000.0F), smooth(var1 / 300.0F));
-        priv_vnv(var0, floatValue, smooth((var1 - 1000.0F) / 200.0F));
+    private static void drawLoading(DrawContext context, float var1) {
+        drawLogo(context, animatedLogo(windowWidth(), windowHeight(), var1 / 1000.0F), smooth(var1 / 300.0F));
+        drawProgressBar(context, progress, smooth((var1 - 1000.0F) / 200.0F));
     }
 
-    private static BootBackground.Data_bh priv_xnv(float var0, float var1, float var2) {
-        BootBackground.Data_bh bootbackground$data_bh = priv_snv(var0, var1);
-        float f = 1.0F - (float)Math.pow((double)(1.0F - priv_mnv(var2)), 3.4F);
-        float f1 = priv_wnv(-0.5F * bootbackground$data_bh.size, 0.22F * var0, bootbackground$data_bh.x, f);
-        float f2 = priv_wnv(var1 + 0.5F * bootbackground$data_bh.size, bootbackground$data_bh.y, bootbackground$data_bh.y, f);
-        return new BootBackground.Data_bh(f1, f2, bootbackground$data_bh.size, -0.38F * (1.0F - f));
+    private static BootBackground.Data_bh animatedLogo(float windowWidth, float windowHeight, float progress) {
+        BootBackground.Data_bh data = restingLogo(windowWidth, windowHeight);
+        float f = 1.0F - (float)Math.pow((double)(1.0F - clamp01(progress)), 3.4F);
+        float x = bezier(-0.5F * data.size, 0.22F * windowWidth, data.x, f);
+        float y = bezier(windowHeight + 0.5F * data.size, data.y, data.y, f);
+        return new BootBackground.Data_bh(x, y, data.size, -0.38F * (1.0F - f));
     }
 
-    private static void priv_inv(DrawContext var0, BootBackground.Data_bh var1, float var2) {
-        GlowSpriteCache.glow(var0, var1.x, var1.y, var1.size, var1.angle, color(15592943, 0.3F * var2));
-        GlowSpriteCache.mark(var0, var1.x, var1.y, var1.size, var1.angle, color(15592943, var2));
+    private static void drawLogo(DrawContext context, BootBackground.Data_bh data, float progress) {
+        GlowSpriteCache.glow(context, data.x, data.y, data.size, data.angle, color(15592943, 0.3F * progress));
+        GlowSpriteCache.mark(context, data.x, data.y, data.size, data.angle, color(15592943, progress));
     }
 
-    private static void priv_env(DrawContext var0, float var1, float var2, float var3) {
-        float f = priv_fnv();
-        float f1 = priv_pnv();
-        BootBackground.Data_bh bootbackground$data_bh = priv_snv(f, f1);
-        float f2 = priv_mnv(var1);
+    private static void drawOutro(DrawContext context, float progress, float var2, float var3) {
+        float windowWidth = windowWidth();
+        float windowHeight = windowHeight();
+        BootBackground.Data_bh data = restingLogo(windowWidth, windowHeight);
+        float f2 = clamp01(progress);
         float f3 = f2 * f2 * f2;
-        float f4 = bootbackground$data_bh.x + (f / 2.0F + bootbackground$data_bh.size) * f3;
-        float f5 = bootbackground$data_bh.y - 0.22F * f1 * f3 * f2 * var2;
-        priv_inv(var0, new BootBackground.Data_bh(f4, f5, bootbackground$data_bh.size, 0.55F * f3 * var2), var3 * (1.0F - smooth((f2 - 0.55F) / 0.45F)));
+        float x = data.x + (windowWidth / 2.0F + data.size) * f3;
+        float y = data.y - 0.22F * windowHeight * f3 * f2 * var2;
+        drawLogo(context, new BootBackground.Data_bh(x, y, data.size, 0.55F * f3 * var2), var3 * (1.0F - smooth((f2 - 0.55F) / 0.45F)));
     }
 
-    private static float priv_mnv(float var0) {
-        return Math.clamp(var0, 0.0F, 1.0F);
+    private static float clamp01(float progress) {
+        return Math.clamp(progress, 0.0F, 1.0F);
     }
 
-    private static float priv_lnv(float var0) {
+    private static float pulse(float var0) {
         return !(var0 <= 0.0F) && !(var0 >= 1.0F) ? (float)Math.sin((double)var0 * Math.PI) : 0.0F;
     }
 
@@ -214,8 +214,8 @@ public final class BootBackground {
     @Environment(EnvType.CLIENT)
     public static final class Inner_cg {
         private final long longValue;
-        private long longValue2 = -1L;
-        private long longValue3 = -1L;
+        private long lastTime = -1L;
+        private long lastTime2 = -1L;
         private int intValue;
         private float floatValue;
         private float floatValue2;
@@ -225,16 +225,16 @@ public final class BootBackground {
         }
 
         public float advance() {
-            long i = System.nanoTime();
-            this.floatValue2 = this.longValue3 < 0L ? 0.0F : Math.min((float)(i - this.longValue3) / 1000000.0F, 34.0F);
-            this.longValue3 = i;
-            if (this.longValue2 < 0L) {
-                this.longValue2 = i;
+            long lastTime = System.nanoTime();
+            this.floatValue2 = this.lastTime2 < 0L ? 0.0F : Math.min((float)(lastTime - this.lastTime2) / 1000000.0F, 34.0F);
+            this.lastTime2 = lastTime;
+            if (this.lastTime < 0L) {
+                this.lastTime = lastTime;
             }
 
             if (this.intValue < 4) {
                 this.intValue = this.floatValue2 > 0.0F && this.floatValue2 < 34.0F ? this.intValue + 1 : 0;
-                if (this.intValue < 4 && i - this.longValue2 < this.longValue) {
+                if (this.intValue < 4 && lastTime - this.lastTime < this.longValue) {
                     this.floatValue2 = 0.0F;
                 } else {
                     this.intValue = 4;

@@ -35,126 +35,126 @@ public class WaterSteal extends Module {
     private final NumberSetting delay = new NumberSetting(this, "Delay", 200.0F, 50.0F, 1000.0F, 25.0F);
     private final BooleanSetting retrieve = new BooleanSetting(this, "Retrieve", true);
     private final NumberSetting retrieveDelay = new NumberSetting(this, "Retrieve delay", 400.0F, 100.0F, 2000.0F, 50.0F).setVisible(this.retrieve::getValue);
-    private boolean flag;
-    private long longValue;
-    private long longValue2;
-    private BlockPos blockPos;
-    private int intValue = -1;
-    private long longValue3 = 0L;
+    private boolean flag155;
+    private long lastTime77;
+    private long lastTime78;
+    private BlockPos blockPos16;
+    private int selectedSlot25 = -1;
+    private long longValue45 = 0L;
 
     public static WaterSteal get() {
         return Modules.get(WaterSteal.class);
     }
 
-    private void priv_fna(BlockPos var1) {
+    private void stealWater(BlockPos pos) {
         if (mc.player.networkHandler != null) {
-            int i = InventoryUtil.getItemInHotBar(Items.WATER_BUCKET);
-            if (i != -1) {
-                Vec3d vec3d = mc.player.getEyePos();
-                Vec3d vec3d1 = Vec3d.ofCenter(var1);
-                Vec3d vec3d2 = vec3d1.subtract(vec3d);
-                float f = (float)MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(vec3d2.z, vec3d2.x)) - 90.0);
-                float f1 = (float)MathHelper.clamp(
-                    -Math.toDegrees(Math.atan2(vec3d2.y, Math.hypot(vec3d2.x, vec3d2.z))), -89.5, 89.5
+            int itemInHotBar = InventoryUtil.getItemInHotBar(Items.WATER_BUCKET);
+            if (itemInHotBar != -1) {
+                Vec3d eyePos = mc.player.getEyePos();
+                Vec3d vec = Vec3d.ofCenter(pos);
+                Vec3d vec2 = vec.subtract(eyePos);
+                float f = (float)MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(vec2.z, vec2.x)) - 90.0);
+                float clamped = (float)MathHelper.clamp(
+                    -Math.toDegrees(Math.atan2(vec2.y, Math.hypot(vec2.x, vec2.z))), -89.5, 89.5
                 );
-                float f2 = mc.player.getYaw();
-                float f3 = mc.player.getPitch();
-                mc.player.networkHandler.sendPacket(new LookAndOnGround(f, f1, mc.player.isOnGround(), mc.player.horizontalCollision));
-                int j = mc.player.getInventory().getSelectedSlot();
-                if (j != i) {
-                    this.intValue = j;
-                    this.longValue3 = System.currentTimeMillis() + 100L;
-                    mc.player.getInventory().setSelectedSlot(i);
-                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
+                float yaw = mc.player.getYaw();
+                float pitch = mc.player.getPitch();
+                mc.player.networkHandler.sendPacket(new LookAndOnGround(f, clamped, mc.player.isOnGround(), mc.player.horizontalCollision));
+                int selectedSlot = mc.player.getInventory().getSelectedSlot();
+                if (selectedSlot != itemInHotBar) {
+                    this.selectedSlot25 = selectedSlot;
+                    this.longValue45 = System.currentTimeMillis() + 100L;
+                    mc.player.getInventory().setSelectedSlot(itemInHotBar);
+                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(itemInHotBar));
                 }
 
                 mc.player.setYaw(f);
-                mc.player.setPitch(f1);
-                BlockHitResult blockhitresult = new BlockHitResult(vec3d1, Direction.UP, var1, false);
-                mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult);
+                mc.player.setPitch(clamped);
+                BlockHitResult hit = new BlockHitResult(vec, Direction.UP, pos, false);
+                mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
                 mc.player.swingHand(Hand.MAIN_HAND);
-                mc.player.setYaw(f2);
-                mc.player.setPitch(f3);
-                mc.player.networkHandler.sendPacket(new LookAndOnGround(f2, f3, mc.player.isOnGround(), mc.player.horizontalCollision));
+                mc.player.setYaw(yaw);
+                mc.player.setPitch(pitch);
+                mc.player.networkHandler.sendPacket(new LookAndOnGround(yaw, pitch, mc.player.isOnGround(), mc.player.horizontalCollision));
             }
         }
     }
 
-    private boolean priv_gna(BlockPos var1, int var2) {
+    private boolean useBucket(BlockPos pos, int itemInHotBar) {
         if (mc.player.networkHandler == null) {
             return false;
         } else {
-            Vec3d vec3d = mc.player.getEyePos();
-            Vec3d vec3d1 = Vec3d.ofCenter(var1);
-            Vec3d vec3d2 = vec3d1.subtract(vec3d);
-            float f = (float)MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(vec3d2.z, vec3d2.x)) - 90.0);
-            float f1 = (float)MathHelper.clamp(
-                -Math.toDegrees(Math.atan2(vec3d2.y, Math.hypot(vec3d2.x, vec3d2.z))), -89.5, 89.5
+            Vec3d eyePos = mc.player.getEyePos();
+            Vec3d vec = Vec3d.ofCenter(pos);
+            Vec3d vec2 = vec.subtract(eyePos);
+            float f = (float)MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(vec2.z, vec2.x)) - 90.0);
+            float clamped = (float)MathHelper.clamp(
+                -Math.toDegrees(Math.atan2(vec2.y, Math.hypot(vec2.x, vec2.z))), -89.5, 89.5
             );
-            float f2 = mc.player.getYaw();
-            float f3 = mc.player.getPitch();
-            mc.player.networkHandler.sendPacket(new LookAndOnGround(f, f1, mc.player.isOnGround(), mc.player.horizontalCollision));
-            int i = mc.player.getInventory().getSelectedSlot();
-            if (i != var2) {
-                this.intValue = i;
-                this.longValue3 = System.currentTimeMillis() + 100L;
-                mc.player.getInventory().setSelectedSlot(var2);
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(var2));
+            float yaw = mc.player.getYaw();
+            float pitch = mc.player.getPitch();
+            mc.player.networkHandler.sendPacket(new LookAndOnGround(f, clamped, mc.player.isOnGround(), mc.player.horizontalCollision));
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            if (selectedSlot != itemInHotBar) {
+                this.selectedSlot25 = selectedSlot;
+                this.longValue45 = System.currentTimeMillis() + 100L;
+                mc.player.getInventory().setSelectedSlot(itemInHotBar);
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(itemInHotBar));
             }
 
             mc.player.setYaw(f);
-            mc.player.setPitch(f1);
+            mc.player.setPitch(clamped);
             mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
             mc.player.swingHand(Hand.MAIN_HAND);
-            mc.player.setYaw(f2);
-            mc.player.setPitch(f3);
-            mc.player.networkHandler.sendPacket(new LookAndOnGround(f2, f3, mc.player.isOnGround(), mc.player.horizontalCollision));
+            mc.player.setYaw(yaw);
+            mc.player.setPitch(pitch);
+            mc.player.networkHandler.sendPacket(new LookAndOnGround(yaw, pitch, mc.player.isOnGround(), mc.player.horizontalCollision));
             return true;
         }
     }
 
-    private void priv_ona() {
-        this.flag = false;
-        this.blockPos = null;
-        this.intValue = -1;
-        this.longValue = 0L;
-        this.longValue2 = 0L;
-        this.longValue3 = 0L;
+    private void resetState() {
+        this.flag155 = false;
+        this.blockPos16 = null;
+        this.selectedSlot25 = -1;
+        this.lastTime77 = 0L;
+        this.lastTime78 = 0L;
+        this.longValue45 = 0L;
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_ona();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null && mc.player.networkHandler != null) {
-            long i = System.currentTimeMillis();
-            if (this.intValue == -1) {
-                if (this.flag && this.retrieve.getValue() && this.blockPos != null) {
-                    if (i - this.longValue >= this.retrieveDelay.getValue().longValue()) {
-                        this.flag = false;
-                        this.priv_fna(this.blockPos);
-                        this.blockPos = null;
+            long lastTime = System.currentTimeMillis();
+            if (this.selectedSlot25 == -1) {
+                if (this.flag155 && this.retrieve.getValue() && this.blockPos16 != null) {
+                    if (lastTime - this.lastTime77 >= this.retrieveDelay.getValue().longValue()) {
+                        this.flag155 = false;
+                        this.stealWater(this.blockPos16);
+                        this.blockPos16 = null;
                     }
-                } else if (i - this.longValue2 >= this.delay.getValue().longValue()) {
-                    int j = InventoryUtil.getItemInHotBar(Items.BUCKET);
-                    if (j != -1) {
-                        BlockPos blockpos = mc.player.getBlockPos();
-                        int k = (int)Math.ceil((double)this.range.getValue().floatValue());
+                } else if (lastTime - this.lastTime78 >= this.delay.getValue().longValue()) {
+                    int itemInHotBar = InventoryUtil.getItemInHotBar(Items.BUCKET);
+                    if (itemInHotBar != -1) {
+                        BlockPos blockPos = mc.player.getBlockPos();
+                        int range = (int)Math.ceil((double)this.range.getValue().floatValue());
                         double d0 = (double)this.range.getValue().floatValue() * (double)this.range.getValue().floatValue();
-                        Vec3d vec3d = mc.player.getEyePos();
+                        Vec3d eyePos = mc.player.getEyePos();
 
-                        for (BlockPos blockpos1 : BlockPos.iterate(blockpos.add(-k, -k, -k), blockpos.add(k, k, k))) {
-                            if (!(vec3d.squaredDistanceTo(Vec3d.ofCenter(blockpos1)) > d0)) {
-                                FluidState fluidstate = mc.world.getFluidState(blockpos1);
-                                if (fluidstate.isStill() && fluidstate.isIn(FluidTags.WATER) && this.priv_gna(blockpos1, j)) {
-                                    this.longValue2 = i;
+                        for (BlockPos pos : BlockPos.iterate(blockPos.add(-range, -range, -range), blockPos.add(range, range, range))) {
+                            if (!(eyePos.squaredDistanceTo(Vec3d.ofCenter(pos)) > d0)) {
+                                FluidState fluidState = mc.world.getFluidState(pos);
+                                if (fluidState.isStill() && fluidState.isIn(FluidTags.WATER) && this.useBucket(pos, itemInHotBar)) {
+                                    this.lastTime78 = lastTime;
                                     if (this.retrieve.getValue()) {
-                                        this.flag = true;
-                                        this.longValue = i;
-                                        this.blockPos = blockpos1.toImmutable();
+                                        this.flag155 = true;
+                                        this.lastTime77 = lastTime;
+                                        this.blockPos16 = pos.toImmutable();
                                     }
 
                                     return;
@@ -163,12 +163,12 @@ public class WaterSteal extends Module {
                         }
                     }
                 }
-            } else if (i >= this.longValue3
+            } else if (lastTime >= this.longValue45
                 || mc.player.getMainHandStack().isOf(Items.WATER_BUCKET)
-                || this.flag && mc.player.getMainHandStack().isOf(Items.BUCKET)) {
-                mc.player.getInventory().setSelectedSlot(this.intValue);
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.intValue));
-                this.intValue = -1;
+                || this.flag155 && mc.player.getMainHandStack().isOf(Items.BUCKET)) {
+                mc.player.getInventory().setSelectedSlot(this.selectedSlot25);
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.selectedSlot25));
+                this.selectedSlot25 = -1;
             }
         }
     }
@@ -176,11 +176,11 @@ public class WaterSteal extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        if (this.intValue != -1 && mc.player != null && mc.player.networkHandler != null) {
-            mc.player.getInventory().setSelectedSlot(this.intValue);
-            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.intValue));
+        if (this.selectedSlot25 != -1 && mc.player != null && mc.player.networkHandler != null) {
+            mc.player.getInventory().setSelectedSlot(this.selectedSlot25);
+            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.selectedSlot25));
         }
 
-        this.priv_ona();
+        this.resetState();
     }
 }

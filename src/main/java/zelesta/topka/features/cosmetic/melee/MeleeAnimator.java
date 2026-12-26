@@ -11,44 +11,44 @@ import zelesta.topka.features.cosmetic.CosmeticSounds;
 public final class MeleeAnimator {
     private final List<SoundInstance> list = new ArrayList<>(4);
     private MeleeClip meleeClip;
-    private MeleeAnimator.Mode_fu modeFu = MeleeAnimator.Mode_fu.ONCE_STOP;
+    private MeleeAnimator.Mode_fu onceStop = MeleeAnimator.Mode_fu.ONCE_STOP;
     private float progress;
     private int intValue;
     private boolean flag = true;
 
     public void clear() {
-        this.priv_zbo();
+        this.stopSounds();
         this.meleeClip = null;
-        this.modeFu = MeleeAnimator.Mode_fu.ONCE_STOP;
+        this.onceStop = MeleeAnimator.Mode_fu.ONCE_STOP;
         this.progress = 0.0F;
         this.intValue = 0;
         this.flag = true;
     }
 
-    public void advance(float var1) {
+    public void advance(float frameDelta) {
         if (this.meleeClip != null && !this.flag) {
-            float f = this.meleeClip.length;
-            if (f <= 0.0F) {
-                this.priv_sbo(0.0F);
+            float progress = this.meleeClip.length;
+            if (progress <= 0.0F) {
+                this.playDueSounds(0.0F);
             } else {
-                float f1 = this.progress + var1;
-                if (f1 < f) {
-                    this.progress = f1;
-                    this.priv_sbo(f1);
+                float progress2 = this.progress + frameDelta;
+                if (progress2 < progress) {
+                    this.progress = progress2;
+                    this.playDueSounds(progress2);
                 } else {
-                    this.priv_sbo(f);
-                    switch (this.modeFu) {
+                    this.playDueSounds(progress);
+                    switch (this.onceStop) {
                         case LOOP:
-                            this.progress = f1 % f;
+                            this.progress = progress2 % progress;
                             this.intValue = 0;
-                            this.priv_sbo(this.progress);
+                            this.playDueSounds(this.progress);
                             break;
                         case ONCE_STOP:
-                            this.progress = f;
+                            this.progress = progress;
                             this.flag = true;
                             break;
                         case ONCE_HOLD:
-                            this.progress = f;
+                            this.progress = progress;
                     }
                 }
             }
@@ -69,41 +69,41 @@ public final class MeleeAnimator {
         return this.flag || this.meleeClip == null;
     }
 
-    public void play(MeleeClip var1, MeleeAnimator.Mode_fu var2) {
-        this.priv_zbo();
-        this.meleeClip = var1;
-        this.modeFu = var2;
+    public void play(MeleeClip meleeClip, MeleeAnimator.Mode_fu onceStop) {
+        this.stopSounds();
+        this.meleeClip = meleeClip;
+        this.onceStop = onceStop;
         this.progress = 0.0F;
         this.intValue = 0;
-        this.flag = var1 == null;
+        this.flag = meleeClip == null;
     }
 
-    private void priv_sbo(float var1) {
-        int i = this.meleeClip.soundCount();
+    private void playDueSounds(float progress) {
+        int soundCount = this.meleeClip.soundCount();
 
-        while (this.intValue < i && this.meleeClip.soundTime(this.intValue) <= var1) {
-            SoundInstance soundinstance = CosmeticSounds.play(this.meleeClip.soundName(this.intValue), 1.0F, 1.0F);
+        while (this.intValue < soundCount && this.meleeClip.soundTime(this.intValue) <= progress) {
+            SoundInstance soundInstance = CosmeticSounds.play(this.meleeClip.soundName(this.intValue), 1.0F, 1.0F);
             this.intValue++;
-            if (soundinstance != null) {
-                this.list.removeIf(var0 -> !CosmeticSounds.isPlaying(var0));
-                this.list.add(soundinstance);
+            if (soundInstance != null) {
+                this.list.removeIf(soundInstance2 -> !CosmeticSounds.isPlaying(soundInstance2));
+                this.list.add(soundInstance);
             }
         }
     }
 
     public boolean isHolding() {
-        return this.meleeClip != null && this.modeFu == MeleeAnimator.Mode_fu.ONCE_HOLD && this.progress >= this.meleeClip.length;
+        return this.meleeClip != null && this.onceStop == MeleeAnimator.Mode_fu.ONCE_HOLD && this.progress >= this.meleeClip.length;
     }
 
-    public void setProgress(float var1) {
+    public void setProgress(float progress) {
         if (this.meleeClip != null && this.meleeClip.length > 0.0F) {
-            this.progress = Math.max(0.0F, Math.min(var1, 1.0F)) * this.meleeClip.length;
+            this.progress = Math.max(0.0F, Math.min(progress, 1.0F)) * this.meleeClip.length;
         }
     }
 
-    private void priv_zbo() {
-        for (SoundInstance soundinstance : this.list) {
-            CosmeticSounds.stop(soundinstance);
+    private void stopSounds() {
+        for (SoundInstance soundInstance : this.list) {
+            CosmeticSounds.stop(soundInstance);
         }
 
         this.list.clear();

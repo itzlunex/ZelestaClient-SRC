@@ -33,8 +33,8 @@ public abstract class SliderWidgetMixin2 extends ClickableWidget {
     @Unique
     private boolean zelesta$labelScaled;
 
-    protected SliderWidgetMixin2(int var1, int var2, int var3, int var4, Text var5) {
-        super(var1, var2, var3, var4, var5);
+    protected SliderWidgetMixin2(int var1, int var2, int var3, int var4, Text text) {
+        super(var1, var2, var3, var4, text);
     }
 
     @WrapOperation(
@@ -46,17 +46,17 @@ public abstract class SliderWidgetMixin2 extends ClickableWidget {
         )}
     )
     private void zelesta$drawGlassSlider(
-        DrawContext var1, RenderPipeline var2, Identifier var3, int var4, int var5, int var6, int var7, int var8, Operation<Void> var9
+        DrawContext context, RenderPipeline renderPipeline, Identifier id, int x, int var5, int width, int var7, int var8, Operation<Void> operation
     ) {
         if (!GlassWidgets.enabled()) {
-            var9.call(new Object[]{var1, var2, var3, var4, var5, var6, var7, var8});
+            operation.call(new Object[]{context, renderPipeline, id, x, var5, width, var7, var8});
         } else {
-            boolean flag = var6 < this.getWidth();
+            boolean flag = width < this.getWidth();
             if (flag) {
-                float f = (float)var4 + (float)var6 * 0.5F - (float)this.getX();
+                float f = (float)x + (float)width * 0.5F - (float)this.getX();
                 this.zelesta$knob = Float.isNaN(this.zelesta$knob) ? f : this.zelesta$knob + (f - this.zelesta$knob) * 0.3F;
                 if (GlassWidgets.sliderTrack(
-                    var1,
+                    context,
                     (float)this.getX(),
                     (float)this.getY(),
                     (float)this.getWidth(),
@@ -69,14 +69,14 @@ public abstract class SliderWidgetMixin2 extends ClickableWidget {
                 }
             }
 
-            float f1 = !flag && !GlassWidgets.highlighted(this) ? 0.0F : 1.0F;
+            float progress = !flag && !GlassWidgets.highlighted(this) ? 0.0F : 1.0F;
             GlassWidgets.panel(
-                var1,
-                (float)var4,
+                context,
+                (float)x,
                 flag ? (float)(var5 + 1) : (float)var5,
-                (float)var6,
+                (float)width,
                 flag ? (float)(var7 - 2) : (float)var7,
-                f1,
+                progress,
                 this.active,
                 this.alpha
             );
@@ -91,18 +91,18 @@ public abstract class SliderWidgetMixin2 extends ClickableWidget {
             target = "Lnet/minecraft/client/gui/DrawContext;getHoverListener(Lnet/minecraft/client/gui/widget/ClickableWidget;Lnet/minecraft/client/gui/DrawContext$HoverType;)Lnet/minecraft/client/font/DrawnTextConsumer;"
         )}
     )
-    private DrawnTextConsumer zelesta$scaleLabel(DrawContext var1, ClickableWidget var2, HoverType var3, Operation<DrawnTextConsumer> var4) {
+    private DrawnTextConsumer zelesta$scaleLabel(DrawContext context, ClickableWidget clickableWidget, HoverType hoverType, Operation<DrawnTextConsumer> operation) {
         this.zelesta$labelScaled = GlassWidgets.enabled() && VanillaScreenRestyle.styled();
         if (this.zelesta$labelScaled) {
             float f = (float)this.getX() + (float)this.getWidth() * 0.5F;
             float f1 = (float)this.getY() + (float)this.getHeight() * 0.5F;
-            var1.getMatrices().pushMatrix();
-            var1.getMatrices().translate(f, f1 - 2.5F);
-            var1.getMatrices().scale(0.82F, 0.82F);
-            var1.getMatrices().translate(-f, -f1);
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(f, f1 - 2.5F);
+            context.getMatrices().scale(0.82F, 0.82F);
+            context.getMatrices().translate(-f, -f1);
         }
 
-        return (DrawnTextConsumer)var4.call(new Object[]{var1, var2, var3});
+        return (DrawnTextConsumer)operation.call(new Object[]{context, clickableWidget, hoverType});
     }
 
     @WrapOperation(
@@ -113,10 +113,10 @@ public abstract class SliderWidgetMixin2 extends ClickableWidget {
             target = "Lnet/minecraft/client/gui/widget/SliderWidget;drawTextWithMargin(Lnet/minecraft/client/font/DrawnTextConsumer;Lnet/minecraft/text/Text;I)V"
         )}
     )
-    private void zelesta$restoreLabel(SliderWidget var1, DrawnTextConsumer var2, Text var3, int var4, Operation<Void> var5, @Local(argsOnly = true) DrawContext var6) {
-        var5.call(new Object[]{var1, var2, var3, var4});
+    private void zelesta$restoreLabel(SliderWidget sliderWidget, DrawnTextConsumer drawnTextConsumer, Text text, int var4, Operation<Void> operation, @Local(argsOnly = true) DrawContext context) {
+        operation.call(new Object[]{sliderWidget, drawnTextConsumer, text, var4});
         if (this.zelesta$labelScaled) {
-            var6.getMatrices().popMatrix();
+            context.getMatrices().popMatrix();
             this.zelesta$labelScaled = false;
         }
     }

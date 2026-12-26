@@ -28,11 +28,11 @@ public class EndCrystalEntityRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$renderCustomCrystal(EndCrystalEntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
-        EndCrystals endcrystals = EndCrystals.get();
-        if (endcrystals != null && endcrystals.isEnabled()) {
-            var5.cancel();
-            endcrystals.renderCrystal(var1, var2, this.model);
+    private void zelesta$renderCustomCrystal(EndCrystalEntityRenderState endCrystalEntityRenderState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
+        EndCrystals endCrystals = EndCrystals.get();
+        if (endCrystals != null && endCrystals.isEnabled()) {
+            ci.cancel();
+            endCrystals.renderCrystal(endCrystalEntityRenderState, matrices, this.model);
         }
     }
 }

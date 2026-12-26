@@ -23,7 +23,7 @@ public class OverlayTextureMixin {
         method = {"<init>"},
         at = {@At("TAIL")}
     )
-    private void onInit(CallbackInfo var1) {
+    private void onInit(CallbackInfo ci) {
         HitColor.onOverlayCreated(this.texture);
     }
 }

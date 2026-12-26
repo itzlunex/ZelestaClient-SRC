@@ -22,10 +22,10 @@ public abstract class MouseMixin2 {
         )},
         require = 1
     )
-    private boolean zelesta$frameClick(Screen var1, Click var2, boolean var3, Operation<Boolean> var4) {
-        return !MenuFrame.active(var1)
-            ? (Boolean)var4.call(new Object[]{var1, var2, var3})
-            : MenuFrame.leave(var2, var3) || (Boolean)var4.call(new Object[]{var1, MenuFrame.local(var2), var3});
+    private boolean zelesta$frameClick(Screen currentScreen, Click click, boolean var3, Operation<Boolean> operation) {
+        return !MenuFrame.active(currentScreen)
+            ? (Boolean)operation.call(new Object[]{currentScreen, click, var3})
+            : MenuFrame.leave(click, var3) || (Boolean)operation.call(new Object[]{currentScreen, MenuFrame.local(click), var3});
     }
 
     @WrapOperation(
@@ -36,8 +36,8 @@ public abstract class MouseMixin2 {
         )},
         require = 1
     )
-    private boolean zelesta$frameRelease(Screen var1, Click var2, Operation<Boolean> var3) {
-        return (Boolean)var3.call(new Object[]{var1, MenuFrame.active(var1) ? MenuFrame.local(var2) : var2});
+    private boolean zelesta$frameRelease(Screen currentScreen, Click click, Operation<Boolean> operation) {
+        return (Boolean)operation.call(new Object[]{currentScreen, MenuFrame.active(currentScreen) ? MenuFrame.local(click) : click});
     }
 
     @WrapOperation(
@@ -48,8 +48,8 @@ public abstract class MouseMixin2 {
         )},
         require = 1
     )
-    private boolean zelesta$frameDrag(Screen var1, Click var2, double var3, double var5, Operation<Boolean> var7) {
-        return (Boolean)var7.call(new Object[]{var1, MenuFrame.active(var1) ? MenuFrame.local(var2) : var2, var3, var5});
+    private boolean zelesta$frameDrag(Screen currentScreen, Click click, double var3, double var5, Operation<Boolean> operation) {
+        return (Boolean)operation.call(new Object[]{currentScreen, MenuFrame.active(currentScreen) ? MenuFrame.local(click) : click, var3, var5});
     }
 
     @WrapOperation(
@@ -60,9 +60,9 @@ public abstract class MouseMixin2 {
         )},
         require = 1
     )
-    private void zelesta$frameMove(Screen var1, double var2, double var4, Operation<Void> var6) {
-        boolean flag = MenuFrame.active(var1);
-        var6.call(new Object[]{var1, flag ? MenuFrame.localX(var2) : var2, flag ? MenuFrame.localY(var4) : var4});
+    private void zelesta$frameMove(Screen currentScreen, double var2, double var4, Operation<Void> operation) {
+        boolean flag = MenuFrame.active(currentScreen);
+        operation.call(new Object[]{currentScreen, flag ? MenuFrame.localX(var2) : var2, flag ? MenuFrame.localY(var4) : var4});
     }
 
     @WrapOperation(
@@ -73,8 +73,8 @@ public abstract class MouseMixin2 {
         )},
         require = 1
     )
-    private boolean zelesta$frameScroll(Screen var1, double var2, double var4, double var6, double var8, Operation<Boolean> var10) {
-        boolean flag = MenuFrame.active(var1);
-        return (Boolean)var10.call(new Object[]{var1, flag ? MenuFrame.localX(var2) : var2, flag ? MenuFrame.localY(var4) : var4, var6, var8});
+    private boolean zelesta$frameScroll(Screen currentScreen, double var2, double var4, double var6, double var8, Operation<Boolean> operation) {
+        boolean flag = MenuFrame.active(currentScreen);
+        return (Boolean)operation.call(new Object[]{currentScreen, flag ? MenuFrame.localX(var2) : var2, flag ? MenuFrame.localY(var4) : var4, var6, var8});
     }
 }

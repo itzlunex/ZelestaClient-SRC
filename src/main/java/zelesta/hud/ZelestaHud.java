@@ -35,7 +35,7 @@ public class ZelestaHud {
     private static boolean flag;
 
     public static String version() {
-        return FabricLoader.getInstance().getModContainer("zelesta").map(var0 -> var0.getMetadata().getVersion().getFriendlyString()).orElse("dev");
+        return FabricLoader.getInstance().getModContainer("zelesta").map(modContainer -> modContainer.getMetadata().getVersion().getFriendlyString()).orElse("dev");
     }
 
     public static void init() {
@@ -44,12 +44,12 @@ public class ZelestaHud {
             HudPipelines.register();
             Fonts.preload();
             HudModules.init();
-            ClientLifecycleEvents.CLIENT_STARTED.register((ClientStarted)var0 -> {
+            ClientLifecycleEvents.CLIENT_STARTED.register((ClientStarted)client -> {
                 GpuInfo.logOnce();
                 ConfigStorage.load();
                 HudModules.onConfigLoaded();
             });
-            ClientLifecycleEvents.CLIENT_STOPPING.register((ClientStopping)var0 -> {
+            ClientLifecycleEvents.CLIENT_STOPPING.register((ClientStopping)client -> {
                 try {
                     ConfigStorage.save();
                     ConfigStorage.flush();
@@ -57,24 +57,24 @@ public class ZelestaHud {
                     GaussianBlur.close();
                 }
             });
-            ClientTickEvents.END_CLIENT_TICK.register((EndTick)var0 -> {
+            ClientTickEvents.END_CLIENT_TICK.register((EndTick)client -> {
                 HudModules.onTick();
                 ConfigStorage.tick();
             });
-            HudRenderCallback.EVENT.register((HudRenderCallback)(var0, var1) -> {
-                HudModules.onHud(var0, var1);
+            HudRenderCallback.EVENT.register((HudRenderCallback)(penalizedPathLength, renderTickCounter) -> {
+                HudModules.onHud(penalizedPathLength, renderTickCounter);
                 GaussianBlur.flush();
                 if (MinecraftClient.getInstance().currentScreen == null) {
-                    ModuleToast.render(var0);
+                    ModuleToast.render(penalizedPathLength);
                 }
             });
             ScreenEvents.AFTER_INIT
                 .register(
-                    (AfterInit)(var0, var1, var2, var3) -> ScreenEvents.afterRender(var1)
-                            .register((AfterRender)(var0x, var1x, var2x, var3x, var4) -> ModuleToast.render(var1x))
+                    (AfterInit)(client, screen, var2, var3) -> ScreenEvents.afterRender(screen)
+                            .register((AfterRender)(screen2, penalizedPathLength, var2x, var3x, var4) -> ModuleToast.render(penalizedPathLength))
                 );
-            ClientPlayConnectionEvents.JOIN.register((Join)(var0, var1, var2) -> var2.execute(() -> ClickCounter.sessionStarted()));
-            ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(var0, var1) -> var1.execute(ClickCounter::sessionEnded));
+            ClientPlayConnectionEvents.JOIN.register((Join)(networkHandler, packetSender, client) -> client.execute(() -> ClickCounter.sessionStarted()));
+            ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(networkHandler, client) -> client.execute(ClickCounter::sessionEnded));
             TargetTracker.register();
             LOGGER.info("[zelesta] HUD stack initialized, {} modules", HudModules.all().size());
         }

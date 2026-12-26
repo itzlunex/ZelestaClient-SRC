@@ -36,12 +36,12 @@ import zelesta.topka.other.utils.player.ArmorSwapUtil;
 @Environment(EnvType.CLIENT)
 public class MaceElytraTarget extends Module {
     private static volatile boolean nativeModuleGate = true;
-    private static final double DOUBLE_VALUE = 64.0;
-    private static final double DOUBLE_VALUE_2 = 6.0;
-    private static final double DOUBLE_VALUE_3 = 10.0;
-    private static final double DOUBLE_VALUE_4 = 1.0;
-    private static final int INT_VALUE = 15;
-    private static final int INT_VALUE_2 = 7;
+    private static final double DOUBLE_VALUE_38 = 64.0;
+    private static final double DOUBLE_VALUE_39 = 6.0;
+    private static final double DOUBLE_VALUE_40 = 10.0;
+    private static final double DOUBLE_VALUE_41 = 1.0;
+    private static final int INT_VALUE_34 = 15;
+    private static final int INT_VALUE_35 = 7;
     private static final float[] FLOAT_VALUES = new float[]{
         0.155F, 0.16F, 0.19F, 0.22F, 0.22F, 0.27F, 0.28F, 0.34F, 0.37F, 0.37F, 0.34F, 0.34F, 0.2F, 0.18F, 0.16F, 0.16F, 0.13F, 0.13F, 0.13F
     };
@@ -56,20 +56,20 @@ public class MaceElytraTarget extends Module {
     public final BooleanSetting boost = new BooleanSetting(this, "Boost", false);
     public final BooleanSetting customSpeed = new BooleanSetting(this, "Custom speed", false).setVisible(this.boost::getValue);
     private final NumberSetting[] numberSettings = new NumberSetting[FLOAT_VALUES.length];
-    private MaceElytraTarget.Mode_nu modeNu = MaceElytraTarget.Mode_nu.APPROACH;
-    private LivingEntity livingEntity;
-    private boolean flag;
-    private int intValue;
-    private int intValue2;
-    private int intValue3;
-    private int intValue4;
-    private int intValue5 = -1;
-    private ItemStack itemStack = ItemStack.EMPTY;
+    private MaceElytraTarget.Mode_nu approach2 = MaceElytraTarget.Mode_nu.APPROACH;
+    private LivingEntity target4;
+    private boolean flag34;
+    private int intValue21;
+    private int fireworkDelay2;
+    private int intValue22;
+    private int intValue23;
+    private int elytra = -1;
+    private ItemStack empty2 = ItemStack.EMPTY;
 
     public boolean steering() {
-        LivingEntity livingentity = AttackAura.target;
+        LivingEntity target = AttackAura.target;
         boolean flagx;
-        if (livingentity != null && livingentity.isAlive() && !livingentity.isRemoved() && this.priv_eds() && !this.priv_wds()) {
+        if (target != null && target.isAlive() && !target.isRemoved() && this.isAuraTracking() && !this.isPausedForEating()) {
             flagx = true;
         } else {
             flagx = false;
@@ -78,58 +78,58 @@ public class MaceElytraTarget extends Module {
         return flagx;
     }
 
-    public void track(LivingEntity var1) {
-        if (this.modeNu != MaceElytraTarget.Mode_nu.PULL_UP) {
+    public void track(LivingEntity target) {
+        if (this.approach2 != MaceElytraTarget.Mode_nu.PULL_UP) {
             boolean flagx;
-            if (!var1.isGliding() && this.priv_pds(var1)) {
+            if (!target.isGliding() && this.isGroundBelowTarget(target)) {
                 flagx = true;
             } else {
                 flagx = false;
             }
 
-            this.flag = flagx;
-            double d0 = this.priv_fds(var1);
-            if (this.modeNu == MaceElytraTarget.Mode_nu.DIVE && !mc.player.isOnGround()) {
-                if (var1 == this.livingEntity && this.flag && this.peekAssist.getValue() && !(d0 > 6.0)) {
-                    double d1 = mc.player.getY();
-                    double d2 = var1.getY();
-                    if (d1 > d2 || d1 != d2 && !(d2 > d1)) {
+            this.flag34 = flagx;
+            double d0 = this.horizontalDistanceTo(target);
+            if (this.approach2 == MaceElytraTarget.Mode_nu.DIVE && !mc.player.isOnGround()) {
+                if (target == this.target4 && this.flag34 && this.peekAssist.getValue() && !(d0 > 6.0)) {
+                    double y = mc.player.getY();
+                    double y2 = target.getY();
+                    if (y > y2 || y != y2 && !(y2 > y)) {
                         return;
                     }
                 }
 
-                this.priv_sds();
+                this.startPullUp();
             } else {
-                if (this.livingEntity != var1) {
-                    this.livingEntity = var1;
-                    this.modeNu = MaceElytraTarget.Mode_nu.APPROACH;
+                if (this.target4 != target) {
+                    this.target4 = target;
+                    this.approach2 = MaceElytraTarget.Mode_nu.APPROACH;
                 }
 
-                if (this.modeNu != MaceElytraTarget.Mode_nu.WIND_BURST) {
-                    if (this.peekAssist.getValue() && this.flag) {
-                        double d3 = mc.player.getY();
-                        double d4 = var1.getY();
-                        if (this.modeNu == MaceElytraTarget.Mode_nu.DIVE) {
-                            this.modeNu = MaceElytraTarget.Mode_nu.APPROACH;
+                if (this.approach2 != MaceElytraTarget.Mode_nu.WIND_BURST) {
+                    if (this.peekAssist.getValue() && this.flag34) {
+                        double y = mc.player.getY();
+                        double y2 = target.getY();
+                        if (this.approach2 == MaceElytraTarget.Mode_nu.DIVE) {
+                            this.approach2 = MaceElytraTarget.Mode_nu.APPROACH;
                         }
 
-                        if (this.modeNu == MaceElytraTarget.Mode_nu.APPROACH && !(d0 > 6.0) && (d0 == 6.0 || 6.0 > d0)) {
-                            this.priv_ids();
+                        if (this.approach2 == MaceElytraTarget.Mode_nu.APPROACH && !(d0 > 6.0) && (d0 == 6.0 || 6.0 > d0)) {
+                            this.startClimb();
                         }
 
-                        if (this.modeNu == MaceElytraTarget.Mode_nu.CLIMB) {
-                            float f = this.height.getValue();
-                            if (d3 - d4 > (double)f || d3 - d4 == (double)f) {
-                                this.modeNu = MaceElytraTarget.Mode_nu.DESCEND;
+                        if (this.approach2 == MaceElytraTarget.Mode_nu.CLIMB) {
+                            float height = this.height.getValue();
+                            if (y - y2 > (double)height || y - y2 == (double)height) {
+                                this.approach2 = MaceElytraTarget.Mode_nu.DESCEND;
                             }
                         }
 
-                        if (this.modeNu == MaceElytraTarget.Mode_nu.DESCEND
-                            && (!(d3 - d4 > 0.0) && (d3 - d4 == 0.0 || 0.0 > d3 - d4) || mc.player.isOnGround())) {
-                            this.modeNu = MaceElytraTarget.Mode_nu.APPROACH;
+                        if (this.approach2 == MaceElytraTarget.Mode_nu.DESCEND
+                            && (!(y - y2 > 0.0) && (y - y2 == 0.0 || 0.0 > y - y2) || mc.player.isOnGround())) {
+                            this.approach2 = MaceElytraTarget.Mode_nu.APPROACH;
                         }
                     } else {
-                        this.modeNu = MaceElytraTarget.Mode_nu.APPROACH;
+                        this.approach2 = MaceElytraTarget.Mode_nu.APPROACH;
                     }
                 }
             }
@@ -151,62 +151,62 @@ public class MaceElytraTarget extends Module {
     @Subscribe(
         priority = -250
     )
-    public void onMoveInput(MoveInputEvent var1) {
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
         if (nativeModuleGate) {
-            if (this.modeNu == MaceElytraTarget.Mode_nu.PULL_UP && AttackAura.get().isEnabled() && CombatInventory.ready()) {
-                if (!mc.player.isGliding() && this.intValue == 0 && CombatInventory.hasElytra()) {
-                    CombatInventory.jump(var1);
-                    this.intValue = CombatInventory.glideRetryTicks(2);
+            if (this.approach2 == MaceElytraTarget.Mode_nu.PULL_UP && AttackAura.get().isEnabled() && CombatInventory.ready()) {
+                if (!mc.player.isGliding() && this.intValue21 == 0 && CombatInventory.hasElytra()) {
+                    CombatInventory.jump(moveInputEvent);
+                    this.intValue21 = CombatInventory.glideRetryTicks(2);
                 }
-            } else if (this.steering() && this.livingEntity == AttackAura.target) {
-                if (this.modeNu == MaceElytraTarget.Mode_nu.DIVE && !mc.player.isOnGround() && !var1.getInput().sneak()) {
-                    double d0 = this.priv_fds(this.livingEntity);
-                    Vec3d vec3d = this.livingEntity.getEntityPos().subtract(mc.player.getEntityPos());
-                    Vec3d vec3d1 = mc.player.getVelocity().subtract(this.livingEntity.getVelocity());
+            } else if (this.steering() && this.target4 == AttackAura.target) {
+                if (this.approach2 == MaceElytraTarget.Mode_nu.DIVE && !mc.player.isOnGround() && !moveInputEvent.getInput().sneak()) {
+                    double d0 = this.horizontalDistanceTo(this.target4);
+                    Vec3d vec = this.target4.getEntityPos().subtract(mc.player.getEntityPos());
+                    Vec3d vec2 = mc.player.getVelocity().subtract(this.target4.getVelocity());
                     if (d0 > 0.8) {
-                        double d1 = vec3d1.x;
-                        double d2 = vec3d.x;
-                        double d3 = vec3d1.z;
-                        double d4 = vec3d.z;
-                        if (!(d3 * d4 + d1 * d2 > d0 * 0.2) && d3 * d4 + d1 * d2 != d0 * 0.2 && d0 * 0.2 > d3 * d4 + d1 * d2) {
-                            var1.setForward(1.0F);
-                            var1.setStrafe(0.0F);
+                        double x = vec2.x;
+                        double x2 = vec.x;
+                        double z = vec2.z;
+                        double z2 = vec.z;
+                        if (!(z * z2 + x * x2 > d0 * 0.2) && z * z2 + x * x2 != d0 * 0.2 && d0 * 0.2 > z * z2 + x * x2) {
+                            moveInputEvent.setForward(1.0F);
+                            moveInputEvent.setStrafe(0.0F);
                         }
                     }
-                } else if (this.modeNu != MaceElytraTarget.Mode_nu.DIVE && this.modeNu != MaceElytraTarget.Mode_nu.WIND_BURST && CombatInventory.hasElytra()) {
+                } else if (this.approach2 != MaceElytraTarget.Mode_nu.DIVE && this.approach2 != MaceElytraTarget.Mode_nu.WIND_BURST && CombatInventory.hasElytra()) {
                     if (!mc.player.isOnGround()) {
-                        if (!mc.player.isGliding() && this.intValue == 0 && CombatInventory.hasRockets()) {
-                            CombatInventory.jump(var1);
-                            this.intValue = CombatInventory.glideRetryTicks(this.elytraDelay.getValue().intValue());
+                        if (!mc.player.isGliding() && this.intValue21 == 0 && CombatInventory.hasRockets()) {
+                            CombatInventory.jump(moveInputEvent);
+                            this.intValue21 = CombatInventory.glideRetryTicks(this.elytraDelay.getValue().intValue());
                         }
                     } else {
-                        CombatInventory.jump(var1);
-                        this.intValue = CombatInventory.glideRetryTicks(2);
+                        CombatInventory.jump(moveInputEvent);
+                        this.intValue21 = CombatInventory.glideRetryTicks(2);
                     }
                 }
             }
         }
     }
 
-    private void priv_sds() {
-        if (this.modeNu != MaceElytraTarget.Mode_nu.PULL_UP) {
-            this.modeNu = MaceElytraTarget.Mode_nu.PULL_UP;
-            this.intValue4 = 15;
-            this.intValue2 = 0;
-            this.intValue = 0;
+    private void startPullUp() {
+        if (this.approach2 != MaceElytraTarget.Mode_nu.PULL_UP) {
+            this.approach2 = MaceElytraTarget.Mode_nu.PULL_UP;
+            this.intValue23 = 15;
+            this.fireworkDelay2 = 0;
+            this.intValue21 = 0;
         }
     }
 
-    private boolean priv_ods() {
+    private boolean isOwnElytraEquipped() {
         boolean flagx;
-        if (this.intValue5 >= 0 && mc.player != null) {
+        if (this.elytra >= 0 && mc.player != null) {
             if (mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)
-                && ItemStack.areItemsAndComponentsEqual(mc.player.getInventory().getStack(this.intValue5), this.itemStack)
-                && (!CombatInventory.swapChest(this.intValue5) || mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA))) {
+                && ItemStack.areItemsAndComponentsEqual(mc.player.getInventory().getStack(this.elytra), this.empty2)
+                && (!CombatInventory.swapChest(this.elytra) || mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA))) {
                 flagx = false;
             } else {
-                this.intValue5 = -1;
-                this.itemStack = ItemStack.EMPTY;
+                this.elytra = -1;
+                this.empty2 = ItemStack.EMPTY;
                 flagx = true;
             }
         } else {
@@ -216,22 +216,22 @@ public class MaceElytraTarget extends Module {
         return flagx;
     }
 
-    private boolean priv_lds() {
+    private boolean hasBreachOrDensity() {
         return mc.world
             .getRegistryManager()
             .getOrThrow(RegistryKeys.ENCHANTMENT)
             .getEntry(Enchantments.WIND_BURST.getValue())
-            .map(var0 -> EnchantmentHelper.getLevel(var0, mc.player.getMainHandStack()) > 0)
+            .map(reference -> EnchantmentHelper.getLevel(reference, mc.player.getMainHandStack()) > 0)
             .orElse(false);
     }
 
-    private boolean priv_uds() {
-        int i = CombatInventory.findElytra();
-        if (i >= 0) {
-            ItemStack itemstack = mc.player.getEquippedStack(EquipmentSlot.CHEST).copy();
-            if (CombatInventory.swapChest(i) && CombatInventory.hasElytra()) {
-                this.intValue5 = i;
-                this.itemStack = itemstack;
+    private boolean equipElytra() {
+        int elytra = CombatInventory.findElytra();
+        if (elytra >= 0) {
+            ItemStack equippedStack = mc.player.getEquippedStack(EquipmentSlot.CHEST).copy();
+            if (CombatInventory.swapChest(elytra) && CombatInventory.hasElytra()) {
+                this.elytra = elytra;
+                this.empty2 = equippedStack;
                 return true;
             }
         }
@@ -239,13 +239,13 @@ public class MaceElytraTarget extends Module {
         return false;
     }
 
-    private void priv_qds() {
-        if (mc.player.isGliding() && this.intValue2 == 0 && CombatInventory.useRocket(this.offhandFirework.getValue(), this.altFireworkSwap.getValue())) {
-            this.intValue2 = Math.max(1, this.fireworkDelay.getValue().intValue());
+    private void useRocket() {
+        if (mc.player.isGliding() && this.fireworkDelay2 == 0 && CombatInventory.useRocket(this.offhandFirework.getValue(), this.altFireworkSwap.getValue())) {
+            this.fireworkDelay2 = Math.max(1, this.fireworkDelay.getValue().intValue());
         }
     }
 
-    private boolean priv_wds() {
+    private boolean isPausedForEating() {
         boolean flagx;
         if (this.pauseWhileEating.getValue() && CombatInventory.consumingItem()) {
             flagx = true;
@@ -256,13 +256,13 @@ public class MaceElytraTarget extends Module {
         return flagx;
     }
 
-    private Rotation priv_xds() {
+    private Rotation upwardRotation() {
         return new Rotation(mc.player.getYaw(), -85.0F);
     }
 
-    private boolean priv_vds() {
+    private boolean restoreChestplate() {
         if (mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
-            if (this.intValue5 >= 0 && !this.priv_ods()) {
+            if (this.elytra >= 0 && !this.isOwnElytraEquipped()) {
                 return false;
             }
 
@@ -279,9 +279,9 @@ public class MaceElytraTarget extends Module {
                         return flagx;
                     }
 
-                    for (int k = 9; k < 36; k++) {
-                        if (mc.player.getInventory().getStack(k).isEmpty()) {
-                            return CombatInventory.swapChest(k);
+                    for (int elytra = 9; elytra < 36; elytra++) {
+                        if (mc.player.getInventory().getStack(elytra).isEmpty()) {
+                            return CombatInventory.swapChest(elytra);
                         }
                     }
                 }
@@ -293,69 +293,69 @@ public class MaceElytraTarget extends Module {
         return true;
     }
 
-    private boolean priv_rds() {
-        Vec3d vec3d = mc.player.getVelocity();
-        double d0 = vec3d.y;
-        if (!(d0 > 0.0)
-            && d0 != 0.0
-            && 0.0 > d0
-            && (mc.player.isGliding() || this.modeNu != MaceElytraTarget.Mode_nu.APPROACH)
-            && this.priv_zds(vec3d, 1.0 - vec3d.y)) {
-            mc.player.setVelocity(vec3d.x, 0.0, vec3d.z);
-            this.priv_sds();
+    private boolean tickPullUp() {
+        Vec3d velocity = mc.player.getVelocity();
+        double y = velocity.y;
+        if (!(y > 0.0)
+            && y != 0.0
+            && 0.0 > y
+            && (mc.player.isGliding() || this.approach2 != MaceElytraTarget.Mode_nu.APPROACH)
+            && this.willLand(velocity, 1.0 - velocity.y)) {
+            mc.player.setVelocity(velocity.x, 0.0, velocity.z);
+            this.startPullUp();
         }
 
         if ((
-                this.modeNu == MaceElytraTarget.Mode_nu.DIVE
-                    || this.modeNu == MaceElytraTarget.Mode_nu.DESCEND
-                    || this.modeNu == MaceElytraTarget.Mode_nu.WIND_BURST
+                this.approach2 == MaceElytraTarget.Mode_nu.DIVE
+                    || this.approach2 == MaceElytraTarget.Mode_nu.DESCEND
+                    || this.approach2 == MaceElytraTarget.Mode_nu.WIND_BURST
             )
             && !this.steering()) {
-            this.priv_sds();
+            this.startPullUp();
         }
 
-        if (this.modeNu == MaceElytraTarget.Mode_nu.PULL_UP) {
+        if (this.approach2 == MaceElytraTarget.Mode_nu.PULL_UP) {
             boolean flagx;
-            if (mc.player.isGliding() && vec3d.y > 0.35 && !this.priv_zds(vec3d, 10.0)) {
+            if (mc.player.isGliding() && velocity.y > 0.35 && !this.willLand(velocity, 10.0)) {
                 flagx = true;
             } else {
                 flagx = false;
             }
 
             if (!flagx) {
-                int i = this.intValue4--;
+                int i = this.intValue23--;
                 if (i - 1 > 0) {
-                    Rotation rotation = this.priv_xds();
-                    RotationComponent.update(rotation, 180.0F, 0.0F, 0, 18);
+                    Rotation upwardRotation = this.upwardRotation();
+                    RotationComponent.update(upwardRotation, 180.0F, 0.0F, 0, 18);
                     if (!CombatInventory.hasElytra()) {
-                        this.priv_uds();
+                        this.equipElytra();
                     }
 
-                    this.priv_qds();
+                    this.useRocket();
                     return true;
                 }
             }
 
-            MaceElytraTarget.Mode_nu maceelytratarget$mode_nu;
+            MaceElytraTarget.Mode_nu approach;
             label50: {
-                if (this.flag && this.peekAssist.getValue()) {
-                    double d1 = this.priv_fds(this.livingEntity);
+                if (this.flag34 && this.peekAssist.getValue()) {
+                    double d1 = this.horizontalDistanceTo(this.target4);
                     if (!(d1 > 6.0) && (d1 == 6.0 || 6.0 > d1)) {
-                        maceelytratarget$mode_nu = MaceElytraTarget.Mode_nu.CLIMB;
+                        approach = MaceElytraTarget.Mode_nu.CLIMB;
                         break label50;
                     }
                 }
 
-                maceelytratarget$mode_nu = MaceElytraTarget.Mode_nu.APPROACH;
+                approach = MaceElytraTarget.Mode_nu.APPROACH;
             }
 
-            this.modeNu = maceelytratarget$mode_nu;
+            this.approach2 = approach;
         }
 
         return false;
     }
 
-    private boolean priv_eds() {
+    private boolean isAuraTracking() {
         boolean flagx;
         if (AttackAura.get().isEnabled() && this.trackingRange() > 0.0) {
             flagx = true;
@@ -366,40 +366,40 @@ public class MaceElytraTarget extends Module {
         return flagx;
     }
 
-    private void priv_ids() {
-        this.modeNu = MaceElytraTarget.Mode_nu.CLIMB;
-        this.intValue2 = 0;
+    private void startClimb() {
+        this.approach2 = MaceElytraTarget.Mode_nu.CLIMB;
+        this.fireworkDelay2 = 0;
     }
 
-    private boolean priv_pds(LivingEntity var1) {
-        Box box = var1.getBoundingBox();
+    private boolean isGroundBelowTarget(LivingEntity target) {
+        Box box = target.getBoundingBox();
         Box box1 = new Box(box.minX, box.minY + -1.5, box.minZ, box.maxX, box.minY, box.maxZ);
-        ClientWorld clientworld = mc.world;
-        return clientworld.getBlockCollisions(var1, box1).iterator().hasNext();
+        ClientWorld world = mc.world;
+        return world.getBlockCollisions(target, box1).iterator().hasNext();
     }
 
-    private double priv_fds(LivingEntity var1) {
-        return Math.hypot(var1.getX() - mc.player.getX(), var1.getZ() - mc.player.getZ());
+    private double horizontalDistanceTo(LivingEntity target) {
+        return Math.hypot(target.getX() - mc.player.getX(), target.getZ() - mc.player.getZ());
     }
 
-    private void priv_gds() {
-        this.livingEntity = null;
-        this.flag = false;
-        this.modeNu = MaceElytraTarget.Mode_nu.APPROACH;
-        this.intValue5 = -1;
-        this.itemStack = ItemStack.EMPTY;
-        this.intValue = 0;
-        this.intValue2 = 0;
-        this.intValue3 = 0;
-        this.intValue4 = 0;
+    private void resetState() {
+        this.target4 = null;
+        this.flag34 = false;
+        this.approach2 = MaceElytraTarget.Mode_nu.APPROACH;
+        this.elytra = -1;
+        this.empty2 = ItemStack.EMPTY;
+        this.intValue21 = 0;
+        this.fireworkDelay2 = 0;
+        this.intValue22 = 0;
+        this.intValue23 = 0;
     }
 
     public double trackingRange() {
         if (this.isEnabled() && CombatInventory.ready() && CombatInventory.findItem(Items.MACE) >= 0) {
             boolean flagx;
-            if (this.modeNu != MaceElytraTarget.Mode_nu.DIVE
-                && this.modeNu != MaceElytraTarget.Mode_nu.WIND_BURST
-                && this.modeNu != MaceElytraTarget.Mode_nu.PULL_UP
+            if (this.approach2 != MaceElytraTarget.Mode_nu.DIVE
+                && this.approach2 != MaceElytraTarget.Mode_nu.WIND_BURST
+                && this.approach2 != MaceElytraTarget.Mode_nu.PULL_UP
                 && (!mc.player.isGliding() || !CombatInventory.hasElytra())) {
                 flagx = false;
             } else {
@@ -414,24 +414,24 @@ public class MaceElytraTarget extends Module {
         return 0.0;
     }
 
-    public void onAuraAttack(LivingEntity var1) {
-        if (var1 == this.livingEntity && this.modeNu == MaceElytraTarget.Mode_nu.DIVE && this.peekAssist.getValue()) {
+    public void onAuraAttack(LivingEntity lastShieldBreakTarget) {
+        if (lastShieldBreakTarget == this.target4 && this.approach2 == MaceElytraTarget.Mode_nu.DIVE && this.peekAssist.getValue()) {
             if (this.windBurstSync.getValue()) {
-                double d0 = mc.player.fallDistance;
-                if ((d0 > 3.0 || d0 == 3.0) && this.priv_lds()) {
-                    this.modeNu = MaceElytraTarget.Mode_nu.WIND_BURST;
-                    this.intValue3 = 7;
+                double fallDistance = mc.player.fallDistance;
+                if ((fallDistance > 3.0 || fallDistance == 3.0) && this.hasBreachOrDensity()) {
+                    this.approach2 = MaceElytraTarget.Mode_nu.WIND_BURST;
+                    this.intValue22 = 7;
                     return;
                 }
             }
 
-            this.priv_sds();
+            this.startPullUp();
         }
     }
 
-    public boolean keepsTarget(LivingEntity var1) {
+    public boolean keepsTarget(LivingEntity target) {
         boolean flagx;
-        if (this.livingEntity == var1 && this.priv_eds()) {
+        if (this.target4 == target && this.isAuraTracking()) {
             flagx = true;
         } else {
             flagx = false;
@@ -440,68 +440,68 @@ public class MaceElytraTarget extends Module {
         return flagx;
     }
 
-    public Rotation rotation(LivingEntity var1, Vec3d var2, Vec3d var3) {
-        Rotation rotation;
-        if (this.modeNu != MaceElytraTarget.Mode_nu.PULL_UP) {
-            Vec3d vec3d = mc.player.getEyePos();
-            if (this.modeNu != MaceElytraTarget.Mode_nu.CLIMB) {
-                Vec3d vec3d1;
-                if (this.modeNu == MaceElytraTarget.Mode_nu.APPROACH && this.flag && this.priv_fds(var1) > 6.0) {
-                    vec3d1 = var1.getEyePos().add(0.0, 1.0, 0.0);
+    public Rotation rotation(LivingEntity target, Vec3d center, Vec3d targetMotion) {
+        Rotation upwardRotation;
+        if (this.approach2 != MaceElytraTarget.Mode_nu.PULL_UP) {
+            Vec3d eyePos = mc.player.getEyePos();
+            if (this.approach2 != MaceElytraTarget.Mode_nu.CLIMB) {
+                Vec3d point;
+                if (this.approach2 == MaceElytraTarget.Mode_nu.APPROACH && this.flag34 && this.horizontalDistanceTo(target) > 6.0) {
+                    point = target.getEyePos().add(0.0, 1.0, 0.0);
                 } else {
-                    vec3d1 = var2;
+                    point = center;
                 }
 
-                double d1 = Math.clamp((vec3d.distanceTo(vec3d1) - 4.0) * 0.25, 0.0, 2.0);
-                double d0 = var3.lengthSquared();
-                Vec3d vec3d2;
+                double clamped = Math.clamp((eyePos.distanceTo(point) - 4.0) * 0.25, 0.0, 2.0);
+                double d0 = targetMotion.lengthSquared();
+                Vec3d center2;
                 if (!(d0 > 9.0)) {
                     if (d0 != 9.0) {
                         if (9.0 > d0) {
-                            vec3d2 = vec3d1.add(var3.multiply(d1));
+                            center2 = point.add(targetMotion.multiply(clamped));
                         } else {
-                            vec3d2 = vec3d1;
+                            center2 = point;
                         }
                     } else {
-                        vec3d2 = vec3d1;
+                        center2 = point;
                     }
                 } else {
-                    vec3d2 = vec3d1;
+                    center2 = point;
                 }
 
-                rotation = Rotation.between(vec3d, vec3d2);
+                upwardRotation = Rotation.between(eyePos, center2);
             } else {
-                rotation = Rotation.between(vec3d, var1.getEyePos().add(0.0, (double)this.height.getValue().floatValue(), 0.0));
+                upwardRotation = Rotation.between(eyePos, target.getEyePos().add(0.0, (double)this.height.getValue().floatValue(), 0.0));
             }
         } else {
-            rotation = this.priv_xds();
+            upwardRotation = this.upwardRotation();
         }
 
-        return rotation;
+        return upwardRotation;
     }
 
-    private boolean priv_zds(Vec3d var1, double var2) {
+    private boolean willLand(Vec3d velocity, double inverseY) {
         Box box = mc.player.getBoundingBox();
-        Box box1 = new Box(box.minX, box.minY - var2, box.minZ, box.maxX, box.minY, box.maxZ)
-            .stretch(var1.x, 0.0, var1.z);
-        ClientWorld clientworld = mc.world;
-        ClientPlayerEntity clientplayerentity = mc.player;
-        return clientworld.getBlockCollisions(clientplayerentity, box1).iterator().hasNext();
+        Box box1 = new Box(box.minX, box.minY - inverseY, box.minZ, box.maxX, box.minY, box.maxZ)
+            .stretch(velocity.x, 0.0, velocity.z);
+        ClientWorld world = mc.world;
+        ClientPlayerEntity player = mc.player;
+        return world.getBlockCollisions(player, box1).iterator().hasNext();
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_gds();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     public boolean controlsBoost() {
         boolean flagx;
         if (this.isEnabled()
             && this.boost.getValue()
-            && this.livingEntity != null
-            && this.livingEntity == AttackAura.target
-            && this.modeNu != MaceElytraTarget.Mode_nu.DIVE
-            && this.modeNu != MaceElytraTarget.Mode_nu.WIND_BURST
+            && this.target4 != null
+            && this.target4 == AttackAura.target
+            && this.approach2 != MaceElytraTarget.Mode_nu.DIVE
+            && this.approach2 != MaceElytraTarget.Mode_nu.WIND_BURST
             && this.steering()) {
             flagx = true;
         } else {
@@ -511,137 +511,137 @@ public class MaceElytraTarget extends Module {
         return flagx;
     }
 
-    public Vec3d rocketVelocity(Vec3d var1) {
+    public Vec3d rocketVelocity(Vec3d vec) {
         int i = Math.min(FLOAT_VALUES.length - 1, Math.round(Math.abs(mc.player.getPitch()) / 5.0F));
-        float f;
+        float numberSetting;
         if (!this.customSpeed.getValue()) {
-            f = FLOAT_VALUES[i];
+            numberSetting = FLOAT_VALUES[i];
         } else {
-            f = this.numberSettings[i].getValue();
+            numberSetting = this.numberSettings[i].getValue();
         }
 
-        return var1.multiply(0.5).add(mc.player.getRotationVector().multiply((double)f + 0.75));
+        return vec.multiply(0.5).add(mc.player.getRotationVector().multiply((double)numberSetting + 0.75));
     }
 
     @Subscribe(
         priority = -250
     )
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (nativeModuleGate) {
             if (mc.player != null && mc.world != null) {
-                if (mc.currentScreen == null && !this.priv_wds()) {
-                    if (this.intValue > 0) {
-                        this.intValue += -1;
+                if (mc.currentScreen == null && !this.isPausedForEating()) {
+                    if (this.intValue21 > 0) {
+                        this.intValue21 += -1;
                     }
 
-                    if (this.intValue2 > 0) {
-                        this.intValue2 += -1;
+                    if (this.fireworkDelay2 > 0) {
+                        this.fireworkDelay2 += -1;
                     }
 
-                    if (this.modeNu == MaceElytraTarget.Mode_nu.PULL_UP && mc.player.isOnGround()) {
-                        this.modeNu = MaceElytraTarget.Mode_nu.APPROACH;
+                    if (this.approach2 == MaceElytraTarget.Mode_nu.PULL_UP && mc.player.isOnGround()) {
+                        this.approach2 = MaceElytraTarget.Mode_nu.APPROACH;
                     }
 
-                    if (this.livingEntity == null
+                    if (this.target4 == null
                         || !AttackAura.get().isEnabled()
                         || !CombatInventory.ready()
                         || mc.player.isOnGround()
-                        || !this.priv_rds()) {
-                        MaceElytraTarget.Mode_nu maceelytratarget$mode_nu;
+                        || !this.tickPullUp()) {
+                        MaceElytraTarget.Mode_nu approach;
                         label112:
                         if (this.steering()) {
-                            if (this.livingEntity != AttackAura.target || !CombatInventory.equipMace()) {
+                            if (this.target4 != AttackAura.target || !CombatInventory.equipMace()) {
                                 return;
                             }
 
-                            if (this.modeNu == MaceElytraTarget.Mode_nu.WIND_BURST) {
-                                int i = this.intValue3--;
+                            if (this.approach2 == MaceElytraTarget.Mode_nu.WIND_BURST) {
+                                int i = this.intValue22--;
                                 if (i - 1 > 0) {
                                     return;
                                 }
 
-                                this.modeNu = MaceElytraTarget.Mode_nu.APPROACH;
-                                if (this.peekAssist.getValue() && this.flag) {
-                                    this.priv_ids();
+                                this.approach2 = MaceElytraTarget.Mode_nu.APPROACH;
+                                if (this.peekAssist.getValue() && this.flag34) {
+                                    this.startClimb();
                                 }
                             }
 
-                            if (this.modeNu == MaceElytraTarget.Mode_nu.DIVE) {
+                            if (this.approach2 == MaceElytraTarget.Mode_nu.DIVE) {
                                 return;
                             }
 
-                            if (this.modeNu == MaceElytraTarget.Mode_nu.DESCEND) {
-                                double d0 = mc.player.getVelocity().y;
-                                if (!(d0 > -1.0) && d0 != -1.0 && -1.0 > d0) {
-                                    double d1 = mc.player.getEyePos().distanceTo(this.livingEntity.getBoundingBox().getCenter());
-                                    if (!(d1 > 10.0) && (d1 == 10.0 || 10.0 > d1) && this.priv_vds()) {
-                                        maceelytratarget$mode_nu = MaceElytraTarget.Mode_nu.DIVE;
+                            if (this.approach2 == MaceElytraTarget.Mode_nu.DESCEND) {
+                                double y = mc.player.getVelocity().y;
+                                if (!(y > -1.0) && y != -1.0 && -1.0 > y) {
+                                    double distance = mc.player.getEyePos().distanceTo(this.target4.getBoundingBox().getCenter());
+                                    if (!(distance > 10.0) && (distance == 10.0 || 10.0 > distance) && this.restoreChestplate()) {
+                                        approach = MaceElytraTarget.Mode_nu.DIVE;
                                         break label112;
                                     }
                                 }
                             }
 
-                            if (CombatInventory.hasElytra() || CombatInventory.hasRockets() && this.priv_uds()) {
-                                this.priv_qds();
+                            if (CombatInventory.hasElytra() || CombatInventory.hasRockets() && this.equipElytra()) {
+                                this.useRocket();
                             }
 
                             return;
                         } else {
                             if (!mc.player.isGliding()) {
-                                if (this.priv_ods()) {
-                                    this.priv_gds();
+                                if (this.isOwnElytraEquipped()) {
+                                    this.resetState();
                                 }
 
                                 return;
                             }
 
-                            this.livingEntity = null;
-                            maceelytratarget$mode_nu = MaceElytraTarget.Mode_nu.APPROACH;
+                            this.target4 = null;
+                            approach = MaceElytraTarget.Mode_nu.APPROACH;
                         }
 
-                        this.modeNu = maceelytratarget$mode_nu;
+                        this.approach2 = approach;
                     }
                 }
             } else {
-                this.priv_gds();
+                this.resetState();
             }
         }
     }
 
     public boolean canAttack() {
-        boolean flag1;
-        if (!mc.player.getMainHandStack().isOf(Items.MACE) || this.priv_wds()) {
-            flag1 = false;
-        } else if (this.modeNu != MaceElytraTarget.Mode_nu.APPROACH) {
-            boolean flagx;
+        boolean isGliding;
+        if (!mc.player.getMainHandStack().isOf(Items.MACE) || this.isPausedForEating()) {
+            isGliding = false;
+        } else if (this.approach2 != MaceElytraTarget.Mode_nu.APPROACH) {
+            boolean isGliding2;
             label28: {
-                if (this.modeNu == MaceElytraTarget.Mode_nu.DIVE && !mc.player.isOnGround() && !mc.player.isGliding()) {
-                    double d0 = mc.player.getVelocity().y;
-                    if (!(d0 > 0.0) && d0 != 0.0 && 0.0 > d0 && mc.player.fallDistance > 1.5) {
-                        flagx = true;
+                if (this.approach2 == MaceElytraTarget.Mode_nu.DIVE && !mc.player.isOnGround() && !mc.player.isGliding()) {
+                    double y = mc.player.getVelocity().y;
+                    if (!(y > 0.0) && y != 0.0 && 0.0 > y && mc.player.fallDistance > 1.5) {
+                        isGliding2 = true;
                         break label28;
                     }
                 }
 
-                flagx = false;
+                isGliding2 = false;
             }
 
-            flag1 = flagx;
+            isGliding = isGliding2;
         } else {
-            flag1 = mc.player.isGliding();
+            isGliding = mc.player.isGliding();
         }
 
-        return flag1;
+        return isGliding;
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
         if (mc.player != null && !mc.player.isGliding()) {
-            this.priv_ods();
+            this.isOwnElytraEquipped();
         }
 
-        this.priv_gds();
+        this.resetState();
     }
 
     static {

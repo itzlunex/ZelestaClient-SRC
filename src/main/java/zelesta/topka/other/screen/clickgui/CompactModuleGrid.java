@@ -38,12 +38,12 @@ public final class CompactModuleGrid {
     private final List<CompactModuleGrid.Data_jw> list4 = new ArrayList<>();
     private Category category;
     private String text;
-    private CompactModuleGrid.Mode_kw modeKw;
+    private CompactModuleGrid.Mode_kw all;
     private float floatValue;
     private float floatValue2;
     private float floatValue3;
-    private long longValue;
-    private long longValue2;
+    private long lastTime;
+    private long lastTime2;
     private boolean flag = true;
 
     public void reset() {
@@ -54,59 +54,59 @@ public final class CompactModuleGrid {
         this.floatValue2 = this.floatValue = 0.0F;
     }
 
-    public void update(Category var1, String var2, CompactModuleGrid.Mode_kw var3) {
-        ModuleManager modulemanager = Client.get().moduleManager();
-        if (this.text == null || this.list.size() != modulemanager.size()) {
+    public void update(Category category, String text, CompactModuleGrid.Mode_kw all) {
+        ModuleManager moduleManager = Client.get().moduleManager();
+        if (this.text == null || this.list.size() != moduleManager.size()) {
             this.list.clear();
             this.map.clear();
 
-            for (Module module : modulemanager.values()) {
+            for (Module module : moduleManager.values()) {
                 this.list.add(new CompactModuleGrid.Row(module));
                 this.map.merge(module.getCategory(), 1, Integer::sum);
             }
 
-            this.list.sort(Comparator.comparing(var0 -> var0.module.getBigName(), String.CASE_INSENSITIVE_ORDER));
+            this.list.sort(Comparator.comparing(row -> row.module2.getBigName(), String.CASE_INSENSITIVE_ORDER));
             this.text = null;
         }
 
-        boolean flag1 = var1 != this.category || !var2.equals(this.text);
+        boolean flag1 = category != this.category || !text.equals(this.text);
         if (flag1) {
-            this.priv_bqd(var1, var2.strip().toLowerCase(Locale.ROOT));
+            this.filterRows(category, text.strip().toLowerCase(Locale.ROOT));
         }
 
         boolean flag2 = false;
 
-        for (CompactModuleGrid.Row compactmodulegrid$row : this.list2) {
-            boolean flagx = compactmodulegrid$row.module.isToggled();
-            flag2 |= compactmodulegrid$row.enabled != flagx;
-            compactmodulegrid$row.enabled = flagx;
+        for (CompactModuleGrid.Row row : this.list2) {
+            boolean isToggled = row.module2.isToggled();
+            flag2 |= row.enabled != isToggled;
+            row.enabled = isToggled;
         }
 
-        if (flag1 || var3 != this.modeKw || flag2 && var3 != CompactModuleGrid.Mode_kw.ALL) {
-            boolean flag3 = this.text != null && var3 == this.modeKw && (!var2.equals(this.text) || var1 == this.category);
-            if (flag1 || var3 != this.modeKw) {
+        if (flag1 || all != this.all || flag2 && all != CompactModuleGrid.Mode_kw.ALL) {
+            boolean flag3 = this.text != null && all == this.all && (!text.equals(this.text) || category == this.category);
+            if (flag1 || all != this.all) {
                 this.floatValue = this.floatValue2 = 0.0F;
             }
 
             if (!flag3) {
-                this.longValue = System.nanoTime();
+                this.lastTime = System.nanoTime();
             }
 
-            this.category = var1;
-            this.text = var2;
-            this.modeKw = var3;
-            this.priv_tqd(var1, var3, !var2.isBlank(), flag3);
+            this.category = category;
+            this.text = text;
+            this.all = all;
+            this.rebuildSections(category, all, !text.isBlank(), flag3);
         }
     }
 
-    public int count(Category var1) {
-        return this.map.getOrDefault(var1, 0);
+    public int count(Category category) {
+        return this.map.getOrDefault(category, 0);
     }
 
-    public boolean contains(Module var1) {
-        for (CompactModuleGrid.Section compactmodulegrid$section : this.list3) {
-            for (CompactModuleGrid.Row compactmodulegrid$row : compactmodulegrid$section.rows()) {
-                if (compactmodulegrid$row.module == var1) {
+    public boolean contains(Module module) {
+        for (CompactModuleGrid.Section section : this.list3) {
+            for (CompactModuleGrid.Row row : section.rows()) {
+                if (row.module2 == module) {
                     return true;
                 }
             }
@@ -116,33 +116,33 @@ public final class CompactModuleGrid {
     }
 
     public Module first() {
-        return this.list3.isEmpty() ? null : this.list3.getFirst().rows().getFirst().module;
+        return this.list3.isEmpty() ? null : this.list3.getFirst().rows().getFirst().module2;
     }
 
     public int total() {
         return this.list.size();
     }
 
-    public CompactModuleGrid.Hit hit(WindowFrame var1, float var2, float var3, float var4, Module var5) {
-        if (!var1.contains(var2, var3)) {
+    public CompactModuleGrid.Hit hit(WindowFrame main, float x, float y, float scale, Module module) {
+        if (!main.contains(x, y)) {
             return null;
         } else {
-            float f = (var1.w() / var4 - 7.0F) / 2.0F;
+            float f = (main.w() / scale - 7.0F) / 2.0F;
 
-            for (CompactModuleGrid.Section compactmodulegrid$section : this.list3) {
-                CompactModuleGrid.Slot compactmodulegrid$slot = this.map2.get(compactmodulegrid$section.title());
-                if (compactmodulegrid$slot != null) {
-                    WindowFrame windowframe = this.priv_jqd(compactmodulegrid$slot, var1, f, var4);
-                    if (windowframe.contains(var2, var3)) {
-                        for (CompactModuleGrid.Row compactmodulegrid$row : compactmodulegrid$section.rows()) {
-                            WindowFrame windowframe1 = priv_dqd(windowframe, windowframe.y() + compactmodulegrid$row.slotY * var4, var4);
-                            if (windowframe1.contains(var2, var3)) {
-                                WindowFrame windowframe2 = priv_qqd(windowframe1, var4);
-                                boolean flagx = var2 >= windowframe2.x() - 2.0F * var4;
+            for (CompactModuleGrid.Section section : this.list3) {
+                CompactModuleGrid.Slot slot = this.map2.get(section.title());
+                if (slot != null) {
+                    WindowFrame main2 = this.slotFrame(slot, main, f, scale);
+                    if (main2.contains(x, y)) {
+                        for (CompactModuleGrid.Row module2 : section.rows()) {
+                            WindowFrame windowFrame = rowFrame(main2, main2.y() + module2.slotY * scale, scale);
+                            if (windowFrame.contains(x, y)) {
+                                WindowFrame windowFrame2 = switchFrame(windowFrame, scale);
+                                boolean toggle = x >= windowFrame2.x() - 2.0F * scale;
                                 return new CompactModuleGrid.Hit(
-                                    compactmodulegrid$row.module,
-                                    priv_rqd(compactmodulegrid$row, windowframe1, var4, compactmodulegrid$row.module == var5).contains(var2, var3),
-                                    flagx
+                                    module2.module2,
+                                    keycapFrame(module2, windowFrame, scale, module2.module2 == module).contains(x, y),
+                                    toggle
                                 );
                             }
                         }
@@ -156,33 +156,33 @@ public final class CompactModuleGrid {
         }
     }
 
-    private void priv_tqd(Category var1, CompactModuleGrid.Mode_kw var2, boolean var3, boolean var4) {
-        ArrayList<CompactModuleGrid.Section> arraylist = new ArrayList<>(this.list3);
+    private void rebuildSections(Category render, CompactModuleGrid.Mode_kw all, boolean var3, boolean var4) {
+        ArrayList<CompactModuleGrid.Section> list = new ArrayList<>(this.list3);
         this.list3.clear();
-        LinkedHashMap<String, List<CompactModuleGrid.Row>> linkedhashmap = new LinkedHashMap<>();
-        LinkedHashMap linkedhashmap1 = new LinkedHashMap();
+        LinkedHashMap<String, List<CompactModuleGrid.Row>> map = new LinkedHashMap<>();
+        LinkedHashMap map2 = new LinkedHashMap();
         if (!var3) {
-            for (String s : ModuleIcons.order(var1)) {
-                linkedhashmap.put(s, new ArrayList<>());
+            for (String s : ModuleIcons.order(render)) {
+                map.put(s, new ArrayList<>());
             }
         }
 
-        for (CompactModuleGrid.Row compactmodulegrid$row1 : this.list2) {
-            if (var2 == CompactModuleGrid.Mode_kw.ALL || compactmodulegrid$row1.enabled == (var2 == CompactModuleGrid.Mode_kw.ON)) {
-                String s1 = var3 ? compactmodulegrid$row1.module.getCategory().getName() : ModuleIcons.group(compactmodulegrid$row1.module);
-                linkedhashmap.computeIfAbsent(s1, var0 -> new ArrayList<>()).add(compactmodulegrid$row1);
-                linkedhashmap1.putIfAbsent(
-                    s1, var3 ? ModuleIcons.categoryIcon(compactmodulegrid$row1.module.getCategory()) : ModuleIcons.groupIcon(s1, compactmodulegrid$row1.module)
+        for (CompactModuleGrid.Row row : this.list2) {
+            if (all == CompactModuleGrid.Mode_kw.ALL || row.enabled == (all == CompactModuleGrid.Mode_kw.ON)) {
+                String s1 = var3 ? row.module2.getCategory().getName() : ModuleIcons.group(row.module2);
+                map.computeIfAbsent(s1, text -> new ArrayList<>()).add(row);
+                map2.putIfAbsent(
+                    s1, var3 ? ModuleIcons.categoryIcon(row.module2.getCategory()) : ModuleIcons.groupIcon(s1, row.module2)
                 );
             }
         }
 
-        for (Entry entry : linkedhashmap.entrySet()) {
+        for (Entry entry : map.entrySet()) {
             if (!((List)entry.getValue()).isEmpty()) {
                 this.list3
                     .add(
                         new CompactModuleGrid.Section(
-                            (String)entry.getKey(), (String)linkedhashmap1.get(entry.getKey()), (List<CompactModuleGrid.Row>)entry.getValue()
+                            (String)entry.getKey(), (String)map2.get(entry.getKey()), (List<CompactModuleGrid.Row>)entry.getValue()
                         )
                     );
             }
@@ -194,303 +194,303 @@ public final class CompactModuleGrid {
             this.flag = true;
         }
 
-        HashSet hashset = new HashSet();
+        HashSet set = new HashSet();
 
-        for (CompactModuleGrid.Section compactmodulegrid$section : this.list3) {
-            hashset.add(compactmodulegrid$section.title());
+        for (CompactModuleGrid.Section section : this.list3) {
+            set.add(section.title());
 
-            for (CompactModuleGrid.Row compactmodulegrid$row : compactmodulegrid$section.rows()) {
-                if (!var4 || !compactmodulegrid$section.title().equals(compactmodulegrid$row.section)) {
-                    compactmodulegrid$row.placed = false;
+            for (CompactModuleGrid.Row row : section.rows()) {
+                if (!var4 || !section.title().equals(row.section)) {
+                    row.placed = false;
                 }
 
-                compactmodulegrid$row.section = compactmodulegrid$section.title();
+                row.section = section.title();
             }
         }
 
         if (var4) {
-            for (CompactModuleGrid.Section compactmodulegrid$section1 : arraylist) {
-                CompactModuleGrid.Slot compactmodulegrid$slot = this.map2.get(compactmodulegrid$section1.title());
-                if (!hashset.contains(compactmodulegrid$section1.title()) && compactmodulegrid$slot != null) {
-                    this.map2.remove(compactmodulegrid$section1.title());
-                    this.list4.add(new CompactModuleGrid.Data_jw(compactmodulegrid$section1, compactmodulegrid$slot));
+            for (CompactModuleGrid.Section section : list) {
+                CompactModuleGrid.Slot slot = this.map2.get(section.title());
+                if (!set.contains(section.title()) && slot != null) {
+                    this.map2.remove(section.title());
+                    this.list4.add(new CompactModuleGrid.Data_jw(section, slot));
                 }
             }
         }
     }
 
-    private WindowFrame priv_jqd(CompactModuleGrid.Slot var1, WindowFrame var2, float var3, float var4) {
-        return new WindowFrame(var2.x() + var1.x * var4, var2.y() - this.floatValue + var1.y * var4, var3 * var4, var1.h * var4);
+    private WindowFrame slotFrame(CompactModuleGrid.Slot slot, WindowFrame main, float var3, float scale) {
+        return new WindowFrame(main.x() + slot.x * scale, main.y() - this.floatValue + slot.y * scale, var3 * scale, slot.h * scale);
     }
 
-    private void priv_hqd(
-        CompactModuleGrid.Section var1,
-        WindowFrame var2,
-        WindowFrame var3,
-        float var4,
-        float var5,
-        float var6,
-        float var7,
-        float var8,
-        Module var9,
-        Module var10,
+    private void drawSection(
+        CompactModuleGrid.Section section,
+        WindowFrame main,
+        WindowFrame main2,
+        float negativeInfinity,
+        float y,
+        float scale,
+        float a,
+        float step,
+        Module module,
+        Module module2,
         boolean var11
     ) {
-        ScrollBar.panel(var2, 0.0F, 0.0F, var6, var7);
-        float f = var2.y() + 22.0F * var6 / 2.0F + 0.5F * var6;
-        ScrollBar.accentIcon(var1.icon(), var2.x() + 10.7F * var6, f, 8.6F * var6, -1107296257, 0.55F, var7);
+        ScrollBar.panel(main, 0.0F, 0.0F, scale, a);
+        float centerY = main.y() + 22.0F * scale / 2.0F + 0.5F * scale;
+        ScrollBar.accentIcon(section.icon(), main.x() + 10.7F * scale, centerY, 8.6F * scale, -1107296257, 0.55F, a);
         int i = 0;
 
-        for (CompactModuleGrid.Row compactmodulegrid$row : var1.rows()) {
-            if (compactmodulegrid$row.module.isToggled()) {
+        for (CompactModuleGrid.Row row : section.rows()) {
+            if (row.module2.isToggled()) {
                 i++;
             }
         }
 
-        int k = var1.rows().size();
-        String s = i + "/" + k;
-        float f3 = FontRegistry.sf_regular.getWidth(s, 7.8F * var6);
-        ScrollBar.label(FontRegistry.sf_bold, var1.title(), var2.x() + 19.3F * var6, f, 8.6F * var6, var2.w() - f3 - 30.0F * var6, ScrollBar.tint(-1, var7));
-        ScrollBar.right(FontRegistry.sf_regular, s, var2.right() - 7.0F * var6, f, 7.8F * var6, ScrollBar.tint(-1962934273, var7));
+        int k = section.rows().size();
+        String text = i + "/" + k;
+        float width = FontRegistry.sf_regular.getWidth(text, 7.8F * scale);
+        ScrollBar.label(FontRegistry.sf_bold, section.title(), main.x() + 19.3F * scale, centerY, 8.6F * scale, main.w() - width - 30.0F * scale, ScrollBar.tint(-1, a));
+        ScrollBar.right(FontRegistry.sf_regular, text, main.right() - 7.0F * scale, centerY, 7.8F * scale, ScrollBar.tint(-1962934273, a));
 
-        for (int j = 0; j < var1.rows().size(); j++) {
-            CompactModuleGrid.Row compactmodulegrid$row1 = var1.rows().get(j);
-            float f1 = var2.y() + (var11 ? compactmodulegrid$row1.slotY : 22.0F + 19.5F * (float)j) * var6;
-            float f2 = var11 ? compactmodulegrid$row1.slotAlpha : 1.0F;
-            if (f1 < var3.bottom() && f1 + 19.5F * var6 > var3.y() && f2 > 0.004F) {
-                this.priv_kqd(
-                    compactmodulegrid$row1,
-                    priv_dqd(var2, f1, var6),
-                    var4,
-                    var5,
-                    var6,
-                    var7 * f2,
-                    var8,
-                    compactmodulegrid$row1.module == var9,
-                    compactmodulegrid$row1.module == var10
+        for (int j = 0; j < section.rows().size(); j++) {
+            CompactModuleGrid.Row module3 = section.rows().get(j);
+            float y2 = main.y() + (var11 ? module3.slotY : 22.0F + 19.5F * (float)j) * scale;
+            float slotAlpha = var11 ? module3.slotAlpha : 1.0F;
+            if (y2 < main2.bottom() && y2 + 19.5F * scale > main2.y() && slotAlpha > 0.004F) {
+                this.drawRow(
+                    module3,
+                    rowFrame(main, y2, scale),
+                    negativeInfinity,
+                    y,
+                    scale,
+                    a * slotAlpha,
+                    step,
+                    module3.module2 == module,
+                    module3.module2 == module2
                 );
             }
         }
     }
 
-    private float priv_cqd(CompactModuleGrid.Section var1) {
-        return 22.0F + 19.5F * (float)var1.rows().size() + 2.5F;
+    private float sectionHeight(CompactModuleGrid.Section section) {
+        return 22.0F + 19.5F * (float)section.rows().size() + 2.5F;
     }
 
-    private void priv_bqd(Category var1, String var2) {
+    private void filterRows(Category category, String text) {
         this.list2.clear();
-        if (var2.isEmpty()) {
-            for (CompactModuleGrid.Row compactmodulegrid$row1 : this.list) {
-                if (compactmodulegrid$row1.module.getCategory() == var1) {
-                    this.list2.add(compactmodulegrid$row1);
+        if (text.isEmpty()) {
+            for (CompactModuleGrid.Row row : this.list) {
+                if (row.module2.getCategory() == category) {
+                    this.list2.add(row);
                 }
             }
         } else {
-            for (CompactModuleGrid.Row compactmodulegrid$row : this.list) {
-                int i = compactmodulegrid$row.searchRank(var2);
+            for (CompactModuleGrid.Row row : this.list) {
+                int i = row.searchRank(text);
                 if (i == 0) {
                     this.list2.clear();
-                    this.list2.add(compactmodulegrid$row);
+                    this.list2.add(row);
                     return;
                 }
 
                 if (i != Integer.MAX_VALUE) {
-                    this.list2.add(compactmodulegrid$row);
+                    this.list2.add(row);
                 }
             }
 
-            this.list2.sort(Comparator.comparingInt(var1x -> var1x.searchRank(var2)));
+            this.list2.sort(Comparator.comparingInt(row -> row.searchRank(text)));
         }
     }
 
-    private static WindowFrame priv_dqd(WindowFrame var0, float var1, float var2) {
-        return new WindowFrame(var0.x() + 2.5F * var2, var1, var0.w() - 5.0F * var2, 19.5F * var2);
+    private static WindowFrame rowFrame(WindowFrame main, float y, float scale) {
+        return new WindowFrame(main.x() + 2.5F * scale, y, main.w() - 5.0F * scale, 19.5F * scale);
     }
 
-    private void priv_kqd(CompactModuleGrid.Row var1, WindowFrame var2, float var3, float var4, float var5, float var6, float var7, boolean var8, boolean var9) {
-        var1.hover = var1.hover + ((var2.contains(var3, var4) ? 1.0F : 0.0F) - var1.hover) * var7;
-        if (var1.shownState != var1.module.isToggled()) {
-            var1.shownState = var1.module.isToggled();
-            var1.flash = 1.0F;
+    private void drawRow(CompactModuleGrid.Row module, WindowFrame windowFrame, float x, float y, float scale, float a, float step, boolean var8, boolean listening) {
+        module.hover = module.hover + ((windowFrame.contains(x, y) ? 1.0F : 0.0F) - module.hover) * step;
+        if (module.shownState != module.module2.isToggled()) {
+            module.shownState = module.module2.isToggled();
+            module.flash = 1.0F;
         }
 
-        var1.flash = Math.max(0.0F, var1.flash - var7 * 0.5F);
-        float f = Math.max(var8 ? 1.0F : 0.0F, var1.hover * 0.8F);
-        if (f > 0.02F || var1.flash > 0.01F) {
-            int i = var8 ? 402653183 : 184549375;
+        module.flash = Math.max(0.0F, module.flash - step * 0.5F);
+        float f = Math.max(var8 ? 1.0F : 0.0F, module.hover * 0.8F);
+        if (f > 0.02F || module.flash > 0.01F) {
+            int color = var8 ? 402653183 : 184549375;
             Draw.roundedWidget(
-                var2.x(),
-                var2.y() + 0.8F * var5,
-                var2.w(),
-                var2.h() - 1.6F * var5,
-                3.5F * var5,
-                ScrollBar.tint(i, var6 * Math.min(1.0F, f + 0.8F * var1.flash)),
+                windowFrame.x(),
+                windowFrame.y() + 0.8F * scale,
+                windowFrame.w(),
+                windowFrame.h() - 1.6F * scale,
+                3.5F * scale,
+                ScrollBar.tint(color, a * Math.min(1.0F, f + 0.8F * module.flash)),
                 0
             );
         }
 
-        WindowFrame windowframe1 = priv_qqd(var2, var5);
+        WindowFrame windowFrame2 = switchFrame(windowFrame, scale);
         ScrollBar.toggle(
-            windowframe1.x(),
-            windowframe1.y(),
-            windowframe1.w(),
-            windowframe1.h(),
-            var1.progress.setOwner(var1.module.isToggled() ? 1.0 : 0.0).getFloat(),
-            var1.hover,
-            var5,
-            var6
+            windowFrame2.x(),
+            windowFrame2.y(),
+            windowFrame2.w(),
+            windowFrame2.h(),
+            module.progress.setOwner(module.module2.isToggled() ? 1.0 : 0.0).getFloat(),
+            module.hover,
+            scale,
+            a
         );
-        String s = var1.keyLabel();
-        WindowFrame windowframe = priv_rqd(var1, var2, var5, var9);
-        float f1 = !var9 && s.isEmpty() ? var1.hover : 1.0F;
-        if (f1 > 0.02F) {
+        String keyLabel = module.keyLabel();
+        WindowFrame windowFrame3 = keycapFrame(module, windowFrame, scale, listening);
+        float hover = !listening && keyLabel.isEmpty() ? module.hover : 1.0F;
+        if (hover > 0.02F) {
             ScrollBar.keycap(
-                var1,
-                windowframe.x(),
-                windowframe.y(),
-                windowframe.w(),
-                windowframe.h(),
-                s,
-                windowframe.contains(var3, var4) ? 1.0F : 0.0F,
-                var9,
-                var5,
-                var6 * f1
+                module,
+                windowFrame3.x(),
+                windowFrame3.y(),
+                windowFrame3.w(),
+                windowFrame3.h(),
+                keyLabel,
+                windowFrame3.contains(x, y) ? 1.0F : 0.0F,
+                listening,
+                scale,
+                a * hover
             );
         }
 
-        boolean flagx = var1.module.isToggled();
-        float f2 = (f1 > 0.02F ? windowframe.x() : windowframe1.x()) - 4.0F * var5;
+        boolean isToggled = module.module2.isToggled();
+        float f2 = (hover > 0.02F ? windowFrame3.x() : windowFrame2.x()) - 4.0F * scale;
         ScrollBar.label(
             FontRegistry.sf_medium,
-            var1.module.getBigName(),
-            var2.x() + 4.2F * var5,
-            var2.cy(),
-            8.6F * var5,
-            f2 - var2.x() - 4.2F * var5,
-            ScrollBar.tint(flagx ? -1 : ScrollBar.mix(-1962934273, -1107296257, var8 ? 1.0F : 0.15F + 0.85F * var1.hover), var6)
+            module.module2.getBigName(),
+            windowFrame.x() + 4.2F * scale,
+            windowFrame.cy(),
+            8.6F * scale,
+            f2 - windowFrame.x() - 4.2F * scale,
+            ScrollBar.tint(isToggled ? -1 : ScrollBar.mix(-1962934273, -1107296257, var8 ? 1.0F : 0.15F + 0.85F * module.hover), a)
         );
     }
 
-    private static WindowFrame priv_rqd(CompactModuleGrid.Row var0, WindowFrame var1, float var2, boolean var3) {
-        float f = ScrollBar.keycapWidth(var3 ? "..." : var0.keyLabel(), var2);
-        return new WindowFrame(priv_qqd(var1, var2).x() - f - 5.3F * var2, var1.cy() - 5.35F * var2, f, 10.7F * var2);
+    private static WindowFrame keycapFrame(CompactModuleGrid.Row module, WindowFrame windowFrame, float scale, boolean listening) {
+        float w = ScrollBar.keycapWidth(listening ? "..." : module.keyLabel(), scale);
+        return new WindowFrame(switchFrame(windowFrame, scale).x() - w - 5.3F * scale, windowFrame.cy() - 5.35F * scale, w, 10.7F * scale);
     }
 
-    private static WindowFrame priv_qqd(WindowFrame var0, float var1) {
-        return new WindowFrame(var0.right() - 20.5F * var1, var0.cy() - 4.75F * var1, 16.5F * var1, 9.5F * var1);
+    private static WindowFrame switchFrame(WindowFrame windowFrame, float scale) {
+        return new WindowFrame(windowFrame.right() - 20.5F * scale, windowFrame.cy() - 4.75F * scale, 16.5F * scale, 9.5F * scale);
     }
 
-    public void render(WindowFrame var1, WindowFrame var2, float var3, float var4, float var5, float var6, float var7, Module var8, Module var9) {
-        long i = System.nanoTime();
-        float f = this.longValue2 == 0L ? 0.0F : Math.min(0.1F, (float)(i - this.longValue2) / 1.0E9F);
-        this.longValue2 = i;
+    public void render(WindowFrame window, WindowFrame main, float negativeInfinity, float my, float scale, float a, float step, Module module, Module module2) {
+        long now = System.nanoTime();
+        float f = this.lastTime2 == 0L ? 0.0F : Math.min(0.1F, (float)(now - this.lastTime2) / 1.0E9F);
+        this.lastTime2 = now;
         float f1 = 1.0F - (float)Math.exp((double)(-16.0F * f));
         float f2 = 1.0F - (float)Math.exp((double)(-20.0F * f));
-        float f3 = (var2.w() / var5 - 7.0F) / 2.0F;
+        float f3 = (main.w() / scale - 7.0F) / 2.0F;
         float f4 = 0.0F;
         float f5 = 0.0F;
 
-        for (CompactModuleGrid.Section compactmodulegrid$section : this.list3) {
+        for (CompactModuleGrid.Section section : this.list3) {
             boolean flagx = f4 <= f5;
             float f6 = flagx ? f4 : f5;
-            float f7 = this.priv_cqd(compactmodulegrid$section);
-            CompactModuleGrid.Slot compactmodulegrid$slot = this.map2.get(compactmodulegrid$section.title());
-            if (compactmodulegrid$slot == null) {
-                compactmodulegrid$slot = new CompactModuleGrid.Slot();
-                compactmodulegrid$slot.x = flagx ? 0.0F : f3 + 7.0F;
-                compactmodulegrid$slot.y = this.flag ? f6 : f6 + 6.0F;
-                compactmodulegrid$slot.h = f7;
-                compactmodulegrid$slot.alpha = this.flag ? 1.0F : 0.0F;
-                this.map2.put(compactmodulegrid$section.title(), compactmodulegrid$slot);
+            float h = this.sectionHeight(section);
+            CompactModuleGrid.Slot slot = this.map2.get(section.title());
+            if (slot == null) {
+                slot = new CompactModuleGrid.Slot();
+                slot.x = flagx ? 0.0F : f3 + 7.0F;
+                slot.y = this.flag ? f6 : f6 + 6.0F;
+                slot.h = h;
+                slot.alpha = this.flag ? 1.0F : 0.0F;
+                this.map2.put(section.title(), slot);
             }
 
-            compactmodulegrid$slot.x = compactmodulegrid$slot.x + ((flagx ? 0.0F : f3 + 7.0F) - compactmodulegrid$slot.x) * f1;
-            compactmodulegrid$slot.y = compactmodulegrid$slot.y + (f6 - compactmodulegrid$slot.y) * f1;
-            compactmodulegrid$slot.h = compactmodulegrid$slot.h + (f7 - compactmodulegrid$slot.h) * f1;
-            compactmodulegrid$slot.alpha = compactmodulegrid$slot.alpha + (1.0F - compactmodulegrid$slot.alpha) * f2;
+            slot.x = slot.x + ((flagx ? 0.0F : f3 + 7.0F) - slot.x) * f1;
+            slot.y = slot.y + (f6 - slot.y) * f1;
+            slot.h = slot.h + (h - slot.h) * f1;
+            slot.alpha = slot.alpha + (1.0F - slot.alpha) * f2;
 
-            for (int j = 0; j < compactmodulegrid$section.rows().size(); j++) {
-                CompactModuleGrid.Row compactmodulegrid$row = compactmodulegrid$section.rows().get(j);
+            for (int j = 0; j < section.rows().size(); j++) {
+                CompactModuleGrid.Row row = section.rows().get(j);
                 float f8 = 22.0F + 19.5F * (float)j;
-                if (!compactmodulegrid$row.placed) {
-                    compactmodulegrid$row.placed = true;
-                    compactmodulegrid$row.slotY = this.flag ? f8 : f8 + 6.0F;
-                    compactmodulegrid$row.slotAlpha = this.flag ? 1.0F : 0.0F;
+                if (!row.placed) {
+                    row.placed = true;
+                    row.slotY = this.flag ? f8 : f8 + 6.0F;
+                    row.slotAlpha = this.flag ? 1.0F : 0.0F;
                 }
 
-                compactmodulegrid$row.slotY = compactmodulegrid$row.slotY + (f8 - compactmodulegrid$row.slotY) * f1;
-                compactmodulegrid$row.slotAlpha = compactmodulegrid$row.slotAlpha + (1.0F - compactmodulegrid$row.slotAlpha) * f2;
+                row.slotY = row.slotY + (f8 - row.slotY) * f1;
+                row.slotAlpha = row.slotAlpha + (1.0F - row.slotAlpha) * f2;
             }
 
             if (flagx) {
-                f4 += f7 + 7.0F;
+                f4 += h + 7.0F;
             } else {
-                f5 += f7 + 7.0F;
+                f5 += h + 7.0F;
             }
         }
 
         this.flag = false;
-        this.list4.removeIf(var1x -> {
-            CompactModuleGrid.Slot compactmodulegrid$slot2 = var1x.slot();
-            return (compactmodulegrid$slot2.alpha = compactmodulegrid$slot2.alpha - var1x.slot().alpha * f2) < 0.01F;
+        this.list4.removeIf(data -> {
+            CompactModuleGrid.Slot slot = data.slot();
+            return (slot.alpha = slot.alpha - data.slot().alpha * f2) < 0.01F;
         });
-        float f10 = Math.max(0.0F, (Math.max(f4, f5) - 7.0F) * var5);
-        this.floatValue3 = Math.max(0.0F, f10 - var2.h());
+        float height = Math.max(0.0F, (Math.max(f4, f5) - 7.0F) * scale);
+        this.floatValue3 = Math.max(0.0F, height - main.h());
         this.floatValue2 = Math.min(this.floatValue2, this.floatValue3);
-        this.floatValue = Math.min(this.floatValue3, this.floatValue + (this.floatValue2 - this.floatValue) * ScrollBar.glide(var7));
-        if (Math.abs(this.floatValue - this.floatValue2) < 0.1F * var5) {
+        this.floatValue = Math.min(this.floatValue3, this.floatValue + (this.floatValue2 - this.floatValue) * ScrollBar.glide(step));
+        if (Math.abs(this.floatValue - this.floatValue2) < 0.1F * scale) {
             this.floatValue = this.floatValue2;
         }
 
         if (this.list3.isEmpty() && this.list4.isEmpty()) {
-            ScrollBar.center(FontRegistry.sf_medium, "No modules found", var2.cx(), var2.cy(), 8.4F * var5, ScrollBar.tint(-1962934273, var6));
+            ScrollBar.center(FontRegistry.sf_medium, "No modules found", main.cx(), main.cy(), 8.4F * scale, ScrollBar.tint(-1962934273, a));
         } else {
-            RenderStateGuard.enable(var2.x() - var5, var2.y(), var2.w() + 2.0F * var5, var2.h());
-            if (!var2.contains(var3, var4)) {
-                var3 = Float.NEGATIVE_INFINITY;
+            RenderStateGuard.enable(main.x() - scale, main.y(), main.w() + 2.0F * scale, main.h());
+            if (!main.contains(negativeInfinity, my)) {
+                negativeInfinity = Float.NEGATIVE_INFINITY;
             }
 
-            for (CompactModuleGrid.Data_jw compactmodulegrid$data_jw : this.list4) {
-                WindowFrame windowframe = this.priv_jqd(compactmodulegrid$data_jw.slot(), var2, f3, var5);
-                if (windowframe.bottom() > var2.y() && windowframe.y() < var2.bottom()) {
-                    this.priv_hqd(
-                        compactmodulegrid$data_jw.section(),
-                        windowframe,
-                        var2,
+            for (CompactModuleGrid.Data_jw data : this.list4) {
+                WindowFrame main2 = this.slotFrame(data.slot(), main, f3, scale);
+                if (main2.bottom() > main.y() && main2.y() < main.bottom()) {
+                    this.drawSection(
+                        data.section(),
+                        main2,
+                        main,
                         Float.NEGATIVE_INFINITY,
-                        var4,
-                        var5,
-                        var6 * compactmodulegrid$data_jw.slot().alpha,
-                        var7,
-                        var8,
-                        var9,
+                        my,
+                        scale,
+                        a * data.slot().alpha,
+                        step,
+                        module,
+                        module2,
                         false
                     );
                 }
             }
 
-            float f11 = (float)(i - this.longValue) / 1000000.0F;
+            float f11 = (float)(now - this.lastTime) / 1000000.0F;
             int k = 0;
 
-            for (CompactModuleGrid.Section compactmodulegrid$section1 : this.list3) {
-                CompactModuleGrid.Slot compactmodulegrid$slot1 = this.map2.get(compactmodulegrid$section1.title());
-                float f13 = Math.clamp((f11 - (float)(k++) * 40.0F) / 260.0F, 0.0F, 1.0F);
-                float f14 = 1.0F - (1.0F - f13) * (1.0F - f13) * (1.0F - f13);
-                WindowFrame windowframe1 = this.priv_jqd(compactmodulegrid$slot1, var2, f3, var5);
-                windowframe1 = new WindowFrame(windowframe1.x(), windowframe1.y() + (1.0F - f14) * 8.0F * var5, windowframe1.w(), windowframe1.h());
-                float f9 = var6 * f14 * compactmodulegrid$slot1.alpha;
-                if (f9 > 0.004F && windowframe1.bottom() > var2.y() && windowframe1.y() < var2.bottom()) {
-                    this.priv_hqd(compactmodulegrid$section1, windowframe1, var2, var3, var4, var5, f9, var7, var8, var9, true);
+            for (CompactModuleGrid.Section section : this.list3) {
+                CompactModuleGrid.Slot slot = this.map2.get(section.title());
+                float clamped = Math.clamp((f11 - (float)(k++) * 40.0F) / 260.0F, 0.0F, 1.0F);
+                float f14 = 1.0F - (1.0F - clamped) * (1.0F - clamped) * (1.0F - clamped);
+                WindowFrame main2 = this.slotFrame(slot, main, f3, scale);
+                main2 = new WindowFrame(main2.x(), main2.y() + (1.0F - f14) * 8.0F * scale, main2.w(), main2.h());
+                float a2 = a * f14 * slot.alpha;
+                if (a2 > 0.004F && main2.bottom() > main.y() && main2.y() < main.bottom()) {
+                    this.drawSection(section, main2, main, negativeInfinity, my, scale, a2, step, module, module2, true);
                 }
             }
 
             RenderStateGuard.disable();
-            float f12 = Math.min(1.0F, (this.floatValue3 - this.floatValue) / (20.0F * var5));
+            float f12 = Math.min(1.0F, (this.floatValue3 - this.floatValue) / (20.0F * scale));
             if (f12 > 0.01F) {
-                ScrollBar.fadeOut(new WindowFrame(var2.x() - var5, var2.bottom() - 30.0F * var5, var2.w() + 2.0F * var5, 30.0F * var5), var1, var6 * f12);
+                ScrollBar.fadeOut(new WindowFrame(main.x() - scale, main.bottom() - 30.0F * scale, main.w() + 2.0F * scale, 30.0F * scale), window, a * f12);
             }
 
-            ScrollBar.scrollbar(var2, f10, this.floatValue, this.floatValue3, var5, var6);
+            ScrollBar.scrollbar(main, height, this.floatValue, this.floatValue3, scale, a);
         }
     }
 
@@ -514,14 +514,14 @@ public final class CompactModuleGrid {
 
         public final String label;
 
-        private Mode_kw(String var3) {
-            this.label = var3;
+        private Mode_kw(String label) {
+            this.label = label;
         }
     }
 
     @Environment(EnvType.CLIENT)
     private static final class Row {
-        public final Module module;
+        public final Module module2;
         public final String name;
         public final String displayName;
         public boolean enabled;
@@ -536,28 +536,28 @@ public final class CompactModuleGrid {
         public float slotY;
         public float slotAlpha;
 
-        public Row(Module var1) {
-            this.module = var1;
-            this.name = var1.getName().toLowerCase(Locale.ROOT);
-            this.displayName = var1.getBigName().toLowerCase(Locale.ROOT);
-            this.enabled = var1.isToggled();
+        public Row(Module module) {
+            this.module2 = module;
+            this.name = module.getName().toLowerCase(Locale.ROOT);
+            this.displayName = module.getBigName().toLowerCase(Locale.ROOT);
+            this.enabled = module.isToggled();
             this.shownState = this.enabled;
             this.progress = ScrollBar.switchSpring(this.enabled);
         }
 
-        public int searchRank(String var1) {
-            if (this.name.equals(var1) || this.displayName.equals(var1)) {
+        public int searchRank(String text) {
+            if (this.name.equals(text) || this.displayName.equals(text)) {
                 return 0;
-            } else if (!this.name.startsWith(var1) && !this.displayName.startsWith(var1)) {
-                return !this.name.contains(var1) && !this.displayName.contains(var1) ? Integer.MAX_VALUE : 2;
+            } else if (!this.name.startsWith(text) && !this.displayName.startsWith(text)) {
+                return !this.name.contains(text) && !this.displayName.contains(text) ? Integer.MAX_VALUE : 2;
             } else {
                 return 1;
             }
         }
 
         public String keyLabel() {
-            if (this.key != this.module.getKey()) {
-                this.key = this.module.getKey();
+            if (this.key != this.module2.getKey()) {
+                this.key = this.module2.getKey();
                 this.keyLabel = BindRow.shortKey(this.key);
             }
 

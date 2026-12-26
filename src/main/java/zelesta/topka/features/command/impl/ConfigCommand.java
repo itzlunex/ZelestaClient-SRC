@@ -12,54 +12,54 @@ import zelesta.topka.other.utils.other.ChatUtil;
 
 @Environment(EnvType.CLIENT)
 public class ConfigCommand extends Command {
-    private static final List<String> LIST = List.of("save", "load", "list", "dir");
+    private static final List<String> LIST_2 = List.of("save", "load", "list", "dir");
 
     public ConfigCommand() {
         super("cfg", ".cfg <save|load|list|dir> [name]", "Configs");
     }
 
     @Override
-    public void execute(String[] var1) {
-        if (var1.length == 0) {
-            this.priv_dbg();
+    public void execute(String[] texts) {
+        if (texts.length == 0) {
+            this.sendUsage();
         } else {
-            String s = var1[0].toLowerCase();
+            String s = texts[0].toLowerCase();
             switch (s) {
                 case "save":
-                    if (var1.length < 2) {
+                    if (texts.length < 2) {
                         ChatUtil.addChatMessage("Usage: .cfg save <name>");
                         return;
                     }
 
-                    Client.get().configManager().save(var1[1]);
-                    String s2 = var1[1];
+                    Client.get().configManager().save(texts[1]);
+                    String s2 = texts[1];
                     ChatUtil.addChatMessage("Config §a" + s2 + "§r saved");
                     break;
                 case "load":
-                    if (var1.length < 2) {
+                    if (texts.length < 2) {
                         ChatUtil.addChatMessage("Usage: .cfg load <name>");
                         return;
                     }
 
-                    boolean flag = Client.get().configManager().load(var1[1]);
+                    boolean flag = Client.get().configManager().load(texts[1]);
                     if (flag) {
-                        String s3 = var1[1];
+                        String s3 = texts[1];
                         ChatUtil.addChatMessage("Config §a" + s3 + "§r loaded");
-                        String s4 = var1[1];
-                        Notifications.send("Loaded config " + s4, Notifications.Mode_nr.CONFIG, var1[1]);
+                        String s4 = texts[1];
+                        Notifications.send("Loaded config " + s4, Notifications.Mode_nr.CONFIG, texts[1]);
                     } else {
-                        String s5 = var1[1];
+                        String s5 = texts[1];
                         ChatUtil.addChatMessage("§cConfig §r" + s5 + "§c not found");
                     }
                     break;
                 case "list":
-                    List list = Client.get().configManager().listConfigs();
-                    if (list.isEmpty()) {
+                    List listConfigs = Client.get().configManager().listConfigs();
+                    if (listConfigs.isEmpty()) {
                         ChatUtil.addChatMessage("§7No saved configs");
                     } else {
-                        int j = list.size();
-                        String s6 = String.join("§7, §r", list);
-                        ChatUtil.addChatMessage("§7Configs §8[" + j + "§8]§r: " + s6);
+                        int listConfigCount = listConfigs.size();
+                        String s6 = String.join("§7, §r", listConfigs);
+                        ChatUtil.addChatMessage("§7Configs §8[" + listConfigCount + "§8]§r: " + s6);
                     }
                     break;
                 case "dir":
@@ -67,22 +67,22 @@ public class ConfigCommand extends Command {
 
                     try {
                         new ProcessBuilder("explorer.exe", s1).start();
-                    } catch (IOException var11) {
+                    } catch (IOException ioException) {
                         ChatUtil.addChatMessage("§cFailed to open folder: " + s1);
                     }
                     break;
                 default:
-                    this.priv_dbg();
+                    this.sendUsage();
             }
         }
     }
 
     @Override
-    public List<String> getSuggestions(String var1) {
-        return LIST.stream().filter(var1xx -> var1xx.startsWith(var1.toLowerCase())).collect(Collectors.toList());
+    public List<String> getSuggestions(String text) {
+        return LIST_2.stream().filter(text2 -> text2.startsWith(text.toLowerCase())).collect(Collectors.toList());
     }
 
-    private void priv_dbg() {
+    private void sendUsage() {
         ChatUtil.addChatMessage("§7.cfg save/load §f<name> §8| §7.cfg list §8| §7.cfg dir");
     }
 }

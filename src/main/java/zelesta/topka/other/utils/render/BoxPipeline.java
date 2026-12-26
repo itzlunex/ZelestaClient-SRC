@@ -29,14 +29,14 @@ import zelesta.topka.other.utils.IMinecraft;
 
 @Environment(EnvType.CLIENT)
 public class BoxPipeline implements IMinecraft {
-    private static final RenderLayer RENDER_LAYER = priv_xri("box_clear_fill", DrawMode.QUADS, true);
-    private static final RenderLayer RENDER_LAYER_2 = priv_xri("box_clear_line", DrawMode.DEBUG_LINES, false);
+    private static final RenderLayer LAYER = createLayer("box_clear_fill", DrawMode.QUADS, true);
+    private static final RenderLayer LAYER_2 = createLayer("box_clear_line", DrawMode.DEBUG_LINES, false);
 
-    private static boolean priv_eri(int var0, IntUnaryOperator var1) {
-        int i = var1.applyAsInt(0) & 16777215;
+    private static boolean isUniformColor(int var0, IntUnaryOperator intUnaryOperator) {
+        int i = intUnaryOperator.applyAsInt(0) & 16777215;
 
         for (int j = 1; j < var0; j++) {
-            if ((var1.applyAsInt(j) & 16777215) != i) {
+            if ((intUnaryOperator.applyAsInt(j) & 16777215) != i) {
                 return false;
             }
         }
@@ -44,14 +44,14 @@ public class BoxPipeline implements IMinecraft {
         return true;
     }
 
-    private static RenderLayer priv_xri(String var0, DrawMode var1, boolean var2) {
+    private static RenderLayer createLayer(String text, DrawMode quads, boolean var2) {
         return RenderLayer.of(
-            "zelesta_" + var0,
+            "zelesta_" + text,
             RenderSetup.builder(
                     RenderPipelines.register(
                         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
-                            .withLocation(Identifier.of("client", "pipeline/" + var0))
-                            .withVertexFormat(VertexFormats.POSITION_COLOR, var1)
+                            .withLocation(Identifier.of("client", "pipeline/" + text))
+                            .withVertexFormat(VertexFormats.POSITION_COLOR, quads)
                             .withCull(var2)
                             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
                             .withDepthWrite(false)
@@ -65,106 +65,106 @@ public class BoxPipeline implements IMinecraft {
     }
 
     public static void draw(
-        RenderEvent var0,
-        BufferAllocator var1,
-        List<Box> var2,
-        IntUnaryOperator var3,
-        boolean var4,
-        boolean var5,
-        boolean var6,
-        float var7,
-        float var8,
-        int var9,
-        int var10,
+        RenderEvent renderEvent,
+        BufferAllocator bufferAllocator,
+        List<Box> list,
+        IntUnaryOperator intUnaryOperator,
+        boolean fill,
+        boolean outline,
+        boolean glow,
+        float glowRadius,
+        float glowStrength,
+        int alpha,
+        int alpha2,
         boolean var11
     ) {
-        if (!var2.isEmpty()) {
-            int[] aint = new int[4];
-            MatrixStack matrixstack = var0.getMatrixStack();
-            Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-            Immediate immediate = VertexConsumerProvider.immediate(var1);
-            GlowScene glowscene = null;
-            if (var6) {
-                glowscene = GlowScene.getInstance();
-                glowscene.captureBefore();
+        if (!list.isEmpty()) {
+            int[] colors = new int[4];
+            MatrixStack matrixStack = renderEvent.getMatrixStack();
+            Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            Immediate consumers = VertexConsumerProvider.immediate(bufferAllocator);
+            GlowScene glowScene = null;
+            if (glow) {
+                glowScene = GlowScene.getInstance();
+                glowScene.captureBefore();
             }
 
-            if (var4) {
-                VertexConsumer vertexconsumer = immediate.getBuffer(var11 ? RENDER_LAYER : EntityEsp.BOX_FILL_LAYER);
+            if (fill) {
+                VertexConsumer buffer = consumers.getBuffer(var11 ? LAYER : EntityEsp.BOX_FILL_LAYER);
 
-                for (int i = 0; i < var2.size(); i++) {
-                    Box box = var2.get(i);
-                    Arrays.fill(aint, var3.applyAsInt(i));
+                for (int i = 0; i < list.size(); i++) {
+                    Box box = list.get(i);
+                    Arrays.fill(colors, intUnaryOperator.applyAsInt(i));
                     EntityEsp.drawBoxFill(
-                        vertexconsumer,
-                        matrix4f,
-                        box.minX - vec3d.x,
-                        box.minY - vec3d.y,
-                        box.minZ - vec3d.z,
-                        box.maxX - vec3d.x,
-                        box.maxY - vec3d.y,
-                        box.maxZ - vec3d.z,
-                        aint,
-                        var9
+                        buffer,
+                        positionMatrix,
+                        box.minX - cameraPos.x,
+                        box.minY - cameraPos.y,
+                        box.minZ - cameraPos.z,
+                        box.maxX - cameraPos.x,
+                        box.maxY - cameraPos.y,
+                        box.maxZ - cameraPos.z,
+                        colors,
+                        alpha
                     );
                 }
             }
 
-            if (var5) {
-                VertexConsumer vertexconsumer1 = immediate.getBuffer(var11 ? RENDER_LAYER_2 : EntityEsp.BOX_LINE_LAYER);
+            if (outline) {
+                VertexConsumer buffer = consumers.getBuffer(var11 ? LAYER_2 : EntityEsp.BOX_LINE_LAYER);
 
-                for (int j = 0; j < var2.size(); j++) {
-                    Box box1 = var2.get(j);
-                    Arrays.fill(aint, var3.applyAsInt(j));
+                for (int j = 0; j < list.size(); j++) {
+                    Box box1 = list.get(j);
+                    Arrays.fill(colors, intUnaryOperator.applyAsInt(j));
                     EntityEsp.drawBoxOutline(
-                        vertexconsumer1,
-                        matrix4f,
-                        box1.minX - vec3d.x,
-                        box1.minY - vec3d.y,
-                        box1.minZ - vec3d.z,
-                        box1.maxX - vec3d.x,
-                        box1.maxY - vec3d.y,
-                        box1.maxZ - vec3d.z,
-                        aint,
-                        var10,
+                        buffer,
+                        positionMatrix,
+                        box1.minX - cameraPos.x,
+                        box1.minY - cameraPos.y,
+                        box1.minZ - cameraPos.z,
+                        box1.maxX - cameraPos.x,
+                        box1.maxY - cameraPos.y,
+                        box1.maxZ - cameraPos.z,
+                        colors,
+                        alpha2,
                         10.0,
                         0.01
                     );
                 }
             }
 
-            immediate.draw();
-            if (glowscene != null) {
-                float f = var11 ? 1.0F : 0.55F;
-                if (priv_eri(var2.size(), var3)) {
-                    glowscene.finishSolid(var3.applyAsInt(0), var7, var8, 1.2F, 1.0F, f);
+            consumers.draw();
+            if (glowScene != null) {
+                float insideFade = var11 ? 1.0F : 0.55F;
+                if (isUniformColor(list.size(), intUnaryOperator)) {
+                    glowScene.finishSolid(intUnaryOperator.applyAsInt(0), glowRadius, glowStrength, 1.2F, 1.0F, insideFade);
                 } else {
-                    glowscene.finishMixed(var7, var8, 1.2F, 1.0F, f);
+                    glowScene.finishMixed(glowRadius, glowStrength, 1.2F, 1.0F, insideFade);
                 }
             }
         }
     }
 
     public static void draw(
-        RenderEvent var0, BufferAllocator var1, Box var2, int var3, boolean var4, boolean var5, boolean var6, float var7, float var8, int var9, int var10
+        RenderEvent renderEvent, BufferAllocator bufferAllocator, Box box, int currentColor, boolean fill, boolean outline, boolean glow, float glowRadius, float glowStrength, int alpha, int smokeAlpha
     ) {
-        draw(var0, var1, List.of(var2), var3, var4, var5, var6, var7, var8, var9, var10);
+        draw(renderEvent, bufferAllocator, List.of(box), currentColor, fill, outline, glow, glowRadius, glowStrength, alpha, smokeAlpha);
     }
 
     public static void draw(
-        RenderEvent var0,
-        BufferAllocator var1,
-        List<Box> var2,
-        int var3,
-        boolean var4,
-        boolean var5,
-        boolean var6,
-        float var7,
-        float var8,
-        int var9,
-        int var10
+        RenderEvent renderEvent,
+        BufferAllocator bufferAllocator,
+        List<Box> list,
+        int currentColor,
+        boolean fill,
+        boolean outline,
+        boolean glow,
+        float glowRadius,
+        float glowStrength,
+        int alpha,
+        int alpha2
     ) {
-        draw(var0, var1, var2, var1x -> var3, var4, var5, var6, var7, var8, var9, var10, false);
+        draw(renderEvent, bufferAllocator, list, var1x -> currentColor, fill, outline, glow, glowRadius, glowStrength, alpha, alpha2, false);
     }
 }

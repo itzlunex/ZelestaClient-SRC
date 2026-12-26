@@ -48,70 +48,70 @@ import zelesta.topka.other.utils.player.PlaceFinder;
 )
 @Environment(EnvType.CLIENT)
 public class AutoDripstone extends Module {
-    private static final double DOUBLE_VALUE = 0.8;
-    private static final double DOUBLE_VALUE_2 = 8.0;
-    private static final double DOUBLE_VALUE_3 = 0.1;
-    private static final int INT_VALUE = 4;
-    private static final long LONG_VALUE = 50L;
+    private static final double DOUBLE_VALUE_21 = 0.8;
+    private static final double DOUBLE_VALUE_22 = 8.0;
+    private static final double DOUBLE_VALUE_23 = 0.1;
+    private static final int INT_VALUE_18 = 4;
+    private static final long LONG_VALUE_4 = 50L;
     public final ModeSetting mode = new ModeSetting(this, "Mode", "Auto", "Instant");
     public final NumberSetting delay = new NumberSetting(this, "Delay", 0.0F, 0.0F, 15.0F, 1.0F);
     public final BooleanSetting rotate = new BooleanSetting(this, "Rotate", true).setVisible(() -> this.mode.is("Auto"));
     public final BooleanSetting fastOpen = new BooleanSetting(this, "Fast open", true).setVisible(() -> this.mode.is("Auto"));
     public final BooleanSetting placeTrapdoor = new BooleanSetting(this, "Place trapdoor", true).setVisible(() -> this.mode.is("Auto"));
     public final BooleanSetting armAway = new BooleanSetting(this, "Arm when not below", false).setVisible(() -> this.mode.is("Auto"));
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
+    private final CooldownTimer cooldownTimer6 = new CooldownTimer();
     private long longValue;
-    private boolean flag;
+    private boolean flag10;
 
     public static AutoDripstone get() {
         return Modules.get(AutoDripstone.class);
     }
 
     @Subscribe
-    public void onInteractBlock(InteractBlockEvent var1) {
-        if (this.mode.is("Instant") && !this.flag && var1.getHand() == Hand.MAIN_HAND && this.priv_bcu(var1.getHitResult())) {
-            var1.cancel();
+    public void onInteractBlock(InteractBlockEvent interactBlockEvent) {
+        if (this.mode.is("Instant") && !this.flag10 && interactBlockEvent.getHand() == Hand.MAIN_HAND && this.canPlaceDripstoneAt(interactBlockEvent.getHitResult())) {
+            interactBlockEvent.cancel();
         }
     }
 
-    private List<PlayerEntity> priv_vct() {
-        ArrayList arraylist = new ArrayList();
+    private List<PlayerEntity> collectTargets() {
+        ArrayList list = new ArrayList();
 
-        for (PlayerEntity playerentity : mc.world.getPlayers()) {
-            if (playerentity != mc.player && playerentity.isAlive() && !playerentity.isSpectator() && !this.priv_pct(playerentity)) {
-                arraylist.add(playerentity);
+        for (PlayerEntity player : mc.world.getPlayers()) {
+            if (player != mc.player && player.isAlive() && !player.isSpectator() && !this.isFriend(player)) {
+                list.add(player);
             }
         }
 
-        return arraylist;
+        return list;
     }
 
-    private void priv_aact(BlockPos var1) {
+    private void aimAt(BlockPos trapdoorPos) {
         if (this.rotate.getValue()) {
-            CrystalUtil.aimAt(var1.toCenterPos());
+            CrystalUtil.aimAt(trapdoorPos.toCenterPos());
         }
     }
 
-    private boolean priv_nct(BlockPos var1, BlockPos var2, boolean var3) {
-        int i = this.priv_jcu();
-        if (i == -1) {
+    private boolean tryPlaceDripstone(BlockPos trapdoorPos, BlockPos pos, boolean var3) {
+        int dripstoneSlot = this.findDripstoneSlot();
+        if (dripstoneSlot == -1) {
             return false;
         } else {
-            float f = (float)mc.player.getBlockInteractionRange();
-            BlockHitResult blockhitresult = PlaceFinder.find(var2, "Strict", f, f, var0 -> false);
-            if (blockhitresult == null) {
+            float blockInteractionRange = (float)mc.player.getBlockInteractionRange();
+            BlockHitResult ceilingHit = PlaceFinder.find(pos, "Strict", blockInteractionRange, blockInteractionRange, pos2 -> false);
+            if (ceilingHit == null) {
                 return false;
             } else {
                 if (this.rotate.getValue()) {
-                    CrystalUtil.aimAt(blockhitresult.getPos());
-                    if (!CrystalUtil.verifySentRotation(blockhitresult)) {
+                    CrystalUtil.aimAt(ceilingHit.getPos());
+                    if (!CrystalUtil.verifySentRotation(ceilingHit)) {
                         return false;
                     }
                 }
 
-                this.priv_bbct(blockhitresult, i);
+                this.placeDripstone(ceilingHit, dripstoneSlot);
                 if (var3) {
-                    this.priv_yct(var1);
+                    this.openTrapdoor(trapdoorPos);
                 }
 
                 return true;
@@ -119,111 +119,111 @@ public class AutoDripstone extends Module {
         }
     }
 
-    private void priv_bbct(BlockHitResult var1, int var2) {
-        int i = mc.player.getInventory().getSelectedSlot();
-        if (i != var2) {
-            this.priv_ccu(var2);
+    private void placeDripstone(BlockHitResult ceilingHit, int selectedSlot) {
+        int selectedSlot2 = mc.player.getInventory().getSelectedSlot();
+        if (selectedSlot2 != selectedSlot) {
+            this.selectSlot(selectedSlot);
         }
 
         CrystalUtil.sendSneak(true);
-        InventoryUtil.sendSequencedPacket(var1xx -> new PlayerInteractBlockC2SPacket(Hand.MAIN_HAND, var1, var1xx));
+        InventoryUtil.sendSequencedPacket(var1xx -> new PlayerInteractBlockC2SPacket(Hand.MAIN_HAND, ceilingHit, var1xx));
         mc.player.swingHand(Hand.MAIN_HAND);
         CrystalUtil.sendSneak(false);
-        if (i != var2) {
-            this.priv_ccu(i);
+        if (selectedSlot2 != selectedSlot) {
+            this.selectSlot(selectedSlot2);
         }
     }
 
-    private void priv_ict() {
-        PlayerListEntry playerlistentry = mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
-        this.longValue = System.currentTimeMillis() + 50L + (long)(playerlistentry == null ? 0 : Math.max(0, playerlistentry.getLatency()));
-        this.cooldownTimer.reset();
+    private void updatePing() {
+        PlayerListEntry playerListEntry = mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
+        this.longValue = System.currentTimeMillis() + 50L + (long)(playerListEntry == null ? 0 : Math.max(0, playerListEntry.getLatency()));
+        this.cooldownTimer6.reset();
     }
 
-    private double priv_fct(BlockPos var1, List<PlayerEntity> var2) {
-        Vec3d vec3d = var1.toCenterPos();
-        double d0 = Double.MAX_VALUE;
+    private double distanceToNearest(BlockPos trapdoorPos, List<PlayerEntity> collectTargets) {
+        Vec3d vec = trapdoorPos.toCenterPos();
+        double maxValue = Double.MAX_VALUE;
 
-        for (PlayerEntity playerentity : var2) {
-            if (!(playerentity.getY() >= (double)var1.getY())) {
-                d0 = Math.min(d0, Math.hypot(vec3d.x - playerentity.getX(), vec3d.z - playerentity.getZ()));
+        for (PlayerEntity collectTarget : collectTargets) {
+            if (!(collectTarget.getY() >= (double)trapdoorPos.getY())) {
+                maxValue = Math.min(maxValue, Math.hypot(vec.x - collectTarget.getX(), vec.z - collectTarget.getZ()));
             }
         }
 
-        return d0;
+        return maxValue;
     }
 
-    private boolean priv_gct(BlockPos var1) {
-        BlockState blockstate = mc.world.getBlockState(var1);
-        if (blockstate.getBlock() instanceof TrapdoorBlock && blockstate.get(TrapdoorBlock.HALF) == BlockHalf.BOTTOM) {
-            BlockState blockstate1 = mc.world.getBlockState(var1.down());
-            return blockstate1.isAir() || blockstate1.isOf(Blocks.POINTED_DRIPSTONE);
+    private boolean isValidTrapdoor(BlockPos trapdoorPos) {
+        BlockState blockState = mc.world.getBlockState(trapdoorPos);
+        if (blockState.getBlock() instanceof TrapdoorBlock && blockState.get(TrapdoorBlock.HALF) == BlockHalf.BOTTOM) {
+            BlockState blockState2 = mc.world.getBlockState(trapdoorPos.down());
+            return blockState2.isAir() || blockState2.isOf(Blocks.POINTED_DRIPSTONE);
         } else {
             return false;
         }
     }
 
-    private void priv_yct(BlockPos var1) {
-        this.priv_acu(var1);
+    private void openTrapdoor(BlockPos trapdoorPos) {
+        this.interactWith(trapdoorPos);
         if (this.fastOpen.getValue()) {
-            this.priv_acu(var1);
+            this.interactWith(trapdoorPos);
         }
     }
 
-    private BlockHitResult priv_mct(BlockPos var1, double var2) {
-        Vec3d vec3d = mc.player.getEyePos();
-        BlockHitResult blockhitresult = null;
-        double d0 = Double.MAX_VALUE;
+    private BlockHitResult findPlacementHit(BlockPos pos, double blockInteractionRange) {
+        Vec3d eyePos = mc.player.getEyePos();
+        BlockHitResult hit = null;
+        double maxValue = Double.MAX_VALUE;
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
-            BlockPos blockpos = var1.offset(direction);
-            Direction direction1 = direction.getOpposite();
-            if (mc.world.getBlockState(blockpos).isSideSolidFullSquare(mc.world, blockpos, direction1)) {
-                Vec3d vec3d1 = CrystalUtil.faceCenter(blockpos, direction1);
-                Vec3d vec3d2 = new Vec3d(vec3d1.x, (double)var1.getY() + 0.25, vec3d1.z);
-                double d1 = vec3d.distanceTo(vec3d2);
-                if (!(d1 > var2) && !(d1 >= d0)) {
-                    BlockHitResult blockhitresult1 = mc.world
-                        .raycast(new RaycastContext(vec3d, vec3d2, ShapeType.COLLIDER, FluidHandling.NONE, mc.player));
-                    if (blockhitresult1.getType() == Type.BLOCK && blockhitresult1.getBlockPos().equals(blockpos)) {
-                        d0 = d1;
-                        blockhitresult = new BlockHitResult(vec3d2, direction1, blockpos, false);
+            BlockPos enemyAnchor = pos.offset(direction);
+            Direction opposite = direction.getOpposite();
+            if (mc.world.getBlockState(enemyAnchor).isSideSolidFullSquare(mc.world, enemyAnchor, opposite)) {
+                Vec3d vec = CrystalUtil.faceCenter(enemyAnchor, opposite);
+                Vec3d vec2 = new Vec3d(vec.x, (double)pos.getY() + 0.25, vec.z);
+                double distance = eyePos.distanceTo(vec2);
+                if (!(distance > blockInteractionRange) && !(distance >= maxValue)) {
+                    BlockHitResult hit2 = mc.world
+                        .raycast(new RaycastContext(eyePos, vec2, ShapeType.COLLIDER, FluidHandling.NONE, mc.player));
+                    if (hit2.getType() == Type.BLOCK && hit2.getBlockPos().equals(enemyAnchor)) {
+                        maxValue = distance;
+                        hit = new BlockHitResult(vec2, opposite, enemyAnchor, false);
                     }
                 }
             }
         }
 
-        return blockhitresult;
+        return hit;
     }
 
-    private boolean priv_pct(PlayerEntity var1) {
-        return Client.get().friendManager().isFriend(var1.getName().getString());
+    private boolean isFriend(PlayerEntity player) {
+        return Client.get().friendManager().isFriend(player.getName().getString());
     }
 
-    private void priv_ccu(int var1) {
-        mc.player.getInventory().setSelectedSlot(var1);
-        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(var1));
+    private void selectSlot(int selectedSlot) {
+        mc.player.getInventory().setSelectedSlot(selectedSlot);
+        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
     }
 
-    private boolean priv_wct(List<PlayerEntity> var1) {
-        int i = this.priv_hcu();
-        if (i == -1) {
+    private boolean tryPlaceTrapdoor(List<PlayerEntity> collectTargets) {
+        int trapdoorSlot = this.findTrapdoorSlot();
+        if (trapdoorSlot == -1) {
             return false;
         } else {
-            double d0 = mc.player.getBlockInteractionRange();
+            double blockInteractionRange = mc.player.getBlockInteractionRange();
 
-            for (PlayerEntity playerentity : var1) {
-                if (!(Math.hypot(playerentity.getX() - playerentity.lastX, playerentity.getZ() - playerentity.lastZ) > 0.1)) {
-                    BlockHitResult blockhitresult = this.priv_lct(playerentity, d0);
-                    if (blockhitresult != null) {
+            for (PlayerEntity collectTarget : collectTargets) {
+                if (!(Math.hypot(collectTarget.getX() - collectTarget.lastX, collectTarget.getZ() - collectTarget.lastZ) > 0.1)) {
+                    BlockHitResult ceilingHit = this.findCeilingHit(collectTarget, blockInteractionRange);
+                    if (ceilingHit != null) {
                         if (this.rotate.getValue()) {
-                            CrystalUtil.aimAt(blockhitresult.getPos());
-                            if (!CrystalUtil.verifySentRotation(blockhitresult)) {
+                            CrystalUtil.aimAt(ceilingHit.getPos());
+                            if (!CrystalUtil.verifySentRotation(ceilingHit)) {
                                 return false;
                             }
                         }
 
-                        this.priv_bbct(blockhitresult, i);
+                        this.placeDripstone(ceilingHit, trapdoorSlot);
                         return true;
                     }
                 }
@@ -233,37 +233,37 @@ public class AutoDripstone extends Module {
         }
     }
 
-    private BlockPos priv_oct(List<PlayerEntity> var1) {
-        double d0 = mc.player.getBlockInteractionRange();
-        int i = (int)Math.ceil(d0);
-        BlockPos blockpos = mc.player.getBlockPos();
-        Vec3d vec3d = mc.player.getEyePos();
-        BlockPos blockpos1 = null;
+    private BlockPos findTrapdoorPos(List<PlayerEntity> collectTargets) {
+        double blockInteractionRange = mc.player.getBlockInteractionRange();
+        int blockInteractionRange2 = (int)Math.ceil(blockInteractionRange);
+        BlockPos blockPos = mc.player.getBlockPos();
+        Vec3d eyePos = mc.player.getEyePos();
+        BlockPos trapdoorPos = null;
         double d1 = this.armAway.getValue() ? 8.0 : 0.8;
 
-        for (int j = -i; j <= i; j++) {
-            for (int k = -i; k <= i; k++) {
-                for (int l = -i; l <= i; l++) {
-                    BlockPos blockpos2 = blockpos.add(j, k, l);
-                    if (this.priv_gct(blockpos2) && !(vec3d.distanceTo(blockpos2.toCenterPos()) > d0)) {
-                        double d2 = this.priv_fct(blockpos2, var1);
+        for (int j = -blockInteractionRange2; j <= blockInteractionRange2; j++) {
+            for (int k = -blockInteractionRange2; k <= blockInteractionRange2; k++) {
+                for (int l = -blockInteractionRange2; l <= blockInteractionRange2; l++) {
+                    BlockPos trapdoorPos2 = blockPos.add(j, k, l);
+                    if (this.isValidTrapdoor(trapdoorPos2) && !(eyePos.distanceTo(trapdoorPos2.toCenterPos()) > blockInteractionRange)) {
+                        double d2 = this.distanceToNearest(trapdoorPos2, collectTargets);
                         if (d2 < d1) {
                             d1 = d2;
-                            blockpos1 = blockpos2;
+                            trapdoorPos = trapdoorPos2;
                         }
                     }
                 }
             }
         }
 
-        return blockpos1;
+        return trapdoorPos;
     }
 
-    private int priv_hcu() {
+    private int findTrapdoorSlot() {
         for (int i = 0; i < 9; i++) {
-            if (mc.player.getInventory().getStack(i).getItem() instanceof BlockItem blockitem
-                && blockitem.getBlock() instanceof TrapdoorBlock
-                && blockitem.getBlock() != Blocks.IRON_TRAPDOOR) {
+            if (mc.player.getInventory().getStack(i).getItem() instanceof BlockItem blockItem
+                && blockItem.getBlock() instanceof TrapdoorBlock
+                && blockItem.getBlock() != Blocks.IRON_TRAPDOOR) {
                 return i;
             }
         }
@@ -271,48 +271,48 @@ public class AutoDripstone extends Module {
         return -1;
     }
 
-    private void priv_tcu(BlockHitResult var1, int var2) {
-        int i = mc.player.getInventory().getSelectedSlot();
-        if (i != var2) {
-            this.priv_ccu(var2);
+    private void placeTrapdoor(BlockHitResult hit, int selectedSlot) {
+        int selectedSlot2 = mc.player.getInventory().getSelectedSlot();
+        if (selectedSlot2 != selectedSlot) {
+            this.selectSlot(selectedSlot);
         }
 
-        if (mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, var1).isAccepted()) {
+        if (mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit).isAccepted()) {
             mc.player.swingHand(Hand.MAIN_HAND);
         }
 
-        if (i != var2) {
-            this.priv_ccu(i);
+        if (selectedSlot2 != selectedSlot) {
+            this.selectSlot(selectedSlot2);
         }
     }
 
-    private boolean priv_bcu(BlockHitResult var1) {
+    private boolean canPlaceDripstoneAt(BlockHitResult hitResult) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null && !mc.player.isSpectator()) {
-            BlockPos blockpos = var1.getBlockPos();
-            BlockState blockstate = mc.world.getBlockState(blockpos);
-            if (blockstate.getBlock() instanceof TrapdoorBlock && !(Boolean)blockstate.get(TrapdoorBlock.OPEN)) {
-                BlockPos blockpos1 = blockpos.down();
-                Direction direction = (Direction)blockstate.get(TrapdoorBlock.FACING);
-                BlockPos blockpos2 = blockpos1.offset(direction.getOpposite());
-                if (mc.world.getBlockState(blockpos1).isReplaceable() && !mc.world.getBlockState(blockpos2).isReplaceable()) {
-                    int i = this.priv_jcu();
-                    if (i != -1 && this.cooldownTimer.finished((double)this.priv_ect())) {
-                        Vec3d vec3d = new Vec3d(
-                            (double)blockpos2.getX() + 0.5 + (double)direction.getOffsetX() * 0.5,
-                            (double)blockpos2.getY() + 0.5,
-                            (double)blockpos2.getZ() + 0.5 + (double)direction.getOffsetZ() * 0.5
+            BlockPos blockPos = hitResult.getBlockPos();
+            BlockState blockState = mc.world.getBlockState(blockPos);
+            if (blockState.getBlock() instanceof TrapdoorBlock && !(Boolean)blockState.get(TrapdoorBlock.OPEN)) {
+                BlockPos pos = blockPos.down();
+                Direction direction = (Direction)blockState.get(TrapdoorBlock.FACING);
+                BlockPos pos2 = pos.offset(direction.getOpposite());
+                if (mc.world.getBlockState(pos).isReplaceable() && !mc.world.getBlockState(pos2).isReplaceable()) {
+                    int dripstoneSlot = this.findDripstoneSlot();
+                    if (dripstoneSlot != -1 && this.cooldownTimer6.finished((double)this.delayMs())) {
+                        Vec3d vec = new Vec3d(
+                            (double)pos2.getX() + 0.5 + (double)direction.getOffsetX() * 0.5,
+                            (double)pos2.getY() + 0.5,
+                            (double)pos2.getZ() + 0.5 + (double)direction.getOffsetZ() * 0.5
                         );
-                        double d0 = mc.player.getBlockInteractionRange();
-                        if (mc.player.getEyePos().squaredDistanceTo(vec3d) > d0 * d0) {
+                        double blockInteractionRange = mc.player.getBlockInteractionRange();
+                        if (mc.player.getEyePos().squaredDistanceTo(vec) > blockInteractionRange * blockInteractionRange) {
                             return false;
                         } else {
-                            this.cooldownTimer.reset();
-                            this.flag = true;
+                            this.cooldownTimer6.reset();
+                            this.flag10 = true;
 
                             try {
-                                this.priv_tcu(new BlockHitResult(vec3d, direction, blockpos2, false), i);
+                                this.placeTrapdoor(new BlockHitResult(vec, direction, pos2, false), dripstoneSlot);
                             } finally {
-                                this.flag = false;
+                                this.flag10 = false;
                             }
 
                             return true;
@@ -331,28 +331,28 @@ public class AutoDripstone extends Module {
         }
     }
 
-    private BlockHitResult priv_lct(PlayerEntity var1, double var2) {
-        BlockPos blockpos = BlockPos.ofFloored(var1.getX(), var1.getEyeY(), var1.getZ());
-        BlockHitResult blockhitresult = null;
+    private BlockHitResult findCeilingHit(PlayerEntity collectTarget, double blockInteractionRange) {
+        BlockPos pos = BlockPos.ofFloored(collectTarget.getX(), collectTarget.getEyeY(), collectTarget.getZ());
+        BlockHitResult placementHit = null;
 
         for (int i = 1; i <= 4; i++) {
-            BlockPos blockpos1 = blockpos.up(i);
-            if (!mc.world.getBlockState(blockpos1).isReplaceable()) {
+            BlockPos pos2 = pos.up(i);
+            if (!mc.world.getBlockState(pos2).isReplaceable()) {
                 break;
             }
 
             if (i >= 2) {
-                BlockHitResult blockhitresult1 = this.priv_mct(blockpos1, var2);
-                if (blockhitresult1 != null) {
-                    blockhitresult = blockhitresult1;
+                BlockHitResult placementHit2 = this.findPlacementHit(pos2, blockInteractionRange);
+                if (placementHit2 != null) {
+                    placementHit = placementHit2;
                 }
             }
         }
 
-        return blockhitresult;
+        return placementHit;
     }
 
-    private int priv_jcu() {
+    private int findDripstoneSlot() {
         for (int i = 0; i < 9; i++) {
             if (mc.player.getInventory().getStack(i).isOf(Items.POINTED_DRIPSTONE)) {
                 return i;
@@ -362,69 +362,69 @@ public class AutoDripstone extends Module {
         return -1;
     }
 
-    private void priv_acu(BlockPos var1) {
+    private void interactWith(BlockPos trapdoorPos) {
         double d0 = 0.5 + ThreadLocalRandom.current().nextDouble() * 0.1;
-        Vec3d vec3d = new Vec3d((double)var1.getX() + d0, (double)var1.getY(), (double)var1.getZ() + d0);
-        mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, new BlockHitResult(vec3d, Direction.DOWN, var1, false));
+        Vec3d vec = new Vec3d((double)trapdoorPos.getX() + d0, (double)trapdoorPos.getY(), (double)trapdoorPos.getZ() + d0);
+        mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, new BlockHitResult(vec, Direction.DOWN, trapdoorPos, false));
         mc.player.swingHand(Hand.MAIN_HAND);
     }
 
-    private boolean priv_uct(BlockPos var1, boolean var2) {
-        BlockPos blockpos = var1.down();
-        boolean flagx = mc.world.getBlockState(blockpos).isOf(Blocks.POINTED_DRIPSTONE);
-        if ((Boolean)mc.world.getBlockState(var1).get(TrapdoorBlock.OPEN)) {
-            if (!flagx && this.priv_jcu() != -1) {
-                this.priv_aact(var1);
-                this.priv_acu(var1);
+    private boolean hasDripstoneBelow(BlockPos trapdoorPos, boolean var2) {
+        BlockPos pos = trapdoorPos.down();
+        boolean isOf = mc.world.getBlockState(pos).isOf(Blocks.POINTED_DRIPSTONE);
+        if ((Boolean)mc.world.getBlockState(trapdoorPos).get(TrapdoorBlock.OPEN)) {
+            if (!isOf && this.findDripstoneSlot() != -1) {
+                this.aimAt(trapdoorPos);
+                this.interactWith(trapdoorPos);
                 return true;
             } else {
                 return false;
             }
-        } else if (flagx) {
+        } else if (isOf) {
             if (!var2) {
                 return false;
             } else {
-                this.priv_aact(var1);
-                this.priv_yct(var1);
+                this.aimAt(trapdoorPos);
+                this.openTrapdoor(trapdoorPos);
                 return true;
             }
         } else {
-            return this.priv_nct(var1, blockpos, var2);
+            return this.tryPlaceDripstone(trapdoorPos, pos, var2);
         }
     }
 
-    private long priv_ect() {
+    private long delayMs() {
         return (long)Math.round(this.delay.getValue()) * 50L;
     }
 
     @Subscribe
-    public void onInstantTick(TickEvent var1) {
+    public void onInstantTick(TickEvent tickEvent) {
         if (this.mode.is("Instant")
             && mc.player != null
             && mc.world != null
             && mc.currentScreen == null
             && mc.options.useKey.isPressed()
-            && mc.crosshairTarget instanceof BlockHitResult blockhitresult) {
-            this.priv_bcu(blockhitresult);
+            && mc.crosshairTarget instanceof BlockHitResult hitResult) {
+            this.canPlaceDripstoneAt(hitResult);
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (this.mode.is("Auto")
             && mc.player != null
             && mc.world != null
             && mc.interactionManager != null
-            && this.cooldownTimer.finished((double)this.priv_ect())
+            && this.cooldownTimer6.finished((double)this.delayMs())
             && System.currentTimeMillis() >= this.longValue) {
-            List list = this.priv_vct();
-            if (!list.isEmpty()) {
-                BlockPos blockpos = this.priv_oct(list);
-                boolean flagx = blockpos == null
-                    ? this.placeTrapdoor.getValue() && this.priv_wct(list)
-                    : this.priv_uct(blockpos, this.priv_fct(blockpos, list) < 0.8);
+            List collectTargets = this.collectTargets();
+            if (!collectTargets.isEmpty()) {
+                BlockPos trapdoorPos = this.findTrapdoorPos(collectTargets);
+                boolean flagx = trapdoorPos == null
+                    ? this.placeTrapdoor.getValue() && this.tryPlaceTrapdoor(collectTargets)
+                    : this.hasDripstoneBelow(trapdoorPos, this.distanceToNearest(trapdoorPos, collectTargets) < 0.8);
                 if (flagx) {
-                    this.priv_ict();
+                    this.updatePing();
                 }
             }
         }

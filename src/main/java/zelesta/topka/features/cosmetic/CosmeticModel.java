@@ -21,34 +21,34 @@ public final class CosmeticModel {
     public final float rotationY;
     private final String text;
     private final Supplier<String> supplier;
-    private final BiConsumer<GeoModel, AbstractClientPlayerEntity> biConsumer;
+    private final BiConsumer<GeoModel, AbstractClientPlayerEntity> procedural;
     private GeoModel geoModel;
     private GeoAnimation geoAnimation;
     private boolean flag;
-    private long longValue = -1L;
+    private long lastTime = -1L;
 
     public CosmeticModel(
-        String var1,
-        Supplier<String> var2,
-        BiConsumer<GeoModel, AbstractClientPlayerEntity> var3,
-        Identifier var4,
-        TextureStrip var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10
+        String text,
+        Supplier<String> supplier,
+        BiConsumer<GeoModel, AbstractClientPlayerEntity> procedural,
+        Identifier texture,
+        TextureStrip textureStrip,
+        float scale,
+        float offsetX,
+        float offsetY,
+        float offsetZ,
+        float rotationY
     ) {
-        this.text = var1;
-        this.supplier = var2;
-        this.biConsumer = var3;
-        this.texture = var4;
-        this.strip = var5 == null ? TextureStrip.STATIC : var5;
-        this.scale = var6;
-        this.offsetX = var7;
-        this.offsetY = var8;
-        this.offsetZ = var9;
-        this.rotationY = var10;
+        this.text = text;
+        this.supplier = supplier;
+        this.procedural = procedural;
+        this.texture = texture;
+        this.strip = textureStrip == null ? TextureStrip.STATIC : textureStrip;
+        this.scale = scale;
+        this.offsetX = offsetX;
+        this.offsetY = offsetY;
+        this.offsetZ = offsetZ;
+        this.rotationY = rotationY;
     }
 
     public GeoModel model() {
@@ -56,31 +56,31 @@ public final class CosmeticModel {
             try {
                 this.geoModel = GeoParser.parse(CosmeticResources.read(this.text));
                 this.geoAnimation = this.supplier == null ? null : GeoAnimation.parse(this.supplier.get());
-            } catch (RuntimeException var2) {
+            } catch (RuntimeException runtimeException) {
                 this.flag = true;
-                CosmeticResources.LOGGER.warn("Failed to load cosmetic model {}", this.text, var2);
+                CosmeticResources.LOGGER.warn("Failed to load cosmetic model {}", this.text, runtimeException);
             }
         }
 
         return this.geoModel;
     }
 
-    public GeoModel pose(AbstractClientPlayerEntity var1) {
-        GeoModel geomodel = this.model();
-        if (geomodel == null) {
+    public GeoModel pose(AbstractClientPlayerEntity player) {
+        GeoModel model = this.model();
+        if (model == null) {
             return null;
         } else {
-            if (this.biConsumer != null) {
-                this.biConsumer.accept(geomodel, var1);
+            if (this.procedural != null) {
+                this.procedural.accept(model, player);
             } else if (this.geoAnimation != null) {
-                if (this.longValue < 0L) {
-                    this.longValue = System.currentTimeMillis();
+                if (this.lastTime < 0L) {
+                    this.lastTime = System.currentTimeMillis();
                 }
 
-                this.geoAnimation.apply(geomodel, (float)(System.currentTimeMillis() - this.longValue) / 1000.0F);
+                this.geoAnimation.apply(model, (float)(System.currentTimeMillis() - this.lastTime) / 1000.0F);
             }
 
-            return geomodel;
+            return model;
         }
     }
 }

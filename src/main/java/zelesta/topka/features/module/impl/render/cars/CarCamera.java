@@ -15,47 +15,47 @@ public final class CarCamera {
     private CarCamera() {
     }
 
-    public static HitResult pick(Entity var0, float var1, Supplier<HitResult> var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (CarController.driving() && var0 == minecraftclient.player && (minecraftclient.isIntegratedServerRunning() || CarController.spec().car())) {
-            CarCamera.Data_ss carcamera$data_ss = THREAD_LOCAL.get();
-            THREAD_LOCAL.set(new CarCamera.Data_ss(var0, var1));
+    public static HitResult pick(Entity camera, float delta, Supplier<HitResult> supplier) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (CarController.driving() && camera == client.player && (client.isIntegratedServerRunning() || CarController.spec().car())) {
+            CarCamera.Data_ss data = THREAD_LOCAL.get();
+            THREAD_LOCAL.set(new CarCamera.Data_ss(camera, delta));
 
-            HitResult hitresult;
+            HitResult hitResult;
             try {
-                hitresult = var2.get();
+                hitResult = supplier.get();
             } finally {
-                if (carcamera$data_ss == null) {
+                if (data == null) {
                     THREAD_LOCAL.remove();
                 } else {
-                    THREAD_LOCAL.set(carcamera$data_ss);
+                    THREAD_LOCAL.set(data);
                 }
             }
 
-            return hitresult;
+            return hitResult;
         } else {
-            return var2.get();
+            return supplier.get();
         }
     }
 
-    public static Vec3d view(Entity var0) {
-        float f = THREAD_LOCAL.get().delta;
-        return var0.getRotationVector(var0.getPitch(f), var0.getYaw(f) + CarController.cameraYawOffset(f));
+    public static Vec3d view(Entity entity) {
+        float delta = THREAD_LOCAL.get().delta;
+        return entity.getRotationVector(entity.getPitch(delta), entity.getYaw(delta) + CarController.cameraYawOffset(delta));
     }
 
-    public static Vec3d eye(Entity var0, Vec3d var1) {
+    public static Vec3d eye(Entity entity, Vec3d returnValue) {
         if (!CarRenderer.cockpitActive()) {
-            return var1;
+            return returnValue;
         } else {
-            float f = THREAD_LOCAL.get().delta;
-            Vec3d vec3d = var0.getLerpedPos(f).add(0.0, (double)var0.getStandingEyeHeight(), 0.0);
-            return vec3d.lerp(CarRenderer.cockpitPosition(f), (double)CarController.boarding(f));
+            float delta = THREAD_LOCAL.get().delta;
+            Vec3d vec = entity.getLerpedPos(delta).add(0.0, (double)entity.getStandingEyeHeight(), 0.0);
+            return vec.lerp(CarRenderer.cockpitPosition(delta), (double)CarController.boarding(delta));
         }
     }
 
-    public static boolean applies(Entity var0) {
-        CarCamera.Data_ss carcamera$data_ss = THREAD_LOCAL.get();
-        return carcamera$data_ss != null && carcamera$data_ss.camera == var0;
+    public static boolean applies(Entity entity) {
+        CarCamera.Data_ss data = THREAD_LOCAL.get();
+        return data != null && data.camera == entity;
     }
 
     @Environment(EnvType.CLIENT)

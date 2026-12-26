@@ -37,16 +37,16 @@ public abstract class PackScreenMixin {
             target = "Lnet/minecraft/client/gui/widget/ButtonWidget$Builder;build()Lnet/minecraft/client/gui/widget/ButtonWidget;"
         )
     )
-    private ButtonWidget redirectOpenFolderButton(Builder var1) {
-        Text text = ((BuilderAccessor)var1).getMessage();
-        return text.equals(OPEN_FOLDER) ? ButtonWidget.builder(OPEN_FOLDER, var1x -> {
-            File file1 = this.file.toFile();
-            if (!file1.exists()) {
-                file1.mkdirs();
+    private ButtonWidget redirectOpenFolderButton(Builder builder) {
+        Text message = ((BuilderAccessor)builder).getMessage();
+        return message.equals(OPEN_FOLDER) ? ButtonWidget.builder(OPEN_FOLDER, buttonWidget -> {
+            File file = this.file.toFile();
+            if (!file.exists()) {
+                file.mkdirs();
             }
 
-            LOGGER.info("Opening folder: {}", file1.getPath());
-            Util.getOperatingSystem().open(file1);
-        }).tooltip(Tooltip.of(FOLDER_INFO)).build() : var1.build();
+            LOGGER.info("Opening folder: {}", file.getPath());
+            Util.getOperatingSystem().open(file);
+        }).tooltip(Tooltip.of(FOLDER_INFO)).build() : builder.build();
     }
 }

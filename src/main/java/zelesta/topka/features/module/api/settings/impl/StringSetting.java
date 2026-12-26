@@ -11,16 +11,16 @@ public class StringSetting extends Setting<String> {
     private final boolean onlyNumber;
     private String cachedValue;
 
-    public StringSetting(Module var1, String var2, String var3) {
-        super(var1, var2, var3);
+    public StringSetting(Module parent, String name, String cachedValue) {
+        super(parent, name, cachedValue);
         this.onlyNumber = false;
-        this.cachedValue = var3;
+        this.cachedValue = cachedValue;
     }
 
-    public StringSetting(Module var1, String var2, String var3, boolean var4) {
-        super(var1, var2, var3);
-        this.onlyNumber = var4;
-        this.cachedValue = var3;
+    public StringSetting(Module parent, String name, String cachedValue, boolean onlyNumber) {
+        super(parent, name, cachedValue);
+        this.onlyNumber = onlyNumber;
+        this.cachedValue = cachedValue;
     }
 
     public String getValue() {
@@ -31,10 +31,10 @@ public class StringSetting extends Setting<String> {
         return this.cachedValue;
     }
 
-    public StringSetting set(String var1) {
-        StringSetting stringsetting = (StringSetting)super.set(var1);
+    public StringSetting set(String text) {
+        StringSetting stringSetting = (StringSetting)super.set(text);
         this.cachedValue = (String)super.getValue();
-        return stringsetting;
+        return stringSetting;
     }
 
     public boolean isOnlyNumber() {
@@ -45,17 +45,17 @@ public class StringSetting extends Setting<String> {
         return this.cachedValue;
     }
 
-    public StringSetting onSetVisible(Runnable var1) {
-        return (StringSetting)super.onSetVisible(var1);
+    public StringSetting onSetVisible(Runnable onSetVisible) {
+        return (StringSetting)super.onSetVisible(onSetVisible);
     }
 
-    public StringSetting setVisible(Supplier<Boolean> var1) {
-        return (StringSetting)super.setVisible(var1);
+    public StringSetting setVisible(Supplier<Boolean> visible) {
+        return (StringSetting)super.setVisible(visible);
     }
 
-    public StringSetting onAction(Runnable var1) {
+    public StringSetting onAction(Runnable onAction) {
         return (StringSetting)super.onAction(() -> {
-            var1.run();
+            onAction.run();
             this.cachedValue = (String)super.getValue();
         });
     }

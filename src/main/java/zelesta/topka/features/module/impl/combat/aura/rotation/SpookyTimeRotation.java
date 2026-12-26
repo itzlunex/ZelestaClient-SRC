@@ -46,12 +46,12 @@ public class SpookyTimeRotation implements AuraRotation {
     private int intValue7;
     private int intValue8;
     private int intValue9;
-    private int intValue10 = -1;
+    private int id = -1;
     private int intValue11;
     private int intValue12;
-    private Vec3d vec3d = Vec3d.ZERO;
-    private Vec3d vec3d2 = Vec3d.ZERO;
-    private Vec3d vec3d3 = Vec3d.ZERO;
+    private Vec3d zero = Vec3d.ZERO;
+    private Vec3d zero2 = Vec3d.ZERO;
+    private Vec3d zero3 = Vec3d.ZERO;
     private int intValue13;
     private float floatValue4;
     private int intValue14;
@@ -67,7 +67,7 @@ public class SpookyTimeRotation implements AuraRotation {
         this.floatValue4 = 0.0F;
         this.intValue14 = 0;
         this.intValue15 = 0;
-        this.intValue10 = -1;
+        this.id = -1;
         this.intValue4 = 0;
         this.doubleValue = 0.78;
         this.floatValue = 0.7F;
@@ -81,9 +81,9 @@ public class SpookyTimeRotation implements AuraRotation {
         this.intValue9 = 0;
         this.intValue11 = 0;
         this.intValue12 = 0;
-        this.vec3d = Vec3d.ZERO;
-        this.vec3d2 = Vec3d.ZERO;
-        this.vec3d3 = Vec3d.ZERO;
+        this.zero = Vec3d.ZERO;
+        this.zero2 = Vec3d.ZERO;
+        this.zero3 = Vec3d.ZERO;
         this.intValue13 = 0;
         this.intValue = 0;
         this.intValue2 = 0;
@@ -91,9 +91,9 @@ public class SpookyTimeRotation implements AuraRotation {
     }
 
     public static float spookyCurve(float var0, float var1, float var2) {
-        float t = MathHelper.clamp(var2, 0.0F, 1.0F);
-        t = t * t * (3.0F - 2.0F * t);
-        return MathHelper.lerp(t, var0, var1);
+        float clamped = MathHelper.clamp(var2, 0.0F, 1.0F);
+        clamped = clamped * clamped * (3.0F - 2.0F * clamped);
+        return MathHelper.lerp(clamped, var0, var1);
     }
 
     public static float spookySpeed(float var0, float var1, float var2) {
@@ -109,15 +109,15 @@ public class SpookyTimeRotation implements AuraRotation {
         return var0 + MathHelper.lerp(ThreadLocalRandom.current().nextFloat(), var1, var2);
     }
 
-    private void priv_bbey(ThreadLocalRandom var1) {
+    private void initialize(ThreadLocalRandom threadLocalRandom) {
         this.reset();
-        this.priv_aez(var1);
-        this.doubleValue = var1.nextDouble(0.65, 0.9);
-        this.floatValue = (float)var1.nextDouble(0.35, 0.8);
+        this.shuffleSpeeds(threadLocalRandom);
+        this.doubleValue = threadLocalRandom.nextDouble(0.65, 0.9);
+        this.floatValue = (float)threadLocalRandom.nextDouble(0.35, 0.8);
     }
 
-    private void priv_aez(ThreadLocalRandom var1) {
-        float f = var1.nextFloat();
+    private void shuffleSpeeds(ThreadLocalRandom threadLocalRandom) {
+        float f = threadLocalRandom.nextFloat();
         float f1 = 0.0F;
 
         for (int i = 0; i < FLOAT_VALUES.length; i++) {
@@ -128,15 +128,15 @@ public class SpookyTimeRotation implements AuraRotation {
             }
         }
 
-        this.intValue4 = var1.nextInt(80, 160);
+        this.intValue4 = threadLocalRandom.nextInt(80, 160);
         this.intValue = 0;
         this.intValue2 = 0;
     }
 
-    private float priv_yey(float[] var1, float var2) {
+    private float nextJitter(float[] var1, float length) {
         float f = this.floatValues2[this.intValue6 % this.floatValues2.length];
         this.intValue6++;
-        return f * (0.15F + Math.min(var2 * 0.02F, 0.35F)) * var1[4];
+        return f * (0.15F + Math.min(length * 0.02F, 0.35F)) * var1[4];
     }
 
     public static float spookyDamp(float var0, float var1, float var2) {
@@ -148,176 +148,176 @@ public class SpookyTimeRotation implements AuraRotation {
         return delta * MathHelper.clamp(var3, 0.0F, 1.0F);
     }
 
-    private void priv_aaey(ThreadLocalRandom var1, float[] var2) {
-        this.intValue = var1.nextInt(3, 7);
+    private void startBurst(ThreadLocalRandom threadLocalRandom, float[] var2) {
+        this.intValue = threadLocalRandom.nextInt(3, 7);
         this.intValue2 = 0;
-        float f = (float)var1.nextDouble((double)var2[0], (double)var2[1] + 0.15);
-        int i = var1.nextFloat() < var2[6] ? var1.nextInt(1, this.intValue - 1) : -1;
+        float f = (float)threadLocalRandom.nextDouble((double)var2[0], (double)var2[1] + 0.15);
+        int i = threadLocalRandom.nextFloat() < var2[6] ? threadLocalRandom.nextInt(1, this.intValue - 1) : -1;
 
         for (int j = 0; j < this.intValue; j++) {
-            float f1 = (float)Math.sin(((double)j + 0.5) / (double)this.intValue * Math.PI);
-            this.floatValues[j] = j == i ? -((float)var1.nextDouble(0.1, 0.28)) : MathHelper.clamp(f1 * f, 0.1F, 1.0F);
+            float sin = (float)Math.sin(((double)j + 0.5) / (double)this.intValue * Math.PI);
+            this.floatValues[j] = j == i ? -((float)threadLocalRandom.nextDouble(0.1, 0.28)) : MathHelper.clamp(sin * f, 0.1F, 1.0F);
         }
     }
 
     @Override
-    public void onRotation(AttackAura var1, LivingEntity var2, Vec3d var3, boolean var4) {
-        ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-        if (var2.getId() != this.intValue10) {
-            this.priv_bbey(threadlocalrandom);
-            this.intValue10 = var2.getId();
+    public void onRotation(AttackAura attackAura, LivingEntity target, Vec3d predictedAimPoint, boolean isOutOfReach) {
+        ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+        if (target.getId() != this.id) {
+            this.initialize(threadLocalRandom);
+            this.id = target.getId();
         }
 
-        if (--this.intValue4 <= 0 || threadlocalrandom.nextFloat() < 0.002F) {
-            this.priv_aez(threadlocalrandom);
+        if (--this.intValue4 <= 0 || threadLocalRandom.nextFloat() < 0.002F) {
+            this.shuffleSpeeds(threadLocalRandom);
         }
 
         this.doubleValue = MathHelper.clamp(
-            this.doubleValue + (threadlocalrandom.nextDouble() - 0.5) * 0.02 + (0.78 - this.doubleValue) * 0.01, 0.55, 1.0
+            this.doubleValue + (threadLocalRandom.nextDouble() - 0.5) * 0.02 + (0.78 - this.doubleValue) * 0.01, 0.55, 1.0
         );
-        float f = mc.player.getYaw();
-        float f1 = mc.player.getPitch();
+        float yaw = mc.player.getYaw();
+        float pitch = mc.player.getPitch();
         float[] afloat = FLOAT_VALUES[this.intValue3];
         float f2 = afloat[7];
-        Vec3d vec3dx = var1.targetMotion;
-        this.vec3ds[this.intValue8] = vec3dx;
+        Vec3d targetMotion = attackAura.targetMotion;
+        this.vec3ds[this.intValue8] = targetMotion;
         this.intValue8 = (this.intValue8 + 1) % 6;
         this.intValue9 = Math.min(this.intValue9 + 1, 6);
-        Vec3d vec3d1 = this.intValue9 > 4 ? this.vec3ds[(this.intValue8 - 4 + 6) % 6] : vec3dx;
-        double d0 = Math.toRadians((double)f);
-        double d1 = vec3dx.x * Math.cos(d0) + vec3dx.z * Math.sin(d0);
+        Vec3d vec = this.intValue9 > 4 ? this.vec3ds[(this.intValue8 - 4 + 6) % 6] : targetMotion;
+        double yaw2 = Math.toRadians((double)yaw);
+        double d1 = targetMotion.x * Math.cos(yaw2) + targetMotion.z * Math.sin(yaw2);
         int i = d1 > 0.02 ? 1 : (d1 < -0.02 ? -1 : 0);
         boolean flag = this.intValue11 != 0 && i != 0 && i != this.intValue11;
         this.intValue11 = i;
         if (--this.intValue13 <= 0) {
-            this.intValue13 = threadlocalrandom.nextInt(50, 110);
-            this.vec3d3 = new Vec3d(
-                threadlocalrandom.nextDouble(-0.22, 0.22), threadlocalrandom.nextDouble(-0.3, 0.08), threadlocalrandom.nextDouble(-0.22, 0.22)
+            this.intValue13 = threadLocalRandom.nextInt(50, 110);
+            this.zero3 = new Vec3d(
+                threadLocalRandom.nextDouble(-0.22, 0.22), threadLocalRandom.nextDouble(-0.3, 0.08), threadLocalRandom.nextDouble(-0.22, 0.22)
             );
         }
 
-        this.vec3d2 = this.vec3d2.add(this.vec3d3.subtract(this.vec3d2).multiply(0.06));
-        Vec3d vec3d2x = var3.add(this.vec3d2);
-        if (vec3d1.lengthSquared() > 1.0E-6) {
-            double d2 = MathHelper.clamp(var1.aimEye.distanceTo(var2.getBoundingBox().getCenter()) / 3.0, 0.0, 1.0);
-            Vec3d vec3d3x = vec3d1.multiply(d2 * (double)this.floatValue);
-            this.vec3d = this.vec3d.add(vec3d3x.subtract(this.vec3d).multiply(0.5));
-            vec3d2x = vec3d2x.add(this.vec3d);
+        this.zero2 = this.zero2.add(this.zero3.subtract(this.zero2).multiply(0.06));
+        Vec3d vec2 = predictedAimPoint.add(this.zero2);
+        if (vec.lengthSquared() > 1.0E-6) {
+            double clamped = MathHelper.clamp(attackAura.aimEye.distanceTo(target.getBoundingBox().getCenter()) / 3.0, 0.0, 1.0);
+            Vec3d vec3 = vec.multiply(clamped * (double)this.floatValue);
+            this.zero = this.zero.add(vec3.subtract(this.zero).multiply(0.5));
+            vec2 = vec2.add(this.zero);
         } else {
-            this.vec3d = this.vec3d.multiply(0.5);
+            this.zero = this.zero.multiply(0.5);
         }
 
-        Vec3d vec3d4 = vec3d2x.subtract(var1.aimEye);
-        float f3 = (float)Math.toDegrees(Math.atan2(vec3d4.z, vec3d4.x)) - 90.0F;
-        float f14 = (float)(-Math.toDegrees(Math.atan2(vec3d4.y * (double)f2, Math.hypot(vec3d4.x, vec3d4.z))));
-        float f4 = MathHelper.wrapDegrees(f3 - f);
-        float f5 = MathHelper.clamp(f14 - f1, -90.0F, 90.0F);
-        float f6 = (float)Math.hypot((double)f4, (double)f5);
-        float f7 = 0.0F;
-        float f8 = 0.0F;
-        if (f6 < 1.5F) {
+        Vec3d vec3 = vec2.subtract(attackAura.aimEye);
+        float f3 = (float)Math.toDegrees(Math.atan2(vec3.z, vec3.x)) - 90.0F;
+        float f14 = (float)(-Math.toDegrees(Math.atan2(vec3.y * (double)f2, Math.hypot(vec3.x, vec3.z))));
+        float f4 = MathHelper.wrapDegrees(f3 - yaw);
+        float clamped = MathHelper.clamp(f14 - pitch, -90.0F, 90.0F);
+        float length = (float)Math.hypot((double)f4, (double)clamped);
+        float clamped2 = 0.0F;
+        float clamped3 = 0.0F;
+        if (length < 1.5F) {
             this.intValue = 0;
             this.intValue2 = 0;
         }
 
-        if (flag && !var4 && f6 > 4.0F && f6 < 30.0F && this.intValue12 == 0 && threadlocalrandom.nextFloat() < 0.35F) {
-            this.intValue12 = threadlocalrandom.nextInt(1, 4);
+        if (flag && !isOutOfReach && length > 4.0F && length < 30.0F && this.intValue12 == 0 && threadLocalRandom.nextFloat() < 0.35F) {
+            this.intValue12 = threadLocalRandom.nextInt(1, 4);
         }
 
-        if (this.intValue12 > 0 && !var4) {
+        if (this.intValue12 > 0 && !isOutOfReach) {
             this.intValue12--;
             if (this.intValue5 > 0) {
                 this.intValue5--;
-                f7 = this.priv_yey(afloat, 10.0F);
-                f8 = f7 * 0.5F;
+                clamped2 = this.nextJitter(afloat, 10.0F);
+                clamped3 = clamped2 * 0.5F;
             }
-        } else if (f6 >= 0.05F) {
+        } else if (length >= 0.05F) {
             this.intValue12 = 0;
-            float f9 = afloat[2] + (afloat[3] - afloat[2]) * threadlocalrandom.nextFloat();
-            float f10 = f9 * (float)threadlocalrandom.nextDouble(0.45, 0.65);
-            float f11 = f9 * (float)this.doubleValue + (var4 ? 10.0F : 0.0F);
-            float f12 = f10 * (float)this.doubleValue + (var4 ? 6.0F : 0.0F);
-            if (var4) {
-                f7 = MathHelper.clamp(f4 * 0.85F, -f11 * 1.3F, f11 * 1.3F);
-                f8 = MathHelper.clamp(f5 * 0.85F, -f12 * 1.3F, f12 * 1.3F);
-            } else if (f6 > 6.0F) {
+            float f9 = afloat[2] + (afloat[3] - afloat[2]) * threadLocalRandom.nextFloat();
+            float f10 = f9 * (float)threadLocalRandom.nextDouble(0.45, 0.65);
+            float f11 = f9 * (float)this.doubleValue + (isOutOfReach ? 10.0F : 0.0F);
+            float f12 = f10 * (float)this.doubleValue + (isOutOfReach ? 6.0F : 0.0F);
+            if (isOutOfReach) {
+                clamped2 = MathHelper.clamp(f4 * 0.85F, -f11 * 1.3F, f11 * 1.3F);
+                clamped3 = MathHelper.clamp(clamped * 0.85F, -f12 * 1.3F, f12 * 1.3F);
+            } else if (length > 6.0F) {
                 if (this.intValue2 >= this.intValue) {
-                    this.priv_aaey(threadlocalrandom, afloat);
+                    this.startBurst(threadLocalRandom, afloat);
                 }
 
                 float f13 = this.floatValues[this.intValue2++];
-                f7 = MathHelper.clamp(f4 * f13, -f11, f11);
-                f8 = MathHelper.clamp(f5 * f13 * (0.6F + f2 * 0.4F), -f12, f12);
+                clamped2 = MathHelper.clamp(f4 * f13, -f11, f11);
+                clamped3 = MathHelper.clamp(clamped * f13 * (0.6F + f2 * 0.4F), -f12, f12);
             } else if (this.intValue7 > 0) {
                 this.intValue7--;
-                f7 = MathHelper.clamp(f4 * this.floatValue2, -f11, f11);
-                f8 = MathHelper.clamp(f5 * this.floatValue2 * 0.7F, -f12, f12);
-            } else if (threadlocalrandom.nextFloat() < 0.12F + afloat[5]) {
-                this.intValue7 = threadlocalrandom.nextInt(1, 4);
-                this.floatValue2 = (float)(threadlocalrandom.nextDouble(0.25, 0.6) * this.doubleValue);
-                this.floatValue3 = (float)threadlocalrandom.nextDouble(0.2, 0.5);
+                clamped2 = MathHelper.clamp(f4 * this.floatValue2, -f11, f11);
+                clamped3 = MathHelper.clamp(clamped * this.floatValue2 * 0.7F, -f12, f12);
+            } else if (threadLocalRandom.nextFloat() < 0.12F + afloat[5]) {
+                this.intValue7 = threadLocalRandom.nextInt(1, 4);
+                this.floatValue2 = (float)(threadLocalRandom.nextDouble(0.25, 0.6) * this.doubleValue);
+                this.floatValue3 = (float)threadLocalRandom.nextDouble(0.2, 0.5);
             }
 
-            if (!var4 && f6 > 5.0F && f6 < 45.0F && threadlocalrandom.nextFloat() < afloat[6]) {
-                float f17 = (float)threadlocalrandom.nextDouble(1.12, 1.45);
-                f7 = MathHelper.clamp(f7 * f17, -f11 * 1.2F, f11 * 1.2F);
-                f8 = MathHelper.clamp(f8 * f17, -f12 * 1.2F, f12 * 1.2F);
+            if (!isOutOfReach && length > 5.0F && length < 45.0F && threadLocalRandom.nextFloat() < afloat[6]) {
+                float f17 = (float)threadLocalRandom.nextDouble(1.12, 1.45);
+                clamped2 = MathHelper.clamp(clamped2 * f17, -f11 * 1.2F, f11 * 1.2F);
+                clamped3 = MathHelper.clamp(clamped3 * f17, -f12 * 1.2F, f12 * 1.2F);
             }
 
-            if (!var4 && Math.abs(f5) < this.floatValue3) {
-                f8 = 0.0F;
+            if (!isOutOfReach && Math.abs(clamped) < this.floatValue3) {
+                clamped3 = 0.0F;
             }
 
-            if (Math.abs(f7) > 0.1F && Math.abs(f8) > 0.1F) {
-                float f18 = Math.abs(f7) / Math.abs(f8);
+            if (Math.abs(clamped2) > 0.1F && Math.abs(clamped3) > 0.1F) {
+                float f18 = Math.abs(clamped2) / Math.abs(clamped3);
                 if (f18 > 0.85F && f18 < 1.18F) {
-                    f7 *= 1.25F;
+                    clamped2 *= 1.25F;
                 }
             }
 
-            if (!var4 && this.intValue5 > 0) {
+            if (!isOutOfReach && this.intValue5 > 0) {
                 this.intValue5--;
-                float f19 = this.priv_yey(afloat, f6);
-                f7 += f19;
-                f8 += f19 * 0.5F;
-            } else if (!var4 && this.intValue5 == 0 && threadlocalrandom.nextFloat() < afloat[5]) {
-                this.intValue5 = threadlocalrandom.nextInt(1, 5);
-                this.floatValues2 = FLOAT_VALUES_3[threadlocalrandom.nextInt(FLOAT_VALUES_3.length)];
+                float f19 = this.nextJitter(afloat, length);
+                clamped2 += f19;
+                clamped3 += f19 * 0.5F;
+            } else if (!isOutOfReach && this.intValue5 == 0 && threadLocalRandom.nextFloat() < afloat[5]) {
+                this.intValue5 = threadLocalRandom.nextInt(1, 5);
+                this.floatValues2 = FLOAT_VALUES_3[threadLocalRandom.nextInt(FLOAT_VALUES_3.length)];
                 this.intValue6 = 0;
             }
         }
 
-        if (!var4 && this.intValue14 > 0) {
+        if (!isOutOfReach && this.intValue14 > 0) {
             this.intValue14--;
-            f7 += this.floatValue4;
+            clamped2 += this.floatValue4;
             this.floatValue4 *= 0.34F;
         }
 
         if (this.intValue15 > 0) {
             this.intValue15--;
-            f7 += (threadlocalrandom.nextFloat() - 0.5F) * this.floatValue5;
-            f8 += (threadlocalrandom.nextFloat() - 0.5F) * this.floatValue5;
+            clamped2 += (threadLocalRandom.nextFloat() - 0.5F) * this.floatValue5;
+            clamped3 += (threadLocalRandom.nextFloat() - 0.5F) * this.floatValue5;
         }
 
-        float f15 = f + f7;
-        float f16 = MathHelper.clamp(f1 + f8, -89.5F, 89.5F);
-        if (var4 && !var1.lookHits(f15, f16)) {
-            f15 = var1.aimYaw;
-            f16 = var1.aimPitch;
+        float aimYaw = yaw + clamped2;
+        float clamped4 = MathHelper.clamp(pitch + clamped3, -89.5F, 89.5F);
+        if (isOutOfReach && !attackAura.lookHits(aimYaw, clamped4)) {
+            aimYaw = attackAura.aimYaw;
+            clamped4 = attackAura.aimPitch;
         }
 
-        RotationComponent.update(new Rotation(f15, f16), 180.0F, 180.0F, 45.0F, 45.0F, 1, 15, false);
+        RotationComponent.update(new Rotation(aimYaw, clamped4), 180.0F, 180.0F, 45.0F, 45.0F, 1, 15, false);
     }
 
     @Override
     public void onAttack() {
-        ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-        this.floatValue5 = 0.15F + threadlocalrandom.nextFloat() * 0.2F;
-        this.intValue15 = 3 + threadlocalrandom.nextInt(3);
+        ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+        this.floatValue5 = 0.15F + threadLocalRandom.nextFloat() * 0.2F;
+        this.intValue15 = 3 + threadLocalRandom.nextInt(3);
         this.intValue = 0;
         this.intValue2 = 0;
-        if (threadlocalrandom.nextInt(3) != 0) {
-            this.floatValue4 = (threadlocalrandom.nextBoolean() ? -1.0F : 1.0F) * (float)threadlocalrandom.nextDouble(22.0, 34.0);
+        if (threadLocalRandom.nextInt(3) != 0) {
+            this.floatValue4 = (threadLocalRandom.nextBoolean() ? -1.0F : 1.0F) * (float)threadLocalRandom.nextDouble(22.0, 34.0);
             this.intValue14 = 2;
         }
     }

@@ -15,8 +15,8 @@ public class AnimationTimer {
         this.lastMS = System.currentTimeMillis();
     }
 
-    public void setTime(long var1) {
-        this.lastMS = var1;
+    public void setTime(long time) {
+        this.lastMS = time;
     }
 
     public long getTimePassed() {
@@ -31,11 +31,11 @@ public class AnimationTimer {
         return this.lastMS;
     }
 
-    public boolean hasReached(boolean var1, double var2) {
-        return var1 || this.hasReached(var2);
+    public boolean hasReached(boolean var1, double duration) {
+        return var1 || this.hasReached(duration);
     }
 
-    public boolean hasReached(double var1) {
-        return (double)(System.currentTimeMillis() - this.lastMS) >= var1;
+    public boolean hasReached(double duration) {
+        return (double)(System.currentTimeMillis() - this.lastMS) >= duration;
     }
 }

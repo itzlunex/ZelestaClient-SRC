@@ -45,42 +45,42 @@ public class GhostHand extends Module {
     private final BooleanSetting attackPlayers = new BooleanSetting(this, "Attack players", true).setVisible(this.attackThroughWalls::getValue);
     private final BooleanSetting attackMobs = new BooleanSetting(this, "Attack mobs", false).setVisible(this.attackThroughWalls::getValue);
     private final NumberSetting attackRange = new NumberSetting(this, "Attack range", 3.0F, 1.0F, 6.0F, 0.1F).setVisible(this.attackThroughWalls::getValue);
-    private boolean flag;
-    private boolean flag2;
+    private boolean isPressed3;
+    private boolean isPressed4;
 
     public static GhostHand get() {
         return Modules.get(GhostHand.class);
     }
 
-    private void priv_wgq() {
+    private void attackThroughWall() {
         if (this.attackThroughWalls.getValue() && !(mc.crosshairTarget instanceof EntityHitResult)) {
-            Vec3d vec3d = mc.player.getEyePos();
-            Vec3d vec3d1 = mc.player.getRotationVec(1.0F);
-            double d0 = (double)this.attackRange.getValue().floatValue();
-            LivingEntity livingentity = null;
-            double d1 = Double.MAX_VALUE;
+            Vec3d eyePos = mc.player.getEyePos();
+            Vec3d rotationVec = mc.player.getRotationVec(1.0F);
+            double attackRange = (double)this.attackRange.getValue().floatValue();
+            LivingEntity entity = null;
+            double maxValue = Double.MAX_VALUE;
 
-            for (Entity entity : mc.world.getEntities()) {
-                if (entity instanceof LivingEntity) {
-                    LivingEntity livingentity1 = (LivingEntity)entity;
-                    if (livingentity1.isAlive()
-                        && entity != mc.player
+            for (Entity entity2 : mc.world.getEntities()) {
+                if (entity2 instanceof LivingEntity) {
+                    LivingEntity entity3 = (LivingEntity)entity2;
+                    if (entity3.isAlive()
+                        && entity2 != mc.player
                         && (
-                            livingentity1 instanceof PlayerEntity
+                            entity3 instanceof PlayerEntity
                                 ? this.attackPlayers.getValue()
-                                : livingentity1 instanceof MobEntity && this.attackMobs.getValue()
+                                : entity3 instanceof MobEntity && this.attackMobs.getValue()
                         )) {
-                        Vec3d vec3d2 = livingentity1.getBoundingBox().getCenter();
-                        Vec3d vec3d3 = vec3d2.subtract(vec3d);
-                        double d2 = vec3d3.length();
-                        if (!(d2 < 0.001) && !(d2 > d0)) {
-                            double d3 = MathHelper.clamp(vec3d1.dotProduct(vec3d3.multiply(1.0 / d2)), -1.0, 1.0);
-                            if (!(d3 < 0.95)) {
-                                BlockHitResult blockhitresult = mc.world
-                                    .raycast(new RaycastContext(vec3d, vec3d2, ShapeType.COLLIDER, FluidHandling.NONE, mc.player));
-                                if (blockhitresult.getType() == Type.BLOCK && d2 < d1) {
-                                    d1 = d2;
-                                    livingentity = livingentity1;
+                        Vec3d center = entity3.getBoundingBox().getCenter();
+                        Vec3d vec = center.subtract(eyePos);
+                        double length = vec.length();
+                        if (!(length < 0.001) && !(length > attackRange)) {
+                            double dot = MathHelper.clamp(rotationVec.dotProduct(vec.multiply(1.0 / length)), -1.0, 1.0);
+                            if (!(dot < 0.95)) {
+                                BlockHitResult hit = mc.world
+                                    .raycast(new RaycastContext(eyePos, center, ShapeType.COLLIDER, FluidHandling.NONE, mc.player));
+                                if (hit.getType() == Type.BLOCK && length < maxValue) {
+                                    maxValue = length;
+                                    entity = entity3;
                                 }
                             }
                         }
@@ -88,62 +88,62 @@ public class GhostHand extends Module {
                 }
             }
 
-            if (livingentity != null) {
-                mc.interactionManager.attackEntity(mc.player, livingentity);
+            if (entity != null) {
+                mc.interactionManager.attackEntity(mc.player, entity);
                 mc.player.swingHand(Hand.MAIN_HAND);
             }
         }
     }
 
-    private void priv_fgq() {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = mc.player.getRotationVec(1.0F);
-        double d0 = (double)this.range.getValue().floatValue();
+    private void useThroughWall() {
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d rotationVec = mc.player.getRotationVec(1.0F);
+        double range = (double)this.range.getValue().floatValue();
         boolean flagx = false;
 
-        for (double d1 = 0.5; d1 <= d0; d1 += 0.25) {
-            Vec3d vec3d2 = vec3d.add(vec3d1.multiply(d1));
-            BlockPos blockpos = BlockPos.ofFloored(vec3d2);
-            BlockState blockstate = mc.world.getBlockState(blockpos);
+        for (double d1 = 0.5; d1 <= range; d1 += 0.25) {
+            Vec3d vec = eyePos.add(rotationVec.multiply(d1));
+            BlockPos blockPos = BlockPos.ofFloored(vec);
+            BlockState blockState = mc.world.getBlockState(blockPos);
             if (!flagx) {
-                if (blockstate.isSolidBlock(mc.world, blockpos)) {
+                if (blockState.isSolidBlock(mc.world, blockPos)) {
                     flagx = true;
                 }
-            } else if (blockstate.isReplaceable()) {
-                BlockHitResult blockhitresult = CrystalUtil.buildPlacementHit(blockpos);
-                if (blockhitresult != null) {
-                    CrystalUtil.aimAt(blockhitresult.getPos());
-                    CrystalUtil.place(blockhitresult, mc.player.getInventory().getSelectedSlot(), true);
+            } else if (blockState.isReplaceable()) {
+                BlockHitResult placementHit = CrystalUtil.buildPlacementHit(blockPos);
+                if (placementHit != null) {
+                    CrystalUtil.aimAt(placementHit.getPos());
+                    CrystalUtil.place(placementHit, mc.player.getInventory().getSelectedSlot(), true);
                     return;
                 }
             }
         }
     }
 
-    private void priv_pgq() {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = mc.player.getRotationVec(1.0F);
-        double d0 = (double)this.range.getValue().floatValue();
+    private void breakThroughWall() {
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d rotationVec = mc.player.getRotationVec(1.0F);
+        double range = (double)this.range.getValue().floatValue();
         boolean flagx = false;
 
-        for (double d1 = 0.5; d1 <= d0; d1 += 0.25) {
-            Vec3d vec3d2 = vec3d.add(vec3d1.multiply(d1));
-            BlockPos blockpos = BlockPos.ofFloored(vec3d2);
-            BlockState blockstate = mc.world.getBlockState(blockpos);
+        for (double d1 = 0.5; d1 <= range; d1 += 0.25) {
+            Vec3d vec = eyePos.add(rotationVec.multiply(d1));
+            BlockPos pos = BlockPos.ofFloored(vec);
+            BlockState blockState = mc.world.getBlockState(pos);
             if (!flagx) {
-                if (blockstate.isSolidBlock(mc.world, blockpos)) {
+                if (blockState.isSolidBlock(mc.world, pos)) {
                     flagx = true;
                 }
-            } else if (!blockstate.isAir()
-                && !blockstate.isReplaceable()
-                && (!this.onlyContainers.getValue() || blockstate.getBlock() instanceof BlockWithEntity)) {
-                Direction direction = Direction.getFacing(vec3d1.x, vec3d1.y, vec3d1.z);
-                if (direction == null) {
-                    direction = Direction.UP;
+            } else if (!blockState.isAir()
+                && !blockState.isReplaceable()
+                && (!this.onlyContainers.getValue() || blockState.getBlock() instanceof BlockWithEntity)) {
+                Direction facing = Direction.getFacing(rotationVec.x, rotationVec.y, rotationVec.z);
+                if (facing == null) {
+                    facing = Direction.UP;
                 }
 
-                BlockHitResult blockhitresult = new BlockHitResult(vec3d2, direction.getOpposite(), blockpos, true);
-                mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult);
+                BlockHitResult hit = new BlockHitResult(vec, facing.getOpposite(), pos, true);
+                mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
                 mc.player.swingHand(Hand.MAIN_HAND);
                 return;
             }
@@ -151,25 +151,25 @@ public class GhostHand extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
-            boolean flagx = mc.options.useKey.isPressed();
-            boolean flag1 = flagx && !this.flag;
-            this.flag = flagx;
-            boolean flag2x = mc.options.attackKey.isPressed();
-            boolean flag3 = flag2x && !this.flag2;
-            this.flag2 = flag2x;
+            boolean isPressed = mc.options.useKey.isPressed();
+            boolean flag1 = isPressed && !this.isPressed3;
+            this.isPressed3 = isPressed;
+            boolean isPressed2 = mc.options.attackKey.isPressed();
+            boolean flag3 = isPressed2 && !this.isPressed4;
+            this.isPressed4 = isPressed2;
             if (flag1) {
-                ItemStack itemstack = mc.player.getMainHandStack();
-                if (itemstack.getItem() instanceof BlockItem) {
-                    this.priv_fgq();
+                ItemStack mainHandStack = mc.player.getMainHandStack();
+                if (mainHandStack.getItem() instanceof BlockItem) {
+                    this.useThroughWall();
                 } else if (this.interactThroughWalls.getValue()) {
-                    this.priv_pgq();
+                    this.breakThroughWall();
                 }
             }
 
             if (flag3) {
-                this.priv_wgq();
+                this.attackThroughWall();
             }
         }
     }
@@ -177,7 +177,7 @@ public class GhostHand extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag = false;
-        this.flag2 = false;
+        this.isPressed3 = false;
+        this.isPressed4 = false;
     }
 }

@@ -61,169 +61,169 @@ public final class SkinnedFigure implements IMinecraft {
         return i << 24 | j << 16 | k << 8 | l;
     }
 
-    public static void drawHeldItem(MatrixStack var0, Immediate var1, ItemStack var2, float var3, int var4, int var5) {
-        if (!var2.isEmpty()) {
-            Sprite sprite = ItemRenderer2D.getSpriteForStack(var2);
-            if (sprite != null) {
-                var0.push();
-                var0.translate(0.0F, var3 - 1.0F, 1.0F);
-                var0.multiply(RotationAxis.POSITIVE_X.rotationDegrees(45.0F));
-                Entry entry = var0.peek();
-                VertexConsumer vertexconsumer = var1.getBuffer(RenderLayers.entityTranslucent(sprite.getAtlasId()));
+    public static void drawHeldItem(MatrixStack matrixStack, Immediate consumers, ItemStack stack, float var3, int lightmapCoordinates, int var5) {
+        if (!stack.isEmpty()) {
+            Sprite spriteForStack = ItemRenderer2D.getSpriteForStack(stack);
+            if (spriteForStack != null) {
+                matrixStack.push();
+                matrixStack.translate(0.0F, var3 - 1.0F, 1.0F);
+                matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(45.0F));
+                Entry entry = matrixStack.peek();
+                VertexConsumer buffer = consumers.getBuffer(RenderLayers.entityTranslucent(spriteForStack.getAtlasId()));
                 float f = -3.0F;
                 float f1 = 11.0F;
-                priv_fjm(vertexconsumer, entry, 0.0F, f, f, sprite.getMinU(), sprite.getMaxV(), var5, var4, 1.0F, 0.0F, 0.0F);
-                priv_fjm(vertexconsumer, entry, 0.0F, f, f1, sprite.getMaxU(), sprite.getMaxV(), var5, var4, 1.0F, 0.0F, 0.0F);
-                priv_fjm(vertexconsumer, entry, 0.0F, f1, f1, sprite.getMaxU(), sprite.getMinV(), var5, var4, 1.0F, 0.0F, 0.0F);
-                priv_fjm(vertexconsumer, entry, 0.0F, f1, f, sprite.getMinU(), sprite.getMinV(), var5, var4, 1.0F, 0.0F, 0.0F);
-                var0.pop();
+                putVertex(buffer, entry, 0.0F, f, f, spriteForStack.getMinU(), spriteForStack.getMaxV(), var5, lightmapCoordinates, 1.0F, 0.0F, 0.0F);
+                putVertex(buffer, entry, 0.0F, f, f1, spriteForStack.getMaxU(), spriteForStack.getMaxV(), var5, lightmapCoordinates, 1.0F, 0.0F, 0.0F);
+                putVertex(buffer, entry, 0.0F, f1, f1, spriteForStack.getMaxU(), spriteForStack.getMinV(), var5, lightmapCoordinates, 1.0F, 0.0F, 0.0F);
+                putVertex(buffer, entry, 0.0F, f1, f, spriteForStack.getMinU(), spriteForStack.getMinV(), var5, lightmapCoordinates, 1.0F, 0.0F, 0.0F);
+                matrixStack.pop();
             }
         }
     }
 
-    public static void applyLimbTransform(MatrixStack var0, float[] var1, SkinnedFigure.Limb var2, boolean var3) {
-        var0.translate(0.0F, 12.0F + var1[0], 0.0F);
-        if (var2.isLeg()) {
-            var0.translate(var2.isLeft() ? 2.0F : -2.0F, 0.0F, 0.0F);
-            priv_ejm(var0, var1, var2.limbIndex());
-            var0.translate(0.0F, -6.0F, 0.0F);
+    public static void applyLimbTransform(MatrixStack matrixStack, float[] var1, SkinnedFigure.Limb rightArm, boolean var3) {
+        matrixStack.translate(0.0F, 12.0F + var1[0], 0.0F);
+        if (rightArm.isLeg()) {
+            matrixStack.translate(rightArm.isLeft() ? 2.0F : -2.0F, 0.0F, 0.0F);
+            applyLimbRotation(matrixStack, var1, rightArm.limbIndex());
+            matrixStack.translate(0.0F, -6.0F, 0.0F);
         } else {
-            var0.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(var1[2]));
-            var0.multiply(RotationAxis.POSITIVE_X.rotationDegrees(var1[1]));
-            switch (var2) {
+            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(var1[2]));
+            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(var1[1]));
+            switch (rightArm) {
                 case HEAD:
-                    var0.translate(0.0F, 12.0F, 0.0F);
-                    var0.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(var1[4]));
-                    var0.multiply(RotationAxis.POSITIVE_X.rotationDegrees(var1[3]));
-                    var0.translate(0.0F, 4.0F, 0.0F);
+                    matrixStack.translate(0.0F, 12.0F, 0.0F);
+                    matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(var1[4]));
+                    matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(var1[3]));
+                    matrixStack.translate(0.0F, 4.0F, 0.0F);
                     break;
                 case BODY:
-                    var0.translate(0.0F, 6.0F, 0.0F);
+                    matrixStack.translate(0.0F, 6.0F, 0.0F);
                     break;
                 default:
-                    float f = var2.isLeft() ? 1.0F : -1.0F;
-                    var0.translate(f * 5.0F, 10.0F, 0.0F);
-                    priv_ejm(var0, var1, var2.limbIndex());
-                    var0.translate(f * (var3 ? 0.5F : 1.0F), -4.0F, 0.0F);
+                    float f = rightArm.isLeft() ? 1.0F : -1.0F;
+                    matrixStack.translate(f * 5.0F, 10.0F, 0.0F);
+                    applyLimbRotation(matrixStack, var1, rightArm.limbIndex());
+                    matrixStack.translate(f * (var3 ? 0.5F : 1.0F), -4.0F, 0.0F);
             }
         }
     }
 
     public static void drawFragment(
-        MatrixStack var0, Immediate var1, SkinnedFigure.Data_kr var2, SkinnedFigure.Limb var3, float var4, float var5, int var6, int var7
+        MatrixStack matrixStack, Immediate consumers, SkinnedFigure.Data_kr data, SkinnedFigure.Limb rightArm, float from, float to, int lightmapCoordinates, int var7
     ) {
-        Entry entry = var0.peek();
-        int i = var3.width(var2.slim());
-        VertexConsumer vertexconsumer = var1.getBuffer(priv_vjm(var2.skin()));
-        priv_ojm(vertexconsumer, entry, i, var3.height, var3.depth, 0.0F, var3.skinU, var3.skinV, 64.0F, 64.0F, var4, var5, var7, var6);
-        priv_ojm(vertexconsumer, entry, i, var3.height, var3.depth, var3.overlayInflate, var3.overlayU, var3.overlayV, 64.0F, 64.0F, var4, var5, var7, var6);
+        Entry entry = matrixStack.peek();
+        int width = rightArm.width(data.slim());
+        VertexConsumer buffer = consumers.getBuffer(renderLayer(data.skin()));
+        drawArmorBox(buffer, entry, width, rightArm.height, rightArm.depth, 0.0F, rightArm.skinU, rightArm.skinV, 64.0F, 64.0F, from, to, var7, lightmapCoordinates);
+        drawArmorBox(buffer, entry, width, rightArm.height, rightArm.depth, rightArm.overlayInflate, rightArm.overlayU, rightArm.overlayV, 64.0F, 64.0F, from, to, var7, lightmapCoordinates);
 
-        for (SkinnedFigure.Armor skinnedfigure$armor : var2.armor().getOrDefault(var3, List.of())) {
-            VertexConsumer vertexconsumer1 = var1.getBuffer(priv_vjm(skinnedfigure$armor.texture()));
-            int j = multiply(skinnedfigure$armor.color(), var7);
-            if (var3.isLeft()) {
-                var0.push();
-                var0.scale(-1.0F, 1.0F, 1.0F);
-                priv_ojm(
-                    vertexconsumer1,
-                    var0.peek(),
-                    var3.width,
-                    var3.height,
-                    var3.depth,
-                    skinnedfigure$armor.inflate(),
-                    var3.armorU,
-                    var3.armorV,
+        for (SkinnedFigure.Armor armor : data.armor().getOrDefault(rightArm, List.of())) {
+            VertexConsumer buffer2 = consumers.getBuffer(renderLayer(armor.texture()));
+            int j = multiply(armor.color(), var7);
+            if (rightArm.isLeft()) {
+                matrixStack.push();
+                matrixStack.scale(-1.0F, 1.0F, 1.0F);
+                drawArmorBox(
+                    buffer2,
+                    matrixStack.peek(),
+                    rightArm.width,
+                    rightArm.height,
+                    rightArm.depth,
+                    armor.inflate(),
+                    rightArm.armorU,
+                    rightArm.armorV,
                     64.0F,
                     32.0F,
-                    var4,
-                    var5,
+                    from,
+                    to,
                     j,
-                    var6
+                    lightmapCoordinates
                 );
-                var0.pop();
+                matrixStack.pop();
             } else {
-                priv_ojm(
-                    vertexconsumer1,
+                drawArmorBox(
+                    buffer2,
                     entry,
-                    var3.width,
-                    var3.height,
-                    var3.depth,
-                    skinnedfigure$armor.inflate(),
-                    var3.armorU,
-                    var3.armorV,
+                    rightArm.width,
+                    rightArm.height,
+                    rightArm.depth,
+                    armor.inflate(),
+                    rightArm.armorU,
+                    rightArm.armorV,
                     64.0F,
                     32.0F,
-                    var4,
-                    var5,
+                    from,
+                    to,
                     j,
-                    var6
+                    lightmapCoordinates
                 );
             }
         }
     }
 
-    public static void drawCutCaps(VertexConsumer var0, Matrix4f var1, SkinnedFigure.Limb var2, boolean var3, float var4, float var5, int var6) {
-        float f = (var5 - var4) * (float)var2.height * 0.5F;
-        if (var4 > 0.0F) {
-            priv_ijm(var0, var1, var2, var3, -f - 0.01F, var6);
+    public static void drawCutCaps(VertexConsumer buffer, Matrix4f positionMatrix, SkinnedFigure.Limb rightArm, boolean var3, float from, float to, int alpha) {
+        float f = (to - from) * (float)rightArm.height * 0.5F;
+        if (from > 0.0F) {
+            drawLimbGlow(buffer, positionMatrix, rightArm, var3, -f - 0.01F, alpha);
         }
 
-        if (var5 < 1.0F) {
-            priv_ijm(var0, var1, var2, var3, f + 0.01F, var6);
+        if (to < 1.0F) {
+            drawLimbGlow(buffer, positionMatrix, rightArm, var3, f + 0.01F, alpha);
         }
     }
 
-    public static float verticalHalfExtent(SkinnedFigure.Limb var0, boolean var1, float var2, float var3, Matrix4f var4) {
-        float f = ((float)var0.width(var1) * 0.5F + 1.0F) * 0.0625F;
-        float f1 = (var3 - var2) * (float)var0.height * 0.5F * 0.0625F;
-        float f2 = ((float)var0.depth * 0.5F + 1.0F) * 0.0625F;
-        return f * Math.abs(var4.m01()) + f1 * Math.abs(var4.m11()) + f2 * Math.abs(var4.m21());
+    public static float verticalHalfExtent(SkinnedFigure.Limb rightArm, boolean var1, float from, float to, Matrix4f matrix) {
+        float f = ((float)rightArm.width(var1) * 0.5F + 1.0F) * 0.0625F;
+        float f1 = (to - from) * (float)rightArm.height * 0.5F * 0.0625F;
+        float f2 = ((float)rightArm.depth * 0.5F + 1.0F) * 0.0625F;
+        return f * Math.abs(matrix.m01()) + f1 * Math.abs(matrix.m11()) + f2 * Math.abs(matrix.m21());
     }
 
-    private static void priv_ojm(
-        VertexConsumer var0,
-        Entry var1,
-        int var2,
-        int var3,
-        int var4,
-        float var5,
-        int var6,
-        int var7,
+    private static void drawArmorBox(
+        VertexConsumer buffer,
+        Entry entry,
+        int width,
+        int height,
+        int depth,
+        float overlayInflate,
+        int armorU,
+        int armorV,
         float var8,
         float var9,
-        float var10,
-        float var11,
+        float from,
+        float to,
         int var12,
-        int var13
+        int lightmapCoordinates
     ) {
-        float f = (float)var2 * 0.5F + var5;
-        float f1 = (float)var4 * 0.5F + var5;
-        float f2 = (var11 - var10) * (float)var3 * 0.5F;
-        float f3 = f2 + (var11 >= 1.0F ? var5 : 0.0F);
-        float f4 = -f2 - (var10 <= 0.0F ? var5 : 0.0F);
+        float f = (float)width * 0.5F + overlayInflate;
+        float f1 = (float)depth * 0.5F + overlayInflate;
+        float f2 = (to - from) * (float)height * 0.5F;
+        float f3 = f2 + (to >= 1.0F ? overlayInflate : 0.0F);
+        float f4 = -f2 - (from <= 0.0F ? overlayInflate : 0.0F);
         float f5 = 1.0F / var8;
         float f6 = 1.0F / var9;
-        float f7 = ((float)(var7 + var4) + (1.0F - var11) * (float)var3) * f6;
-        float f8 = ((float)(var7 + var4) + (1.0F - var10) * (float)var3) * f6;
-        float f9 = (float)var6 * f5;
-        float f10 = (float)(var6 + var4) * f5;
-        float f11 = (float)(var6 + var4 + var2) * f5;
-        float f12 = (float)(var6 + var4 * 2 + var2) * f5;
-        float f13 = (float)(var6 + var4 * 2 + var2 * 2) * f5;
-        priv_gjm(var0, var1, -f, f3, f1, f, f3, f1, f, f4, f1, -f, f4, f1, f10, f7, f11, f8, var12, var13, 0.0F, 0.0F, 1.0F);
-        priv_gjm(var0, var1, -f, f3, -f1, -f, f3, f1, -f, f4, f1, -f, f4, -f1, f9, f7, f10, f8, var12, var13, -1.0F, 0.0F, 0.0F);
-        priv_gjm(var0, var1, f, f3, f1, f, f3, -f1, f, f4, -f1, f, f4, f1, f11, f7, f12, f8, var12, var13, 1.0F, 0.0F, 0.0F);
-        priv_gjm(var0, var1, f, f3, -f1, -f, f3, -f1, -f, f4, -f1, f, f4, -f1, f12, f7, f13, f8, var12, var13, 0.0F, 0.0F, -1.0F);
-        float f14 = (float)var7 * f6;
-        float f15 = (float)(var7 + var4) * f6;
-        if (var11 >= 1.0F) {
-            priv_gjm(var0, var1, -f, f3, -f1, f, f3, -f1, f, f3, f1, -f, f3, f1, f10, f14, f11, f15, var12, var13, 0.0F, 1.0F, 0.0F);
+        float minV = ((float)(armorV + depth) + (1.0F - to) * (float)height) * f6;
+        float minV2 = ((float)(armorV + depth) + (1.0F - from) * (float)height) * f6;
+        float minU = (float)armorU * f5;
+        float minU2 = (float)(armorU + depth) * f5;
+        float minU3 = (float)(armorU + depth + width) * f5;
+        float minU4 = (float)(armorU + depth * 2 + width) * f5;
+        float minU5 = (float)(armorU + depth * 2 + width * 2) * f5;
+        drawArmorQuad(buffer, entry, -f, f3, f1, f, f3, f1, f, f4, f1, -f, f4, f1, minU2, minV, minU3, minV2, var12, lightmapCoordinates, 0.0F, 0.0F, 1.0F);
+        drawArmorQuad(buffer, entry, -f, f3, -f1, -f, f3, f1, -f, f4, f1, -f, f4, -f1, minU, minV, minU2, minV2, var12, lightmapCoordinates, -1.0F, 0.0F, 0.0F);
+        drawArmorQuad(buffer, entry, f, f3, f1, f, f3, -f1, f, f4, -f1, f, f4, f1, minU3, minV, minU4, minV2, var12, lightmapCoordinates, 1.0F, 0.0F, 0.0F);
+        drawArmorQuad(buffer, entry, f, f3, -f1, -f, f3, -f1, -f, f4, -f1, f, f4, -f1, minU4, minV, minU5, minV2, var12, lightmapCoordinates, 0.0F, 0.0F, -1.0F);
+        float minV3 = (float)armorV * f6;
+        float minV4 = (float)(armorV + depth) * f6;
+        if (to >= 1.0F) {
+            drawArmorQuad(buffer, entry, -f, f3, -f1, f, f3, -f1, f, f3, f1, -f, f3, f1, minU2, minV3, minU3, minV4, var12, lightmapCoordinates, 0.0F, 1.0F, 0.0F);
         }
 
-        if (var10 <= 0.0F) {
-            priv_gjm(
-                var0,
-                var1,
+        if (from <= 0.0F) {
+            drawArmorQuad(
+                buffer,
+                entry,
                 -f,
                 f4,
                 -f1,
@@ -236,12 +236,12 @@ public final class SkinnedFigure implements IMinecraft {
                 -f,
                 f4,
                 f1,
-                f11,
-                f14,
-                (float)(var6 + var4 + var2 * 2) * f5,
-                f15,
+                minU3,
+                minV3,
+                (float)(armorU + depth + width * 2) * f5,
+                minV4,
                 var12,
-                var13,
+                lightmapCoordinates,
                 0.0F,
                 -1.0F,
                 0.0F
@@ -259,16 +259,16 @@ public final class SkinnedFigure implements IMinecraft {
         return afloat;
     }
 
-    private static void priv_ujm(VertexConsumer var0, Matrix4f var1, float var2, float var3, float var4, float var5, float var6, int var7) {
-        var0.vertex(var1, var2, var3, var4).color(var7);
-        var0.vertex(var1, var5, var3, var4).color(var7);
-        var0.vertex(var1, var5, var3, var6).color(var7);
-        var0.vertex(var1, var2, var3, var6).color(var7);
+    private static void drawQuad(VertexConsumer buffer, Matrix4f positionMatrix, float var2, float var3, float var4, float var5, float halfDepth, int var7) {
+        buffer.vertex(positionMatrix, var2, var3, var4).color(var7);
+        buffer.vertex(positionMatrix, var5, var3, var4).color(var7);
+        buffer.vertex(positionMatrix, var5, var3, halfDepth).color(var7);
+        buffer.vertex(positionMatrix, var2, var3, halfDepth).color(var7);
     }
 
-    private static void priv_gjm(
-        VertexConsumer var0,
-        Entry var1,
+    private static void drawArmorQuad(
+        VertexConsumer buffer,
+        Entry entry,
         float var2,
         float var3,
         float var4,
@@ -281,56 +281,56 @@ public final class SkinnedFigure implements IMinecraft {
         float var11,
         float var12,
         float var13,
-        float var14,
-        float var15,
-        float var16,
-        float var17,
+        float minU,
+        float minV,
+        float minU2,
+        float minV2,
         int var18,
-        int var19,
+        int lightmapCoordinates,
         float var20,
         float var21,
         float var22
     ) {
-        priv_fjm(var0, var1, var2, var3, var4, var14, var15, var18, var19, var20, var21, var22);
-        priv_fjm(var0, var1, var5, var6, var7, var16, var15, var18, var19, var20, var21, var22);
-        priv_fjm(var0, var1, var8, var9, var10, var16, var17, var18, var19, var20, var21, var22);
-        priv_fjm(var0, var1, var11, var12, var13, var14, var17, var18, var19, var20, var21, var22);
+        putVertex(buffer, entry, var2, var3, var4, minU, minV, var18, lightmapCoordinates, var20, var21, var22);
+        putVertex(buffer, entry, var5, var6, var7, minU2, minV, var18, lightmapCoordinates, var20, var21, var22);
+        putVertex(buffer, entry, var8, var9, var10, minU2, minV2, var18, lightmapCoordinates, var20, var21, var22);
+        putVertex(buffer, entry, var11, var12, var13, minU, minV2, var18, lightmapCoordinates, var20, var21, var22);
     }
 
-    private static RenderLayer priv_vjm(Identifier var0) {
-        return RenderLayers.entityTranslucent(var0);
+    private static RenderLayer renderLayer(Identifier id) {
+        return RenderLayers.entityTranslucent(id);
     }
 
-    private static void priv_ijm(VertexConsumer var0, Matrix4f var1, SkinnedFigure.Limb var2, boolean var3, float var4, int var5) {
-        float f = (float)var2.width(var3) * 0.5F;
-        float f1 = (float)var2.depth * 0.5F;
-        priv_ujm(var0, var1, -f, var4, -f1, f, f1, withAlpha(-10876406, var5));
-        priv_ujm(var0, var1, -f * 0.8F, var4 + Math.signum(var4) * 0.02F, -f1 * 0.8F, f * 0.8F, f1 * 0.8F, withAlpha(-7465964, var5));
-        float f2 = var2 == SkinnedFigure.Limb.BODY ? 0.9F : 0.75F;
-        float f3 = var2 == SkinnedFigure.Limb.BODY ? -f1 * 0.55F : 0.0F;
-        priv_ujm(var0, var1, -f2, var4 + Math.signum(var4) * 0.04F, f3 - f2, f2, f3 + f2, withAlpha(-1450037, var5));
+    private static void drawLimbGlow(VertexConsumer buffer, Matrix4f positionMatrix, SkinnedFigure.Limb rightArm, boolean var3, float var4, int alpha) {
+        float f = (float)rightArm.width(var3) * 0.5F;
+        float halfDepth = (float)rightArm.depth * 0.5F;
+        drawQuad(buffer, positionMatrix, -f, var4, -halfDepth, f, halfDepth, withAlpha(-10876406, alpha));
+        drawQuad(buffer, positionMatrix, -f * 0.8F, var4 + Math.signum(var4) * 0.02F, -halfDepth * 0.8F, f * 0.8F, halfDepth * 0.8F, withAlpha(-7465964, alpha));
+        float f2 = rightArm == SkinnedFigure.Limb.BODY ? 0.9F : 0.75F;
+        float f3 = rightArm == SkinnedFigure.Limb.BODY ? -halfDepth * 0.55F : 0.0F;
+        drawQuad(buffer, positionMatrix, -f2, var4 + Math.signum(var4) * 0.04F, f3 - f2, f2, f3 + f2, withAlpha(-1450037, alpha));
     }
 
-    private static void priv_ejm(MatrixStack var0, float[] var1, int var2) {
-        int i = 5 + var2 * 3;
-        var0.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(var1[i + 2]));
-        var0.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(var1[i + 1]));
-        var0.multiply(RotationAxis.POSITIVE_X.rotationDegrees(var1[i]));
+    private static void applyLimbRotation(MatrixStack matrixStack, float[] var1, int limbIndex) {
+        int i = 5 + limbIndex * 3;
+        matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(var1[i + 2]));
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(var1[i + 1]));
+        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(var1[i]));
     }
 
-    private static void priv_fjm(
-        VertexConsumer var0, Entry var1, float var2, float var3, float var4, float var5, float var6, int var7, int var8, float var9, float var10, float var11
+    private static void putVertex(
+        VertexConsumer buffer, Entry entry, float var2, float var3, float var4, float minU, float minV, int var7, int lightmapCoordinates, float var9, float var10, float var11
     ) {
-        var0.vertex(var1, var2, var3, var4)
+        buffer.vertex(entry, var2, var3, var4)
             .color(var7)
-            .texture(var5, var6)
+            .texture(minU, minV)
             .overlay(OverlayTexture.DEFAULT_UV)
-            .light(var8)
-            .normal(var1, var9, var10, var11);
+            .light(lightmapCoordinates)
+            .normal(entry, var9, var10, var11);
     }
 
-    public static int withAlpha(int var0, int var1) {
-        return var0 & 16777215 | Math.max(0, Math.min(255, var1)) << 24;
+    public static int withAlpha(int color, int alpha) {
+        return color & 16777215 | Math.max(0, Math.min(255, alpha)) << 24;
     }
 
     @Environment(EnvType.CLIENT)
@@ -341,54 +341,54 @@ public final class SkinnedFigure implements IMinecraft {
     public static record Data_kr(
         Identifier skin, boolean slim, Map<SkinnedFigure.Limb, List<SkinnedFigure.Armor>> armor, ItemStack mainHand, ItemStack offHand
     ) {
-        public static SkinnedFigure.Data_kr of(LivingEntity var0, boolean var1) {
-            SkinTextures skintextures = var0 instanceof AbstractClientPlayerEntity abstractclientplayerentity
-                ? abstractclientplayerentity.getSkin()
+        public static SkinnedFigure.Data_kr of(LivingEntity player, boolean var1) {
+            SkinTextures skinTextures = player instanceof AbstractClientPlayerEntity player2
+                ? player2.getSkin()
                 : DefaultSkinHelper.getSteve();
-            EnumMap enummap = new EnumMap<>(SkinnedFigure.Limb.class);
-            priv_djm(
-                enummap,
-                var0.getEquippedStack(EquipmentSlot.LEGS),
+            EnumMap armor = new EnumMap<>(SkinnedFigure.Limb.class);
+            addArmor(
+                armor,
+                player.getEquippedStack(EquipmentSlot.LEGS),
                 "humanoid_leggings",
                 0.5F,
                 SkinnedFigure.Limb.BODY,
                 SkinnedFigure.Limb.RIGHT_LEG,
                 SkinnedFigure.Limb.LEFT_LEG
             );
-            priv_djm(enummap, var0.getEquippedStack(EquipmentSlot.FEET), "humanoid", 1.0F, SkinnedFigure.Limb.RIGHT_LEG, SkinnedFigure.Limb.LEFT_LEG);
-            priv_djm(
-                enummap,
-                var0.getEquippedStack(EquipmentSlot.CHEST),
+            addArmor(armor, player.getEquippedStack(EquipmentSlot.FEET), "humanoid", 1.0F, SkinnedFigure.Limb.RIGHT_LEG, SkinnedFigure.Limb.LEFT_LEG);
+            addArmor(
+                armor,
+                player.getEquippedStack(EquipmentSlot.CHEST),
                 "humanoid",
                 1.0F,
                 SkinnedFigure.Limb.BODY,
                 SkinnedFigure.Limb.RIGHT_ARM,
                 SkinnedFigure.Limb.LEFT_ARM
             );
-            priv_djm(enummap, var0.getEquippedStack(EquipmentSlot.HEAD), "humanoid", 1.0F, SkinnedFigure.Limb.HEAD);
+            addArmor(armor, player.getEquippedStack(EquipmentSlot.HEAD), "humanoid", 1.0F, SkinnedFigure.Limb.HEAD);
             return new SkinnedFigure.Data_kr(
-                skintextures.body().texturePath(),
-                skintextures.model() == PlayerSkinType.SLIM,
-                enummap,
-                var1 ? var0.getMainHandStack().copy() : ItemStack.EMPTY,
-                var0.getOffHandStack().copy()
+                skinTextures.body().texturePath(),
+                skinTextures.model() == PlayerSkinType.SLIM,
+                armor,
+                var1 ? player.getMainHandStack().copy() : ItemStack.EMPTY,
+                player.getOffHandStack().copy()
             );
         }
 
-        private static void priv_djm(
-            Map<SkinnedFigure.Limb, List<SkinnedFigure.Armor>> var0, ItemStack var1, String var2, float var3, SkinnedFigure.Limb... var4
+        private static void addArmor(
+            Map<SkinnedFigure.Limb, List<SkinnedFigure.Armor>> armor, ItemStack equippedStack, String text, float inflate, SkinnedFigure.Limb... limbs
         ) {
-            EquippableComponent equippablecomponent = (EquippableComponent)var1.get(DataComponentTypes.EQUIPPABLE);
-            if (equippablecomponent != null && !equippablecomponent.assetId().isEmpty()) {
-                Identifier identifier = ((RegistryKey)equippablecomponent.assetId().get()).getValue();
-                Identifier identifier1 = Identifier.of(
-                    identifier.getNamespace(), "textures/entity/equipment/" + var2 + "/" + identifier.getPath() + ".png"
+            EquippableComponent equippableComponent = (EquippableComponent)equippedStack.get(DataComponentTypes.EQUIPPABLE);
+            if (equippableComponent != null && !equippableComponent.assetId().isEmpty()) {
+                Identifier id = ((RegistryKey)equippableComponent.assetId().get()).getValue();
+                Identifier texture = Identifier.of(
+                    id.getNamespace(), "textures/entity/equipment/" + text + "/" + id.getPath() + ".png"
                 );
-                if (!IMinecraft.mc.getResourceManager().getResource(identifier1).isEmpty()) {
-                    int i = identifier.getPath().equals("leather") ? DyedColorComponent.getColor(var1, -6265536) | 0xFF000000 : -1;
+                if (!IMinecraft.mc.getResourceManager().getResource(texture).isEmpty()) {
+                    int color = id.getPath().equals("leather") ? DyedColorComponent.getColor(equippedStack, -6265536) | 0xFF000000 : -1;
 
-                    for (SkinnedFigure.Limb skinnedfigure$limb : var4) {
-                        var0.computeIfAbsent(skinnedfigure$limb, var0x -> new ArrayList<>()).add(new SkinnedFigure.Armor(identifier1, i, var3));
+                    for (SkinnedFigure.Limb limb : limbs) {
+                        armor.computeIfAbsent(limb, limb2 -> new ArrayList<>()).add(new SkinnedFigure.Armor(texture, color, inflate));
                     }
                 }
             }
@@ -415,17 +415,17 @@ public final class SkinnedFigure implements IMinecraft {
         public final int armorU;
         public final int armorV;
 
-        private Limb(int var3, int var4, int var5, int var6, int var7, int var8, int var9, float var10, int var11, int var12) {
-            this.width = var3;
-            this.height = var4;
-            this.depth = var5;
-            this.skinU = var6;
-            this.skinV = var7;
-            this.overlayU = var8;
-            this.overlayV = var9;
-            this.overlayInflate = var10;
-            this.armorU = var11;
-            this.armorV = var12;
+        private Limb(int width, int height, int depth, int skinU, int skinV, int overlayU, int overlayV, float overlayInflate, int armorU, int armorV) {
+            this.width = width;
+            this.height = height;
+            this.depth = depth;
+            this.skinU = skinU;
+            this.skinV = skinV;
+            this.overlayU = overlayU;
+            this.overlayV = overlayV;
+            this.overlayInflate = overlayInflate;
+            this.armorU = armorU;
+            this.armorV = armorV;
         }
 
         public int width(boolean var1) {

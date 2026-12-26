@@ -9,24 +9,24 @@ public class LookEvent extends CancellableEvent {
     public double yaw;
     public double pitch;
 
-    public LookEvent(double var1, double var3) {
-        this.yaw = var1;
-        this.pitch = var3;
+    public LookEvent(double yaw, double pitch) {
+        this.yaw = yaw;
+        this.pitch = pitch;
     }
 
     public double getYaw() {
         return this.yaw;
     }
 
-    public void setYaw(double var1) {
-        this.yaw = var1;
+    public void setYaw(double yaw) {
+        this.yaw = yaw;
     }
 
     public double getPitch() {
         return this.pitch;
     }
 
-    public void setPitch(double var1) {
-        this.pitch = var1;
+    public void setPitch(double pitch) {
+        this.pitch = pitch;
     }
 }

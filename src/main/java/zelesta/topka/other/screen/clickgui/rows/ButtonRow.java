@@ -18,89 +18,89 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class ButtonRow extends SettingRow {
-    private final ImageModeSetting imageModeSetting;
-    private final Map<BooleanSetting, Spring> map = new IdentityHashMap<>();
+    private final ImageModeSetting setting3;
     private final Map<BooleanSetting, Spring> map2 = new IdentityHashMap<>();
-    private final List<float[]> list = new ArrayList<>();
+    private final Map<BooleanSetting, Spring> map3 = new IdentityHashMap<>();
+    private final List<float[]> list2 = new ArrayList<>();
 
-    public ButtonRow(ImageModeSetting var1) {
-        super(var1);
-        this.imageModeSetting = var1;
+    public ButtonRow(ImageModeSetting setting) {
+        super(setting);
+        this.setting3 = setting;
     }
 
     @Override
-    public float render(float var1, float var2, float var3, float var4, float var5, float var6, float var7, boolean var8) {
-        this.lastX = var1;
-        this.lastY = var2;
-        this.lastWidth = var3;
-        float f = var7;
-        float f1 = 14.0F * var7;
-        ScrollBar.label(FontRegistry.sf_medium, this.imageModeSetting.getName(), var1, var2 + 6.5F * var7, 8.6F * var7, var3, ScrollBar.tint(-1107296257, var6));
-        ArrayList arraylist = new ArrayList<>(this.imageModeSetting.getValues());
-        int i = Math.max(1, this.imageModeSetting.columns());
-        float f2 = 4.0F * var7;
-        float f3 = (var3 - (float)(i - 1) * f2) / (float)i;
-        boolean flag = this.imageModeSetting.image(0) != null;
-        float f4 = flag ? f3 : 15.4F * var7;
-        this.list.clear();
+    public float render(float x, float lastY, float lastWidth, float x2, float y, float a, float scale, boolean var8) {
+        this.lastX = x;
+        this.lastY = lastY;
+        this.lastWidth = lastWidth;
+        float scale2 = scale;
+        float f1 = 14.0F * scale;
+        ScrollBar.label(FontRegistry.sf_medium, this.setting3.getName(), x, lastY + 6.5F * scale, 8.6F * scale, lastWidth, ScrollBar.tint(-1107296257, a));
+        ArrayList list = new ArrayList<>(this.setting3.getValues());
+        int columns = Math.max(1, this.setting3.columns());
+        float f2 = 4.0F * scale;
+        float width = (lastWidth - (float)(columns - 1) * f2) / (float)columns;
+        boolean flag = this.setting3.image(0) != null;
+        float height = flag ? width : 15.4F * scale;
+        this.list2.clear();
 
-        for (int j = 0; j < arraylist.size(); j++) {
-            BooleanSetting booleansetting = (BooleanSetting)arraylist.get(j);
-            float f5 = var1 + (float)(j % i) * (f3 + f2);
-            float f6 = var2 + f1 + (float)(j / i) * (f4 + f2);
-            this.list.add(new float[]{f5, f6, f3, f4});
-            boolean flag1 = booleansetting.rawValue();
-            float f7 = priv_vqw(this.map, booleansetting, flag1);
-            float f8 = priv_vqw(this.map2, booleansetting, MathHelper2.isHovered(var4, var5, f5, f6, f3, f4));
-            int k = ScrollBar.mix(ScrollBar.mix(285212671, 536870911, f8), 402653183, f7);
-            int l = ScrollBar.mix(352321535, 1040187391, f7);
-            ScrollBar.card(f5, f6, f3, f4, k, l, f, var6);
-            Identifier identifier = this.imageModeSetting.image(j);
-            if (identifier != null) {
-                float f9 = 3.0F * f;
-                float f10 = f3 - 2.0F * f9;
-                float f11 = f4 - 2.0F * f9;
-                float f12 = this.imageModeSetting.aspect(j);
-                float f13 = f12 >= 1.0F ? f10 : f11 * f12;
-                float f14 = f12 >= 1.0F ? f10 / f12 : f11;
-                float f15 = 0.55F + 0.45F * Math.max(f7, f8);
+        for (int j = 0; j < list.size(); j++) {
+            BooleanSetting booleanSetting = (BooleanSetting)list.get(j);
+            float x3 = x + (float)(j % columns) * (width + f2);
+            float y2 = lastY + f1 + (float)(j / columns) * (height + f2);
+            this.list2.add(new float[]{x3, y2, width, height});
+            boolean rawValue = booleanSetting.rawValue();
+            float progress = switchProgress(this.map2, booleanSetting, rawValue);
+            float progress2 = switchProgress(this.map3, booleanSetting, MathHelper2.isHovered(x2, y, x3, y2, width, height));
+            int fill = ScrollBar.mix(ScrollBar.mix(285212671, 536870911, progress2), 402653183, progress);
+            int outline = ScrollBar.mix(352321535, 1040187391, progress);
+            ScrollBar.card(x3, y2, width, height, fill, outline, scale2, a);
+            Identifier texture = this.setting3.image(j);
+            if (texture != null) {
+                float f9 = 3.0F * scale2;
+                float f10 = width - 2.0F * f9;
+                float f11 = height - 2.0F * f9;
+                float f12 = this.setting3.aspect(j);
+                float width2 = f12 >= 1.0F ? f10 : f11 * f12;
+                float height2 = f12 >= 1.0F ? f10 / f12 : f11;
+                float f15 = 0.55F + 0.45F * Math.max(progress, progress2);
                 int i1 = Math.round(255.0F * f15);
-                Draw.texture(identifier, f5 + (f3 - f13) / 2.0F, f6 + (f4 - f14) / 2.0F, f13, f14, ScrollBar.tint(0xFF000000 | i1 << 16 | i1 << 8 | i1, var6));
-                if (f7 > 0.01F) {
-                    float f16 = 7.0F * f;
-                    ScrollBar.checkbox(f5 + f3 - f16 - 2.5F * f, f6 + 2.5F * f, f16, f7, 0.0F, f, var6);
+                Draw.texture(texture, x3 + (width - width2) / 2.0F, y2 + (height - height2) / 2.0F, width2, height2, ScrollBar.tint(0xFF000000 | i1 << 16 | i1 << 8 | i1, a));
+                if (progress > 0.01F) {
+                    float width3 = 7.0F * scale2;
+                    ScrollBar.checkbox(x3 + width - width3 - 2.5F * scale2, y2 + 2.5F * scale2, width3, progress, 0.0F, scale2, a);
                 }
             } else {
                 ScrollBar.center(
                     FontRegistry.sf_medium,
-                    FontRegistry.sf_medium.fit(booleansetting.getName(), 8.0F * f, f3 - 8.0F * f),
-                    f5 + f3 / 2.0F,
-                    f6 + f4 / 2.0F,
-                    8.0F * f,
-                    ScrollBar.tint(ScrollBar.mix(-1107296257, -1, Math.max(f7, f8 * 0.6F)), var6)
+                    FontRegistry.sf_medium.fit(booleanSetting.getName(), 8.0F * scale2, width - 8.0F * scale2),
+                    x3 + width / 2.0F,
+                    y2 + height / 2.0F,
+                    8.0F * scale2,
+                    ScrollBar.tint(ScrollBar.mix(-1107296257, -1, Math.max(progress, progress2 * 0.6F)), a)
                 );
             }
         }
 
-        int j1 = (arraylist.size() + i - 1) / i;
-        this.lastHeight = f1 + (float)j1 * f4 + (float)Math.max(0, j1 - 1) * f2 + 3.0F * var7;
+        int j1 = (list.size() + columns - 1) / columns;
+        this.lastHeight = f1 + (float)j1 * height + (float)Math.max(0, j1 - 1) * f2 + 3.0F * scale;
         return this.lastHeight;
     }
 
     @Override
-    public boolean mouseClicked(float var1, float var2, int var3, float var4) {
+    public boolean mouseClicked(float x, float y, int var3, float scale) {
         if (var3 != 0) {
             return false;
         } else {
-            ArrayList arraylist = new ArrayList<>(this.imageModeSetting.getValues());
+            ArrayList list = new ArrayList<>(this.setting3.getValues());
 
-            for (int i = 0; i < this.list.size() && i < arraylist.size(); i++) {
-                float[] afloat = this.list.get(i);
-                if (MathHelper2.isHovered(var1, var2, afloat[0], afloat[1], afloat[2], afloat[3])) {
-                    BooleanSetting booleansetting = (BooleanSetting)arraylist.get(i);
-                    boolean flag = !booleansetting.rawValue();
-                    booleansetting.set(flag);
-                    UiSoundPlayer.toggle(flag);
+            for (int i = 0; i < this.list2.size() && i < list.size(); i++) {
+                float[] afloat = this.list2.get(i);
+                if (MathHelper2.isHovered(x, y, afloat[0], afloat[1], afloat[2], afloat[3])) {
+                    BooleanSetting booleanSetting = (BooleanSetting)list.get(i);
+                    boolean red = !booleanSetting.rawValue();
+                    booleanSetting.set(red);
+                    UiSoundPlayer.toggle(red);
                     return true;
                 }
             }
@@ -109,7 +109,7 @@ public final class ButtonRow extends SettingRow {
         }
     }
 
-    private static float priv_vqw(Map<BooleanSetting, Spring> var0, BooleanSetting var1, boolean var2) {
-        return Math.clamp(var0.computeIfAbsent(var1, var1x -> new Spring(var2 ? 1.0 : 0.0, 0.3, 1.0)).setOwner(var2 ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
+    private static float switchProgress(Map<BooleanSetting, Spring> map, BooleanSetting booleanSetting, boolean rawValue) {
+        return Math.clamp(map.computeIfAbsent(booleanSetting, booleanSetting2 -> new Spring(rawValue ? 1.0 : 0.0, 0.3, 1.0)).setOwner(rawValue ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
     }
 }

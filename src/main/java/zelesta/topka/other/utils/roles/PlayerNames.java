@@ -38,61 +38,61 @@ public final class PlayerNames {
         this.listed = 0;
     }
 
-    public void read(MinecraftClient var1, boolean var2, boolean var3) {
-        ClientPlayNetworkHandler clientplaynetworkhandler = var1.getNetworkHandler();
-        if (clientplaynetworkhandler != null && var1.player != null) {
-            UUID uuid = var1.player.getUuid();
-            Collection collection = clientplaynetworkhandler.getListedPlayerListEntries();
-            ArrayList arraylist = new ArrayList();
-            ArrayList arraylist1 = new ArrayList();
-            int i = 0;
-            int j = 0;
+    public void read(MinecraftClient client, boolean media, boolean staff) {
+        ClientPlayNetworkHandler networkHandler = client.getNetworkHandler();
+        if (networkHandler != null && client.player != null) {
+            UUID uuid = client.player.getUuid();
+            Collection listedPlayerListEntries = networkHandler.getListedPlayerListEntries();
+            ArrayList list = new ArrayList();
+            ArrayList list2 = new ArrayList();
+            int entries = 0;
+            int listed = 0;
             int k = 0;
 
-            for (PlayerListEntry playerlistentry : clientplaynetworkhandler.getPlayerList()) {
-                UUID uuid1 = playerlistentry.getProfile().id();
-                if (uuid1 != null && !uuid1.equals(uuid)) {
-                    i++;
-                    j += collection.contains(playerlistentry) ? 1 : 0;
-                    PlayerNames.Data_cl playernames$data_cl = this.priv_btb(uuid1, playerlistentry);
-                    if ((playernames$data_cl.media() || playernames$data_cl.staff() != null) && playerlistentry.getGameMode() != GameMode.SPECTATOR) {
-                        arraylist.add(playerlistentry);
-                        arraylist1.add(playernames$data_cl);
-                        k += playernames$data_cl.staff() != null && playernames$data_cl.staff().iconOnly() ? 1 : 0;
+            for (PlayerListEntry playerListEntry : networkHandler.getPlayerList()) {
+                UUID uuid2 = playerListEntry.getProfile().id();
+                if (uuid2 != null && !uuid2.equals(uuid)) {
+                    entries++;
+                    listed += listedPlayerListEntries.contains(playerListEntry) ? 1 : 0;
+                    PlayerNames.Data_cl data = this.readEntry(uuid2, playerListEntry);
+                    if ((data.media() || data.staff() != null) && playerListEntry.getGameMode() != GameMode.SPECTATOR) {
+                        list.add(playerListEntry);
+                        list2.add(data);
+                        k += data.staff() != null && data.staff().iconOnly() ? 1 : 0;
                     }
                 }
             }
 
-            if (this.map.size() > i) {
-                HashSet hashset = new HashSet();
+            if (this.map.size() > entries) {
+                HashSet set = new HashSet();
 
-                for (PlayerListEntry playerlistentry1 : clientplaynetworkhandler.getPlayerList()) {
-                    hashset.add(playerlistentry1.getProfile().id());
+                for (PlayerListEntry playerListEntry : networkHandler.getPlayerList()) {
+                    set.add(playerListEntry.getProfile().id());
                 }
 
-                this.map.keySet().retainAll(hashset);
+                this.map.keySet().retainAll(set);
             }
 
-            boolean flag1 = (float)k <= Math.max(6.0F, (float)i * 0.3F);
-            ArrayList arraylist2 = new ArrayList();
-            int i1 = 0;
-            int j1 = 0;
+            boolean flag1 = (float)k <= Math.max(6.0F, (float)entries * 0.3F);
+            ArrayList names = new ArrayList();
+            int media2 = 0;
+            int staff2 = 0;
 
-            for (int l = 0; l < arraylist.size(); l++) {
-                PlayerNames.Data_cl playernames$data_cl1 = (PlayerNames.Data_cl)arraylist1.get(l);
-                boolean flag = playernames$data_cl1.staff() != null && (flag1 || !playernames$data_cl1.staff().iconOnly());
-                i1 += playernames$data_cl1.media() ? 1 : 0;
-                j1 += flag ? 1 : 0;
-                if (var2 && playernames$data_cl1.media() || var3 && flag) {
-                    arraylist2.add(((PlayerListEntry)arraylist.get(l)).getProfile().name());
+            for (int l = 0; l < list.size(); l++) {
+                PlayerNames.Data_cl data = (PlayerNames.Data_cl)list2.get(l);
+                boolean flag = data.staff() != null && (flag1 || !data.staff().iconOnly());
+                media2 += data.media() ? 1 : 0;
+                staff2 += flag ? 1 : 0;
+                if (media && data.media() || staff && flag) {
+                    names.add(((PlayerListEntry)list.get(l)).getProfile().name());
                 }
             }
 
-            this.names = arraylist2;
-            this.media = i1;
-            this.staff = j1;
-            this.entries = i;
-            this.listed = j;
+            this.names = names;
+            this.media = media2;
+            this.staff = staff2;
+            this.entries = entries;
+            this.listed = listed;
         } else {
             this.clear();
         }
@@ -106,27 +106,27 @@ public final class PlayerNames {
         return this.names;
     }
 
-    private PlayerNames.Data_cl priv_btb(UUID var1, PlayerListEntry var2) {
-        Text text = var2.getDisplayName();
-        Team team = var2.getScoreboardTeam();
-        Text text1 = team == null ? null : team.getPrefix();
-        Text text2 = team == null ? null : team.getSuffix();
-        PlayerNames.Data_cl playernames$data_cl = this.map.get(var1);
-        if (playernames$data_cl != null
-            && playernames$data_cl.display() == text
-            && playernames$data_cl.team() == team
-            && playernames$data_cl.prefix() == text1
-            && playernames$data_cl.suffix() == text2) {
-            return playernames$data_cl;
+    private PlayerNames.Data_cl readEntry(UUID uuid, PlayerListEntry playerListEntry) {
+        Text displayName = playerListEntry.getDisplayName();
+        Team scoreboardTeam = playerListEntry.getScoreboardTeam();
+        Text prefix = scoreboardTeam == null ? null : scoreboardTeam.getPrefix();
+        Text suffix = scoreboardTeam == null ? null : scoreboardTeam.getSuffix();
+        PlayerNames.Data_cl data = this.map.get(uuid);
+        if (data != null
+            && data.display() == displayName
+            && data.team() == scoreboardTeam
+            && data.prefix() == prefix
+            && data.suffix() == suffix) {
+            return data;
         } else {
-            String s = var2.getProfile().name();
-            String s1 = team == null ? null : team.getName();
-            boolean flag = isRealPlayer(var2.getProfile());
-            PlayerNames.Data_cl playernames$data_cl1 = new PlayerNames.Data_cl(
-                text, team, text1, text2, flag && StaffRanks.media(s, text, text1, s1), flag ? StaffRanks.classify(s, text, text1, text2, s1, STAR_RANK) : null
+            String s = playerListEntry.getProfile().name();
+            String name = scoreboardTeam == null ? null : scoreboardTeam.getName();
+            boolean isRealPlayer = isRealPlayer(playerListEntry.getProfile());
+            PlayerNames.Data_cl data2 = new PlayerNames.Data_cl(
+                displayName, scoreboardTeam, prefix, suffix, isRealPlayer && StaffRanks.media(s, displayName, prefix, name), isRealPlayer ? StaffRanks.classify(s, displayName, prefix, suffix, name, STAR_RANK) : null
             );
-            this.map.put(var1, playernames$data_cl1);
-            return playernames$data_cl1;
+            this.map.put(uuid, data2);
+            return data2;
         }
     }
 
@@ -142,8 +142,8 @@ public final class PlayerNames {
         return this.media;
     }
 
-    public static boolean isRealPlayer(GameProfile var0) {
-        return var0 != null && var0.id() != null && var0.id().version() != 2 && var0.name() != null && PATTERN.matcher(var0.name()).matches();
+    public static boolean isRealPlayer(GameProfile profile) {
+        return profile != null && profile.id() != null && profile.id().version() != 2 && profile.name() != null && PATTERN.matcher(profile.name()).matches();
     }
 
     @Environment(EnvType.CLIENT)

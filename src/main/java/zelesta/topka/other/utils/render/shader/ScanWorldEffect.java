@@ -20,10 +20,10 @@ public final class ScanWorldEffect {
     private static ScanWorldEffect scanWorldEffect;
     private final MinecraftClient minecraftClient = MinecraftClient.getInstance();
     private final ScanWorldRenderer scanWorldRenderer = new ScanWorldRenderer();
-    private GpuTexture gpuTexture;
-    private GpuTextureView gpuTextureView;
-    private int intValue;
-    private int intValue2;
+    private GpuTexture texture;
+    private GpuTextureView textureView;
+    private int textureWidth;
+    private int textureHeight;
     private static final int INT_VALUE = 12;
     private final List<ScanWorldEffect.Data_mv> list = new CopyOnWriteArrayList<>();
     private float duration = 2.5F;
@@ -47,36 +47,36 @@ public final class ScanWorldEffect {
     }
 
     public void close() {
-        this.priv_tsy();
+        this.closeTexture();
         this.scanWorldRenderer.close();
         this.list.clear();
     }
 
-    public void render(Matrix4f var1, Matrix4f var2) {
+    public void render(Matrix4f positionMatrix, Matrix4f projectionMatrix) {
         if (!this.list.isEmpty()) {
-            long i = System.currentTimeMillis();
-            float f = Math.max(this.duration, 0.001F);
-            this.list.removeIf(var3x -> (float)(i - var3x.startTime()) / 1000.0F > f);
+            long now = System.currentTimeMillis();
+            float duration = Math.max(this.duration, 0.001F);
+            this.list.removeIf(data -> (float)(now - data.startTime()) / 1000.0F > duration);
             if (!this.list.isEmpty()) {
                 Framebuffer framebuffer = this.minecraftClient.getFramebuffer();
                 if (framebuffer != null && framebuffer.getDepthAttachment() != null && framebuffer.getColorAttachmentView() != null) {
-                    int j = framebuffer.textureWidth;
-                    int k = framebuffer.textureHeight;
-                    this.priv_bsy(j, k);
-                    CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-                    commandencoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.gpuTexture, 0, 0, 0, 0, 0, j, k);
-                    Matrix4f matrix4f = new Matrix4f(var1).invert();
-                    Matrix4f matrix4f1 = new Matrix4f(var2).invert();
-                    Vec3d vec3d = this.minecraftClient.gameRenderer.getCamera().getCameraPos();
-                    float f1 = 1.0F - Math.max(0.01F, Math.min(this.fadeOutPortion, 0.95F));
+                    int textureWidth = framebuffer.textureWidth;
+                    int textureHeight = framebuffer.textureHeight;
+                    this.ensureTexture(textureWidth, textureHeight);
+                    CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                    commandEncoder.copyTextureToTexture(framebuffer.getDepthAttachment(), this.texture, 0, 0, 0, 0, 0, textureWidth, textureHeight);
+                    Matrix4f matrix = new Matrix4f(positionMatrix).invert();
+                    Matrix4f matrix2 = new Matrix4f(projectionMatrix).invert();
+                    Vec3d cameraPos = this.minecraftClient.gameRenderer.getCamera().getCameraPos();
+                    float inverseFadeOutPortion = 1.0F - Math.max(0.01F, Math.min(this.fadeOutPortion, 0.95F));
 
-                    for (ScanWorldEffect.Data_mv scanworldeffect$data_mv : this.list) {
-                        float f2 = (float)(i - scanworldeffect$data_mv.startTime()) / 1000.0F;
-                        float f3 = f2 / f;
+                    for (ScanWorldEffect.Data_mv data : this.list) {
+                        float f2 = (float)(now - data.startTime()) / 1000.0F;
+                        float f3 = f2 / duration;
                         float f4 = f3 * this.maxRadius;
                         float f5 = 1.0F;
-                        if (f3 >= f1) {
-                            float f6 = (f3 - f1) / (1.0F - f1);
+                        if (f3 >= inverseFadeOutPortion) {
+                            float f6 = (f3 - inverseFadeOutPortion) / (1.0F - inverseFadeOutPortion);
                             f6 = Math.max(0.0F, Math.min(f6, 1.0F));
                             f5 = 1.0F - f6;
                             f5 *= f5;
@@ -85,13 +85,13 @@ public final class ScanWorldEffect {
                         this.scanWorldRenderer
                             .render(
                                 framebuffer.getColorAttachmentView(),
-                                this.gpuTextureView,
-                                j,
-                                k,
-                                vec3d,
-                                scanworldeffect$data_mv.center(),
-                                matrix4f,
-                                matrix4f1,
+                                this.textureView,
+                                textureWidth,
+                                textureHeight,
+                                cameraPos,
+                                data.center(),
+                                matrix,
+                                matrix2,
                                 f4,
                                 this.width,
                                 f5,
@@ -106,70 +106,70 @@ public final class ScanWorldEffect {
         }
     }
 
-    public void setFadeOutPortion(float var1) {
-        this.fadeOutPortion = var1;
+    public void setFadeOutPortion(float fadeOutPortion) {
+        this.fadeOutPortion = fadeOutPortion;
     }
 
-    public void setMaxRadius(float var1) {
-        this.maxRadius = var1;
+    public void setMaxRadius(float maxRadius) {
+        this.maxRadius = maxRadius;
     }
 
-    public void setOuterColor(Color var1) {
-        this.outerColor = var1;
+    public void setOuterColor(Color outerColor) {
+        this.outerColor = outerColor;
     }
 
-    public void setMidColor(Color var1) {
-        this.midColor = var1;
+    public void setMidColor(Color midColor) {
+        this.midColor = midColor;
     }
 
-    public void setInnerColor(Color var1) {
-        this.innerColor = var1;
+    public void setInnerColor(Color innerColor) {
+        this.innerColor = innerColor;
     }
 
-    public void setScanlineColor(Color var1) {
-        this.scanlineColor = var1;
+    public void setScanlineColor(Color scanlineColor) {
+        this.scanlineColor = scanlineColor;
     }
 
     public void stopScan() {
         this.list.clear();
     }
 
-    public void setWidth(float var1) {
-        this.width = var1;
+    public void setWidth(float width) {
+        this.width = width;
     }
 
-    private void priv_bsy(int var1, int var2) {
-        if (this.gpuTexture == null || var1 != this.intValue || var2 != this.intValue2) {
-            this.priv_tsy();
-            this.gpuTexture = RenderSystem.getDevice().createTexture(() -> "client:scanworld_depth_copy", 5, TextureFormat.DEPTH32, var1, var2, 1, 1);
-            this.gpuTextureView = RenderSystem.getDevice().createTextureView(this.gpuTexture);
-            this.intValue = var1;
-            this.intValue2 = var2;
+    private void ensureTexture(int textureWidth, int textureHeight) {
+        if (this.texture == null || textureWidth != this.textureWidth || textureHeight != this.textureHeight) {
+            this.closeTexture();
+            this.texture = RenderSystem.getDevice().createTexture(() -> "client:scanworld_depth_copy", 5, TextureFormat.DEPTH32, textureWidth, textureHeight, 1, 1);
+            this.textureView = RenderSystem.getDevice().createTextureView(this.texture);
+            this.textureWidth = textureWidth;
+            this.textureHeight = textureHeight;
         }
     }
 
-    private void priv_tsy() {
-        if (this.gpuTextureView != null) {
-            this.gpuTextureView.close();
-            this.gpuTextureView = null;
+    private void closeTexture() {
+        if (this.textureView != null) {
+            this.textureView.close();
+            this.textureView = null;
         }
 
-        if (this.gpuTexture != null) {
-            this.gpuTexture.close();
-            this.gpuTexture = null;
+        if (this.texture != null) {
+            this.texture.close();
+            this.texture = null;
         }
     }
 
-    public void startScan(Vec3d var1) {
+    public void startScan(Vec3d center) {
         if (this.list.size() >= 12) {
             this.list.remove(0);
         }
 
-        this.list.add(new ScanWorldEffect.Data_mv(var1, System.currentTimeMillis()));
+        this.list.add(new ScanWorldEffect.Data_mv(center, System.currentTimeMillis()));
     }
 
-    public void setDuration(float var1) {
-        this.duration = var1;
+    public void setDuration(float duration) {
+        this.duration = duration;
     }
 
     @Environment(EnvType.CLIENT)

@@ -23,77 +23,77 @@ public final class RayTraceUtil implements IMinecraft {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
-    public static Vec3d getVectorForRotation(float var0, float var1) {
-        float f = -var1 * (float) (Math.PI / 180.0) - (float) Math.PI;
-        float f1 = -var0 * (float) (Math.PI / 180.0);
-        float f2 = MathHelper.cos((double)f);
-        float f3 = MathHelper.sin((double)f);
+    public static Vec3d getVectorForRotation(float pitch, float yaw) {
+        float f = -yaw * (float) (Math.PI / 180.0) - (float) Math.PI;
+        float f1 = -pitch * (float) (Math.PI / 180.0);
+        float cos = MathHelper.cos((double)f);
+        float sin = MathHelper.sin((double)f);
         float f4 = -MathHelper.cos((double)f1);
-        float f5 = MathHelper.sin((double)f1);
-        return new Vec3d((double)(f3 * f4), (double)f5, (double)(f2 * f4));
+        float sin2 = MathHelper.sin((double)f1);
+        return new Vec3d((double)(sin * f4), (double)sin2, (double)(cos * f4));
     }
 
     public static Vec3d calculateViewVector(float var0, float var1) {
         float f = (float)((double)var1 * (Math.PI / 180.0));
         float f1 = (float)((double)(-var0) * (Math.PI / 180.0));
-        float f2 = MathHelper.cos((double)f1);
-        float f3 = MathHelper.sin((double)f1);
-        float f4 = MathHelper.cos((double)f);
-        float f5 = MathHelper.sin((double)f);
-        return new Vec3d((double)(f3 * f4), (double)(-f5), (double)(f2 * f4));
+        float cos = MathHelper.cos((double)f1);
+        float sin = MathHelper.sin((double)f1);
+        float cos2 = MathHelper.cos((double)f);
+        float sin2 = MathHelper.sin((double)f);
+        return new Vec3d((double)(sin * cos2), (double)(-sin2), (double)(cos * cos2));
     }
 
-    public static HitResult calculateRayTrace(double var0, float var2, float var3, Entity var4, boolean var5) {
-        float f = mc.getRenderTickCounter().getTickProgress(true);
-        Vec3d vec3d = mc.player.getCameraPosVec(f);
-        Vec3d vec3d1 = getVectorForRotation(var3, var2);
-        Vec3d vec3d2 = vec3d.add(vec3d1.multiply(var0));
-        HitResult hitresult = traceBlock(vec3d, vec3d2, ShapeType.COLLIDER, FluidHandling.NONE);
-        double d0 = hitresult.getPos().squaredDistanceTo(vec3d);
-        Box box = var4.getBoundingBox().stretch(vec3d1.multiply(var0)).expand(1.0);
-        EntityHitResult entityhitresult = ProjectileUtil.raycast(
-            var4, vec3d, vec3d2, box, var0x -> !var0x.isSpectator() && var0x.isAlive() && var0x.canHit(), var0 * var0
+    public static HitResult calculateRayTrace(double var0, float yaw, float pitch, Entity player, boolean var5) {
+        float tickProgress = mc.getRenderTickCounter().getTickProgress(true);
+        Vec3d cameraPosVec = mc.player.getCameraPosVec(tickProgress);
+        Vec3d vectorForRotation = getVectorForRotation(pitch, yaw);
+        Vec3d vec = cameraPosVec.add(vectorForRotation.multiply(var0));
+        HitResult hitResult = traceBlock(cameraPosVec, vec, ShapeType.COLLIDER, FluidHandling.NONE);
+        double squaredDistance = hitResult.getPos().squaredDistanceTo(cameraPosVec);
+        Box box = player.getBoundingBox().stretch(vectorForRotation.multiply(var0)).expand(1.0);
+        EntityHitResult entityHit = ProjectileUtil.raycast(
+            player, cameraPosVec, vec, box, entity -> !entity.isSpectator() && entity.isAlive() && entity.canHit(), var0 * var0
         );
-        return (HitResult)(entityhitresult != null && (var5 || entityhitresult.getPos().squaredDistanceTo(vec3d) < d0) ? entityhitresult : hitresult);
+        return (HitResult)(entityHit != null && (var5 || entityHit.getPos().squaredDistanceTo(cameraPosVec) < squaredDistance) ? entityHit : hitResult);
     }
 
-    public static EntityHitResult traceEntities(Entity var0, Vec3d var1, Vec3d var2, Box var3, Predicate<Entity> var4, double var5) {
-        World world = var0.getEntityWorld();
-        double d0 = var5;
-        Entity entity = null;
-        Vec3d vec3d = null;
+    public static EntityHitResult traceEntities(Entity entity, Vec3d vec, Vec3d vec2, Box box2, Predicate<Entity> predicate, double length) {
+        World entityWorld = entity.getEntityWorld();
+        double length2 = length;
+        Entity otherEntity = null;
+        Vec3d vec3 = null;
 
-        for (Entity entity1 : world.getOtherEntities(var0, var3, var4)) {
-            Box box = entity1.getBoundingBox().expand((double)entity1.getTargetingMargin());
-            Optional<Vec3d> optional = box.raycast(var1, var2);
-            if (box.contains(var1) || optional.isPresent()) {
-                double d1 = optional.<Double>map(var1::squaredDistanceTo).orElse(0.0);
-                d1 = Math.sqrt(d1);
-                if ((d1 < d0 || d0 == 0.0) && entity1.getRootVehicle() != var0.getRootVehicle()) {
-                    entity = entity1;
-                    vec3d = optional.orElse(var1);
-                    d0 = d1;
+        for (Entity otherEntity2 : entityWorld.getOtherEntities(entity, box2, predicate)) {
+            Box box = otherEntity2.getBoundingBox().expand((double)otherEntity2.getTargetingMargin());
+            Optional<Vec3d> optional = box.raycast(vec, vec2);
+            if (box.contains(vec) || optional.isPresent()) {
+                double length3 = optional.<Double>map(vec::squaredDistanceTo).orElse(0.0);
+                length3 = Math.sqrt(length3);
+                if ((length3 < length2 || length2 == 0.0) && otherEntity2.getRootVehicle() != entity.getRootVehicle()) {
+                    otherEntity = otherEntity2;
+                    vec3 = optional.orElse(vec);
+                    length2 = length3;
                 }
             }
         }
 
-        return entity == null ? null : new EntityHitResult(entity, vec3d);
+        return otherEntity == null ? null : new EntityHitResult(otherEntity, vec3);
     }
 
-    public static boolean rayTraceEntity(float var0, float var1, double var2, Entity var4) {
-        float f = mc.getRenderTickCounter().getTickProgress(true);
-        Vec3d vec3d = mc.player.getCameraPosVec(f);
-        Vec3d vec3d1 = getVectorForRotation(var1, var0);
-        Vec3d vec3d2 = vec3d.add(vec3d1.multiply(var2));
-        if (mc.player != null && mc.player.isGliding() && (double)var4.distanceTo(var4) > var2 * 3.0) {
+    public static boolean rayTraceEntity(float yaw, float pitch, double var2, Entity target) {
+        float tickProgress = mc.getRenderTickCounter().getTickProgress(true);
+        Vec3d cameraPosVec = mc.player.getCameraPosVec(tickProgress);
+        Vec3d vectorForRotation = getVectorForRotation(pitch, yaw);
+        Vec3d vec = cameraPosVec.add(vectorForRotation.multiply(var2));
+        if (mc.player != null && mc.player.isGliding() && (double)target.distanceTo(target) > var2 * 3.0) {
             return true;
         } else {
-            Box box = var4.getBoundingBox();
-            return box.contains(vec3d) || box.raycast(vec3d, vec3d2).isPresent();
+            Box box = target.getBoundingBox();
+            return box.contains(cameraPosVec) || box.raycast(cameraPosVec, vec).isPresent();
         }
     }
 
-    public static HitResult traceBlock(Vec3d var0, Vec3d var1, ShapeType var2, FluidHandling var3) {
-        return mc.world.raycast(new RaycastContext(var0, var1, var2, var3, mc.player));
+    public static HitResult traceBlock(Vec3d cameraPosVec, Vec3d vec, ShapeType collider, FluidHandling none) {
+        return mc.world.raycast(new RaycastContext(cameraPosVec, vec, collider, none, mc.player));
     }
 }

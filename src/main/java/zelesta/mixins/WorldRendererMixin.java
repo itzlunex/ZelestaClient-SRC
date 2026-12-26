@@ -59,9 +59,9 @@ public class WorldRendererMixin {
         cancellable = true,
         require = 0
     )
-    private void espCancelOutlineDraw(CallbackInfo var1) {
+    private void espCancelOutlineDraw(CallbackInfo ci) {
         if (Chams.drawsOutlines()) {
-            var1.cancel();
+            ci.cancel();
         }
     }
 
@@ -74,7 +74,7 @@ public class WorldRendererMixin {
         )},
         require = 1
     )
-    private boolean espReplaceOutlineBlur(PostEffectProcessor var1, FrameGraphBuilder var2, int var3, int var4, FramebufferSet var5) {
+    private boolean espReplaceOutlineBlur(PostEffectProcessor postEffectProcessor, FrameGraphBuilder frameGraphBuilder, int var3, int var4, FramebufferSet framebufferSet) {
         return !Chams.drawsOutlines();
     }
 
@@ -87,9 +87,9 @@ public class WorldRendererMixin {
         )},
         require = 0
     )
-    private static void renderShaderSkyLayer(GpuBufferSlice var0, SkyRenderState var1, SkyRendering var2, CallbackInfo var3) {
-        ShaderSky shadersky = ShaderSky.getInstance();
-        if (shadersky != null && shadersky.isEnabled()) {
+    private static void renderShaderSkyLayer(GpuBufferSlice gpuBufferSlice, SkyRenderState skyRenderState, SkyRendering skyRendering, CallbackInfo ci) {
+        ShaderSky shaderSky = ShaderSky.getInstance();
+        if (shaderSky != null && shaderSky.isEnabled()) {
             ShaderSkyRenderer.getInstance().renderSky(true, true);
             if (ShaderSkyRenderer.getInstance().defersFogDome()) {
                 return;
@@ -108,10 +108,10 @@ public class WorldRendererMixin {
         )},
         require = 0
     )
-    private static void renderShaderEndSkyLayer(GpuBufferSlice var0, SkyRenderState var1, SkyRendering var2, CallbackInfo var3) {
-        ShaderSky shadersky = ShaderSky.getInstance();
-        if (shadersky != null && shadersky.isEnabled()) {
-            ShaderSkyRenderer.getInstance().renderSky(var1.endFlashIntensity <= 0.0F, false);
+    private static void renderShaderEndSkyLayer(GpuBufferSlice gpuBufferSlice, SkyRenderState skyRenderState, SkyRendering skyRendering, CallbackInfo ci) {
+        ShaderSky shaderSky = ShaderSky.getInstance();
+        if (shaderSky != null && shaderSky.isEnabled()) {
+            ShaderSkyRenderer.getInstance().renderSky(skyRenderState.endFlashIntensity <= 0.0F, false);
         }
     }
 
@@ -125,7 +125,7 @@ public class WorldRendererMixin {
         )},
         require = 1
     )
-    private void renderShaderSkyBehindTerrain(CallbackInfo var1) {
+    private void renderShaderSkyBehindTerrain(CallbackInfo ci) {
         ShaderSkyRenderer.getInstance().renderBehindTerrain();
     }
 
@@ -133,7 +133,7 @@ public class WorldRendererMixin {
         method = {"method_62214"},
         at = {@At("HEAD")}
     )
-    private void beginThirdPersonItemPattern(CallbackInfo var1) {
+    private void beginThirdPersonItemPattern(CallbackInfo ci) {
         ArmorGlassPipeline.beginWorldPass();
         ShaderEspModelRenderer.beginWorldPass();
     }
@@ -143,7 +143,7 @@ public class WorldRendererMixin {
         at = {@At("RETURN")},
         require = 1
     )
-    private void endArmorWorldPass(CallbackInfo var1) {
+    private void endArmorWorldPass(CallbackInfo ci) {
         ArmorGlassPipeline.endWorldPass();
     }
 
@@ -155,7 +155,7 @@ public class WorldRendererMixin {
             ordinal = 0
         )}
     )
-    private void drawThirdPersonItemPattern(CallbackInfo var1) {
+    private void drawThirdPersonItemPattern(CallbackInfo ci) {
         ShaderEspModelRenderer.endWorldPass();
     }
 
@@ -168,7 +168,7 @@ public class WorldRendererMixin {
         )},
         require = 1
     )
-    private void prepareArmorRendering(CallbackInfo var1) {
+    private void prepareArmorRendering(CallbackInfo ci) {
         ShaderEspArmorRenderer.prepareArmorFramebuffer();
         ArmorGlassPipeline.captureScene();
     }
@@ -179,17 +179,17 @@ public class WorldRendererMixin {
         require = 1
     )
     private void beginModelPattern(
-        ObjectAllocator var1,
-        RenderTickCounter var2,
+        ObjectAllocator objectAllocator,
+        RenderTickCounter renderTickCounter,
         boolean var3,
-        Camera var4,
-        Matrix4f var5,
-        Matrix4f var6,
-        Matrix4f var7,
-        GpuBufferSlice var8,
-        Vector4f var9,
+        Camera camera,
+        Matrix4f matrix,
+        Matrix4f matrix2,
+        Matrix4f matrix3,
+        GpuBufferSlice gpuBufferSlice,
+        Vector4f vector4f,
         boolean var10,
-        CallbackInfo var11
+        CallbackInfo ci
     ) {
         ShaderEspArmorRenderer.beginFrame();
     }
@@ -199,40 +199,40 @@ public class WorldRendererMixin {
         at = {@At("RETURN")}
     )
     private void publishWorldRenderEvent(
-        ObjectAllocator var1,
-        RenderTickCounter var2,
+        ObjectAllocator objectAllocator,
+        RenderTickCounter renderTickCounter,
         boolean var3,
-        Camera var4,
-        Matrix4f var5,
-        Matrix4f var6,
-        Matrix4f var7,
-        GpuBufferSlice var8,
-        Vector4f var9,
+        Camera camera,
+        Matrix4f matrix,
+        Matrix4f matrix2,
+        Matrix4f matrix3,
+        GpuBufferSlice gpuBufferSlice,
+        Vector4f vector4f,
         boolean var10,
-        CallbackInfo var11
+        CallbackInfo ci
     ) {
-        MatrixStack matrixstack = new MatrixStack();
-        Matrix4f matrix4f = new Matrix4f(var5);
-        matrixstack.multiplyPositionMatrix(new Matrix4f(matrix4f));
-        WetWorld wetworld = WetWorld.getInstance();
-        if (wetworld != null && wetworld.isEnabled()) {
-            wetworld.renderWetWorld(var6, var9, var2.getTickProgress(true));
+        MatrixStack matrixStack = new MatrixStack();
+        Matrix4f matrix4 = new Matrix4f(matrix);
+        matrixStack.multiplyPositionMatrix(new Matrix4f(matrix4));
+        WetWorld wetWorld = WetWorld.getInstance();
+        if (wetWorld != null && wetWorld.isEnabled()) {
+            wetWorld.renderWetWorld(matrix2, vector4f, renderTickCounter.getTickProgress(true));
         }
 
-        ScreenProjection.capture(var5, var6);
-        new RenderEvent(matrixstack, new Matrix4f(var6), var2.getTickProgress(true)).hook();
+        ScreenProjection.capture(matrix, matrix2);
+        new RenderEvent(matrixStack, new Matrix4f(matrix2), renderTickCounter.getTickProgress(true)).hook();
         Chams.getInstance().customFboReference = this.entityOutlineFramebuffer;
         if (Chams.getInstance().isEnabled()) {
             Chams.getInstance().onRender3D();
         }
 
-        LiquidArmor liquidarmor = LiquidArmor.getInstance();
-        if (liquidarmor != null && liquidarmor.isEnabled()) {
-            liquidarmor.onRender3D();
+        LiquidArmor liquidArmor = LiquidArmor.getInstance();
+        if (liquidArmor != null && liquidArmor.isEnabled()) {
+            liquidArmor.onRender3D();
         }
 
-        CosmeticFeatureRenderer.drawCapeOverOutlines(var5);
-        TextLyrics.get().renderWorld(matrix4f, var6, var2.getTickProgress(true));
+        CosmeticFeatureRenderer.drawCapeOverOutlines(matrix);
+        TextLyrics.get().renderWorld(matrix4, matrix2, renderTickCounter.getTickProgress(true));
     }
 
     @Inject(
@@ -240,9 +240,9 @@ public class WorldRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onHasBlindnessOrDarkness(Camera var1, CallbackInfoReturnable<Boolean> var2) {
+    private void onHasBlindnessOrDarkness(Camera camera, CallbackInfoReturnable<Boolean> cir) {
         if (Removals.hides("Blindness and darkness")) {
-            var2.setReturnValue(false);
+            cir.setReturnValue(false);
         }
     }
 
@@ -255,14 +255,14 @@ public class WorldRendererMixin {
         require = 1
     )
     private boolean zelesta$filterEntityRender(
-        EntityRenderManager var1, Entity var2, Frustum var3, double var4, double var6, double var8, Operation<Boolean> var10
+        EntityRenderManager entityRenderManager, Entity entity, Frustum frustum, double var4, double var6, double var8, Operation<Boolean> operation
     ) {
-        EntityType entitytype = var2.getType();
-        return (entitytype == EntityType.ARMOR_STAND || entitytype == EntityType.TEXT_DISPLAY) && Removals.hides("Holograms")
-                || (entitytype == EntityType.ITEM_FRAME || entitytype == EntityType.GLOW_ITEM_FRAME) && Removals.hides("Item frames")
-                || entitytype == EntityType.EXPERIENCE_BOTTLE && Removals.hides("XP bottles")
-                || entitytype == EntityType.EXPERIENCE_ORB && Removals.hides("XP orbs")
+        EntityType type = entity.getType();
+        return (type == EntityType.ARMOR_STAND || type == EntityType.TEXT_DISPLAY) && Removals.hides("Holograms")
+                || (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME) && Removals.hides("Item frames")
+                || type == EntityType.EXPERIENCE_BOTTLE && Removals.hides("XP bottles")
+                || type == EntityType.EXPERIENCE_ORB && Removals.hides("XP orbs")
             ? false
-            : (Boolean)var10.call(new Object[]{var1, var2, var3, var4, var6, var8});
+            : (Boolean)operation.call(new Object[]{entityRenderManager, entity, frustum, var4, var6, var8});
     }
 }

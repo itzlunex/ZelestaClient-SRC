@@ -40,10 +40,10 @@ import zelesta.topka.other.utils.other.CooldownTimer;
 )
 @Environment(EnvType.CLIENT)
 public class AutoAnchor extends Module {
-    private static final int INT_VALUE = 3;
-    private static final long LONG_VALUE = 400L;
-    private final InteractionSettings interactionSettings = new InteractionSettings(this);
-    private final SafetySettings safetySettings = new SafetySettings(this, 10.0F);
+    private static final int INT_VALUE_15 = 3;
+    private static final long LONG_VALUE_3 = 400L;
+    private final InteractionSettings interactionSettings4 = new InteractionSettings(this);
+    private final SafetySettings safetySettings2 = new SafetySettings(this, 10.0F);
     private final TargetFinder targetFinder = new TargetFinder(this);
     public final ModeSetting mode = new ModeSetting(this, "Mode", "Auto", "Exploder");
     public final NumberSetting range = new NumberSetting(this, "Range", 4.5F, 2.0F, 6.0F, 0.1F);
@@ -59,239 +59,239 @@ public class AutoAnchor extends Module {
     public final BooleanSetting rotate = new BooleanSetting(this, "Rotate", true);
     public final BooleanSetting swing = new BooleanSetting(this, "Swing", true);
     private final NumberSetting chargeDelayMs = new NumberSetting(this, "Charge delay (ms)", 0.0F, 0.0F, 500.0F, 25.0F);
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
-    private BlockPos blockPos;
-    private final Set<BlockPos> set = new HashSet<>();
-    private final Map<BlockPos, Long> map = new HashMap<>();
-    private final CooldownTimer cooldownTimer2 = new CooldownTimer();
+    private final CooldownTimer cooldownTimer4 = new CooldownTimer();
+    private BlockPos blockPos4;
+    private final Set<BlockPos> set4 = new HashSet<>();
+    private final Map<BlockPos, Long> map7 = new HashMap<>();
+    private final CooldownTimer cooldownTimer5 = new CooldownTimer();
 
     public static AutoAnchor get() {
         return Modules.get(AutoAnchor.class);
     }
 
-    public boolean owns(BlockPos var1) {
-        return this.isEnabled() && this.set.contains(var1);
+    public boolean owns(BlockPos enemyAnchor) {
+        return this.isEnabled() && this.set4.contains(enemyAnchor);
     }
 
-    private AutoAnchor.Data_ia priv_qcr(PlayerEntity var1, int var2) {
-        AutoAnchor.Data_ia autoanchor$data_ia = null;
-        float f = this.priv_dcr(var1);
-        int i = (int)Math.ceil(this.interactionSettings.reach((double)this.range.getValue().floatValue()) + 1.0);
+    private AutoAnchor.Data_ia findPlacement(PlayerEntity player, int hotbarSlot) {
+        AutoAnchor.Data_ia data = null;
+        float f = this.requiredDamageFor(player);
+        int i = (int)Math.ceil(this.interactionSettings4.reach((double)this.range.getValue().floatValue()) + 1.0);
 
-        for (BlockPos blockpos : this.useExistingAnchors.getValue() ? BlockPos.iterateOutwards(mc.player.getBlockPos(), i, i, i) : this.set) {
-            if (mc.world.getBlockState(blockpos).isOf(Blocks.RESPAWN_ANCHOR)) {
-                BlockPos blockpos1 = blockpos.toImmutable();
-                BlockHitResult blockhitresult = this.interactionSettings.interact(blockpos1);
-                if (this.priv_xcr(blockhitresult) && this.priv_jcr(blockpos1, var2)) {
-                    float f1 = ExplosionUtil.damage(blockpos1.toCenterPos(), 5.0F, var1, blockpos1);
+        for (BlockPos pos : this.useExistingAnchors.getValue() ? BlockPos.iterateOutwards(mc.player.getBlockPos(), i, i, i) : this.set4) {
+            if (mc.world.getBlockState(pos).isOf(Blocks.RESPAWN_ANCHOR)) {
+                BlockPos pos2 = pos.toImmutable();
+                BlockHitResult hit = this.interactionSettings4.interact(pos2);
+                if (this.isReachable(hit) && this.isUsableAnchor(pos2, hotbarSlot)) {
+                    float f1 = ExplosionUtil.damage(pos2.toCenterPos(), 5.0F, player, pos2);
                     if (!(f1 < f)) {
                         f = f1;
-                        autoanchor$data_ia = new AutoAnchor.Data_ia(blockpos1, blockhitresult, false);
+                        data = new AutoAnchor.Data_ia(pos2, hit, false);
                     }
                 }
             }
         }
 
-        return autoanchor$data_ia;
+        return data;
     }
 
-    private float priv_dcr(PlayerEntity var1) {
+    private float requiredDamageFor(PlayerEntity player) {
         return ChargeDamage.requiredDamage(
-            this.minDamage.getValue(), SafetySettings.health(var1), this.facePlace.getValue(), this.facePlaceHP.getValue(), this.facePlaceDamage.getValue()
+            this.minDamage.getValue(), SafetySettings.health(player), this.facePlace.getValue(), this.facePlaceHP.getValue(), this.facePlaceDamage.getValue()
         );
     }
 
-    private void priv_ccr() {
-        this.set.clear();
-        this.map.clear();
-        this.blockPos = null;
-        this.cooldownTimer2.reset();
+    private void resetState() {
+        this.set4.clear();
+        this.map7.clear();
+        this.blockPos4 = null;
+        this.cooldownTimer5.reset();
     }
 
-    private boolean priv_xcr(BlockHitResult var1) {
-        return this.interactionSettings.reachable(var1, (double)this.range.getValue().floatValue());
+    private boolean isReachable(BlockHitResult hit) {
+        return this.interactionSettings4.reachable(hit, (double)this.range.getValue().floatValue());
     }
 
-    private void priv_zcr(AutoAnchor.Data_ia var1, int var2, int var3, int var4) {
-        if (CrystalUtil.place(var1.hit(), var2, this.swing.getValue()) && mc.world.getBlockState(var1.pos()).isOf(Blocks.RESPAWN_ANCHOR)) {
-            this.set.add(var1.pos());
-            if (!this.interactionSettings.singleAction() && (this.interactionSettings.instant() || this.instant.getValue())) {
-                BlockHitResult blockhitresult = this.rotate.getValue() && !this.interactionSettings.instant()
+    private void placeAndDetonate(AutoAnchor.Data_ia placement, int slot, int hotbarSlot, int detonateSlot) {
+        if (CrystalUtil.place(placement.hit(), slot, this.swing.getValue()) && mc.world.getBlockState(placement.pos()).isOf(Blocks.RESPAWN_ANCHOR)) {
+            this.set4.add(placement.pos());
+            if (!this.interactionSettings4.singleAction() && (this.interactionSettings4.instant() || this.instant.getValue())) {
+                BlockHitResult hit = this.rotate.getValue() && !this.interactionSettings4.instant()
                     ? CrystalUtil.sentRaycast((double)this.range.getValue().floatValue() + 1.0)
-                    : this.interactionSettings.interact(var1.pos());
-                if (blockhitresult != null
-                    && blockhitresult.getType() == Type.BLOCK
-                    && blockhitresult.getBlockPos().equals(var1.pos())
-                    && this.priv_xcr(blockhitresult)) {
-                    this.priv_scr(var1.pos(), blockhitresult, var3, var4);
+                    : this.interactionSettings4.interact(placement.pos());
+                if (hit != null
+                    && hit.getType() == Type.BLOCK
+                    && hit.getBlockPos().equals(placement.pos())
+                    && this.isReachable(hit)) {
+                    this.chargeAndDetonate(placement.pos(), hit, hotbarSlot, detonateSlot);
                 }
             }
         }
     }
 
-    private BlockHitResult priv_hcr() {
-        if (mc.crosshairTarget instanceof BlockHitResult blockhitresult
-            && blockhitresult.getType() == Type.BLOCK
-            && mc.world.getBlockState(blockhitresult.getBlockPos()).isOf(Blocks.RESPAWN_ANCHOR)) {
-            return blockhitresult;
+    private BlockHitResult crosshairAnchorHit() {
+        if (mc.crosshairTarget instanceof BlockHitResult hit
+            && hit.getType() == Type.BLOCK
+            && mc.world.getBlockState(hit.getBlockPos()).isOf(Blocks.RESPAWN_ANCHOR)) {
+            return hit;
         }
 
         return null;
     }
 
-    private void priv_scr(BlockPos var1, BlockHitResult var2, int var3, int var4) {
-        if ((!var1.equals(this.blockPos) || this.cooldownTimer.finished((double)this.interactionSettings.delay(this.chargeDelayMs.getValue().longValue())))
-            && this.safetySettings.anchor(var1)) {
-            boolean flag = mc.player.isSneaking();
-            if (flag) {
+    private void chargeAndDetonate(BlockPos blockPos, BlockHitResult hit, int hotbarSlot, int detonateSlot) {
+        if ((!blockPos.equals(this.blockPos4) || this.cooldownTimer4.finished((double)this.interactionSettings4.delay(this.chargeDelayMs.getValue().longValue())))
+            && this.safetySettings2.anchor(blockPos)) {
+            boolean isSneaking = mc.player.isSneaking();
+            if (isSneaking) {
                 CrystalUtil.sendSneak(false);
             }
 
             try {
-                if (!this.interactionSettings.singleAction()) {
-                    AntiAnchor.get().shieldNow(var1, var2.getPos());
+                if (!this.interactionSettings4.singleAction()) {
+                    AntiAnchor.get().shieldNow(blockPos, hit.getPos());
                 }
 
-                BlockState blockstate = mc.world.getBlockState(var1);
-                if (blockstate.isOf(Blocks.RESPAWN_ANCHOR)) {
-                    if ((Integer)blockstate.get(RespawnAnchorBlock.CHARGES) == 0) {
-                        if (var3 == -1 || !CrystalUtil.place(var2, var3, this.swing.getValue())) {
+                BlockState blockState = mc.world.getBlockState(blockPos);
+                if (blockState.isOf(Blocks.RESPAWN_ANCHOR)) {
+                    if ((Integer)blockState.get(RespawnAnchorBlock.CHARGES) == 0) {
+                        if (hotbarSlot == -1 || !CrystalUtil.place(hit, hotbarSlot, this.swing.getValue())) {
                             return;
                         }
 
-                        this.blockPos = var1.toImmutable();
-                        this.cooldownTimer.reset();
-                        if (this.interactionSettings.singleAction() || this.interactionSettings.delay(this.chargeDelayMs.getValue().longValue()) > 0L) {
+                        this.blockPos4 = blockPos.toImmutable();
+                        this.cooldownTimer4.reset();
+                        if (this.interactionSettings4.singleAction() || this.interactionSettings4.delay(this.chargeDelayMs.getValue().longValue()) > 0L) {
                             return;
                         }
                     }
 
-                    if (CrystalUtil.place(var2, var4, this.swing.getValue())) {
-                        this.map.put(var1.toImmutable(), System.currentTimeMillis());
-                        this.blockPos = null;
-                        this.cooldownTimer2.reset();
+                    if (CrystalUtil.place(hit, detonateSlot, this.swing.getValue())) {
+                        this.map7.put(blockPos.toImmutable(), System.currentTimeMillis());
+                        this.blockPos4 = null;
+                        this.cooldownTimer5.reset();
                     }
                 }
             } finally {
-                if (flag) {
+                if (isSneaking) {
                     CrystalUtil.sendSneak(true);
                 }
             }
         }
     }
 
-    private boolean priv_jcr(BlockPos var1, int var2) {
-        BlockState blockstate = mc.world.getBlockState(var1);
-        if (blockstate.isOf(Blocks.RESPAWN_ANCHOR) && !this.map.containsKey(var1)) {
-            return blockstate.get(RespawnAnchorBlock.CHARGES) == 0 && (var2 == -1 || this.mode.is("Exploder") && !this.autoCharge.getValue())
+    private boolean isUsableAnchor(BlockPos blockPos, int hotbarSlot) {
+        BlockState blockState = mc.world.getBlockState(blockPos);
+        if (blockState.isOf(Blocks.RESPAWN_ANCHOR) && !this.map7.containsKey(blockPos)) {
+            return blockState.get(RespawnAnchorBlock.CHARGES) == 0 && (hotbarSlot == -1 || this.mode.is("Exploder") && !this.autoCharge.getValue())
                 ? false
-                : this.safetySettings.anchor(var1);
+                : this.safetySettings2.anchor(blockPos);
         } else {
             return false;
         }
     }
 
-    private BlockHitResult priv_kcr(int var1) {
-        Vec3d vec3d = mc.player.getEyePos();
-        double d0 = this.interactionSettings.reach((double)this.range.getValue().floatValue());
+    private BlockHitResult findManualAnchor(int hotbarSlot) {
+        Vec3d eyePos = mc.player.getEyePos();
+        double d0 = this.interactionSettings4.reach((double)this.range.getValue().floatValue());
         int i = (int)Math.ceil(d0);
-        BlockPos blockpos = mc.player.getBlockPos();
-        BlockHitResult blockhitresult = null;
-        double d1 = Double.MAX_VALUE;
+        BlockPos blockPos = mc.player.getBlockPos();
+        BlockHitResult hit = null;
+        double maxValue = Double.MAX_VALUE;
 
-        for (BlockPos blockpos1 : BlockPos.iterate(blockpos.add(-i, -i, -i), blockpos.add(i, i, i))) {
-            if (this.priv_jcr(blockpos1, var1)) {
+        for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-i, -i, -i), blockPos.add(i, i, i))) {
+            if (this.isUsableAnchor(blockPos2, hotbarSlot)) {
                 for (Direction direction : Direction.values()) {
-                    Vec3d vec3d1 = Vec3d.ofCenter(blockpos1).add(Vec3d.of(direction.getVector()).multiply(0.5));
-                    double d2 = vec3d.distanceTo(vec3d1);
-                    if (!(d2 > d0) && !(d2 >= d1)) {
-                        Vec3d vec3d2 = vec3d1.add(vec3d1.subtract(vec3d).normalize().multiply(0.01));
-                        BlockHitResult blockhitresult1 = mc.world
-                            .raycast(new RaycastContext(vec3d, vec3d2, ShapeType.OUTLINE, FluidHandling.NONE, mc.player));
-                        if (blockhitresult1.getType() == Type.BLOCK
-                            && blockhitresult1.getBlockPos().equals(blockpos1)
-                            && blockhitresult1.getSide() == direction) {
-                            blockhitresult = blockhitresult1;
-                            d1 = d2;
+                    Vec3d vec = Vec3d.ofCenter(blockPos2).add(Vec3d.of(direction.getVector()).multiply(0.5));
+                    double distance = eyePos.distanceTo(vec);
+                    if (!(distance > d0) && !(distance >= maxValue)) {
+                        Vec3d vec2 = vec.add(vec.subtract(eyePos).normalize().multiply(0.01));
+                        BlockHitResult hit2 = mc.world
+                            .raycast(new RaycastContext(eyePos, vec2, ShapeType.OUTLINE, FluidHandling.NONE, mc.player));
+                        if (hit2.getType() == Type.BLOCK
+                            && hit2.getBlockPos().equals(blockPos2)
+                            && hit2.getSide() == direction) {
+                            hit = hit2;
+                            maxValue = distance;
                         }
                     }
                 }
             }
         }
 
-        return blockhitresult;
+        return hit;
     }
 
-    private AutoAnchor.Data_ia priv_rcr(PlayerEntity var1) {
-        AutoAnchor.Data_ia autoanchor$data_ia = null;
-        float f = this.priv_dcr(var1);
+    private AutoAnchor.Data_ia findExistingAnchor(PlayerEntity player) {
+        AutoAnchor.Data_ia data = null;
+        float f = this.requiredDamageFor(player);
         double d0 = ((double)this.range.getValue().floatValue() + 1.0) * ((double)this.range.getValue().floatValue() + 1.0);
-        BlockPos blockpos = var1.getBlockPos();
+        BlockPos blockPos = player.getBlockPos();
 
-        for (BlockPos blockpos1 : BlockPos.iterate(blockpos.add(-3, -1, -3), blockpos.add(3, 2, 3))) {
-            Vec3d vec3d = blockpos1.toCenterPos();
-            if (!(mc.player.getEyePos().squaredDistanceTo(vec3d) > d0) && !(ExplosionUtil.damage(vec3d, 5.0F, var1, 1.0F) < f)) {
-                BlockPos blockpos2 = blockpos1.toImmutable();
-                if (CrystalUtil.canPlaceAt(blockpos2)) {
-                    BlockHitResult blockhitresult = this.interactionSettings.placement(blockpos2);
-                    if (blockhitresult != null && this.priv_xcr(blockhitresult)) {
-                        float f1 = ExplosionUtil.damage(vec3d, 5.0F, var1, blockpos2);
-                        if (!(f1 < f) && this.safetySettings.anchor(blockpos2)) {
+        for (BlockPos pos : BlockPos.iterate(blockPos.add(-3, -1, -3), blockPos.add(3, 2, 3))) {
+            Vec3d entityPos = pos.toCenterPos();
+            if (!(mc.player.getEyePos().squaredDistanceTo(entityPos) > d0) && !(ExplosionUtil.damage(entityPos, 5.0F, player, 1.0F) < f)) {
+                BlockPos pos2 = pos.toImmutable();
+                if (CrystalUtil.canPlaceAt(pos2)) {
+                    BlockHitResult hit = this.interactionSettings4.placement(pos2);
+                    if (hit != null && this.isReachable(hit)) {
+                        float f1 = ExplosionUtil.damage(entityPos, 5.0F, player, pos2);
+                        if (!(f1 < f) && this.safetySettings2.anchor(pos2)) {
                             f = f1;
-                            autoanchor$data_ia = new AutoAnchor.Data_ia(blockpos2, blockhitresult, true);
+                            data = new AutoAnchor.Data_ia(pos2, hit, true);
                         }
                     }
                 }
             }
         }
 
-        return autoanchor$data_ia;
+        return data;
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_ccr();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
-        if (!this.safetySettings.paused() && !AntiAnchor.get().isShielding() && !AnchorMacro.get().busy()) {
-            long i = System.currentTimeMillis();
-            this.set.removeIf(var0 -> !mc.world.getBlockState(var0).isOf(Blocks.RESPAWN_ANCHOR));
-            this.map
+    public void onUpdate(UpdateEvent updateEvent) {
+        if (!this.safetySettings2.paused() && !AntiAnchor.get().isShielding() && !AnchorMacro.get().busy()) {
+            long now = System.currentTimeMillis();
+            this.set4.removeIf(pos -> !mc.world.getBlockState(pos).isOf(Blocks.RESPAWN_ANCHOR));
+            this.map7
                 .entrySet()
-                .removeIf(var2x -> i - var2x.getValue() > 400L || !mc.world.getBlockState(var2x.getKey()).isOf(Blocks.RESPAWN_ANCHOR));
+                .removeIf(entry -> now - entry.getValue() > 400L || !mc.world.getBlockState(entry.getKey()).isOf(Blocks.RESPAWN_ANCHOR));
             if (ExplosionUtil.anchorsExplode(mc.player.getBlockPos())
-                && this.cooldownTimer2.finished((double)this.interactionSettings.delay(this.cooldown.getValue().longValue()))) {
-                int j = CrystalUtil.findHotbarSlot(Items.GLOWSTONE);
-                int k = CrystalUtil.detonateSlot();
-                if (k != -1) {
+                && this.cooldownTimer5.finished((double)this.interactionSettings4.delay(this.cooldown.getValue().longValue()))) {
+                int hotbarSlot = CrystalUtil.findHotbarSlot(Items.GLOWSTONE);
+                int detonateSlot = CrystalUtil.detonateSlot();
+                if (detonateSlot != -1) {
                     if (!this.mode.is("Exploder")) {
-                        PlayerEntity playerentity = this.targetFinder.find(this.targetRange.getValue());
-                        if (playerentity != null) {
-                            int l = CrystalUtil.findHotbarSlot(Items.RESPAWN_ANCHOR);
-                            AutoAnchor.Data_ia autoanchor$data_ia = this.priv_qcr(playerentity, j);
-                            if (autoanchor$data_ia == null && l != -1 && j != -1) {
-                                autoanchor$data_ia = this.priv_rcr(playerentity);
+                        PlayerEntity player = this.targetFinder.find(this.targetRange.getValue());
+                        if (player != null) {
+                            int hotbarSlot2 = CrystalUtil.findHotbarSlot(Items.RESPAWN_ANCHOR);
+                            AutoAnchor.Data_ia placement = this.findPlacement(player, hotbarSlot);
+                            if (placement == null && hotbarSlot2 != -1 && hotbarSlot != -1) {
+                                placement = this.findExistingAnchor(player);
                             }
 
-                            if (autoanchor$data_ia != null && this.interactionSettings.aim(autoanchor$data_ia.hit(), this.rotate.getValue())) {
-                                if (autoanchor$data_ia.place()) {
-                                    this.priv_zcr(autoanchor$data_ia, l, j, k);
+                            if (placement != null && this.interactionSettings4.aim(placement.hit(), this.rotate.getValue())) {
+                                if (placement.place()) {
+                                    this.placeAndDetonate(placement, hotbarSlot2, hotbarSlot, detonateSlot);
                                 } else {
-                                    this.priv_scr(autoanchor$data_ia.pos(), autoanchor$data_ia.hit(), j, k);
+                                    this.chargeAndDetonate(placement.pos(), placement.hit(), hotbarSlot, detonateSlot);
                                 }
                             }
                         }
                     } else {
-                        BlockHitResult blockhitresult = this.interactionSettings.legit() || !this.rotate.getValue() && !this.interactionSettings.grim()
-                            ? this.priv_hcr()
-                            : this.priv_kcr(j);
-                        if (blockhitresult != null
-                            && this.priv_xcr(blockhitresult)
-                            && this.priv_jcr(blockhitresult.getBlockPos(), j)
-                            && this.interactionSettings.aim(blockhitresult, this.rotate.getValue())) {
-                            this.priv_scr(blockhitresult.getBlockPos(), blockhitresult, j, k);
+                        BlockHitResult hit = this.interactionSettings4.legit() || !this.rotate.getValue() && !this.interactionSettings4.grim()
+                            ? this.crosshairAnchorHit()
+                            : this.findManualAnchor(hotbarSlot);
+                        if (hit != null
+                            && this.isReachable(hit)
+                            && this.isUsableAnchor(hit.getBlockPos(), hotbarSlot)
+                            && this.interactionSettings4.aim(hit, this.rotate.getValue())) {
+                            this.chargeAndDetonate(hit.getBlockPos(), hit, hotbarSlot, detonateSlot);
                         }
                     }
                 }
@@ -302,7 +302,7 @@ public class AutoAnchor extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_ccr();
+        this.resetState();
     }
 
     @Environment(EnvType.CLIENT)

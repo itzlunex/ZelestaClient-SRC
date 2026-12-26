@@ -36,14 +36,14 @@ public abstract class TabButtonWidgetMixin {
             target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIII)V"
         )}
     )
-    private void zelesta$menuTab(DrawContext var1, RenderPipeline var2, Identifier var3, int var4, int var5, int var6, int var7, Operation<Void> var8) {
+    private void zelesta$menuTab(DrawContext context, RenderPipeline renderPipeline, Identifier id, int var4, int var5, int var6, int var7, Operation<Void> operation) {
         if (!VanillaScreenRestyle.styled()) {
-            var8.call(new Object[]{var1, var2, var3, var4, var5, var6, var7});
+            operation.call(new Object[]{context, renderPipeline, id, var4, var5, var6, var7});
         } else {
-            TabButtonWidget tabbuttonwidget = (TabButtonWidget)(Object)this;
+            TabButtonWidget tabButtonWidget = (TabButtonWidget)(Object)this;
             this.zelesta$highlight = this.zelesta$highlight
-                + ((this.isCurrentTab() ? 1.0F : (tabbuttonwidget.isHovered() ? 0.5F : 0.0F)) - this.zelesta$highlight) * 0.25F;
-            GlassWidgets.panel(var1, (float)(var4 + 2), (float)(var5 + 2), (float)(var6 - 4), (float)(var7 - 4), this.zelesta$highlight, true);
+                + ((this.isCurrentTab() ? 1.0F : (tabButtonWidget.isHovered() ? 0.5F : 0.0F)) - this.zelesta$highlight) * 0.25F;
+            GlassWidgets.panel(context, (float)(var4 + 2), (float)(var5 + 2), (float)(var6 - 4), (float)(var7 - 4), this.zelesta$highlight, true);
         }
     }
 
@@ -53,9 +53,9 @@ public abstract class TabButtonWidgetMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$hideTabBackground(DrawContext var1, int var2, int var3, int var4, int var5, CallbackInfo var6) {
+    private void zelesta$hideTabBackground(DrawContext context, int var2, int var3, int var4, int var5, CallbackInfo ci) {
         if (VanillaScreenRestyle.styled()) {
-            var6.cancel();
+            ci.cancel();
         }
     }
 }

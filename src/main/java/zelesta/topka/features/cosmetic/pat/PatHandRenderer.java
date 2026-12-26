@@ -37,24 +37,24 @@ public final class PatHandRenderer {
     private final Vector3f vector3f2 = new Vector3f();
     private final Mutable mutable = new Mutable();
 
-    public void render(MatrixStack var1, float var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        PatManager patmanager = PatManager.INSTANCE;
-        if (minecraftclient.world != null && PatHandState.isEnabled()) {
-            patmanager.prune(minecraftclient.world, System.currentTimeMillis(), 240L);
-            if (!patmanager.isEmpty()) {
-                int i = this.priv_ebv(minecraftclient, patmanager, minecraftclient.gameRenderer.getCamera(), var2);
-                if (i != 0) {
-                    Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-                    VertexConsumer vertexconsumer = immediate.getBuffer(RenderLayers.entityTranslucent(IDENTIFIER));
-                    Entry entry = var1.peek();
+    public void render(MatrixStack matrixStack, float tickDelta) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        PatManager patManager = PatManager.INSTANCE;
+        if (client.world != null && PatHandState.isEnabled()) {
+            patManager.prune(client.world, System.currentTimeMillis(), 240L);
+            if (!patManager.isEmpty()) {
+                int vertices = this.buildVertices(client, patManager, client.gameRenderer.getCamera(), tickDelta);
+                if (vertices != 0) {
+                    Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator);
+                    VertexConsumer buffer = consumers.getBuffer(RenderLayers.entityTranslucent(IDENTIFIER));
+                    Entry entry = matrixStack.peek();
 
-                    for (int j = 0; j < i; j++) {
+                    for (int j = 0; j < vertices; j++) {
                         int k = j * 12;
 
                         for (int l = 0; l < 4; l++) {
                             int i1 = k + l * 3;
-                            vertexconsumer.vertex(entry, this.floatValues[i1], this.floatValues[i1 + 1], this.floatValues[i1 + 2])
+                            buffer.vertex(entry, this.floatValues[i1], this.floatValues[i1 + 1], this.floatValues[i1 + 2])
                                 .color(-1)
                                 .texture(l < 2 ? this.floatValues2[j] : this.floatValues3[j], FLOAT_VALUES[l])
                                 .overlay(OverlayTexture.DEFAULT_UV)
@@ -63,25 +63,25 @@ public final class PatHandRenderer {
                         }
                     }
 
-                    immediate.draw();
+                    consumers.draw();
                 }
             }
-        } else if (!patmanager.isEmpty()) {
-            patmanager.clear();
+        } else if (!patManager.isEmpty()) {
+            patManager.clear();
         }
     }
 
-    private void priv_ibv(int var1, float var2, float var3, float var4) {
+    private void putPosition(int var1, float var2, float var3, float var4) {
         this.floatValues[var1] = var2;
         this.floatValues[var1 + 1] = var3;
         this.floatValues[var1 + 2] = var4;
     }
 
-    private int priv_ebv(MinecraftClient var1, PatManager var2, Camera var3, float var4) {
-        Quaternionf quaternionf = var3.getRotation();
-        quaternionf.transform(1.0F, 0.0F, 0.0F, this.vector3f);
-        quaternionf.transform(0.0F, 1.0F, 0.0F, this.vector3f2);
-        Vec3d vec3d = var3.getCameraPos();
+    private int buildVertices(MinecraftClient client, PatManager patManager, Camera camera, float tickDelta) {
+        Quaternionf rotation = camera.getRotation();
+        rotation.transform(1.0F, 0.0F, 0.0F, this.vector3f);
+        rotation.transform(0.0F, 1.0F, 0.0F, this.vector3f2);
+        Vec3d cameraPos = camera.getCameraPos();
         float f = 0.425F;
         float f1 = this.vector3f.x * f;
         float f2 = this.vector3f.y * f;
@@ -89,33 +89,33 @@ public final class PatHandRenderer {
         float f4 = this.vector3f2.x * f;
         float f5 = this.vector3f2.y * f;
         float f6 = this.vector3f2.z * f;
-        long i = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
         int j = 0;
 
-        for (PatManager.Pat patmanager$pat : var2.pats()) {
+        for (PatManager.Pat pat : patManager.pats()) {
             if (j >= 16) {
                 break;
             }
 
-            LivingEntity livingentity = patmanager$pat.entity();
-            if (!livingentity.isInvisible()) {
-                float f7 = PatManager.eased(patmanager$pat.linear(i, 240L));
-                float f8 = PatManager.squashOf(f7, 0.425F, patmanager$pat.height());
-                Vec3d vec3d1 = livingentity.getLerpedPos(var4);
-                double d0 = vec3d1.y + (double)(PatHandState.nameTagHeight(livingentity, var4) * f8) + 0.11F;
-                float f9 = (float)(vec3d1.x - vec3d.x);
-                float f10 = (float)(d0 - vec3d.y);
-                float f11 = (float)(vec3d1.z - vec3d.z);
+            LivingEntity entity = pat.entity();
+            if (!entity.isInvisible()) {
+                float f7 = PatManager.eased(pat.linear(now, 240L));
+                float f8 = PatManager.squashOf(f7, 0.425F, pat.height());
+                Vec3d lerpedPos = entity.getLerpedPos(tickDelta);
+                double d0 = lerpedPos.y + (double)(PatHandState.nameTagHeight(entity, tickDelta) * f8) + 0.11F;
+                float deltaX = (float)(lerpedPos.x - cameraPos.x);
+                float f10 = (float)(d0 - cameraPos.y);
+                float deltaZ = (float)(lerpedPos.z - cameraPos.z);
                 int k = j * 12;
-                this.priv_ibv(k, f9 - f1 + f4, f10 - f2 + f5, f11 - f3 + f6);
-                this.priv_ibv(k + 3, f9 - f1 - f4, f10 - f2 - f5, f11 - f3 - f6);
-                this.priv_ibv(k + 6, f9 + f1 - f4, f10 + f2 - f5, f11 + f3 - f6);
-                this.priv_ibv(k + 9, f9 + f1 + f4, f10 + f2 + f5, f11 + f3 + f6);
+                this.putPosition(k, deltaX - f1 + f4, f10 - f2 + f5, deltaZ - f3 + f6);
+                this.putPosition(k + 3, deltaX - f1 - f4, f10 - f2 - f5, deltaZ - f3 - f6);
+                this.putPosition(k + 6, deltaX + f1 - f4, f10 + f2 - f5, deltaZ + f3 - f6);
+                this.putPosition(k + 9, deltaX + f1 + f4, f10 + f2 + f5, deltaZ + f3 + f6);
                 int l = PatManager.frameOf(f7);
                 this.floatValues2[j] = (float)l * 0.2F + 0.0015F;
                 this.floatValues3[j] = (float)(l + 1) * 0.2F - 0.0015F;
-                this.mutable.set(vec3d1.x, d0, vec3d1.z);
-                this.intValues[j] = WorldRenderer.getLightmapCoordinates(var1.world, this.mutable);
+                this.mutable.set(lerpedPos.x, d0, lerpedPos.z);
+                this.intValues[j] = WorldRenderer.getLightmapCoordinates(client.world, this.mutable);
                 j++;
             }
         }

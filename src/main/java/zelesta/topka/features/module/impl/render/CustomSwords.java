@@ -161,29 +161,29 @@ public class CustomSwords extends Module {
         return customSwords;
     }
 
-    public static ItemStack remap(ItemStack var0, HeldItemContext var1) {
-        CustomSwords customswords = customSwords;
-        if (customswords == null || !customswords.isEnabled()) {
-            return var0;
-        } else if (var0 == null || var0.isEmpty()) {
-            return var0;
-        } else if (var0.contains(DataComponentTypes.CUSTOM_MODEL_DATA)) {
-            return var0;
+    public static ItemStack remap(ItemStack stack, HeldItemContext heldItemContext) {
+        CustomSwords customSwords2 = customSwords;
+        if (customSwords2 == null || !customSwords2.isEnabled()) {
+            return stack;
+        } else if (stack == null || stack.isEmpty()) {
+            return stack;
+        } else if (stack.contains(DataComponentTypes.CUSTOM_MODEL_DATA)) {
+            return stack;
         } else if (MeleeRenderer.active()) {
-            return var0;
-        } else if (var0.getItem() != Items.WOODEN_SWORD
-            && var0.getItem() != Items.STONE_SWORD
-            && var0.getItem() != Items.IRON_SWORD
-            && var0.getItem() != Items.GOLDEN_SWORD
-            && var0.getItem() != Items.DIAMOND_SWORD
-            && var0.getItem() != Items.NETHERITE_SWORD) {
-            return var0;
-        } else if (customswords.selfOnly.getValue() && (var1 == null || var1.getEntity() != mc.player)) {
-            return var0;
+            return stack;
+        } else if (stack.getItem() != Items.WOODEN_SWORD
+            && stack.getItem() != Items.STONE_SWORD
+            && stack.getItem() != Items.IRON_SWORD
+            && stack.getItem() != Items.GOLDEN_SWORD
+            && stack.getItem() != Items.DIAMOND_SWORD
+            && stack.getItem() != Items.NETHERITE_SWORD) {
+            return stack;
+        } else if (customSwords2.selfOnly.getValue() && (heldItemContext == null || heldItemContext.getEntity() != mc.player)) {
+            return stack;
         } else {
-            ItemStack itemstack = var0.copy();
-            itemstack.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(List.of(), List.of(), List.of(customswords.weapon.getValue()), List.of()));
-            return itemstack;
+            ItemStack stack2 = stack.copy();
+            stack2.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(List.of(), List.of(), List.of(customSwords2.weapon.getValue()), List.of()));
+            return stack2;
         }
     }
 }

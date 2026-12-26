@@ -41,144 +41,144 @@ import zelesta.topka.other.utils.render.BoxPipeline;
 )
 @Environment(EnvType.CLIENT)
 public final class PlaceAnimations extends Module {
-    private static final int INT_VALUE = 96;
-    private static final Map<Long, BlockState> MAP = new ConcurrentHashMap<>();
+    private static final int INT_VALUE_156 = 96;
+    private static final Map<Long, BlockState> MAP_3 = new ConcurrentHashMap<>();
     private static final boolean FLAG = !FabricLoader.getInstance().isModLoaded("sodium");
     private final BooleanSetting placement = new BooleanSetting(this, "Placement", true);
     private final BooleanSetting breaking = new BooleanSetting(this, "Breaking", true);
     private final BooleanSetting reducedMotion = new BooleanSetting(this, "Reduced Motion", false);
     private final NumberSetting durationMs = new NumberSetting(this, "Duration (ms)", 200.0F, 100.0F, 400.0F, 10.0F);
-    private final BufferAllocator bufferAllocator = new BufferAllocator(65536);
-    private final Map<BlockPos, PlaceAnimations.Data_pw> map = new LinkedHashMap<>();
+    private final BufferAllocator bufferAllocator36 = new BufferAllocator(65536);
+    private final Map<BlockPos, PlaceAnimations.Data_pw> map32 = new LinkedHashMap<>();
 
-    public static boolean hides(BlockPos var0, BlockState var1) {
-        return !MAP.isEmpty() && MAP.get(var0.asLong()) == var1;
+    public static boolean hides(BlockPos pos, BlockState state) {
+        return !MAP_3.isEmpty() && MAP_3.get(pos.asLong()) == state;
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        this.priv_rjg(System.nanoTime());
+    public void onTick(TickEvent tickEvent) {
+        this.removeExpired(System.nanoTime());
     }
 
     @Subscribe
-    public void onBlockChange(BlockChangeEvent var1) {
-        if (mc.world != null && mc.player != null && var1.pos.isWithinDistance(mc.player.getBlockPos(), 24.0)) {
-            this.priv_zjg(var1.pos, true);
-            boolean flag = var1.before.isAir() && this.placement.getValue() && priv_qjg(var1.after);
-            boolean flag1 = var1.after.isAir() && this.breaking.getValue() && priv_qjg(var1.before);
-            if (flag || flag1) {
-                BlockPos blockpos = var1.pos.toImmutable();
-                boolean flag2 = this.reducedMotion.getValue() || flag && !FLAG;
-                BlockState blockstate = flag ? var1.after : var1.before;
-                if (this.map.size() >= 96) {
-                    this.priv_zjg(this.map.keySet().iterator().next(), true);
+    public void onBlockChange(BlockChangeEvent blockChangeEvent) {
+        if (mc.world != null && mc.player != null && blockChangeEvent.pos.isWithinDistance(mc.player.getBlockPos(), 24.0)) {
+            this.removeAnimation(blockChangeEvent.pos, true);
+            boolean placing = blockChangeEvent.before.isAir() && this.placement.getValue() && canAnimate(blockChangeEvent.after);
+            boolean flag1 = blockChangeEvent.after.isAir() && this.breaking.getValue() && canAnimate(blockChangeEvent.before);
+            if (placing || flag1) {
+                BlockPos pos = blockChangeEvent.pos.toImmutable();
+                boolean overlay = this.reducedMotion.getValue() || placing && !FLAG;
+                BlockState state = placing ? blockChangeEvent.after : blockChangeEvent.before;
+                if (this.map32.size() >= 96) {
+                    this.removeAnimation(this.map32.keySet().iterator().next(), true);
                 }
 
-                long i = System.nanoTime();
-                this.map.put(blockpos, new PlaceAnimations.Data_pw(blockstate, flag, flag2, i, this.durationMs.getValue().longValue() * 1000000L));
-                if (flag && !flag2) {
-                    MAP.put(blockpos.asLong(), blockstate);
-                    priv_xjg(blockpos);
+                long now = System.nanoTime();
+                this.map32.put(pos, new PlaceAnimations.Data_pw(state, placing, overlay, now, this.durationMs.getValue().longValue() * 1000000L));
+                if (placing && !overlay) {
+                    MAP_3.put(pos.asLong(), state);
+                    scheduleRebuild(pos);
                 }
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_sjg(false);
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.clearAnimations(false);
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        if (mc.world != null && !this.map.isEmpty()) {
-            long i = System.nanoTime();
-            this.priv_rjg(i);
-            MatrixStack matrixstack = var1.getMatrixStack();
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            ArrayList arraylist = new ArrayList();
+    public void onRender3D(RenderEvent renderEvent) {
+        if (mc.world != null && !this.map32.isEmpty()) {
+            long now = System.nanoTime();
+            this.removeExpired(now);
+            MatrixStack matrixStack = renderEvent.getMatrixStack();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator36);
+            ArrayList list = new ArrayList();
 
-            for (Entry entry : this.map.entrySet()) {
-                BlockPos blockpos = (BlockPos)entry.getKey();
-                PlaceAnimations.Data_pw placeanimations$data_pw = (PlaceAnimations.Data_pw)entry.getValue();
-                float f = MathHelper.clamp((float)(i - placeanimations$data_pw.start) / (float)placeanimations$data_pw.duration, 0.0F, 1.0F);
-                float f1 = 1.0F - (1.0F - f) * (1.0F - f) * (1.0F - f);
-                if (placeanimations$data_pw.overlay) {
+            for (Entry entry : this.map32.entrySet()) {
+                BlockPos pos = (BlockPos)entry.getKey();
+                PlaceAnimations.Data_pw data = (PlaceAnimations.Data_pw)entry.getValue();
+                float clamped = MathHelper.clamp((float)(now - data.start) / (float)data.duration, 0.0F, 1.0F);
+                float f1 = 1.0F - (1.0F - clamped) * (1.0F - clamped) * (1.0F - clamped);
+                if (data.overlay) {
                     float f2 = this.reducedMotion.getValue() ? 0.015F : 0.015F + (1.0F - f1) * 0.18F;
-                    arraylist.add(new Box(blockpos).expand((double)f2));
+                    list.add(new Box(pos).expand((double)f2));
                 } else {
-                    float f3 = placeanimations$data_pw.placing ? MathHelper.lerp(f1, 0.36F, 1.0F) : MathHelper.lerp(f1, 1.0F, 0.05F);
-                    matrixstack.push();
-                    matrixstack.translate(
-                        (double)blockpos.getX() + 0.5 - vec3d.x,
-                        (double)blockpos.getY() + 0.5 - vec3d.y,
-                        (double)blockpos.getZ() + 0.5 - vec3d.z
+                    float f3 = data.placing ? MathHelper.lerp(f1, 0.36F, 1.0F) : MathHelper.lerp(f1, 1.0F, 0.05F);
+                    matrixStack.push();
+                    matrixStack.translate(
+                        (double)pos.getX() + 0.5 - cameraPos.x,
+                        (double)pos.getY() + 0.5 - cameraPos.y,
+                        (double)pos.getZ() + 0.5 - cameraPos.z
                     );
-                    matrixstack.scale(f3, f3, f3);
-                    matrixstack.translate(-0.5, -0.5, -0.5);
-                    int j = WorldRenderer.getLightmapCoordinates(mc.world, blockpos);
-                    mc.getBlockRenderManager().renderBlockAsEntity(placeanimations$data_pw.state, matrixstack, immediate, j, OverlayTexture.DEFAULT_UV);
-                    matrixstack.pop();
+                    matrixStack.scale(f3, f3, f3);
+                    matrixStack.translate(-0.5, -0.5, -0.5);
+                    int lightmapCoordinates = WorldRenderer.getLightmapCoordinates(mc.world, pos);
+                    mc.getBlockRenderManager().renderBlockAsEntity(data.state, matrixStack, consumers, lightmapCoordinates, OverlayTexture.DEFAULT_UV);
+                    matrixStack.pop();
                 }
             }
 
-            immediate.draw();
-            BoxPipeline.draw(var1, this.bufferAllocator, arraylist, GlassTheme.getVisualColor(), false, true, false, 0.0F, 0.0F, 0, 155);
+            consumers.draw();
+            BoxPipeline.draw(renderEvent, this.bufferAllocator36, list, GlassTheme.getVisualColor(), false, true, false, 0.0F, 0.0F, 0, 155);
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_sjg(true);
+        this.clearAnimations(true);
     }
 
-    private void priv_sjg(boolean var1) {
+    private void clearAnimations(boolean var1) {
         if (var1) {
-            for (BlockPos blockpos : this.map.keySet()) {
-                if (MAP.remove(blockpos.asLong()) != null) {
-                    priv_xjg(blockpos);
+            for (BlockPos pos : this.map32.keySet()) {
+                if (MAP_3.remove(pos.asLong()) != null) {
+                    scheduleRebuild(pos);
                 }
             }
         }
 
-        MAP.clear();
-        this.map.clear();
+        MAP_3.clear();
+        this.map32.clear();
     }
 
-    private void priv_rjg(long var1) {
-        Iterator iterator = this.map.entrySet().iterator();
+    private void removeExpired(long now) {
+        Iterator iterator = this.map32.entrySet().iterator();
 
         while (iterator.hasNext()) {
             Entry entry = (Entry)iterator.next();
-            PlaceAnimations.Data_pw placeanimations$data_pw = (PlaceAnimations.Data_pw)entry.getValue();
-            if (var1 - placeanimations$data_pw.start >= placeanimations$data_pw.duration) {
+            PlaceAnimations.Data_pw data = (PlaceAnimations.Data_pw)entry.getValue();
+            if (now - data.start >= data.duration) {
                 iterator.remove();
-                if (MAP.remove(((BlockPos)entry.getKey()).asLong()) != null) {
-                    priv_xjg((BlockPos)entry.getKey());
+                if (MAP_3.remove(((BlockPos)entry.getKey()).asLong()) != null) {
+                    scheduleRebuild((BlockPos)entry.getKey());
                 }
             }
         }
     }
 
-    private static void priv_xjg(BlockPos var0) {
+    private static void scheduleRebuild(BlockPos pos) {
         if (mc.world != null) {
-            int i = var0.getX();
-            int j = var0.getY();
-            int k = var0.getZ();
-            mc.worldRenderer.scheduleBlockRenders(i, j, k, i, j, k);
+            int x = pos.getX();
+            int y = pos.getY();
+            int z = pos.getZ();
+            mc.worldRenderer.scheduleBlockRenders(x, y, z, x, y, z);
         }
     }
 
-    private static boolean priv_qjg(BlockState var0) {
-        return var0.getRenderType() == BlockRenderType.MODEL && !var0.hasBlockEntity() && var0.getFluidState().isEmpty();
+    private static boolean canAnimate(BlockState before) {
+        return before.getRenderType() == BlockRenderType.MODEL && !before.hasBlockEntity() && before.getFluidState().isEmpty();
     }
 
-    private void priv_zjg(BlockPos var1, boolean var2) {
-        this.map.remove(var1);
-        if (MAP.remove(var1.asLong()) != null && var2) {
-            priv_xjg(var1);
+    private void removeAnimation(BlockPos pos, boolean var2) {
+        this.map32.remove(pos);
+        if (MAP_3.remove(pos.asLong()) != null && var2) {
+            scheduleRebuild(pos);
         }
     }
 

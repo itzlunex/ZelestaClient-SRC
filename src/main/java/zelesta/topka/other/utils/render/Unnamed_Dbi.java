@@ -10,8 +10,8 @@ import net.minecraft.client.texture.NativeImageBackedTexture;
 
 @Environment(EnvType.CLIENT)
 public final class Unnamed_Dbi extends NativeImageBackedTexture {
-    public Unnamed_Dbi(Supplier<String> var1, NativeImage var2) {
-        super(var1, var2);
+    public Unnamed_Dbi(Supplier<String> supplier, NativeImage image) {
+        super(supplier, image);
         this.sampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
     }
 }

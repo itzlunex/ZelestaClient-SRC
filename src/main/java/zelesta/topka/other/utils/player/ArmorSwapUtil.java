@@ -22,29 +22,29 @@ public final class ArmorSwapUtil implements IMinecraft {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
-    public static boolean releaseChest(Item var0) {
+    public static boolean releaseChest(Item elytra) {
         if (mc.player != null && mc.interactionManager != null) {
-            if (!mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(var0)) {
+            if (!mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(elytra)) {
                 return true;
             } else {
-                int i = priv_cre();
-                if (i == -1) {
-                    int j = priv_aard();
-                    if (j != -1) {
-                        int k = mc.player.playerScreenHandler.syncId;
-                        mc.interactionManager.clickSlot(k, j, 0, SlotActionType.PICKUP, mc.player);
-                        mc.interactionManager.clickSlot(k, 6, 0, SlotActionType.PICKUP, mc.player);
-                        mc.interactionManager.clickSlot(k, j, 0, SlotActionType.PICKUP, mc.player);
+                int chestplateInHotbar = findChestplateInHotbar();
+                if (chestplateInHotbar == -1) {
+                    int chestplateInInventory = findChestplateInInventory();
+                    if (chestplateInInventory != -1) {
+                        int syncId = mc.player.playerScreenHandler.syncId;
+                        mc.interactionManager.clickSlot(syncId, chestplateInInventory, 0, SlotActionType.PICKUP, mc.player);
+                        mc.interactionManager.clickSlot(syncId, 6, 0, SlotActionType.PICKUP, mc.player);
+                        mc.interactionManager.clickSlot(syncId, chestplateInInventory, 0, SlotActionType.PICKUP, mc.player);
                         return true;
                     }
 
-                    i = findEmptyHotbarSlot();
+                    chestplateInHotbar = findEmptyHotbarSlot();
                 }
 
-                if (i == -1) {
+                if (chestplateInHotbar == -1) {
                     return false;
                 } else {
-                    priv_bbrd(i);
+                    swapChestSlot(chestplateInHotbar);
                     return true;
                 }
             }
@@ -53,23 +53,23 @@ public final class ArmorSwapUtil implements IMinecraft {
         }
     }
 
-    public static boolean isChestEquippedWith(Item var0) {
-        return mc.player != null && mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(var0);
+    public static boolean isChestEquippedWith(Item elytra) {
+        return mc.player != null && mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(elytra);
     }
 
     public static boolean swapIntoArmorHandler(int var0, int var1) {
         if (mc.player == null || mc.interactionManager == null) {
             return false;
         } else if (var0 >= 36 && var0 <= 44) {
-            priv_are(var1, var0 - 36);
+            swapSlots(var1, var0 - 36);
             return true;
         } else {
-            int i = findEmptyHotbarSlot();
-            if (i == -1) {
+            int emptyHotbarSlot = findEmptyHotbarSlot();
+            if (emptyHotbarSlot == -1) {
                 return false;
             } else {
-                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, var0, i, SlotActionType.SWAP, mc.player);
-                priv_are(var1, i);
+                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, var0, emptyHotbarSlot, SlotActionType.SWAP, mc.player);
+                swapSlots(var1, emptyHotbarSlot);
                 return true;
             }
         }
@@ -89,9 +89,9 @@ public final class ArmorSwapUtil implements IMinecraft {
         }
     }
 
-    private static int priv_tre(Item var0) {
+    private static int findInInventory(Item elytra) {
         for (int i = 9; i < 36; i++) {
-            if (mc.player.getInventory().getStack(i).isOf(var0)) {
+            if (mc.player.getInventory().getStack(i).isOf(elytra)) {
                 return i;
             }
         }
@@ -99,26 +99,26 @@ public final class ArmorSwapUtil implements IMinecraft {
         return -1;
     }
 
-    public static boolean equipChest(Item var0) {
+    public static boolean equipChest(Item elytra) {
         if (mc.player != null && mc.interactionManager != null) {
-            if (mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(var0)) {
+            if (mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(elytra)) {
                 return true;
             } else {
-                int i = priv_bre(var0);
-                if (i != -1) {
-                    priv_bbrd(i);
+                int inHotbar = findInHotbar(elytra);
+                if (inHotbar != -1) {
+                    swapChestSlot(inHotbar);
                     return true;
                 } else {
-                    int j = priv_tre(var0);
-                    if (j == -1) {
+                    int inInventory = findInInventory(elytra);
+                    if (inInventory == -1) {
                         return false;
                     } else {
-                        int k = findEmptyHotbarSlot();
-                        if (k == -1) {
+                        int emptyHotbarSlot = findEmptyHotbarSlot();
+                        if (emptyHotbarSlot == -1) {
                             return false;
                         } else {
-                            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, j, k, SlotActionType.SWAP, mc.player);
-                            priv_bbrd(k);
+                            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, inInventory, emptyHotbarSlot, SlotActionType.SWAP, mc.player);
+                            swapChestSlot(emptyHotbarSlot);
                             return true;
                         }
                     }
@@ -129,9 +129,9 @@ public final class ArmorSwapUtil implements IMinecraft {
         }
     }
 
-    private static int priv_bre(Item var0) {
+    private static int findInHotbar(Item elytra) {
         for (int i = 0; i < 9; i++) {
-            if (mc.player.getInventory().getStack(i).isOf(var0)) {
+            if (mc.player.getInventory().getStack(i).isOf(elytra)) {
                 return i;
             }
         }
@@ -139,27 +139,27 @@ public final class ArmorSwapUtil implements IMinecraft {
         return -1;
     }
 
-    private static boolean priv_jre(ItemStack var0) {
-        if (var0 != null && !var0.isEmpty() && !var0.isOf(Items.ELYTRA)) {
-            EquippableComponent equippablecomponent = (EquippableComponent)var0.get(DataComponentTypes.EQUIPPABLE);
-            return equippablecomponent != null && equippablecomponent.slot() == EquipmentSlot.CHEST;
+    private static boolean isChestArmor(ItemStack stack) {
+        if (stack != null && !stack.isEmpty() && !stack.isOf(Items.ELYTRA)) {
+            EquippableComponent equippableComponent = (EquippableComponent)stack.get(DataComponentTypes.EQUIPPABLE);
+            return equippableComponent != null && equippableComponent.slot() == EquipmentSlot.CHEST;
         } else {
             return false;
         }
     }
 
-    private static void priv_are(int var0, int var1) {
-        mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, var0, var1, SlotActionType.SWAP, mc.player);
+    private static void swapSlots(int var0, int emptyHotbarSlot) {
+        mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, var0, emptyHotbarSlot, SlotActionType.SWAP, mc.player);
     }
 
-    private static void priv_bbrd(int var0) {
-        priv_are(6, var0);
+    private static void swapChestSlot(int emptyHotbarSlot) {
+        swapSlots(6, emptyHotbarSlot);
     }
 
-    private static int priv_cre() {
+    private static int findChestplateInHotbar() {
         for (int i = 0; i < 9; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (priv_jre(itemstack)) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (isChestArmor(stack)) {
                 return i;
             }
         }
@@ -167,9 +167,9 @@ public final class ArmorSwapUtil implements IMinecraft {
         return -1;
     }
 
-    private static int priv_aard() {
+    private static int findChestplateInInventory() {
         for (int i = 9; i < 36; i++) {
-            if (priv_jre(mc.player.getInventory().getStack(i))) {
+            if (isChestArmor(mc.player.getInventory().getStack(i))) {
                 return i;
             }
         }

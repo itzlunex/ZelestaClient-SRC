@@ -16,15 +16,15 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 @Environment(EnvType.CLIENT)
 public final class ModuleSettingsPage extends FramePage {
     private final ModuleGrid grid = new ModuleGrid();
-    private Category category = Category.RENDER;
+    private Category render = Category.RENDER;
     private String text = "";
     private Module module;
-    private Runnable runnable;
+    private Runnable runnable2;
 
-    public void scope(Category var1, String var2, Runnable var3) {
-        this.category = var1;
-        this.text = var2;
-        this.runnable = var3;
+    public void scope(Category render, String text, Runnable action) {
+        this.render = render;
+        this.text = text;
+        this.runnable2 = action;
     }
 
     public boolean binding() {
@@ -33,10 +33,10 @@ public final class ModuleSettingsPage extends FramePage {
 
     public void activateSearchResult() {
         if (!this.text.isBlank()) {
-            this.grid.update(this.category, this.text);
-            Module modulex = this.grid.first();
-            if (modulex != null) {
-                priv_zqm(modulex);
+            this.grid.update(this.render, this.text);
+            Module module = this.grid.first();
+            if (module != null) {
+                toggleModule(module);
             }
         }
     }
@@ -66,46 +66,46 @@ public final class ModuleSettingsPage extends FramePage {
         return this.grid;
     }
 
-    private void priv_qqm(Module var1) {
-        this.module = this.module == var1 ? null : var1;
+    private void startBinding(Module module) {
+        this.module = this.module == module ? null : module;
         if (this.module != null) {
             UiSoundPlayer.bindStart();
         }
     }
 
-    private void priv_rqm(int var1) {
-        this.module.setKey(var1);
+    private void bindKey(int boardKey) {
+        this.module.setKey(boardKey);
         this.module = null;
-        if (var1 == -1) {
+        if (boardKey == -1) {
             UiSoundPlayer.bindReset();
         } else {
             UiSoundPlayer.bindSet();
         }
     }
 
-    private void priv_sqm(Module var1) {
-        ConfigManager configmanager = Client.get().configManager();
-        if (configmanager.hasModuleDefaults(var1)) {
-            String s = var1.getBigName();
-            InputOverlay.show("Reset module settings", "Restore the default settings for " + s + "?", "Reset", () -> {
-                configmanager.resetModuleSettings(var1);
-                this.grid.refresh(var1);
+    private void resetModule(Module module) {
+        ConfigManager configManager = Client.get().configManager();
+        if (configManager.hasModuleDefaults(module)) {
+            String bigName = module.getBigName();
+            InputOverlay.show("Reset module settings", "Restore the default settings for " + bigName + "?", "Reset", () -> {
+                configManager.resetModuleSettings(module);
+                this.grid.refresh(module);
             });
         }
     }
 
-    private static void priv_zqm(Module var0) {
-        boolean flag = var0.isToggled();
-        var0.toggle();
-        if (flag != var0.isToggled() && MinecraftClient.getInstance().player == null) {
-            UiSoundPlayer.toggle(var0.isToggled());
+    private static void toggleModule(Module module) {
+        boolean isToggled = module.isToggled();
+        module.toggle();
+        if (isToggled != module.isToggled() && MinecraftClient.getInstance().player == null) {
+            UiSoundPlayer.toggle(module.isToggled());
         }
     }
 
-    private SettingRow priv_xqm() {
-        for (SettingRow settingrow : this.grid.openSettings()) {
-            if (settingrow.isVisible() && settingrow.wantsKeyboard()) {
-                return settingrow;
+    private SettingRow activeKeyboardRow() {
+        for (SettingRow openSetting : this.grid.openSettings()) {
+            if (openSetting.isVisible() && openSetting.wantsKeyboard()) {
+                return openSetting;
             }
         }
 
@@ -113,30 +113,30 @@ public final class ModuleSettingsPage extends FramePage {
     }
 
     @Override
-    public boolean mouseClicked(float var1, float var2, int var3) {
-        if (this.module != null && var3 >= 2) {
-            this.priv_rqm(var3);
+    public boolean mouseClicked(float mx, float my, int boardKey) {
+        if (this.module != null && boardKey >= 2) {
+            this.bindKey(boardKey);
             return true;
-        } else if (super.mouseClicked(var1, var2, var3)) {
+        } else if (super.mouseClicked(mx, my, boardKey)) {
             return true;
         } else {
-            ModuleGrid.Hit modulegrid$hit = this.grid.hit(var1, var2, this.module);
-            List<SettingRow> list = this.grid.openSettings();
-            if (modulegrid$hit == null || modulegrid$hit.part() != ModuleGrid.Part.SETTINGS) {
-                list.forEach(SettingRow::clearKeyboardFocus);
+            ModuleGrid.Hit hit = this.grid.hit(mx, my, this.module);
+            List<SettingRow> openSettings = this.grid.openSettings();
+            if (hit == null || hit.part() != ModuleGrid.Part.SETTINGS) {
+                openSettings.forEach(SettingRow::clearKeyboardFocus);
             }
 
-            if (modulegrid$hit == null) {
+            if (hit == null) {
                 return false;
             } else {
-                Module modulex = modulegrid$hit.module();
-                switch (modulegrid$hit.part()) {
+                Module module = hit.module();
+                switch (hit.part()) {
                     case SETTINGS:
-                        for (SettingRow settingrow : this.grid.settingsOf(modulex)) {
-                            if (settingrow.isVisible() && settingrow.mouseClicked(var1, var2, var3, this.s)) {
-                                for (SettingRow settingrow1 : list) {
-                                    if (settingrow1 != settingrow) {
-                                        settingrow1.clearKeyboardFocus();
+                        for (SettingRow settingRow : this.grid.settingsOf(module)) {
+                            if (settingRow.isVisible() && settingRow.mouseClicked(mx, my, boardKey, this.s)) {
+                                for (SettingRow openSetting : openSettings) {
+                                    if (openSetting != settingRow) {
+                                        openSetting.clearKeyboardFocus();
                                     }
                                 }
 
@@ -146,26 +146,26 @@ public final class ModuleSettingsPage extends FramePage {
 
                         return true;
                     case BIND:
-                        this.priv_qqm(modulex);
+                        this.startBinding(module);
                         break;
                     case RESET:
-                        if (var3 == 0) {
-                            this.priv_sqm(modulex);
+                        if (boardKey == 0) {
+                            this.resetModule(module);
                         }
                         break;
                     case EXPAND:
-                        if (var3 <= 1) {
-                            this.grid.toggleOpen(modulex);
+                        if (boardKey <= 1) {
+                            this.grid.toggleOpen(module);
                         }
                         break;
                     case TOGGLE:
-                        if (var3 == 2) {
-                            this.priv_qqm(modulex);
-                        } else if (var3 == 1) {
-                            this.grid.toggleOpen(modulex);
+                        if (boardKey == 2) {
+                            this.startBinding(module);
+                        } else if (boardKey == 1) {
+                            this.grid.toggleOpen(module);
                         } else {
-                            this.grid.hold(modulex);
-                            priv_zqm(modulex);
+                            this.grid.hold(module);
+                            toggleModule(module);
                         }
                 }
 
@@ -175,12 +175,12 @@ public final class ModuleSettingsPage extends FramePage {
     }
 
     @Override
-    public boolean mouseDragged(float var1, float var2) {
-        if (super.mouseDragged(var1, var2)) {
+    public boolean mouseDragged(float mx, float my) {
+        if (super.mouseDragged(mx, my)) {
             return true;
         } else {
-            for (SettingRow settingrow : this.grid.openSettings()) {
-                if (settingrow.mouseDragged(var1, var2, this.s)) {
+            for (SettingRow openSetting : this.grid.openSettings()) {
+                if (openSetting.mouseDragged(mx, my, this.s)) {
                     return true;
                 }
             }
@@ -191,7 +191,7 @@ public final class ModuleSettingsPage extends FramePage {
 
     @Override
     public boolean wantsKeyboard() {
-        return this.module != null || this.priv_xqm() != null || super.wantsKeyboard();
+        return this.module != null || this.activeKeyboardRow() != null || super.wantsKeyboard();
     }
 
     @Override
@@ -199,33 +199,33 @@ public final class ModuleSettingsPage extends FramePage {
         super.mouseReleased(var1);
         this.grid.hold(null);
 
-        for (SettingRow settingrow : this.grid.openSettings()) {
-            settingrow.mouseReleased(var1);
+        for (SettingRow openSetting : this.grid.openSettings()) {
+            openSetting.mouseReleased(var1);
         }
     }
 
     @Override
     public void draw() {
-        this.grid.update(this.category, this.text);
+        this.grid.update(this.render, this.text);
         this.grid.render(this.window, this.mx, this.my, this.s, this.a, this.module);
         if (this.grid.shown() <= 0 && !this.text.isBlank()) {
-            float f = this.window.cx();
-            float f1 = this.window.y() + 164.0F * this.s;
+            float centerX = this.window.cx();
+            float centerY = this.window.y() + 164.0F * this.s;
             ScrollBar.center(
                 FontRegistry.sf_bold,
                 "No module called \"" + FontRegistry.sf_bold.fit(this.text.strip(), 10.0F * this.s, 200.0F * this.s) + "\"",
-                f,
-                f1,
+                centerX,
+                centerY,
                 10.0F * this.s,
                 ScrollBar.tint(-1, this.a)
             );
             this.button(
                 "clear search",
-                new WindowFrame(f - 40.0F * this.s, f1 + 13.0F * this.s, 80.0F * this.s, 18.0F * this.s),
+                new WindowFrame(centerX - 40.0F * this.s, centerY + 13.0F * this.s, 80.0F * this.s, 18.0F * this.s),
                 null,
                 "Clear search",
                 FramePage.Mode_er.NORMAL,
-                this.runnable
+                this.runnable2
             );
         }
     }
@@ -234,8 +234,8 @@ public final class ModuleSettingsPage extends FramePage {
     public void blur() {
         super.blur();
 
-        for (SettingRow settingrow : this.grid.openSettings()) {
-            settingrow.clearKeyboardFocus();
+        for (SettingRow openSetting : this.grid.openSettings()) {
+            openSetting.clearKeyboardFocus();
         }
     }
 
@@ -245,30 +245,30 @@ public final class ModuleSettingsPage extends FramePage {
     }
 
     @Override
-    public boolean charTyped(CharInput var1) {
+    public boolean charTyped(CharInput charInput) {
         if (this.module != null) {
             return true;
         } else {
-            SettingRow settingrow = this.priv_xqm();
-            return settingrow == null ? super.charTyped(var1) : var1.isValidChar() && settingrow.charTyped(var1.asString().charAt(0));
+            SettingRow activeKeyboardRow = this.activeKeyboardRow();
+            return activeKeyboardRow == null ? super.charTyped(charInput) : charInput.isValidChar() && activeKeyboardRow.charTyped(charInput.asString().charAt(0));
         }
     }
 
     @Override
     public boolean keyPressed(int var1) {
         if (this.module == null) {
-            SettingRow settingrow = this.priv_xqm();
-            return settingrow != null ? settingrow.keyPressed(var1) : super.keyPressed(var1);
+            SettingRow activeKeyboardRow = this.activeKeyboardRow();
+            return activeKeyboardRow != null ? activeKeyboardRow.keyPressed(var1) : super.keyPressed(var1);
         } else {
-            this.priv_rqm(var1 != 256 && var1 != 259 && var1 != 261 ? var1 : -1);
+            this.bindKey(var1 != 256 && var1 != 259 && var1 != 261 ? var1 : -1);
             return true;
         }
     }
 
     @Override
-    public boolean scroll(float var1, float var2, float var3) {
-        for (SettingRow settingrow : this.grid.openSettings()) {
-            if (settingrow.isVisible() && settingrow.mouseScrolled(var1, var2, var3)) {
+    public boolean scroll(float lastMouseX, float lastMouseY, float var3) {
+        for (SettingRow openSetting : this.grid.openSettings()) {
+            if (openSetting.isVisible() && openSetting.mouseScrolled(lastMouseX, lastMouseY, var3)) {
                 return true;
             }
         }

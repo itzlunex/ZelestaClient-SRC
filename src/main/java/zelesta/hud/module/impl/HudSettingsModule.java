@@ -33,9 +33,9 @@ public final class HudSettingsModule extends HudModule {
         this.grid = this.add(new HudBooleanSetting("grid", false));
         this.gridSize = this.add(new HudNumberSetting("grid_size", 8.0, 4.0, 32.0, 1.0, "zelesta.unit.pixels"));
         this.section("layouts", 57793);
-        this.add(new HudButtonSetting("layout_classic", 57793, () -> this.priv_qt(HudPlacements.Mode_i.CLASSIC)));
-        this.add(new HudButtonSetting("layout_minimal", 57793, () -> this.priv_qt(HudPlacements.Mode_i.MINIMAL)));
-        this.add(new HudButtonSetting("layout_focus", 57793, () -> this.priv_qt(HudPlacements.Mode_i.FOCUS)));
+        this.add(new HudButtonSetting("layout_classic", 57793, () -> this.applyPlacements(HudPlacements.Mode_i.CLASSIC)));
+        this.add(new HudButtonSetting("layout_minimal", 57793, () -> this.applyPlacements(HudPlacements.Mode_i.MINIMAL)));
+        this.add(new HudButtonSetting("layout_focus", 57793, () -> this.applyPlacements(HudPlacements.Mode_i.FOCUS)));
         this.add(new HudButtonSetting("reset_layout", 57672, () -> {
             HudPlacements.resetPlacements();
             ModuleToast.show(ModuleToast.Kind.NEUTRAL, this.name(), I18n.translate("zelesta.hud.editor.reset_done", new Object[0]));
@@ -60,12 +60,12 @@ public final class HudSettingsModule extends HudModule {
         return true;
     }
 
-    public void setStyle(HudSettingsModule.Style var1) {
-        this.style.setter(var1);
+    public void setStyle(HudSettingsModule.Style style) {
+        this.style.setter(style);
     }
 
-    public void setGlint(boolean var1) {
-        this.glint.setter(Boolean.valueOf(var1));
+    public void setGlint(boolean glint) {
+        this.glint.setter(Boolean.valueOf(glint));
     }
 
     public boolean animations() {
@@ -76,20 +76,20 @@ public final class HudSettingsModule extends HudModule {
         return this.gridSize.intValue();
     }
 
-    public void setGrid(boolean var1) {
-        this.grid.setter(Boolean.valueOf(var1));
+    public void setGrid(boolean grid) {
+        this.grid.setter(Boolean.valueOf(grid));
     }
 
-    public void setSnap(boolean var1) {
-        this.snap.setter(Boolean.valueOf(var1));
+    public void setSnap(boolean snap) {
+        this.snap.setter(Boolean.valueOf(snap));
     }
 
-    private void priv_qt(HudPlacements.Mode_i var1) {
-        HudPlacements.apply(var1);
-        ModuleToast.Kind moduletoast$kind = ModuleToast.Kind.SUCCESS;
-        String s = var1.name().toLowerCase(Locale.ROOT);
+    private void applyPlacements(HudPlacements.Mode_i mode) {
+        HudPlacements.apply(mode);
+        ModuleToast.Kind success = ModuleToast.Kind.SUCCESS;
+        String s = mode.name().toLowerCase(Locale.ROOT);
         ModuleToast.show(
-            moduletoast$kind,
+            success,
             I18n.translate("zelesta.hud.layout." + s, new Object[0]),
             I18n.translate("zelesta.hud.editor.layout_applied", new Object[0])
         );

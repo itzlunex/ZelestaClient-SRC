@@ -14,12 +14,12 @@ public class SayCommand extends Command implements IMinecraft {
     }
 
     @Override
-    public void execute(String[] var1) {
-        if (var1.length == 0) {
+    public void execute(String[] texts) {
+        if (texts.length == 0) {
             ChatUtil.addChatMessage("§7Usage: §f.say <message>");
         } else if (mc.player != null && mc.world != null) {
-            char c0 = Client.get().commandManager().getPrefix();
-            mc.player.networkHandler.sendChatMessage(c0 + String.join(" ", var1));
+            char prefix = Client.get().commandManager().getPrefix();
+            mc.player.networkHandler.sendChatMessage(prefix + String.join(" ", texts));
         } else {
             ChatUtil.addChatMessage("§cYou must be in a world");
         }

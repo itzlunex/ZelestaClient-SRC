@@ -22,10 +22,10 @@ public class EntityRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$hideEntities(EntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
-        EntityType entitytype = var1.entityType;
-        if (AntiTrap.shouldIgnore(entitytype)) {
-            var5.cancel();
+    private void zelesta$hideEntities(EntityRenderState entityRenderState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
+        EntityType entityType = entityRenderState.entityType;
+        if (AntiTrap.shouldIgnore(entityType)) {
+            ci.cancel();
         }
     }
 }

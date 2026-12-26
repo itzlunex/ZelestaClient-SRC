@@ -57,11 +57,11 @@ import zelesta.topka.other.utils.render.BoxPipeline;
 )
 @Environment(EnvType.CLIENT)
 public final class ChunkFinder extends Module {
-    private static final int INT_VALUE = 2;
-    private static final int INT_VALUE_2 = 10000;
-    private static final int INT_VALUE_3 = 192;
-    private static final int INT_VALUE_4 = 8192;
-    private static final long LONG_VALUE = 30000L;
+    private static final int INT_VALUE_207 = 2;
+    private static final int INT_VALUE_208 = 10000;
+    private static final int INT_VALUE_209 = 192;
+    private static final int INT_VALUE_210 = 8192;
+    private static final long LONG_VALUE_67 = 30000L;
     private final ModeSetting mode = new ModeSetting(this, "Mode", "Combined", "Base Chunks", "Live Activity", "Newly Loaded")
         .alias("Sus Chunks", "Base Chunks")
         .alias("New Chunks", "Newly Loaded");
@@ -80,99 +80,99 @@ public final class ChunkFinder extends Module {
     private final ColorSetting baseColor = new ColorSetting(this, "Base Color", -42645);
     private final ColorSetting susColor = new ColorSetting(this, "Sus Color", -20892);
     private final ColorSetting newChunkColor = new ColorSetting(this, "New Chunk Color", -13509130);
-    private final BufferAllocator bufferAllocator = new BufferAllocator(65536);
-    private final Set<ChunkPos> set = new LinkedHashSet<>();
-    private final Set<ChunkPos> set2 = new LinkedHashSet<>();
-    private final Map<ChunkPos, ChunkFinder.Data_kt> map = new LinkedHashMap<>();
-    private final Map<ChunkPos, ChunkFinder.Data_kt> map2 = new LinkedHashMap<>();
-    private final Map<ChunkPos, ChunkFinder.Data_kt> map3 = new LinkedHashMap<>();
-    private final Map<ChunkPos, Map<Long, Long>> map4 = new HashMap<>();
-    private final Map<ChunkPos, Long> map5 = new HashMap<>();
-    private final Mutable mutable = new Mutable();
-    private BlockPos blockPos;
+    private final BufferAllocator bufferAllocator53 = new BufferAllocator(65536);
+    private final Set<ChunkPos> set20 = new LinkedHashSet<>();
+    private final Set<ChunkPos> set21 = new LinkedHashSet<>();
+    private final Map<ChunkPos, ChunkFinder.Data_kt> map44 = new LinkedHashMap<>();
+    private final Map<ChunkPos, ChunkFinder.Data_kt> map45 = new LinkedHashMap<>();
+    private final Map<ChunkPos, ChunkFinder.Data_kt> map46 = new LinkedHashMap<>();
+    private final Map<ChunkPos, Map<Long, Long>> map47 = new HashMap<>();
+    private final Map<ChunkPos, Long> map48 = new HashMap<>();
+    private final Mutable mutable4 = new Mutable();
+    private BlockPos pos5;
     private ChunkFinder.Data_kt dataKt;
-    private long longValue;
-    private long longValue2;
-    private boolean flag;
+    private long longValue38;
+    private long longValue39;
+    private boolean flag151;
 
     public ChunkFinder() {
-        new ButtonSetting(this, "Test Chunk", this::priv_rmq);
-        new ButtonSetting(this, "Save last waypoint", () -> FinderReport.saveWaypoint("Chunk finding", this.blockPos, this.baseColor.getValue()));
+        new ButtonSetting(this, "Test Chunk", this::openReport);
+        new ButtonSetting(this, "Save last waypoint", () -> FinderReport.saveWaypoint("Chunk finding", this.pos5, this.baseColor.getValue()));
         new ButtonSetting(this, "Open suschunks.txt", () -> FinderReport.openLog("suschunks.txt"));
-        new ButtonSetting(this, "Clear Findings", this::priv_xmq);
-        ClientChunkEvents.CHUNK_LOAD.register((Load)(var1, var2) -> {
-            if (this.isEnabled() && var1 == mc.world && mc.player != null) {
-                ChunkPos chunkpos = var2.getPos();
-                boolean flagx = this.set2.add(chunkpos);
-                if (this.set2.size() > 8192) {
-                    this.set2.remove(this.set2.iterator().next());
+        new ButtonSetting(this, "Clear Findings", this::resetState);
+        ClientChunkEvents.CHUNK_LOAD.register((Load)(world, worldChunk) -> {
+            if (this.isEnabled() && world == mc.world && mc.player != null) {
+                ChunkPos pos = worldChunk.getPos();
+                boolean flagx = this.set21.add(pos);
+                if (this.set21.size() > 8192) {
+                    this.set21.remove(this.set21.iterator().next());
                 }
 
-                if (this.priv_mmp(chunkpos)) {
-                    if (this.priv_dmq()) {
-                        this.set.add(chunkpos);
+                if (this.isInRange(pos)) {
+                    if (this.scansBaseChunks()) {
+                        this.set20.add(pos);
                     }
 
-                    if (this.flag && flagx && this.mode.is("Newly Loaded")) {
-                        BlockPos blockpos = new BlockPos(chunkpos.getStartX() + 8, mc.player.getBlockY(), chunkpos.getStartZ() + 8);
-                        priv_kmq(this.map3, chunkpos, new ChunkFinder.Data_kt(blockpos, "Loaded during this session", System.currentTimeMillis() + 45000L));
+                    if (this.flag151 && flagx && this.mode.is("Newly Loaded")) {
+                        BlockPos pos2 = new BlockPos(pos.getStartX() + 8, mc.player.getBlockY(), pos.getStartZ() + 8);
+                        putLimited(this.map46, pos, new ChunkFinder.Data_kt(pos2, "Loaded during this session", System.currentTimeMillis() + 45000L));
                     }
                 }
             }
         });
-        ClientChunkEvents.CHUNK_UNLOAD.register((Unload)(var1, var2) -> {
-            if (var1 == mc.world) {
-                ChunkPos chunkpos = var2.getPos();
-                this.set.remove(chunkpos);
-                this.map5.remove(chunkpos);
-                this.map.remove(chunkpos);
-                this.map2.remove(chunkpos);
-                this.map3.remove(chunkpos);
-                this.map4.remove(chunkpos);
+        ClientChunkEvents.CHUNK_UNLOAD.register((Unload)(world, worldChunk) -> {
+            if (world == mc.world) {
+                ChunkPos pos = worldChunk.getPos();
+                this.set20.remove(pos);
+                this.map48.remove(pos);
+                this.map44.remove(pos);
+                this.map45.remove(pos);
+                this.map46.remove(pos);
+                this.map47.remove(pos);
             }
         });
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.world != null && mc.player != null) {
-            long i = System.currentTimeMillis();
-            if (!this.flag) {
-                this.priv_nmp(true);
-                this.flag = true;
+            long now = System.currentTimeMillis();
+            if (!this.flag151) {
+                this.scanChunks(true);
+                this.flag151 = true;
             }
 
-            this.map2.values().removeIf(var2x -> var2x.until <= i);
-            this.map3.values().removeIf(var2x -> var2x.until <= i);
-            if (!this.priv_dmq()) {
-                this.set.clear();
+            this.map45.values().removeIf(data -> data.until <= now);
+            this.map46.values().removeIf(data -> data.until <= now);
+            if (!this.scansBaseChunks()) {
+                this.set20.clear();
             }
 
-            if (i >= this.longValue) {
-                this.longValue = i + 2500L;
-                this.map4.values().forEach(var2x -> var2x.values().removeIf(var2xx -> i - var2xx > 10000L));
-                this.map4.values().removeIf(Map::isEmpty);
-                if (this.priv_dmq()) {
-                    this.priv_nmp(false);
+            if (now >= this.longValue38) {
+                this.longValue38 = now + 2500L;
+                this.map47.values().forEach(map -> map.values().removeIf(var2xx -> now - var2xx > 10000L));
+                this.map47.values().removeIf(Map::isEmpty);
+                if (this.scansBaseChunks()) {
+                    this.scanChunks(false);
                 }
             }
 
-            for (int j = 0; j < 2 && !this.set.isEmpty(); j++) {
-                Iterator iterator = this.set.iterator();
-                ChunkPos chunkpos = (ChunkPos)iterator.next();
+            for (int j = 0; j < 2 && !this.set20.isEmpty(); j++) {
+                Iterator iterator = this.set20.iterator();
+                ChunkPos pos = (ChunkPos)iterator.next();
                 iterator.remove();
-                if (this.priv_mmp(chunkpos)) {
-                    WorldChunk worldchunk = mc.world.getChunkManager().getWorldChunk(chunkpos.x, chunkpos.z);
-                    if (worldchunk != null) {
-                        this.map5.put(chunkpos, i);
-                        ChunkFinder.Data_kt chunkfinder$data_kt = this.priv_ymp(worldchunk);
-                        if (chunkfinder$data_kt == null) {
-                            this.map.remove(chunkpos);
+                if (this.isInRange(pos)) {
+                    WorldChunk worldChunk = mc.world.getChunkManager().getWorldChunk(pos.x, pos.z);
+                    if (worldChunk != null) {
+                        this.map48.put(pos, now);
+                        ChunkFinder.Data_kt data = this.inspectChunk(worldChunk);
+                        if (data == null) {
+                            this.map44.remove(pos);
                         } else {
-                            boolean flagx = !this.map.containsKey(chunkpos);
-                            priv_kmq(this.map, chunkpos, chunkfinder$data_kt);
+                            boolean flagx = !this.map44.containsKey(pos);
+                            putLimited(this.map44, pos, data);
                             if (flagx) {
-                                this.priv_hmq(chunkfinder$data_kt, i);
+                                this.reportFinding(data, now);
                             }
                         }
                     }
@@ -182,105 +182,105 @@ public final class ChunkFinder extends Module {
     }
 
     @Subscribe
-    public void onBlockChange(BlockChangeEvent var1) {
+    public void onBlockChange(BlockChangeEvent blockChangeEvent) {
         if (mc.world != null
             && mc.player != null
-            && this.priv_qmq()
-            && (priv_amq(var1.before) || priv_amq(var1.after) || this.growthClusters.getValue() && (priv_jmq(var1.before) || priv_jmq(var1.after)))) {
-            ChunkPos chunkpos = new ChunkPos(var1.pos);
-            if (this.priv_mmp(chunkpos)) {
-                long i = System.currentTimeMillis();
-                Map<Long, Long> mapx = this.map4.computeIfAbsent(chunkpos, var0 -> new HashMap<>());
-                mapx.values().removeIf(var2x -> i - var2x > 10000L);
-                mapx.put(var1.pos.asLong(), i);
-                if (mapx.size() >= this.activityThreshold.getValue().intValue()) {
-                    BlockPos blockpos = var1.pos.toImmutable();
-                    int j = mapx.size();
-                    ChunkFinder.Data_kt chunkfinder$data_kt = new ChunkFinder.Data_kt(blockpos, j + " nearby block changes", i + 30000L);
-                    boolean flagx = !this.map2.containsKey(chunkpos);
-                    priv_kmq(this.map2, chunkpos, chunkfinder$data_kt);
+            && this.scansLiveActivity()
+            && (isBaseBlock(blockChangeEvent.before) || isBaseBlock(blockChangeEvent.after) || this.growthClusters.getValue() && (isGrowthBlock(blockChangeEvent.before) || isGrowthBlock(blockChangeEvent.after)))) {
+            ChunkPos pos = new ChunkPos(blockChangeEvent.pos);
+            if (this.isInRange(pos)) {
+                long now = System.currentTimeMillis();
+                Map<Long, Long> ifAbsent = this.map47.computeIfAbsent(pos, chunkPos -> new HashMap<>());
+                ifAbsent.values().removeIf(var2x -> now - var2x > 10000L);
+                ifAbsent.put(blockChangeEvent.pos.asLong(), now);
+                if (ifAbsent.size() >= this.activityThreshold.getValue().intValue()) {
+                    BlockPos pos2 = blockChangeEvent.pos.toImmutable();
+                    int ifAbsentSize = ifAbsent.size();
+                    ChunkFinder.Data_kt data = new ChunkFinder.Data_kt(pos2, ifAbsentSize + " nearby block changes", now + 30000L);
+                    boolean flagx = !this.map45.containsKey(pos);
+                    putLimited(this.map45, pos, data);
                     if (flagx) {
-                        this.priv_hmq(chunkfinder$data_kt, i);
+                        this.reportFinding(data, now);
                     }
 
-                    mapx.clear();
+                    ifAbsent.clear();
                 }
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_xmq();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
-    private ChunkFinder.Data_kt priv_ymp(WorldChunk var1) {
-        ChunkPos chunkpos = var1.getPos();
-        BlockPos blockpos = this.priv_aamp(chunkpos);
-        if (blockpos != null) {
-            return new ChunkFinder.Data_kt(blockpos, "Named armor stand", Long.MAX_VALUE);
+    private ChunkFinder.Data_kt inspectChunk(WorldChunk worldChunk) {
+        ChunkPos pos = worldChunk.getPos();
+        BlockPos suspiciousPlayerBlock = this.findSuspiciousPlayerBlock(pos);
+        if (suspiciousPlayerBlock != null) {
+            return new ChunkFinder.Data_kt(suspiciousPlayerBlock, "Named armor stand", Long.MAX_VALUE);
         } else {
-            boolean flagx = this.playerBlocks.getValue();
-            boolean flag1 = this.lightAnomalies.getValue();
-            boolean flag2 = this.growthClusters.getValue();
-            if (!flagx && !flag1 && !flag2) {
+            boolean playerBlocks = this.playerBlocks.getValue();
+            boolean lightAnomalies = this.lightAnomalies.getValue();
+            boolean growthClusters = this.growthClusters.getValue();
+            if (!playerBlocks && !lightAnomalies && !growthClusters) {
                 return null;
             } else {
-                ChunkSection[] achunksection = var1.getSectionArray();
-                Mutable mutablex = new Mutable();
+                ChunkSection[] sectionArray = worldChunk.getSectionArray();
+                Mutable mutable = new Mutable();
                 int i = 0;
                 int j = 0;
                 int k = 0;
                 int l = 0;
-                BlockPos blockpos1 = null;
-                BlockPos blockpos2 = null;
-                int i1 = this.maxAnomalyY.getValue().intValue();
+                BlockPos pos2 = null;
+                BlockPos pos3 = null;
+                int maxAnomalyY = this.maxAnomalyY.getValue().intValue();
 
-                for (int j1 = 0; j1 < achunksection.length; j1++) {
-                    ChunkSection chunksection = achunksection[j1];
-                    if (chunksection != null && !chunksection.isEmpty() && chunksection.hasAny(ChunkFinder::priv_bbmp)) {
-                        int k1 = var1.getBottomY() + (j1 << 4);
+                for (int j1 = 0; j1 < sectionArray.length; j1++) {
+                    ChunkSection chunkSection = sectionArray[j1];
+                    if (chunkSection != null && !chunkSection.isEmpty() && chunkSection.hasAny(ChunkFinder::isDecorative)) {
+                        int k1 = worldChunk.getBottomY() + (j1 << 4);
 
                         for (int l1 = 0; l1 < 16; l1++) {
                             for (int i2 = 0; i2 < 16; i2++) {
                                 for (int j2 = 0; j2 < 16; j2++) {
-                                    BlockState blockstate = chunksection.getBlockState(j2, l1, i2);
+                                    BlockState blockState = chunkSection.getBlockState(j2, l1, i2);
                                     int k2 = k1 + l1;
-                                    mutablex.set(chunkpos.getStartX() + j2, k2, chunkpos.getStartZ() + i2);
-                                    if (flagx && k2 <= i1 && priv_amq(blockstate)) {
-                                        if (blockstate.isIn(BlockTags.BEDS)
-                                            || blockstate.isOf(Blocks.BEACON)
-                                            || blockstate.isOf(Blocks.ENCHANTING_TABLE)
-                                            || blockstate.isOf(Blocks.RESPAWN_ANCHOR)) {
-                                            BlockPos blockpos3 = mutablex.toImmutable();
-                                            String s = blockstate.getBlock().getName().getString();
-                                            return new ChunkFinder.Data_kt(blockpos3, "Placed " + s, Long.MAX_VALUE);
+                                    mutable.set(pos.getStartX() + j2, k2, pos.getStartZ() + i2);
+                                    if (playerBlocks && k2 <= maxAnomalyY && isBaseBlock(blockState)) {
+                                        if (blockState.isIn(BlockTags.BEDS)
+                                            || blockState.isOf(Blocks.BEACON)
+                                            || blockState.isOf(Blocks.ENCHANTING_TABLE)
+                                            || blockState.isOf(Blocks.RESPAWN_ANCHOR)) {
+                                            BlockPos pos4 = mutable.toImmutable();
+                                            String s = blockState.getBlock().getName().getString();
+                                            return new ChunkFinder.Data_kt(pos4, "Placed " + s, Long.MAX_VALUE);
                                         }
 
-                                        if (blockpos1 == null) {
-                                            blockpos1 = mutablex.toImmutable();
+                                        if (pos2 == null) {
+                                            pos2 = mutable.toImmutable();
                                         }
 
                                         i++;
                                     }
 
-                                    if (flag1 && k2 <= i1 && priv_bmq(blockstate)) {
-                                        if (blockpos1 == null) {
-                                            blockpos1 = mutablex.toImmutable();
+                                    if (lightAnomalies && k2 <= maxAnomalyY && isLightBlock(blockState)) {
+                                        if (pos2 == null) {
+                                            pos2 = mutable.toImmutable();
                                         }
 
                                         j++;
                                     }
 
-                                    if (flag2 && blockstate.isOf(Blocks.AMETHYST_CLUSTER)) {
-                                        if (blockpos2 == null) {
-                                            blockpos2 = mutablex.toImmutable();
+                                    if (growthClusters && blockState.isOf(Blocks.AMETHYST_CLUSTER)) {
+                                        if (pos3 == null) {
+                                            pos3 = mutable.toImmutable();
                                         }
 
                                         l++;
-                                    } else if (flag2 && priv_tmq(blockstate) && this.priv_cmq(var1, blockstate, mutablex)) {
-                                        if (blockpos2 == null) {
-                                            blockpos2 = mutablex.toImmutable();
+                                    } else if (growthClusters && isGrowingPlant(blockState) && this.isUnnaturalGrowth(worldChunk, blockState, mutable)) {
+                                        if (pos3 == null) {
+                                            pos3 = mutable.toImmutable();
                                         }
 
                                         k++;
@@ -294,65 +294,65 @@ public final class ChunkFinder extends Module {
                 if (i < 4 && (i < 2 || j < 3)) {
                     return k < this.grownPlants.getValue().intValue() && l < 12
                         ? null
-                        : new ChunkFinder.Data_kt(blockpos2, "Growth concentration (" + k + " fully grown plants, " + l + " amethyst clusters)", Long.MAX_VALUE);
+                        : new ChunkFinder.Data_kt(pos3, "Growth concentration (" + k + " fully grown plants, " + l + " amethyst clusters)", Long.MAX_VALUE);
                 } else {
-                    return new ChunkFinder.Data_kt(blockpos1, i + " built blocks, " + j + " lights below Y " + i1, Long.MAX_VALUE);
+                    return new ChunkFinder.Data_kt(pos2, i + " built blocks, " + j + " lights below Y " + maxAnomalyY, Long.MAX_VALUE);
                 }
             }
         }
     }
 
-    private static boolean priv_bmq(BlockState var0) {
-        return var0.isOf(Blocks.REDSTONE_LAMP)
-            || var0.isOf(Blocks.LANTERN)
-            || var0.isOf(Blocks.SOUL_LANTERN)
-            || var0.isOf(Blocks.SEA_LANTERN)
-            || var0.isOf(Blocks.SHROOMLIGHT)
-            || var0.isOf(Blocks.TORCH)
-            || var0.isOf(Blocks.WALL_TORCH);
+    private static boolean isLightBlock(BlockState blockState) {
+        return blockState.isOf(Blocks.REDSTONE_LAMP)
+            || blockState.isOf(Blocks.LANTERN)
+            || blockState.isOf(Blocks.SOUL_LANTERN)
+            || blockState.isOf(Blocks.SEA_LANTERN)
+            || blockState.isOf(Blocks.SHROOMLIGHT)
+            || blockState.isOf(Blocks.TORCH)
+            || blockState.isOf(Blocks.WALL_TORCH);
     }
 
-    private static boolean priv_tmq(BlockState var0) {
-        return var0.isOf(Blocks.KELP)
-            || var0.isOf(Blocks.CAVE_VINES)
-            || var0.isOf(Blocks.VINE)
-            || var0.isOf(Blocks.BAMBOO)
-            || var0.isOf(Blocks.COCOA);
+    private static boolean isGrowingPlant(BlockState blockState) {
+        return blockState.isOf(Blocks.KELP)
+            || blockState.isOf(Blocks.CAVE_VINES)
+            || blockState.isOf(Blocks.VINE)
+            || blockState.isOf(Blocks.BAMBOO)
+            || blockState.isOf(Blocks.COCOA);
     }
 
     public List<BlockPos> clueSpots() {
-        ArrayList arraylist = new ArrayList();
+        ArrayList list = new ArrayList();
 
-        for (ChunkFinder.Data_kt chunkfinder$data_kt : this.map.values()) {
-            arraylist.add(chunkfinder$data_kt.pos());
+        for (ChunkFinder.Data_kt data : this.map44.values()) {
+            list.add(data.pos());
         }
 
-        for (ChunkFinder.Data_kt chunkfinder$data_kt1 : this.map2.values()) {
-            arraylist.add(chunkfinder$data_kt1.pos());
+        for (ChunkFinder.Data_kt data : this.map45.values()) {
+            list.add(data.pos());
         }
 
-        return arraylist;
+        return list;
     }
 
-    private boolean priv_cmq(WorldChunk var1, BlockState var2, BlockPos var3) {
-        if (var2.isOf(Blocks.KELP)) {
-            int k = (Integer)var2.get(KelpBlock.AGE);
+    private boolean isUnnaturalGrowth(WorldChunk worldChunk, BlockState blockState, BlockPos pos) {
+        if (blockState.isOf(Blocks.KELP)) {
+            int k = (Integer)blockState.get(KelpBlock.AGE);
             if (k == 25) {
                 return true;
             } else {
-                BlockState blockstate1 = var1.getBlockState(this.mutable.set(var3).move(0, 1, 0));
-                return !blockstate1.isOf(Blocks.WATER) && !blockstate1.isIn(BlockTags.ICE);
+                BlockState blockState2 = worldChunk.getBlockState(this.mutable4.set(pos).move(0, 1, 0));
+                return !blockState2.isOf(Blocks.WATER) && !blockState2.isIn(BlockTags.ICE);
             }
-        } else if (var2.isOf(Blocks.CAVE_VINES)) {
-            return (Integer)var2.get(CaveVinesHeadBlock.AGE) == 25;
-        } else if (var2.isOf(Blocks.COCOA)) {
-            return (Integer)var2.get(CocoaBlock.AGE) == 2;
-        } else if (var2.isOf(Blocks.VINE)) {
-            BlockState blockstate = var1.getBlockState(this.mutable.set(var3).move(0, -1, 0));
-            if (!blockstate.isOf(Blocks.VINE) && !blockstate.isAir()) {
+        } else if (blockState.isOf(Blocks.CAVE_VINES)) {
+            return (Integer)blockState.get(CaveVinesHeadBlock.AGE) == 25;
+        } else if (blockState.isOf(Blocks.COCOA)) {
+            return (Integer)blockState.get(CocoaBlock.AGE) == 2;
+        } else if (blockState.isOf(Blocks.VINE)) {
+            BlockState blockState2 = worldChunk.getBlockState(this.mutable4.set(pos).move(0, -1, 0));
+            if (!blockState2.isOf(Blocks.VINE) && !blockState2.isAir()) {
                 int j = 1;
 
-                while (j < 7 && var1.getBlockState(this.mutable.set(var3).move(0, j, 0)).isOf(Blocks.VINE)) {
+                while (j < 7 && worldChunk.getBlockState(this.mutable4.set(pos).move(0, j, 0)).isOf(Blocks.VINE)) {
                     j++;
                 }
 
@@ -360,11 +360,11 @@ public final class ChunkFinder extends Module {
             } else {
                 return false;
             }
-        } else if ((Integer)var2.get(BambooBlock.STAGE) == 1
-            && !var1.getBlockState(this.mutable.set(var3).move(0, 1, 0)).isOf(Blocks.BAMBOO)) {
+        } else if ((Integer)blockState.get(BambooBlock.STAGE) == 1
+            && !worldChunk.getBlockState(this.mutable4.set(pos).move(0, 1, 0)).isOf(Blocks.BAMBOO)) {
             int i = 1;
 
-            while (i <= 17 && var1.getBlockState(this.mutable.set(var3).move(0, -i, 0)).isOf(Blocks.BAMBOO)) {
+            while (i <= 17 && worldChunk.getBlockState(this.mutable4.set(pos).move(0, -i, 0)).isOf(Blocks.BAMBOO)) {
                 i++;
             }
 
@@ -374,127 +374,127 @@ public final class ChunkFinder extends Module {
         }
     }
 
-    private void priv_nmp(boolean var1) {
-        ChunkPos chunkpos = mc.player.getChunkPos();
+    private void scanChunks(boolean var1) {
+        ChunkPos chunkPos = mc.player.getChunkPos();
         int i = Math.min(this.scanRadiusChunks.getValue().intValue(), (Integer)mc.options.getViewDistance().getValue());
 
         for (int j = -i; j <= i; j++) {
             for (int k = -i; k <= i; k++) {
-                int l = chunkpos.x + j;
-                int i1 = chunkpos.z + k;
+                int l = chunkPos.x + j;
+                int i1 = chunkPos.z + k;
                 if (mc.world.getChunkManager().getWorldChunk(l, i1) != null) {
-                    ChunkPos chunkpos1 = new ChunkPos(l, i1);
+                    ChunkPos chunkPos2 = new ChunkPos(l, i1);
                     if (var1) {
-                        this.set2.add(chunkpos1);
+                        this.set21.add(chunkPos2);
                     }
 
-                    Long olong = this.map5.get(chunkpos1);
-                    if (this.priv_dmq() && (olong == null || System.currentTimeMillis() - olong > 30000L)) {
-                        this.set.add(chunkpos1);
+                    Long olong = this.map48.get(chunkPos2);
+                    if (this.scansBaseChunks() && (olong == null || System.currentTimeMillis() - olong > 30000L)) {
+                        this.set20.add(chunkPos2);
                     }
                 }
             }
         }
     }
 
-    private static void priv_kmq(Map<ChunkPos, ChunkFinder.Data_kt> var0, ChunkPos var1, ChunkFinder.Data_kt var2) {
-        var0.put(var1, var2);
-        if (var0.size() > 192) {
-            var0.remove(var0.keySet().iterator().next());
+    private static void putLimited(Map<ChunkPos, ChunkFinder.Data_kt> map, ChunkPos pos, ChunkFinder.Data_kt data) {
+        map.put(pos, data);
+        if (map.size() > 192) {
+            map.remove(map.keySet().iterator().next());
         }
     }
 
-    private boolean priv_dmq() {
+    private boolean scansBaseChunks() {
         return this.mode.is("Combined") || this.mode.is("Base Chunks");
     }
 
-    private boolean priv_mmp(ChunkPos var1) {
+    private boolean isInRange(ChunkPos pos) {
         if (mc.player == null) {
             return false;
         } else {
-            ChunkPos chunkpos = mc.player.getChunkPos();
-            return Math.max(Math.abs(chunkpos.x - var1.x), Math.abs(chunkpos.z - var1.z))
+            ChunkPos chunkPos = mc.player.getChunkPos();
+            return Math.max(Math.abs(chunkPos.x - pos.x), Math.abs(chunkPos.z - pos.z))
                 <= this.scanRadiusChunks.getValue().intValue();
         }
     }
 
-    private boolean priv_qmq() {
+    private boolean scansLiveActivity() {
         return this.mode.is("Combined") || this.mode.is("Live Activity");
     }
 
-    private static boolean priv_amq(BlockState var0) {
-        return var0.isIn(BlockTags.BEDS)
-            || var0.isOf(Blocks.BEACON)
-            || var0.isOf(Blocks.ENCHANTING_TABLE)
-            || var0.isOf(Blocks.RESPAWN_ANCHOR)
-            || var0.isOf(Blocks.ANVIL)
-            || var0.isOf(Blocks.STICKY_PISTON)
-            || var0.isOf(Blocks.PISTON)
-            || var0.isOf(Blocks.OBSERVER)
-            || var0.isOf(Blocks.POLISHED_DEEPSLATE)
-            || var0.isOf(Blocks.DEEPSLATE_TILES)
-            || var0.isOf(Blocks.DEEPSLATE_BRICKS)
-            || var0.isOf(Blocks.SMOOTH_STONE)
-            || var0.isOf(Blocks.GLASS);
+    private static boolean isBaseBlock(BlockState blockState) {
+        return blockState.isIn(BlockTags.BEDS)
+            || blockState.isOf(Blocks.BEACON)
+            || blockState.isOf(Blocks.ENCHANTING_TABLE)
+            || blockState.isOf(Blocks.RESPAWN_ANCHOR)
+            || blockState.isOf(Blocks.ANVIL)
+            || blockState.isOf(Blocks.STICKY_PISTON)
+            || blockState.isOf(Blocks.PISTON)
+            || blockState.isOf(Blocks.OBSERVER)
+            || blockState.isOf(Blocks.POLISHED_DEEPSLATE)
+            || blockState.isOf(Blocks.DEEPSLATE_TILES)
+            || blockState.isOf(Blocks.DEEPSLATE_BRICKS)
+            || blockState.isOf(Blocks.SMOOTH_STONE)
+            || blockState.isOf(Blocks.GLASS);
     }
 
-    private void priv_rmq() {
+    private void openReport() {
         if (mc.player != null && this.isEnabled()) {
-            BlockPos blockpos = BlockPos.ofFloored(mc.player.getEntityPos().add(mc.player.getRotationVec(1.0F).multiply(12.0)));
-            this.dataKt = new ChunkFinder.Data_kt(blockpos.withY(mc.player.getBlockY()), "Test", System.currentTimeMillis() + 15000L);
+            BlockPos pos = BlockPos.ofFloored(mc.player.getEntityPos().add(mc.player.getRotationVec(1.0F).multiply(12.0)));
+            this.dataKt = new ChunkFinder.Data_kt(pos.withY(mc.player.getBlockY()), "Test", System.currentTimeMillis() + 15000L);
         }
     }
 
-    private void priv_hmq(ChunkFinder.Data_kt var1, long var2) {
-        this.blockPos = var1.pos;
-        String s3 = var1.reason;
-        String s2 = FinderReport.coordinates(var1.pos);
-        String s = s3 + " at " + s2;
-        if (var2 >= this.longValue2) {
-            this.longValue2 = var2 + 1200L;
-            FinderReport.announce("Chunk Finder", s, this.notifications.getValue());
+    private void reportFinding(ChunkFinder.Data_kt data, long now) {
+        this.pos5 = data.pos;
+        String reason = data.reason;
+        String s2 = FinderReport.coordinates(data.pos);
+        String renderer = reason + " at " + s2;
+        if (now >= this.longValue39) {
+            this.longValue39 = now + 1200L;
+            FinderReport.announce("Chunk Finder", renderer, this.notifications.getValue());
             if (this.soundAlert.getValue()) {
                 mc.player.playSound((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), 0.6F, 1.4F);
             }
         }
 
         if (this.logToFile.getValue()) {
-            FinderReport.log("suschunks.txt", s);
+            FinderReport.log("suschunks.txt", renderer);
         }
     }
 
-    private static boolean priv_jmq(BlockState var0) {
-        return var0.isIn(BlockTags.CROPS)
-            || var0.isOf(Blocks.AMETHYST_CLUSTER)
-            || var0.isOf(Blocks.NETHER_WART)
-            || var0.isOf(Blocks.PUMPKIN_STEM)
-            || var0.isOf(Blocks.MELON_STEM);
+    private static boolean isGrowthBlock(BlockState before) {
+        return before.isIn(BlockTags.CROPS)
+            || before.isOf(Blocks.AMETHYST_CLUSTER)
+            || before.isOf(Blocks.NETHER_WART)
+            || before.isOf(Blocks.PUMPKIN_STEM)
+            || before.isOf(Blocks.MELON_STEM);
     }
 
-    private BlockPos priv_aamp(ChunkPos var1) {
+    private BlockPos findSuspiciousPlayerBlock(ChunkPos pos) {
         if (!this.playerBlocks.getValue()) {
             return null;
         } else {
             Box box = new Box(
-                (double)var1.getStartX(),
+                (double)pos.getStartX(),
                 (double)mc.world.getBottomY(),
-                (double)var1.getStartZ(),
-                (double)(var1.getStartX() + 16),
+                (double)pos.getStartZ(),
+                (double)(pos.getStartX() + 16),
                 (double)(mc.world.getBottomY() + mc.world.getHeight()),
-                (double)(var1.getStartZ() + 16)
+                (double)(pos.getStartZ() + 16)
             );
             String[] astring = this.keywords.getValue().toLowerCase(Locale.ROOT).split(",");
 
-            for (ArmorStandEntity armorstandentity : mc.world.getEntitiesByClass(ArmorStandEntity.class, box, Entity::hasCustomName)) {
+            for (ArmorStandEntity armorStandEntity : mc.world.getEntitiesByClass(ArmorStandEntity.class, box, Entity::hasCustomName)) {
                 if (this.anyNamedStand.getValue()) {
-                    return armorstandentity.getBlockPos();
+                    return armorStandEntity.getBlockPos();
                 }
 
-                String s = armorstandentity.getName().getString().toLowerCase(Locale.ROOT);
+                String s = armorStandEntity.getName().getString().toLowerCase(Locale.ROOT);
 
                 for (String s1 : astring) {
                     if (!s1.isBlank() && s.contains(s1.trim())) {
-                        return armorstandentity.getBlockPos();
+                        return armorStandEntity.getBlockPos();
                     }
                 }
             }
@@ -503,46 +503,46 @@ public final class ChunkFinder extends Module {
         }
     }
 
-    private void priv_xmq() {
-        this.set.clear();
-        this.set2.clear();
-        this.map.clear();
-        this.map2.clear();
-        this.map3.clear();
-        this.map4.clear();
-        this.map5.clear();
-        this.blockPos = null;
+    private void resetState() {
+        this.set20.clear();
+        this.set21.clear();
+        this.map44.clear();
+        this.map45.clear();
+        this.map46.clear();
+        this.map47.clear();
+        this.map48.clear();
+        this.pos5 = null;
         this.dataKt = null;
-        this.longValue = 0L;
-        this.longValue2 = 0L;
-        this.flag = false;
+        this.longValue38 = 0L;
+        this.longValue39 = 0L;
+        this.flag151 = false;
     }
 
-    private static boolean priv_bbmp(BlockState var0) {
-        return var0.getRenderType() == BlockRenderType.MODEL
-            && (priv_amq(var0) || priv_bmq(var0) || var0.isOf(Blocks.AMETHYST_CLUSTER) || priv_tmq(var0));
+    private static boolean isDecorative(BlockState blockState) {
+        return blockState.getRenderType() == BlockRenderType.MODEL
+            && (isBaseBlock(blockState) || isLightBlock(blockState) || blockState.isOf(Blocks.AMETHYST_CLUSTER) || isGrowingPlant(blockState));
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
+    public void onRender3D(RenderEvent renderEvent) {
         if (mc.world != null && mc.player != null) {
-            if (this.priv_dmq()) {
-                this.priv_zmq(var1, this.map, this.baseColor.getValue());
+            if (this.scansBaseChunks()) {
+                this.renderChunks(renderEvent, this.map44, this.baseColor.getValue());
             }
 
-            if (this.priv_qmq()) {
-                this.priv_zmq(var1, this.map2, this.susColor.getValue());
+            if (this.scansLiveActivity()) {
+                this.renderChunks(renderEvent, this.map45, this.susColor.getValue());
             }
 
             if (this.mode.is("Newly Loaded")) {
-                this.priv_zmq(var1, this.map3, this.newChunkColor.getValue());
+                this.renderChunks(renderEvent, this.map46, this.newChunkColor.getValue());
             }
 
             if (this.dataKt != null && this.dataKt.until > System.currentTimeMillis()) {
                 BoxPipeline.draw(
-                    var1,
-                    this.bufferAllocator,
-                    priv_smq(new ChunkPos(this.dataKt.pos), this.dataKt),
+                    renderEvent,
+                    this.bufferAllocator53,
+                    chunkMarker(new ChunkPos(this.dataKt.pos), this.dataKt),
                     this.newChunkColor.getValue(),
                     true,
                     true,
@@ -556,27 +556,27 @@ public final class ChunkFinder extends Module {
         }
     }
 
-    private static Box priv_smq(ChunkPos var0, ChunkFinder.Data_kt var1) {
-        double d0 = (double)var1.pos.getY() + 0.08;
+    private static Box chunkMarker(ChunkPos pos, ChunkFinder.Data_kt data) {
+        double d0 = (double)data.pos.getY() + 0.08;
         return new Box(
-            (double)var0.getStartX(), d0, (double)var0.getStartZ(), (double)(var0.getStartX() + 16), d0 + 0.12, (double)(var0.getStartZ() + 16)
+            (double)pos.getStartX(), d0, (double)pos.getStartZ(), (double)(pos.getStartX() + 16), d0 + 0.12, (double)(pos.getStartZ() + 16)
         );
     }
 
-    private void priv_zmq(RenderEvent var1, Map<ChunkPos, ChunkFinder.Data_kt> var2, int var3) {
-        ArrayList arraylist = new ArrayList();
-        var2.forEach((var2x, var3x) -> {
-            if (this.priv_mmp(var2x)) {
-                arraylist.add(priv_smq(var2x, var3x));
+    private void renderChunks(RenderEvent renderEvent, Map<ChunkPos, ChunkFinder.Data_kt> map, int var3) {
+        ArrayList list = new ArrayList();
+        map.forEach((pos, data) -> {
+            if (this.isInRange(pos)) {
+                list.add(chunkMarker(pos, data));
             }
         });
-        BoxPipeline.draw(var1, this.bufferAllocator, arraylist, var3, true, true, false, 0.0F, 0.0F, 40, 200);
+        BoxPipeline.draw(renderEvent, this.bufferAllocator53, list, var3, true, true, false, 0.0F, 0.0F, 40, 200);
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_xmq();
+        this.resetState();
     }
 
     @Environment(EnvType.CLIENT)

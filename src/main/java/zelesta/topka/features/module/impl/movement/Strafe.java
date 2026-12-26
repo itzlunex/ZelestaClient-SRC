@@ -30,8 +30,8 @@ public class Strafe extends Module {
     public final BooleanSetting damageBoost = new BooleanSetting(this, "Damage boost", true).setVisible(() -> this.mode.is("Matrix"));
     public final NumberSetting boostPower = new NumberSetting(this, "Boost power", 0.7F, 0.1F, 3.0F, 0.1F)
         .setVisible(() -> this.mode.is("Matrix") && this.damageBoost.getValue());
-    private boolean flag;
-    private float floatValue;
+    private boolean flag87;
+    private float floatValue8;
 
     public static Strafe get() {
         return Modules.get(Strafe.class);
@@ -40,30 +40,30 @@ public class Strafe extends Module {
     @Subscribe(
         priority = 250
     )
-    public void onMoveInput(MoveInputEvent var1) {
-        if (this.flag && mc.player != null && this.mode.is("Legit")) {
-            this.flag = false;
-            MoveFix.get().apply(var1, mc.player.getYaw(), this.floatValue);
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
+        if (this.flag87 && mc.player != null && this.mode.is("Legit")) {
+            this.flag87 = false;
+            MoveFix.get().apply(moveInputEvent, mc.player.getYaw(), this.floatValue8);
         }
     }
 
-    private static float priv_mfu(boolean var0, boolean var1) {
-        return var0 == var1 ? 0.0F : (var0 ? 1.0F : -1.0F);
+    private static float axisInput(boolean isPressed, boolean isPressed2) {
+        return isPressed == isPressed2 ? 0.0F : (isPressed ? 1.0F : -1.0F);
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             if (!this.mode.is("Matrix")) {
-                this.flag = false;
+                this.flag87 = false;
                 if (AttackAura.target == null && !mc.player.isGliding()) {
-                    float f1 = priv_mfu(mc.options.forwardKey.isPressed(), mc.options.backKey.isPressed());
-                    float f2 = priv_mfu(mc.options.leftKey.isPressed(), mc.options.rightKey.isPressed());
-                    if ((f1 != 0.0F || f2 != 0.0F) && (!(f1 > 0.0F) || f2 != 0.0F)) {
-                        this.floatValue = Rotation.cameraYaw();
-                        float f = MovementUtil.calcMoveYaw(this.floatValue, f1, f2);
-                        RotationComponent.update(new Rotation(f, Rotation.cameraPitch()), 180.0F, 45.0F, 0, 15);
-                        this.flag = true;
+                    float forward = axisInput(mc.options.forwardKey.isPressed(), mc.options.backKey.isPressed());
+                    float strafe = axisInput(mc.options.leftKey.isPressed(), mc.options.rightKey.isPressed());
+                    if ((forward != 0.0F || strafe != 0.0F) && (!(forward > 0.0F) || strafe != 0.0F)) {
+                        this.floatValue8 = Rotation.cameraYaw();
+                        float yaw = MovementUtil.calcMoveYaw(this.floatValue8, forward, strafe);
+                        RotationComponent.update(new Rotation(yaw, Rotation.cameraPitch()), 180.0F, 45.0F, 0, 15);
+                        this.flag87 = true;
                     }
                 }
             } else {
@@ -71,8 +71,8 @@ public class Strafe extends Module {
                 if (MovementUtil.isMoving()) {
                     MovementUtil.setSpeed((double)(this.speed.getValue() * 1.5F * (flagx ? 1.0F + this.boostPower.getValue() * 0.5F : 1.0F)));
                 } else {
-                    Vec3d vec3d = mc.player.getVelocity();
-                    mc.player.setVelocity(0.0, vec3d.y, 0.0);
+                    Vec3d velocity = mc.player.getVelocity();
+                    mc.player.setVelocity(0.0, velocity.y, 0.0);
                 }
             }
         }
@@ -81,6 +81,6 @@ public class Strafe extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag = false;
+        this.flag87 = false;
     }
 }

@@ -61,12 +61,12 @@ public abstract class CameraMixin2 {
         method = {"update"},
         at = {@At("HEAD")}
     )
-    private void onUpdateHead(World var1, Entity var2, boolean var3, boolean var4, float var5, CallbackInfo var6) {
+    private void onUpdateHead(World world, Entity entity, boolean var3, boolean var4, float partialTicks, CallbackInfo ci) {
         this.night$inverseView = var3 && var4;
-        if (var2 != null) {
-            this.night$originalYaw = var2.getYaw(var5);
-            this.night$originalPitch = var2.getPitch(var5);
-            this.night$rotationEvent = new RotationEvent(this.night$originalYaw, this.night$originalPitch, var5);
+        if (entity != null) {
+            this.night$originalYaw = entity.getYaw(partialTicks);
+            this.night$originalPitch = entity.getPitch(partialTicks);
+            this.night$rotationEvent = new RotationEvent(this.night$originalYaw, this.night$originalPitch, partialTicks);
             this.night$rotationEvent.hook();
         } else {
             this.night$rotationEvent = null;
@@ -80,21 +80,21 @@ public abstract class CameraMixin2 {
             target = "Lnet/minecraft/client/render/Camera;setPos(DDD)V"
         )
     )
-    private void zelesta$lowerTPAuraView(Args var1, World var2, Entity var3, boolean var4, boolean var5, float var6) {
-        if (var4 && var3 != null && var3 == MinecraftClient.getInstance().player && Speed.isTPAuraActive()) {
-            double d0 = MathHelper.lerp((double)var6, var3.lastY, var3.getY());
-            double d1 = (Double)var1.get(1);
-            double d2 = Speed.tpAuraRenderY(var3, d0) + Math.max(0.25, d1 - d0);
+    private void zelesta$lowerTPAuraView(Args args, World world, Entity player, boolean var4, boolean var5, float var6) {
+        if (var4 && player != null && player == MinecraftClient.getInstance().player && Speed.isTPAuraActive()) {
+            double y = MathHelper.lerp((double)var6, player.lastY, player.getY());
+            double d1 = (Double)args.get(1);
+            double d2 = Speed.tpAuraRenderY(player, y) + Math.max(0.25, d1 - y);
             if (d2 < d1) {
-                Vec3d vec3d = new Vec3d((Double)var1.get(0), d1, (Double)var1.get(2));
-                BlockHitResult blockhitresult = var2.raycast(
-                    new RaycastContext(vec3d, new Vec3d(vec3d.x, d2, vec3d.z), ShapeType.COLLIDER, FluidHandling.NONE, var3)
+                Vec3d vec = new Vec3d((Double)args.get(0), d1, (Double)args.get(2));
+                BlockHitResult hit = world.raycast(
+                    new RaycastContext(vec, new Vec3d(vec.x, d2, vec.z), ShapeType.COLLIDER, FluidHandling.NONE, player)
                 );
-                if (blockhitresult.getType() != Type.MISS) {
-                    d2 = Math.min(d1, blockhitresult.getPos().y + 0.12);
+                if (hit.getType() != Type.MISS) {
+                    d2 = Math.min(d1, hit.getPos().y + 0.12);
                 }
 
-                var1.set(1, d2);
+                args.set(1, d2);
             }
         }
     }
@@ -105,8 +105,8 @@ public abstract class CameraMixin2 {
         argsOnly = true
     )
     private float zelesta$clipDistance(float var1) {
-        CameraClip cameraclip = CameraClip.get();
-        return cameraclip != null && cameraclip.isEnabled() && !cameraclip.noClip.getValue() ? cameraclip.distance.getValue() : var1;
+        CameraClip cameraClip = CameraClip.get();
+        return cameraClip != null && cameraClip.isEnabled() && !cameraClip.noClip.getValue() ? cameraClip.distance.getValue() : var1;
     }
 
     @Inject(
@@ -114,34 +114,34 @@ public abstract class CameraMixin2 {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onClipToSpace(float var1, CallbackInfoReturnable<Float> var2) {
-        CameraClip cameraclip = CameraClip.get();
-        if (cameraclip != null && cameraclip.isEnabled() && cameraclip.noClip.getValue()) {
-            var2.setReturnValue(cameraclip.distance.getValue());
+    private void onClipToSpace(float var1, CallbackInfoReturnable<Float> cir) {
+        CameraClip cameraClip = CameraClip.get();
+        if (cameraClip != null && cameraClip.isEnabled() && cameraClip.noClip.getValue()) {
+            cir.setReturnValue(cameraClip.distance.getValue());
         } else if (Removals.hides("Camera through blocks")) {
-            var2.setReturnValue(var1);
+            cir.setReturnValue(var1);
         } else {
             Animations animations = Client.get() != null && Client.get().moduleManager() != null ? Client.get().moduleManager().get(Animations.class) : null;
             if (animations != null
                 && animations.isEnabled()
                 && animations.perspective.getValue()
                 && !MinecraftClient.getInstance().options.getPerspective().isFirstPerson()) {
-                float f = animations.perspective();
-                if (f > 0.05F) {
-                    var2.setReturnValue(var1 * f);
+                float perspective = animations.perspective();
+                if (perspective > 0.05F) {
+                    cir.setReturnValue(var1 * perspective);
                     return;
                 }
             }
 
-            SmoothCamera smoothcamera = SmoothCamera.get();
-            if (smoothcamera != null && smoothcamera.isEnabled() && !MinecraftClient.getInstance().options.getPerspective().isFirstPerson()) {
-                var2.setReturnValue(smoothcamera.getInterpolatedDistance(MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(true)));
+            SmoothCamera smoothCamera = SmoothCamera.get();
+            if (smoothCamera != null && smoothCamera.isEnabled() && !MinecraftClient.getInstance().options.getPerspective().isFirstPerson()) {
+                cir.setReturnValue(smoothCamera.getInterpolatedDistance(MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(true)));
             }
         }
     }
 
     @Shadow
-    public abstract void setRotation(float var1, float var2);
+    public abstract void setRotation(float var1, float pitch);
 
     @Shadow
     protected abstract void setPos(double var1, double var3, double var5);
@@ -158,7 +158,7 @@ public abstract class CameraMixin2 {
             target = "Lnet/minecraft/client/render/Camera;setRotation(FF)V"
         )
     )
-    private void redirectSetRotation(Camera var1, float var2, float var3) {
+    private void redirectSetRotation(Camera camera, float var2, float pitch) {
         float f = this.zelesta$rideYaw();
         if (this.night$rotationEvent != null
             && (this.night$rotationEvent.getYaw() != this.night$originalYaw || this.night$rotationEvent.getPitch() != this.night$originalPitch)) {
@@ -168,7 +168,7 @@ public abstract class CameraMixin2 {
                 this.setRotation(this.night$rotationEvent.getYaw() + f, this.night$rotationEvent.getPitch());
             }
         } else {
-            this.setRotation(var2 + f, var3);
+            this.setRotation(var2 + f, pitch);
         }
     }
 
@@ -177,11 +177,11 @@ public abstract class CameraMixin2 {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void posHook(Vec3d var1, CallbackInfo var2) {
-        CameraPositionEvent camerapositionevent = new CameraPositionEvent(var1);
-        camerapositionevent.hook();
-        this.pos = var1 = camerapositionevent.getPos();
-        this.blockPos.set(var1.x, var1.y, var1.z);
-        var2.cancel();
+    private void posHook(Vec3d pos, CallbackInfo ci) {
+        CameraPositionEvent cameraPositionEvent = new CameraPositionEvent(pos);
+        cameraPositionEvent.hook();
+        this.pos = pos = cameraPositionEvent.getPos();
+        this.blockPos.set(pos.x, pos.y, pos.z);
+        ci.cancel();
     }
 }

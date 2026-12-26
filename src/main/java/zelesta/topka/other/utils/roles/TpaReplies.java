@@ -29,13 +29,13 @@ public final class TpaReplies {
         this.intValue2 = 0;
     }
 
-    public TpaReplies.Answer status(MinecraftClient var1) {
-        ClientPlayerEntity clientplayerentity = var1.player;
-        if (clientplayerentity != null && var1.world != null && var1.getNetworkHandler() != null) {
-            if (var1.options.getChatVisibility().getValue() == ChatVisibility.HIDDEN) {
+    public TpaReplies.Answer status(MinecraftClient client) {
+        ClientPlayerEntity player = client.player;
+        if (player != null && client.world != null && client.getNetworkHandler() != null) {
+            if (client.options.getChatVisibility().getValue() == ChatVisibility.HIDDEN) {
                 return TpaReplies.Answer.CHAT_HIDDEN;
             } else if (this.intValue + 20 <= 120 && (this.longValue < 0L || this.intValue2 <= 40)) {
-                return priv_ita(clientplayerentity) ? TpaReplies.Answer.READY : TpaReplies.Answer.MOVING;
+                return isMoving(player) ? TpaReplies.Answer.READY : TpaReplies.Answer.MOVING;
             } else {
                 return TpaReplies.Answer.BUSY;
             }
@@ -52,31 +52,31 @@ public final class TpaReplies {
         }
     }
 
-    public boolean send(MinecraftClient var1, String var2) {
-        String s = var2.strip();
-        if (!s.isEmpty() && this.status(var1) == TpaReplies.Answer.READY) {
-            var1.player.networkHandler.sendChatCommand(s);
+    public boolean send(MinecraftClient client, String command) {
+        String text = command.strip();
+        if (!text.isEmpty() && this.status(client) == TpaReplies.Answer.READY) {
+            client.player.networkHandler.sendChatCommand(text);
             return true;
         } else {
             return false;
         }
     }
 
-    private static boolean priv_ita(ClientPlayerEntity var0) {
-        PlayerInput playerinput = var0.input.playerInput;
-        boolean flag = playerinput.forward() || playerinput.backward() || playerinput.left() || playerinput.right() || playerinput.jump();
-        return !flag && var0.getVelocity().horizontalLengthSquared() < 1.0E-4;
+    private static boolean isMoving(ClientPlayerEntity player) {
+        PlayerInput playerInput = player.input.playerInput;
+        boolean flag = playerInput.forward() || playerInput.backward() || playerInput.left() || playerInput.right() || playerInput.jump();
+        return !flag && player.getVelocity().horizontalLengthSquared() < 1.0E-4;
     }
 
-    public void packetSent(Packet<?> var1) {
-        if (var1 instanceof ChatMessageC2SPacket || var1 instanceof CommandExecutionC2SPacket || var1 instanceof ChatCommandSignedC2SPacket) {
+    public void packetSent(Packet<?> packet) {
+        if (packet instanceof ChatMessageC2SPacket || packet instanceof CommandExecutionC2SPacket || packet instanceof ChatCommandSignedC2SPacket) {
             this.intValue += 20;
         }
     }
 
-    public void packetReceived(Packet<?> var1) {
-        if (var1 instanceof WorldTimeUpdateS2CPacket worldtimeupdates2cpacket) {
-            long i = worldtimeupdates2cpacket.time();
+    public void packetReceived(Packet<?> packet) {
+        if (packet instanceof WorldTimeUpdateS2CPacket worldTimeUpdateS2CPacket) {
+            long i = worldTimeUpdateS2CPacket.time();
             if (this.longValue >= 0L) {
                 long j = i - this.longValue;
                 int k = j > 0L && j <= 400L ? (int)j : this.intValue2;

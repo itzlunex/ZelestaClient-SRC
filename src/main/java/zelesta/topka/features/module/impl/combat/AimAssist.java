@@ -46,72 +46,72 @@ public class AimAssist extends Module {
     private final BooleanSetting throughWalls = new BooleanSetting(this, "Through walls", false);
     private final BooleanSetting onlyWithWeapon = new BooleanSetting(this, "Only with weapon", true);
     private final BooleanSetting onlyWhileClicking = new BooleanSetting(this, "Only while clicking", false);
-    private long longValue;
+    private long lastTime;
 
-    private boolean priv_kci() {
+    private boolean isHoldingWeapon() {
         return mc.player.getMainHandStack().contains(DataComponentTypes.WEAPON) || mc.player.getMainHandStack().getItem() instanceof AxeItem;
     }
 
-    private boolean priv_hci(LivingEntity var1) {
-        if (var1 == mc.player || !var1.isAlive() || var1.isSpectator() || var1 instanceof ArmorStandEntity) {
+    private boolean isValidTarget(LivingEntity entity) {
+        if (entity == mc.player || !entity.isAlive() || entity.isSpectator() || entity instanceof ArmorStandEntity) {
             return false;
-        } else if (var1.isInvisible() && !this.targets.getValue("Invisible")) {
+        } else if (entity.isInvisible() && !this.targets.getValue("Invisible")) {
             return false;
-        } else if (var1 instanceof PlayerEntity playerentity) {
-            if (playerentity.isCreative()) {
+        } else if (entity instanceof PlayerEntity player) {
+            if (player.isCreative()) {
                 return false;
             } else {
-                return Client.get().friendManager().isFriend(playerentity.getName().getString())
+                return Client.get().friendManager().isFriend(player.getName().getString())
                     ? this.targets.getValue("Friends")
                     : this.targets.getValue("Players");
             }
-        } else if (var1 instanceof AnimalEntity) {
+        } else if (entity instanceof AnimalEntity) {
             return this.targets.getValue("Animals");
         } else {
-            return var1 instanceof MobEntity ? this.targets.getValue("Mobs") : false;
+            return entity instanceof MobEntity ? this.targets.getValue("Mobs") : false;
         }
     }
 
-    private static Vec3d priv_jci(Box var0, Vec3d var1) {
+    private static Vec3d closestPoint(Box box, Vec3d vec) {
         return new Vec3d(
-            MathHelper.clamp(var1.x, var0.minX, var0.maxX),
-            MathHelper.clamp(var1.y, var0.minY, var0.maxY),
-            MathHelper.clamp(var1.z, var0.minZ, var0.maxZ)
+            MathHelper.clamp(vec.x, box.minX, box.maxX),
+            MathHelper.clamp(vec.y, box.minY, box.maxY),
+            MathHelper.clamp(vec.z, box.minZ, box.maxZ)
         );
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        long i = System.nanoTime();
-        float f = this.longValue == 0L ? 0.0F : Math.min(0.5F, (float)(i - this.longValue) / 1.0E9F);
-        this.longValue = i;
+    public void onRender3D(RenderEvent renderEvent) {
+        long now = System.nanoTime();
+        float f = this.lastTime == 0L ? 0.0F : Math.min(0.5F, (float)(now - this.lastTime) / 1.0E9F);
+        this.lastTime = now;
         if (mc.player != null
             && mc.world != null
             && mc.currentScreen == null
             && !(f <= 0.0F)
             && (!this.onlyWhileClicking.getValue() || mc.options.attackKey.isPressed())
-            && (!this.onlyWithWeapon.getValue() || this.priv_kci())) {
-            Vec3d vec3d = mc.player.getCameraPosVec(var1.getTickDelta());
-            Vec3d vec3d1 = mc.player.getRotationVec(var1.getTickDelta());
-            Vec3d vec3d2 = null;
-            double d0 = (double)this.fov.getValue().floatValue() / 2.0;
+            && (!this.onlyWithWeapon.getValue() || this.isHoldingWeapon())) {
+            Vec3d cameraPosVec = mc.player.getCameraPosVec(renderEvent.getTickDelta());
+            Vec3d rotationVec = mc.player.getRotationVec(renderEvent.getTickDelta());
+            Vec3d vec = null;
+            double halfFov = (double)this.fov.getValue().floatValue() / 2.0;
 
             for (Entity entity : mc.world.getEntities()) {
                 if (entity instanceof LivingEntity) {
-                    LivingEntity livingentity = (LivingEntity)entity;
-                    if (this.priv_hci(livingentity)) {
-                        Box box = livingentity.getBoundingBox();
-                        double d1 = vec3d.distanceTo(box.getCenter());
-                        if (!(d1 > (double)this.range.getValue().floatValue() + 1.5)) {
-                            Vec3d vec3d3 = priv_jci(box, vec3d.add(vec3d1.multiply(d1)));
-                            if (!(vec3d.distanceTo(vec3d3) > (double)this.range.getValue().floatValue())
-                                && (this.throughWalls.getValue() || mc.player.canSee(livingentity))) {
-                                double d2 = Math.toDegrees(
-                                    Math.acos(MathHelper.clamp(vec3d1.dotProduct(vec3d3.subtract(vec3d).normalize()), -1.0, 1.0))
+                    LivingEntity entity2 = (LivingEntity)entity;
+                    if (this.isValidTarget(entity2)) {
+                        Box box = entity2.getBoundingBox();
+                        double distance = cameraPosVec.distanceTo(box.getCenter());
+                        if (!(distance > (double)this.range.getValue().floatValue() + 1.5)) {
+                            Vec3d vec2 = closestPoint(box, cameraPosVec.add(rotationVec.multiply(distance)));
+                            if (!(cameraPosVec.distanceTo(vec2) > (double)this.range.getValue().floatValue())
+                                && (this.throughWalls.getValue() || mc.player.canSee(entity2))) {
+                                double angle = Math.toDegrees(
+                                    Math.acos(MathHelper.clamp(rotationVec.dotProduct(vec2.subtract(cameraPosVec).normalize()), -1.0, 1.0))
                                 );
-                                if (d2 < d0) {
-                                    d0 = d2;
-                                    vec3d2 = vec3d3;
+                                if (angle < halfFov) {
+                                    halfFov = angle;
+                                    vec = vec2;
                                 }
                             }
                         }
@@ -119,16 +119,16 @@ public class AimAssist extends Module {
                 }
             }
 
-            if (vec3d2 != null) {
-                Vec3d vec3d4 = vec3d2.subtract(vec3d);
-                float f2 = (float)Math.toDegrees(Math.atan2(vec3d4.z, vec3d4.x)) - 90.0F;
-                float f3 = (float)(-Math.toDegrees(Math.atan2(vec3d4.y, Math.hypot(vec3d4.x, vec3d4.z))));
+            if (vec != null) {
+                Vec3d vec2 = vec.subtract(cameraPosVec);
+                float f2 = (float)Math.toDegrees(Math.atan2(vec2.z, vec2.x)) - 90.0F;
+                float f3 = (float)(-Math.toDegrees(Math.atan2(vec2.y, Math.hypot(vec2.x, vec2.z))));
                 float f4 = 1.0F - (float)Math.exp((double)(-this.speed.getValue() * f));
-                float f5 = mc.player.getYaw();
-                mc.player.setYaw(f5 + MathHelper.wrapDegrees(f2 - f5) * f4);
+                float yaw = mc.player.getYaw();
+                mc.player.setYaw(yaw + MathHelper.wrapDegrees(f2 - yaw) * f4);
                 if (this.vertical.getValue()) {
-                    float f1 = mc.player.getPitch();
-                    mc.player.setPitch(MathHelper.clamp(f1 + (f3 - f1) * f4, -90.0F, 90.0F));
+                    float pitch = mc.player.getPitch();
+                    mc.player.setPitch(MathHelper.clamp(pitch + (f3 - pitch) * f4, -90.0F, 90.0F));
                 }
             }
         }
@@ -136,6 +136,6 @@ public class AimAssist extends Module {
 
     @Override
     public void onDisable() {
-        this.longValue = 0L;
+        this.lastTime = 0L;
     }
 }

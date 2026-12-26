@@ -26,35 +26,35 @@ public final class FadeAnimation {
 
     public static void update() {
         if (!MAP.isEmpty()) {
-            long i = Util.getMeasuringTimeMs();
+            long now = Util.getMeasuringTimeMs();
             Iterator iterator = MAP.entrySet().iterator();
 
             while (iterator.hasNext()) {
                 Entry entry = (Entry)iterator.next();
-                float f = MathHelper.clamp((float)(i - (Long)entry.getValue()) / 420.0F, 0.0F, 1.0F);
-                ((ClickableWidget)entry.getKey()).setAlpha(MainMenuScreen.easeOut(f));
-                if (f >= 1.0F) {
+                float clamped = MathHelper.clamp((float)(now - (Long)entry.getValue()) / 420.0F, 0.0F, 1.0F);
+                ((ClickableWidget)entry.getKey()).setAlpha(MainMenuScreen.easeOut(clamped));
+                if (clamped >= 1.0F) {
                     iterator.remove();
                 }
             }
         }
     }
 
-    public static void fadeIn(List<? extends Element> var0) {
-        ArrayList arraylist = new ArrayList();
+    public static void fadeIn(List<? extends Element> list) {
+        ArrayList list2 = new ArrayList();
 
-        for (Element element : var0) {
-            if (element instanceof ClickableWidget clickablewidget) {
-                arraylist.add(clickablewidget);
+        for (Element element : list) {
+            if (element instanceof ClickableWidget clickableWidget) {
+                list2.add(clickableWidget);
             }
         }
 
-        arraylist.sort(Comparator.comparingInt(ClickableWidget::getY).thenComparingInt(ClickableWidget::getX));
-        long i = Util.getMeasuringTimeMs();
+        list2.sort(Comparator.comparingInt(ClickableWidget::getY).thenComparingInt(ClickableWidget::getX));
+        long now = Util.getMeasuringTimeMs();
 
-        for (int j = 0; j < arraylist.size(); j++) {
-            ((ClickableWidget)arraylist.get(j)).setAlpha(0.0F);
-            MAP.put((ClickableWidget)arraylist.get(j), i + Math.min(220L, (long)j * 26L));
+        for (int j = 0; j < list2.size(); j++) {
+            ((ClickableWidget)list2.get(j)).setAlpha(0.0F);
+            MAP.put((ClickableWidget)list2.get(j), now + Math.min(220L, (long)j * 26L));
         }
     }
 }

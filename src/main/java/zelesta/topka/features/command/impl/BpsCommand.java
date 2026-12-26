@@ -31,30 +31,30 @@ public class BpsCommand extends Command implements IMinecraft {
     }
 
     @Override
-    public void execute(String[] var1) {
+    public void execute(String[] texts) {
         if (mc.player != null && mc.world != null) {
-            if (var1.length >= 1 && var1.length <= 2) {
+            if (texts.length >= 1 && texts.length <= 2) {
                 int j = 0;
 
                 int i;
                 try {
-                    i = Integer.parseInt(var1[0]);
-                    if (var1.length == 2) {
-                        j = Integer.parseInt(var1[1]);
+                    i = Integer.parseInt(texts[0]);
+                    if (texts.length == 2) {
+                        j = Integer.parseInt(texts[1]);
                     }
-                } catch (NumberFormatException var5) {
+                } catch (NumberFormatException numberFormatException) {
                     ChatUtil.addChatMessage("§cError: invalid number");
                     return;
                 }
 
                 if (i >= 1 && i <= 3600 && j >= 0 && j <= 3600) {
-                    this.priv_jbg();
+                    this.resetStats();
                     this.intValue = j * 20;
                     this.intValue2 = i * 20;
                     this.intValue3 = i;
                     this.flag = this.intValue == 0;
                     if (this.flag) {
-                        this.priv_hbg();
+                        this.rememberPosition();
                         ChatUtil.addChatMessage("§aBps §7→ §fmeasuring for " + i + "s§7, walk around");
                     } else {
                         ChatUtil.addChatMessage("§aBps §7→ §fstarts in " + j + "s§7, measuring for §f" + i + "s");
@@ -71,48 +71,48 @@ public class BpsCommand extends Command implements IMinecraft {
     }
 
     @Override
-    public List<String> getSuggestions(String var1) {
-        return List.of("5", "10", "5 3", "10 3").stream().filter(var1xx -> var1xx.startsWith(var1.toLowerCase())).toList();
+    public List<String> getSuggestions(String text) {
+        return List.of("5", "10", "5 3", "10 3").stream().filter(text2 -> text2.startsWith(text.toLowerCase())).toList();
     }
 
     @Subscribe
-    public void onEvent(UpdateEvent var1) {
+    public void onEvent(UpdateEvent updateEvent) {
         if (this.intValue > 0) {
             if (--this.intValue == 0) {
                 this.flag = true;
-                this.priv_hbg();
+                this.rememberPosition();
                 ChatUtil.addChatMessage("§aBps §7→ §fmeasuring...");
             }
         } else if (this.flag) {
             if (mc.player != null && mc.world != null) {
-                double d0 = mc.player.getX() - this.doubleValue3;
-                double d1 = mc.player.getZ() - this.doubleValue4;
-                this.priv_hbg();
-                double d2 = Math.sqrt(d0 * d0 + d1 * d1) * 20.0;
-                this.doubleValue = this.doubleValue + Math.sqrt(d0 * d0 + d1 * d1);
+                double deltaX = mc.player.getX() - this.doubleValue3;
+                double deltaZ = mc.player.getZ() - this.doubleValue4;
+                this.rememberPosition();
+                double d2 = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ) * 20.0;
+                this.doubleValue = this.doubleValue + Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
                 if (d2 > this.doubleValue2) {
                     this.doubleValue2 = d2;
                 }
 
                 if (--this.intValue2 <= 0) {
-                    this.priv_cbg();
+                    this.reportStats();
                 }
             } else {
-                this.priv_jbg();
+                this.resetStats();
                 ChatUtil.addChatMessage("§cBps cancelled §7(left the world)");
             }
         }
     }
 
     @Subscribe
-    public void onEvent(WorldLoadEvent var1) {
+    public void onEvent(WorldLoadEvent worldLoadEvent) {
         if (this.flag || this.intValue > 0) {
-            this.priv_jbg();
+            this.resetStats();
             ChatUtil.addChatMessage("§cBps cancelled §7(world changed)");
         }
     }
 
-    private void priv_jbg() {
+    private void resetStats() {
         this.intValue = 0;
         this.intValue2 = 0;
         this.intValue3 = 0;
@@ -121,17 +121,17 @@ public class BpsCommand extends Command implements IMinecraft {
         this.flag = false;
     }
 
-    private void priv_hbg() {
+    private void rememberPosition() {
         this.doubleValue3 = mc.player.getX();
         this.doubleValue4 = mc.player.getZ();
     }
 
-    private void priv_cbg() {
+    private void reportStats() {
         double d0 = this.doubleValue / (double)this.intValue3;
-        String s = String.format(
+        String text = String.format(
             Locale.ROOT, "§aBps §7→ §favg §a%.2f bps§7, peak §f%.2f bps§7, §f%.1f blocks §7in §f%ds", d0, this.doubleValue2, this.doubleValue, this.intValue3
         );
-        this.priv_jbg();
-        ChatUtil.addChatMessage(s);
+        this.resetStats();
+        ChatUtil.addChatMessage(text);
     }
 }

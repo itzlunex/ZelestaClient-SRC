@@ -22,7 +22,7 @@ public abstract class GameRendererMixin4 {
             target = "Lnet/minecraft/client/network/ClientPlayerEntity;getCrosshairTarget(FLnet/minecraft/entity/Entity;)Lnet/minecraft/util/hit/HitResult;"
         )}
     )
-    private HitResult zelesta$cars_pickFromDriver(ClientPlayerEntity var1, float var2, Entity var3, Operation<HitResult> var4) {
-        return CarCamera.pick(var3, var2, () -> (HitResult)var4.call(new Object[]{var1, var2, var3}));
+    private HitResult zelesta$cars_pickFromDriver(ClientPlayerEntity player, float delta, Entity camera, Operation<HitResult> operation) {
+        return CarCamera.pick(camera, delta, () -> (HitResult)operation.call(new Object[]{player, delta, camera}));
     }
 }

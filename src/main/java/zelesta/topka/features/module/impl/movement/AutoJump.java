@@ -34,19 +34,19 @@ public class AutoJump extends Module {
         return Modules.get(AutoJump.class);
     }
 
-    private boolean priv_vfb() {
-        Vec3d vec3d = mc.player.getVelocity();
-        double d0 = mc.player.getX() + Math.signum(vec3d.x) * 0.6;
-        double d1 = mc.player.getZ() + Math.signum(vec3d.z) * 0.6;
+    private boolean isObstacleAhead() {
+        Vec3d velocity = mc.player.getVelocity();
+        double d0 = mc.player.getX() + Math.signum(velocity.x) * 0.6;
+        double d1 = mc.player.getZ() + Math.signum(velocity.z) * 0.6;
         int i = MathHelper.floor(d0);
         int j = MathHelper.floor(d1);
-        int k = mc.player.getBlockPos().getY();
-        return mc.world.getBlockState(new BlockPos(i, k - 1, j)).getCollisionShape(mc.world, new BlockPos(i, k - 1, j)).isEmpty()
-            && mc.world.getBlockState(new BlockPos(i, k - 2, j)).getCollisionShape(mc.world, new BlockPos(i, k - 2, j)).isEmpty();
+        int y = mc.player.getBlockPos().getY();
+        return mc.world.getBlockState(new BlockPos(i, y - 1, j)).getCollisionShape(mc.world, new BlockPos(i, y - 1, j)).isEmpty()
+            && mc.world.getBlockState(new BlockPos(i, y - 2, j)).getCollisionShape(mc.world, new BlockPos(i, y - 2, j)).isEmpty();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null
             && mc.world != null
             && !Speed.isTPAuraActive()
@@ -55,7 +55,7 @@ public class AutoJump extends Module {
             && !mc.player.isUsingItem()
             && !mc.player.isSneaking()) {
             if (this.mode.is("Parkour")) {
-                if (!(mc.player.forwardSpeed <= 0.0F) && this.priv_vfb()) {
+                if (!(mc.player.forwardSpeed <= 0.0F) && this.isObstacleAhead()) {
                     mc.player.jump();
                 }
             } else {

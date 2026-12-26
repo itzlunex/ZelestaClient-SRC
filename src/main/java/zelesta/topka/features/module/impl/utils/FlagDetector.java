@@ -28,28 +28,28 @@ public class FlagDetector extends Module {
     private final BooleanSetting showOffset = new BooleanSetting(this, "Show Offset", true);
     private final NumberSetting maxOffset = new NumberSetting(this, "Max Offset", 8.0F, 1.0F, 64.0F, 0.5F);
     private final NumberSetting notifyCooldown = new NumberSetting(this, "Notify Cooldown", 1.0F, 0.0F, 10.0F, 0.5F);
-    private long longValue;
-    private int intValue;
+    private long lastTime70;
+    private int intValue128;
 
     public static FlagDetector get() {
         return Modules.get(FlagDetector.class);
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend() && mc.player != null) {
-            if (var1.getPacket() instanceof PlayerPositionLookS2CPacket posPacket) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend() && mc.player != null) {
+            if (packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket posPacket) {
                 Vec3d pos = posPacket.change().position();
                 double offset = mc.player.getEntityPos().distanceTo(pos);
                 if (Double.isFinite(offset) && !(offset < 0.01) && !(offset > (double)this.maxOffset.getValue().floatValue())) {
                     long now = System.currentTimeMillis();
                     long cooldownMs = (long)(this.notifyCooldown.getValue() * 1000.0F);
-                    if (cooldownMs > 0L && now - this.longValue < cooldownMs) {
-                        this.intValue++;
+                    if (cooldownMs > 0L && now - this.lastTime70 < cooldownMs) {
+                        this.intValue128++;
                     } else {
-                        this.longValue = now;
-                        this.priv_rmu(offset);
-                        this.intValue = 0;
+                        this.lastTime70 = now;
+                        this.notifySetback(offset);
+                        this.intValue128 = 0;
                     }
                 }
             }
@@ -57,38 +57,38 @@ public class FlagDetector extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.longValue = 0L;
-        this.intValue = 0;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.lastTime70 = 0L;
+        this.intValue128 = 0;
     }
 
-    private void priv_rmu(double var1) {
-        String s = "Setback detected";
-        String s1;
+    private void notifySetback(double offset) {
+        String text = "Setback detected";
+        String text2;
         if (!this.showOffset.getValue()) {
-            s1 = s;
+            text2 = text;
         } else {
             String s2 = " (offset %.1fm)";
-            Object[] aobject = new Object[]{var1};
-            s1 = s + String.format(s2, aobject);
+            Object[] objects = new Object[]{offset};
+            text2 = text + String.format(s2, objects);
         }
 
-        String s3;
-        if (this.intValue <= 0) {
-            s3 = s1;
+        String text3;
+        if (this.intValue128 <= 0) {
+            text3 = text2;
         } else {
-            int i = this.intValue;
+            int i = this.intValue128;
             String s4 = ", ";
             String s5 = " more suppressed";
-            s3 = s1 + s4 + i + s5;
+            text3 = text2 + s4 + i + s5;
         }
 
         if (this.chatMessage.getValue()) {
-            ChatUtil.addChatMessage(s3);
+            ChatUtil.addChatMessage(text3);
         }
 
         if (this.notification.getValue()) {
-            ModuleToast.show(ModuleToast.Kind.WARNING, "FlagDetector", s3);
+            ModuleToast.show(ModuleToast.Kind.WARNING, "FlagDetector", text3);
         }
     }
 }

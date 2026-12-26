@@ -55,12 +55,12 @@ import zelesta.topka.other.utils.render.ColorUtil;
 )
 @Environment(EnvType.CLIENT)
 public class AntiVanish extends Module {
-    private static final Pattern PATTERN = Pattern.compile("^[a-zA-Z0-9_]{3,16}$");
-    private static final long LONG_VALUE = 12000L;
-    private static final long LONG_VALUE_2 = 3000L;
-    private static final long LONG_VALUE_3 = 450L;
-    private static final long LONG_VALUE_4 = 1200L;
-    private static final long LONG_VALUE_5 = 20000L;
+    private static final Pattern PATTERN_5 = Pattern.compile("^[a-zA-Z0-9_]{3,16}$");
+    private static final long LONG_VALUE_60 = 12000L;
+    private static final long LONG_VALUE_61 = 3000L;
+    private static final long LONG_VALUE_62 = 450L;
+    private static final long LONG_VALUE_63 = 1200L;
+    private static final long LONG_VALUE_64 = 20000L;
     public final BooleanSetting detectScoreboard = new BooleanSetting(this, "Scoreboard Desync", true);
     public final BooleanSetting watchSpectators = new BooleanSetting(this, "Spectator Watch", true);
     public final ModeSetting spectatorFilter = new ModeSetting(this, "Spectator Filter", "Everyone", "Staff list").setVisible(this.watchSpectators::getValue);
@@ -74,32 +74,32 @@ public class AntiVanish extends Module {
     public final BooleanSetting renderGhostEsp = new BooleanSetting(this, "Ghost ESP", true);
     public final ModeSetting colorMode = new ModeSetting(this, "Color mode", "Red", "Theme", "Custom");
     public final ColorSetting customColor = new ColorSetting(this, "Custom color", -56764).setVisible(() -> this.colorMode.is("Custom"));
-    public final ButtonSetting clearList = new ButtonSetting(this, "Clear List", this::priv_lmj);
-    public final ButtonSetting showList = new ButtonSetting(this, "Show List", this::priv_mmj);
-    private final Set<String> set = ConcurrentHashMap.newKeySet();
-    private final List<AntiVanish.Data_nn> list = new CopyOnWriteArrayList<>();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(32768);
-    private final Map<UUID, AntiVanish.Inner_mp> map = new HashMap<>();
-    private final Map<UUID, Long> map2 = new HashMap<>();
-    private final Set<UUID> set2 = new HashSet<>();
-    private final Set<UUID> set3 = new HashSet<>();
-    private final List<String> list2 = new ArrayList<>();
+    public final ButtonSetting clearList = new ButtonSetting(this, "Clear List", this::clearList);
+    public final ButtonSetting showList = new ButtonSetting(this, "Show List", this::printList);
+    private final Set<String> set14 = ConcurrentHashMap.newKeySet();
+    private final List<AntiVanish.Data_nn> list55 = new CopyOnWriteArrayList<>();
+    private final BufferAllocator bufferAllocator51 = new BufferAllocator(32768);
+    private final Map<UUID, AntiVanish.Inner_mp> map42 = new HashMap<>();
+    private final Map<UUID, Long> map43 = new HashMap<>();
+    private final Set<UUID> set15 = new HashSet<>();
+    private final Set<UUID> set16 = new HashSet<>();
+    private final List<String> list56 = new ArrayList<>();
     private String text = "Switched to spectator";
-    private String text2 = "";
-    private Set<String> set4 = Set.of();
-    private long longValue = 0L;
-    private long longValue2 = 0L;
-    private long longValue3 = 0L;
-    private long longValue4 = 0L;
-    private long longValue5 = 0L;
+    private String staffNames2 = "";
+    private Set<String> set17 = Set.of();
+    private long longValue34 = 0L;
+    private long lastTime64 = 0L;
+    private long lastTime65 = 0L;
+    private long lastTime66 = 0L;
+    private long lastTime67 = 0L;
 
     public static AntiVanish get() {
         return Modules.get(AntiVanish.class);
     }
 
-    private boolean priv_cmk(String var1) {
-        for (AbstractClientPlayerEntity abstractclientplayerentity : mc.world.getPlayers()) {
-            if (var1.equalsIgnoreCase(abstractclientplayerentity.getGameProfile().name())) {
+    private boolean isPlayerVisible(String text) {
+        for (AbstractClientPlayerEntity player : mc.world.getPlayers()) {
+            if (text.equalsIgnoreCase(player.getGameProfile().name())) {
                 return true;
             }
         }
@@ -107,106 +107,106 @@ public class AntiVanish extends Module {
         return false;
     }
 
-    private boolean priv_ymj(String var1) {
-        return this.spectatorFilter.is("Everyone") || this.priv_nmj().contains(var1.toLowerCase(Locale.ROOT));
+    private boolean passesSpectatorFilter(String name) {
+        return this.spectatorFilter.is("Everyone") || this.staffNameSet().contains(name.toLowerCase(Locale.ROOT));
     }
 
-    private void priv_aamj() {
-        long i = System.currentTimeMillis();
-        if (i - this.longValue4 >= 200L && mc.getNetworkHandler() != null) {
-            this.longValue4 = i;
+    private void pollPlayerList() {
+        long lastTime = System.currentTimeMillis();
+        if (lastTime - this.lastTime66 >= 200L && mc.getNetworkHandler() != null) {
+            this.lastTime66 = lastTime;
             UUID uuid = mc.player.getUuid();
-            this.set3.clear();
+            this.set16.clear();
 
-            for (PlayerListEntry playerlistentry : mc.getNetworkHandler().getPlayerList()) {
-                if (playerlistentry.getProfile() != null) {
-                    UUID uuid1 = playerlistentry.getProfile().id();
-                    String s = playerlistentry.getProfile().name();
-                    if (uuid1 != null && s != null && !uuid1.equals(uuid) && PATTERN.matcher(s).matches()) {
-                        this.set3.add(uuid1);
-                        boolean flag = playerlistentry.getGameMode() == GameMode.SPECTATOR;
-                        AntiVanish.Inner_mp antivanish$inner_mp = this.map.get(uuid1);
-                        if (antivanish$inner_mp == null) {
-                            this.map.put(uuid1, new AntiVanish.Inner_mp(s, flag));
-                            if (flag) {
-                                this.priv_bbmj(uuid1, s, i < this.longValue ? "Already in spectator" : "Joined in spectator", i);
+            for (PlayerListEntry playerListEntry : mc.getNetworkHandler().getPlayerList()) {
+                if (playerListEntry.getProfile() != null) {
+                    UUID uuid2 = playerListEntry.getProfile().id();
+                    String name = playerListEntry.getProfile().name();
+                    if (uuid2 != null && name != null && !uuid2.equals(uuid) && PATTERN_5.matcher(name).matches()) {
+                        this.set16.add(uuid2);
+                        boolean spectator = playerListEntry.getGameMode() == GameMode.SPECTATOR;
+                        AntiVanish.Inner_mp inner = this.map42.get(uuid2);
+                        if (inner == null) {
+                            this.map42.put(uuid2, new AntiVanish.Inner_mp(name, spectator));
+                            if (spectator) {
+                                this.reportSpectator(uuid2, name, lastTime < this.longValue34 ? "Already in spectator" : "Joined in spectator", lastTime);
                             }
-                        } else if (antivanish$inner_mp.spectator != flag) {
-                            antivanish$inner_mp.spectator = flag;
-                            if (flag) {
-                                this.priv_bbmj(uuid1, s, "Switched to spectator", i);
+                        } else if (inner.spectator != spectator) {
+                            inner.spectator = spectator;
+                            if (spectator) {
+                                this.reportSpectator(uuid2, name, "Switched to spectator", lastTime);
                             } else {
-                                this.priv_amk(uuid1, s, false);
+                                this.handlePlayerLeft(uuid2, name, false);
                             }
                         }
                     }
                 }
             }
 
-            Iterator iterator = this.map.entrySet().iterator();
+            Iterator iterator = this.map42.entrySet().iterator();
 
             while (iterator.hasNext()) {
                 Entry entry = (Entry)iterator.next();
-                if (!this.set3.contains(entry.getKey())) {
+                if (!this.set16.contains(entry.getKey())) {
                     if (((AntiVanish.Inner_mp)entry.getValue()).spectator) {
-                        this.priv_amk((UUID)entry.getKey(), ((AntiVanish.Inner_mp)entry.getValue()).name, true);
+                        this.handlePlayerLeft((UUID)entry.getKey(), ((AntiVanish.Inner_mp)entry.getValue()).name, true);
                     }
 
                     iterator.remove();
                 }
             }
 
-            if (!this.list2.isEmpty() && (i - this.longValue3 >= 450L || i - this.longValue2 >= 1200L)) {
-                this.priv_bmk();
+            if (!this.list56.isEmpty() && (lastTime - this.lastTime65 >= 450L || lastTime - this.lastTime64 >= 1200L)) {
+                this.flushNotifications();
             }
         }
     }
 
-    private void priv_bbmj(UUID var1, String var2, String var3, long var4) {
-        if (this.priv_ymj(var2)) {
-            this.set2.add(var1);
-            Long olong = this.map2.get(var1);
-            if (olong == null || var4 - olong >= 20000L) {
-                this.map2.put(var1, var4);
-                if (this.list2.isEmpty()) {
-                    this.longValue2 = var4;
-                    this.text = var3;
-                } else if (var3.equals("Switched to spectator") || var3.equals("Joined in spectator") && this.text.equals("Already in spectator")) {
-                    this.text = var3;
+    private void reportSpectator(UUID uuid, String name, String text, long lastTime) {
+        if (this.passesSpectatorFilter(name)) {
+            this.set15.add(uuid);
+            Long olong = this.map43.get(uuid);
+            if (olong == null || lastTime - olong >= 20000L) {
+                this.map43.put(uuid, lastTime);
+                if (this.list56.isEmpty()) {
+                    this.lastTime64 = lastTime;
+                    this.text = text;
+                } else if (text.equals("Switched to spectator") || text.equals("Joined in spectator") && this.text.equals("Already in spectator")) {
+                    this.text = text;
                 }
 
-                this.longValue3 = var4;
-                if (!this.list2.contains(var2)) {
-                    this.list2.add(var2);
+                this.lastTime65 = lastTime;
+                if (!this.list56.contains(name)) {
+                    this.list56.add(name);
                 }
             }
         }
     }
 
-    private void priv_tmk() {
-        if (System.currentTimeMillis() - this.longValue5 >= 1500L) {
-            this.longValue5 = System.currentTimeMillis();
+    private void pollTeams() {
+        if (System.currentTimeMillis() - this.lastTime67 >= 1500L) {
+            this.lastTime67 = System.currentTimeMillis();
             if (mc.getNetworkHandler() != null) {
-                Collection<PlayerListEntry> collection = mc.getNetworkHandler().getPlayerList();
-                Collection<Team> collection1 = mc.world.getScoreboard().getTeams();
+                Collection<PlayerListEntry> playerList = mc.getNetworkHandler().getPlayerList();
+                Collection<Team> teams = mc.world.getScoreboard().getTeams();
 
-                for (Team team : collection1) {
+                for (Team team : teams) {
                     for (String s : team.getPlayerList()) {
-                        if (PATTERN.matcher(s).matches()) {
+                        if (PATTERN_5.matcher(s).matches()) {
                             boolean flag = false;
 
-                            for (PlayerListEntry playerlistentry : collection) {
-                                if (playerlistentry.getProfile() != null && s.equalsIgnoreCase(playerlistentry.getProfile().name())) {
+                            for (PlayerListEntry playerListEntry : playerList) {
+                                if (playerListEntry.getProfile() != null && s.equalsIgnoreCase(playerListEntry.getProfile().name())) {
                                     flag = true;
                                     break;
                                 }
                             }
 
-                            if (!flag && !this.set.contains(s) && !this.priv_cmk(s)) {
-                                this.set.add(s);
+                            if (!flag && !this.set14.contains(s) && !this.isPlayerVisible(s)) {
+                                this.set14.add(s);
                                 if (this.chatAlert.getValue()) {
-                                    String s1 = team.getName();
-                                    ChatUtil.addChatMessage("§c[AntiVanish] §ePlayer §f" + s + " §e(Team: " + s1 + ") is in §cVanish§e!");
+                                    String name = team.getName();
+                                    ChatUtil.addChatMessage("§c[AntiVanish] §ePlayer §f" + s + " §e(Team: " + name + ") is in §cVanish§e!");
                                 }
 
                                 if (this.soundAlert.getValue()) {
@@ -217,14 +217,14 @@ public class AntiVanish extends Module {
                     }
                 }
 
-                Iterator iterator = this.set.iterator();
+                Iterator iterator = this.set14.iterator();
 
                 while (iterator.hasNext()) {
                     String s2 = (String)iterator.next();
                     boolean flag1 = false;
 
-                    for (PlayerListEntry playerlistentry1 : collection) {
-                        if (playerlistentry1.getProfile() != null && s2.equalsIgnoreCase(playerlistentry1.getProfile().name())) {
+                    for (PlayerListEntry playerListEntry : playerList) {
+                        if (playerListEntry.getProfile() != null && s2.equalsIgnoreCase(playerListEntry.getProfile().name())) {
                             flag1 = true;
                             break;
                         }
@@ -232,14 +232,14 @@ public class AntiVanish extends Module {
 
                     boolean flag2 = false;
 
-                    for (Team team1 : collection1) {
-                        if (team1.getPlayerList().contains(s2)) {
+                    for (Team team : teams) {
+                        if (team.getPlayerList().contains(s2)) {
                             flag2 = true;
                             break;
                         }
                     }
 
-                    if (flag1 || !flag2 && !this.priv_jmk(s2, collection1)) {
+                    if (flag1 || !flag2 && !this.isInTeam(s2, teams)) {
                         iterator.remove();
                         if (this.chatAlert.getValue() && flag1) {
                             ChatUtil.addChatMessage("§c[AntiVanish] §ePlayer §f" + s2 + " §ereturned to tab.");
@@ -250,20 +250,20 @@ public class AntiVanish extends Module {
         }
     }
 
-    private void priv_mmj() {
-        if (this.set.isEmpty()) {
+    private void printList() {
+        if (this.set14.isEmpty()) {
             ChatUtil.addChatMessage("§c[AntiVanish] §7List is empty.");
         } else {
-            int j = this.set.size();
-            String s = String.join("§7, §f", this.set);
+            int j = this.set14.size();
+            String s = String.join("§7, §f", this.set14);
             ChatUtil.addChatMessage("§c[AntiVanish] §e" + j + " vanished: §f" + s);
         }
     }
 
-    private boolean priv_jmk(String var1, Collection<Team> var2) {
-        for (Team team : var2) {
+    private boolean isInTeam(String text, Collection<Team> teams) {
+        for (Team team : teams) {
             for (String s : team.getPlayerList()) {
-                if (s.equalsIgnoreCase(var1)) {
+                if (s.equalsIgnoreCase(text)) {
                     return true;
                 }
             }
@@ -272,93 +272,93 @@ public class AntiVanish extends Module {
         return false;
     }
 
-    private void priv_bmk() {
-        String s3 = this.text;
-        String s2 = String.join(", ", this.list2);
-        String s = s3 + ": " + s2;
-        this.list2.clear();
+    private void flushNotifications() {
+        String text = this.text;
+        String s2 = String.join(", ", this.list56);
+        String text2 = text + ": " + s2;
+        this.list56.clear();
         if (this.chatAlert.getValue()) {
-            ChatUtil.addChatMessage("§c[AntiVanish] §e" + s);
+            ChatUtil.addChatMessage("§c[AntiVanish] §e" + text2);
         }
 
-        ModuleToast.show(ModuleToast.Kind.INFO, "AntiVanish", s);
+        ModuleToast.show(ModuleToast.Kind.INFO, "AntiVanish", text2);
         if (this.soundAlert.getValue()) {
             mc.player.playSound(SoundEvents.ENTITY_ENDER_EYE_DEATH, 1.0F, 1.0F);
         }
     }
 
-    private void priv_wmj() {
-        this.set.clear();
-        this.list.clear();
-        this.map.clear();
-        this.map2.clear();
-        this.set2.clear();
-        this.list2.clear();
-        this.longValue = System.currentTimeMillis() + 3000L;
+    private void resetState() {
+        this.set14.clear();
+        this.list55.clear();
+        this.map42.clear();
+        this.map43.clear();
+        this.set15.clear();
+        this.list56.clear();
+        this.longValue34 = System.currentTimeMillis() + 3000L;
     }
 
-    private Set<String> priv_nmj() {
-        String s = this.staffNames.getValue();
-        if (!s.equals(this.text2)) {
-            HashSet hashset = new HashSet();
+    private Set<String> staffNameSet() {
+        String staffNames = this.staffNames.getValue();
+        if (!staffNames.equals(this.staffNames2)) {
+            HashSet set = new HashSet();
 
-            for (String s1 : s.split("[,;\\s]+")) {
+            for (String s1 : staffNames.split("[,;\\s]+")) {
                 if (!s1.isBlank()) {
-                    hashset.add(s1.strip().toLowerCase(Locale.ROOT));
+                    set.add(s1.strip().toLowerCase(Locale.ROOT));
                 }
             }
 
-            this.text2 = s;
-            this.set4 = hashset;
+            this.staffNames2 = staffNames;
+            this.set17 = set;
         }
 
-        return this.set4;
+        return this.set17;
     }
 
-    private void priv_amk(UUID var1, String var2, boolean var3) {
-        boolean flag = this.set2.remove(var1);
-        this.list2.remove(var2);
+    private void handlePlayerLeft(UUID uuid, String name, boolean var3) {
+        boolean flag = this.set15.remove(uuid);
+        this.list56.remove(name);
         if (flag && this.spectatorLeaveAlert.getValue()) {
-            String s = var2 + (var3 ? " left the server" : " left spectator");
-            ChatUtil.addChatMessage("§c[AntiVanish] §7" + s);
-            ModuleToast.show(ModuleToast.Kind.NEUTRAL, "AntiVanish", s);
+            String text = name + (var3 ? " left the server" : " left spectator");
+            ChatUtil.addChatMessage("§c[AntiVanish] §7" + text);
+            ModuleToast.show(ModuleToast.Kind.NEUTRAL, "AntiVanish", text);
         }
     }
 
-    private static boolean priv_hmk(String var0) {
-        return var0.startsWith("entity.player.") && !var0.contains("hurt") && !var0.contains("death")
-            || var0.startsWith("block.chest.")
-            || var0.startsWith("block.barrel.")
-            || var0.startsWith("block.shulker_box.")
-            || var0.startsWith("block.ender_chest.")
-            || var0.startsWith("item.armor.equip");
+    private static boolean isMovementSound(String path) {
+        return path.startsWith("entity.player.") && !path.contains("hurt") && !path.contains("death")
+            || path.startsWith("block.chest.")
+            || path.startsWith("block.barrel.")
+            || path.startsWith("block.shulker_box.")
+            || path.startsWith("block.ender_chest.")
+            || path.startsWith("item.armor.equip");
     }
 
-    private void priv_kmk(Vec3d var1, String var2) {
+    private void handleSound(Vec3d pos, String sound) {
         if (this.isEnabled() && mc.player != null && mc.world != null) {
-            double d0 = mc.player.getEyePos().distanceTo(var1);
-            if (!(d0 > (double)this.soundMaxDistance.getValue().floatValue()) && !(d0 < 3.2)) {
-                for (AbstractClientPlayerEntity abstractclientplayerentity : mc.world.getPlayers()) {
-                    if (abstractclientplayerentity != mc.player && abstractclientplayerentity.squaredDistanceTo(var1) < 25.0) {
+            double distance = mc.player.getEyePos().distanceTo(pos);
+            if (!(distance > (double)this.soundMaxDistance.getValue().floatValue()) && !(distance < 3.2)) {
+                for (AbstractClientPlayerEntity player : mc.world.getPlayers()) {
+                    if (player != mc.player && player.squaredDistanceTo(pos) < 25.0) {
                         return;
                     }
                 }
 
-                long l = System.currentTimeMillis();
+                long now = System.currentTimeMillis();
 
-                for (AntiVanish.Data_nn antivanish$data_nn : this.list) {
-                    if (l - antivanish$data_nn.timestamp < 4000L && antivanish$data_nn.pos.squaredDistanceTo(var1) < 16.0) {
+                for (AntiVanish.Data_nn data : this.list55) {
+                    if (now - data.timestamp < 4000L && data.pos.squaredDistanceTo(pos) < 16.0) {
                         return;
                     }
                 }
 
-                this.list.add(new AntiVanish.Data_nn(var1, var2, l));
-                BlockPos blockpos = BlockPos.ofFloored(var1);
+                this.list55.add(new AntiVanish.Data_nn(pos, sound, now));
+                BlockPos pos2 = BlockPos.ofFloored(pos);
                 if (this.chatAlert.getValue()) {
-                    int i1 = blockpos.getX();
-                    int k = blockpos.getZ();
-                    int j = blockpos.getY();
-                    ChatUtil.addChatMessage("§c[AntiVanish] §eGhost activity at §f" + i1 + ", " + j + ", " + k + " §7(" + var2 + ")");
+                    int x = pos2.getX();
+                    int z = pos2.getZ();
+                    int y = pos2.getY();
+                    ChatUtil.addChatMessage("§c[AntiVanish] §eGhost activity at §f" + x + ", " + y + ", " + z + " §7(" + sound + ")");
                 }
 
                 if (this.soundAlert.getValue()) {
@@ -368,15 +368,15 @@ public class AntiVanish extends Module {
         }
     }
 
-    private void priv_lmj() {
-        this.priv_wmj();
+    private void clearList() {
+        this.resetState();
         ChatUtil.addChatMessage("AntiVanish list cleared.");
     }
 
-    private int priv_dmk() {
-        String s = this.colorMode.getValue();
+    private int alertColor() {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Theme" -> GlassTheme.getVisualColor();
             case "Custom" -> this.customColor.getValue();
             default -> -56764;
@@ -384,57 +384,57 @@ public class AntiVanish extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (this.detectSounds.getValue() && !var1.isSend() && var1.getPacket() instanceof PlaySoundS2CPacket playsounds2cpacket) {
-            String s = ((SoundEvent)playsounds2cpacket.getSound().value()).id().getPath().toLowerCase();
-            if (priv_hmk(s)) {
-                Vec3d vec3d = new Vec3d(playsounds2cpacket.getX(), playsounds2cpacket.getY(), playsounds2cpacket.getZ());
-                mc.execute(() -> this.priv_kmk(vec3d, s));
+    public void onPacket(PacketEvent packetEvent) {
+        if (this.detectSounds.getValue() && !packetEvent.isSend() && packetEvent.getPacket() instanceof PlaySoundS2CPacket playSoundS2CPacket) {
+            String path = ((SoundEvent)playSoundS2CPacket.getSound().value()).id().getPath().toLowerCase();
+            if (isMovementSound(path)) {
+                Vec3d pos = new Vec3d(playSoundS2CPacket.getX(), playSoundS2CPacket.getY(), playSoundS2CPacket.getZ());
+                mc.execute(() -> this.handleSound(pos, path));
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_wmj();
-        this.longValue5 = 0L;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
+        this.lastTime67 = 0L;
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             if (this.watchSpectators.getValue()) {
-                this.priv_aamj();
+                this.pollPlayerList();
             }
 
             if (this.detectScoreboard.getValue()) {
-                this.priv_tmk();
+                this.pollTeams();
             }
         }
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        if (this.renderGhostEsp.getValue() && mc.player != null && !this.list.isEmpty()) {
-            int i = this.priv_dmk();
-            long j = System.currentTimeMillis();
+    public void onRender3D(RenderEvent renderEvent) {
+        if (this.renderGhostEsp.getValue() && mc.player != null && !this.list55.isEmpty()) {
+            int alertColor = this.alertColor();
+            long now = System.currentTimeMillis();
 
-            for (AntiVanish.Data_nn antivanish$data_nn : this.list) {
-                long k = j - antivanish$data_nn.timestamp;
-                if (k > 12000L) {
-                    this.list.remove(antivanish$data_nn);
+            for (AntiVanish.Data_nn data : this.list55) {
+                long elapsed = now - data.timestamp;
+                if (elapsed > 12000L) {
+                    this.list55.remove(data);
                 } else {
-                    float f = 1.0F - (float)k / 12000.0F;
-                    int l = ColorUtil.replAlpha(i, f);
+                    float alpha = 1.0F - (float)elapsed / 12000.0F;
+                    int currentColor = ColorUtil.replAlpha(alertColor, alpha);
                     Box box = new Box(
-                        antivanish$data_nn.pos.x - 0.4,
-                        antivanish$data_nn.pos.y,
-                        antivanish$data_nn.pos.z - 0.4,
-                        antivanish$data_nn.pos.x + 0.4,
-                        antivanish$data_nn.pos.y + 1.8,
-                        antivanish$data_nn.pos.z + 0.4
+                        data.pos.x - 0.4,
+                        data.pos.y,
+                        data.pos.z - 0.4,
+                        data.pos.x + 0.4,
+                        data.pos.y + 1.8,
+                        data.pos.z + 0.4
                     );
-                    BoxPipeline.draw(var1, this.bufferAllocator, box, l, true, true, true, 0.35F, 1.2F, 40, 220);
+                    BoxPipeline.draw(renderEvent, this.bufferAllocator51, box, currentColor, true, true, true, 0.35F, 1.2F, 40, 220);
                 }
             }
         }
@@ -443,13 +443,13 @@ public class AntiVanish extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_wmj();
+        this.resetState();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_wmj();
+        this.resetState();
     }
 
     @Environment(EnvType.CLIENT)
@@ -461,9 +461,9 @@ public class AntiVanish extends Module {
         public final String name;
         public boolean spectator;
 
-        public Inner_mp(String var1, boolean var2) {
-            this.name = var1;
-            this.spectator = var2;
+        public Inner_mp(String name, boolean spectator) {
+            this.name = name;
+            this.spectator = spectator;
         }
     }
 }

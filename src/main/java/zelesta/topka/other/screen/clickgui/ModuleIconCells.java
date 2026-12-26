@@ -238,12 +238,12 @@ public final class ModuleIconCells {
     private ModuleIconCells() {
     }
 
-    public static String of(String var0, String var1) {
-        Integer integer = MAP.get(var0);
-        return integer == null ? var1 : "#" + integer;
+    public static String of(String bigName, String text) {
+        Integer integer = MAP.get(bigName);
+        return integer == null ? text : "#" + integer;
     }
 
-    public static int cell(String var0) {
-        return MAP.getOrDefault(var0, -1);
+    public static int cell(String bigName) {
+        return MAP.getOrDefault(bigName, -1);
     }
 }

@@ -25,7 +25,7 @@ import zelesta.hud.hud.PieceStyle;
 
 @Environment(EnvType.CLIENT)
 public final class CooldownsModule extends HudElement {
-    private static final float FLOAT_VALUE = 90.0F;
+    private static final float FLOAT_VALUE_15 = 90.0F;
     private static final Map<Item, Float> MAP = Map.ofEntries(
         Map.entry(Items.SHIELD, 5.0F),
         Map.entry(Items.CHORUS_FRUIT, 1.0F),
@@ -46,8 +46,8 @@ public final class CooldownsModule extends HudElement {
         Map.entry(Items.ENDER_EYE, 1.0F),
         Map.entry(Items.SPLASH_POTION, 1.0F)
     );
-    private final PieceLayout pieceLayout;
-    private final Map<Item, Integer> map = new HashMap<>();
+    private final PieceLayout pieceLayout3;
+    private final Map<Item, Integer> map2 = new HashMap<>();
     private static final Map<Item, String> MAP_2 = Map.ofEntries(
         Map.entry(Items.ENDER_PEARL, "Pearl"),
         Map.entry(Items.GOLDEN_APPLE, "Gapple"),
@@ -61,14 +61,14 @@ public final class CooldownsModule extends HudElement {
         Map.entry(Items.ENDER_EYE, "Eye"),
         Map.entry(Items.SPLASH_POTION, "Potion")
     );
-    private List<CooldownsModule.Data_hz> list = List.of();
-    private long longValue = 0L;
-    private final Map<String, Float> map2 = new HashMap<>();
-    private long longValue2 = System.nanoTime();
+    private List<CooldownsModule.Data_hz> list2 = List.of();
+    private long lastTime2 = 0L;
+    private final Map<String, Float> map3 = new HashMap<>();
+    private long lastTime3 = System.nanoTime();
 
     public CooldownsModule() {
         super("cooldowns", false, HudAnchor.TOP_RIGHT, -8.0F, 174.0F);
-        this.pieceLayout = this.pieces()
+        this.pieceLayout3 = this.pieces()
             .header(PieceLayout.HeaderSide.TOP)
             .icon(PieceLayout.IconSide.LEFT)
             .swap()
@@ -86,122 +86,122 @@ public final class CooldownsModule extends HudElement {
     }
 
     @Override
-    public void render(HudContext var1, float var2, float var3) {
-        List listx = this.priv_jx(var1);
-        if (!listx.isEmpty() || var1 != null && var1.preview) {
-            PieceStyle.panel(var1.penalizedPathLength, var1, 0.0F, 0.0F, "Cooldowns", 58006, this.priv_hx(listx), this.priv_dx(listx), 90.0F, this.pieceLayout);
+    public void render(HudContext context, float innerWidth, float contentHeight) {
+        List list = this.collectCooldowns(context);
+        if (!list.isEmpty() || context != null && context.preview) {
+            PieceStyle.panel(context.penalizedPathLength, context, 0.0F, 0.0F, "Cooldowns", 58006, this.buildCells(list), this.orderedRowIds(list), 90.0F, this.pieceLayout3);
         }
     }
 
     @Override
-    public Measure measure(HudContext var1) {
-        List listx = this.priv_jx(var1);
-        return listx.isEmpty() && (var1 == null || !var1.preview)
+    public Measure measure(HudContext context) {
+        List list = this.collectCooldowns(context);
+        return list.isEmpty() && (context == null || !context.preview)
             ? new Measure(0.0F, 0.0F)
-            : PieceStyle.panel(null, var1, 0.0F, 0.0F, "Cooldowns", 58006, this.priv_hx(listx), this.priv_dx(listx), 90.0F, this.pieceLayout);
+            : PieceStyle.panel(null, context, 0.0F, 0.0F, "Cooldowns", 58006, this.buildCells(list), this.orderedRowIds(list), 90.0F, this.pieceLayout3);
     }
 
-    private List<CooldownsModule.Data_hz> priv_jx(HudContext var1) {
-        long i = System.currentTimeMillis();
-        if (i - this.longValue < 100L) {
-            return this.list;
+    private List<CooldownsModule.Data_hz> collectCooldowns(HudContext context) {
+        long now = System.currentTimeMillis();
+        if (now - this.lastTime2 < 100L) {
+            return this.list2;
         } else {
-            this.longValue = i;
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            ArrayList<CooldownsModule.Data_hz> arraylist = new ArrayList<>();
-            if (minecraftclient.player != null) {
-                ItemCooldownManager itemcooldownmanager = minecraftclient.player.getItemCooldownManager();
-                if (itemcooldownmanager != null && itemcooldownmanager.entries != null) {
-                    int j = itemcooldownmanager.tick;
+            this.lastTime2 = now;
+            MinecraftClient client = MinecraftClient.getInstance();
+            ArrayList<CooldownsModule.Data_hz> list = new ArrayList<>();
+            if (client.player != null) {
+                ItemCooldownManager itemCooldownManager = client.player.getItemCooldownManager();
+                if (itemCooldownManager != null && itemCooldownManager.entries != null) {
+                    int tick = itemCooldownManager.tick;
 
-                    for (Entry<?, ?> entry : itemcooldownmanager.entries.entrySet()) {
-                        Object object = entry.getKey();
+                    for (Entry<?, ?> entry : itemCooldownManager.entries.entrySet()) {
+                        Object group = entry.getKey();
                         Item item = null;
-                        if (object instanceof Item item1) {
-                            item = item1;
-                        } else if (object instanceof Identifier identifier) {
-                            item = (Item)Registries.ITEM.get(identifier);
+                        if (group instanceof Item item2) {
+                            item = item2;
+                        } else if (group instanceof Identifier id) {
+                            item = (Item)Registries.ITEM.get(id);
                         }
 
-                        if ((item == null || item == Items.AIR) && object instanceof Identifier identifier1) {
-                            String s = identifier1.getPath().toLowerCase(Locale.ROOT);
-                            if (s.contains("shield")) {
+                        if ((item == null || item == Items.AIR) && group instanceof Identifier id2) {
+                            String path = id2.getPath().toLowerCase(Locale.ROOT);
+                            if (path.contains("shield")) {
                                 item = Items.SHIELD;
-                            } else if (s.contains("chorus")) {
+                            } else if (path.contains("chorus")) {
                                 item = Items.CHORUS_FRUIT;
-                            } else if (s.contains("pearl")) {
+                            } else if (path.contains("pearl")) {
                                 item = Items.ENDER_PEARL;
-                            } else if (s.contains("wind")) {
+                            } else if (path.contains("wind")) {
                                 item = Items.WIND_CHARGE;
-                            } else if (s.contains("horn")) {
+                            } else if (path.contains("horn")) {
                                 item = Items.GOAT_HORN;
-                            } else if (s.contains("apple") || s.contains("koks") || s.contains("gapple")) {
+                            } else if (path.contains("apple") || path.contains("koks") || path.contains("gapple")) {
                                 item = Items.GOLDEN_APPLE;
-                            } else if (s.contains("totem")) {
+                            } else if (path.contains("totem")) {
                                 item = Items.TOTEM_OF_UNDYING;
-                            } else if (s.contains("mace")) {
+                            } else if (path.contains("mace")) {
                                 item = Items.MACE;
-                            } else if (s.contains("trident")) {
+                            } else if (path.contains("trident")) {
                                 item = Items.TRIDENT;
-                            } else if (s.contains("firework") || s.contains("rocket")) {
+                            } else if (path.contains("firework") || path.contains("rocket")) {
                                 item = Items.FIREWORK_ROCKET;
-                            } else if (s.contains("snowball")) {
+                            } else if (path.contains("snowball")) {
                                 item = Items.SNOWBALL;
-                            } else if (s.contains("egg")) {
+                            } else if (path.contains("egg")) {
                                 item = Items.EGG;
-                            } else if (s.contains("experience") || s.contains("xp")) {
+                            } else if (path.contains("experience") || path.contains("xp")) {
                                 item = Items.EXPERIENCE_BOTTLE;
-                            } else if (s.contains("ender_eye")) {
+                            } else if (path.contains("ender_eye")) {
                                 item = Items.ENDER_EYE;
-                            } else if (s.contains("potion")) {
+                            } else if (path.contains("potion")) {
                                 item = Items.SPLASH_POTION;
-                            } else if (s.contains("crossbow")) {
+                            } else if (path.contains("crossbow")) {
                                 item = Items.CROSSBOW;
-                            } else if (s.contains("bow")) {
+                            } else if (path.contains("bow")) {
                                 item = Items.BOW;
                             }
                         }
 
                         if (item != null && item != Items.AIR && entry.getValue() instanceof ItemCooldownManager.Entry entry2) {
-                            int k = entry2.endTick - j;
-                            if (k > 0) {
-                                int l = this.map.getOrDefault(item, 0);
-                                if (k > l) {
-                                    l = k;
-                                    this.map.put(item, k);
+                            int orDefault = entry2.endTick - tick;
+                            if (orDefault > 0) {
+                                int orDefault2 = this.map2.getOrDefault(item, 0);
+                                if (orDefault > orDefault2) {
+                                    orDefault2 = orDefault;
+                                    this.map2.put(item, orDefault);
                                 }
 
-                                float f = l > 0 ? Math.clamp((float)k / (float)l, 0.0F, 1.0F) : 0.0F;
-                                float f1 = (float)k / 20.0F;
-                                arraylist.add(priv_tx(item, priv_cx(minecraftclient.player, itemcooldownmanager, item, object), f1, f));
+                                float clamped = orDefault2 > 0 ? Math.clamp((float)orDefault / (float)orDefault2, 0.0F, 1.0F) : 0.0F;
+                                float remainingSeconds = (float)orDefault / 20.0F;
+                                list.add(createRow(item, findCooldownStack(client.player, itemCooldownManager, item, group), remainingSeconds, clamped));
                             }
                         }
                     }
                 }
 
-                for (Entry<Item, Float> entry1 : MAP.entrySet()) {
-                    Item item2 = (Item)entry1.getKey();
+                for (Entry<Item, Float> entry : MAP.entrySet()) {
+                    Item item = (Item)entry.getKey();
                     boolean flag = false;
 
-                    for (CooldownsModule.Data_hz cooldownsmodule$data_hz : arraylist) {
-                        if (cooldownsmodule$data_hz.item() == item2) {
+                    for (CooldownsModule.Data_hz data : list) {
+                        if (data.item() == item) {
                             flag = true;
                             break;
                         }
                     }
 
                     if (!flag) {
-                        ItemStack itemstack = new ItemStack(item2);
-                        if (itemcooldownmanager.isCoolingDown(itemstack)) {
-                            float f2 = itemcooldownmanager.getCooldownProgress(itemstack, 0.0F);
-                            if (f2 > 0.001F) {
-                                float f3 = f2 * (Float)entry1.getValue();
-                                arraylist.add(
-                                    priv_tx(
-                                        item2,
-                                        priv_cx(minecraftclient.player, itemcooldownmanager, item2, itemcooldownmanager.getGroup(itemstack)),
-                                        f3,
-                                        f2
+                        ItemStack stack = new ItemStack(item);
+                        if (itemCooldownManager.isCoolingDown(stack)) {
+                            float cooldownProgress = itemCooldownManager.getCooldownProgress(stack, 0.0F);
+                            if (cooldownProgress > 0.001F) {
+                                float remainingSeconds = cooldownProgress * (Float)entry.getValue();
+                                list.add(
+                                    createRow(
+                                        item,
+                                        findCooldownStack(client.player, itemCooldownManager, item, itemCooldownManager.getGroup(stack)),
+                                        remainingSeconds,
+                                        cooldownProgress
                                     )
                                 );
                             }
@@ -209,9 +209,9 @@ public final class CooldownsModule extends HudElement {
                     }
                 }
 
-                this.map.keySet().removeIf(var1x -> {
-                    for (CooldownsModule.Data_hz cooldownsmodule$data_hzx : arraylist) {
-                        if (cooldownsmodule$data_hzx.item() == var1x) {
+                this.map2.keySet().removeIf(item -> {
+                    for (CooldownsModule.Data_hz data : list) {
+                        if (data.item() == item) {
                             return false;
                         }
                     }
@@ -220,133 +220,133 @@ public final class CooldownsModule extends HudElement {
                 });
             }
 
-            if (arraylist.isEmpty() && var1 != null && var1.preview) {
-                arraylist.add(priv_tx(Items.SHIELD, new ItemStack(Items.SHIELD), 3.5F, 0.7F));
-                arraylist.add(priv_tx(Items.ENDER_PEARL, new ItemStack(Items.ENDER_PEARL), 11.2F, 0.75F));
+            if (list.isEmpty() && context != null && context.preview) {
+                list.add(createRow(Items.SHIELD, new ItemStack(Items.SHIELD), 3.5F, 0.7F));
+                list.add(createRow(Items.ENDER_PEARL, new ItemStack(Items.ENDER_PEARL), 11.2F, 0.75F));
             }
 
-            this.list = arraylist;
-            return arraylist;
+            this.list2 = list;
+            return list;
         }
     }
 
-    private List<String> priv_dx(List<CooldownsModule.Data_hz> var1) {
-        ArrayList<String> arraylist = new ArrayList<>(var1.size());
+    private List<String> orderedRowIds(List<CooldownsModule.Data_hz> list) {
+        ArrayList<String> list2 = new ArrayList<>(list.size());
 
-        for (CooldownsModule.Data_hz cooldownsmodule$data_hz : this.priv_kx(var1)) {
-            arraylist.add(cooldownsmodule$data_hz.rowId());
+        for (CooldownsModule.Data_hz data : this.sortByRowOrder(list)) {
+            list2.add(data.rowId());
         }
 
-        return arraylist;
+        return list2;
     }
 
-    private List<CooldownsModule.Data_hz> priv_kx(List<CooldownsModule.Data_hz> var1) {
-        ArrayList<String> arraylist = new ArrayList<>(var1.size());
+    private List<CooldownsModule.Data_hz> sortByRowOrder(List<CooldownsModule.Data_hz> list) {
+        ArrayList<String> list2 = new ArrayList<>(list.size());
 
-        for (CooldownsModule.Data_hz cooldownsmodule$data_hz : var1) {
-            arraylist.add(cooldownsmodule$data_hz.rowId());
+        for (CooldownsModule.Data_hz data : list) {
+            list2.add(data.rowId());
         }
 
-        ArrayList arraylist1 = new ArrayList(var1.size());
+        ArrayList list3 = new ArrayList(list.size());
 
-        for (String s : this.pieceLayout.rowOrder(arraylist)) {
-            for (CooldownsModule.Data_hz cooldownsmodule$data_hz1 : var1) {
-                if (cooldownsmodule$data_hz1.rowId().equals(s)) {
-                    arraylist1.add(cooldownsmodule$data_hz1);
+        for (String s : this.pieceLayout3.rowOrder(list2)) {
+            for (CooldownsModule.Data_hz data : list) {
+                if (data.rowId().equals(s)) {
+                    list3.add(data);
                     break;
                 }
             }
         }
 
-        return arraylist1;
+        return list3;
     }
 
-    private static ItemStack priv_cx(ClientPlayerEntity var0, ItemCooldownManager var1, Item var2, Object var3) {
-        ItemStack itemstack = var0.getOffHandStack();
-        if (!itemstack.isOf(var2) || var3 instanceof Identifier identifier && !identifier.equals(var1.getGroup(itemstack))) {
-            for (int i = 0; i < var0.getInventory().size(); i++) {
-                ItemStack itemstack1 = var0.getInventory().getStack(i);
-                if (itemstack1.isOf(var2) && (!(var3 instanceof Identifier identifier1) || identifier1.equals(var1.getGroup(itemstack1)))) {
-                    return itemstack1;
+    private static ItemStack findCooldownStack(ClientPlayerEntity player, ItemCooldownManager itemCooldownManager, Item item, Object group) {
+        ItemStack offHandStack = player.getOffHandStack();
+        if (!offHandStack.isOf(item) || group instanceof Identifier id && !id.equals(itemCooldownManager.getGroup(offHandStack))) {
+            for (int i = 0; i < player.getInventory().size(); i++) {
+                ItemStack stack = player.getInventory().getStack(i);
+                if (stack.isOf(item) && (!(group instanceof Identifier id2) || id2.equals(itemCooldownManager.getGroup(stack)))) {
+                    return stack;
                 }
             }
 
-            return new ItemStack(var2);
+            return new ItemStack(item);
         } else {
-            return itemstack;
+            return offHandStack;
         }
     }
 
-    private static CooldownsModule.Data_hz priv_tx(Item var0, ItemStack var1, float var2, float var3) {
-        String s = var0.getName().getString();
-        return new CooldownsModule.Data_hz(var0, var1, PieceStyle.clipRowName(s), MAP_2.getOrDefault(var0, s), var2, var3);
+    private static CooldownsModule.Data_hz createRow(Item item, ItemStack cooldownStack, float remainingSeconds, float progress) {
+        String text = item.getName().getString();
+        return new CooldownsModule.Data_hz(item, cooldownStack, PieceStyle.clipRowName(text), MAP_2.getOrDefault(item, text), remainingSeconds, progress);
     }
 
-    private List<List<PieceStyle.Cell>> priv_hx(List<CooldownsModule.Data_hz> var1) {
-        long i = System.nanoTime();
-        float f = Math.clamp((float)(i - this.longValue2) / 1.0E9F, 0.001F, 0.1F);
-        this.longValue2 = i;
-        long j = System.currentTimeMillis();
-        ArrayList arraylist = new ArrayList();
-        int k = PieceStyle.chipFill();
+    private List<List<PieceStyle.Cell>> buildCells(List<CooldownsModule.Data_hz> list) {
+        long now = System.nanoTime();
+        float clamped = Math.clamp((float)(now - this.lastTime3) / 1.0E9F, 0.001F, 0.1F);
+        this.lastTime3 = now;
+        long now2 = System.currentTimeMillis();
+        ArrayList list2 = new ArrayList();
+        int fill = PieceStyle.chipFill();
 
-        for (CooldownsModule.Data_hz cooldownsmodule$data_hz : this.priv_kx(var1)) {
-            float f1 = cooldownsmodule$data_hz.progress();
-            float f2 = this.map2.getOrDefault(cooldownsmodule$data_hz.rowId(), f1);
-            f2 += (f1 - f2) * Math.min(1.0F, f * 10.0F);
-            this.map2.put(cooldownsmodule$data_hz.rowId(), f2);
-            PieceStyle.Cell piecestyle$cell = new PieceStyle.Cell();
-            piecestyle$cell.fill = k;
-            piecestyle$cell.text = cooldownsmodule$data_hz.name();
-            piecestyle$cell.text2 = " " + String.format(Locale.ROOT, "%.1fs", cooldownsmodule$data_hz.remainingSeconds());
-            piecestyle$cell.fontSize = 15.0F;
-            piecestyle$cell.secondarySize = 12.0F;
-            piecestyle$cell.fit = true;
-            if (this.pieceLayout.joinedLeft(1, 3)) {
-                piecestyle$cell.padL = 1.0F;
+        for (CooldownsModule.Data_hz data : this.sortByRowOrder(list)) {
+            float f1 = data.progress();
+            float progress = this.map3.getOrDefault(data.rowId(), f1);
+            progress += (f1 - progress) * Math.min(1.0F, clamped * 10.0F);
+            this.map3.put(data.rowId(), progress);
+            PieceStyle.Cell cell = new PieceStyle.Cell();
+            cell.fill = fill;
+            cell.text = data.name();
+            cell.text2 = " " + String.format(Locale.ROOT, "%.1fs", data.remainingSeconds());
+            cell.fontSize = 15.0F;
+            cell.secondarySize = 12.0F;
+            cell.fit = true;
+            if (this.pieceLayout3.joinedLeft(1, 3)) {
+                cell.padL = 1.0F;
             }
 
-            if (this.pieceLayout.joinedRight(1, 3)) {
-                piecestyle$cell.padR = 1.0F;
+            if (this.pieceLayout3.joinedRight(1, 3)) {
+                cell.padR = 1.0F;
             }
 
-            PieceStyle.Cell piecestyle$cell1 = new PieceStyle.Cell();
-            piecestyle$cell1.fill = k;
-            piecestyle$cell1.align = 2;
-            piecestyle$cell1.pinRight = true;
-            switch (this.pieceLayout.readout(PieceLayout.Readout.RING)) {
+            PieceStyle.Cell cell2 = new PieceStyle.Cell();
+            cell2.fill = fill;
+            cell2.align = 2;
+            cell2.pinRight = true;
+            switch (this.pieceLayout3.readout(PieceLayout.Readout.RING)) {
                 case TIMER:
-                    piecestyle$cell1.text = String.format(Locale.ROOT, "%.1fs", cooldownsmodule$data_hz.remainingSeconds());
-                    piecestyle$cell1.fontSize = 11.0F;
-                    piecestyle$cell1.pad = 5.0F;
-                    piecestyle$cell1.color = PieceStyle.A();
-                    piecestyle$cell1.minW = 20.0F;
-                    piecestyle$cell.text2 = null;
+                    cell2.text = String.format(Locale.ROOT, "%.1fs", data.remainingSeconds());
+                    cell2.fontSize = 11.0F;
+                    cell2.pad = 5.0F;
+                    cell2.color = PieceStyle.A();
+                    cell2.minW = 20.0F;
+                    cell.text2 = null;
                     break;
                 case BAR:
-                    piecestyle$cell1.w = 40.0F;
-                    piecestyle$cell1.pad = 4.0F;
-                    piecestyle$cell1.progress = f2;
-                    piecestyle$cell1.progressColor = PieceStyle.A();
+                    cell2.w = 40.0F;
+                    cell2.pad = 4.0F;
+                    cell2.progress = progress;
+                    cell2.progressColor = PieceStyle.A();
                     break;
                 default:
-                    piecestyle$cell1.w = 20.0F;
-                    piecestyle$cell1.pad = 0.0F;
-                    piecestyle$cell1.icon = PieceStyle.Icon.ring(f2, PieceStyle.A());
-                    piecestyle$cell1.iw = 12.0F;
+                    cell2.w = 20.0F;
+                    cell2.pad = 0.0F;
+                    cell2.iconR2 = PieceStyle.Icon.ring(progress, PieceStyle.A());
+                    cell2.iw = 12.0F;
             }
 
-            PieceStyle.Cell piecestyle$cell2 = PieceStyle.iconCell(PieceStyle.Icon.item(cooldownsmodule$data_hz.icon()));
-            if (cooldownsmodule$data_hz.icon().isOf(Items.ENDER_PEARL)) {
-                float f3 = piecestyle$cell2.iw / 32.0F;
-                piecestyle$cell2.icon.xOff = -f3;
-                piecestyle$cell2.icon.yOff = -f3;
+            PieceStyle.Cell cell3 = PieceStyle.iconCell(PieceStyle.Icon.item(data.icon()));
+            if (data.icon().isOf(Items.ENDER_PEARL)) {
+                float f3 = cell3.iw / 32.0F;
+                cell3.iconR2.xOff = -f3;
+                cell3.iconR2.yOff = -f3;
             }
 
-            arraylist.add(List.of(piecestyle$cell2, piecestyle$cell, piecestyle$cell1));
+            list2.add(List.of(cell3, cell, cell2));
         }
 
-        return arraylist;
+        return list2;
     }
 
     @Override
@@ -355,8 +355,8 @@ public final class CooldownsModule extends HudElement {
     }
 
     @Override
-    public boolean hasEnoughInfo(HudContext var1) {
-        return var1 != null && var1.preview || !this.priv_jx(var1).isEmpty();
+    public boolean hasEnoughInfo(HudContext context) {
+        return context != null && context.preview || !this.collectCooldowns(context).isEmpty();
     }
 
     @Environment(EnvType.CLIENT)

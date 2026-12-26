@@ -25,9 +25,9 @@ public class BabyMod extends Module {
     }
 
     public static float scaleFor(boolean var0) {
-        BabyMod babymod = get();
-        boolean flag = babymod != null && babymod.isEnabled() && (var0 ? babymod.self.getValue() : babymod.players.getValue());
-        return flag ? babymod.getScale() : 1.0F;
+        BabyMod babyMod = get();
+        boolean flag = babyMod != null && babyMod.isEnabled() && (var0 ? babyMod.self.getValue() : babyMod.players.getValue());
+        return flag ? babyMod.getScale() : 1.0F;
     }
 
     public float getScale() {

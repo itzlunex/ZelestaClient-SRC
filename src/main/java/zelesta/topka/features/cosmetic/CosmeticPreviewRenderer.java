@@ -49,26 +49,26 @@ public final class CosmeticPreviewRenderer implements Batch2D.Owner {
             .withCull(false)
             .build()
     );
-    public static final RenderPipeline STARFIELD = priv_vbw("cape_starfield");
-    public static final RenderPipeline HOLY = priv_vbw("cape_holy");
+    public static final RenderPipeline STARFIELD = createPreviewPipeline("cape_starfield");
+    public static final RenderPipeline HOLY = createPreviewPipeline("cape_holy");
     private final List<CosmeticPreviewRenderer.Data_na> list = new ArrayList<>();
     private final List<AbstractTexture> list2 = new ArrayList<>();
     private final Matrix4f matrix4f = new Matrix4f();
     private ByteBuffer byteBuffer = MemoryUtil.memAlloc(196608);
     private final ByteBuffer byteBuffer2 = MemoryUtil.memAlloc(80);
-    private GpuBuffer gpuBuffer;
-    private GpuBuffer gpuBuffer2;
-    private RenderPipeline renderPipeline;
-    private Identifier identifier;
-    private int intValue;
-    private int intValue2;
+    private GpuBuffer buffer;
+    private GpuBuffer buffer2;
+    private RenderPipeline pipeline2;
+    private Identifier texture2;
+    private int firstQuad2;
+    private int firstQuad3;
 
-    public void quad(RenderPipeline var1, Identifier var2, float[] var3, int var4) {
-        if (var1 != this.renderPipeline || var2 != null && !var2.equals(this.identifier)) {
-            this.priv_obw();
-            this.renderPipeline = var1;
-            this.identifier = var2;
-            this.intValue = this.intValue2;
+    public void quad(RenderPipeline pipeline, Identifier texture, float[] var3, int var4) {
+        if (pipeline != this.pipeline2 || texture != null && !texture.equals(this.texture2)) {
+            this.finishDraw();
+            this.pipeline2 = pipeline;
+            this.texture2 = texture;
+            this.firstQuad2 = this.firstQuad3;
         }
 
         if (this.byteBuffer.remaining() < 96) {
@@ -89,7 +89,7 @@ public final class CosmeticPreviewRenderer implements Batch2D.Owner {
                 .put((byte)(var4 >>> 24));
         }
 
-        this.intValue2++;
+        this.firstQuad3++;
     }
 
     @Override
@@ -98,22 +98,22 @@ public final class CosmeticPreviewRenderer implements Batch2D.Owner {
     }
 
     @Override
-    public void drawBatch(RenderPass var1) {
-        ShapeIndexBuffer shapeindexbuffer = RenderSystem.getSequentialBuffer(DrawMode.QUADS);
-        GpuBuffer gpubuffer = shapeindexbuffer.getIndexBuffer(this.intValue2 * 6);
+    public void drawBatch(RenderPass renderPass) {
+        ShapeIndexBuffer sequentialBuffer = RenderSystem.getSequentialBuffer(DrawMode.QUADS);
+        GpuBuffer indexBuffer = sequentialBuffer.getIndexBuffer(this.firstQuad3 * 6);
 
         for (int i = 0; i < this.list.size(); i++) {
-            CosmeticPreviewRenderer.Data_na cosmeticpreviewrenderer$data_na = this.list.get(i);
-            var1.setPipeline(cosmeticpreviewrenderer$data_na.pipeline());
-            var1.setVertexBuffer(0, this.gpuBuffer);
-            var1.setIndexBuffer(gpubuffer, shapeindexbuffer.getIndexType());
-            var1.setUniform("PreviewData", this.gpuBuffer2);
-            AbstractTexture abstracttexture = this.list2.get(i);
-            if (abstracttexture != null) {
-                GpuTextureView gputextureview = abstracttexture.getGlTextureView();
-                if (gputextureview != null && !gputextureview.isClosed()) {
-                    var1.bindTexture("Sampler0", gputextureview, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
-                    var1.drawIndexed(0, cosmeticpreviewrenderer$data_na.firstQuad() * 6, cosmeticpreviewrenderer$data_na.quadCount() * 6, 1);
+            CosmeticPreviewRenderer.Data_na data = this.list.get(i);
+            renderPass.setPipeline(data.pipeline());
+            renderPass.setVertexBuffer(0, this.buffer);
+            renderPass.setIndexBuffer(indexBuffer, sequentialBuffer.getIndexType());
+            renderPass.setUniform("PreviewData", this.buffer2);
+            AbstractTexture abstractTexture = this.list2.get(i);
+            if (abstractTexture != null) {
+                GpuTextureView glTextureView = abstractTexture.getGlTextureView();
+                if (glTextureView != null && !glTextureView.isClosed()) {
+                    renderPass.bindTexture("Sampler0", glTextureView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
+                    renderPass.drawIndexed(0, data.firstQuad() * 6, data.quadCount() * 6, 1);
                 }
             }
         }
@@ -123,7 +123,7 @@ public final class CosmeticPreviewRenderer implements Batch2D.Owner {
     }
 
     public void submit() {
-        this.priv_obw();
+        this.finishDraw();
         if (!this.list.isEmpty()) {
             if (Batch2D.isEnabled()) {
                 Batch2D.register(this);
@@ -135,38 +135,38 @@ public final class CosmeticPreviewRenderer implements Batch2D.Owner {
     }
 
     @Override
-    public void uploadBatch(CommandEncoder var1) {
-        int i = this.intValue2 * 96;
-        if (this.gpuBuffer == null || this.gpuBuffer.size() < (long)i) {
-            if (this.gpuBuffer != null) {
-                this.gpuBuffer.close();
+    public void uploadBatch(CommandEncoder commandEncoder) {
+        int i = this.firstQuad3 * 96;
+        if (this.buffer == null || this.buffer.size() < (long)i) {
+            if (this.buffer != null) {
+                this.buffer.close();
             }
 
-            this.gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "zelesta:cosmetic_preview_vertices", 40, (long)this.byteBuffer.capacity());
+            this.buffer = RenderSystem.getDevice().createBuffer(() -> "zelesta:cosmetic_preview_vertices", 40, (long)this.byteBuffer.capacity());
         }
 
-        if (this.gpuBuffer2 == null) {
-            this.gpuBuffer2 = RenderSystem.getDevice().createBuffer(() -> "zelesta:cosmetic_preview_uniform", 136, 80L);
+        if (this.buffer2 == null) {
+            this.buffer2 = RenderSystem.getDevice().createBuffer(() -> "zelesta:cosmetic_preview_uniform", 136, 80L);
         }
 
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        var1.clearDepthTexture(minecraftclient.getFramebuffer().getDepthAttachment(), 1.0);
+        MinecraftClient client = MinecraftClient.getInstance();
+        commandEncoder.clearDepthTexture(client.getFramebuffer().getDepthAttachment(), 1.0);
         this.list2.clear();
 
-        for (CosmeticPreviewRenderer.Data_na cosmeticpreviewrenderer$data_na : this.list) {
+        for (CosmeticPreviewRenderer.Data_na data : this.list) {
             this.list2
                 .add(
-                    cosmeticpreviewrenderer$data_na.texture() == null
+                    data.texture() == null
                         ? null
-                        : minecraftclient.getTextureManager().getTexture(cosmeticpreviewrenderer$data_na.texture())
+                        : client.getTextureManager().getTexture(data.texture())
                 );
         }
 
         this.matrix4f
             .setOrtho(
                 0.0F,
-                (float)minecraftclient.getWindow().getFramebufferWidth() / 2.0F,
-                (float)minecraftclient.getWindow().getFramebufferHeight() / 2.0F,
+                (float)client.getWindow().getFramebufferWidth() / 2.0F,
+                (float)client.getWindow().getFramebufferHeight() / 2.0F,
                 0.0F,
                 -1000.0F,
                 1000.0F
@@ -176,10 +176,10 @@ public final class CosmeticPreviewRenderer implements Batch2D.Owner {
         this.byteBuffer2.position(64);
         this.byteBuffer2.putFloat(1.0F).putFloat(0.0F).putFloat(0.0F).putFloat(0.0F);
         this.byteBuffer2.flip();
-        var1.writeToBuffer(this.gpuBuffer2.slice(0L, 80L), this.byteBuffer2);
-        ByteBuffer bytebuffer = this.byteBuffer.duplicate();
-        bytebuffer.flip();
-        var1.writeToBuffer(this.gpuBuffer.slice(0L, (long)i), bytebuffer);
+        commandEncoder.writeToBuffer(this.buffer2.slice(0L, 80L), this.byteBuffer2);
+        ByteBuffer buffer = this.byteBuffer.duplicate();
+        buffer.flip();
+        commandEncoder.writeToBuffer(this.buffer.slice(0L, (long)i), buffer);
     }
 
     @Override
@@ -187,18 +187,18 @@ public final class CosmeticPreviewRenderer implements Batch2D.Owner {
         this.list.clear();
         this.list2.clear();
         this.byteBuffer.clear();
-        this.intValue2 = 0;
-        this.renderPipeline = null;
-        this.identifier = null;
-        this.intValue = 0;
+        this.firstQuad3 = 0;
+        this.pipeline2 = null;
+        this.texture2 = null;
+        this.firstQuad2 = 0;
     }
 
-    private static RenderPipeline priv_vbw(String var0) {
+    private static RenderPipeline createPreviewPipeline(String text) {
         return RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET})
-                .withLocation(CosmeticResources.id("pipeline/preview_" + var0))
+                .withLocation(CosmeticResources.id("pipeline/preview_" + text))
                 .withVertexShader(CosmeticResources.id("core/preview_cape"))
-                .withFragmentShader(CosmeticResources.id("core/" + var0))
+                .withFragmentShader(CosmeticResources.id("core/" + text))
                 .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, DrawMode.QUADS)
                 .withUniform("PreviewData", UniformType.UNIFORM_BUFFER)
                 .withBlend(BlendFunction.TRANSLUCENT)
@@ -209,14 +209,14 @@ public final class CosmeticPreviewRenderer implements Batch2D.Owner {
         );
     }
 
-    private void priv_obw() {
-        if (this.renderPipeline != null && this.intValue2 > this.intValue) {
-            this.list.add(new CosmeticPreviewRenderer.Data_na(this.renderPipeline, this.identifier, this.intValue, this.intValue2 - this.intValue));
+    private void finishDraw() {
+        if (this.pipeline2 != null && this.firstQuad3 > this.firstQuad2) {
+            this.list.add(new CosmeticPreviewRenderer.Data_na(this.pipeline2, this.texture2, this.firstQuad2, this.firstQuad3 - this.firstQuad2));
         }
 
-        this.renderPipeline = null;
-        this.identifier = null;
-        this.intValue = this.intValue2;
+        this.pipeline2 = null;
+        this.texture2 = null;
+        this.firstQuad2 = this.firstQuad3;
     }
 
     @Environment(EnvType.CLIENT)

@@ -19,50 +19,50 @@ public class PositionSetting extends Setting<Vector2f> {
     public EasedAnimation animationX = new EasedAnimation();
     public EasedAnimation animationY = new EasedAnimation();
 
-    public PositionSetting(Module var1, String var2, Vector2f var3, boolean var4, boolean var5) {
-        super(var1, var2, var3);
-        this.position.set(var3);
-        this.targetPosition.set(var3);
-        this.active = var4 && !var5;
-        this.structure = var5;
+    public PositionSetting(Module parent, String name, Vector2f cachedValue, boolean var4, boolean structure) {
+        super(parent, name, cachedValue);
+        this.position.set(cachedValue);
+        this.targetPosition.set(cachedValue);
+        this.active = var4 && !structure;
+        this.structure = structure;
     }
 
-    public PositionSetting(Module var1, String var2, Vector2f var3, boolean var4) {
-        super(var1, var2, var3);
-        this.position.set(var3);
-        this.targetPosition.set(var3);
-        this.active = var4;
+    public PositionSetting(Module parent, String name, Vector2f cachedValue, boolean active) {
+        super(parent, name, cachedValue);
+        this.position.set(cachedValue);
+        this.targetPosition.set(cachedValue);
+        this.active = active;
     }
 
-    public PositionSetting(Module var1, String var2, Vector2f var3) {
-        super(var1, var2, var3);
-        this.position.set(var3);
-        this.targetPosition.set(var3);
+    public PositionSetting(Module parent, String name, Vector2f cachedValue) {
+        super(parent, name, cachedValue);
+        this.position.set(cachedValue);
+        this.targetPosition.set(cachedValue);
     }
 
-    public PositionSetting(Module var1, String var2) {
-        super(var1, var2, new Vector2f());
+    public PositionSetting(Module parent, String name) {
+        super(parent, name, new Vector2f());
     }
 
     public Vector2f getValue() {
         return this.position;
     }
 
-    public Setting<?> set(Vector2f var1) {
-        this.position.set(var1);
-        this.targetPosition.set(var1);
-        return super.set(var1);
+    public Setting<?> set(Vector2f vector2f) {
+        this.position.set(vector2f);
+        this.targetPosition.set(vector2f);
+        return super.set(vector2f);
     }
 
-    public PositionSetting onSetVisible(Runnable var1) {
-        return (PositionSetting)super.onSetVisible(var1);
+    public PositionSetting onSetVisible(Runnable onSetVisible) {
+        return (PositionSetting)super.onSetVisible(onSetVisible);
     }
 
-    public PositionSetting setVisible(Supplier<Boolean> var1) {
-        return (PositionSetting)super.setVisible(var1);
+    public PositionSetting setVisible(Supplier<Boolean> visible) {
+        return (PositionSetting)super.setVisible(visible);
     }
 
-    public PositionSetting onAction(Runnable var1) {
-        return (PositionSetting)super.onAction(var1);
+    public PositionSetting onAction(Runnable onAction) {
+        return (PositionSetting)super.onAction(onAction);
     }
 }

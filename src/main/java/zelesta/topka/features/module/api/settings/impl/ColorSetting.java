@@ -9,44 +9,44 @@ import zelesta.topka.other.utils.render.ColorUtil;
 
 @Environment(EnvType.CLIENT)
 public class ColorSetting extends Setting<Integer> {
-    private Integer integer;
+    private Integer red3;
 
-    public ColorSetting(Module var1, String var2) {
-        super(var1, var2, ColorUtil.RED);
-        this.integer = ColorUtil.RED;
+    public ColorSetting(Module parent, String name) {
+        super(parent, name, ColorUtil.RED);
+        this.red3 = ColorUtil.RED;
     }
 
-    public ColorSetting(Module var1, String var2, Integer var3) {
-        super(var1, var2, var3);
-        this.integer = var3;
+    public ColorSetting(Module parent, String name, Integer rgb) {
+        super(parent, name, rgb);
+        this.red3 = rgb;
     }
 
     public Integer getValue() {
-        if (this.integer == null) {
-            this.integer = (Integer)super.getValue();
+        if (this.red3 == null) {
+            this.red3 = (Integer)super.getValue();
         }
 
-        return this.integer;
+        return this.red3;
     }
 
-    public ColorSetting set(Integer var1) {
-        ColorSetting colorsetting = (ColorSetting)super.set(var1);
-        this.integer = (Integer)super.getValue();
-        return colorsetting;
+    public ColorSetting set(Integer color) {
+        ColorSetting colorSetting = (ColorSetting)super.set(color);
+        this.red3 = (Integer)super.getValue();
+        return colorSetting;
     }
 
-    public ColorSetting onSetVisible(Runnable var1) {
-        return (ColorSetting)super.onSetVisible(var1);
+    public ColorSetting onSetVisible(Runnable onSetVisible) {
+        return (ColorSetting)super.onSetVisible(onSetVisible);
     }
 
-    public ColorSetting setVisible(Supplier<Boolean> var1) {
-        return (ColorSetting)super.setVisible(var1);
+    public ColorSetting setVisible(Supplier<Boolean> visible) {
+        return (ColorSetting)super.setVisible(visible);
     }
 
-    public ColorSetting onAction(Runnable var1) {
+    public ColorSetting onAction(Runnable onAction) {
         return (ColorSetting)super.onAction(() -> {
-            var1.run();
-            this.integer = (Integer)super.getValue();
+            onAction.run();
+            this.red3 = (Integer)super.getValue();
         });
     }
 }

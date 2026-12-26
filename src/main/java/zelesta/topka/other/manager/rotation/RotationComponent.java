@@ -17,7 +17,7 @@ import zelesta.topka.other.utils.player.MovementUtil;
 
 @Environment(EnvType.CLIENT)
 public class RotationComponent extends Component {
-    public static RotationComponent.CurrentTask currentTask = RotationComponent.CurrentTask.IDLE;
+    public static RotationComponent.CurrentTask idle = RotationComponent.CurrentTask.IDLE;
     public static float currentYawSpeed;
     public static float currentPitchSpeed;
     public static float currentYawReturnSpeed;
@@ -29,13 +29,13 @@ public class RotationComponent extends Component {
     public LivingEntity target = null;
     public EasedAnimation alpha = new EasedAnimation();
 
-    public static void update(Rotation var0, float var1, float var2, int var3, int var4) {
-        update(var0, var1, var1, var2, var2, var3, var4, false);
+    public static void update(Rotation rotation, float speed, float returnSpeed, int timeout, int priority) {
+        update(rotation, speed, speed, returnSpeed, returnSpeed, timeout, priority, false);
     }
 
-    public static void update(Rotation var0, float var1, float var2, float var3, float var4, int var5, int var6, boolean var7) {
-        if (currentPriority <= var6) {
-            if (currentTask.equals(RotationComponent.CurrentTask.IDLE) && !var7) {
+    public static void update(Rotation rotation, float yawSpeed, float pitchSpeed, float yawReturnSpeed, float pitchReturnSpeed, int timeout, int priority, boolean var7) {
+        if (currentPriority <= priority) {
+            if (idle.equals(RotationComponent.CurrentTask.IDLE) && !var7) {
                 if (!FreeLookComponent.active && mc.player != null) {
                     FreeLookComponent.lock(mc.player.getYaw(), mc.player.getPitch());
                 } else {
@@ -43,20 +43,20 @@ public class RotationComponent extends Component {
                 }
             }
 
-            currentYawSpeed = var1;
-            currentPitchSpeed = var2;
-            currentYawReturnSpeed = var3;
-            currentPitchReturnSpeed = var4;
-            currentTimeout = var5;
-            currentPriority = var6;
-            currentTask = RotationComponent.CurrentTask.AIM;
-            targetRotation = var0;
-            updateRotation(var0, var1, var2);
+            currentYawSpeed = yawSpeed;
+            currentPitchSpeed = pitchSpeed;
+            currentYawReturnSpeed = yawReturnSpeed;
+            currentPitchReturnSpeed = pitchReturnSpeed;
+            currentTimeout = timeout;
+            currentPriority = priority;
+            idle = RotationComponent.CurrentTask.AIM;
+            targetRotation = rotation;
+            updateRotation(rotation, yawSpeed, pitchSpeed);
         }
     }
 
     public void stopRotation() {
-        currentTask = RotationComponent.CurrentTask.IDLE;
+        idle = RotationComponent.CurrentTask.IDLE;
         currentPriority = 0;
         currentTimeout = 0;
         idleTicks = 0;
@@ -64,58 +64,58 @@ public class RotationComponent extends Component {
         FreeLookComponent.setActive(false);
     }
 
-    public static boolean updateRotation(Rotation var0, float var1, float var2) {
+    public static boolean updateRotation(Rotation rotation, float yawSpeed, float pitchSpeed) {
         if (mc.player == null) {
             return false;
         } else {
-            Rotation rotation = new Rotation(mc.player);
-            float f = var0.pitch - rotation.pitch;
-            float f1 = MathHelper.wrapDegrees(var0.yaw - rotation.yaw);
-            float f2 = Math.min(Math.abs(f1), var1);
-            float f3 = Math.min(Math.abs(f), var2);
-            float f4 = mc.player.getYaw() + GcdUtil.getSensitivity(MathHelper.clamp(f1, -f2, f2));
+            Rotation rotation2 = new Rotation(mc.player);
+            float deltaPitch = rotation.pitch - rotation2.pitch;
+            float deltaYaw = MathHelper.wrapDegrees(rotation.yaw - rotation2.yaw);
+            float f2 = Math.min(Math.abs(deltaYaw), yawSpeed);
+            float f3 = Math.min(Math.abs(deltaPitch), pitchSpeed);
+            float f4 = mc.player.getYaw() + GcdUtil.getSensitivity(MathHelper.clamp(deltaYaw, -f2, f2));
             mc.player.setYaw(f4);
             mc.player.setHeadYaw(f4);
             mc.player
                 .setPitch(
-                    MathHelper.clamp(mc.player.getPitch() + GcdUtil.getSensitivity(MathHelper.clamp(f, -f3, f3)), -90.0F, 90.0F)
+                    MathHelper.clamp(mc.player.getPitch() + GcdUtil.getSensitivity(MathHelper.clamp(deltaPitch, -f3, f3)), -90.0F, 90.0F)
                 );
             idleTicks = 0;
-            return new Rotation(mc.player).getDelta(var0) < 1.0F;
+            return new Rotation(mc.player).getDelta(rotation) < 1.0F;
         }
     }
 
     @Subscribe(
         priority = -250
     )
-    public void onEventMovement(RenderEvent var1) {
-        LivingEntity livingentity = AttackAura.target;
-        if (livingentity != null) {
-            this.target = livingentity;
+    public void onEventMovement(RenderEvent renderEvent) {
+        LivingEntity target = AttackAura.target;
+        if (target != null) {
+            this.target = target;
         }
     }
 
     @Subscribe
-    public void onEventMovement(MoveInputEvent var1) {
-        if (currentTask.equals(RotationComponent.CurrentTask.RESET)) {
-            MovementUtil.fixMovement(var1, mc.player.getYaw(), mc.gameRenderer.getCamera().getYaw());
+    public void onEventMovement(MoveInputEvent moveInputEvent) {
+        if (idle.equals(RotationComponent.CurrentTask.RESET)) {
+            MovementUtil.fixMovement(moveInputEvent, mc.player.getYaw(), mc.gameRenderer.getCamera().getYaw());
         }
     }
 
     public static boolean isRotating() {
-        return !currentTask.equals(RotationComponent.CurrentTask.IDLE);
+        return !idle.equals(RotationComponent.CurrentTask.IDLE);
     }
 
     public static void resetParentTimeout() {
         currentTimeout = 0;
-        currentTask = RotationComponent.CurrentTask.IDLE;
+        idle = RotationComponent.CurrentTask.IDLE;
         currentPriority = 0;
         idleTicks = 0;
         FreeLookComponent.forced = false;
         FreeLookComponent.setActive(false);
     }
 
-    private void priv_zoi() {
+    private void returnToFreeLook() {
         Rotation rotation = new Rotation(FreeLookComponent.freeYaw, FreeLookComponent.freePitch);
         if (ServerUtil.isHolyWorld() || currentYawReturnSpeed <= 0.001F || currentPitchReturnSpeed <= 0.001F) {
             this.stopRotation();
@@ -129,20 +129,20 @@ public class RotationComponent extends Component {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.stopRotation();
         resetParentTimeout();
     }
 
     @Subscribe
-    public void onEvent(TickEvent var1) {
-        if (currentTask.equals(RotationComponent.CurrentTask.AIM) && idleTicks > currentTimeout) {
-            currentTask = RotationComponent.CurrentTask.RESET;
+    public void onEvent(TickEvent tickEvent) {
+        if (idle.equals(RotationComponent.CurrentTask.AIM) && idleTicks > currentTimeout) {
+            idle = RotationComponent.CurrentTask.RESET;
         }
 
-        if (currentTask.equals(RotationComponent.CurrentTask.RESET)) {
+        if (idle.equals(RotationComponent.CurrentTask.RESET)) {
             if (!ServerUtil.isHolyWorld() && !ServerUtil.isCopyTime()) {
-                this.priv_zoi();
+                this.returnToFreeLook();
             } else {
                 this.stopRotation();
             }

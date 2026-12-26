@@ -31,7 +31,7 @@ public class Saturation extends Module {
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null) {
             this.saturationPipeline
                 .draw(

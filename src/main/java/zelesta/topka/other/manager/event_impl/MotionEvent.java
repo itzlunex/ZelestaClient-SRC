@@ -37,42 +37,42 @@ public class MotionEvent extends CancellableEvent {
         return this.ground;
     }
 
-    public MotionEvent x(double var1) {
-        this.doubleValue = var1;
+    public MotionEvent x(double x) {
+        this.doubleValue = x;
         return this;
     }
 
-    public MotionEvent y(double var1) {
-        this.doubleValue2 = var1;
+    public MotionEvent y(double y) {
+        this.doubleValue2 = y;
         return this;
     }
 
-    public MotionEvent z(double var1) {
-        this.doubleValue3 = var1;
+    public MotionEvent z(double z) {
+        this.doubleValue3 = z;
         return this;
     }
 
-    public MotionEvent yaw(double var1) {
-        this.yaw = var1;
+    public MotionEvent yaw(double yaw) {
+        this.yaw = yaw;
         return this;
     }
 
-    public MotionEvent pitch(double var1) {
-        this.pitch = var1;
+    public MotionEvent pitch(double pitch) {
+        this.pitch = pitch;
         return this;
     }
 
-    public MotionEvent ground(boolean var1) {
-        this.ground = var1;
+    public MotionEvent ground(boolean ground) {
+        this.ground = ground;
         return this;
     }
 
-    public MotionEvent(double var1, double var3, double var5, double var7, double var9, boolean var11) {
-        this.doubleValue = var1;
-        this.doubleValue2 = var3;
-        this.doubleValue3 = var5;
-        this.yaw = var7;
-        this.pitch = var9;
-        this.ground = var11;
+    public MotionEvent(double x, double y, double z, double yaw, double pitch, boolean ground) {
+        this.doubleValue = x;
+        this.doubleValue2 = y;
+        this.doubleValue3 = z;
+        this.yaw = yaw;
+        this.pitch = pitch;
+        this.ground = ground;
     }
 }

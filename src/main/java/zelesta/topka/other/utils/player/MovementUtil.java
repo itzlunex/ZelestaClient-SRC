@@ -20,26 +20,26 @@ public final class MovementUtil implements IMinecraft {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
-    public static double direction(float var0, float var1, float var2) {
-        float f;
-        if (!(var1 > 0.0F)) {
-            if (var1 != 0.0F) {
-                if (0.0F > var1) {
-                    f = var0 + 180.0F;
+    public static double direction(float yaw, float movementFromKey, float movementFromKey2) {
+        float yaw2;
+        if (!(movementFromKey > 0.0F)) {
+            if (movementFromKey != 0.0F) {
+                if (0.0F > movementFromKey) {
+                    yaw2 = yaw + 180.0F;
                 } else {
-                    f = var0;
+                    yaw2 = yaw;
                 }
             } else {
-                f = var0;
+                yaw2 = yaw;
             }
         } else {
-            f = var0;
+            yaw2 = yaw;
         }
 
         float f1;
-        if (!(var1 > 0.0F)) {
-            if (var1 != 0.0F) {
-                if (0.0F > var1) {
+        if (!(movementFromKey > 0.0F)) {
+            if (movementFromKey != 0.0F) {
+                if (0.0F > movementFromKey) {
                     f1 = -0.5F;
                 } else {
                     f1 = 1.0F;
@@ -52,35 +52,35 @@ public final class MovementUtil implements IMinecraft {
         }
 
         float f2;
-        if (var1 > 0.0F) {
+        if (movementFromKey > 0.0F) {
             f2 = 0.5F;
         } else {
             f2 = f1;
         }
 
-        float f3;
-        if (var2 > 0.0F) {
-            f3 = f - f2 * 90.0F;
+        float yaw3;
+        if (movementFromKey2 > 0.0F) {
+            yaw3 = yaw2 - f2 * 90.0F;
         } else {
-            f3 = f;
+            yaw3 = yaw2;
         }
 
-        float f4;
-        if (!(var2 > 0.0F)) {
-            if (var2 != 0.0F) {
-                if (0.0F > var2) {
-                    f4 = f3 + f2 * 90.0F;
+        float yaw4;
+        if (!(movementFromKey2 > 0.0F)) {
+            if (movementFromKey2 != 0.0F) {
+                if (0.0F > movementFromKey2) {
+                    yaw4 = yaw3 + f2 * 90.0F;
                 } else {
-                    f4 = f3;
+                    yaw4 = yaw3;
                 }
             } else {
-                f4 = f3;
+                yaw4 = yaw3;
             }
         } else {
-            f4 = f3;
+            yaw4 = yaw3;
         }
 
-        return Math.toRadians((double)f4);
+        return Math.toRadians((double)yaw4);
     }
 
     public static float[] getMovementFromKeys() {
@@ -115,9 +115,9 @@ public final class MovementUtil implements IMinecraft {
         return new float[]{f1, f3};
     }
 
-    public static double getDegreesRelativeToView(Vec3d var0, float var1) {
+    public static double getDegreesRelativeToView(Vec3d vec, float var1) {
         return Math.toDegrees(
-            MathHelper.wrapDegrees((double)((float)Math.atan2(-var0.x, var0.z)) - Math.toRadians((double)MathHelper.wrapDegrees(var1)))
+            MathHelper.wrapDegrees((double)((float)Math.atan2(-vec.x, vec.z)) - Math.toRadians((double)MathHelper.wrapDegrees(var1)))
         );
     }
 
@@ -131,15 +131,15 @@ public final class MovementUtil implements IMinecraft {
         return var0 * MathHelper.sin((double)f);
     }
 
-    public static PlayerInput getDirectionalInputForDegrees(PlayerInput var0, double var1) {
-        return getDirectionalInputForDegrees(var0, var1, 20.0F);
+    public static PlayerInput getDirectionalInputForDegrees(PlayerInput playerInput, double var1) {
+        return getDirectionalInputForDegrees(playerInput, var1, 20.0F);
     }
 
-    public static PlayerInput getDirectionalInputForDegrees(PlayerInput var0, double var1, float var3) {
-        boolean flag = var0.forward();
-        boolean flag1 = var0.backward();
-        boolean flag2 = var0.left();
-        boolean flag3 = var0.right();
+    public static PlayerInput getDirectionalInputForDegrees(PlayerInput playerInput, double var1, float var3) {
+        boolean flag = playerInput.forward();
+        boolean flag1 = playerInput.backward();
+        boolean flag2 = playerInput.left();
+        boolean flag3 = playerInput.right();
         boolean flag4;
         boolean flag5;
         if (!(var1 > (double)(var3 - 90.0F)) && var1 != (double)(var3 - 90.0F)
@@ -163,12 +163,12 @@ public final class MovementUtil implements IMinecraft {
             || var1 > (double)(180.0F - var3)
             || var1 != (double)(180.0F - var3) && !((double)(180.0F - var3) > var1)) {
             if (!(var1 > (double)(var3 - 180.0F)) && var1 != (double)(var3 - 180.0F)) {
-                return new PlayerInput(flag5, flag4, flag2, flag3, var0.jump(), var0.sneak(), var0.sprint());
+                return new PlayerInput(flag5, flag4, flag2, flag3, playerInput.jump(), playerInput.sneak(), playerInput.sprint());
             }
 
             if (!(var1 > (double)(0.0F - var3))) {
                 if (var1 != (double)(0.0F - var3) && !((double)(0.0F - var3) > var1)) {
-                    return new PlayerInput(flag5, flag4, flag2, flag3, var0.jump(), var0.sneak(), var0.sprint());
+                    return new PlayerInput(flag5, flag4, flag2, flag3, playerInput.jump(), playerInput.sneak(), playerInput.sprint());
                 }
 
                 flag6 = flag3;
@@ -182,7 +182,7 @@ public final class MovementUtil implements IMinecraft {
             flag7 = flag2;
         }
 
-        return new PlayerInput(flag5, flag4, flag7, flag6, var0.jump(), var0.sneak(), var0.sprint());
+        return new PlayerInput(flag5, flag4, flag7, flag6, playerInput.jump(), playerInput.sneak(), playerInput.sprint());
     }
 
     public static boolean isMoving() {
@@ -190,10 +190,10 @@ public final class MovementUtil implements IMinecraft {
         if (mc.player != null) {
             boolean flag;
             label19: {
-                float f = mc.player.input.getMovementInput().y;
-                if (!(f > 0.0F) && f == 0.0F) {
-                    float f1 = mc.player.input.getMovementInput().x;
-                    if (!(f1 > 0.0F) && f1 == 0.0F) {
+                float y = mc.player.input.getMovementInput().y;
+                if (!(y > 0.0F) && y == 0.0F) {
+                    float x = mc.player.input.getMovementInput().x;
+                    if (!(x > 0.0F) && x == 0.0F) {
                         flag = false;
                         break label19;
                     }
@@ -210,20 +210,20 @@ public final class MovementUtil implements IMinecraft {
         return flag1;
     }
 
-    public static void remapMovement(MoveInputEvent var0, float var1, float var2) {
+    public static void remapMovement(MoveInputEvent moveInputEvent, float yaw, float centerYaw) {
         label16: {
-            float f = var0.getForward();
-            if (!(f > 0.0F) && f == 0.0F) {
-                float f1 = var0.getStrafe();
-                if (!(f1 > 0.0F) && f1 == 0.0F) {
+            float forward = moveInputEvent.getForward();
+            if (!(forward > 0.0F) && forward == 0.0F) {
+                float strafe = moveInputEvent.getStrafe();
+                if (!(strafe > 0.0F) && strafe == 0.0F) {
                     break label16;
                 }
             }
 
-            setMovementYaw(var0, var1, calcMoveYaw(var2, var0.getForward(), var0.getStrafe()));
+            setMovementYaw(moveInputEvent, yaw, calcMoveYaw(centerYaw, moveInputEvent.getForward(), moveInputEvent.getStrafe()));
         }
 
-        var0.setFixed(true);
+        moveInputEvent.setFixed(true);
     }
 
     public static float calcFriction(float var0, float var1, float var2) {
@@ -234,137 +234,137 @@ public final class MovementUtil implements IMinecraft {
         return var0 + var1;
     }
 
-    public static void fixMovement(MoveInputEvent var0, float var1, float var2) {
-        MoveFix.get().apply(var0, var1, var2);
+    public static void fixMovement(MoveInputEvent moveInputEvent, float yaw, float yaw2) {
+        MoveFix.get().apply(moveInputEvent, yaw, yaw2);
     }
 
-    public static void setMovementYaw(MoveInputEvent var0, float var1, float var2) {
-        int i = Math.round(MathHelper.wrapDegrees(var2 - var1) / 45.0F);
-        var0.setForward((float)Math.round(Math.cos((double)i * Math.PI * 0.25)));
-        var0.setStrafe((float)(0L - Math.round(Math.sin((double)i * Math.PI * 0.25))));
+    public static void setMovementYaw(MoveInputEvent moveInputEvent, float yaw, float var2) {
+        int i = Math.round(MathHelper.wrapDegrees(var2 - yaw) / 45.0F);
+        moveInputEvent.setForward((float)Math.round(Math.cos((double)i * Math.PI * 0.25)));
+        moveInputEvent.setStrafe((float)(0L - Math.round(Math.sin((double)i * Math.PI * 0.25))));
     }
 
     public static void targetMovement() {
-        float[] afloat = getMovementFromKeys();
-        float f = afloat[0];
-        float f1 = afloat[1];
-        if (f > 0.0F || f != 0.0F || f1 > 0.0F || f1 != 0.0F) {
+        float[] movementFromKeys = getMovementFromKeys();
+        float movementFromKey = movementFromKeys[0];
+        float movementFromKey2 = movementFromKeys[1];
+        if (movementFromKey > 0.0F || movementFromKey != 0.0F || movementFromKey2 > 0.0F || movementFromKey2 != 0.0F) {
             Box box = AttackAura.target.getBoundingBox();
-            double d3 = MathHelper.lerp(Math.random(), box.minX, box.maxX);
-            double d0 = MathHelper.lerp(Math.random(), box.minY, box.maxY);
-            double d4 = MathHelper.lerp(Math.random(), box.minZ, box.maxZ);
-            double d1 = AttackAura.target.getY();
-            double d2 = AttackAura.target.getY();
-            float f2 = AttackAura.target.getHeight();
-            Vec3d vec3d = new Vec3d(d3, MathHelper.clamp(d0, d1 + 0.2, (double)f2 + d2 - 0.2), d4)
+            double x = MathHelper.lerp(Math.random(), box.minX, box.maxX);
+            double y = MathHelper.lerp(Math.random(), box.minY, box.maxY);
+            double z = MathHelper.lerp(Math.random(), box.minZ, box.maxZ);
+            double y2 = AttackAura.target.getY();
+            double y3 = AttackAura.target.getY();
+            float height = AttackAura.target.getHeight();
+            Vec3d vec = new Vec3d(x, MathHelper.clamp(y, y2 + 0.2, (double)height + y3 - 0.2), z)
                 .subtract(mc.player.getEyePos())
                 .normalize();
-            double d5 = MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(vec3d.z, vec3d.x)) + -90.0);
-            float f3;
+            double yaw = MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(vec.z, vec.x)) + -90.0);
+            float yaw2;
             if (!mc.player.isFlyingVehicle()) {
-                f3 = (float)d5;
+                yaw2 = (float)yaw;
             } else {
-                f3 = mc.player.getYaw();
+                yaw2 = mc.player.getYaw();
             }
 
-            double d6 = MathHelper.wrapDegrees(Math.toDegrees(direction(f3, f, f1)));
-            float f4 = Float.MAX_VALUE;
-            float f5 = -1.0F;
-            float f6 = 0.0F;
-            float f7 = 0.0F;
+            double d6 = MathHelper.wrapDegrees(Math.toDegrees(direction(yaw2, movementFromKey, movementFromKey2)));
+            float maxValue = Float.MAX_VALUE;
+            float movementFromKey3 = -1.0F;
+            float movementFromKey4 = 0.0F;
+            float movementFromKey5 = 0.0F;
 
-            while (!(f5 > 1.0F) && (f5 == 1.0F || 1.0F > f5)) {
-                float f8 = f4;
-                float f9 = -1.0F;
-                float f10 = f6;
-                float f11 = f7;
+            while (!(movementFromKey3 > 1.0F) && (movementFromKey3 == 1.0F || 1.0F > movementFromKey3)) {
+                float maxValue2 = maxValue;
+                float movementFromKey6 = -1.0F;
+                float movementFromKey7 = movementFromKey4;
+                float movementFromKey8 = movementFromKey5;
 
-                while (!(f9 > 1.0F) && (f9 == 1.0F || 1.0F > f9)) {
-                    float f12;
-                    float f13;
-                    float f14;
-                    if (!(f9 > 0.0F) && f9 == 0.0F && !(f5 > 0.0F) && f5 == 0.0F) {
-                        f12 = f8;
-                        f13 = f10;
-                        f14 = f11;
+                while (!(movementFromKey6 > 1.0F) && (movementFromKey6 == 1.0F || 1.0F > movementFromKey6)) {
+                    float maxValue3;
+                    float movementFromKey9;
+                    float movementFromKey10;
+                    if (!(movementFromKey6 > 0.0F) && movementFromKey6 == 0.0F && !(movementFromKey3 > 0.0F) && movementFromKey3 == 0.0F) {
+                        maxValue3 = maxValue2;
+                        movementFromKey9 = movementFromKey7;
+                        movementFromKey10 = movementFromKey8;
                     } else {
-                        double d7 = Math.abs(
-                            MathHelper.wrapDegrees(d6 - MathHelper.wrapDegrees(Math.toDegrees(direction(mc.player.getYaw(), f5, f9))))
+                        double maxValue4 = Math.abs(
+                            MathHelper.wrapDegrees(d6 - MathHelper.wrapDegrees(Math.toDegrees(direction(mc.player.getYaw(), movementFromKey3, movementFromKey6))))
                         );
-                        if (d7 > (double)f8) {
-                            f12 = f8;
-                            f13 = f10;
-                            f14 = f11;
-                        } else if (d7 == (double)f8) {
-                            f12 = f8;
-                            f13 = f10;
-                            f14 = f11;
-                        } else if ((double)f8 > d7) {
-                            f12 = (float)d7;
-                            f13 = f9;
-                            f14 = f5;
+                        if (maxValue4 > (double)maxValue2) {
+                            maxValue3 = maxValue2;
+                            movementFromKey9 = movementFromKey7;
+                            movementFromKey10 = movementFromKey8;
+                        } else if (maxValue4 == (double)maxValue2) {
+                            maxValue3 = maxValue2;
+                            movementFromKey9 = movementFromKey7;
+                            movementFromKey10 = movementFromKey8;
+                        } else if ((double)maxValue2 > maxValue4) {
+                            maxValue3 = (float)maxValue4;
+                            movementFromKey9 = movementFromKey6;
+                            movementFromKey10 = movementFromKey3;
                         } else {
-                            f12 = f8;
-                            f13 = f10;
-                            f14 = f11;
+                            maxValue3 = maxValue2;
+                            movementFromKey9 = movementFromKey7;
+                            movementFromKey10 = movementFromKey8;
                         }
                     }
 
-                    float f16 = f9 + 1.0F;
-                    f8 = f12;
-                    f9 = f16;
-                    f10 = f13;
-                    f11 = f14;
+                    float movementFromKey11 = movementFromKey6 + 1.0F;
+                    maxValue2 = maxValue3;
+                    movementFromKey6 = movementFromKey11;
+                    movementFromKey7 = movementFromKey9;
+                    movementFromKey8 = movementFromKey10;
                 }
 
-                float f15 = f5 + 1.0F;
-                f4 = f8;
-                f5 = f15;
-                f6 = f10;
-                f7 = f11;
+                float movementFromKey9 = movementFromKey3 + 1.0F;
+                maxValue = maxValue2;
+                movementFromKey3 = movementFromKey9;
+                movementFromKey4 = movementFromKey7;
+                movementFromKey5 = movementFromKey8;
             }
 
-            KeyBinding keybinding = mc.options.forwardKey;
+            KeyBinding forwardKey = mc.options.forwardKey;
             boolean flag;
-            if (!(f7 > 0.0F)) {
+            if (!(movementFromKey5 > 0.0F)) {
                 flag = false;
             } else {
                 flag = true;
             }
 
-            keybinding.setPressed(flag);
-            KeyBinding keybinding1 = mc.options.backKey;
+            forwardKey.setPressed(flag);
+            KeyBinding backKey = mc.options.backKey;
             boolean flag1;
-            if (!(f7 > 0.0F) && f7 != 0.0F && 0.0F > f7) {
+            if (!(movementFromKey5 > 0.0F) && movementFromKey5 != 0.0F && 0.0F > movementFromKey5) {
                 flag1 = true;
             } else {
                 flag1 = false;
             }
 
-            keybinding1.setPressed(flag1);
-            KeyBinding keybinding2 = mc.options.leftKey;
+            backKey.setPressed(flag1);
+            KeyBinding leftKey = mc.options.leftKey;
             boolean flag2;
-            if (!(f6 > 0.0F)) {
+            if (!(movementFromKey4 > 0.0F)) {
                 flag2 = false;
             } else {
                 flag2 = true;
             }
 
-            keybinding2.setPressed(flag2);
-            KeyBinding keybinding3 = mc.options.rightKey;
+            leftKey.setPressed(flag2);
+            KeyBinding rightKey = mc.options.rightKey;
             boolean flag3;
-            if (!(f6 > 0.0F) && f6 != 0.0F && 0.0F > f6) {
+            if (!(movementFromKey4 > 0.0F) && movementFromKey4 != 0.0F && 0.0F > movementFromKey4) {
                 flag3 = true;
             } else {
                 flag3 = false;
             }
 
-            keybinding3.setPressed(flag3);
+            rightKey.setPressed(flag3);
         }
     }
 
     public static float getDirection() {
-        float f = mc.player.getYaw();
+        float yaw = mc.player.getYaw();
         float f1;
         if (!mc.player.input.playerInput.forward()) {
             f1 = 0.0F;
@@ -379,138 +379,138 @@ public final class MovementUtil implements IMinecraft {
             f2 = -1.0F;
         }
 
-        float f4;
+        float yaw2;
         if (!(f2 > 0.0F) && f2 == 0.0F) {
-            float f3;
+            float yaw3;
             if (!mc.player.input.playerInput.left()) {
-                f3 = f;
+                yaw3 = yaw;
             } else {
-                f3 = f - 90.0F;
+                yaw3 = yaw - 90.0F;
             }
 
             if (!mc.player.input.playerInput.right()) {
-                f4 = f3;
+                yaw2 = yaw3;
             } else {
-                f4 = f3 + 90.0F;
+                yaw2 = yaw3 + 90.0F;
             }
         } else {
-            float f5;
+            float yaw3;
             if (!mc.player.input.playerInput.left()) {
-                f5 = f;
+                yaw3 = yaw;
             } else {
-                f5 = f - f2 * 45.0F;
+                yaw3 = yaw - f2 * 45.0F;
             }
 
             if (!mc.player.input.playerInput.right()) {
-                f4 = f5;
+                yaw2 = yaw3;
             } else {
-                f4 = f5 + f2 * 45.0F;
+                yaw2 = yaw3 + f2 * 45.0F;
             }
         }
 
-        float f6;
+        float yaw3;
         if (!(f2 > 0.0F)) {
             if (f2 != 0.0F) {
                 if (0.0F > f2) {
-                    f6 = f4 + -180.0F;
+                    yaw3 = yaw2 + -180.0F;
                 } else {
-                    f6 = f4;
+                    yaw3 = yaw2;
                 }
             } else {
-                f6 = f4;
+                yaw3 = yaw2;
             }
         } else {
-            f6 = f4;
+            yaw3 = yaw2;
         }
 
-        return (float)Math.toRadians((double)f6);
+        return (float)Math.toRadians((double)yaw3);
     }
 
     public static float calcAirResistance(float var0, float var1) {
         return var0 * MathHelper.clamp(var1, 0.0F, 1.0F);
     }
 
-    public static float calcMoveYaw(float var0, float var1, float var2) {
-        return var1 == 0.0F && var2 == 0.0F ? var0 : MathHelper.wrapDegrees(var0 - (float)Math.toDegrees(Math.atan2((double)var2, (double)var1)));
+    public static float calcMoveYaw(float viewYaw, float forward, float strafe) {
+        return forward == 0.0F && strafe == 0.0F ? viewYaw : MathHelper.wrapDegrees(viewYaw - (float)Math.toDegrees(Math.atan2((double)strafe, (double)forward)));
     }
 
-    public static double[] calculateDirection(double var0) {
-        float[] afloat = getMovementFromKeys();
-        return calculateDirection(afloat[0], afloat[1], var0);
+    public static double[] calculateDirection(double vulcanSpeed) {
+        float[] movementFromKeys = getMovementFromKeys();
+        return calculateDirection(movementFromKeys[0], movementFromKeys[1], vulcanSpeed);
     }
 
-    public static double[] calculateDirection(float var0, float var1, double var2) {
-        float f = mc.player.getYaw();
-        float f1;
-        float f2;
-        float f3;
-        if (!(var0 > 0.0F) && var0 == 0.0F) {
-            f1 = f;
-            f2 = var1;
-            f3 = var0;
+    public static double[] calculateDirection(float movementFromKey, float movementFromKey2, double vulcanSpeed) {
+        float yaw = mc.player.getYaw();
+        float yaw2;
+        float movementFromKey3;
+        float movementFromKey4;
+        if (!(movementFromKey > 0.0F) && movementFromKey == 0.0F) {
+            yaw2 = yaw;
+            movementFromKey3 = movementFromKey2;
+            movementFromKey4 = movementFromKey;
         } else {
-            float f4;
-            if (!(var1 > 0.0F)) {
-                if (!(var1 > 0.0F)) {
-                    if (var1 != 0.0F) {
-                        if (0.0F > var1) {
+            float yaw3;
+            if (!(movementFromKey2 > 0.0F)) {
+                if (!(movementFromKey2 > 0.0F)) {
+                    if (movementFromKey2 != 0.0F) {
+                        if (0.0F > movementFromKey2) {
                             float f5;
-                            if (!(var0 > 0.0F)) {
+                            if (!(movementFromKey > 0.0F)) {
                                 f5 = -45.0F;
                             } else {
                                 f5 = 45.0F;
                             }
 
-                            f4 = f5 + f;
+                            yaw3 = f5 + yaw;
                         } else {
-                            f4 = f;
+                            yaw3 = yaw;
                         }
                     } else {
-                        f4 = f;
+                        yaw3 = yaw;
                     }
                 } else {
-                    f4 = f;
+                    yaw3 = yaw;
                 }
             } else {
                 float f6;
-                if (!(var0 > 0.0F)) {
+                if (!(movementFromKey > 0.0F)) {
                     f6 = 45.0F;
                 } else {
                     f6 = -45.0F;
                 }
 
-                f4 = f6 + f;
+                yaw3 = f6 + yaw;
             }
 
-            float f7;
-            if (!(var0 > 0.0F)) {
-                f7 = -1.0F;
+            float movementFromKey5;
+            if (!(movementFromKey > 0.0F)) {
+                movementFromKey5 = -1.0F;
             } else {
-                f7 = 1.0F;
+                movementFromKey5 = 1.0F;
             }
 
-            f1 = f4;
-            f2 = 0.0F;
-            f3 = f7;
+            yaw2 = yaw3;
+            movementFromKey3 = 0.0F;
+            movementFromKey4 = movementFromKey5;
         }
 
-        double d0 = Math.sin(Math.toRadians((double)(f1 + 90.0F)));
-        double d1 = Math.cos(Math.toRadians((double)(f1 + 90.0F)));
-        return new double[]{d0 * (double)f2 * var2 + d1 * (double)f3 * var2, d0 * (double)f3 * var2 - d1 * (double)f2 * var2};
+        double sin = Math.sin(Math.toRadians((double)(yaw2 + 90.0F)));
+        double cos = Math.cos(Math.toRadians((double)(yaw2 + 90.0F)));
+        return new double[]{sin * (double)movementFromKey3 * vulcanSpeed + cos * (double)movementFromKey4 * vulcanSpeed, sin * (double)movementFromKey4 * vulcanSpeed - cos * (double)movementFromKey3 * vulcanSpeed};
     }
 
-    public static void setSpeed(double var0) {
+    public static void setSpeed(double speed) {
         if (mc.player != null) {
-            float f = mc.player.getYaw();
-            double d0 = Math.toRadians((double)f);
-            Vec2f vec2f = mc.player.input.getMovementInput();
-            float f1 = vec2f.y;
-            float f2 = vec2f.x;
+            float yaw = mc.player.getYaw();
+            double yaw2 = Math.toRadians((double)yaw);
+            Vec2f movementInput = mc.player.input.getMovementInput();
+            float y = movementInput.y;
+            float x = movementInput.x;
             double d1;
             double d2;
-            if (f1 > 0.0F) {
-                d1 = 0.0 + var0 * Math.cos(d0);
-                d2 = 0.0 - var0 * Math.sin(d0);
+            if (y > 0.0F) {
+                d1 = 0.0 + speed * Math.cos(yaw2);
+                d2 = 0.0 - speed * Math.sin(yaw2);
             } else {
                 d1 = 0.0;
                 d2 = 0.0;
@@ -518,11 +518,11 @@ public final class MovementUtil implements IMinecraft {
 
             double d3;
             double d4;
-            if (!(f1 > 0.0F)) {
-                if (f1 != 0.0F) {
-                    if (0.0F > f1) {
-                        double d19 = d2 + Math.sin(d0) * var0;
-                        d3 = d1 - var0 * Math.cos(d0);
+            if (!(y > 0.0F)) {
+                if (y != 0.0F) {
+                    if (0.0F > y) {
+                        double d19 = d2 + Math.sin(yaw2) * speed;
+                        d3 = d1 - speed * Math.cos(yaw2);
                         d4 = d19;
                     } else {
                         d3 = d1;
@@ -539,9 +539,9 @@ public final class MovementUtil implements IMinecraft {
 
             double d6;
             double d5;
-            if (f2 > 0.0F) {
-                double d17 = d4 + var0 * Math.cos(d0);
-                d5 = d3 + var0 * Math.sin(d0);
+            if (x > 0.0F) {
+                double d17 = d4 + speed * Math.cos(yaw2);
+                d5 = d3 + speed * Math.sin(yaw2);
                 d6 = d17;
             } else {
                 d5 = d3;
@@ -550,11 +550,11 @@ public final class MovementUtil implements IMinecraft {
 
             double d8;
             double d7;
-            if (!(f2 > 0.0F)) {
-                if (f2 != 0.0F) {
-                    if (0.0F > f2) {
-                        double d18 = d6 - var0 * Math.cos(d0);
-                        d7 = d5 - var0 * Math.sin(d0);
+            if (!(x > 0.0F)) {
+                if (x != 0.0F) {
+                    if (0.0F > x) {
+                        double d18 = d6 - speed * Math.cos(yaw2);
+                        d7 = d5 - speed * Math.sin(yaw2);
                         d8 = d18;
                     } else {
                         d7 = d5;
@@ -571,10 +571,10 @@ public final class MovementUtil implements IMinecraft {
 
             double d10;
             double d9;
-            if (f2 > 0.0F) {
-                if (f1 > 0.0F) {
-                    d9 = var0 * Math.sin(Math.toRadians((double)(f + 45.0F)));
-                    d10 = var0 * Math.cos(Math.toRadians((double)(f + 45.0F)));
+            if (x > 0.0F) {
+                if (y > 0.0F) {
+                    d9 = speed * Math.sin(Math.toRadians((double)(yaw + 45.0F)));
+                    d10 = speed * Math.cos(Math.toRadians((double)(yaw + 45.0F)));
                 } else {
                     d9 = d7;
                     d10 = d8;
@@ -586,12 +586,12 @@ public final class MovementUtil implements IMinecraft {
 
             double d11;
             double d12;
-            if (!(f2 > 0.0F)) {
-                if (f2 != 0.0F) {
-                    if (0.0F > f2) {
-                        if (f1 > 0.0F) {
-                            d11 = -Math.sin(Math.toRadians((double)(f - 45.0F))) * var0;
-                            d12 = -Math.cos(Math.toRadians((double)(f - 45.0F))) * var0;
+            if (!(x > 0.0F)) {
+                if (x != 0.0F) {
+                    if (0.0F > x) {
+                        if (y > 0.0F) {
+                            d11 = -Math.sin(Math.toRadians((double)(yaw - 45.0F))) * speed;
+                            d12 = -Math.cos(Math.toRadians((double)(yaw - 45.0F))) * speed;
                         } else {
                             d11 = d9;
                             d12 = d10;
@@ -611,12 +611,12 @@ public final class MovementUtil implements IMinecraft {
 
             double d13;
             double d14;
-            if (f2 > 0.0F) {
-                if (!(f1 > 0.0F)) {
-                    if (f1 != 0.0F) {
-                        if (0.0F > f1) {
-                            d13 = -Math.sin(Math.toRadians((double)(f + 135.0F))) * var0;
-                            d14 = -Math.cos(Math.toRadians((double)(f + 135.0F))) * var0;
+            if (x > 0.0F) {
+                if (!(y > 0.0F)) {
+                    if (y != 0.0F) {
+                        if (0.0F > y) {
+                            d13 = -Math.sin(Math.toRadians((double)(yaw + 135.0F))) * speed;
+                            d14 = -Math.cos(Math.toRadians((double)(yaw + 135.0F))) * speed;
                         } else {
                             d13 = d11;
                             d14 = d12;
@@ -636,14 +636,14 @@ public final class MovementUtil implements IMinecraft {
 
             double d15;
             double d16;
-            if (!(f2 > 0.0F)) {
-                if (f2 != 0.0F) {
-                    if (0.0F > f2) {
-                        if (!(f1 > 0.0F)) {
-                            if (f1 != 0.0F) {
-                                if (0.0F > f1) {
-                                    d15 = var0 * Math.sin(Math.toRadians((double)(f - 135.0F)));
-                                    d16 = var0 * Math.cos(Math.toRadians((double)(f - 135.0F)));
+            if (!(x > 0.0F)) {
+                if (x != 0.0F) {
+                    if (0.0F > x) {
+                        if (!(y > 0.0F)) {
+                            if (y != 0.0F) {
+                                if (0.0F > y) {
+                                    d15 = speed * Math.sin(Math.toRadians((double)(yaw - 135.0F)));
+                                    d16 = speed * Math.cos(Math.toRadians((double)(yaw - 135.0F)));
                                 } else {
                                     d15 = d13;
                                     d16 = d14;

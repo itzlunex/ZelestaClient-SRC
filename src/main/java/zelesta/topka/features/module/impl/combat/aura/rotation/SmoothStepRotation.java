@@ -17,13 +17,13 @@ public class SmoothStepRotation implements AuraRotation {
     private static final float FLOAT_VALUE = 3.0F;
     private static final double DOUBLE_VALUE = 0.06;
     private static final float FLOAT_VALUE_2 = 1.6F;
-    private Vec3d vec3d = Vec3d.ZERO;
-    private Vec3d vec3d2 = Vec3d.ZERO;
+    private Vec3d zero = Vec3d.ZERO;
+    private Vec3d zero2 = Vec3d.ZERO;
     private int intValue;
-    private float floatValue = Float.NaN;
-    private float floatValue2 = Float.NaN;
-    private float floatValue3;
-    private float floatValue4;
+    private float yaw = Float.NaN;
+    private float pitch = Float.NaN;
+    private float deltaYaw;
+    private float deltaYaw2;
     private float floatValue5;
     private float floatValue6;
     private float floatValue7 = 1.0F;
@@ -34,113 +34,113 @@ public class SmoothStepRotation implements AuraRotation {
         if (Math.abs(span) < 1.0E-5F) {
             return var3;
         } else {
-            float t = MathHelper.clamp((var0 - var1) / span, 0.0F, 1.0F);
-            return t * t * (3.0F - 2.0F * t) * var3;
+            float clamped = MathHelper.clamp((var0 - var1) / span, 0.0F, 1.0F);
+            return clamped * clamped * (3.0F - 2.0F * clamped) * var3;
         }
     }
 
     @Override
     public void reset() {
-        this.vec3d = Vec3d.ZERO;
-        this.vec3d2 = Vec3d.ZERO;
+        this.zero = Vec3d.ZERO;
+        this.zero2 = Vec3d.ZERO;
         this.intValue = 0;
-        this.floatValue = Float.NaN;
-        this.floatValue2 = Float.NaN;
-        this.floatValue3 = 0.0F;
-        this.floatValue4 = 0.0F;
+        this.yaw = Float.NaN;
+        this.pitch = Float.NaN;
+        this.deltaYaw = 0.0F;
+        this.deltaYaw2 = 0.0F;
     }
 
-    public static float interpolateSpeed(float var0, float var1, float var2) {
-        float t = MathHelper.clamp(var0 / 90.0F, 0.0F, 1.0F);
-        t = t * t * (3.0F - 2.0F * t);
-        return MathHelper.lerp(t, var1, var2);
+    public static float interpolateSpeed(float length, float var1, float var2) {
+        float clamped = MathHelper.clamp(length / 90.0F, 0.0F, 1.0F);
+        clamped = clamped * clamped * (3.0F - 2.0F * clamped);
+        return MathHelper.lerp(clamped, var1, var2);
     }
 
     @Override
-    public void onIdle(AttackAura var1) {
+    public void onIdle(AttackAura attackAura) {
         if (RotationComponent.isRotating()) {
             Rotation rotation = new Rotation(mc.player);
-            Rotation rotation1 = FreeLookComponent.active ? new Rotation(FreeLookComponent.freeYaw, FreeLookComponent.freePitch) : rotation;
-            if (!(rotation.getDelta(rotation1) < 3.0F)) {
-                Rotation rotation2 = this.priv_gex(rotation, rotation1, 1.0F);
-                AuraRotation.rotate(rotation2.yaw, rotation2.pitch);
+            Rotation rotation2 = FreeLookComponent.active ? new Rotation(FreeLookComponent.freeYaw, FreeLookComponent.freePitch) : rotation;
+            if (!(rotation.getDelta(rotation2) < 3.0F)) {
+                Rotation rotation3 = this.stepRotation(rotation, rotation2, 1.0F);
+                AuraRotation.rotate(rotation3.yaw, rotation3.pitch);
             }
         }
     }
 
     public static float calcSpeedMultiplier(float var0, float var1, float var2) {
-        float t = MathHelper.clamp(var0 / 90.0F, 0.0F, 1.0F);
-        return MathHelper.lerp(t, var1, var2);
+        float clamped = MathHelper.clamp(var0 / 90.0F, 0.0F, 1.0F);
+        return MathHelper.lerp(clamped, var1, var2);
     }
 
-    private Vec3d priv_oex(AttackAura var1, LivingEntity var2) {
-        double d0 = (double)Math.max(var1.range.getValue(), var1.aimRange.getValue());
-        Vec3d vec3dx = AuraRaycast.bestColumnPoint(
-            var2.getBoundingBox(), d0, var1.throughWalls.getValue(), mc.player.getYaw(), mc.player.getPitch()
+    private Vec3d choosePoint(AttackAura attackAura, LivingEntity target) {
+        double range = (double)Math.max(attackAura.range.getValue(), attackAura.aimRange.getValue());
+        Vec3d vec = AuraRaycast.bestColumnPoint(
+            target.getBoundingBox(), range, attackAura.throughWalls.getValue(), mc.player.getYaw(), mc.player.getPitch()
         );
-        Vec3d vec3d1 = vec3dx != null ? vec3dx : var2.getEyePos();
+        Vec3d vec2 = vec != null ? vec : target.getEyePos();
         if (--this.intValue <= 0) {
             this.intValue = ThreadLocalRandom.current().nextInt(20, 41);
-            this.vec3d2 = new Vec3d((double)randomLerp(-0.16F, 0.16F), (double)randomLerp(-0.2F, 0.1F), (double)randomLerp(-0.16F, 0.16F));
+            this.zero2 = new Vec3d((double)randomLerp(-0.16F, 0.16F), (double)randomLerp(-0.2F, 0.1F), (double)randomLerp(-0.16F, 0.16F));
         }
 
-        this.vec3d = this.vec3d.add(this.vec3d2.subtract(this.vec3d).multiply(0.06));
-        double d1 = MathHelper.clamp(mc.player.getEyePos().distanceTo(vec3d1) * 0.035, 0.03, 0.22);
-        return vec3d1.add(var2.getVelocity().multiply(d1)).add(this.vec3d);
+        this.zero = this.zero.add(this.zero2.subtract(this.zero).multiply(0.06));
+        double clamped = MathHelper.clamp(mc.player.getEyePos().distanceTo(vec2) * 0.035, 0.03, 0.22);
+        return vec2.add(target.getVelocity().multiply(clamped)).add(this.zero);
     }
 
     public static float clampDelta(float var0, float var1, float var2) {
         return MathHelper.clamp(var0, var1, var2);
     }
 
-    private Rotation priv_gex(Rotation var1, Rotation var2, float var3) {
-        ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-        long i = System.currentTimeMillis();
-        if (Float.isNaN(this.floatValue)
-            || Math.abs(MathHelper.wrapDegrees(var1.yaw - this.floatValue)) > 45.0F
-            || Math.abs(var1.pitch - this.floatValue2) > 30.0F) {
-            this.floatValue = var1.yaw;
-            this.floatValue2 = var1.pitch;
-            this.floatValue3 = 0.0F;
-            this.floatValue4 = 0.0F;
+    private Rotation stepRotation(Rotation rotation, Rotation rotation2, float var3) {
+        ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+        long now = System.currentTimeMillis();
+        if (Float.isNaN(this.yaw)
+            || Math.abs(MathHelper.wrapDegrees(rotation.yaw - this.yaw)) > 45.0F
+            || Math.abs(rotation.pitch - this.pitch) > 30.0F) {
+            this.yaw = rotation.yaw;
+            this.pitch = rotation.pitch;
+            this.deltaYaw = 0.0F;
+            this.deltaYaw2 = 0.0F;
         }
 
-        if (i >= this.longValue) {
-            this.floatValue7 = 0.9F + threadlocalrandom.nextFloat() * 0.2F;
-            this.longValue = i + 120L + (long)threadlocalrandom.nextInt(181);
+        if (now >= this.longValue) {
+            this.floatValue7 = 0.9F + threadLocalRandom.nextFloat() * 0.2F;
+            this.longValue = now + 120L + (long)threadLocalRandom.nextInt(181);
         }
 
-        float f = MathHelper.wrapDegrees(var2.yaw - this.floatValue);
-        float f1 = var2.pitch - this.floatValue2;
-        float f2 = (float)Math.hypot((double)f, (double)f1);
-        float f3 = interpolateSpeed(f2, 2.4F, 24.0F) * this.floatValue7 * var3;
-        float f4 = interpolateSpeed(f2, 1.55F, 14.0F) * this.floatValue7 * var3;
-        float f5 = Math.min(f2 / 45.0F, 1.0F);
-        this.floatValue3 = approach(this.floatValue3, MathHelper.clamp(f * 0.58F, -f3, f3), 2.25F + f5 * 2.25F);
-        this.floatValue4 = approach(this.floatValue4, MathHelper.clamp(f1 * 0.48F, -f4, f4), 1.45F + f5 * 1.55F);
-        float f6 = MathHelper.clamp(f2 / 18.0F, 0.0F, 1.0F);
-        this.floatValue5 = this.floatValue5 * 0.82F + (threadlocalrandom.nextFloat() * 2.0F - 1.0F) * 0.18F * f6;
-        this.floatValue6 = this.floatValue6 * 0.86F + (threadlocalrandom.nextFloat() * 2.0F - 1.0F) * 0.12F * f6;
-        float f7 = this.floatValue3 + this.floatValue5;
-        float f8 = this.floatValue4 + this.floatValue6;
-        if (f2 < 0.35F) {
-            f7 = f;
-            f8 = f1;
+        float deltaYaw = MathHelper.wrapDegrees(rotation2.yaw - this.yaw);
+        float deltaPitch = rotation2.pitch - this.pitch;
+        float length = (float)Math.hypot((double)deltaYaw, (double)deltaPitch);
+        float f3 = interpolateSpeed(length, 2.4F, 24.0F) * this.floatValue7 * var3;
+        float f4 = interpolateSpeed(length, 1.55F, 14.0F) * this.floatValue7 * var3;
+        float f5 = Math.min(length / 45.0F, 1.0F);
+        this.deltaYaw = approach(this.deltaYaw, MathHelper.clamp(deltaYaw * 0.58F, -f3, f3), 2.25F + f5 * 2.25F);
+        this.deltaYaw2 = approach(this.deltaYaw2, MathHelper.clamp(deltaPitch * 0.48F, -f4, f4), 1.45F + f5 * 1.55F);
+        float clamped = MathHelper.clamp(length / 18.0F, 0.0F, 1.0F);
+        this.floatValue5 = this.floatValue5 * 0.82F + (threadLocalRandom.nextFloat() * 2.0F - 1.0F) * 0.18F * clamped;
+        this.floatValue6 = this.floatValue6 * 0.86F + (threadLocalRandom.nextFloat() * 2.0F - 1.0F) * 0.12F * clamped;
+        float deltaYaw2 = this.deltaYaw + this.floatValue5;
+        float deltaPitch2 = this.deltaYaw2 + this.floatValue6;
+        if (length < 0.35F) {
+            deltaYaw2 = deltaYaw;
+            deltaPitch2 = deltaPitch;
         }
 
-        float f9 = this.floatValue + f7;
-        float f10 = MathHelper.clamp(this.floatValue2 + f8, -90.0F, 90.0F);
-        this.floatValue3 = MathHelper.wrapDegrees(f9 - this.floatValue);
-        this.floatValue4 = f10 - this.floatValue2;
-        this.floatValue = f9;
-        this.floatValue2 = f10;
-        return new Rotation(f9, f10);
+        float yaw = this.yaw + deltaYaw2;
+        float pitch = MathHelper.clamp(this.pitch + deltaPitch2, -90.0F, 90.0F);
+        this.deltaYaw = MathHelper.wrapDegrees(yaw - this.yaw);
+        this.deltaYaw2 = pitch - this.pitch;
+        this.yaw = yaw;
+        this.pitch = pitch;
+        return new Rotation(yaw, pitch);
     }
 
-    public static float approach(float var0, float var1, float var2) {
-        float delta = var1 - var0;
+    public static float approach(float deltaYaw, float var1, float var2) {
+        float delta = var1 - deltaYaw;
         float step = Math.max(0.0F, var2);
-        return Math.abs(delta) <= step ? var1 : var0 + Math.copySign(step, delta);
+        return Math.abs(delta) <= step ? var1 : deltaYaw + Math.copySign(step, delta);
     }
 
     public static float randomLerp(float var0, float var1) {
@@ -148,9 +148,9 @@ public class SmoothStepRotation implements AuraRotation {
     }
 
     @Override
-    public void onRotation(AttackAura var1, LivingEntity var2, Vec3d var3, boolean var4) {
-        Rotation rotation = this.priv_gex(
-            new Rotation(mc.player), Rotation.between(mc.player.getEyePos(), this.priv_oex(var1, var2)), var4 ? 1.6F : 1.0F
+    public void onRotation(AttackAura attackAura, LivingEntity target, Vec3d predictedAimPoint, boolean isOutOfReach) {
+        Rotation rotation = this.stepRotation(
+            new Rotation(mc.player), Rotation.between(mc.player.getEyePos(), this.choosePoint(attackAura, target)), isOutOfReach ? 1.6F : 1.0F
         );
         AuraRotation.rotate(rotation.yaw, rotation.pitch);
     }

@@ -22,142 +22,142 @@ public class ItemRenderer2D {
     private static final Random RANDOM = Random.create();
     private static final int INT_VALUE = 2;
 
-    public static void drawItem(ItemStack var0, float var1, float var2, float var3, float var4) {
-        drawItem(var0, var1, var2, var3, var4, -1);
+    public static void drawItem(ItemStack stack, float x, float y, float var3, float a) {
+        drawItem(stack, x, y, var3, a, -1);
     }
 
-    public static void drawItem(ItemStack var0, float var1, float var2, float var3, float var4, int var5) {
-        if (!var0.isEmpty() && !(var4 <= 0.01F) && !needsContextRender(var0)) {
-            Sprite sprite = getSpriteForStack(var0);
-            if (sprite != null) {
-                int i = priv_nsa(var5, var4);
-                float f = 16.0F * var3;
-                Render2D.drawSprite(sprite, var1, var2, f, f, i, true);
+    public static void drawItem(ItemStack stack, float x, float y, float var3, float a, int var5) {
+        if (!stack.isEmpty() && !(a <= 0.01F) && !needsContextRender(stack)) {
+            Sprite spriteForStack = getSpriteForStack(stack);
+            if (spriteForStack != null) {
+                int color = multiplyAlpha(var5, a);
+                float width = 16.0F * var3;
+                Render2D.drawSprite(spriteForStack, x, y, width, width, color, true);
             }
         }
     }
 
-    private static float priv_lsa() {
-        return 2.0F / (float)priv_wsa();
+    private static float guiUnit() {
+        return 2.0F / (float)guiScale();
     }
 
-    private static int priv_wsa() {
-        int i = (Integer)MINECRAFT_CLIENT.options.getGuiScale().getValue();
-        if (i == 0) {
-            i = MINECRAFT_CLIENT.getWindow().calculateScaleFactor(0, MINECRAFT_CLIENT.forcesUnicodeFont());
+    private static int guiScale() {
+        int guiScale = (Integer)MINECRAFT_CLIENT.options.getGuiScale().getValue();
+        if (guiScale == 0) {
+            guiScale = MINECRAFT_CLIENT.getWindow().calculateScaleFactor(0, MINECRAFT_CLIENT.forcesUnicodeFont());
         }
 
-        return i;
+        return guiScale;
     }
 
-    private static int priv_nsa(int var0, float var1) {
-        int i = (int)((float)(var0 >> 24 & 0xFF) * var1);
+    private static int multiplyAlpha(int var0, float a) {
+        int i = (int)((float)(var0 >> 24 & 0xFF) * a);
         return i << 24 | var0 & 16777215;
     }
 
-    public static boolean hasGlint(ItemStack var0) {
-        return var0.hasGlint();
+    public static boolean hasGlint(ItemStack stack) {
+        return stack.hasGlint();
     }
 
-    private static String priv_msa(ItemStack var0) {
-        return var0.getItem().toString() + "_" + var0.getComponents().hashCode();
+    private static String cacheKey(ItemStack stack) {
+        return stack.getItem().toString() + "_" + stack.getComponents().hashCode();
     }
 
     public static void clearCache() {
         MAP.clear();
     }
 
-    public static void drawItemCenteredWithContext(DrawContext var0, ItemStack var1, float var2, float var3, float var4, float var5) {
+    public static void drawItemCenteredWithContext(DrawContext drawContext, ItemStack icon, float var2, float var3, float var4, float var5) {
         float f = 16.0F * var4;
         float f1 = var2 - f / 2.0F;
         float f2 = var3 - f / 2.0F;
-        drawItemWithContext(var0, var1, f1, f2, var4, var5);
+        drawItemWithContext(drawContext, icon, f1, f2, var4, var5);
     }
 
-    public static void drawItemWithContext(DrawContext var0, ItemStack var1, float var2, float var3, float var4, float var5) {
-        if (!var1.isEmpty() && !(var5 <= 0.01F)) {
-            float f = priv_lsa();
-            float f1 = var4 * f;
+    public static void drawItemWithContext(DrawContext drawContext, ItemStack icon, float var2, float var3, float var4, float var5) {
+        if (!icon.isEmpty() && !(var5 <= 0.01F)) {
+            float guiUnit = guiUnit();
+            float f1 = var4 * guiUnit;
             float f2 = 16.0F * var4;
             float f3 = var2 + f2 / 2.0F;
             float f4 = var3 + f2 / 2.0F;
-            Matrix3x2fStack matrix3x2fstack = var0.getMatrices();
-            matrix3x2fstack.pushMatrix();
-            matrix3x2fstack.translate(f3, f4);
-            matrix3x2fstack.scale(f1, f1);
-            matrix3x2fstack.translate(-8.0F, -8.0F);
-            var0.drawItem(var1, 0, 0);
-            matrix3x2fstack.popMatrix();
+            Matrix3x2fStack matrices = drawContext.getMatrices();
+            matrices.pushMatrix();
+            matrices.translate(f3, f4);
+            matrices.scale(f1, f1);
+            matrices.translate(-8.0F, -8.0F);
+            drawContext.drawItem(icon, 0, 0);
+            matrices.popMatrix();
         }
     }
 
-    public static void drawBlockItem(DrawContext var0, ItemStack var1, float var2, float var3, float var4, float var5) {
-        if (!var1.isEmpty() && !(var5 <= 0.01F)) {
-            float f = priv_lsa();
-            float f1 = var4 * f;
+    public static void drawBlockItem(DrawContext context, ItemStack stack, float var2, float var3, float var4, float var5) {
+        if (!stack.isEmpty() && !(var5 <= 0.01F)) {
+            float guiUnit = guiUnit();
+            float f1 = var4 * guiUnit;
             float f2 = 16.0F * var4;
             float f3 = var2 + f2 / 2.0F;
             float f4 = var3 + f2 / 2.0F;
-            Matrix3x2fStack matrix3x2fstack = var0.getMatrices();
-            matrix3x2fstack.pushMatrix();
-            matrix3x2fstack.translate(f3, f4);
-            matrix3x2fstack.scale(f1, f1);
-            matrix3x2fstack.translate(-8.0F, -8.0F);
-            var0.drawItem(var1, 0, 0);
-            matrix3x2fstack.popMatrix();
+            Matrix3x2fStack matrices = context.getMatrices();
+            matrices.pushMatrix();
+            matrices.translate(f3, f4);
+            matrices.scale(f1, f1);
+            matrices.translate(-8.0F, -8.0F);
+            context.drawItem(stack, 0, 0);
+            matrices.popMatrix();
         }
     }
 
-    public static void drawItemCentered(ItemStack var0, float var1, float var2, float var3, float var4) {
+    public static void drawItemCentered(ItemStack stack, float var1, float var2, float var3, float a) {
         float f = 16.0F * var3;
-        float f1 = var1 - f / 2.0F;
-        float f2 = var2 - f / 2.0F;
-        drawItem(var0, f1, f2, var3, var4);
+        float x = var1 - f / 2.0F;
+        float y = var2 - f / 2.0F;
+        drawItem(stack, x, y, var3, a);
     }
 
-    public static void drawSpriteIcon(ItemStack var0, float var1, float var2, float var3, float var4) {
-        if (!var0.isEmpty() && !(var4 <= 0.01F)) {
-            Sprite sprite = getSpriteForStack(var0);
-            if (sprite != null) {
-                Render2D.drawSprite(sprite, var1, var2, var3, var3, priv_nsa(-1, var4), true);
+    public static void drawSpriteIcon(ItemStack stack, float x, float y, float width, float a) {
+        if (!stack.isEmpty() && !(a <= 0.01F)) {
+            Sprite spriteForStack = getSpriteForStack(stack);
+            if (spriteForStack != null) {
+                Render2D.drawSprite(spriteForStack, x, y, width, width, multiplyAlpha(-1, a), true);
             }
         }
     }
 
-    public static Sprite getSpriteForStack(ItemStack var0) {
-        String s = priv_msa(var0);
-        ItemRenderer2D.Data_hw itemrenderer2d$data_hw = MAP.get(s);
-        if (itemrenderer2d$data_hw != null) {
-            return itemrenderer2d$data_hw.sprite;
+    public static Sprite getSpriteForStack(ItemStack stack) {
+        String s = cacheKey(stack);
+        ItemRenderer2D.Data_hw data = MAP.get(s);
+        if (data != null) {
+            return data.sprite;
         } else {
             try {
-                ItemRenderState itemrenderstate = new ItemRenderState();
-                MINECRAFT_CLIENT.getItemModelManager().clearAndUpdate(itemrenderstate, var0, ItemDisplayContext.GUI, MINECRAFT_CLIENT.world, null, 0);
-                Sprite sprite = itemrenderstate.getParticleSprite(RANDOM);
-                if (sprite != null) {
-                    MAP.put(s, new ItemRenderer2D.Data_hw(sprite));
-                    return sprite;
+                ItemRenderState itemRenderState = new ItemRenderState();
+                MINECRAFT_CLIENT.getItemModelManager().clearAndUpdate(itemRenderState, stack, ItemDisplayContext.GUI, MINECRAFT_CLIENT.world, null, 0);
+                Sprite particleSprite = itemRenderState.getParticleSprite(RANDOM);
+                if (particleSprite != null) {
+                    MAP.put(s, new ItemRenderer2D.Data_hw(particleSprite));
+                    return particleSprite;
                 }
-            } catch (Exception var5) {
+            } catch (Exception exception) {
             }
 
             return null;
         }
     }
 
-    public static boolean isPotionItem(ItemStack var0) {
-        return var0.getItem() == Items.POTION
-            || var0.getItem() == Items.SPLASH_POTION
-            || var0.getItem() == Items.LINGERING_POTION
-            || var0.getItem() == Items.TIPPED_ARROW;
+    public static boolean isPotionItem(ItemStack stack) {
+        return stack.getItem() == Items.POTION
+            || stack.getItem() == Items.SPLASH_POTION
+            || stack.getItem() == Items.LINGERING_POTION
+            || stack.getItem() == Items.TIPPED_ARROW;
     }
 
-    public static boolean needsContextRender(ItemStack var0) {
-        return isBlockItem(var0) || isPotionItem(var0) || hasGlint(var0);
+    public static boolean needsContextRender(ItemStack stack) {
+        return isBlockItem(stack) || isPotionItem(stack) || hasGlint(stack);
     }
 
-    public static boolean isBlockItem(ItemStack var0) {
-        return var0.getItem() instanceof BlockItem;
+    public static boolean isBlockItem(ItemStack stack) {
+        return stack.getItem() instanceof BlockItem;
     }
 
     @Environment(EnvType.CLIENT)

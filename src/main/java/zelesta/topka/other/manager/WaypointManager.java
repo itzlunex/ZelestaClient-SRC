@@ -49,13 +49,13 @@ public final class WaypointManager extends MenuListPage<LevelSummary> {
         return this.items.size() + (this.items.size() == 1 ? " world" : " worlds");
     }
 
-    public WaypointManager(MainMenuScreen var1) {
-        super(var1, "Singleplayer");
+    public WaypointManager(MainMenuScreen menu) {
+        super(menu, "Singleplayer");
     }
 
     @Override
     public void close() {
-        this.map.values().forEach(var0 -> var0.ifPresent(WorldIcon::destroy));
+        this.map.values().forEach(optional -> optional.ifPresent(WorldIcon::destroy));
         this.map.clear();
     }
 
@@ -63,48 +63,48 @@ public final class WaypointManager extends MenuListPage<LevelSummary> {
     public void open() {
         this.close();
         int i = ++this.intValue;
-        LevelStorage levelstorage = this.client.getLevelStorage();
+        LevelStorage levelStorage = this.client.getLevelStorage();
 
-        LevelList levellist;
+        LevelList levelList;
         try {
-            levellist = levelstorage.getLevelList();
-        } catch (LevelStorageException var5) {
-            LOGGER.warn("Failed to list worlds for the main menu", var5);
+            levelList = levelStorage.getLevelList();
+        } catch (LevelStorageException levelStorageException) {
+            LOGGER.warn("Failed to list worlds for the main menu", levelStorageException);
             return;
         }
 
-        levelstorage.loadSummaries(levellist).thenAcceptAsync(var2x -> {
+        levelStorage.loadSummaries(levelList).thenAcceptAsync(list -> {
             if (i == this.intValue) {
-                this.setItems(var2x.stream().sorted().toList());
+                this.setItems(list.stream().sorted().toList());
             }
-        }, this.client).exceptionally(var0 -> {
-            LOGGER.warn("Failed to load world summaries for the main menu", var0);
+        }, this.client).exceptionally(throwable -> {
+            LOGGER.warn("Failed to load world summaries for the main menu", throwable);
             return null;
         });
     }
 
-    public void activate(LevelSummary var1) {
-        if (!var1.isUnavailable()) {
-            if (!var1.isImmediatelyLoadable()) {
+    public void activate(LevelSummary selected) {
+        if (!selected.isUnavailable()) {
+            if (!selected.isImmediatelyLoadable()) {
                 this.client.setScreen(new SelectWorldScreen(this.menu));
             } else {
-                this.client.createIntegratedServerLoader().start(var1.getName(), () -> this.client.setScreen(this.menu));
+                this.client.createIntegratedServerLoader().start(selected.getName(), () -> this.client.setScreen(this.menu));
             }
         }
     }
 
-    public List<MenuPage.Action> itemActions(LevelSummary var1) {
-        ArrayList arraylist = new ArrayList(3);
-        arraylist.add(new MenuPage.Action("Play", () -> this.activate(var1)));
-        if (var1.isEditable()) {
-            arraylist.add(new MenuPage.Action("Edit", () -> this.priv_spx(var1)));
+    public List<MenuPage.Action> itemActions(LevelSummary selected) {
+        ArrayList list = new ArrayList(3);
+        list.add(new MenuPage.Action("Play", () -> this.activate(selected)));
+        if (selected.isEditable()) {
+            list.add(new MenuPage.Action("Edit", () -> this.editWorld(selected)));
         }
 
-        if (var1.isDeletable()) {
-            arraylist.add(new MenuPage.Action("Delete", () -> this.priv_xpx(var1), true));
+        if (selected.isDeletable()) {
+            list.add(new MenuPage.Action("Delete", () -> this.confirmDelete(selected), true));
         }
 
-        return arraylist;
+        return list;
     }
 
     @Override
@@ -117,15 +117,15 @@ public final class WaypointManager extends MenuListPage<LevelSummary> {
         return List.of(new MenuPage.Action("Open folder", () -> Util.getOperatingSystem().open(this.client.getLevelStorage().getSavesDirectory())));
     }
 
-    private void priv_spx(LevelSummary var1) {
-        String s = var1.getName();
+    private void editWorld(LevelSummary selected) {
+        String name = selected.getName();
 
         Session session;
         try {
-            session = this.client.getLevelStorage().createSession(s);
-        } catch (IOException | SymlinkValidationException var6) {
-            LOGGER.error("Failed to access world {}", s, var6);
-            SystemToast.addWorldAccessFailureToast(this.client, s);
+            session = this.client.getLevelStorage().createSession(name);
+        } catch (IOException | SymlinkValidationException exception) {
+            LOGGER.error("Failed to access world {}", name, exception);
+            SystemToast.addWorldAccessFailureToast(this.client, name);
             this.open();
             return;
         }
@@ -135,83 +135,83 @@ public final class WaypointManager extends MenuListPage<LevelSummary> {
                 session.tryClose();
                 this.client.setScreen(this.menu);
             }));
-        } catch (IOException var5) {
+        } catch (IOException ioException) {
             session.tryClose();
-            LOGGER.error("Failed to open world editor for {}", s, var5);
-            SystemToast.addWorldAccessFailureToast(this.client, s);
+            LOGGER.error("Failed to open world editor for {}", name, ioException);
+            SystemToast.addWorldAccessFailureToast(this.client, name);
             this.open();
         }
     }
 
-    private void priv_xpx(LevelSummary var1) {
+    private void confirmDelete(LevelSummary selected) {
         this.client
             .setScreen(
                 new ConfirmScreen(
                     var2 -> {
                         if (var2) {
-                            this.priv_epx(var1.getName());
+                            this.deleteWorld(selected.getName());
                         }
 
                         this.client.setScreen(this.menu);
                     },
                     Text.translatable("selectWorld.deleteQuestion"),
-                    Text.translatable("selectWorld.deleteWarning", new Object[]{var1.getDisplayName()}),
+                    Text.translatable("selectWorld.deleteWarning", new Object[]{selected.getDisplayName()}),
                     Text.translatable("selectWorld.deleteButton"),
                     ScreenTexts.CANCEL
                 )
             );
     }
 
-    private void priv_epx(String var1) {
+    private void deleteWorld(String name) {
         try {
-            Session session = this.client.getLevelStorage().createSessionWithoutSymlinkCheck(var1);
+            Session sessionWithoutSymlinkCheck = this.client.getLevelStorage().createSessionWithoutSymlinkCheck(name);
 
             try {
-                session.deleteSessionLock();
-            } catch (Throwable var6) {
-                if (session != null) {
+                sessionWithoutSymlinkCheck.deleteSessionLock();
+            } catch (Throwable throwable) {
+                if (sessionWithoutSymlinkCheck != null) {
                     try {
-                        session.close();
-                    } catch (Throwable var5) {
-                        var6.addSuppressed(var5);
+                        sessionWithoutSymlinkCheck.close();
+                    } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                     }
                 }
 
-                throw var6;
+                throw throwable;
             }
 
-            if (session != null) {
-                session.close();
+            if (sessionWithoutSymlinkCheck != null) {
+                sessionWithoutSymlinkCheck.close();
             }
-        } catch (IOException var7) {
-            LOGGER.warn("Failed to delete world {}", var1, var7);
-            SystemToast.addWorldDeleteFailureToast(this.client, var1);
+        } catch (IOException ioException) {
+            LOGGER.warn("Failed to delete world {}", name, ioException);
+            SystemToast.addWorldDeleteFailureToast(this.client, name);
         }
     }
 
-    private Optional<WorldIcon> priv_zpx(LevelSummary var1) {
-        Path path = var1.getIconPath();
-        if (path != null && Files.isRegularFile(path)) {
-            WorldIcon worldicon = WorldIcon.forWorld(this.client.getTextureManager(), var1.getName());
+    private Optional<WorldIcon> loadIcon(LevelSummary levelSummary) {
+        Path iconPath = levelSummary.getIconPath();
+        if (iconPath != null && Files.isRegularFile(iconPath)) {
+            WorldIcon worldIcon = WorldIcon.forWorld(this.client.getTextureManager(), levelSummary.getName());
 
             try {
                 Optional optional;
-                try (InputStream inputstream = Files.newInputStream(path)) {
-                    NativeImage nativeimage = NativeImage.read(inputstream);
-                    if (nativeimage.getWidth() == 64 && nativeimage.getHeight() == 64) {
-                        worldicon.load(nativeimage);
-                        return Optional.of(worldicon);
+                try (InputStream input = Files.newInputStream(iconPath)) {
+                    NativeImage nativeImage = NativeImage.read(input);
+                    if (nativeImage.getWidth() == 64 && nativeImage.getHeight() == 64) {
+                        worldIcon.load(nativeImage);
+                        return Optional.of(worldIcon);
                     }
 
-                    nativeimage.close();
-                    worldicon.destroy();
+                    nativeImage.close();
+                    worldIcon.destroy();
                     optional = Optional.empty();
                 }
 
                 return optional;
-            } catch (IOException var10) {
-                LOGGER.warn("Failed to load icon for world {}", var1.getName(), var10);
-                worldicon.destroy();
+            } catch (IOException ioException) {
+                LOGGER.warn("Failed to load icon for world {}", levelSummary.getName(), ioException);
+                worldIcon.destroy();
                 return Optional.empty();
             }
         } else {
@@ -224,53 +224,53 @@ public final class WaypointManager extends MenuListPage<LevelSummary> {
         return 98.0F;
     }
 
-    public void renderCard(DrawContext var1, LevelSummary var2, MainMenuScreen.Box var3, float var4) {
-        Optional optional = this.map.computeIfAbsent(var2.getName(), var2xx -> this.priv_zpx(var2));
-        if (optional.isPresent()) {
-            float f = 0.5F * var3.h() / var3.w();
+    public void renderCard(DrawContext context, LevelSummary levelSummary, MainMenuScreen.Box box, float alpha) {
+        Optional ifAbsent = this.map.computeIfAbsent(levelSummary.getName(), text -> this.loadIcon(levelSummary));
+        if (ifAbsent.isPresent()) {
+            float f = 0.5F * box.h() / box.w();
             Draw.texture(
-                ((WorldIcon)optional.get()).getTextureId(),
-                var3.x(),
-                var3.y(),
-                var3.w(),
-                var3.h(),
+                ((WorldIcon)ifAbsent.get()).getTextureId(),
+                box.x(),
+                box.y(),
+                box.w(),
+                box.h(),
                 0.0F,
                 0.5F - f,
                 1.0F,
                 0.5F + f,
-                MainMenuScreen.fade(-1, var4),
+                MainMenuScreen.fade(-1, alpha),
                 1.0F,
                 12.0F
             );
         } else {
-            int i = ColorUtil.client();
+            int client = ColorUtil.client();
             Draw.gradientRect(
-                var3.x(),
-                var3.y(),
-                var3.w(),
-                var3.h(),
+                box.x(),
+                box.y(),
+                box.w(),
+                box.h(),
                 new int[]{
-                    MainMenuScreen.fade(ColorUtil.replAlpha(i, 0.35F), var4),
-                    MainMenuScreen.fade(285212671, var4),
-                    MainMenuScreen.fade(285212671, var4),
-                    MainMenuScreen.fade(ColorUtil.replAlpha(i, 0.12F), var4)
+                    MainMenuScreen.fade(ColorUtil.replAlpha(client, 0.35F), alpha),
+                    MainMenuScreen.fade(285212671, alpha),
+                    MainMenuScreen.fade(285212671, alpha),
+                    MainMenuScreen.fade(ColorUtil.replAlpha(client, 0.12F), alpha)
                 },
                 12.0F
             );
-            Unnamed_Dcx.draw("N", var3.x() + var3.w() - 26.0F, var3.y() + 26.0F, 28.0F, MainMenuScreen.fade(822083583, var4));
+            Unnamed_Dcx.draw("N", box.x() + box.w() - 26.0F, box.y() + 26.0F, 28.0F, MainMenuScreen.fade(822083583, alpha));
         }
 
-        int j = MainMenuScreen.fade(-805306368, var4);
-        Draw.gradientRect(var3.x(), var3.y(), var3.w(), var3.h(), new int[]{0, 0, j, j}, 12.0F);
-        String s = MainMenuScreen.timeAgo(var2.getLastPlayed());
-        float f1 = REGULAR.getWidth(s, 8.5F) + 12.0F;
-        Draw.rect(var3.x() + 8.0F, var3.y() + 8.0F, f1, 15.0F, MainMenuScreen.fade(1879048192, var4), 7.5F);
-        REGULAR.draw(s, var3.x() + 14.0F, var3.y() + 11.5F, 8.5F, MainMenuScreen.fade(-1711276033, var4));
-        float f2 = var3.w() - 20.0F;
+        int j = MainMenuScreen.fade(-805306368, alpha);
+        Draw.gradientRect(box.x(), box.y(), box.w(), box.h(), new int[]{0, 0, j, j}, 12.0F);
+        String text = MainMenuScreen.timeAgo(levelSummary.getLastPlayed());
+        float width = REGULAR.getWidth(text, 8.5F) + 12.0F;
+        Draw.rect(box.x() + 8.0F, box.y() + 8.0F, width, 15.0F, MainMenuScreen.fade(1879048192, alpha), 7.5F);
+        REGULAR.draw(text, box.x() + 14.0F, box.y() + 11.5F, 8.5F, MainMenuScreen.fade(-1711276033, alpha));
+        float width2 = box.w() - 20.0F;
         BOLD.draw(
-            MainMenuScreen.ellipsize(BOLD, var2.getDisplayName(), 12.0F, f2), var3.x() + 10.0F, var3.y() + var3.h() - 32.0F, 12.0F, MainMenuScreen.fade(-1, var4)
+            MainMenuScreen.ellipsize(BOLD, levelSummary.getDisplayName(), 12.0F, width2), box.x() + 10.0F, box.y() + box.h() - 32.0F, 12.0F, MainMenuScreen.fade(-1, alpha)
         );
-        String s1 = MainMenuScreen.ellipsize(REGULAR, var2.getDetails().getString(), 9.0F, f2);
-        REGULAR.draw(s1, var3.x() + 10.0F, var3.y() + var3.h() - 16.0F, 9.0F, MainMenuScreen.fade(var2.isUnavailable() ? -38037 : -1711276033, var4));
+        String text2 = MainMenuScreen.ellipsize(REGULAR, levelSummary.getDetails().getString(), 9.0F, width2);
+        REGULAR.draw(text2, box.x() + 10.0F, box.y() + box.h() - 16.0F, 9.0F, MainMenuScreen.fade(levelSummary.isUnavailable() ? -38037 : -1711276033, alpha));
     }
 }

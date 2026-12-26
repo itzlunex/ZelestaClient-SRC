@@ -33,30 +33,30 @@ public abstract class CameraMixin3 {
             target = "Lnet/minecraft/client/render/Camera;setPos(DDD)V"
         )
     )
-    private void zelesta$cars_mountFocus(Args var1) {
+    private void zelesta$cars_mountFocus(Args args) {
         if (!this.thirdPerson && this.focusedEntity == MinecraftClient.getInstance().player && CarRenderer.cockpitActive()) {
-            Vec3d vec3d2 = CarRenderer.cockpitPosition(this.lastTickProgress);
-            var1.set(0, vec3d2.x);
-            var1.set(1, vec3d2.y);
-            var1.set(2, vec3d2.z);
+            Vec3d vec = CarRenderer.cockpitPosition(this.lastTickProgress);
+            args.set(0, vec.x);
+            args.set(1, vec.y);
+            args.set(2, vec.z);
         } else if (!this.thirdPerson
             && this.focusedEntity == MinecraftClient.getInstance().player
             && CarController.visible()
             && !CarController.mounted()
             && CarController.boarding(this.lastTickProgress) > 0.0F) {
-            Vec3d vec3d1 = CarRenderer.seatEye(this.lastTickProgress);
+            Vec3d vec = CarRenderer.seatEye(this.lastTickProgress);
             float f = CarController.boarding(this.lastTickProgress);
-            var1.set(0, (Double)var1.get(0) + (vec3d1.x - (Double)var1.get(0)) * (double)f);
-            var1.set(1, (Double)var1.get(1) + (vec3d1.y - (Double)var1.get(1)) * (double)f);
-            var1.set(2, (Double)var1.get(2) + (vec3d1.z - (Double)var1.get(2)) * (double)f);
+            args.set(0, (Double)args.get(0) + (vec.x - (Double)args.get(0)) * (double)f);
+            args.set(1, (Double)args.get(1) + (vec.y - (Double)args.get(1)) * (double)f);
+            args.set(2, (Double)args.get(2) + (vec.z - (Double)args.get(2)) * (double)f);
         } else if (this.thirdPerson
             && this.focusedEntity == MinecraftClient.getInstance().player
             && CarController.visible()
             && (CarController.mounted() || CarController.boarding(this.lastTickProgress) > 0.0F)) {
-            Vec3d vec3d = CarRenderer.cameraOffset(this.lastTickProgress);
-            var1.set(0, (Double)var1.get(0) + vec3d.x);
-            var1.set(1, (Double)var1.get(1) + vec3d.y);
-            var1.set(2, (Double)var1.get(2) + vec3d.z);
+            Vec3d vec = CarRenderer.cameraOffset(this.lastTickProgress);
+            args.set(0, (Double)args.get(0) + vec.x);
+            args.set(1, (Double)args.get(1) + vec.y);
+            args.set(2, (Double)args.get(2) + vec.z);
         }
     }
 

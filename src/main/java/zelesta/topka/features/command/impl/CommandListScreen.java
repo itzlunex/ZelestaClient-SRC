@@ -53,63 +53,63 @@ public class CommandListScreen extends Component implements IMinecraft {
         return this.script;
     }
 
-    public void post(Matrix3x2f var1) {
+    public void post(Matrix3x2f matrices) {
         this.script.update();
         Window window = mc.getWindow();
         float f = 2.0F;
-        float f1 = (float)mc.getWindow().getScaleFactor();
-        float f2 = f / f1;
-        int i = (int)((float)mc.getWindow().getScaledWidth() / f2);
-        int j = (int)((float)mc.getWindow().getScaledHeight() / f2);
+        float scaleFactor = (float)mc.getWindow().getScaleFactor();
+        float f2 = f / scaleFactor;
+        int halfFramebufferWidth = (int)((float)mc.getWindow().getScaledWidth() / f2);
+        int halfFramebufferHeight = (int)((float)mc.getWindow().getScaledHeight() / f2);
         boolean flag = mc.currentScreen instanceof ChatScreen;
         if (!flag) {
             this.selected = null;
         }
 
-        this.priv_aof();
-        this.priv_bboe();
+        this.refreshModules();
+        this.updateAnimations();
         boolean flag1 = flag && this.selected != null && this.selected.active;
         this.gridAnim.update();
         this.gridAnim.run(flag1 ? 1.0 : 0.0, 0.25, Easings.IOS, true);
         if (this.gridAnim.get() > 0.01F) {
-            this.priv_moe(i, j, this.gridAnim.get());
+            this.drawGrid(halfFramebufferWidth, halfFramebufferHeight, this.gridAnim.get());
         }
 
         this.guidesV.clear();
         this.guidesH.clear();
         boolean flag2 = InputUtil.isKeyPressed(mc.getWindow(), 342) || InputUtil.isKeyPressed(mc.getWindow(), 346);
         if (this.selected != null && this.selected.active) {
-            float f3 = (float)(mc.mouse.getX() / 2.0);
-            float f4 = (float)(mc.mouse.getY() / 2.0);
-            float f5 = f3 + this.offset.x;
-            float f6 = f4 + this.offset.y;
+            float halfX = (float)(mc.mouse.getX() / 2.0);
+            float halfY = (float)(mc.mouse.getY() / 2.0);
+            float x = halfX + this.offset.x;
+            float y = halfY + this.offset.y;
             if (!this.selected.lockX) {
-                this.selected.targetPosition.x = f5;
+                this.selected.targetPosition.x = x;
             }
 
-            this.selected.targetPosition.y = f6;
+            this.selected.targetPosition.y = y;
             lines.clear();
             if (!flag2) {
-                this.priv_yoe();
+                this.applySnapping();
             }
 
-            this.priv_aaoe(i, j);
+            this.beginDrag(halfFramebufferWidth, halfFramebufferHeight);
         }
 
         if (this.gridAnim.get() > 0.01F) {
-            String s = "ALT: free movement";
+            String text = "ALT: free movement";
             FontRegistry.sf_bold
                 .draw(
-                    s,
-                    (float)i / 2.0F - FontRegistry.sf_bold.getWidth(s, 15.0F) / 2.0F,
-                    (float)j / 2.0F + 120.0F,
+                    text,
+                    (float)halfFramebufferWidth / 2.0F - FontRegistry.sf_bold.getWidth(text, 15.0F) / 2.0F,
+                    (float)halfFramebufferHeight / 2.0F + 120.0F,
                     15.0F,
                     ColorUtil.getColor(255, 0.3F * this.gridAnim.get())
                 );
         }
 
-        this.priv_loe();
-        this.priv_noe(i, j, this.gridAnim.get());
+        this.updateGuides();
+        this.drawGuides(halfFramebufferWidth, halfFramebufferHeight, this.gridAnim.get());
     }
 
     public EasedAnimation getGuideHPos() {
@@ -148,35 +148,35 @@ public class CommandListScreen extends Component implements IMinecraft {
         return this.modules;
     }
 
-    public static boolean isHover(double var0, double var2, double var4, double var6, double var8, double var10) {
-        return var0 >= var4 && var0 <= var4 + var8 && var2 >= var6 && var2 <= var6 + var10;
+    public static boolean isHover(double x, double y, double x2, double y2, double x3, double y3) {
+        return x >= x2 && x <= x2 + x3 && y >= y2 && y <= y2 + y3;
     }
 
-    private void priv_bboe() {
-        this.modules.forEach(var1 -> var1.getSettings().forEach(var1x -> {
-                if (var1x instanceof PositionSetting positionsetting) {
-                    positionsetting.animationX.update();
-                    positionsetting.animationY.update();
+    private void updateAnimations() {
+        this.modules.forEach(module -> module.getSettings().forEach(setting -> {
+                if (setting instanceof PositionSetting positionSetting) {
+                    positionSetting.animationX.update();
+                    positionSetting.animationY.update();
                     if (this.script.isFinished()) {
-                        positionsetting.animationX.run((double)positionsetting.targetPosition.x, 0.16, Easings.IOS, true);
-                        positionsetting.animationY.run((double)positionsetting.targetPosition.y, 0.16, Easings.IOS, true);
+                        positionSetting.animationX.run((double)positionSetting.targetPosition.x, 0.16, Easings.IOS, true);
+                        positionSetting.animationY.run((double)positionSetting.targetPosition.y, 0.16, Easings.IOS, true);
                     }
                 }
             }));
     }
 
-    private void priv_aaoe(int var1, int var2) {
+    private void beginDrag(int halfFramebufferWidth, int halfFramebufferHeight) {
         for (Module module : this.modules) {
             for (Setting setting : module.getSettings()) {
                 if (setting instanceof PositionSetting) {
-                    PositionSetting positionsetting = (PositionSetting)setting;
-                    if (positionsetting.active) {
-                        positionsetting.position.x = (float)positionsetting.animationX.getValue();
-                        positionsetting.position.y = (float)positionsetting.animationY.getValue();
-                        positionsetting.position.x = Math.max(0.0F, Math.min((float)var1 - positionsetting.size.x, positionsetting.position.x));
-                        positionsetting.position.y = Math.max(0.0F, Math.min((float)var2 - positionsetting.size.y, positionsetting.position.y));
-                        positionsetting.targetPosition.x = Math.max(0.0F, Math.min((float)var1 - positionsetting.size.x, positionsetting.targetPosition.x));
-                        positionsetting.targetPosition.y = Math.max(0.0F, Math.min((float)var2 - positionsetting.size.y, positionsetting.targetPosition.y));
+                    PositionSetting setting2 = (PositionSetting)setting;
+                    if (setting2.active) {
+                        setting2.position.x = (float)setting2.animationX.getValue();
+                        setting2.position.y = (float)setting2.animationY.getValue();
+                        setting2.position.x = Math.max(0.0F, Math.min((float)halfFramebufferWidth - setting2.size.x, setting2.position.x));
+                        setting2.position.y = Math.max(0.0F, Math.min((float)halfFramebufferHeight - setting2.size.y, setting2.position.y));
+                        setting2.targetPosition.x = Math.max(0.0F, Math.min((float)halfFramebufferWidth - setting2.size.x, setting2.targetPosition.x));
+                        setting2.targetPosition.y = Math.max(0.0F, Math.min((float)halfFramebufferHeight - setting2.size.y, setting2.targetPosition.y));
                     }
                 }
             }
@@ -187,33 +187,33 @@ public class CommandListScreen extends Component implements IMinecraft {
         return this.guidesH;
     }
 
-    private void priv_moe(int var1, int var2, float var3) {
-        int i = ColorUtil.getColor(255, 255, 255, (int)(16.0F * var3));
-        int j = ColorUtil.getColor(255, 255, 255, (int)(34.0F * var3));
+    private void drawGrid(int halfFramebufferWidth, int halfFramebufferHeight, float gridAnim) {
+        int color = ColorUtil.getColor(255, 255, 255, (int)(16.0F * gridAnim));
+        int color2 = ColorUtil.getColor(255, 255, 255, (int)(34.0F * gridAnim));
         int k = 0;
 
-        for (float f = 0.0F; f <= (float)var1; k++) {
-            Unnamed_Ddm.Inner_fn.rect(f, 0.0F, 0.5F, (float)var2, k % 5 == 0 ? j : i);
-            f += 8.0F;
+        for (float x = 0.0F; x <= (float)halfFramebufferWidth; k++) {
+            Unnamed_Ddm.Inner_fn.rect(x, 0.0F, 0.5F, (float)halfFramebufferHeight, k % 5 == 0 ? color2 : color);
+            x += 8.0F;
         }
 
         k = 0;
 
-        for (float f1 = 0.0F; f1 <= (float)var2; k++) {
-            Unnamed_Ddm.Inner_fn.rect(0.0F, f1, (float)var1, 0.5F, k % 5 == 0 ? j : i);
-            f1 += 8.0F;
+        for (float y = 0.0F; y <= (float)halfFramebufferHeight; k++) {
+            Unnamed_Ddm.Inner_fn.rect(0.0F, y, (float)halfFramebufferWidth, 0.5F, k % 5 == 0 ? color2 : color);
+            y += 8.0F;
         }
 
-        int l = ColorUtil.getColor(255, 120, 170, (int)(70.0F * var3));
-        Unnamed_Ddm.Inner_fn.rect((float)var1 / 2.0F, 0.0F, 0.6F, (float)var2, l);
-        Unnamed_Ddm.Inner_fn.rect(0.0F, (float)var2 / 2.0F, (float)var1, 0.6F, l);
+        int color3 = ColorUtil.getColor(255, 120, 170, (int)(70.0F * gridAnim));
+        Unnamed_Ddm.Inner_fn.rect((float)halfFramebufferWidth / 2.0F, 0.0F, 0.6F, (float)halfFramebufferHeight, color3);
+        Unnamed_Ddm.Inner_fn.rect(0.0F, (float)halfFramebufferHeight / 2.0F, (float)halfFramebufferWidth, 0.6F, color3);
     }
 
-    public Vector2f getMouse(double var1, double var3) {
-        return new Vector2f((float)(var1 * (double)mc.getWindow().getScaleFactor() / 2.0), (float)(var3 * (double)mc.getWindow().getScaleFactor() / 2.0));
+    public Vector2f getMouse(double mouseX, double mouseY) {
+        return new Vector2f((float)(mouseX * (double)mc.getWindow().getScaleFactor() / 2.0), (float)(mouseY * (double)mc.getWindow().getScaleFactor() / 2.0));
     }
 
-    private void priv_loe() {
+    private void updateGuides() {
         boolean flag = !this.guidesV.isEmpty();
         boolean flag1 = !this.guidesH.isEmpty();
         this.guideVAlpha.update();
@@ -221,20 +221,20 @@ public class CommandListScreen extends Component implements IMinecraft {
         this.guideVPos.update();
         this.guideHPos.update();
         if (flag) {
-            float f = this.guidesV.get(0);
+            float toValue = this.guidesV.get(0);
             if (this.guideVAlpha.get() <= 0.01F) {
-                this.guideVPos.set((double)f);
+                this.guideVPos.set((double)toValue);
             } else {
-                this.guideVPos.run((double)f, 0.15, Easings.IOS, true);
+                this.guideVPos.run((double)toValue, 0.15, Easings.IOS, true);
             }
         }
 
         if (flag1) {
-            float f1 = this.guidesH.get(0);
+            float toValue = this.guidesH.get(0);
             if (this.guideHAlpha.get() <= 0.01F) {
-                this.guideHPos.set((double)f1);
+                this.guideHPos.set((double)toValue);
             } else {
-                this.guideHPos.run((double)f1, 0.15, Easings.IOS, true);
+                this.guideHPos.run((double)toValue, 0.15, Easings.IOS, true);
             }
         }
 
@@ -242,32 +242,32 @@ public class CommandListScreen extends Component implements IMinecraft {
         this.guideHAlpha.run(flag1 ? 1.0 : 0.0, 0.2, Easings.IOS, true);
     }
 
-    private void priv_yoe() {
-        float f = this.selected.targetPosition.x;
-        float f1 = this.selected.targetPosition.y;
-        float f2 = this.selected.size.x;
-        float f3 = this.selected.size.y;
-        float[] afloat = new float[]{f, f + f2 / 2.0F, f + f2};
-        float[] afloat1 = new float[]{f1, f1 + f3 / 2.0F, f1 + f3};
-        Float f4 = null;
+    private void applySnapping() {
+        float x = this.selected.targetPosition.x;
+        float y = this.selected.targetPosition.y;
+        float x2 = this.selected.size.x;
+        float y2 = this.selected.size.y;
+        float[] afloat = new float[]{x, x + x2 / 2.0F, x + x2};
+        float[] afloat1 = new float[]{y, y + y2 / 2.0F, y + y2};
+        Float x3 = null;
         float f5 = 5.0F;
         float f6 = 0.0F;
-        Float f7 = null;
+        Float y3 = null;
         float f8 = 5.0F;
         float f9 = 0.0F;
 
         for (Module module : this.modules) {
             for (Setting setting : module.getSettings()) {
-                if (setting instanceof PositionSetting positionsetting && positionsetting != this.selected && positionsetting.active) {
+                if (setting instanceof PositionSetting positionSetting && positionSetting != this.selected && positionSetting.active) {
                     float[] afloat2 = new float[]{
-                        positionsetting.position.x,
-                        positionsetting.position.x + positionsetting.size.x / 2.0F,
-                        positionsetting.position.x + positionsetting.size.x
+                        positionSetting.position.x,
+                        positionSetting.position.x + positionSetting.size.x / 2.0F,
+                        positionSetting.position.x + positionSetting.size.x
                     };
                     float[] afloat3 = new float[]{
-                        positionsetting.position.y,
-                        positionsetting.position.y + positionsetting.size.y / 2.0F,
-                        positionsetting.position.y + positionsetting.size.y
+                        positionSetting.position.y,
+                        positionSetting.position.y + positionSetting.size.y / 2.0F,
+                        positionSetting.position.y + positionSetting.size.y
                     };
 
                     for (float f10 : afloat2) {
@@ -275,7 +275,7 @@ public class CommandListScreen extends Component implements IMinecraft {
                             float f12 = Math.abs(f11 - f10);
                             if (f12 < f5) {
                                 f5 = f12;
-                                f4 = f + (f10 - f11);
+                                x3 = x + (f10 - f11);
                                 f6 = f10;
                             }
                         }
@@ -286,7 +286,7 @@ public class CommandListScreen extends Component implements IMinecraft {
                             float f15 = Math.abs(f14 - f13);
                             if (f15 < f8) {
                                 f8 = f15;
-                                f7 = f1 + (f13 - f14);
+                                y3 = y + (f13 - f14);
                                 f9 = f13;
                             }
                         }
@@ -296,19 +296,19 @@ public class CommandListScreen extends Component implements IMinecraft {
         }
 
         if (!this.selected.lockX) {
-            if (f4 != null) {
-                this.selected.targetPosition.x = f4;
+            if (x3 != null) {
+                this.selected.targetPosition.x = x3;
                 this.guidesV.add(f6);
             } else {
-                this.selected.targetPosition.x = (float)Math.round(f / 8.0F) * 8.0F;
+                this.selected.targetPosition.x = (float)Math.round(x / 8.0F) * 8.0F;
             }
         }
 
-        if (f7 != null) {
-            this.selected.targetPosition.y = f7;
+        if (y3 != null) {
+            this.selected.targetPosition.y = y3;
             this.guidesH.add(f9);
         } else {
-            this.selected.targetPosition.y = (float)Math.round(f1 / 8.0F) * 8.0F;
+            this.selected.targetPosition.y = (float)Math.round(y / 8.0F) * 8.0F;
         }
     }
 
@@ -316,66 +316,66 @@ public class CommandListScreen extends Component implements IMinecraft {
         return this.guidesV;
     }
 
-    private void priv_aof() {
-        int i = Client.get().moduleManager().size();
-        if (i != this.scannedModules) {
-            this.scannedModules = i;
+    private void refreshModules() {
+        int moduleManagerSize = Client.get().moduleManager().size();
+        if (moduleManagerSize != this.scannedModules) {
+            this.scannedModules = moduleManagerSize;
             this.draggable.clear();
 
             for (Module module : Client.get().moduleManager().values()) {
-                if (module.getSettings().stream().anyMatch(var0 -> var0 instanceof PositionSetting)) {
+                if (module.getSettings().stream().anyMatch(setting -> setting instanceof PositionSetting)) {
                     this.draggable.add(module);
                 }
             }
         }
 
-        for (Module module1 : this.draggable) {
-            if (!module1.isEnabled()) {
-                this.modules.remove(module1);
-            } else if (!this.modules.contains(module1)) {
-                this.modules.add(module1);
+        for (Module module : this.draggable) {
+            if (!module.isEnabled()) {
+                this.modules.remove(module);
+            } else if (!this.modules.contains(module)) {
+                this.modules.add(module);
             }
         }
     }
 
-    private void priv_noe(int var1, int var2, float var3) {
-        if (!(var3 <= 0.01F)) {
-            float f = this.guideVAlpha.get() * var3;
-            float f1 = this.guideHAlpha.get() * var3;
+    private void drawGuides(int halfFramebufferWidth, int halfFramebufferHeight, float gridAnim) {
+        if (!(gridAnim <= 0.01F)) {
+            float f = this.guideVAlpha.get() * gridAnim;
+            float f1 = this.guideHAlpha.get() * gridAnim;
             if (f > 0.01F) {
-                int i = ColorUtil.getColor(255, 120, 200, (int)(200.0F * f));
-                Unnamed_Ddm.Inner_fn.rect(this.guideVPos.get() - 0.3F, 0.0F, 0.6F, (float)var2, i);
+                int color = ColorUtil.getColor(255, 120, 200, (int)(200.0F * f));
+                Unnamed_Ddm.Inner_fn.rect(this.guideVPos.get() - 0.3F, 0.0F, 0.6F, (float)halfFramebufferHeight, color);
             }
 
             if (f1 > 0.01F) {
-                int j = ColorUtil.getColor(255, 120, 200, (int)(200.0F * f1));
-                Unnamed_Ddm.Inner_fn.rect(0.0F, this.guideHPos.get() - 0.3F, (float)var1, 0.6F, j);
+                int color = ColorUtil.getColor(255, 120, 200, (int)(200.0F * f1));
+                Unnamed_Ddm.Inner_fn.rect(0.0F, this.guideHPos.get() - 0.3F, (float)halfFramebufferWidth, 0.6F, color);
             }
         }
     }
 
     @Subscribe
-    public void onEvent(ScreenMouseClickEvent var1) {
-        if (var1.getKey() == 0 && var1.getScreen() instanceof ChatScreen) {
+    public void onEvent(ScreenMouseClickEvent screenMouseClickEvent) {
+        if (screenMouseClickEvent.getKey() == 0 && screenMouseClickEvent.getScreen() instanceof ChatScreen) {
             for (Module module : this.modules) {
                 for (Setting setting : module.getSettings()) {
                     if (setting instanceof PositionSetting) {
-                        PositionSetting positionsetting = (PositionSetting)setting;
-                        if (positionsetting.active) {
-                            Vector2f vector2f = positionsetting.position;
-                            Vector2f vector2f1 = positionsetting.size;
-                            Vector2f vector2f2 = this.getMouse((double)((float)var1.getMouseX()), (double)((float)var1.getMouseY()));
-                            double d0 = (double)vector2f2.x;
-                            double d1 = (double)vector2f2.y;
-                            if (!positionsetting.active) {
+                        PositionSetting selected = (PositionSetting)setting;
+                        if (selected.active) {
+                            Vector2f position = selected.position;
+                            Vector2f size = selected.size;
+                            Vector2f mouse = this.getMouse((double)((float)screenMouseClickEvent.getMouseX()), (double)((float)screenMouseClickEvent.getMouseY()));
+                            double x = (double)mouse.x;
+                            double y = (double)mouse.y;
+                            if (!selected.active) {
                                 return;
                             }
 
-                            if (!positionsetting.structure && isHover(d0, d1, (double)vector2f.x, (double)vector2f.y, (double)vector2f1.x, (double)vector2f1.y)
+                            if (!selected.structure && isHover(x, y, (double)position.x, (double)position.y, (double)size.x, (double)size.y)
                                 )
                              {
-                                this.selected = positionsetting;
-                                this.offset.set((double)vector2f.x - d0, (double)vector2f.y - d1);
+                                this.selected = selected;
+                                this.offset.set((double)position.x - x, (double)position.y - y);
                             }
                         }
                     }
@@ -385,15 +385,15 @@ public class CommandListScreen extends Component implements IMinecraft {
     }
 
     @Subscribe
-    public void onEvent(ScreenMouseReleaseEvent var1) {
+    public void onEvent(ScreenMouseReleaseEvent screenMouseReleaseEvent) {
         if (this.selected != null) {
-            PositionSetting positionsetting = this.selected;
+            PositionSetting selected = this.selected;
             this.script.cleanup().addTickStep(0, () -> {
-                positionsetting.targetPosition.set(positionsetting.position);
-                if (this.selected == positionsetting) {
+                selected.targetPosition.set(selected.position);
+                if (this.selected == selected) {
                     this.selected = null;
                 }
-            }, () -> positionsetting.animationX.isFinished() && positionsetting.animationY.isFinished());
+            }, () -> selected.animationX.isFinished() && selected.animationY.isFinished());
         }
     }
 
@@ -412,13 +412,13 @@ public class CommandListScreen extends Component implements IMinecraft {
         public boolean right;
         public boolean left;
 
-        public Line(float var1, float var2, CommandListScreen.Direction var3, boolean var4, boolean var5, boolean var6) {
-            this.position = var1;
-            this.distance = var2;
-            this.direction = var3;
-            this.center = var4;
-            this.right = var5;
-            this.left = var6;
+        public Line(float position, float distance, CommandListScreen.Direction direction, boolean center, boolean right, boolean left) {
+            this.position = position;
+            this.distance = distance;
+            this.direction = direction;
+            this.center = center;
+            this.right = right;
+            this.left = left;
         }
     }
 }

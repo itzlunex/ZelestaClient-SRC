@@ -22,8 +22,8 @@ import zelesta.topka.other.manager.event_impl.WorldLoadEvent;
 )
 @Environment(EnvType.CLIENT)
 public final class ServerAlerts extends Module {
-    private static final Pattern PATTERN = Pattern.compile("\\b(?:in combat|combat[ -]tagged|combat tag|tagged for combat|out of combat)\\b", 2);
-    private static final Pattern PATTERN_2 = Pattern.compile(
+    private static final Pattern PATTERN_6 = Pattern.compile("\\b(?:in combat|combat[ -]tagged|combat tag|tagged for combat|out of combat)\\b", 2);
+    private static final Pattern PATTERN_7 = Pattern.compile(
         "\\b(?:entered (?:a |the )?(?:claim|region)|left (?:a |the )?(?:claim|region)|(?:cannot|can't|may not) build|(?:land|area|region) is protected|claim alert)\\b",
         2
     );
@@ -31,35 +31,35 @@ public final class ServerAlerts extends Module {
     private final BooleanSetting combatTagMonitor = new BooleanSetting(this, "Combat Tag Monitor", true);
     private final BooleanSetting claimAlerts = new BooleanSetting(this, "Claim Alerts", true);
     private String text;
-    private long longValue;
+    private long lastTime71;
 
-    private void priv_zmx(String var1) {
-        long i = System.currentTimeMillis();
-        if (!var1.equals(this.text) || i - this.longValue >= 8000L) {
-            if (this.combatTagMonitor.getValue() && PATTERN.matcher(var1).find()) {
-                ModuleToast.show(ModuleToast.Kind.WARNING, "Combat status", var1);
+    private void handleMessage(String text) {
+        long now = System.currentTimeMillis();
+        if (!text.equals(this.text) || now - this.lastTime71 >= 8000L) {
+            if (this.combatTagMonitor.getValue() && PATTERN_6.matcher(text).find()) {
+                ModuleToast.show(ModuleToast.Kind.WARNING, "Combat status", text);
             } else {
-                if (!this.claimAlerts.getValue() || !PATTERN_2.matcher(var1).find()) {
+                if (!this.claimAlerts.getValue() || !PATTERN_7.matcher(text).find()) {
                     return;
                 }
 
-                ModuleToast.show(ModuleToast.Kind.INFO, "Claim status", var1);
+                ModuleToast.show(ModuleToast.Kind.INFO, "Claim status", text);
             }
 
-            this.longValue = i;
-            this.text = var1;
+            this.lastTime71 = now;
+            this.text = text;
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend() && var1.getPacket() instanceof GameMessageS2CPacket gamemessages2cpacket) {
-            String s = gamemessages2cpacket.content().getString().strip();
-            ClientWorld clientworld = mc.world;
-            if (clientworld != null && !s.isBlank()) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend() && packetEvent.getPacket() instanceof GameMessageS2CPacket gameMessageS2CPacket) {
+            String text = gameMessageS2CPacket.content().getString().strip();
+            ClientWorld world = mc.world;
+            if (world != null && !text.isBlank()) {
                 mc.execute(() -> {
-                    if (this.isEnabled() && mc.world == clientworld && (!this.donutSMPOnly.getValue() || FinderReport.onDonut())) {
-                        this.priv_zmx(s);
+                    if (this.isEnabled() && mc.world == world && (!this.donutSMPOnly.getValue() || FinderReport.onDonut())) {
+                        this.handleMessage(text);
                     }
                 });
             }
@@ -67,14 +67,14 @@ public final class ServerAlerts extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.text = null;
-        this.longValue = 0L;
+        this.lastTime71 = 0L;
     }
 
     @Override
     public void onDisable() {
         this.text = null;
-        this.longValue = 0L;
+        this.lastTime71 = 0L;
     }
 }

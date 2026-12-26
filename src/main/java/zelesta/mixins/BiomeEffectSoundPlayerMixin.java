@@ -21,9 +21,9 @@ public class BiomeEffectSoundPlayerMixin {
         )},
         require = 0
     )
-    private Vec3d spectator$ambientPos(Vec3d var1) {
-        Entity entity = BlockBreaker.getTarget();
-        return entity != null ? entity.getEntityPos() : var1;
+    private Vec3d spectator$ambientPos(Vec3d vec) {
+        Entity target = BlockBreaker.getTarget();
+        return target != null ? target.getEntityPos() : vec;
     }
 
     @ModifyExpressionValue(
@@ -35,8 +35,8 @@ public class BiomeEffectSoundPlayerMixin {
         require = 0
     )
     private double spectator$moodX(double var1) {
-        Entity entity = BlockBreaker.getTarget();
-        return entity != null ? entity.getX() : var1;
+        Entity target = BlockBreaker.getTarget();
+        return target != null ? target.getX() : var1;
     }
 
     @ModifyExpressionValue(
@@ -48,8 +48,8 @@ public class BiomeEffectSoundPlayerMixin {
         require = 0
     )
     private double spectator$moodY(double var1) {
-        Entity entity = BlockBreaker.getTarget();
-        return entity != null ? entity.getEyeY() : var1;
+        Entity target = BlockBreaker.getTarget();
+        return target != null ? target.getEyeY() : var1;
     }
 
     @ModifyExpressionValue(
@@ -61,7 +61,7 @@ public class BiomeEffectSoundPlayerMixin {
         require = 0
     )
     private double spectator$moodZ(double var1) {
-        Entity entity = BlockBreaker.getTarget();
-        return entity != null ? entity.getZ() : var1;
+        Entity target = BlockBreaker.getTarget();
+        return target != null ? target.getZ() : var1;
     }
 }

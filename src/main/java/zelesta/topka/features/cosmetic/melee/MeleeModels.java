@@ -20,53 +20,53 @@ public final class MeleeModels {
     private MeleeModels() {
     }
 
-    public static MeleeModel get(MeleeSkin var0) {
-        if (var0 == null) {
+    public static MeleeModel get(MeleeSkin meleeSkin) {
+        if (meleeSkin == null) {
             return null;
         } else {
-            MeleeModel meleemodel = MAP.get(var0.geometryKey);
-            if (meleemodel == null) {
-                preload(var0);
+            MeleeModel meleeModel = MAP.get(meleeSkin.geometryKey);
+            if (meleeModel == null) {
+                preload(meleeSkin);
             }
 
-            return meleemodel;
+            return meleeModel;
         }
     }
 
-    public static GeoModel preview(MeleeSkin var0) {
-        CompletableFuture completablefuture = MAP_2.computeIfAbsent(
-            var0.geometryKey,
-            var0x -> CompletableFuture.<GeoModel>supplyAsync(() -> GeoParser.parse(CosmeticResources.read("cosmetic/melee/" + var0x + ".geo.json")))
-                    .exceptionally(var1x -> {
-                        CosmeticResources.LOGGER.warn("Failed to load melee preview model {}", var0x, var1x);
+    public static GeoModel preview(MeleeSkin meleeSkin) {
+        CompletableFuture ifAbsent = MAP_2.computeIfAbsent(
+            meleeSkin.geometryKey,
+            text -> CompletableFuture.<GeoModel>supplyAsync(() -> GeoParser.parse(CosmeticResources.read("cosmetic/melee/" + text + ".geo.json")))
+                    .exceptionally(throwable -> {
+                        CosmeticResources.LOGGER.warn("Failed to load melee preview model {}", text, throwable);
                         return null;
                     })
         );
-        return completablefuture.isDone() ? (GeoModel)completablefuture.join() : null;
+        return ifAbsent.isDone() ? (GeoModel)ifAbsent.join() : null;
     }
 
-    private static void priv_bbr(MeleeSkin var0) {
-        String s = "cosmetic/melee/" + var0.geometryKey;
+    private static void loadModel(MeleeSkin meleeSkin) {
+        String s = "cosmetic/melee/" + meleeSkin.geometryKey;
 
         try {
-            MAP.put(var0.geometryKey, MeleeModel.bake(GeoParser.parse(CosmeticResources.read(s + ".geo.json")), CosmeticResources.read(s + ".anim.json")));
-        } catch (RuntimeException var6) {
-            SET_2.add(var0.geometryKey);
-            CosmeticResources.LOGGER.warn("Failed to load melee skin model {}", var0.geometryKey, var6);
+            MAP.put(meleeSkin.geometryKey, MeleeModel.bake(GeoParser.parse(CosmeticResources.read(s + ".geo.json")), CosmeticResources.read(s + ".anim.json")));
+        } catch (RuntimeException runtimeException) {
+            SET_2.add(meleeSkin.geometryKey);
+            CosmeticResources.LOGGER.warn("Failed to load melee skin model {}", meleeSkin.geometryKey, runtimeException);
         } finally {
-            SET.remove(var0.geometryKey);
+            SET.remove(meleeSkin.geometryKey);
         }
     }
 
-    public static void preload(MeleeSkin var0) {
-        if (!MAP.containsKey(var0.geometryKey) && !SET_2.contains(var0.geometryKey) && SET.add(var0.geometryKey)) {
-            Thread thread = new Thread(() -> priv_bbr(var0), "zelesta-melee-loader");
+    public static void preload(MeleeSkin meleeSkin) {
+        if (!MAP.containsKey(meleeSkin.geometryKey) && !SET_2.contains(meleeSkin.geometryKey) && SET.add(meleeSkin.geometryKey)) {
+            Thread thread = new Thread(() -> loadModel(meleeSkin), "zelesta-melee-loader");
             thread.setDaemon(true);
             thread.start();
         }
     }
 
-    public static void retainOnly(MeleeSkin var0) {
-        MAP.keySet().removeIf(var1 -> var0 == null || !var1.equals(var0.geometryKey));
+    public static void retainOnly(MeleeSkin meleeSkin) {
+        MAP.keySet().removeIf(text -> meleeSkin == null || !text.equals(meleeSkin.geometryKey));
     }
 }

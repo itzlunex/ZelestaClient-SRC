@@ -29,133 +29,133 @@ import org.lwjgl.system.MemoryStack;
 @Environment(EnvType.CLIENT)
 public class MotionBlurPipeline {
     private static final int INT_VALUE = 80;
-    private static final RenderPipeline RENDER_PIPELINE = priv_bsh("motion_blur_camera", "DepthSampler");
-    private static final RenderPipeline RENDER_PIPELINE_2 = priv_bsh("motion_blur_blend", "HistorySampler");
-    private GpuBuffer gpuBuffer;
-    private GpuBuffer gpuBuffer2;
-    private GpuTexture gpuTexture;
-    private GpuTextureView gpuTextureView;
-    private GpuTexture gpuTexture2;
-    private GpuTextureView gpuTextureView2;
-    private int intValue;
-    private int intValue2;
+    private static final RenderPipeline PIPELINE = createPipeline("motion_blur_camera", "DepthSampler");
+    private static final RenderPipeline PIPELINE_2 = createPipeline("motion_blur_blend", "HistorySampler");
+    private GpuBuffer buffer;
+    private GpuBuffer buffer2;
+    private GpuTexture texture;
+    private GpuTextureView textureView;
+    private GpuTexture texture2;
+    private GpuTextureView textureView2;
+    private int textureWidth;
+    private int textureHeight;
     private boolean flag;
 
-    public void drawCamera(Matrix4f var1, float var2) {
-        Framebuffer framebuffer = this.priv_tsh();
-        if (framebuffer != null && framebuffer.getDepthAttachmentView() != null) {
+    public void drawCamera(Matrix4f matrix, float var2) {
+        Framebuffer outputFramebuffer = this.outputFramebuffer();
+        if (outputFramebuffer != null && outputFramebuffer.getDepthAttachmentView() != null) {
             this.flag = false;
-            this.priv_hsh(framebuffer, RENDER_PIPELINE, "DepthSampler", framebuffer.getDepthAttachmentView(), FilterMode.NEAREST, var1, var2);
+            this.drawPass(outputFramebuffer, PIPELINE, "DepthSampler", outputFramebuffer.getDepthAttachmentView(), FilterMode.NEAREST, matrix, var2);
         }
     }
 
-    private void priv_hsh(Framebuffer var1, RenderPipeline var2, String var3, GpuTextureView var4, FilterMode var5, Matrix4f var6, float var7) {
-        CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-        commandencoder.copyTextureToTexture(var1.getColorAttachment(), this.gpuTexture, 0, 0, 0, 0, 0, this.intValue, this.intValue2);
-        MemoryStack memorystack = MemoryStack.stackPush();
+    private void drawPass(Framebuffer outputFramebuffer, RenderPipeline pipeline, String text, GpuTextureView textureView, FilterMode nearest, Matrix4f matrix, float var7) {
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        commandEncoder.copyTextureToTexture(outputFramebuffer.getColorAttachment(), this.texture, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
+        MemoryStack memoryStack = MemoryStack.stackPush();
 
         try {
-            ByteBuffer bytebuffer = Std140Builder.onStack(memorystack, 80).putMat4f(var6).putVec4(var7, 0.0F, 0.0F, 0.0F).get();
-            commandencoder.writeToBuffer(this.gpuBuffer.slice(), bytebuffer);
-        } catch (Throwable var15) {
-            if (memorystack != null) {
+            ByteBuffer buffer = Std140Builder.onStack(memoryStack, 80).putMat4f(matrix).putVec4(var7, 0.0F, 0.0F, 0.0F).get();
+            commandEncoder.writeToBuffer(this.buffer.slice(), buffer);
+        } catch (Throwable throwable) {
+            if (memoryStack != null) {
                 try {
-                    memorystack.close();
-                } catch (Throwable var13) {
-                    var15.addSuppressed(var13);
+                    memoryStack.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var15;
+            throw throwable;
         }
 
-        if (memorystack != null) {
-            memorystack.close();
+        if (memoryStack != null) {
+            memoryStack.close();
         }
 
-        RenderPass renderpass = commandencoder.createRenderPass(() -> "client:motion_blur_pass", var1.getColorAttachmentView(), OptionalInt.empty());
+        RenderPass renderPass = commandEncoder.createRenderPass(() -> "client:motion_blur_pass", outputFramebuffer.getColorAttachmentView(), OptionalInt.empty());
 
         try {
-            renderpass.setPipeline(var2);
-            renderpass.setVertexBuffer(0, this.gpuBuffer2);
-            renderpass.bindTexture("SceneSampler", this.gpuTextureView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
-            renderpass.bindTexture(var3, var4, RenderSystem.getSamplerCache().get(var5));
-            renderpass.setUniform("MotionBlurData", this.gpuBuffer);
-            renderpass.draw(0, 6);
-        } catch (Throwable var14) {
-            if (renderpass != null) {
+            renderPass.setPipeline(pipeline);
+            renderPass.setVertexBuffer(0, this.buffer2);
+            renderPass.bindTexture("SceneSampler", this.textureView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
+            renderPass.bindTexture(text, textureView, RenderSystem.getSamplerCache().get(nearest));
+            renderPass.setUniform("MotionBlurData", this.buffer);
+            renderPass.draw(0, 6);
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var12) {
-                    var14.addSuppressed(var12);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var14;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 
     public void drawBlend(float var1) {
-        Framebuffer framebuffer = this.priv_tsh();
-        if (framebuffer != null) {
-            this.priv_csh();
+        Framebuffer outputFramebuffer = this.outputFramebuffer();
+        if (outputFramebuffer != null) {
+            this.ensureTextures();
             if (this.flag && var1 > 0.0F) {
-                this.priv_hsh(framebuffer, RENDER_PIPELINE_2, "HistorySampler", this.gpuTextureView2, FilterMode.NEAREST, new Matrix4f(), var1);
+                this.drawPass(outputFramebuffer, PIPELINE_2, "HistorySampler", this.textureView2, FilterMode.NEAREST, new Matrix4f(), var1);
             }
 
             RenderSystem.getDevice()
                 .createCommandEncoder()
-                .copyTextureToTexture(framebuffer.getColorAttachment(), this.gpuTexture2, 0, 0, 0, 0, 0, this.intValue, this.intValue2);
+                .copyTextureToTexture(outputFramebuffer.getColorAttachment(), this.texture2, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
             this.flag = true;
         }
     }
 
-    private void priv_csh() {
-        if (this.gpuTexture2 == null) {
-            this.gpuTexture2 = this.priv_jsh("client:motion_blur_history");
-            this.gpuTextureView2 = RenderSystem.getDevice().createTextureView(this.gpuTexture2);
+    private void ensureTextures() {
+        if (this.texture2 == null) {
+            this.texture2 = this.createTexture("client:motion_blur_history");
+            this.textureView2 = RenderSystem.getDevice().createTextureView(this.texture2);
             this.flag = false;
         }
     }
 
-    private void priv_ksh() {
-        if (this.gpuTextureView != null) {
-            this.gpuTextureView.close();
+    private void closeTextures() {
+        if (this.textureView != null) {
+            this.textureView.close();
         }
 
-        if (this.gpuTexture != null) {
-            this.gpuTexture.close();
+        if (this.texture != null) {
+            this.texture.close();
         }
 
-        if (this.gpuTextureView2 != null) {
-            this.gpuTextureView2.close();
+        if (this.textureView2 != null) {
+            this.textureView2.close();
         }
 
-        if (this.gpuTexture2 != null) {
-            this.gpuTexture2.close();
+        if (this.texture2 != null) {
+            this.texture2.close();
         }
 
-        this.gpuTextureView = null;
-        this.gpuTexture = null;
-        this.gpuTextureView2 = null;
-        this.gpuTexture2 = null;
+        this.textureView = null;
+        this.texture = null;
+        this.textureView2 = null;
+        this.texture2 = null;
         this.flag = false;
     }
 
-    private static RenderPipeline priv_bsh(String var0, String var1) {
+    private static RenderPipeline createPipeline(String text, String text2) {
         return RenderPipelines.register(
             RenderPipeline.builder(new Snippet[0])
-                .withLocation(Identifier.of("client", "pipeline/" + var0))
+                .withLocation(Identifier.of("client", "pipeline/" + text))
                 .withVertexShader(Identifier.of("client", "core/motion_blur"))
-                .withFragmentShader(Identifier.of("client", "core/" + var0))
+                .withFragmentShader(Identifier.of("client", "core/" + text))
                 .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
                 .withUniform("MotionBlurData", UniformType.UNIFORM_BUFFER)
                 .withSampler("SceneSampler")
-                .withSampler(var1)
+                .withSampler(text2)
                 .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
                 .withDepthWrite(false)
                 .withCull(false)
@@ -163,44 +163,44 @@ public class MotionBlurPipeline {
         );
     }
 
-    private Framebuffer priv_tsh() {
+    private Framebuffer outputFramebuffer() {
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
         if (framebuffer != null && framebuffer.getColorAttachment() != null && framebuffer.textureWidth > 0 && framebuffer.textureHeight > 0) {
-            if (framebuffer.textureWidth != this.intValue || framebuffer.textureHeight != this.intValue2) {
-                this.priv_ksh();
-                this.intValue = framebuffer.textureWidth;
-                this.intValue2 = framebuffer.textureHeight;
+            if (framebuffer.textureWidth != this.textureWidth || framebuffer.textureHeight != this.textureHeight) {
+                this.closeTextures();
+                this.textureWidth = framebuffer.textureWidth;
+                this.textureHeight = framebuffer.textureHeight;
             }
 
-            if (this.gpuBuffer == null) {
-                this.gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:motion_blur_uniform", 136, 80L);
+            if (this.buffer == null) {
+                this.buffer = RenderSystem.getDevice().createBuffer(() -> "client:motion_blur_uniform", 136, 80L);
             }
 
-            if (this.gpuBuffer2 == null) {
-                MemoryStack memorystack = MemoryStack.stackPush();
+            if (this.buffer2 == null) {
+                MemoryStack memoryStack = MemoryStack.stackPush();
 
                 try {
-                    this.gpuBuffer2 = RenderSystem.getDevice().createBuffer(() -> "client:motion_blur_vertex", 32, memorystack.calloc(4));
-                } catch (Throwable var6) {
-                    if (memorystack != null) {
+                    this.buffer2 = RenderSystem.getDevice().createBuffer(() -> "client:motion_blur_vertex", 32, memoryStack.calloc(4));
+                } catch (Throwable throwable) {
+                    if (memoryStack != null) {
                         try {
-                            memorystack.close();
-                        } catch (Throwable var5) {
-                            var6.addSuppressed(var5);
+                            memoryStack.close();
+                        } catch (Throwable throwable2) {
+                            throwable.addSuppressed(throwable2);
                         }
                     }
 
-                    throw var6;
+                    throw throwable;
                 }
 
-                if (memorystack != null) {
-                    memorystack.close();
+                if (memoryStack != null) {
+                    memoryStack.close();
                 }
             }
 
-            if (this.gpuTexture == null) {
-                this.gpuTexture = this.priv_jsh("client:motion_blur_scene");
-                this.gpuTextureView = RenderSystem.getDevice().createTextureView(this.gpuTexture);
+            if (this.texture == null) {
+                this.texture = this.createTexture("client:motion_blur_scene");
+                this.textureView = RenderSystem.getDevice().createTextureView(this.texture);
             }
 
             Batch2D.flushPending();
@@ -210,23 +210,23 @@ public class MotionBlurPipeline {
         }
     }
 
-    private GpuTexture priv_jsh(String var1) {
-        return RenderSystem.getDevice().createTexture(() -> var1, 5, TextureFormat.RGBA8, this.intValue, this.intValue2, 1, 1);
+    private GpuTexture createTexture(String text) {
+        return RenderSystem.getDevice().createTexture(() -> text, 5, TextureFormat.RGBA8, this.textureWidth, this.textureHeight, 1, 1);
     }
 
     public void close() {
-        this.priv_ksh();
-        if (this.gpuBuffer != null) {
-            this.gpuBuffer.close();
+        this.closeTextures();
+        if (this.buffer != null) {
+            this.buffer.close();
         }
 
-        if (this.gpuBuffer2 != null) {
-            this.gpuBuffer2.close();
+        if (this.buffer2 != null) {
+            this.buffer2.close();
         }
 
-        this.gpuBuffer = null;
-        this.gpuBuffer2 = null;
-        this.intValue = 0;
-        this.intValue2 = 0;
+        this.buffer = null;
+        this.buffer2 = null;
+        this.textureWidth = 0;
+        this.textureHeight = 0;
     }
 }

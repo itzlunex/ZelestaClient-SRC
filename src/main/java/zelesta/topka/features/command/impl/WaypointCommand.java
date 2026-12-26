@@ -19,24 +19,24 @@ public class WaypointCommand extends Command implements IMinecraft {
     }
 
     @Override
-    public void execute(String[] var1) {
-        if (var1.length == 0) {
-            this.priv_jbi();
+    public void execute(String[] texts) {
+        if (texts.length == 0) {
+            this.sendUsage();
         } else {
-            String s = var1[0].toLowerCase();
+            String s = texts[0].toLowerCase();
             switch (s) {
                 case "add":
-                    if (var1.length < 2) {
+                    if (texts.length < 2) {
                         ChatUtil.addChatMessage("§7Usage: §f.way add <name> [x y z]");
                         return;
                     }
 
-                    String s11 = var1[1];
-                    Vec3d vec3d;
-                    if (var1.length >= 5) {
+                    String name = texts[1];
+                    Vec3d entityPos;
+                    if (texts.length >= 5) {
                         try {
-                            vec3d = new Vec3d(Double.parseDouble(var1[2]), Double.parseDouble(var1[3]), Double.parseDouble(var1[4]));
-                        } catch (NumberFormatException var33) {
+                            entityPos = new Vec3d(Double.parseDouble(texts[2]), Double.parseDouble(texts[3]), Double.parseDouble(texts[4]));
+                        } catch (NumberFormatException numberFormatException) {
                             ChatUtil.addChatMessage("§cError: invalid coordinates");
                             return;
                         }
@@ -46,53 +46,53 @@ public class WaypointCommand extends Command implements IMinecraft {
                             return;
                         }
 
-                        vec3d = mc.player.getEntityPos();
+                        entityPos = mc.player.getEntityPos();
                     }
 
-                    String s1 = mc.getCurrentServerEntry() == null ? "" : mc.getCurrentServerEntry().address;
-                    String s2 = mc.world == null ? "" : mc.world.getRegistryKey().getValue().toString();
-                    boolean flag = Unnamed_Abg.put(s11, vec3d, ColorUtil.getClientColor1(1), s1, s2);
+                    String address = mc.getCurrentServerEntry() == null ? "" : mc.getCurrentServerEntry().address;
+                    String registryKey = mc.world == null ? "" : mc.world.getRegistryKey().getValue().toString();
+                    boolean flag = Unnamed_Abg.put(name, entityPos, ColorUtil.getClientColor1(1), address, registryKey);
                     String s12 = flag ? "§aWaypoint updated: §f" : "§aWaypoint added: §f";
-                    int j2 = (int)vec3d.x;
-                    int k2 = (int)vec3d.y;
-                    int k = (int)vec3d.z;
-                    ChatUtil.addChatMessage(s12 + s11 + " §7(" + j2 + ", " + k2 + ", " + k + ")");
+                    int x = (int)entityPos.x;
+                    int y = (int)entityPos.y;
+                    int z = (int)entityPos.z;
+                    ChatUtil.addChatMessage(s12 + name + " §7(" + x + ", " + y + ", " + z + ")");
                     break;
                 case "color":
-                    if (var1.length < 3) {
+                    if (texts.length < 3) {
                         ChatUtil.addChatMessage("§7Usage: §f.way color <name> <rrggbb>");
                         return;
                     }
 
-                    int i2;
+                    int color;
                     try {
-                        i2 = 0xFF000000 | Integer.parseInt(var1[2].replace("#", ""), 16);
-                    } catch (NumberFormatException var32) {
+                        color = 0xFF000000 | Integer.parseInt(texts[2].replace("#", ""), 16);
+                    } catch (NumberFormatException numberFormatException) {
                         ChatUtil.addChatMessage("§cError: invalid color, expected hex like §fff7c4d");
                         return;
                     }
 
-                    if (Unnamed_Abg.setColor(var1[1], i2)) {
-                        String s4 = var1[1];
+                    if (Unnamed_Abg.setColor(texts[1], color)) {
+                        String s4 = texts[1];
                         ChatUtil.addChatMessage("§aWaypoint color updated: §f" + s4);
                     } else {
-                        String s5 = var1[1];
+                        String s5 = texts[1];
                         ChatUtil.addChatMessage("§cWaypoint not found: §f" + s5);
                     }
                     break;
                 case "delete":
                 case "del":
                 case "remove":
-                    if (var1.length < 2) {
+                    if (texts.length < 2) {
                         ChatUtil.addChatMessage("§7Usage: §f.way delete <name>");
                         return;
                     }
 
-                    if (Unnamed_Abg.remove(var1[1])) {
-                        String s6 = var1[1];
+                    if (Unnamed_Abg.remove(texts[1])) {
+                        String s6 = texts[1];
                         ChatUtil.addChatMessage("§aWaypoint removed: §f" + s6);
                     } else {
-                        String s7 = var1[1];
+                        String s7 = texts[1];
                         ChatUtil.addChatMessage("§cWaypoint not found: §f" + s7);
                     }
                     break;
@@ -110,41 +110,41 @@ public class WaypointCommand extends Command implements IMinecraft {
                     int l = Unnamed_Abg.size();
                     ChatUtil.addChatMessage("§7Waypoints (§f" + l + "§7):");
 
-                    for (Unnamed_Abg.All unnamed_abg$all : Unnamed_Abg.all()) {
-                        String s13 = unnamed_abg$all.name();
-                        int l2 = (int)unnamed_abg$all.pos().x;
-                        int i3 = (int)unnamed_abg$all.pos().y;
-                        int j3 = (int)unnamed_abg$all.pos().z;
+                    for (Unnamed_Abg.All all : Unnamed_Abg.all()) {
+                        String s13 = all.name();
+                        int x2 = (int)all.pos().x;
+                        int y2 = (int)all.pos().y;
+                        int z2 = (int)all.pos().z;
                         String s14;
-                        if (unnamed_abg$all.server().isEmpty()) {
+                        if (all.server().isEmpty()) {
                             s14 = "";
                         } else {
-                            String s8 = unnamed_abg$all.server();
+                            String s8 = all.server();
                             s14 = " §7(§f" + s8 + "§7)";
                         }
 
-                        ChatUtil.addChatMessage("§8• §f" + s13 + " §7— §f" + l2 + ", " + i3 + ", " + j3 + s14);
+                        ChatUtil.addChatMessage("§8• §f" + s13 + " §7— §f" + x2 + ", " + y2 + ", " + z2 + s14);
                     }
                     break;
                 default:
-                    this.priv_jbi();
+                    this.sendUsage();
             }
         }
     }
 
     @Override
-    public List<String> getSuggestions(String var1) {
-        String s = var1.toLowerCase();
+    public List<String> getSuggestions(String text) {
+        String s = text.toLowerCase();
         if (!s.startsWith("delete ") && !s.startsWith("del ") && !s.startsWith("remove ")) {
-            return Stream.of("add", "color", "delete", "clear", "list").filter(var1x -> var1x.startsWith(s)).toList();
+            return Stream.of("add", "color", "delete", "clear", "list").filter(text2 -> text2.startsWith(s)).toList();
         } else {
             String s1 = s.substring(0, s.indexOf(32));
             String s2 = s.substring(s1.length() + 1);
-            return Unnamed_Abg.names().stream().filter(var1x -> var1x.toLowerCase().startsWith(s2)).map(var1x -> s1 + " " + var1x).toList();
+            return Unnamed_Abg.names().stream().filter(text2 -> text2.toLowerCase().startsWith(s2)).map(text2 -> s1 + " " + text2).toList();
         }
     }
 
-    private void priv_jbi() {
+    private void sendUsage() {
         ChatUtil.addChatMessage(
             "§7.way §fadd §7<name> [x y z] §8| §7.way §fcolor §7<name> <hex> §8| §7.way §fdelete §7<name> §8| §7.way §fclear §8| §7.way §flist"
         );

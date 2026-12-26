@@ -23,14 +23,14 @@ public class TitleScreenMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onInit(CallbackInfo var1) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.getWindow() != null) {
-            long i = minecraftclient.getWindow().getHandle();
-            if (i != 0L) {
-                GLFW.glfwShowWindow(i);
-                GLFW.glfwFocusWindow(i);
-                DarkTitleBar.enableImmersiveDarkMode(i);
+    private void onInit(CallbackInfo ci) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.getWindow() != null) {
+            long handle = client.getWindow().getHandle();
+            if (handle != 0L) {
+                GLFW.glfwShowWindow(handle);
+                GLFW.glfwFocusWindow(handle);
+                DarkTitleBar.enableImmersiveDarkMode(handle);
             }
         }
 
@@ -40,8 +40,8 @@ public class TitleScreenMixin {
             || Client.get().moduleManager() == null
             || Client.get().moduleManager().get(Panic.class) == null
             || !Client.get().moduleManager().get(Panic.class).isEnabled()) {
-            var1.cancel();
-            minecraftclient.setScreen(new MainMenuScreen());
+            ci.cancel();
+            client.setScreen(new MainMenuScreen());
         }
     }
 
@@ -50,7 +50,7 @@ public class TitleScreenMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onRender(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void onRender(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if (!MainMenuScreen.shouldAllowVanillaTitleScreen()
             && (
                 Client.get() == null
@@ -58,7 +58,7 @@ public class TitleScreenMixin {
                     || Client.get().moduleManager().get(Panic.class) == null
                     || !Client.get().moduleManager().get(Panic.class).isEnabled()
             )) {
-            var5.cancel();
+            ci.cancel();
             MinecraftClient.getInstance().setScreen(new MainMenuScreen());
         }
     }
@@ -67,7 +67,7 @@ public class TitleScreenMixin {
         method = {"removed"},
         at = {@At("HEAD")}
     )
-    private void onRemoved(CallbackInfo var1) {
+    private void onRemoved(CallbackInfo ci) {
         MainMenuScreen.deactivateVanillaTitleScreen();
     }
 }

@@ -7,8 +7,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class HudBooleanSetting extends HudSetting<Boolean> {
-    public HudBooleanSetting(String var1, boolean var2) {
-        super(var1, var2);
+    public HudBooleanSetting(String text, boolean defaultValue) {
+        super(text, defaultValue);
     }
 
     public boolean isOn() {
@@ -16,9 +16,9 @@ public class HudBooleanSetting extends HudSetting<Boolean> {
     }
 
     @Override
-    public void fromJson(JsonElement var1) {
-        if (var1.isJsonPrimitive() && var1.getAsJsonPrimitive().isBoolean()) {
-            this.setter(Boolean.valueOf(var1.getAsBoolean()));
+    public void fromJson(JsonElement jsonElement) {
+        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isBoolean()) {
+            this.setter(Boolean.valueOf(jsonElement.getAsBoolean()));
         }
     }
 

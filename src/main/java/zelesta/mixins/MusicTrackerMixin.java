@@ -19,10 +19,10 @@ public class MusicTrackerMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$silenceBoot(CallbackInfo var1) {
+    private void zelesta$silenceBoot(CallbackInfo ci) {
         if (BootManager.holdsMusic(MinecraftClient.getInstance())) {
             ((MusicTracker)(Object)this).stop();
-            var1.cancel();
+            ci.cancel();
         }
     }
 }

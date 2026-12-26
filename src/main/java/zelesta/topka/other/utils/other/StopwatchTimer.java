@@ -20,12 +20,12 @@ public class StopwatchTimer {
         return System.currentTimeMillis() - this.lastMS;
     }
 
-    public void setTime(long var1) {
-        this.lastMS = var1;
+    public void setTime(long time) {
+        this.lastMS = time;
     }
 
-    public boolean finished(double var1) {
-        return (double)System.currentTimeMillis() - var1 >= (double)this.startTime;
+    public boolean finished(double fireworkDelay) {
+        return (double)System.currentTimeMillis() - fireworkDelay >= (double)this.startTime;
     }
 
     public boolean isRunning() {
@@ -53,15 +53,15 @@ public class StopwatchTimer {
         return System.currentTimeMillis() - this.lastMS > var1;
     }
 
-    public void setLastMS(long var1) {
-        this.lastMS = System.currentTimeMillis() + var1;
+    public void setLastMS(long lastMS) {
+        this.lastMS = System.currentTimeMillis() + lastMS;
     }
 
     public long getLastMS() {
         return this.lastMS;
     }
 
-    public boolean isReached(long var1) {
-        return System.currentTimeMillis() - this.lastMS > var1;
+    public boolean isReached(long cooldownAfterPop) {
+        return System.currentTimeMillis() - this.lastMS > cooldownAfterPop;
     }
 }

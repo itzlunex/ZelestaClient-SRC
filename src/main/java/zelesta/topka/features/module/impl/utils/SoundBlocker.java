@@ -76,7 +76,7 @@ public class SoundBlocker extends Module {
         BooleanSetting.of("Minecart", false),
         BooleanSetting.of("UI Clicks", false)
     );
-    private static final List<String[]> LIST = List.of(
+    private static final List<String[]> LIST_3 = List.of(
         new String[]{"Splash potion", "splash_potion"},
         new String[]{"Lingering potion", "lingering_potion"},
         new String[]{"XP orb", "experience_orb", "player.levelup"},
@@ -108,31 +108,31 @@ public class SoundBlocker extends Module {
         new String[]{"Minecart", "minecart"},
         new String[]{"UI Clicks", "ui.button.click"}
     );
-    private static final int INT_VALUE = 10;
-    private int intValue;
+    private static final int INT_VALUE_213 = 10;
+    private int intValue129;
     private String text = "";
 
     public static SoundBlocker get() {
         return Client.get() != null && Client.get().moduleManager() != null ? Modules.get(SoundBlocker.class) : null;
     }
 
-    private boolean priv_pmx(SoundCategory var1, String var2) {
-        return this.priv_wmx(var1) || this.priv_lmx(var2);
+    private boolean isBlocked(SoundCategory category, String path) {
+        return this.isCategoryBlocked(category) || this.isPathBlocked(path);
     }
 
-    public static boolean shouldMute(SoundInstance var0) {
-        SoundBlocker soundblocker = get();
-        return soundblocker != null
-            && soundblocker.isEnabled()
-            && soundblocker.groupAction.is("Mute")
-            && soundblocker.priv_pmx(var0.getCategory(), var0.getId().getPath());
+    public static boolean shouldMute(SoundInstance soundInstance) {
+        SoundBlocker soundBlocker = get();
+        return soundBlocker != null
+            && soundBlocker.isEnabled()
+            && soundBlocker.groupAction.is("Mute")
+            && soundBlocker.isBlocked(soundInstance.getCategory(), soundInstance.getId().getPath());
     }
 
-    private boolean priv_wmx(SoundCategory var1) {
-        if (var1 == null) {
+    private boolean isCategoryBlocked(SoundCategory category) {
+        if (category == null) {
             return false;
         } else {
-            return switch (var1) {
+            return switch (category) {
                 case MUSIC -> this.categories.getValue("Music");
                 case RECORDS -> this.categories.getValue("Records");
                 case WEATHER -> this.categories.getValue("Weather");
@@ -148,16 +148,16 @@ public class SoundBlocker extends Module {
         }
     }
 
-    private static void priv_fmx() {
+    private static void refreshVolumes() {
         ((SoundManagerAccessor)mc.getSoundManager()).getSoundSystem().refreshSoundVolumes(SoundCategory.MASTER);
     }
 
-    private boolean priv_lmx(String var1) {
-        if (var1 != null && !var1.isEmpty()) {
-            for (String[] astring : LIST) {
+    private boolean isPathBlocked(String path) {
+        if (path != null && !path.isEmpty()) {
+            for (String[] astring : LIST_3) {
                 if (this.soundGroups.getValue(astring[0])) {
                     for (int i = 1; i < astring.length; i++) {
-                        if (var1.contains(astring[i])) {
+                        if (path.contains(astring[i])) {
                             return true;
                         }
                     }
@@ -171,23 +171,23 @@ public class SoundBlocker extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        if (--this.intValue <= 0) {
-            this.intValue = 10;
-            String s = this.groupAction.getValue() + this.dampenVolume.getValue() + this.categories.getNames() + "/" + this.soundGroups.getNames();
-            if (!s.equals(this.text)) {
-                this.text = s;
-                priv_fmx();
+    public void onTick(TickEvent tickEvent) {
+        if (--this.intValue129 <= 0) {
+            this.intValue129 = 10;
+            String text = this.groupAction.getValue() + this.dampenVolume.getValue() + this.categories.getNames() + "/" + this.soundGroups.getNames();
+            if (!text.equals(this.text)) {
+                this.text = text;
+                refreshVolumes();
             }
         }
     }
 
-    public static float scaleVolume(SoundInstance var0, float var1) {
-        SoundBlocker soundblocker = get();
-        if (!(var1 <= 0.0F) && soundblocker != null && soundblocker.isEnabled() && soundblocker.priv_pmx(var0.getCategory(), var0.getId().getPath())
+    public static float scaleVolume(SoundInstance soundInstance, float var1) {
+        SoundBlocker soundBlocker = get();
+        if (!(var1 <= 0.0F) && soundBlocker != null && soundBlocker.isEnabled() && soundBlocker.isBlocked(soundInstance.getCategory(), soundInstance.getId().getPath())
             )
          {
-            return soundblocker.groupAction.is("Mute") ? 0.0F : var1 * soundblocker.dampenVolume.getValue();
+            return soundBlocker.groupAction.is("Mute") ? 0.0F : var1 * soundBlocker.dampenVolume.getValue();
         } else {
             return var1;
         }
@@ -196,13 +196,13 @@ public class SoundBlocker extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        priv_fmx();
+        refreshVolumes();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.intValue = 0;
+        this.intValue129 = 0;
         this.text = "";
     }
 }

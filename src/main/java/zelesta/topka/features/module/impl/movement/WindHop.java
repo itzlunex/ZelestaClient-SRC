@@ -37,65 +37,65 @@ public class WindHop extends Module {
     public final BooleanSetting jumpPrediction = new BooleanSetting(this, "Jump prediction", true).setVisible(() -> this.mode.is("Jump boost"));
     public final BindSetting throwKey = new BindSetting(this, "Throw bind").setVisible(() -> this.mode.is("Manual"));
     public final NumberSetting cooldown = new NumberSetting(this, "Cooldown", 1.0F, 0.2F, 5.0F, 0.1F);
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
-    private final CooldownTimer cooldownTimer2 = new CooldownTimer();
-    private boolean flag;
-    private int intValue;
-    private int intValue2;
-    private int intValue3;
-    private boolean flag2;
+    private final CooldownTimer cooldownTimer19 = new CooldownTimer();
+    private final CooldownTimer cooldownTimer20 = new CooldownTimer();
+    private boolean flag92;
+    private int intValue74;
+    private int intValue75;
+    private int intValue76;
+    private boolean flag93;
 
     public static WindHop get() {
         return Modules.get(WindHop.class);
     }
 
     @Subscribe
-    public void onJump(JumpEvent var1) {
+    public void onJump(JumpEvent jumpEvent) {
         if (this.mode.is("Jump boost") && mc.player != null) {
-            this.priv_rfz();
+            this.resetState();
             if (this.jumpPrediction.getValue()) {
-                this.intValue2 = 1 + (int)(Math.random() * 3.0);
-            } else if (this.priv_xfz() != -1) {
-                this.priv_sfz(mc.player.getYaw());
-                this.flag = true;
+                this.intValue75 = 1 + (int)(Math.random() * 3.0);
+            } else if (this.findWindChargeSlot() != -1) {
+                this.useWindCharge(mc.player.getYaw());
+                this.flag92 = true;
             }
         }
     }
 
-    private void priv_sfz(float var1) {
-        int i = this.priv_xfz();
-        if (i != -1) {
-            int j = mc.player.getInventory().getSelectedSlot();
-            if (i != j) {
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
+    private void useWindCharge(float yaw) {
+        int windChargeSlot = this.findWindChargeSlot();
+        if (windChargeSlot != -1) {
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            if (windChargeSlot != selectedSlot) {
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(windChargeSlot));
             }
 
             float f = 78.0F + (float)(Math.random() * 12.0);
-            InventoryUtil.sendSequencedPacket(var2x -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, var2x, var1, f));
-            if (i != j) {
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(j));
+            InventoryUtil.sendSequencedPacket(var2x -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, var2x, yaw, f));
+            if (windChargeSlot != selectedSlot) {
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
             }
 
-            this.cooldownTimer.reset();
+            this.cooldownTimer19.reset();
         }
     }
 
-    private void priv_zfz() {
-        if (this.flag2) {
-            this.intValue3++;
+    private void tickRotation() {
+        if (this.flag93) {
+            this.intValue76++;
             RotationComponent.update(new Rotation(mc.player.getYaw(), 90.0F), 360.0F, 360.0F, 2, 200);
-            boolean flagx = mc.player.getPitch() >= 80.0F && this.intValue3 >= 2;
+            boolean flagx = mc.player.getPitch() >= 80.0F && this.intValue76 >= 2;
             if (flagx) {
                 InventoryUtil.inventorySwapClick(Items.WIND_CHARGE, true);
-                this.flag2 = false;
-            } else if (this.intValue3 > 10) {
-                this.flag2 = false;
+                this.flag93 = false;
+            } else if (this.intValue76 > 10) {
+                this.flag93 = false;
                 RotationComponent.resetParentTimeout();
             }
         }
     }
 
-    private int priv_xfz() {
+    private int findWindChargeSlot() {
         for (int i = 0; i < 9; i++) {
             if (mc.player.getInventory().getStack(i).isOf(Items.WIND_CHARGE)) {
                 return i;
@@ -105,25 +105,25 @@ public class WindHop extends Module {
         return -1;
     }
 
-    private void priv_rfz() {
-        this.flag = false;
-        this.intValue = 0;
-        this.intValue2 = 0;
+    private void resetState() {
+        this.flag92 = false;
+        this.intValue74 = 0;
+        this.intValue75 = 0;
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
             if (this.mode.is("Manual")) {
-                this.priv_zfz();
+                this.tickRotation();
             } else if (this.mode.is("Jump boost")) {
                 if (mc.player.isOnGround()) {
-                    this.priv_rfz();
-                } else if (!this.flag && this.cooldownTimer.finished((double)(this.cooldown.getValue() * 1000.0F)) && this.priv_xfz() != -1) {
-                    this.intValue++;
-                    if (this.intValue2 <= 0 || this.intValue >= this.intValue2) {
-                        this.priv_sfz(mc.player.getYaw() + (float)((Math.random() * 2.0 - 1.0) * 4.0));
-                        this.flag = true;
+                    this.resetState();
+                } else if (!this.flag92 && this.cooldownTimer19.finished((double)(this.cooldown.getValue() * 1000.0F)) && this.findWindChargeSlot() != -1) {
+                    this.intValue74++;
+                    if (this.intValue75 <= 0 || this.intValue74 >= this.intValue75) {
+                        this.useWindCharge(mc.player.getYaw() + (float)((Math.random() * 2.0 - 1.0) * 4.0));
+                        this.flag92 = true;
                     }
                 }
             } else if (!mc.player.isOnGround()
@@ -132,49 +132,49 @@ public class WindHop extends Module {
                 && !mc.player.isSubmergedInWater()
                 && !mc.player.hasVehicle()
                 && !(mc.player.fallDistance < (double)this.minFall.getValue().floatValue())
-                && this.cooldownTimer.finished((double)(this.cooldown.getValue() * 1000.0F))) {
-                int i = this.priv_xfz();
-                if (i == -1) {
-                    if (this.cooldownTimer2.every(5000.0)) {
+                && this.cooldownTimer19.finished((double)(this.cooldown.getValue() * 1000.0F))) {
+                int windChargeSlot = this.findWindChargeSlot();
+                if (windChargeSlot == -1) {
+                    if (this.cooldownTimer20.every(5000.0)) {
                         Notifications.send("Wind Hop: no wind charges in hotbar", Notifications.Mode_nr.WARNING, 3000L);
                     }
                 } else {
-                    boolean flagx = this.lookDown.getValue();
-                    if (flagx) {
+                    boolean lookDown = this.lookDown.getValue();
+                    if (lookDown) {
                         RotationComponent.update(new Rotation(mc.player.getYaw(), 90.0F), 180.0F, 180.0F, 0, 16);
                     }
 
-                    float f = flagx ? 90.0F : mc.player.getPitch();
-                    int j = mc.player.getInventory().getSelectedSlot();
-                    if (i != j) {
-                        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
+                    float pitch = lookDown ? 90.0F : mc.player.getPitch();
+                    int selectedSlot = mc.player.getInventory().getSelectedSlot();
+                    if (windChargeSlot != selectedSlot) {
+                        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(windChargeSlot));
                     }
 
-                    InventoryUtil.sendSequencedPacket(var1x -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, var1x, mc.player.getYaw(), f));
-                    if (i != j) {
-                        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(j));
+                    InventoryUtil.sendSequencedPacket(var1x -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, var1x, mc.player.getYaw(), pitch));
+                    if (windChargeSlot != selectedSlot) {
+                        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
                     }
 
-                    this.cooldownTimer.reset();
+                    this.cooldownTimer19.reset();
                 }
             }
         }
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
+    public void onKey(KeyEvent keyEvent) {
         if (this.mode.is("Manual")
             && mc.player != null
             && mc.world != null
             && this.throwKey.get() != -1
-            && var1.getKey() == this.throwKey.get()
-            && !this.flag2
-            && this.cooldownTimer.finished(100.0)) {
-            if (InventoryUtil.getItemIndex(Items.WIND_CHARGE) != -1 || this.priv_xfz() != -1) {
-                this.flag2 = true;
-                this.intValue3 = 0;
-                this.cooldownTimer.reset();
-            } else if (this.cooldownTimer2.every(5000.0)) {
+            && keyEvent.getKey() == this.throwKey.get()
+            && !this.flag93
+            && this.cooldownTimer19.finished(100.0)) {
+            if (InventoryUtil.getItemIndex(Items.WIND_CHARGE) != -1 || this.findWindChargeSlot() != -1) {
+                this.flag93 = true;
+                this.intValue76 = 0;
+                this.cooldownTimer19.reset();
+            } else if (this.cooldownTimer20.every(5000.0)) {
                 Notifications.send("Wind Hop: no wind charges in inventory", Notifications.Mode_nr.WARNING, 3000L);
             }
         }
@@ -183,8 +183,8 @@ public class WindHop extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_rfz();
-        this.flag2 = false;
-        this.intValue3 = 0;
+        this.resetState();
+        this.flag93 = false;
+        this.intValue76 = 0;
     }
 }

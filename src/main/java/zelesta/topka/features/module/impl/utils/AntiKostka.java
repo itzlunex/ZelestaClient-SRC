@@ -36,61 +36,61 @@ public class AntiKostka extends Module {
     private final BindSetting saveBind = new BindSetting(this, "Save bind", 73);
     private final BindSetting restoreBind = new BindSetting(this, "Restore bind", 79);
     private final ModeSetting auto = new ModeSetting(this, "Auto", "Off", "On Open", "Continuous");
-    private static final int INT_VALUE = 40;
-    private static final int INT_VALUE_2 = 100;
-    private static final int INT_VALUE_3 = 20;
-    private static final int INT_VALUE_4 = 40;
-    private static final int INT_VALUE_5 = 40;
-    private final Map<Integer, ItemStack> map = new HashMap<>();
-    private boolean flag;
-    private int intValue;
-    private int intValue2;
-    private int intValue3;
-    private boolean flag2;
+    private static final int INT_VALUE_201 = 40;
+    private static final int INT_VALUE_202 = 100;
+    private static final int INT_VALUE_203 = 20;
+    private static final int INT_VALUE_204 = 40;
+    private static final int INT_VALUE_205 = 40;
+    private final Map<Integer, ItemStack> map41 = new HashMap<>();
+    private boolean flag148;
+    private int intValue124;
+    private int intValue125;
+    private int intValue126;
+    private boolean flag149;
 
     public static AntiKostka get() {
         return Modules.get(AntiKostka.class);
     }
 
     public static void handleContainerKey(int var0) {
-        AntiKostka antikostka = get();
-        if (antikostka != null && antikostka.isEnabled() && mc.player != null && mc.world != null && var0 != -1) {
-            if (var0 == antikostka.saveBind.get()) {
-                antikostka.priv_amn();
-            } else if (var0 == antikostka.restoreBind.get()) {
-                if (antikostka.flag) {
-                    antikostka.priv_jmn(true);
+        AntiKostka antiKostka = get();
+        if (antiKostka != null && antiKostka.isEnabled() && mc.player != null && mc.world != null && var0 != -1) {
+            if (var0 == antiKostka.saveBind.get()) {
+                antiKostka.saveFocusedSlot();
+            } else if (var0 == antiKostka.restoreBind.get()) {
+                if (antiKostka.flag148) {
+                    antiKostka.stopRestore(true);
                 } else {
                     ChatUtil.addChatMessage("Restoring layout...");
-                    antikostka.priv_cmn();
+                    antiKostka.startRestore();
                 }
             }
         }
     }
 
-    private void priv_tmn() {
-        this.map.clear();
+    private void saveInventory() {
+        this.map41.clear();
 
         for (int i = 0; i < 36; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (!itemstack.isEmpty()) {
-                this.map.put(i, itemstack.copy());
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (!stack.isEmpty()) {
+                this.map41.put(i, stack.copy());
             }
         }
 
-        ItemStack itemstack1 = mc.player.getOffHandStack();
-        if (!itemstack1.isEmpty()) {
-            this.map.put(40, itemstack1.copy());
+        ItemStack offHandStack = mc.player.getOffHandStack();
+        if (!offHandStack.isEmpty()) {
+            this.map41.put(40, offHandStack.copy());
         }
     }
 
-    private void priv_amn() {
-        if (mc.currentScreen instanceof HandledScreen handledscreen) {
-            Slot slot = ((HandledScreenAccessor)handledscreen).getFocusedSlot();
-            if (slot != null) {
-                int i = this.priv_rmn(slot);
+    private void saveFocusedSlot() {
+        if (mc.currentScreen instanceof HandledScreen handledScreen) {
+            Slot focusedSlot = ((HandledScreenAccessor)handledScreen).getFocusedSlot();
+            if (focusedSlot != null) {
+                int i = this.inventoryIndex(focusedSlot);
                 if (i != -1) {
-                    this.priv_bmn(i, slot.getStack());
+                    this.saveSlot(i, focusedSlot.getStack());
                     ChatUtil.addChatMessage("Slot #" + i + " saved!");
                 } else {
                     ChatUtil.addChatMessage("This slot cannot be saved.");
@@ -100,34 +100,34 @@ public class AntiKostka extends Module {
             }
         }
 
-        this.priv_tmn();
+        this.saveInventory();
         ChatUtil.addChatMessage("Full inventory layout saved!");
     }
 
-    private void priv_jmn(boolean var1) {
-        if (this.flag && var1) {
+    private void stopRestore(boolean var1) {
+        if (this.flag148 && var1) {
             ChatUtil.addChatMessage("Restore stopped.");
         }
 
-        this.flag = false;
+        this.flag148 = false;
     }
 
-    private void priv_cmn() {
-        if (!this.map.isEmpty()) {
-            this.flag = true;
-            this.intValue = 0;
+    private void startRestore() {
+        if (!this.map41.isEmpty()) {
+            this.flag148 = true;
+            this.intValue124 = 0;
         }
     }
 
-    private boolean priv_kmn() {
-        if (this.map.isEmpty()) {
+    private boolean isRestored() {
+        if (this.map41.isEmpty()) {
             return false;
         } else {
-            ScreenHandler screenhandler = mc.player.currentScreenHandler;
+            ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
 
-            for (Entry entry : this.map.entrySet()) {
-                int i = this.priv_qmn((Integer)entry.getKey(), screenhandler);
-                if (i != -1 && !this.priv_dmn(screenhandler.getSlot(i).getStack(), (ItemStack)entry.getValue())) {
+            for (Entry entry : this.map41.entrySet()) {
+                int i = this.toScreenSlot((Integer)entry.getKey(), currentScreenHandler);
+                if (i != -1 && !this.isSameItem(currentScreenHandler.getSlot(i).getStack(), (ItemStack)entry.getValue())) {
                     return true;
                 }
             }
@@ -136,40 +136,40 @@ public class AntiKostka extends Module {
         }
     }
 
-    private int priv_rmn(Slot var1) {
-        if (!(var1.inventory instanceof PlayerInventory)) {
+    private int inventoryIndex(Slot slot) {
+        if (!(slot.inventory instanceof PlayerInventory)) {
             return -1;
         } else {
-            int i = var1.getIndex();
-            if (i >= 0 && i <= 35) {
-                return i;
+            int index = slot.getIndex();
+            if (index >= 0 && index <= 35) {
+                return index;
             } else {
-                return i == 40 ? 40 : -1;
+                return index == 40 ? 40 : -1;
             }
         }
     }
 
-    private void priv_bmn(int var1, ItemStack var2) {
-        if (var2.isEmpty()) {
-            this.map.remove(var1);
+    private void saveSlot(int var1, ItemStack stack) {
+        if (stack.isEmpty()) {
+            this.map41.remove(var1);
         } else {
-            this.map.put(var1, var2.copy());
+            this.map41.put(var1, stack.copy());
         }
     }
 
-    private int priv_zmn(ScreenHandler var1, ItemStack var2) {
-        for (int i = 0; i < var1.slots.size(); i++) {
-            Slot slot = var1.getSlot(i);
+    private int findItem(ScreenHandler currentScreenHandler, ItemStack stack) {
+        for (int i = 0; i < currentScreenHandler.slots.size(); i++) {
+            Slot slot = currentScreenHandler.getSlot(i);
             if (slot.inventory instanceof PlayerInventory && slot.hasStack()) {
-                int j = this.priv_rmn(slot);
-                int k = slot.getIndex();
-                if ((k < 36 || k > 39) && this.priv_dmn(slot.getStack(), var2)) {
+                int j = this.inventoryIndex(slot);
+                int index = slot.getIndex();
+                if ((index < 36 || index > 39) && this.isSameItem(slot.getStack(), stack)) {
                     if (j == -1) {
                         return i;
                     }
 
-                    ItemStack itemstack = this.map.get(j);
-                    if (itemstack == null || !this.priv_dmn(slot.getStack(), itemstack)) {
+                    ItemStack stack2 = this.map41.get(j);
+                    if (stack2 == null || !this.isSameItem(slot.getStack(), stack2)) {
                         return i;
                     }
                 }
@@ -179,12 +179,12 @@ public class AntiKostka extends Module {
         return -1;
     }
 
-    private void priv_xmn(ScreenHandler var1, int var2) {
-        mc.interactionManager.clickSlot(var1.syncId, var2, 0, SlotActionType.PICKUP, mc.player);
+    private void clickSlot(ScreenHandler currentScreenHandler, int item) {
+        mc.interactionManager.clickSlot(currentScreenHandler.syncId, item, 0, SlotActionType.PICKUP, mc.player);
     }
 
-    private int priv_qmn(int var1, ScreenHandler var2) {
-        if (var2 instanceof PlayerScreenHandler) {
+    private int toScreenSlot(int var1, ScreenHandler currentScreenHandler) {
+        if (currentScreenHandler instanceof PlayerScreenHandler) {
             if (var1 >= 0 && var1 <= 8) {
                 return 36 + var1;
             }
@@ -198,9 +198,9 @@ public class AntiKostka extends Module {
             }
         }
 
-        int i = var2.slots.size();
-        if (i >= 36) {
-            int j = i - 36;
+        int slotCount = currentScreenHandler.slots.size();
+        if (slotCount >= 36) {
+            int j = slotCount - 36;
             if (var1 >= 0 && var1 <= 8) {
                 return j + 27 + var1;
             }
@@ -213,45 +213,45 @@ public class AntiKostka extends Module {
         return -1;
     }
 
-    private boolean priv_dmn(ItemStack var1, ItemStack var2) {
-        if (var1.isEmpty() || var2.isEmpty()) {
-            return var1.isEmpty() == var2.isEmpty();
-        } else if (!ItemStack.areItemsEqual(var1, var2)) {
+    private boolean isSameItem(ItemStack stack, ItemStack stack2) {
+        if (stack.isEmpty() || stack2.isEmpty()) {
+            return stack.isEmpty() == stack2.isEmpty();
+        } else if (!ItemStack.areItemsEqual(stack, stack2)) {
             return false;
-        } else if (var1.isDamageable() && var2.isDamageable()) {
-            ItemStack itemstack = var1.copy();
-            ItemStack itemstack1 = var2.copy();
-            itemstack.setDamage(0);
-            itemstack1.setDamage(0);
-            return ItemStack.areItemsAndComponentsEqual(itemstack, itemstack1);
+        } else if (stack.isDamageable() && stack2.isDamageable()) {
+            ItemStack stack3 = stack.copy();
+            ItemStack stack4 = stack2.copy();
+            stack3.setDamage(0);
+            stack4.setDamage(0);
+            return ItemStack.areItemsAndComponentsEqual(stack3, stack4);
         } else {
-            return ItemStack.areItemsAndComponentsEqual(var1, var2);
+            return ItemStack.areItemsAndComponentsEqual(stack, stack2);
         }
     }
 
-    private int priv_smn(ScreenHandler var1) {
-        for (int i = 0; i < var1.slots.size(); i++) {
-            Slot slot = var1.getSlot(i);
+    private int findEmptySlot(ScreenHandler currentScreenHandler) {
+        for (int i = 0; i < currentScreenHandler.slots.size(); i++) {
+            Slot slot = currentScreenHandler.getSlot(i);
             if (slot.inventory instanceof PlayerInventory) {
-                int j = slot.getIndex();
-                if (j < 36 || j > 39) {
-                    int k = this.priv_rmn(slot);
-                    if (!slot.hasStack() && (k == -1 || !this.map.containsKey(k))) {
+                int index = slot.getIndex();
+                if (index < 36 || index > 39) {
+                    int k = this.inventoryIndex(slot);
+                    if (!slot.hasStack() && (k == -1 || !this.map41.containsKey(k))) {
                         return i;
                     }
                 }
             }
         }
 
-        for (int l = 0; l < var1.slots.size(); l++) {
-            Slot slot1 = var1.getSlot(l);
-            if (slot1.inventory instanceof PlayerInventory) {
-                int i1 = slot1.getIndex();
-                if (i1 < 36 || i1 > 39) {
-                    int j1 = this.priv_rmn(slot1);
+        for (int l = 0; l < currentScreenHandler.slots.size(); l++) {
+            Slot slot = currentScreenHandler.getSlot(l);
+            if (slot.inventory instanceof PlayerInventory) {
+                int index = slot.getIndex();
+                if (index < 36 || index > 39) {
+                    int j1 = this.inventoryIndex(slot);
                     if (j1 != -1) {
-                        ItemStack itemstack = this.map.get(j1);
-                        if (itemstack == null || !this.priv_dmn(slot1.getStack(), itemstack)) {
+                        ItemStack stack = this.map41.get(j1);
+                        if (stack == null || !this.isSameItem(slot.getStack(), stack)) {
                             return l;
                         }
                     }
@@ -262,21 +262,21 @@ public class AntiKostka extends Module {
         return -1;
     }
 
-    private void priv_hmn() {
-        ScreenHandler screenhandler = mc.player.currentScreenHandler;
-        if (screenhandler == null) {
-            this.flag = false;
+    private void tickRestore() {
+        ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
+        if (currentScreenHandler == null) {
+            this.flag148 = false;
         } else {
-            for (int i = 0; i < 40 && this.flag; i++) {
-                ItemStack itemstack = screenhandler.getCursorStack();
+            for (int i = 0; i < 40 && this.flag148; i++) {
+                ItemStack cursorStack = currentScreenHandler.getCursorStack();
                 boolean flagx = false;
-                if (itemstack.isEmpty()) {
-                    for (Entry entry : this.map.entrySet()) {
-                        int j = this.priv_qmn((Integer)entry.getKey(), screenhandler);
-                        if (j != -1 && !this.priv_dmn(screenhandler.getSlot(j).getStack(), (ItemStack)entry.getValue())) {
-                            int k = this.priv_zmn(screenhandler, (ItemStack)entry.getValue());
-                            if (k != -1) {
-                                this.priv_xmn(screenhandler, k);
+                if (cursorStack.isEmpty()) {
+                    for (Entry entry : this.map41.entrySet()) {
+                        int j = this.toScreenSlot((Integer)entry.getKey(), currentScreenHandler);
+                        if (j != -1 && !this.isSameItem(currentScreenHandler.getSlot(j).getStack(), (ItemStack)entry.getValue())) {
+                            int item = this.findItem(currentScreenHandler, (ItemStack)entry.getValue());
+                            if (item != -1) {
+                                this.clickSlot(currentScreenHandler, item);
                                 flagx = true;
                                 break;
                             }
@@ -284,35 +284,35 @@ public class AntiKostka extends Module {
                     }
 
                     if (!flagx) {
-                        this.flag = false;
-                        this.intValue3 = 40;
+                        this.flag148 = false;
+                        this.intValue126 = 40;
                         ChatUtil.addChatMessage("Layout restored!");
                         return;
                     }
                 } else {
                     int l = -1;
 
-                    for (Entry entry1 : this.map.entrySet()) {
-                        if (this.priv_dmn(itemstack, (ItemStack)entry1.getValue())) {
-                            int j1 = this.priv_qmn((Integer)entry1.getKey(), screenhandler);
-                            if (j1 != -1 && !this.priv_dmn(screenhandler.getSlot(j1).getStack(), (ItemStack)entry1.getValue())) {
-                                l = (Integer)entry1.getKey();
+                    for (Entry entry : this.map41.entrySet()) {
+                        if (this.isSameItem(cursorStack, (ItemStack)entry.getValue())) {
+                            int j1 = this.toScreenSlot((Integer)entry.getKey(), currentScreenHandler);
+                            if (j1 != -1 && !this.isSameItem(currentScreenHandler.getSlot(j1).getStack(), (ItemStack)entry.getValue())) {
+                                l = (Integer)entry.getKey();
                                 break;
                             }
                         }
                     }
 
                     if (l != -1) {
-                        this.priv_xmn(screenhandler, this.priv_qmn(l, screenhandler));
+                        this.clickSlot(currentScreenHandler, this.toScreenSlot(l, currentScreenHandler));
                         flagx = true;
                     } else {
-                        int i1 = this.priv_smn(screenhandler);
-                        if (i1 != -1) {
-                            this.priv_xmn(screenhandler, i1);
+                        int emptySlot = this.findEmptySlot(currentScreenHandler);
+                        if (emptySlot != -1) {
+                            this.clickSlot(currentScreenHandler, emptySlot);
                             flagx = true;
                         } else {
-                            mc.interactionManager.clickSlot(screenhandler.syncId, -999, 0, SlotActionType.PICKUP, mc.player);
-                            this.flag = false;
+                            mc.interactionManager.clickSlot(currentScreenHandler.syncId, -999, 0, SlotActionType.PICKUP, mc.player);
+                            this.flag148 = false;
                         }
                     }
                 }
@@ -322,65 +322,65 @@ public class AntiKostka extends Module {
                 }
             }
 
-            if (++this.intValue > 100) {
-                this.flag = false;
-                this.intValue3 = 40;
+            if (++this.intValue124 > 100) {
+                this.flag148 = false;
+                this.intValue126 = 40;
             }
         }
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
-            if (this.intValue3 > 0) {
-                this.intValue3--;
+            if (this.intValue126 > 0) {
+                this.intValue126--;
             }
 
-            if (this.intValue3 == 0 && !this.flag && !this.map.isEmpty()) {
+            if (this.intValue126 == 0 && !this.flag148 && !this.map41.isEmpty()) {
                 if (this.auto.is("On Open")) {
                     boolean flagx = mc.currentScreen instanceof InventoryScreen;
-                    if (flagx && !this.flag2 && this.priv_kmn()) {
+                    if (flagx && !this.flag149 && this.isRestored()) {
                         ChatUtil.addChatMessage("Layout mismatch detected, restoring...");
-                        this.priv_cmn();
+                        this.startRestore();
                     }
 
-                    this.flag2 = flagx;
-                } else if (this.auto.is("Continuous") && ++this.intValue2 >= 20) {
-                    this.intValue2 = 0;
-                    if (this.priv_kmn()) {
-                        this.priv_cmn();
+                    this.flag149 = flagx;
+                } else if (this.auto.is("Continuous") && ++this.intValue125 >= 20) {
+                    this.intValue125 = 0;
+                    if (this.isRestored()) {
+                        this.startRestore();
                     }
                 }
             } else if (this.auto.is("On Open")) {
-                this.flag2 = mc.currentScreen instanceof InventoryScreen;
+                this.flag149 = mc.currentScreen instanceof InventoryScreen;
             }
 
-            if (this.flag) {
-                this.priv_hmn();
+            if (this.flag148) {
+                this.tickRestore();
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_jmn(false);
-        this.flag2 = false;
-        this.intValue3 = 0;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.stopRestore(false);
+        this.flag149 = false;
+        this.intValue126 = 0;
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
+    public void onKey(KeyEvent keyEvent) {
         if (mc.player != null && mc.world != null) {
-            int i = var1.getKey();
+            int i = keyEvent.getKey();
             if (i != -1) {
                 if (i == this.saveBind.get()) {
-                    this.priv_amn();
+                    this.saveFocusedSlot();
                 } else if (i == this.restoreBind.get()) {
-                    if (this.flag) {
-                        this.priv_jmn(true);
+                    if (this.flag148) {
+                        this.stopRestore(true);
                     } else {
                         ChatUtil.addChatMessage("Restoring layout...");
-                        this.priv_cmn();
+                        this.startRestore();
                     }
                 }
             }
@@ -390,7 +390,7 @@ public class AntiKostka extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_jmn(false);
-        this.flag2 = false;
+        this.stopRestore(false);
+        this.flag149 = false;
     }
 }

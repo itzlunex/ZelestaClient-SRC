@@ -19,7 +19,7 @@ public class LivingEntityRenderStateMixin implements PatEntityState {
     }
 
     @Override
-    public void zelesta$setPatEntityId(int var1) {
-        this.zelesta$patEntityId = var1;
+    public void zelesta$setPatEntityId(int id) {
+        this.zelesta$patEntityId = id;
     }
 }

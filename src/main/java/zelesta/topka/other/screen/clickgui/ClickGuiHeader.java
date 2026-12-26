@@ -50,28 +50,28 @@ public final class ClickGuiHeader extends ClickGuiLayout {
     private boolean flag;
     private boolean flag2;
     private float floatValue;
-    private float floatValue2;
+    private float progress;
     private float floatValue3 = -1.0F;
-    private long longValue;
+    private long lastTime;
     private final Spring spring2 = new Spring(0.0, 0.31, 1.0);
     private boolean flag3;
     private float floatValue4;
-    private float floatValue5;
+    private float progress2;
     private boolean flag4;
     private float floatValue6;
-    private float floatValue7;
+    private float progress3;
     private String text2;
     private float floatValue8 = 1.0F;
 
-    public ClickGuiHeader(ClickGuiWindow var1) {
-        super(var1);
+    public ClickGuiHeader(ClickGuiWindow clickGuiWindow) {
+        super(clickGuiWindow);
     }
 
     @Override
-    public boolean contains(float var1, float var2) {
-        return super.contains(var1, var2)
+    public boolean contains(float x, float y) {
+        return super.contains(x, y)
             || this.window != null
-                && (this.flag4 && this.priv_bbqa().contains(var1, var2) || this.flag3 && this.priv_cqb(this.priv_tqb().size()).contains(var1, var2));
+                && (this.flag4 && this.sourceMenuFrame().contains(x, y) || this.flag3 && this.configMenuFrame(this.recentConfigs().size()).contains(x, y));
     }
 
     @Override
@@ -94,319 +94,319 @@ public final class ClickGuiHeader extends ClickGuiLayout {
         this.window = null;
     }
 
-    private void priv_pqa(float var1) {
-        float f = this.scale();
-        int i = ScrollBar.tint(234881023, var1);
-        Draw.rect(this.window.x() + 128.0F * f, this.window.y(), 0.55F * f, this.window.h(), i);
+    private void drawSidebarBackground(float a) {
+        float scale = this.scale();
+        int color = ScrollBar.tint(234881023, a);
+        Draw.rect(this.window.x() + 128.0F * scale, this.window.y(), 0.55F * scale, this.window.h(), color);
         Draw.rect(
-            this.window.x() + 128.0F * f,
-            this.window.y() + 36.5F * f,
-            (this.framePage != this.friends && this.framePage != this.themes ? 466.0F : 288.0F) * f,
-            0.55F * f,
-            i
+            this.window.x() + 128.0F * scale,
+            this.window.y() + 36.5F * scale,
+            (this.framePage != this.friends && this.framePage != this.themes ? 466.0F : 288.0F) * scale,
+            0.55F * scale,
+            color
         );
         if (this.framePage.sidePanel()) {
-            Draw.rect(this.window.x() + 416.0F * f, this.window.y(), 0.55F * f, this.window.h(), i);
+            Draw.rect(this.window.x() + 416.0F * scale, this.window.y(), 0.55F * scale, this.window.h(), color);
         }
     }
 
-    private void priv_kqb(float var1, float var2, float var3, float var4) {
-        float f = this.scale();
-        float f1 = 24.834438F * f;
-        float f2 = 7.0F * f;
-        float f3 = 12.4F * f;
-        float f4 = f1 + f2 + FontRegistry.sf_bold.getWidth("Zelesta", f3);
-        float f5 = this.window.x() + (128.0F * f - f4) / 2.0F;
-        float f6 = this.window.y() + 17.0F * f;
-        this.logo(f5, f6, f1, false, ScrollBar.tint(-1, var3));
-        ScrollBar.label(FontRegistry.sf_bold, "Zelesta", f5 + f1 + f2, f6, f3, f4, ScrollBar.tint(-1, var3));
-        this.priv_rqb(var1, var2, var3, var4);
-        this.priv_dqb("MODULES", 64.0F, Integer.toString(this.modulesPage.grid().total()), var3);
+    private void drawSidebar(float x, float y, float a, float step) {
+        float scale = this.scale();
+        float f1 = 24.834438F * scale;
+        float f2 = 7.0F * scale;
+        float size = 12.4F * scale;
+        float maxWidth = f1 + f2 + FontRegistry.sf_bold.getWidth("Zelesta", size);
+        float x2 = this.window.x() + (128.0F * scale - maxWidth) / 2.0F;
+        float centerY = this.window.y() + 17.0F * scale;
+        this.logo(x2, centerY, f1, false, ScrollBar.tint(-1, a));
+        ScrollBar.label(FontRegistry.sf_bold, "Zelesta", x2 + f1 + f2, centerY, size, maxWidth, ScrollBar.tint(-1, a));
+        this.drawSearch(x, y, a, step);
+        this.drawSectionLabel("MODULES", 64.0F, Integer.toString(this.modulesPage.grid().total()), a);
 
         for (int i = 0; i < CATEGORYS.length; i++) {
-            Category categoryx = CATEGORYS[i];
-            this.priv_qqb(
-                this.priv_nqa(i),
+            Category category = CATEGORYS[i];
+            this.drawNavItem(
+                this.categoryFrame(i),
                 i,
-                categoryx.getName(),
-                ModuleIcons.categoryIcon(categoryx),
-                Integer.toString(this.modulesPage.grid().count(categoryx)),
-                this.framePage == this.modulesPage && this.text.isBlank() && this.category == categoryx,
-                var1,
-                var2,
-                var3,
-                var4
+                category.getName(),
+                ModuleIcons.categoryIcon(category),
+                Integer.toString(this.modulesPage.grid().count(category)),
+                this.framePage == this.modulesPage && this.text.isBlank() && this.category == category,
+                x,
+                y,
+                a,
+                step
             );
         }
 
-        this.priv_dqb("MANAGER", 184.0F, null, var3);
-        ClickGuiHeader.Mode_gc[] aclickguiheader$mode_gc = ClickGuiHeader.Mode_gc.values();
+        this.drawSectionLabel("MANAGER", 184.0F, null, a);
+        ClickGuiHeader.Mode_gc[] mode_gcs = ClickGuiHeader.Mode_gc.values();
 
-        for (int j = 0; j < aclickguiheader$mode_gc.length; j++) {
-            ClickGuiHeader.Mode_gc clickguiheader$mode_gc = aclickguiheader$mode_gc[j];
+        for (int j = 0; j < mode_gcs.length; j++) {
+            ClickGuiHeader.Mode_gc mode = mode_gcs[j];
 
-            String s = switch (clickguiheader$mode_gc) {
+            String text = switch (mode) {
                 case FRIENDS -> Integer.toString(Client.get().friendManager().getFriends().size());
                 case CONFIGS -> Integer.toString(this.configs.count());
                 default -> null;
             };
-            this.priv_qqb(
-                this.priv_yqa(j),
+            this.drawNavItem(
+                this.managerItemFrame(j),
                 CATEGORYS.length + j,
-                clickguiheader$mode_gc.label,
-                clickguiheader$mode_gc.icon,
-                s,
-                this.framePage == this.priv_wqb(clickguiheader$mode_gc),
-                var1,
-                var2,
-                var3,
-                var4
+                mode.label,
+                mode.icon,
+                text,
+                this.framePage == this.pageFor(mode),
+                x,
+                y,
+                a,
+                step
             );
         }
     }
 
-    private WindowFrame priv_wqa(float var1, float var2, float var3, float var4) {
-        float f = this.scale();
-        return new WindowFrame(this.window.x() + var1 * f, this.window.y() + var2 * f, var3 * f, var4 * f);
+    private WindowFrame scaledFrame(float var1, float var2, float var3, float var4) {
+        float scale = this.scale();
+        return new WindowFrame(this.window.x() + var1 * scale, this.window.y() + var2 * scale, var3 * scale, var4 * scale);
     }
 
-    private void priv_sqb(WindowFrame var1, float var2, float var3) {
-        float f = this.scale();
-        String s = this.framePage == this.modulesPage ? (this.text.isBlank() ? this.category.getName() : "Search") : null;
-        String s1 = this.framePage.title();
-        String s2 = s1 + "/" + s;
+    private void drawHeading(WindowFrame head, float a, float step) {
+        float scale = this.scale();
+        String name = this.framePage == this.modulesPage ? (this.text.isBlank() ? this.category.getName() : "Search") : null;
+        String title = this.framePage.title();
+        String s2 = title + "/" + name;
         if (!s2.equals(this.text2)) {
             this.floatValue8 = this.text2 == null ? 1.0F : 0.0F;
             this.text2 = s2;
         }
 
-        this.floatValue8 = this.floatValue8 + (1.0F - this.floatValue8) * var3;
-        float f1 = 8.2F * f;
-        float f2 = var1.x() + 3.0F * f;
-        float f3 = var1.cy();
-        String s3 = "  /  ";
-        float f4 = 14.701987F * f;
-        this.logo(f2, f3, f4, true, ScrollBar.tint(-419430401, var2));
-        f2 += f4 + 4.5F * f;
-        f2 = this.priv_eqb("Zelesta", f2, f3, f1, -1962934273, var2);
-        f2 = this.priv_eqb(s3, f2, f3, f1, 1728053247, var2);
-        float f5 = var2 * this.floatValue8;
-        float f6 = (1.0F - this.floatValue8) * 5.0F * f;
-        if (s == null) {
-            this.priv_xqb(this.framePage.icon(), s1, f2 + f6, f3, f1, f5);
+        this.floatValue8 = this.floatValue8 + (1.0F - this.floatValue8) * step;
+        float size = 8.2F * scale;
+        float x = head.x() + 3.0F * scale;
+        float centerY = head.cy();
+        String text = "  /  ";
+        float f4 = 14.701987F * scale;
+        this.logo(x, centerY, f4, true, ScrollBar.tint(-419430401, a));
+        x += f4 + 4.5F * scale;
+        x = this.drawLabel("Zelesta", x, centerY, size, -1962934273, a);
+        x = this.drawLabel(text, x, centerY, size, 1728053247, a);
+        float a2 = a * this.floatValue8;
+        float f6 = (1.0F - this.floatValue8) * 5.0F * scale;
+        if (name == null) {
+            this.drawHeadingIcon(this.framePage.icon(), title, x + f6, centerY, size, a2);
         } else {
-            f2 = this.priv_eqb(s1, f2, f3, f1, -1962934273, var2);
-            f2 = this.priv_eqb(s3, f2, f3, f1, 1728053247, var2);
-            this.priv_xqb(this.text.isBlank() ? ModuleIcons.categoryIcon(this.category) : "I", s, f2 + f6, f3, f1, f5);
+            x = this.drawLabel(title, x, centerY, size, -1962934273, a);
+            x = this.drawLabel(text, x, centerY, size, 1728053247, a);
+            this.drawHeadingIcon(this.text.isBlank() ? ModuleIcons.categoryIcon(this.category) : "I", name, x + f6, centerY, size, a2);
         }
     }
 
-    private void priv_vqb(float var1, float var2, float var3, float var4) {
-        float f = this.scale();
-        WindowFrame windowframe = this.priv_bqb();
-        boolean flagx = !this.flag4 && !this.flag3 && windowframe.contains(var1, var2);
-        this.floatValue5 = this.floatValue5 + ((!flagx && !this.flag3 ? 0.0F : 1.0F) - this.floatValue5) * var4;
-        ScrollBar.card(windowframe, ScrollBar.mix(-1946157056, 536870911, 0.15F * this.floatValue5), 0, f, var3);
-        String s = this.configs.loaded();
-        boolean flag1 = s != null;
-        float f1 = 17.0F * f;
-        WindowFrame windowframe1 = new WindowFrame(windowframe.x() + 5.0F * f, windowframe.cy() - f1 / 2.0F, f1, f1);
-        ScrollBar.card(windowframe1, flag1 ? -15583194 : 285212671, flag1 ? 1079692166 : 352321535, f, var3);
-        Unnamed_Dcx.draw("#15", windowframe1.cx(), windowframe1.cy(), 9.0F * f, ScrollBar.tint(flag1 ? -10826874 : -1962934273, var3));
-        float f2 = windowframe1.right() + 6.0F * f;
-        float f3 = windowframe.right() - 18.0F * f - f2;
-        ScrollBar.label(FontRegistry.sf_bold, flag1 ? s : "No config", f2, windowframe.cy() - 4.3F * f, 8.2F * f, f3, ScrollBar.tint(-1, var3));
-        String s3;
+    private void drawConfigSelector(float x, float y, float a, float step) {
+        float scale = this.scale();
+        WindowFrame configFrame = this.configFrame();
+        boolean flagx = !this.flag4 && !this.flag3 && configFrame.contains(x, y);
+        this.progress2 = this.progress2 + ((!flagx && !this.flag3 ? 0.0F : 1.0F) - this.progress2) * step;
+        ScrollBar.card(configFrame, ScrollBar.mix(-1946157056, 536870911, 0.15F * this.progress2), 0, scale, a);
+        String loaded = this.configs.loaded();
+        boolean flag1 = loaded != null;
+        float w = 17.0F * scale;
+        WindowFrame frame = new WindowFrame(configFrame.x() + 5.0F * scale, configFrame.cy() - w / 2.0F, w, w);
+        ScrollBar.card(frame, flag1 ? -15583194 : 285212671, flag1 ? 1079692166 : 352321535, scale, a);
+        Unnamed_Dcx.draw("#15", frame.cx(), frame.cy(), 9.0F * scale, ScrollBar.tint(flag1 ? -10826874 : -1962934273, a));
+        float x2 = frame.right() + 6.0F * scale;
+        float maxWidth = configFrame.right() - 18.0F * scale - x2;
+        ScrollBar.label(FontRegistry.sf_bold, flag1 ? loaded : "No config", x2, configFrame.cy() - 4.3F * scale, 8.2F * scale, maxWidth, ScrollBar.tint(-1, a));
+        String text;
         if (flag1) {
-            String s2 = this.configs.age(s).toLowerCase(Locale.ROOT);
-            s3 = "Saved · " + s2;
+            String s2 = this.configs.age(loaded).toLowerCase(Locale.ROOT);
+            text = "Saved · " + s2;
         } else {
-            s3 = "Pick one to load";
+            text = "Pick one to load";
         }
 
-        ScrollBar.label(FontRegistry.sf_regular, s3, f2, windowframe.cy() + 4.8F * f, 7.8F * f, f3, ScrollBar.tint(-1962934273, var3));
-        this.priv_uqb(windowframe, this.floatValue5, var3);
+        ScrollBar.label(FontRegistry.sf_regular, text, x2, configFrame.cy() + 4.8F * scale, 7.8F * scale, maxWidth, ScrollBar.tint(-1962934273, a));
+        this.drawChevron(configFrame, this.progress2, a);
     }
 
-    private WindowFrame priv_mqa() {
-        return this.priv_lqa(33.0F, 17.0F);
+    private WindowFrame searchFrame() {
+        return this.navFrame(33.0F, 17.0F);
     }
 
-    private WindowFrame priv_yqa(int var1) {
-        return this.priv_lqa(192.0F + 20.7F * (float)var1, 18.7F);
+    private WindowFrame managerItemFrame(int var1) {
+        return this.navFrame(192.0F + 20.7F * (float)var1, 18.7F);
     }
 
-    private WindowFrame priv_aaqa() {
-        return this.priv_lqa(347.0F, 27.0F);
+    private WindowFrame profileFrame() {
+        return this.navFrame(347.0F, 27.0F);
     }
 
-    private void priv_gqb(float var1, float var2, float var3) {
+    private void drawConfigMenu(float x, float y, float a) {
         if (this.floatValue4 >= 0.01F) {
-            List list = this.priv_tqb();
-            WindowFrame windowframe = this.priv_cqb(list.size());
-            float f = this.priv_oqb(windowframe, this.floatValue4, var3);
+            List recentConfigs = this.recentConfigs();
+            WindowFrame sourceMenuFrame = this.configMenuFrame(recentConfigs.size());
+            float a2 = this.drawMenuBackground(sourceMenuFrame, this.floatValue4, a);
 
-            for (int i = 0; i < list.size(); i++) {
-                String s = (String)list.get(i);
-                this.priv_fqb(this.priv_hqb(windowframe, i), s, "#15", s.equals(this.configs.loaded()), var1, var2, f);
+            for (int i = 0; i < recentConfigs.size(); i++) {
+                String text = (String)recentConfigs.get(i);
+                this.drawMenuItem(this.menuItemFrame(sourceMenuFrame, i), text, "#15", text.equals(this.configs.loaded()), x, y, a2);
             }
 
             RenderStateGuard.disable();
         }
 
         if (!(this.floatValue6 < 0.01F)) {
-            ProfileUtil profileutil = ProfileUtil.get();
-            float f1 = this.priv_oqb(this.priv_bbqa(), this.floatValue6, var3);
-            this.priv_fqb(this.priv_aqb(0), "Discord", "R", profileutil.source() == ProfileUtil.Source.DISCORD, var1, var2, f1);
-            this.priv_fqb(
-                this.priv_aqb(1),
+            ProfileUtil profileUtil = ProfileUtil.get();
+            float a2 = this.drawMenuBackground(this.sourceMenuFrame(), this.floatValue6, a);
+            this.drawMenuItem(this.sourceItemFrame(0), "Discord", "R", profileUtil.source() == ProfileUtil.Source.DISCORD, x, y, a2);
+            this.drawMenuItem(
+                this.sourceItemFrame(1),
                 CustomPictures.busy() ? "Choosing..." : "Custom picture",
                 "K",
-                profileutil.source() == ProfileUtil.Source.CUSTOM,
-                var1,
-                var2,
-                f1
+                profileUtil.source() == ProfileUtil.Source.CUSTOM,
+                x,
+                y,
+                a2
             );
             RenderStateGuard.disable();
         }
     }
 
-    private WindowFrame priv_nqa(int var1) {
-        return this.priv_lqa(72.0F + 20.7F * (float)var1, 18.7F);
+    private WindowFrame categoryFrame(int var1) {
+        return this.navFrame(72.0F + 20.7F * (float)var1, 18.7F);
     }
 
-    private WindowFrame priv_bbqa() {
-        WindowFrame windowframe = this.priv_aaqa();
-        float f = this.scale();
-        float f1 = 38.0F * f;
-        return this.onPanel() ? this.priv_jqb(windowframe, f1) : new WindowFrame(windowframe.x(), windowframe.bottom() + 4.0F * f, windowframe.w(), f1);
+    private WindowFrame sourceMenuFrame() {
+        WindowFrame profileFrame = this.profileFrame();
+        float scale = this.scale();
+        float h = 38.0F * scale;
+        return this.onPanel() ? this.menuFrame(profileFrame, h) : new WindowFrame(profileFrame.x(), profileFrame.bottom() + 4.0F * scale, profileFrame.w(), h);
     }
 
-    private WindowFrame priv_jqb(WindowFrame var1, float var2) {
-        float f = this.scale();
-        float f1 = this.window.bottom() + (this.onPanel() ? -4.0F : 42.0F) * f;
-        return new WindowFrame(this.window.x() + 131.0F * f, Math.min(var1.y(), f1 - var2), var1.w(), var2);
+    private WindowFrame menuFrame(WindowFrame profileFrame, float h) {
+        float scale = this.scale();
+        float f1 = this.window.bottom() + (this.onPanel() ? -4.0F : 42.0F) * scale;
+        return new WindowFrame(this.window.x() + 131.0F * scale, Math.min(profileFrame.y(), f1 - h), profileFrame.w(), h);
     }
 
-    private WindowFrame priv_aqb(int var1) {
-        return this.priv_hqb(this.priv_bbqa(), var1);
+    private WindowFrame sourceItemFrame(int var1) {
+        return this.menuItemFrame(this.sourceMenuFrame(), var1);
     }
 
-    private void priv_iqb(float var1, float var2, float var3, float var4) {
-        float f = this.scale();
-        WindowFrame windowframe = this.priv_aaqa();
-        boolean flagx = !this.flag4 && windowframe.contains(var1, var2);
-        this.floatValue7 = this.floatValue7 + ((!flagx && !this.flag4 ? 0.0F : 1.0F) - this.floatValue7) * var4;
-        ScrollBar.card(windowframe, ScrollBar.mix(-1946157056, 536870911, 0.15F * this.floatValue7), 0, f, var3);
-        ProfileUtil profileutil = ProfileUtil.get();
-        float f1 = 17.0F * f;
-        float f2 = windowframe.x() + 5.0F * f;
-        float f3 = windowframe.cy() - f1 / 2.0F;
-        drawAccountAvatar(profileutil, f2, f3, f1, var3, f);
-        float f4 = f2 + f1 + 6.0F * f;
-        float f5 = windowframe.right() - 18.0F * f - f4;
-        String s = profileutil.name();
-        if (s == null || s.isBlank()) {
-            s = MinecraftClient.getInstance().getSession().getUsername();
+    private void drawProfile(float x, float y, float a, float step) {
+        float scale = this.scale();
+        WindowFrame profileFrame = this.profileFrame();
+        boolean flagx = !this.flag4 && profileFrame.contains(x, y);
+        this.progress3 = this.progress3 + ((!flagx && !this.flag4 ? 0.0F : 1.0F) - this.progress3) * step;
+        ScrollBar.card(profileFrame, ScrollBar.mix(-1946157056, 536870911, 0.15F * this.progress3), 0, scale, a);
+        ProfileUtil profileUtil = ProfileUtil.get();
+        float width = 17.0F * scale;
+        float x2 = profileFrame.x() + 5.0F * scale;
+        float y2 = profileFrame.cy() - width / 2.0F;
+        drawAccountAvatar(profileUtil, x2, y2, width, a, scale);
+        float x3 = x2 + width + 6.0F * scale;
+        float maxWidth = profileFrame.right() - 18.0F * scale - x3;
+        String name = profileUtil.name();
+        if (name == null || name.isBlank()) {
+            name = MinecraftClient.getInstance().getSession().getUsername();
         }
 
-        ScrollBar.label(FontRegistry.sf_bold, s, f4, windowframe.cy() - 4.3F * f, 8.2F * f, f5, ScrollBar.tint(-1, var3));
-        String s1 = profileutil.source() == ProfileUtil.Source.CUSTOM ? "Custom picture" : "Discord picture";
-        ScrollBar.label(FontRegistry.sf_regular, s1, f4, windowframe.cy() + 4.8F * f, 7.8F * f, f5, ScrollBar.tint(-1962934273, var3));
-        this.priv_uqb(windowframe, this.floatValue7, var3);
+        ScrollBar.label(FontRegistry.sf_bold, name, x3, profileFrame.cy() - 4.3F * scale, 8.2F * scale, maxWidth, ScrollBar.tint(-1, a));
+        String text = profileUtil.source() == ProfileUtil.Source.CUSTOM ? "Custom picture" : "Discord picture";
+        ScrollBar.label(FontRegistry.sf_regular, text, x3, profileFrame.cy() + 4.8F * scale, 7.8F * scale, maxWidth, ScrollBar.tint(-1962934273, a));
+        this.drawChevron(profileFrame, this.progress3, a);
     }
 
-    private WindowFrame priv_bqb() {
-        return this.priv_lqa(316.0F, 27.0F);
+    private WindowFrame configFrame() {
+        return this.navFrame(316.0F, 27.0F);
     }
 
-    private WindowFrame priv_hqb(WindowFrame var1, int var2) {
-        float f = this.scale();
-        return new WindowFrame(var1.x() + 3.0F * f, var1.y() + (3.0F + 16.0F * (float)var2) * f, var1.w() - 6.0F * f, 16.0F * f);
+    private WindowFrame menuItemFrame(WindowFrame sourceMenuFrame, int var2) {
+        float scale = this.scale();
+        return new WindowFrame(sourceMenuFrame.x() + 3.0F * scale, sourceMenuFrame.y() + (3.0F + 16.0F * (float)var2) * scale, sourceMenuFrame.w() - 6.0F * scale, 16.0F * scale);
     }
 
-    private List<String> priv_tqb() {
-        List list = this.configs.entries();
-        return list.subList(0, Math.min(8, list.size()));
+    private List<String> recentConfigs() {
+        List entries = this.configs.entries();
+        return entries.subList(0, Math.min(8, entries.size()));
     }
 
-    private WindowFrame priv_cqb(int var1) {
-        WindowFrame windowframe = this.priv_bqb();
-        float f = this.scale();
-        return this.priv_jqb(windowframe, (6.0F + 16.0F * (float)var1) * f);
+    private WindowFrame configMenuFrame(int recentConfigCount) {
+        WindowFrame configFrame = this.configFrame();
+        float scale = this.scale();
+        return this.menuFrame(configFrame, (6.0F + 16.0F * (float)recentConfigCount) * scale);
     }
 
-    private void priv_rqb(float var1, float var2, float var3, float var4) {
-        WindowFrame windowframe = this.priv_mqa();
-        float f = this.scale();
-        boolean flagx = windowframe.contains(var1, var2);
-        this.floatValue2 = this.floatValue2 + ((!flagx && !ClickGuiScreen.searchActive ? 0.0F : 1.0F) - this.floatValue2) * var4;
-        int i = ScrollBar.accent();
-        int j = ScrollBar.mix(16777215, i, this.floatValue2 * (ClickGuiScreen.searchActive ? 0.85F : 0.3F));
-        ScrollBar.card(windowframe, ScrollBar.mix(-1946157056, 536870911, this.floatValue2 * 0.15F), j, f, var3);
-        ScrollBar.accentIcon("I", windowframe.x() + 9.0F * f, windowframe.cy(), 8.0F * f, -1962934273, this.floatValue2, var3);
-        float f1 = 8.0F * f;
-        float f2 = windowframe.x() + 18.0F * f;
-        float f3 = windowframe.w() - 34.0F * f;
+    private void drawSearch(float x, float y, float a, float step) {
+        WindowFrame searchFrame = this.searchFrame();
+        float scale = this.scale();
+        boolean flagx = searchFrame.contains(x, y);
+        this.progress = this.progress + ((!flagx && !ClickGuiScreen.searchActive ? 0.0F : 1.0F) - this.progress) * step;
+        int to = ScrollBar.accent();
+        int outline = ScrollBar.mix(16777215, to, this.progress * (ClickGuiScreen.searchActive ? 0.85F : 0.3F));
+        ScrollBar.card(searchFrame, ScrollBar.mix(-1946157056, 536870911, this.progress * 0.15F), outline, scale, a);
+        ScrollBar.accentIcon("I", searchFrame.x() + 9.0F * scale, searchFrame.cy(), 8.0F * scale, -1962934273, this.progress, a);
+        float size = 8.0F * scale;
+        float x2 = searchFrame.x() + 18.0F * scale;
+        float maxWidth = searchFrame.w() - 34.0F * scale;
         if (this.text.isEmpty() && !ClickGuiScreen.searchActive) {
             this.floatValue3 = -1.0F;
-            ScrollBar.label(FontRegistry.sf_regular, "lunexsolutions.lol", f2, windowframe.cy(), f1, f3, ScrollBar.tint(1728053247, var3));
-            float f7 = 10.5F * f;
-            ScrollBar.keycap(windowframe.right() - f7 - 3.5F * f, windowframe.cy() - f7 / 2.0F, f7, f7, "/", 0.0F, false, f, var3);
+            ScrollBar.label(FontRegistry.sf_regular, "lunexsolutions.lol", x2, searchFrame.cy(), size, maxWidth, ScrollBar.tint(1728053247, a));
+            float width = 10.5F * scale;
+            ScrollBar.keycap(searchFrame.right() - width - 3.5F * scale, searchFrame.cy() - width / 2.0F, width, width, "/", 0.0F, false, scale, a);
         } else {
-            float f4 = FontRegistry.sf_regular.getWidth(this.text, f1);
+            float width = FontRegistry.sf_regular.getWidth(this.text, size);
             if (ClickGuiScreen.searchActive && this.flag2 && !this.text.isEmpty()) {
                 Draw.rect(
-                    f2, windowframe.cy() - 4.5F * f, Math.min(f3, f4), 9.0F * f, ScrollBar.tint(ScrollBar.mix(1090519039, i, 0.25F), var3 * 0.6F), 1.5F * f
+                    x2, searchFrame.cy() - 4.5F * scale, Math.min(maxWidth, width), 9.0F * scale, ScrollBar.tint(ScrollBar.mix(1090519039, to, 0.25F), a * 0.6F), 1.5F * scale
                 );
             }
 
-            float f5 = ScrollBar.capY(FontRegistry.sf_regular, windowframe.cy(), f1);
-            if (f4 > f3) {
-                FontRegistry.sf_regular.drawFadingTextReverse(this.text, f2, f5, f3, ScrollBar.tint(-1, var3), f1);
+            float y2 = ScrollBar.capY(FontRegistry.sf_regular, searchFrame.cy(), size);
+            if (width > maxWidth) {
+                FontRegistry.sf_regular.drawFadingTextReverse(this.text, x2, y2, maxWidth, ScrollBar.tint(-1, a), size);
             } else {
-                float f6 = Math.clamp(1.0F - (float)(System.nanoTime() - this.longValue) / 1.6E8F, 0.0F, 1.0F);
-                f6 *= f6;
+                float clamped = Math.clamp(1.0F - (float)(System.nanoTime() - this.lastTime) / 1.6E8F, 0.0F, 1.0F);
+                clamped *= clamped;
                 int k = this.text.isEmpty() ? 0 : this.text.offsetByCodePoints(this.text.length(), -1);
-                String s = this.text.substring(0, k);
-                String s1 = this.text.substring(k);
-                FontRegistry.sf_regular.draw(s, f2, f5, f1, ScrollBar.tint(-1, var3));
+                String text = this.text.substring(0, k);
+                String text2 = this.text.substring(k);
+                FontRegistry.sf_regular.draw(text, x2, y2, size, ScrollBar.tint(-1, a));
                 FontRegistry.sf_regular
-                    .draw(s1, f2 + FontRegistry.sf_regular.getWidth(s, f1), f5 - f6 * 1.8F * f, f1, ScrollBar.tint(ScrollBar.mix(-1, i, f6 * 0.6F), var3));
+                    .draw(text2, x2 + FontRegistry.sf_regular.getWidth(text, size), y2 - clamped * 1.8F * scale, size, ScrollBar.tint(ScrollBar.mix(-1, to, clamped * 0.6F), a));
             }
 
             if (ClickGuiScreen.searchActive) {
-                float f8 = f2 + Math.min(f3, f4) + f;
-                this.floatValue3 = this.floatValue3 < 0.0F ? f8 : this.floatValue3 + (f8 - this.floatValue3) * Math.min(1.0F, var4 * 1.3F);
+                float f8 = x2 + Math.min(maxWidth, width) + scale;
+                this.floatValue3 = this.floatValue3 < 0.0F ? f8 : this.floatValue3 + (f8 - this.floatValue3) * Math.min(1.0F, step * 1.3F);
                 if (!this.flag2) {
                     float f9 = (float)(Math.sin((double)System.nanoTime() / 1.8E8) * 0.5 + 0.5);
-                    Draw.rect(this.floatValue3, windowframe.cy() - 4.0F * f, 0.7F * f, 8.0F * f, ScrollBar.tint(i, var3 * (0.25F + 0.75F * f9)), 0.35F * f);
+                    Draw.rect(this.floatValue3, searchFrame.cy() - 4.0F * scale, 0.7F * scale, 8.0F * scale, ScrollBar.tint(to, a * (0.25F + 0.75F * f9)), 0.35F * scale);
                 }
             } else {
                 this.floatValue3 = -1.0F;
             }
 
             if (!this.text.isEmpty()) {
-                WindowFrame windowframe1 = this.priv_zqb();
-                boolean flag1 = windowframe1.contains(var1, var2);
+                WindowFrame clearSearchFrame = this.clearSearchFrame();
+                boolean flag1 = clearSearchFrame.contains(x, y);
                 if (flag1) {
-                    Draw.rect(windowframe1.x(), windowframe1.y(), windowframe1.w(), windowframe1.h(), ScrollBar.tint(536870911, var3), 3.5F * f);
+                    Draw.rect(clearSearchFrame.x(), clearSearchFrame.y(), clearSearchFrame.w(), clearSearchFrame.h(), ScrollBar.tint(536870911, a), 3.5F * scale);
                 }
 
-                Unnamed_Dcx.draw("#38", windowframe1.cx(), windowframe1.cy(), 6.5F * f, ScrollBar.tint(flag1 ? -1 : -1962934273, var3));
+                Unnamed_Dcx.draw("#38", clearSearchFrame.cx(), clearSearchFrame.cy(), 6.5F * scale, ScrollBar.tint(flag1 ? -1 : -1962934273, a));
             }
         }
     }
 
-    private WindowFrame priv_zqb() {
-        WindowFrame windowframe = this.priv_mqa();
-        float f = this.scale();
-        return new WindowFrame(windowframe.right() - 14.0F * f, windowframe.cy() - 5.5F * f, 11.0F * f, 11.0F * f);
+    private WindowFrame clearSearchFrame() {
+        WindowFrame searchFrame = this.searchFrame();
+        float scale = this.scale();
+        return new WindowFrame(searchFrame.right() - 14.0F * scale, searchFrame.cy() - 5.5F * scale, 11.0F * scale, 11.0F * scale);
     }
 
-    private void priv_yqb() {
+    private void startSearch() {
         if (this.framePage != this.modulesPage) {
-            this.priv_lqb(this.modulesPage);
+            this.openPage(this.modulesPage);
         }
 
         if (!ClickGuiScreen.searchActive) {
@@ -417,41 +417,41 @@ public final class ClickGuiHeader extends ClickGuiLayout {
         this.flag2 = false;
     }
 
-    private void priv_fqb(WindowFrame var1, String var2, String var3, boolean var4, float var5, float var6, float var7) {
-        float f = this.scale();
-        if (var1.contains(var5, var6)) {
-            Draw.rect(var1.x(), var1.y(), var1.w(), var1.h(), ScrollBar.tint(184549375, var7), 3.5F * f);
+    private void drawMenuItem(WindowFrame windowFrame, String text, String icon, boolean var4, float x, float y, float a) {
+        float scale = this.scale();
+        if (windowFrame.contains(x, y)) {
+            Draw.rect(windowFrame.x(), windowFrame.y(), windowFrame.w(), windowFrame.h(), ScrollBar.tint(184549375, a), 3.5F * scale);
         }
 
-        Unnamed_Dcx.draw(var3, var1.x() + 9.0F * f, var1.cy(), 8.0F * f, ScrollBar.tint(var4 ? -1 : -1962934273, var7));
+        Unnamed_Dcx.draw(icon, windowFrame.x() + 9.0F * scale, windowFrame.cy(), 8.0F * scale, ScrollBar.tint(var4 ? -1 : -1962934273, a));
         ScrollBar.label(
-            FontRegistry.sf_medium, var2, var1.x() + 19.0F * f, var1.cy(), 8.0F * f, var1.w() - 34.0F * f, ScrollBar.tint(var4 ? -1 : -1107296257, var7)
+            FontRegistry.sf_medium, text, windowFrame.x() + 19.0F * scale, windowFrame.cy(), 8.0F * scale, windowFrame.w() - 34.0F * scale, ScrollBar.tint(var4 ? -1 : -1107296257, a)
         );
         if (var4) {
-            Unnamed_Dcx.check(var1.right() - 8.0F * f, var1.cy(), 7.0F * f, ScrollBar.tint(-1, var7));
+            Unnamed_Dcx.check(windowFrame.right() - 8.0F * scale, windowFrame.cy(), 7.0F * scale, ScrollBar.tint(-1, a));
         }
     }
 
-    private float priv_oqb(WindowFrame var1, float var2, float var3) {
-        float f = this.scale();
-        float f1 = var1.h() * var2;
-        RenderStateGuard.enable(var1.x() - f, var1.y() - f, var1.w() + 2.0F * f, f1 + 2.0F * f);
-        ScrollBar.card(var1, ScrollBar.menu(), 352321535, f, var3 * var2);
-        return var3 * var2;
+    private float drawMenuBackground(WindowFrame sourceMenuFrame, float var2, float a) {
+        float scale = this.scale();
+        float f1 = sourceMenuFrame.h() * var2;
+        RenderStateGuard.enable(sourceMenuFrame.x() - scale, sourceMenuFrame.y() - scale, sourceMenuFrame.w() + 2.0F * scale, f1 + 2.0F * scale);
+        ScrollBar.card(sourceMenuFrame, ScrollBar.menu(), 352321535, scale, a * var2);
+        return a * var2;
     }
 
-    private void priv_bbqb(String var1) {
+    private void setSearchText(String searchText) {
         this.flag2 = false;
-        this.text = var1;
+        this.text = searchText;
     }
 
-    private void priv_nqb(int var1) {
+    private void handleSearchKey(int var1) {
         this.flag = false;
-        boolean flagx = FramePage.controlDown();
-        if (flagx && var1 == 65) {
+        boolean controlDown = FramePage.controlDown();
+        if (controlDown && var1 == 65) {
             this.flag2 = !this.text.isEmpty();
-        } else if (flagx && var1 == 86) {
-            this.priv_aaqb(MinecraftClient.getInstance().keyboard.getClipboard().replaceAll("[\\p{Cntrl}]", ""));
+        } else if (controlDown && var1 == 86) {
+            this.insertSearchText(MinecraftClient.getInstance().keyboard.getClipboard().replaceAll("[\\p{Cntrl}]", ""));
         } else {
             switch (var1) {
                 case 256:
@@ -471,10 +471,10 @@ public final class ClickGuiHeader extends ClickGuiLayout {
                         return;
                     }
 
-                    if (this.flag2 || flagx) {
-                        this.priv_bbqb("");
+                    if (this.flag2 || controlDown) {
+                        this.setSearchText("");
                     } else if (var1 == 259) {
-                        this.priv_bbqb(this.text.substring(0, this.text.offsetByCodePoints(this.text.length(), -1)));
+                        this.setSearchText(this.text.substring(0, this.text.offsetByCodePoints(this.text.length(), -1)));
                     }
 
                     UiSoundPlayer.erase();
@@ -482,30 +482,30 @@ public final class ClickGuiHeader extends ClickGuiLayout {
         }
     }
 
-    private void priv_uqb(WindowFrame var1, float var2, float var3) {
-        float f = this.scale();
-        int i = ScrollBar.tint(ScrollBar.mix(-1962934273, -1, var2), var3);
-        Unnamed_Dcx.chevron(var1.right() - 9.0F * f, var1.cy() - 2.2F * f, 6.0F * f, -1.0F, i);
-        Unnamed_Dcx.chevron(var1.right() - 9.0F * f, var1.cy() + 2.2F * f, 6.0F * f, 1.0F, i);
+    private void drawChevron(WindowFrame profileFrame, float progress, float a) {
+        float scale = this.scale();
+        int color = ScrollBar.tint(ScrollBar.mix(-1962934273, -1, progress), a);
+        Unnamed_Dcx.chevron(profileFrame.right() - 9.0F * scale, profileFrame.cy() - 2.2F * scale, 6.0F * scale, -1.0F, color);
+        Unnamed_Dcx.chevron(profileFrame.right() - 9.0F * scale, profileFrame.cy() + 2.2F * scale, 6.0F * scale, 1.0F, color);
     }
 
-    private void priv_dqb(String var1, float var2, String var3, float var4) {
-        float f = this.scale();
-        WindowFrame windowframe = this.priv_lqa(var2 - 5.0F, 10.0F);
-        ScrollBar.label(FontRegistry.sf_bold, var1, windowframe.x() + 6.0F * f, windowframe.cy(), 6.4F * f, 70.0F * f, ScrollBar.tint(-1962934273, var4));
-        if (var3 != null) {
-            ScrollBar.right(FontRegistry.sf_medium, var3, windowframe.right() - 6.0F * f, windowframe.cy(), 6.4F * f, ScrollBar.tint(-1962934273, var4));
+    private void drawSectionLabel(String text, float var2, String text2, float a) {
+        float scale = this.scale();
+        WindowFrame windowFrame = this.navFrame(var2 - 5.0F, 10.0F);
+        ScrollBar.label(FontRegistry.sf_bold, text, windowFrame.x() + 6.0F * scale, windowFrame.cy(), 6.4F * scale, 70.0F * scale, ScrollBar.tint(-1962934273, a));
+        if (text2 != null) {
+            ScrollBar.right(FontRegistry.sf_medium, text2, windowFrame.right() - 6.0F * scale, windowFrame.cy(), 6.4F * scale, ScrollBar.tint(-1962934273, a));
         }
     }
 
-    private boolean priv_mqb(float var1, float var2) {
+    private boolean clickNavigation(float x, float y) {
         for (int i = 0; i < CATEGORYS.length; i++) {
-            if (this.priv_nqa(i).contains(var1, var2)) {
-                Category categoryx = CATEGORYS[i];
-                if (this.framePage != this.modulesPage || this.category != categoryx || !this.text.isEmpty()) {
-                    this.category = categoryx;
+            if (this.categoryFrame(i).contains(x, y)) {
+                Category category = CATEGORYS[i];
+                if (this.framePage != this.modulesPage || this.category != category || !this.text.isEmpty()) {
+                    this.category = category;
                     this.text = "";
-                    this.priv_lqb(this.modulesPage);
+                    this.openPage(this.modulesPage);
                     UiSoundPlayer.category(i, CATEGORYS.length);
                 }
 
@@ -513,14 +513,14 @@ public final class ClickGuiHeader extends ClickGuiLayout {
             }
         }
 
-        ClickGuiHeader.Mode_gc[] aclickguiheader$mode_gc = ClickGuiHeader.Mode_gc.values();
+        ClickGuiHeader.Mode_gc[] mode_gcs = ClickGuiHeader.Mode_gc.values();
 
-        for (int j = 0; j < aclickguiheader$mode_gc.length; j++) {
-            if (this.priv_yqa(j).contains(var1, var2)) {
-                FramePage framepage = this.priv_wqb(aclickguiheader$mode_gc[j]);
-                if (this.framePage != framepage) {
-                    this.priv_lqb(framepage);
-                    UiSoundPlayer.category(CATEGORYS.length + j, CATEGORYS.length + aclickguiheader$mode_gc.length);
+        for (int j = 0; j < mode_gcs.length; j++) {
+            if (this.managerItemFrame(j).contains(x, y)) {
+                FramePage framePage = this.pageFor(mode_gcs[j]);
+                if (this.framePage != framePage) {
+                    this.openPage(framePage);
+                    UiSoundPlayer.category(CATEGORYS.length + j, CATEGORYS.length + mode_gcs.length);
                 }
 
                 return true;
@@ -530,36 +530,36 @@ public final class ClickGuiHeader extends ClickGuiLayout {
         return false;
     }
 
-    private void priv_lqb(FramePage var1) {
+    private void openPage(FramePage framePage) {
         this.framePage.blur();
-        this.framePage = var1;
+        this.framePage = framePage;
         ClickGuiScreen.searchActive = false;
-        var1.opened();
+        framePage.opened();
     }
 
-    private static Identifier priv_pqb() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        return minecraftclient.player != null ? minecraftclient.player.getSkin().body().texturePath() : DefaultSkinHelper.getTexture();
+    private static Identifier playerSkin() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client.player != null ? client.player.getSkin().body().texturePath() : DefaultSkinHelper.getTexture();
     }
 
-    private void priv_aaqb(String var1) {
-        String s = this.flag2 ? "" : this.text;
-        int i = 60 - s.codePointCount(0, s.length());
-        int j = Math.min(i, var1.codePointCount(0, var1.length()));
+    private void insertSearchText(String text) {
+        String text2 = this.flag2 ? "" : this.text;
+        int i = 60 - text2.codePointCount(0, text2.length());
+        int j = Math.min(i, text.codePointCount(0, text.length()));
         if (j >= 1) {
-            this.priv_bbqb(s + var1.substring(0, var1.offsetByCodePoints(0, j)));
-            this.longValue = System.nanoTime();
+            this.setSearchText(text2 + text.substring(0, text.offsetByCodePoints(0, j)));
+            this.lastTime = System.nanoTime();
             UiSoundPlayer.type();
         }
     }
 
-    private float priv_eqb(String var1, float var2, float var3, float var4, int var5, float var6) {
-        FontRegistry.sf_medium.draw(var1, var2, ScrollBar.capY(FontRegistry.sf_medium, var3, var4), var4, ScrollBar.tint(var5, var6));
-        return var2 + FontRegistry.sf_medium.getWidth(var1, var4);
+    private float drawLabel(String text, float x, float centerY, float size, int color, float a) {
+        FontRegistry.sf_medium.draw(text, x, ScrollBar.capY(FontRegistry.sf_medium, centerY, size), size, ScrollBar.tint(color, a));
+        return x + FontRegistry.sf_medium.getWidth(text, size);
     }
 
-    private FramePage priv_wqb(ClickGuiHeader.Mode_gc var1) {
-        return (FramePage)(switch (var1) {
+    private FramePage pageFor(ClickGuiHeader.Mode_gc mode) {
+        return (FramePage)(switch (mode) {
             case FRIENDS -> this.friends;
             case CONFIGS -> this.configs;
             case THEMES -> this.themes;
@@ -568,73 +568,73 @@ public final class ClickGuiHeader extends ClickGuiLayout {
         });
     }
 
-    private void priv_xqb(String var1, String var2, float var3, float var4, float var5, float var6) {
-        float f = this.scale();
-        ScrollBar.accentIcon(var1, var3 + 4.0F * f, var4, 8.0F * f, -1107296257, 0.55F, var6);
-        this.priv_eqb(var2, var3 + 11.0F * f, var4, var5, -1, var6);
+    private void drawHeadingIcon(String icon, String text, float var3, float centerY, float size, float a) {
+        float scale = this.scale();
+        ScrollBar.accentIcon(icon, var3 + 4.0F * scale, centerY, 8.0F * scale, -1107296257, 0.55F, a);
+        this.drawLabel(text, var3 + 11.0F * scale, centerY, size, -1, a);
     }
 
-    private void priv_qqb(WindowFrame var1, int var2, String var3, String var4, String var5, boolean var6, float var7, float var8, float var9, float var10) {
-        float f = this.scale();
-        float f1 = this.floatValues[var2] = this.floatValues[var2] + ((var1.contains(var7, var8) ? 1.0F : 0.0F) - this.floatValues[var2]) * var10;
-        float f2 = this.floatValues2[var2] = this.floatValues2[var2] + ((var6 ? 1.0F : 0.0F) - this.floatValues2[var2]) * var10;
-        if (f2 > 0.015F) {
-            ScrollBar.accentCard(var1, f, var9 * f2);
-            float f3 = 9.0F * f * f2;
-            int i = ScrollBar.tint(ScrollBar.light(ScrollBar.accent()), var9 * f2);
-            int j = ScrollBar.tint(ScrollBar.light(ScrollBar.accentEnd()), var9 * f2);
-            Draw.gradientRect(this.window.x(), var1.cy() - f3 / 2.0F, 2.0F * f, f3, new int[]{i, i, j, j}, f);
+    private void drawNavItem(WindowFrame windowFrame, int var2, String text, String icon, String text2, boolean var6, float x, float y, float a, float step) {
+        float scale = this.scale();
+        float f1 = this.floatValues[var2] = this.floatValues[var2] + ((windowFrame.contains(x, y) ? 1.0F : 0.0F) - this.floatValues[var2]) * step;
+        float progress = this.floatValues2[var2] = this.floatValues2[var2] + ((var6 ? 1.0F : 0.0F) - this.floatValues2[var2]) * step;
+        if (progress > 0.015F) {
+            ScrollBar.accentCard(windowFrame, scale, a * progress);
+            float height = 9.0F * scale * progress;
+            int i = ScrollBar.tint(ScrollBar.light(ScrollBar.accent()), a * progress);
+            int j = ScrollBar.tint(ScrollBar.light(ScrollBar.accentEnd()), a * progress);
+            Draw.gradientRect(this.window.x(), windowFrame.cy() - height / 2.0F, 2.0F * scale, height, new int[]{i, i, j, j}, scale);
         }
 
-        if (f1 > 0.02F && f2 < 0.98F) {
-            Draw.rect(var1.x(), var1.y(), var1.w(), var1.h(), ScrollBar.tint(184549375, var9 * f1 * (1.0F - f2)), 4.5F * f);
+        if (f1 > 0.02F && progress < 0.98F) {
+            Draw.rect(windowFrame.x(), windowFrame.y(), windowFrame.w(), windowFrame.h(), ScrollBar.tint(184549375, a * f1 * (1.0F - progress)), 4.5F * scale);
         }
 
-        float f4 = Math.max(f2, f1 * 0.7F);
-        ScrollBar.accentIcon(var4, var1.x() + 11.0F * f, var1.cy(), 9.0F * f, ScrollBar.mix(-1962934273, -1107296257, f4), f2, var9);
+        float progress2 = Math.max(progress, f1 * 0.7F);
+        ScrollBar.accentIcon(icon, windowFrame.x() + 11.0F * scale, windowFrame.cy(), 9.0F * scale, ScrollBar.mix(-1962934273, -1107296257, progress2), progress, a);
         ScrollBar.label(
             FontRegistry.sf_medium,
-            var3,
-            var1.x() + 22.0F * f,
-            var1.cy(),
-            8.6F * f,
-            var1.w() - 44.0F * f,
-            ScrollBar.tint(ScrollBar.mix(-1107296257, -1, f4), var9)
+            text,
+            windowFrame.x() + 22.0F * scale,
+            windowFrame.cy(),
+            8.6F * scale,
+            windowFrame.w() - 44.0F * scale,
+            ScrollBar.tint(ScrollBar.mix(-1107296257, -1, progress2), a)
         );
-        if (var5 != null) {
+        if (text2 != null) {
             ScrollBar.right(
-                FontRegistry.sf_medium, var5, var1.right() - 6.0F * f, var1.cy(), 7.8F * f, ScrollBar.tint(ScrollBar.mix(-1962934273, -1, f2), var9)
+                FontRegistry.sf_medium, text2, windowFrame.right() - 6.0F * scale, windowFrame.cy(), 7.8F * scale, ScrollBar.tint(ScrollBar.mix(-1962934273, -1, progress), a)
             );
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3, float var4, float var5) {
-        if (!(var5 <= 0.001F)) {
-            float f = this.frame(var1, var2);
-            float f1 = this.scale();
-            float f2 = Math.clamp(var5, 0.0F, 1.0F);
-            this.window = new WindowFrame(this.x(), this.y() - (1.0F - f2) * 10.0F * f1, this.windowWidth(), this.windowHeight());
+    public void render(int halfFramebufferWidth, int halfFramebufferHeight, float lastMouseX, float y, float glomalAnim) {
+        if (!(glomalAnim <= 0.001F)) {
+            float step = this.frame(halfFramebufferWidth, halfFramebufferHeight);
+            float scale = this.scale();
+            float a = Math.clamp(glomalAnim, 0.0F, 1.0F);
+            this.window = new WindowFrame(this.x(), this.y() - (1.0F - a) * 10.0F * scale, this.windowWidth(), this.windowHeight());
             this.floatValue6 = Math.clamp(this.spring.setOwner(this.flag4 ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
             this.floatValue4 = Math.clamp(this.spring2.setOwner(this.flag3 ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
-            this.floatValue = this.floatValue + ((ClickGuiScreen.searchActive ? 1.0F : 0.0F) - this.floatValue) * f;
+            this.floatValue = this.floatValue + ((ClickGuiScreen.searchActive ? 1.0F : 0.0F) - this.floatValue) * step;
             Batch2D.flushPending();
             ScrollBar.updateSurface();
-            ScrollBar.glass(this.window, f1, f2);
-            this.priv_pqa(f2);
-            float f3 = !this.flag4 && !this.flag3 ? var3 : Float.NEGATIVE_INFINITY;
+            ScrollBar.glass(this.window, scale, a);
+            this.drawSidebarBackground(a);
+            float x = !this.flag4 && !this.flag3 ? lastMouseX : Float.NEGATIVE_INFINITY;
             this.modulesPage.scope(this.category, this.text);
-            this.priv_kqb(f3, var4, f2, f);
+            this.drawSidebar(x, y, a, step);
             float f4 = this.framePage.sidePanel() ? 278.0F : 451.0F;
-            WindowFrame windowframe = this.priv_wqa(133.0F, 0.0F, f4, 36.5F);
-            this.priv_sqb(windowframe, f2, f);
-            WindowFrame windowframe1 = this.priv_wqa(133.0F, 41.0F, f4, 331.0F);
-            WindowFrame windowframe2 = this.priv_wqa(416.0F, 0.0F, 178.0F, 380.0F);
-            this.framePage.render(this.window, windowframe1, windowframe2, windowframe, f3, var4, f1, f2, f);
+            WindowFrame head = this.scaledFrame(133.0F, 0.0F, f4, 36.5F);
+            this.drawHeading(head, a, step);
+            WindowFrame main = this.scaledFrame(133.0F, 41.0F, f4, 331.0F);
+            WindowFrame side = this.scaledFrame(416.0F, 0.0F, 178.0F, 380.0F);
+            this.framePage.render(this.window, main, side, head, x, y, scale, a, step);
             Batch2D.flushPending();
-            this.priv_vqb(var3, var4, f2, f);
-            this.priv_iqb(this.flag3 ? Float.NEGATIVE_INFINITY : var3, var4, f2, f);
-            this.priv_gqb(var3, var4, f2);
+            this.drawConfigSelector(lastMouseX, y, a, step);
+            this.drawProfile(this.flag3 ? Float.NEGATIVE_INFINITY : lastMouseX, y, a, step);
+            this.drawConfigMenu(lastMouseX, y, a);
             ThemeInfectAnimation.render();
         }
     }
@@ -644,41 +644,41 @@ public final class ClickGuiHeader extends ClickGuiLayout {
         return 380.0F;
     }
 
-    public static void drawAccountAvatar(ProfileUtil var0, float var1, float var2, float var3, float var4, float var5) {
-        int i = ScrollBar.tint(-1, var4);
-        if (var0.hasAvatar()) {
-            Draw.texture(var0.avatarTexture(), var1, var2, var3, var3, 1.2F, var3 / 2.0F, i, true);
+    public static void drawAccountAvatar(ProfileUtil profileUtil, float x, float y, float width, float a, float scale) {
+        int color = ScrollBar.tint(-1, a);
+        if (profileUtil.hasAvatar()) {
+            Draw.texture(profileUtil.avatarTexture(), x, y, width, width, 1.2F, width / 2.0F, color, true);
         } else {
-            Identifier identifier = priv_pqb();
-            if (identifier != null) {
-                SkinPreview.draw(identifier, var1, var2, var3, var3 / 2.0F, var4);
+            Identifier playerSkin = playerSkin();
+            if (playerSkin != null) {
+                SkinPreview.draw(playerSkin, x, y, width, width / 2.0F, a);
             } else {
-                Draw.rect(var1, var2, var3, var3, ScrollBar.tint(536870911, var4), var3 / 2.0F);
-                String s = var0.name();
-                String s1 = s != null && !s.isBlank() ? s.substring(0, 1).toUpperCase(Locale.ROOT) : "?";
-                ScrollBar.center(FontRegistry.sf_bold, s1, var1 + var3 / 2.0F, var2 + var3 / 2.0F, 6.5F * var5, i);
+                Draw.rect(x, y, width, width, ScrollBar.tint(536870911, a), width / 2.0F);
+                String name = profileUtil.name();
+                String text = name != null && !name.isBlank() ? name.substring(0, 1).toUpperCase(Locale.ROOT) : "?";
+                ScrollBar.center(FontRegistry.sf_bold, text, x + width / 2.0F, y + width / 2.0F, 6.5F * scale, color);
             }
         }
     }
 
     @Override
-    public boolean mouseClicked(Click var1) {
+    public boolean mouseClicked(Click click) {
         if (this.window == null) {
             return false;
         } else {
-            float f = (float)var1.x();
-            float f1 = (float)var1.y();
-            int i = var1.button();
-            if (this.framePage == this.modulesPage && this.modulesPage.binding() && i >= 2) {
-                return this.modulesPage.mouseClicked(f, f1, i);
+            float x = (float)click.x();
+            float y = (float)click.y();
+            int boardKey = click.button();
+            if (this.framePage == this.modulesPage && this.modulesPage.binding() && boardKey >= 2) {
+                return this.modulesPage.mouseClicked(x, y, boardKey);
             } else if (this.flag3) {
                 this.flag3 = false;
-                List list = this.priv_tqb();
-                WindowFrame windowframe1 = this.priv_cqb(list.size());
+                List recentConfigs = this.recentConfigs();
+                WindowFrame sourceMenuFrame = this.configMenuFrame(recentConfigs.size());
 
-                for (int j = 0; i == 0 && j < list.size(); j++) {
-                    if (this.priv_hqb(windowframe1, j).contains(f, f1)) {
-                        this.configs.load((String)list.get(j));
+                for (int j = 0; boardKey == 0 && j < recentConfigs.size(); j++) {
+                    if (this.menuItemFrame(sourceMenuFrame, j).contains(x, y)) {
+                        this.configs.load((String)recentConfigs.get(j));
                         UiSoundPlayer.button();
                         break;
                     }
@@ -687,51 +687,51 @@ public final class ClickGuiHeader extends ClickGuiLayout {
                 return true;
             } else if (this.flag4) {
                 this.flag4 = false;
-                WindowFrame windowframe = this.priv_bbqa();
-                if (i == 0 && windowframe.contains(f, f1)) {
-                    if (this.priv_aqb(0).contains(f, f1)) {
+                WindowFrame sourceMenuFrame = this.sourceMenuFrame();
+                if (boardKey == 0 && sourceMenuFrame.contains(x, y)) {
+                    if (this.sourceItemFrame(0).contains(x, y)) {
                         ProfileUtil.get().useDiscord();
                         UiSoundPlayer.button();
                     }
 
-                    if (this.priv_aqb(1).contains(f, f1)) {
+                    if (this.sourceItemFrame(1).contains(x, y)) {
                         UiSoundPlayer.button();
-                        CustomPictures.pick(var0 -> ModuleToast.show(ModuleToast.Kind.ERROR, "Profile picture", var0));
+                        CustomPictures.pick(text -> ModuleToast.show(ModuleToast.Kind.ERROR, "Profile picture", text));
                     }
                 }
 
                 return true;
-            } else if (i == 0 && this.priv_aaqa().contains(f, f1)) {
+            } else if (boardKey == 0 && this.profileFrame().contains(x, y)) {
                 ClickGuiScreen.searchActive = false;
                 this.framePage.blur();
                 this.flag4 = true;
                 UiSoundPlayer.expand(true);
                 return true;
-            } else if (i == 0 && this.priv_bqb().contains(f, f1)) {
+            } else if (boardKey == 0 && this.configFrame().contains(x, y)) {
                 ClickGuiScreen.searchActive = false;
                 this.framePage.blur();
-                this.flag3 = !this.priv_tqb().isEmpty();
+                this.flag3 = !this.recentConfigs().isEmpty();
                 UiSoundPlayer.expand(true);
                 return true;
-            } else if (!this.priv_mqa().contains(f, f1)) {
+            } else if (!this.searchFrame().contains(x, y)) {
                 ClickGuiScreen.searchActive = false;
-                if (i == 0 && this.priv_mqb(f, f1)) {
+                if (boardKey == 0 && this.clickNavigation(x, y)) {
                     return true;
                 } else {
-                    return this.framePage.mouseClicked(f, f1, i) ? true : this.window.contains(f, f1);
+                    return this.framePage.mouseClicked(x, y, boardKey) ? true : this.window.contains(x, y);
                 }
             } else {
-                if (i != 0 || !this.text.isEmpty() && this.priv_zqb().contains(f, f1)) {
-                    this.priv_bbqb("");
-                    if (i == 0) {
-                        this.priv_yqb();
+                if (boardKey != 0 || !this.text.isEmpty() && this.clearSearchFrame().contains(x, y)) {
+                    this.setSearchText("");
+                    if (boardKey == 0) {
+                        this.startSearch();
                     } else {
                         ClickGuiScreen.searchActive = false;
                     }
 
                     UiSoundPlayer.searchClear();
                 } else {
-                    this.priv_yqb();
+                    this.startSearch();
                 }
 
                 return true;
@@ -740,8 +740,8 @@ public final class ClickGuiHeader extends ClickGuiLayout {
     }
 
     @Override
-    public boolean mouseDragged(float var1, float var2) {
-        return this.framePage.mouseDragged(var1, var2);
+    public boolean mouseDragged(float lastMouseX, float lastMouseY) {
+        return this.framePage.mouseDragged(lastMouseX, lastMouseY);
     }
 
     @Override
@@ -765,21 +765,21 @@ public final class ClickGuiHeader extends ClickGuiLayout {
     }
 
     @Override
-    public boolean charTyped(CharInput var1) {
-        if (!var1.isValidChar() || this.flag4 || this.flag3) {
+    public boolean charTyped(CharInput charInput) {
+        if (!charInput.isValidChar() || this.flag4 || this.flag3) {
             return false;
         } else if (ClickGuiScreen.searchActive) {
             if (this.flag) {
                 this.flag = false;
-                if ("/".equals(var1.asString())) {
+                if ("/".equals(charInput.asString())) {
                     return true;
                 }
             }
 
-            this.priv_aaqb(var1.asString());
+            this.insertSearchText(charInput.asString());
             return true;
         } else {
-            return this.framePage.charTyped(var1);
+            return this.framePage.charTyped(charInput);
         }
     }
 
@@ -787,12 +787,12 @@ public final class ClickGuiHeader extends ClickGuiLayout {
     public boolean keyPressed(int var1) {
         if (!this.flag4 && !this.flag3) {
             if (ClickGuiScreen.searchActive) {
-                this.priv_nqb(var1);
+                this.handleSearchKey(var1);
                 return true;
             } else if (this.framePage.wantsKeyboard()) {
                 return this.framePage.keyPressed(var1);
             } else if (var1 == 47) {
-                this.priv_yqb();
+                this.startSearch();
                 this.flag = true;
                 return true;
             } else {
@@ -808,14 +808,14 @@ public final class ClickGuiHeader extends ClickGuiLayout {
     }
 
     @Override
-    public void scroll(float var1, float var2, double var3) {
+    public void scroll(float lastMouseX, float lastMouseY, double var3) {
         if (!this.flag4 && !this.flag3 && this.window != null) {
-            this.framePage.scroll(var1, var2, (float)var3);
+            this.framePage.scroll(lastMouseX, lastMouseY, (float)var3);
         }
     }
 
-    private WindowFrame priv_lqa(float var1, float var2) {
-        return this.priv_wqa(5.0F, var1, 118.0F, var2);
+    private WindowFrame navFrame(float var1, float var2) {
+        return this.scaledFrame(5.0F, var1, 118.0F, var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -829,9 +829,9 @@ public final class ClickGuiHeader extends ClickGuiLayout {
         public final String label;
         public final String icon;
 
-        private Mode_gc(String var3, String var4) {
-            this.label = var3;
-            this.icon = var4;
+        private Mode_gc(String label, String icon) {
+            this.label = label;
+            this.icon = icon;
         }
     }
 }

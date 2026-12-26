@@ -20,14 +20,14 @@ public final class GlowSpriteCache {
     private static final int INT_VALUE = 4;
     private static final int INT_VALUE_2 = 3;
     private static Identifier identifier;
-    private static int intValue;
+    private static int width;
     private static Identifier[] identifiers;
     private static int[] intValues;
     private static boolean flag;
     private static final Map<Integer, Identifier> MAP = new HashMap<>();
     private static final Map<Integer, Identifier> MAP_2 = new HashMap<>();
 
-    private static boolean priv_qnu() {
+    private static boolean loadTextures() {
         if (identifiers != null) {
             return true;
         } else if (flag) {
@@ -36,103 +36,103 @@ public final class GlowSpriteCache {
             flag = true;
 
             try {
-                NativeImage nativeimage = priv_knu("/assets/zelesta/textures/boot_glow.png");
-                intValue = nativeimage.getWidth();
-                identifier = priv_hnu("boot_glow", nativeimage);
-                NativeImage nativeimage1 = priv_knu("/assets/zelesta/textures/boot_mark.png");
-                Identifier[] aidentifier = new Identifier[4];
+                NativeImage image = readImage("/assets/zelesta/textures/boot_glow.png");
+                width = image.getWidth();
+                identifier = registerTexture("boot_glow", image);
+                NativeImage image2 = readImage("/assets/zelesta/textures/boot_mark.png");
+                Identifier[] identifiers2 = new Identifier[4];
                 intValues = new int[4];
 
                 for (int i = 0; i < 4; i++) {
-                    NativeImage nativeimage2 = i + 1 < 4 ? priv_dnu(nativeimage1) : null;
-                    intValues[i] = nativeimage1.getWidth();
-                    aidentifier[i] = priv_hnu("boot_mark_" + i, nativeimage1);
-                    nativeimage1 = nativeimage2;
+                    NativeImage image3 = i + 1 < 4 ? halveImage(image2) : null;
+                    intValues[i] = image2.getWidth();
+                    identifiers2[i] = registerTexture("boot_mark_" + i, image2);
+                    image2 = image3;
                 }
 
-                identifiers = aidentifier;
+                identifiers = identifiers2;
                 return true;
-            } catch (IOException var5) {
-                ZelestaHud.LOGGER.warn("[zelesta] boot art failed: {}", var5.getMessage());
+            } catch (IOException ioException) {
+                ZelestaHud.LOGGER.warn("[zelesta] boot art failed: {}", ioException.getMessage());
                 return false;
             }
         }
     }
 
-    private static void priv_bnu(DrawContext var0, Identifier var1, int var2, float var3, float var4, float var5, int var6) {
+    private static void drawCappedSprite(DrawContext context, Identifier ifAbsent, int var2, float var3, float var4, float var5, int var6) {
         int i = var2 / 2;
         float f = Math.min((float)i, var5 / 2.0F);
-        Matrix3x2fStack matrix3x2fstack = var0.getMatrices();
-        matrix3x2fstack.pushMatrix();
-        matrix3x2fstack.translate(var3, var4);
-        matrix3x2fstack.pushMatrix();
-        matrix3x2fstack.scale(f / (float)i, 1.0F);
-        var0.drawTexture(RenderPipelines.GUI_TEXTURED, var1, 0, 0, 0.0F, 0.0F, i, var2, var2, var2, var6);
-        matrix3x2fstack.popMatrix();
+        Matrix3x2fStack matrices = context.getMatrices();
+        matrices.pushMatrix();
+        matrices.translate(var3, var4);
+        matrices.pushMatrix();
+        matrices.scale(f / (float)i, 1.0F);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, ifAbsent, 0, 0, 0.0F, 0.0F, i, var2, var2, var2, var6);
+        matrices.popMatrix();
         float f1 = var5 - f * 2.0F;
         if (f1 > 0.0F) {
-            matrix3x2fstack.pushMatrix();
-            matrix3x2fstack.translate(f, 0.0F);
-            matrix3x2fstack.scale(f1, 1.0F);
-            var0.drawTexture(RenderPipelines.GUI_TEXTURED, var1, 0, 0, (float)i - 0.5F, 0.0F, 1, var2, 1, var2, var2, var2, var6);
-            matrix3x2fstack.popMatrix();
+            matrices.pushMatrix();
+            matrices.translate(f, 0.0F);
+            matrices.scale(f1, 1.0F);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, ifAbsent, 0, 0, (float)i - 0.5F, 0.0F, 1, var2, 1, var2, var2, var2, var6);
+            matrices.popMatrix();
         }
 
-        matrix3x2fstack.translate(var5 - f, 0.0F);
-        matrix3x2fstack.scale(f / (float)i, 1.0F);
-        var0.drawTexture(RenderPipelines.GUI_TEXTURED, var1, 0, 0, (float)i, 0.0F, i, var2, var2, var2, var6);
-        matrix3x2fstack.popMatrix();
+        matrices.translate(var5 - f, 0.0F);
+        matrices.scale(f / (float)i, 1.0F);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, ifAbsent, 0, 0, (float)i, 0.0F, i, var2, var2, var2, var6);
+        matrices.popMatrix();
     }
 
-    private static NativeImage priv_knu(String var0) throws IOException {
-        NativeImage nativeimage;
-        try (InputStream inputstream = GlowSpriteCache.class.getResourceAsStream(var0)) {
-            if (inputstream == null) {
-                throw new IOException("missing " + var0);
+    private static NativeImage readImage(String text) throws IOException {
+        NativeImage nativeImage;
+        try (InputStream resourceAsStream = GlowSpriteCache.class.getResourceAsStream(text)) {
+            if (resourceAsStream == null) {
+                throw new IOException("missing " + text);
             }
 
-            nativeimage = NativeImage.read(inputstream);
+            nativeImage = NativeImage.read(resourceAsStream);
         }
 
-        return nativeimage;
+        return nativeImage;
     }
 
-    private static Identifier priv_tnu(int var0) {
+    private static Identifier capTexture(int var0) {
         float f = (float)var0 / 2.0F;
-        return priv_jnu(
+        return createTexture(
             "boot_cap_" + var0, var0, (var1x, var2) -> Math.clamp(f - (float)Math.hypot((double)(var1x - f), (double)(var2 - f)) + 0.5F, 0.0F, 1.0F)
         );
     }
 
-    private static Identifier priv_jnu(String var0, int var1, GlowSpriteCache.Callback_bm var2) {
-        NativeImage nativeimage = new NativeImage(var1, var1, false);
+    private static Identifier createTexture(String text, int var1, GlowSpriteCache.Callback_bm callback) {
+        NativeImage image = new NativeImage(var1, var1, false);
 
         for (int i = 0; i < var1; i++) {
             for (int j = 0; j < var1; j++) {
-                nativeimage.setColorArgb(j, i, Math.round(var2.at((float)j + 0.5F, (float)i + 0.5F) * 255.0F) << 24 | 16777215);
+                image.setColorArgb(j, i, Math.round(callback.at((float)j + 0.5F, (float)i + 0.5F) * 255.0F) << 24 | 16777215);
             }
         }
 
-        return priv_hnu(var0, nativeimage);
+        return registerTexture(text, image);
     }
 
-    private static void priv_anu(DrawContext var0, Identifier var1, int var2, float var3, float var4, float var5, float var6, int var7) {
-        Matrix3x2fStack matrix3x2fstack = var0.getMatrices();
-        matrix3x2fstack.pushMatrix();
-        matrix3x2fstack.translate(var3, var4);
-        matrix3x2fstack.rotate(var6);
-        matrix3x2fstack.scale(var5 / (float)var2);
-        matrix3x2fstack.translate((float)(-var2) / 2.0F, (float)(-var2) / 2.0F);
-        var0.drawTexture(RenderPipelines.GUI_TEXTURED, var1, 0, 0, 0.0F, 0.0F, var2, var2, var2, var2, var7);
-        matrix3x2fstack.popMatrix();
+    private static void drawRotatedSprite(DrawContext context, Identifier identifier, int width, float x, float y, float size, float angle, int var7) {
+        Matrix3x2fStack matrices = context.getMatrices();
+        matrices.pushMatrix();
+        matrices.translate(x, y);
+        matrices.rotate(angle);
+        matrices.scale(size / (float)width);
+        matrices.translate((float)(-width) / 2.0F, (float)(-width) / 2.0F);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, identifier, 0, 0, 0.0F, 0.0F, width, width, width, width, var7);
+        matrices.popMatrix();
     }
 
-    private static Identifier priv_cnu(int var0) {
+    private static Identifier haloTexture(int var0) {
         int i = var0 * 3;
         int j = var0 + i * 2;
         float f = (float)j / 2.0F;
         Random random = new Random((long)var0);
-        return priv_jnu("boot_halo_" + var0, j, (var4x, var5) -> {
+        return createTexture("boot_halo_" + var0, j, (var4x, var5) -> {
             float f1 = Math.max(0.0F, (float)Math.hypot((double)(var4x - f), (double)(var5 - f)) - (float)var0 / 2.0F) / (float)i;
             if (f1 >= 1.0F) {
                 return 0.0F;
@@ -143,66 +143,66 @@ public final class GlowSpriteCache {
         });
     }
 
-    private static NativeImage priv_dnu(NativeImage var0) {
-        int i = var0.getWidth() / 2;
-        NativeImage nativeimage = new NativeImage(i, i, false);
+    private static NativeImage halveImage(NativeImage image) {
+        int halfWidth = image.getWidth() / 2;
+        NativeImage nativeImage = new NativeImage(halfWidth, halfWidth, false);
 
-        for (int j = 0; j < i; j++) {
-            for (int k = 0; k < i; k++) {
-                int l = (var0.getColorArgb(k * 2, j * 2) >>> 24)
-                    + (var0.getColorArgb(k * 2 + 1, j * 2) >>> 24)
-                    + (var0.getColorArgb(k * 2, j * 2 + 1) >>> 24)
-                    + (var0.getColorArgb(k * 2 + 1, j * 2 + 1) >>> 24);
-                nativeimage.setColorArgb(k, j, (l + 2) / 4 << 24 | 16777215);
+        for (int j = 0; j < halfWidth; j++) {
+            for (int k = 0; k < halfWidth; k++) {
+                int l = (image.getColorArgb(k * 2, j * 2) >>> 24)
+                    + (image.getColorArgb(k * 2 + 1, j * 2) >>> 24)
+                    + (image.getColorArgb(k * 2, j * 2 + 1) >>> 24)
+                    + (image.getColorArgb(k * 2 + 1, j * 2 + 1) >>> 24);
+                nativeImage.setColorArgb(k, j, (l + 2) / 4 << 24 | 16777215);
             }
         }
 
-        return nativeimage;
+        return nativeImage;
     }
 
-    private static Identifier priv_hnu(String var0, NativeImage var1) {
-        Identifier identifierx = Identifier.of("zelesta", var0);
-        MinecraftClient.getInstance().getTextureManager().registerTexture(identifierx, new Unnamed_Dbi(identifierx::toString, var1));
-        return identifierx;
+    private static Identifier registerTexture(String text, NativeImage image) {
+        Identifier id = Identifier.of("zelesta", text);
+        MinecraftClient.getInstance().getTextureManager().registerTexture(id, new Unnamed_Dbi(id::toString, image));
+        return id;
     }
 
     private GlowSpriteCache() {
     }
 
-    public static void mark(DrawContext var0, float var1, float var2, float var3, float var4, int var5) {
-        if (var5 >>> 24 != 0 && priv_qnu()) {
+    public static void mark(DrawContext context, float x, float y, float size, float angle, int var5) {
+        if (var5 >>> 24 != 0 && loadTextures()) {
             int i = 0;
 
-            while (i + 1 < intValues.length && (float)intValues[i + 1] >= var3) {
+            while (i + 1 < intValues.length && (float)intValues[i + 1] >= size) {
                 i++;
             }
 
-            priv_anu(var0, identifiers[i], intValues[i], var1, var2, var3, var4, var5);
+            drawRotatedSprite(context, identifiers[i], intValues[i], x, y, size, angle, var5);
         }
     }
 
-    public static void glow(DrawContext var0, float var1, float var2, float var3, float var4, int var5) {
-        if (var5 >>> 24 != 0 && priv_qnu()) {
-            priv_anu(var0, identifier, intValue, var1, var2, var3 * 2.0F, var4, var5);
+    public static void glow(DrawContext context, float x, float y, float size, float angle, int var5) {
+        if (var5 >>> 24 != 0 && loadTextures()) {
+            drawRotatedSprite(context, identifier, width, x, y, size * 2.0F, angle, var5);
         }
     }
 
     public static void preload(int var0) {
-        priv_qnu();
-        MAP.computeIfAbsent(var0, GlowSpriteCache::priv_tnu);
-        MAP_2.computeIfAbsent(var0, GlowSpriteCache::priv_cnu);
+        loadTextures();
+        MAP.computeIfAbsent(var0, GlowSpriteCache::capTexture);
+        MAP_2.computeIfAbsent(var0, GlowSpriteCache::haloTexture);
     }
 
-    public static void capsule(DrawContext var0, float var1, float var2, float var3, int var4, int var5) {
+    public static void capsule(DrawContext context, float var1, float var2, float var3, int var4, int var5) {
         if (var5 >>> 24 != 0 && !(var3 <= 0.0F)) {
-            priv_bnu(var0, MAP.computeIfAbsent(var4, GlowSpriteCache::priv_tnu), var4, var1, var2, var3, var5);
+            drawCappedSprite(context, MAP.computeIfAbsent(var4, GlowSpriteCache::capTexture), var4, var1, var2, var3, var5);
         }
     }
 
-    public static void halo(DrawContext var0, float var1, float var2, float var3, int var4, int var5) {
+    public static void halo(DrawContext context, float var1, float var2, float var3, int var4, int var5) {
         if (var5 >>> 24 != 0 && !(var3 <= 0.0F)) {
             int i = var4 * 3;
-            priv_bnu(var0, MAP_2.computeIfAbsent(var4, GlowSpriteCache::priv_cnu), var4 + i * 2, var1 - (float)i, var2 - (float)i, var3 + (float)(i * 2), var5);
+            drawCappedSprite(context, MAP_2.computeIfAbsent(var4, GlowSpriteCache::haloTexture), var4 + i * 2, var1 - (float)i, var2 - (float)i, var3 + (float)(i * 2), var5);
         }
     }
 

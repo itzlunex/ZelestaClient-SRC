@@ -41,112 +41,112 @@ import zelesta.topka.other.manager.event_impl.WorldLoadEvent;
 public class ArrowCart extends Module {
     private final NumberSetting range = new NumberSetting(this, "Range", 35.0F, 8.0F, 64.0F, 1.0F);
     private final NumberSetting placeDelay = new NumberSetting(this, "Place delay", 1.0F, 0.0F, 10.0F, 1.0F);
-    private static final int INT_VALUE = 80;
-    private static final double DOUBLE_VALUE = 0.05;
-    private static final double DOUBLE_VALUE_2 = 128.0;
-    private final Set<Integer> set = new HashSet<>();
-    private final Map<Integer, Integer> map = new HashMap<>();
-    private final Map<Integer, BlockPos> map2 = new HashMap<>();
-    private int intValue;
+    private static final int INT_VALUE_2 = 80;
+    private static final double DOUBLE_VALUE_2 = 0.05;
+    private static final double DOUBLE_VALUE_3 = 128.0;
+    private final Set<Integer> set3 = new HashSet<>();
+    private final Map<Integer, Integer> map2 = new HashMap<>();
+    private final Map<Integer, BlockPos> map3 = new HashMap<>();
+    private int placeDelay2;
 
     public static ArrowCart get() {
         return Modules.get(ArrowCart.class);
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_ccl();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player == null || mc.world == null || mc.interactionManager == null) {
-            this.priv_ccl();
+            this.resetState();
         } else if (mc.currentScreen == null) {
-            if (this.intValue > 0) {
-                this.intValue--;
+            if (this.placeDelay2 > 0) {
+                this.placeDelay2--;
             }
 
-            this.priv_vck();
+            this.trackArrows();
         }
     }
 
-    private void priv_ccl() {
-        this.set.clear();
-        this.map.clear();
+    private void resetState() {
+        this.set3.clear();
         this.map2.clear();
-        this.intValue = 0;
+        this.map3.clear();
+        this.placeDelay2 = 0;
     }
 
-    private int priv_acl() {
-        return this.priv_tcl("rail");
+    private int findRailSlot() {
+        return this.findHotbarSlot("rail");
     }
 
-    private int priv_bcl() {
-        return this.priv_tcl("tnt_minecart");
+    private int findMinecartSlot() {
+        return this.findHotbarSlot("tnt_minecart");
     }
 
-    private void priv_vck() {
-        HashSet hashset = new HashSet();
+    private void trackArrows() {
+        HashSet set = new HashSet();
 
-        for (PersistentProjectileEntity persistentprojectileentity : mc.world
+        for (PersistentProjectileEntity persistentProjectileEntity : mc.world
             .getEntitiesByClass(
-                PersistentProjectileEntity.class, mc.player.getBoundingBox().expand(128.0), var0 -> var0.getOwner() == mc.player && !(var0 instanceof TridentEntity)
+                PersistentProjectileEntity.class, mc.player.getBoundingBox().expand(128.0), persistentProjectileEntity2 -> persistentProjectileEntity2.getOwner() == mc.player && !(persistentProjectileEntity2 instanceof TridentEntity)
             )) {
-            int i = persistentprojectileentity.getId();
-            hashset.add(i);
-            if (!this.set.contains(i)) {
-                BlockPos blockpos = this.map2.get(i);
-                if (blockpos == null) {
-                    if (this.priv_acl() == -1 || this.priv_bcl() == -1 || !this.priv_gck(persistentprojectileentity)) {
+            int id = persistentProjectileEntity.getId();
+            set.add(id);
+            if (!this.set3.contains(id)) {
+                BlockPos blockPos = this.map3.get(id);
+                if (blockPos == null) {
+                    if (this.findRailSlot() == -1 || this.findMinecartSlot() == -1 || !this.isFlying(persistentProjectileEntity)) {
                         continue;
                     }
 
-                    BlockPos blockpos1 = this.priv_fck(persistentprojectileentity);
-                    if (blockpos1 == null) {
+                    BlockPos blockPos2 = this.predictLanding(persistentProjectileEntity);
+                    if (blockPos2 == null) {
                         continue;
                     }
 
-                    if (mc.player.getEyePos().squaredDistanceTo(Vec3d.ofCenter(blockpos1)) > (double)(this.range.getValue() * this.range.getValue())) {
-                        this.set.add(i);
+                    if (mc.player.getEyePos().squaredDistanceTo(Vec3d.ofCenter(blockPos2)) > (double)(this.range.getValue() * this.range.getValue())) {
+                        this.set3.add(id);
                         continue;
                     }
 
-                    blockpos = blockpos1;
-                    this.map2.put(i, blockpos1);
+                    blockPos = blockPos2;
+                    this.map3.put(id, blockPos2);
                 }
 
-                if (this.intValue <= 0) {
-                    int j = this.map.getOrDefault(i, 0);
-                    if (j == 0) {
-                        if (!this.priv_lck(blockpos) && !this.priv_nck(blockpos)) {
-                            this.priv_ock(i);
+                if (this.placeDelay2 <= 0) {
+                    int orDefault = this.map2.getOrDefault(id, 0);
+                    if (orDefault == 0) {
+                        if (!this.isRail(blockPos) && !this.placeRail(blockPos)) {
+                            this.forgetArrow(id);
                         } else {
-                            this.map.put(i, 1);
-                            this.intValue = this.placeDelay.getValue().intValue();
+                            this.map2.put(id, 1);
+                            this.placeDelay2 = this.placeDelay.getValue().intValue();
                         }
-                    } else if (j == 1) {
-                        if (this.priv_lck(blockpos) && !this.priv_bbck(blockpos)) {
-                            this.priv_yck(blockpos);
-                            this.priv_ock(i);
+                    } else if (orDefault == 1) {
+                        if (this.isRail(blockPos) && !this.hasMinecart(blockPos)) {
+                            this.placeMinecart(blockPos);
+                            this.forgetArrow(id);
                         } else {
-                            this.priv_ock(i);
+                            this.forgetArrow(id);
                         }
                     } else {
-                        this.priv_ock(i);
+                        this.forgetArrow(id);
                     }
                 }
             }
         }
 
-        this.map.keySet().retainAll(hashset);
-        this.map2.keySet().retainAll(hashset);
+        this.map2.keySet().retainAll(set);
+        this.map3.keySet().retainAll(set);
     }
 
-    private int priv_tcl(String var1) {
+    private int findHotbarSlot(String text) {
         for (int i = 0; i < 9; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (!itemstack.isEmpty() && Registries.ITEM.getId(itemstack.getItem()).getPath().contains(var1)) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (!stack.isEmpty() && Registries.ITEM.getId(stack.getItem()).getPath().contains(text)) {
                 return i;
             }
         }
@@ -157,101 +157,101 @@ public class ArrowCart extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_ccl();
+        this.resetState();
     }
 
-    private boolean priv_bbck(BlockPos var1) {
-        return !mc.world.getEntitiesByClass(TntMinecartEntity.class, new Box(var1).expand(0.1), var0 -> true).isEmpty();
+    private boolean hasMinecart(BlockPos blockPos) {
+        return !mc.world.getEntitiesByClass(TntMinecartEntity.class, new Box(blockPos).expand(0.1), tntMinecartEntity -> true).isEmpty();
     }
 
-    private void priv_yck(BlockPos var1) {
-        int i = this.priv_bcl();
-        if (i != -1) {
-            BlockHitResult blockhitresult = new BlockHitResult(
-                new Vec3d((double)var1.getX() + 0.5, (double)var1.getY() + 0.15, (double)var1.getZ() + 0.5),
+    private void placeMinecart(BlockPos blockPos) {
+        int minecartSlot = this.findMinecartSlot();
+        if (minecartSlot != -1) {
+            BlockHitResult hit = new BlockHitResult(
+                new Vec3d((double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.15, (double)blockPos.getZ() + 0.5),
                 Direction.UP,
-                var1,
+                blockPos,
                 false
             );
-            this.priv_aack(i, blockhitresult);
+            this.interactWithSlot(minecartSlot, hit);
         }
     }
 
-    private BlockPos priv_wck(BlockHitResult var1) {
-        BlockPos blockpos = var1.getBlockPos();
-        if (this.priv_lck(blockpos)) {
-            return blockpos;
+    private BlockPos railPositionFor(BlockHitResult hit) {
+        BlockPos blockPos = hit.getBlockPos();
+        if (this.isRail(blockPos)) {
+            return blockPos;
         } else {
-            BlockPos blockpos1 = var1.getSide() == Direction.UP ? blockpos.up() : blockpos;
-            if (this.priv_mck(blockpos1)) {
-                return blockpos1;
+            BlockPos blockPos2 = hit.getSide() == Direction.UP ? blockPos.up() : blockPos;
+            if (this.canPlaceRail(blockPos2)) {
+                return blockPos2;
             } else {
-                BlockPos blockpos2 = blockpos.up();
-                if (this.priv_mck(blockpos2)) {
-                    return blockpos2;
+                BlockPos blockPos3 = blockPos.up();
+                if (this.canPlaceRail(blockPos3)) {
+                    return blockPos3;
                 } else {
-                    BlockPos blockpos3 = blockpos.down();
-                    return this.priv_mck(blockpos3) ? blockpos3 : null;
+                    BlockPos blockPos4 = blockPos.down();
+                    return this.canPlaceRail(blockPos4) ? blockPos4 : null;
                 }
             }
         }
     }
 
-    private boolean priv_mck(BlockPos var1) {
-        if (this.priv_lck(var1)) {
+    private boolean canPlaceRail(BlockPos blockPos) {
+        if (this.isRail(blockPos)) {
             return true;
         } else {
-            BlockState blockstate = mc.world.getBlockState(var1);
-            if (!blockstate.isAir() && !blockstate.isReplaceable()) {
+            BlockState blockState = mc.world.getBlockState(blockPos);
+            if (!blockState.isAir() && !blockState.isReplaceable()) {
                 return false;
             } else {
-                BlockState blockstate1 = mc.world.getBlockState(var1.down());
-                return !blockstate1.isAir() && !blockstate1.isReplaceable() && blockstate1.getFluidState().isEmpty();
+                BlockState blockState2 = mc.world.getBlockState(blockPos.down());
+                return !blockState2.isAir() && !blockState2.isReplaceable() && blockState2.getFluidState().isEmpty();
             }
         }
     }
 
-    private ActionResult priv_aack(int var1, BlockHitResult var2) {
-        int i = mc.player.getInventory().getSelectedSlot();
-        mc.player.getInventory().setSelectedSlot(var1);
+    private ActionResult interactWithSlot(int railSlot, BlockHitResult hit) {
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        mc.player.getInventory().setSelectedSlot(railSlot);
         mc.interactionManager.syncSelectedSlot();
-        ActionResult actionresult = mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, var2);
-        if (actionresult.isAccepted()) {
+        ActionResult actionResult = mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
+        if (actionResult.isAccepted()) {
             mc.player.swingHand(Hand.MAIN_HAND);
         }
 
-        if (i != var1) {
-            mc.player.getInventory().setSelectedSlot(i);
+        if (selectedSlot != railSlot) {
+            mc.player.getInventory().setSelectedSlot(selectedSlot);
             mc.interactionManager.syncSelectedSlot();
         }
 
-        return actionresult;
+        return actionResult;
     }
 
-    private Vec3d priv_pck(Vec3d var1, Vec3d var2) {
-        BlockPos blockpos = BlockPos.ofFloored(var1.x, var1.y, var1.z);
-        double d0 = mc.world.getFluidState(blockpos).isEmpty() ? 0.99 : 0.6;
-        return new Vec3d(var2.x * d0, var2.y * d0 - 0.05, var2.z * d0);
+    private Vec3d simulateStep(Vec3d entityPos, Vec3d velocity) {
+        BlockPos pos = BlockPos.ofFloored(entityPos.x, entityPos.y, entityPos.z);
+        double d0 = mc.world.getFluidState(pos).isEmpty() ? 0.99 : 0.6;
+        return new Vec3d(velocity.x * d0, velocity.y * d0 - 0.05, velocity.z * d0);
     }
 
-    private boolean priv_gck(PersistentProjectileEntity var1) {
-        return !var1.isOnGround() && var1.getVelocity().lengthSquared() > 1.0E-4;
+    private boolean isFlying(PersistentProjectileEntity persistentProjectileEntity) {
+        return !persistentProjectileEntity.isOnGround() && persistentProjectileEntity.getVelocity().lengthSquared() > 1.0E-4;
     }
 
-    private BlockPos priv_fck(PersistentProjectileEntity var1) {
-        Vec3d vec3d = var1.getEntityPos();
-        Vec3d vec3d1 = var1.getVelocity();
+    private BlockPos predictLanding(PersistentProjectileEntity persistentProjectileEntity) {
+        Vec3d entityPos = persistentProjectileEntity.getEntityPos();
+        Vec3d velocity = persistentProjectileEntity.getVelocity();
 
         for (int i = 1; i <= 80; i++) {
-            Vec3d vec3d2 = vec3d;
-            vec3d = vec3d.add(vec3d1);
-            vec3d1 = this.priv_pck(vec3d, vec3d1);
-            BlockHitResult blockhitresult = mc.world.raycast(new RaycastContext(vec3d2, vec3d, ShapeType.COLLIDER, FluidHandling.NONE, var1));
-            if (blockhitresult.getType() != Type.MISS) {
-                return this.priv_wck(blockhitresult);
+            Vec3d entityPos2 = entityPos;
+            entityPos = entityPos.add(velocity);
+            velocity = this.simulateStep(entityPos, velocity);
+            BlockHitResult hit = mc.world.raycast(new RaycastContext(entityPos2, entityPos, ShapeType.COLLIDER, FluidHandling.NONE, persistentProjectileEntity));
+            if (hit.getType() != Type.MISS) {
+                return this.railPositionFor(hit);
             }
 
-            if (vec3d.y < (double)(mc.world.getBottomY() - 2)) {
+            if (entityPos.y < (double)(mc.world.getBottomY() - 2)) {
                 break;
             }
         }
@@ -259,31 +259,31 @@ public class ArrowCart extends Module {
         return null;
     }
 
-    private boolean priv_lck(BlockPos var1) {
-        BlockState blockstate = mc.world.getBlockState(var1);
-        return Registries.BLOCK.getId(blockstate.getBlock()).getPath().contains("rail");
+    private boolean isRail(BlockPos blockPos) {
+        BlockState blockState = mc.world.getBlockState(blockPos);
+        return Registries.BLOCK.getId(blockState.getBlock()).getPath().contains("rail");
     }
 
-    private boolean priv_nck(BlockPos var1) {
-        int i = this.priv_acl();
-        if (i == -1) {
+    private boolean placeRail(BlockPos blockPos) {
+        int railSlot = this.findRailSlot();
+        if (railSlot == -1) {
             return false;
         } else {
-            BlockPos blockpos = var1.down();
-            BlockHitResult blockhitresult = new BlockHitResult(
-                new Vec3d((double)var1.getX() + 0.5, (double)var1.getY(), (double)var1.getZ() + 0.5),
+            BlockPos pos = blockPos.down();
+            BlockHitResult hit = new BlockHitResult(
+                new Vec3d((double)blockPos.getX() + 0.5, (double)blockPos.getY(), (double)blockPos.getZ() + 0.5),
                 Direction.UP,
-                blockpos,
+                pos,
                 false
             );
-            ActionResult actionresult = this.priv_aack(i, blockhitresult);
-            return actionresult.isAccepted() || this.priv_lck(var1);
+            ActionResult actionResult = this.interactWithSlot(railSlot, hit);
+            return actionResult.isAccepted() || this.isRail(blockPos);
         }
     }
 
-    private void priv_ock(int var1) {
-        this.set.add(var1);
-        this.map.remove(var1);
-        this.map2.remove(var1);
+    private void forgetArrow(int id) {
+        this.set3.add(id);
+        this.map2.remove(id);
+        this.map3.remove(id);
     }
 }

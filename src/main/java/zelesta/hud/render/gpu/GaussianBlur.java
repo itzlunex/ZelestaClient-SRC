@@ -59,114 +59,114 @@ public final class GaussianBlur {
     private static int intValue;
     private static int intValue2;
     private static RenderPipeline renderPipeline;
-    private static GpuBuffer gpuBuffer;
-    private static KawaseBlur kawaseBlur;
-    private static long longValue = -1L;
-    private static GpuTextureView gpuTextureView;
+    private static GpuBuffer buffer;
+    private static KawaseBlur kawaseUp;
+    private static long frameToken = -1L;
+    private static GpuTextureView view;
     private static boolean flag;
     private static boolean flag2;
     private static boolean flag3;
 
-    public static void request(float var0, float var1, float var2, float var3, float var4, float var5, float var6) {
-        request(var0, var1, var2, var3, var4, var4, var4, var4, var5, var6);
+    public static void request(float x, float y, float width, float height, float radius, float getAlpha, float smoothing) {
+        request(x, y, width, height, radius, radius, radius, radius, getAlpha, smoothing);
     }
 
-    public static void request(DrawContext var0, float var1, float var2, float var3, float var4, Corners var5) {
-        Matrix3x2fStack matrix3x2fstack = var0.getMatrices();
-        float f = matrix3x2fstack.m00();
-        float f1 = matrix3x2fstack.m11();
-        float f2 = f1 * PieceStyle.glassRadius(var3, var4) / 8.0F;
+    public static void request(DrawContext context, float x, float y, float width, float height, Corners corners) {
+        Matrix3x2fStack matrices = context.getMatrices();
+        float f = matrices.m00();
+        float f1 = matrices.m11();
+        float f2 = f1 * PieceStyle.glassRadius(width, height) / 8.0F;
         request(
-            matrix3x2fstack.m20() + var1 * f,
-            matrix3x2fstack.m21() + var2 * f1,
-            var3 * f,
-            var4 * f1,
-            var5.topLeft().radius() * f2,
-            var5.topRight().radius() * f2,
-            var5.bottomRight().radius() * f2,
-            var5.bottomLeft().radius() * f2,
+            matrices.m20() + x * f,
+            matrices.m21() + y * f1,
+            width * f,
+            height * f1,
+            corners.topLeft().radius() * f2,
+            corners.topRight().radius() * f2,
+            corners.bottomRight().radius() * f2,
+            corners.bottomLeft().radius() * f2,
             1.0F,
             0.0F
         );
     }
 
-    public static void request(float var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9) {
-        if (!(var8 <= 0.004F) && !(var2 <= 0.5F) && !(var3 <= 0.5F)) {
+    public static void request(float x, float y, float width, float height, float radius, float radius2, float radius3, float radius4, float getAlpha, float smoothing) {
+        if (!(getAlpha <= 0.004F) && !(width <= 0.5F) && !(height <= 0.5F)) {
             if (intValue >= 64) {
                 flush();
             }
 
             int i = intValue++;
             int j = i * 4;
-            FLOAT_VALUES[j] = var0;
-            FLOAT_VALUES[j + 1] = var1;
-            FLOAT_VALUES[j + 2] = var2;
-            FLOAT_VALUES[j + 3] = var3;
-            float f = Math.min(var2, var3) * 0.5F;
-            FLOAT_VALUES_2[j] = Math.clamp(var4, 0.0F, f);
-            FLOAT_VALUES_2[j + 1] = Math.clamp(var5, 0.0F, f);
-            FLOAT_VALUES_2[j + 2] = Math.clamp(var6, 0.0F, f);
-            FLOAT_VALUES_2[j + 3] = Math.clamp(var7, 0.0F, f);
-            FLOAT_VALUES_3[i] = Math.min(var8, 1.0F);
-            FLOAT_VALUES_4[i] = Math.max(var9, 0.0F);
+            FLOAT_VALUES[j] = x;
+            FLOAT_VALUES[j + 1] = y;
+            FLOAT_VALUES[j + 2] = width;
+            FLOAT_VALUES[j + 3] = height;
+            float f = Math.min(width, height) * 0.5F;
+            FLOAT_VALUES_2[j] = Math.clamp(radius, 0.0F, f);
+            FLOAT_VALUES_2[j + 1] = Math.clamp(radius2, 0.0F, f);
+            FLOAT_VALUES_2[j + 2] = Math.clamp(radius3, 0.0F, f);
+            FLOAT_VALUES_2[j + 3] = Math.clamp(radius4, 0.0F, f);
+            FLOAT_VALUES_3[i] = Math.min(getAlpha, 1.0F);
+            FLOAT_VALUES_4[i] = Math.max(smoothing, 0.0F);
         }
     }
 
-    private static void priv_nc(ByteBuffer var0, int var1) {
+    private static void clearRemainingRects(ByteBuffer buffer, int var1) {
         for (int i = var1; i < 64; i++) {
-            priv_yc(var0, 0.0F, 0.0F, 0.0F, 0.0F);
+            putVec4(buffer, 0.0F, 0.0F, 0.0F, 0.0F);
         }
     }
 
-    private static void priv_mc(ByteBuffer var0, long var1) {
+    private static void putRects(ByteBuffer buffer, long var1) {
         int i = 0;
 
         for (long j = var1; j != 0L; j &= j - 1L) {
             int k = Long.numberOfTrailingZeros(j);
-            priv_yc(var0, FLOAT_VALUES_4[k], FLOAT_VALUES_3[k], 0.0F, 0.0F);
+            putVec4(buffer, FLOAT_VALUES_4[k], FLOAT_VALUES_3[k], 0.0F, 0.0F);
             i++;
         }
 
-        priv_nc(var0, i);
+        clearRemainingRects(buffer, i);
     }
 
-    private static void priv_yc(ByteBuffer var0, float var1, float var2, float var3, float var4) {
-        var0.putFloat(var1).putFloat(var2).putFloat(var3).putFloat(var4);
+    private static void putVec4(ByteBuffer buffer, float var1, float var2, float var3, float var4) {
+        buffer.putFloat(var1).putFloat(var2).putFloat(var3).putFloat(var4);
     }
 
-    private static GpuBufferSlice priv_ad(GpuBuffer var0) {
-        return var0.slice(0L, 16L);
+    private static GpuBufferSlice blurUniformSlice(GpuBuffer gpuBuffer) {
+        return gpuBuffer.slice(0L, 16L);
     }
 
-    private static void priv_lc(ByteBuffer var0, long var1) {
+    private static void putBounds(ByteBuffer buffer, long var1) {
         int i = 0;
 
         for (long j = var1; j != 0L; j &= j - 1L) {
             int k = Long.numberOfTrailingZeros(j) * 4;
-            priv_yc(var0, FLOAT_VALUES_2[k], FLOAT_VALUES_2[k + 1], FLOAT_VALUES_2[k + 2], FLOAT_VALUES_2[k + 3]);
+            putVec4(buffer, FLOAT_VALUES_2[k], FLOAT_VALUES_2[k + 1], FLOAT_VALUES_2[k + 2], FLOAT_VALUES_2[k + 3]);
             i++;
         }
 
-        priv_nc(var0, i);
+        clearRemainingRects(buffer, i);
     }
 
-    private static void priv_wc(ByteBuffer var0, long var1) {
+    private static void putRadii(ByteBuffer buffer, long var1) {
         int i = 0;
 
         for (long j = var1; j != 0L; j &= j - 1L) {
             int k = Long.numberOfTrailingZeros(j) * 4;
-            priv_yc(var0, FLOAT_VALUES[k], FLOAT_VALUES[k + 1], FLOAT_VALUES[k + 2], FLOAT_VALUES[k + 3]);
+            putVec4(buffer, FLOAT_VALUES[k], FLOAT_VALUES[k + 1], FLOAT_VALUES[k + 2], FLOAT_VALUES[k + 3]);
             i++;
         }
 
-        priv_nc(var0, i);
+        clearRemainingRects(buffer, i);
     }
 
-    private static GpuBufferSlice priv_bd(GpuBuffer var0) {
-        return var0.slice((long)intValue2, 3088L);
+    private static GpuBufferSlice glassUniformSlice(GpuBuffer gpuBuffer) {
+        return gpuBuffer.slice((long)intValue2, 3088L);
     }
 
-    private static GpuBuffer priv_bbc(int var0) {
+    private static GpuBuffer uniformBufferAt(int var0) {
         while (LIST.size() <= var0) {
             int i = LIST.size();
             LIST.add(RenderSystem.getDevice().createBuffer(() -> "client:hud_glass_uniforms_" + i, 136, (long)(intValue2 + 3088)));
@@ -175,59 +175,59 @@ public final class GaussianBlur {
         return LIST.get(var0);
     }
 
-    private static boolean priv_vc(GpuTextureView var0, int var1, int var2) {
-        long i = SceneSnapshot.getFrameToken();
-        if (longValue == i && gpuTextureView == var0) {
+    private static boolean updateBlurredScene(GpuTextureView view2, int textureWidth, int textureHeight) {
+        long frameToken2 = SceneSnapshot.getFrameToken();
+        if (frameToken == frameToken2 && view == view2) {
             return flag;
         } else {
-            longValue = i;
-            gpuTextureView = var0;
+            frameToken = frameToken2;
+            view = view2;
             flag = false;
 
             for (int j = 0; j < 5; j++) {
-                RENDER_TARGET_HOLDERS[j] = RenderTargetHolder.ensure(RENDER_TARGET_HOLDERS[j], "hud glass blur " + j, var1 >> j, var2 >> j, false);
+                RENDER_TARGET_HOLDERS[j] = RenderTargetHolder.ensure(RENDER_TARGET_HOLDERS[j], "hud glass blur " + j, textureWidth >> j, textureHeight >> j, false);
             }
 
             boolean flag1;
             try {
-                boolean flagx = priv_oc(var0, RENDER_TARGET_HOLDERS[1], false);
+                boolean flagx = drawBlurPass(view2, RENDER_TARGET_HOLDERS[1], false);
 
                 for (int k = 2; flagx && k < 5; k++) {
-                    flagx = priv_oc(RENDER_TARGET_HOLDERS[k - 1].view(), RENDER_TARGET_HOLDERS[k], false);
+                    flagx = drawBlurPass(RENDER_TARGET_HOLDERS[k - 1].view(), RENDER_TARGET_HOLDERS[k], false);
                 }
 
                 for (int l = 3; flagx && l >= 0; l--) {
-                    flagx = priv_oc(RENDER_TARGET_HOLDERS[l + 1].view(), RENDER_TARGET_HOLDERS[l], true);
+                    flagx = drawBlurPass(RENDER_TARGET_HOLDERS[l + 1].view(), RENDER_TARGET_HOLDERS[l], true);
                 }
 
                 flag = flagx;
                 flag1 = flag;
             } finally {
-                kawaseBlur.clearSamplers();
+                kawaseUp.clearSamplers();
             }
 
             return flag1;
         }
     }
 
-    private static boolean priv_oc(GpuTextureView var0, RenderTargetHolder var1, boolean var2) {
-        kawaseBlur.setSampler("DiffuseSampler", var0, priv_gc());
-        kawaseBlur.safeGetUniform("Kernel").setter(1.25F / (float)var1.getWidth(), 1.25F / (float)var1.getHeight(), var2 ? 1.0F : 0.0F);
-        return ScreenPass.screen(kawaseBlur, BlendMode.REPLACE, var1.view(), false);
+    private static boolean drawBlurPass(GpuTextureView view, RenderTargetHolder renderTargetHolder, boolean var2) {
+        kawaseUp.setSampler("DiffuseSampler", view, linearSampler());
+        kawaseUp.safeGetUniform("Kernel").setter(1.25F / (float)renderTargetHolder.getWidth(), 1.25F / (float)renderTargetHolder.getHeight(), var2 ? 1.0F : 0.0F);
+        return ScreenPass.screen(kawaseUp, BlendMode.REPLACE, renderTargetHolder.view(), false);
     }
 
-    private static GpuSampler priv_gc() {
+    private static GpuSampler linearSampler() {
         return RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
     }
 
-    private static boolean priv_td() {
+    private static boolean ensurePipelines() {
         if (renderPipeline != null) {
             return RenderSystem.getDevice().precompilePipeline(renderPipeline).isValid();
         } else if (flag2) {
             return false;
         } else {
             try {
-                kawaseBlur = KawaseBlur.create("glass_blur", VertexFormats.POSITION, DrawMode.QUADS);
+                kawaseUp = KawaseBlur.create("glass_blur", VertexFormats.POSITION, DrawMode.QUADS);
                 renderPipeline = RenderPipelines.register(
                     RenderPipeline.builder(new Snippet[0])
                         .withLocation(Identifier.of("client", "pipeline/hud_glass"))
@@ -245,72 +245,72 @@ public final class GaussianBlur {
                 );
                 GpuInfo.logOnce();
                 intValue2 = GpuInfo.safeUniformStride(16);
-                MemoryStack memorystack = MemoryStack.stackPush();
+                MemoryStack memoryStack = MemoryStack.stackPush();
 
                 try {
-                    ByteBuffer bytebuffer = memorystack.malloc(4).putInt(0).flip();
-                    gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:hud_glass_vertex", 32, bytebuffer);
-                } catch (Throwable var4) {
-                    if (memorystack != null) {
+                    ByteBuffer buffer2 = memoryStack.malloc(4).putInt(0).flip();
+                    buffer = RenderSystem.getDevice().createBuffer(() -> "client:hud_glass_vertex", 32, buffer2);
+                } catch (Throwable throwable) {
+                    if (memoryStack != null) {
                         try {
-                            memorystack.close();
-                        } catch (Throwable var3) {
-                            var4.addSuppressed(var3);
+                            memoryStack.close();
+                        } catch (Throwable throwable2) {
+                            throwable.addSuppressed(throwable2);
                         }
                     }
 
-                    throw var4;
+                    throw throwable;
                 }
 
-                if (memorystack != null) {
-                    memorystack.close();
+                if (memoryStack != null) {
+                    memoryStack.close();
                 }
 
                 return RenderSystem.getDevice().precompilePipeline(renderPipeline).isValid();
-            } catch (RuntimeException var5) {
+            } catch (RuntimeException runtimeException) {
                 flag2 = true;
-                ZelestaHud.LOGGER.error("[zelesta] hud glass disabled", var5);
+                ZelestaHud.LOGGER.error("[zelesta] hud glass disabled", runtimeException);
                 return false;
             }
         }
     }
 
-    private static void priv_aac(CommandEncoder var0, Framebuffer var1, int var2) {
-        RenderPass renderpass = var0.createRenderPass(() -> "client:hud_glass", var1.getColorAttachmentView(), OptionalInt.empty());
+    private static void drawGlassPass(CommandEncoder commandEncoder, Framebuffer framebuffer, int var2) {
+        RenderPass renderPass = commandEncoder.createRenderPass(() -> "client:hud_glass", framebuffer.getColorAttachmentView(), OptionalInt.empty());
 
         try {
-            RenderStateGuard.apply(renderpass);
-            renderpass.setPipeline(renderPipeline);
-            renderpass.setVertexBuffer(0, gpuBuffer);
-            renderpass.bindTexture("Sampler0", RENDER_TARGET_HOLDERS[0].view(), priv_gc());
+            RenderStateGuard.apply(renderPass);
+            renderPass.setPipeline(renderPipeline);
+            renderPass.setVertexBuffer(0, buffer);
+            renderPass.bindTexture("Sampler0", RENDER_TARGET_HOLDERS[0].view(), linearSampler());
 
             for (int i = 0; i < var2; i++) {
-                GpuBuffer gpubuffer = LIST.get(i);
-                renderpass.setUniform("GlassRegion", priv_ad(gpubuffer));
-                renderpass.setUniform("GlassPanels", priv_bd(gpubuffer));
-                renderpass.draw(0, 6);
+                GpuBuffer gpuBuffer = LIST.get(i);
+                renderPass.setUniform("GlassRegion", blurUniformSlice(gpuBuffer));
+                renderPass.setUniform("GlassPanels", glassUniformSlice(gpuBuffer));
+                renderPass.draw(0, 6);
             }
-        } catch (Throwable var7) {
-            if (renderpass != null) {
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var6) {
-                    var7.addSuppressed(var6);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var7;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 
-    private static void priv_ic(int var0) {
+    private static void resetGroups(int var0) {
         for (int i = 0; i < var0; i++) {
             int j = i * 4;
-            priv_uc(
+            requestFallbackGlass(
                 FLOAT_VALUES[j],
                 FLOAT_VALUES[j + 1],
                 FLOAT_VALUES[j + 2],
@@ -325,84 +325,84 @@ public final class GaussianBlur {
         }
     }
 
-    private static boolean priv_pc(CommandEncoder var0, GaussianBlur.Inner_m var1, int var2, float var3, float var4) {
-        float f = 4.0F + var1.floatValue5;
-        float f1 = Math.max(0.0F, var1.floatValue - f);
-        float f2 = Math.max(0.0F, var1.floatValue2 - f);
-        float f3 = Math.min(var3, var1.floatValue3 + f);
-        float f4 = Math.min(var4, var1.floatValue4 + f);
+    private static boolean drawGroup(CommandEncoder commandEncoder, GaussianBlur.Inner_m inner, int var2, float var3, float var4) {
+        float f = 4.0F + inner.floatValue5;
+        float f1 = Math.max(0.0F, inner.floatValue - f);
+        float f2 = Math.max(0.0F, inner.floatValue2 - f);
+        float f3 = Math.min(var3, inner.floatValue3 + f);
+        float f4 = Math.min(var4, inner.floatValue4 + f);
         if (!(f3 <= f1) && !(f4 <= f2)) {
-            GpuBuffer gpubuffer = priv_bbc(var2);
+            GpuBuffer gpuBuffer = uniformBufferAt(var2);
             BYTE_BUFFER.clear();
-            priv_yc(BYTE_BUFFER, f1 / var3, 1.0F - f2 / var4, f3 / var3, 1.0F - f4 / var4);
+            putVec4(BYTE_BUFFER, f1 / var3, 1.0F - f2 / var4, f3 / var3, 1.0F - f4 / var4);
             BYTE_BUFFER.flip();
-            var0.writeToBuffer(priv_ad(gpubuffer), BYTE_BUFFER);
+            commandEncoder.writeToBuffer(blurUniformSlice(gpuBuffer), BYTE_BUFFER);
             BYTE_BUFFER.clear();
-            priv_yc(BYTE_BUFFER, var3, var4, (float)Long.bitCount(var1.longValue), 0.0F);
-            priv_wc(BYTE_BUFFER, var1.longValue);
-            priv_lc(BYTE_BUFFER, var1.longValue);
-            priv_mc(BYTE_BUFFER, var1.longValue);
+            putVec4(BYTE_BUFFER, var3, var4, (float)Long.bitCount(inner.longValue), 0.0F);
+            putRadii(BYTE_BUFFER, inner.longValue);
+            putBounds(BYTE_BUFFER, inner.longValue);
+            putRects(BYTE_BUFFER, inner.longValue);
             BYTE_BUFFER.flip();
-            var0.writeToBuffer(priv_bd(gpubuffer), BYTE_BUFFER);
+            commandEncoder.writeToBuffer(glassUniformSlice(gpuBuffer), BYTE_BUFFER);
             return true;
         } else {
             return false;
         }
     }
 
-    private static void priv_fc(int var0) {
+    private static void buildGroups(int var0) {
         LIST_2.clear();
 
         for (int i = 0; i < var0; i++) {
-            GaussianBlur.Inner_m gaussianblur$inner_m = new GaussianBlur.Inner_m(i);
+            GaussianBlur.Inner_m inner = new GaussianBlur.Inner_m(i);
             boolean flagx = true;
 
             while (flagx) {
                 flagx = false;
 
                 for (int j = LIST_2.size() - 1; j >= 0; j--) {
-                    if (gaussianblur$inner_m.priv_ub(LIST_2.get(j), 8.0F)) {
-                        gaussianblur$inner_m.priv_vb(LIST_2.remove(j));
+                    if (inner.overlaps(LIST_2.get(j), 8.0F)) {
+                        inner.mergeWith(LIST_2.remove(j));
                         flagx = true;
                     }
                 }
             }
 
-            LIST_2.add(gaussianblur$inner_m);
+            LIST_2.add(inner);
         }
     }
 
-    private static void priv_uc(float var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9) {
-        float f = Math.min(Math.min(var4, var5), Math.min(var6, var7));
-        GlassBlurRenderer.requestGlass(var0, var1, var2, var3, f, 40.0F, var8, var9, 0.098F, 0.098F, 0.11F, 0.86F);
+    private static void requestFallbackGlass(float x, float y, float width, float height, float var4, float var5, float var6, float var7, float getAlpha, float smoothing) {
+        float radius = Math.min(Math.min(var4, var5), Math.min(var6, var7));
+        GlassBlurRenderer.requestGlass(x, y, width, height, radius, 40.0F, getAlpha, smoothing, 0.098F, 0.098F, 0.11F, 0.86F);
     }
 
-    private static boolean priv_ec(int var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient != null && priv_td()) {
-            Framebuffer framebuffer = minecraftclient.getFramebuffer();
+    private static boolean flushBatch(int var0) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null && ensurePipelines()) {
+            Framebuffer framebuffer = client.getFramebuffer();
             if (framebuffer != null && framebuffer.getColorAttachmentView() != null) {
-                int i = framebuffer.textureWidth;
-                int j = framebuffer.textureHeight;
-                float f = (float)minecraftclient.getWindow().getScaleFactor();
-                float f1 = (float)i / f;
-                float f2 = (float)j / f;
-                if (i > 0 && j > 0 && !(f1 <= 0.0F) && !(f2 <= 0.0F)) {
-                    GpuTextureView gputextureview = SceneSnapshot.ensureSnapshot(minecraftclient);
-                    if (gputextureview == null) {
+                int textureWidth = framebuffer.textureWidth;
+                int textureHeight = framebuffer.textureHeight;
+                float scaleFactor = (float)client.getWindow().getScaleFactor();
+                float f1 = (float)textureWidth / scaleFactor;
+                float f2 = (float)textureHeight / scaleFactor;
+                if (textureWidth > 0 && textureHeight > 0 && !(f1 <= 0.0F) && !(f2 <= 0.0F)) {
+                    GpuTextureView view = SceneSnapshot.ensureSnapshot(client);
+                    if (view == null) {
                         return false;
-                    } else if (!priv_vc(gputextureview, i, j)) {
+                    } else if (!updateBlurredScene(view, textureWidth, textureHeight)) {
                         return false;
                     } else {
-                        priv_fc(var0);
+                        buildGroups(var0);
                         if (LIST_2.isEmpty()) {
                             return false;
                         } else {
-                            CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
+                            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
                             int k = 0;
 
-                            for (GaussianBlur.Inner_m gaussianblur$inner_m : LIST_2) {
-                                if (priv_pc(commandencoder, gaussianblur$inner_m, k, f1, f2)) {
+                            for (GaussianBlur.Inner_m inner : LIST_2) {
+                                if (drawGroup(commandEncoder, inner, k, f1, f2)) {
                                     k++;
                                 }
                             }
@@ -410,7 +410,7 @@ public final class GaussianBlur {
                             if (k == 0) {
                                 return false;
                             } else {
-                                priv_aac(commandencoder, framebuffer, k);
+                                drawGlassPass(commandEncoder, framebuffer, k);
                                 return true;
                             }
                         }
@@ -437,10 +437,10 @@ public final class GaussianBlur {
             boolean flagx = false;
 
             try {
-                flagx = !flag2 && priv_ec(i);
-            } catch (RuntimeException var3) {
+                flagx = !flag2 && flushBatch(i);
+            } catch (RuntimeException runtimeException) {
                 flag2 = true;
-                ZelestaHud.LOGGER.error("[zelesta] hud glass disabled", var3);
+                ZelestaHud.LOGGER.error("[zelesta] hud glass disabled", runtimeException);
             }
 
             if (!flagx) {
@@ -449,7 +449,7 @@ public final class GaussianBlur {
                     ZelestaHud.LOGGER.warn("[zelesta] hud glass pipeline unavailable, panels use the smoke fallback");
                 }
 
-                priv_ic(i);
+                resetGroups(i);
             }
         }
     }
@@ -464,13 +464,13 @@ public final class GaussianBlur {
 
         LIST.forEach(GpuBuffer::close);
         LIST.clear();
-        if (gpuBuffer != null) {
-            gpuBuffer.close();
-            gpuBuffer = null;
+        if (buffer != null) {
+            buffer.close();
+            buffer = null;
         }
 
-        gpuTextureView = null;
-        longValue = -1L;
+        view = null;
+        frameToken = -1L;
         flag = false;
         renderPipeline = null;
         intValue = 0;
@@ -485,21 +485,21 @@ public final class GaussianBlur {
         private float floatValue4;
         private float floatValue5;
 
-        private void priv_vb(GaussianBlur.Inner_m var1) {
-            this.longValue = this.longValue | var1.longValue;
-            this.floatValue = Math.min(this.floatValue, var1.floatValue);
-            this.floatValue2 = Math.min(this.floatValue2, var1.floatValue2);
-            this.floatValue3 = Math.max(this.floatValue3, var1.floatValue3);
-            this.floatValue4 = Math.max(this.floatValue4, var1.floatValue4);
-            this.floatValue5 = Math.max(this.floatValue5, var1.floatValue5);
+        private void mergeWith(GaussianBlur.Inner_m inner) {
+            this.longValue = this.longValue | inner.longValue;
+            this.floatValue = Math.min(this.floatValue, inner.floatValue);
+            this.floatValue2 = Math.min(this.floatValue2, inner.floatValue2);
+            this.floatValue3 = Math.max(this.floatValue3, inner.floatValue3);
+            this.floatValue4 = Math.max(this.floatValue4, inner.floatValue4);
+            this.floatValue5 = Math.max(this.floatValue5, inner.floatValue5);
         }
 
-        private boolean priv_ub(GaussianBlur.Inner_m var1, float var2) {
-            var2 += Math.max(this.floatValue5, var1.floatValue5);
-            return this.floatValue - var2 < var1.floatValue3
-                && var1.floatValue - var2 < this.floatValue3
-                && this.floatValue2 - var2 < var1.floatValue4
-                && var1.floatValue2 - var2 < this.floatValue4;
+        private boolean overlaps(GaussianBlur.Inner_m inner, float var2) {
+            var2 += Math.max(this.floatValue5, inner.floatValue5);
+            return this.floatValue - var2 < inner.floatValue3
+                && inner.floatValue - var2 < this.floatValue3
+                && this.floatValue2 - var2 < inner.floatValue4
+                && inner.floatValue2 - var2 < this.floatValue4;
         }
 
         private Inner_m(int var1) {

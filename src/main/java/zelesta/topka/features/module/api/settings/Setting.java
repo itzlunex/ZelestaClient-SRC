@@ -14,7 +14,7 @@ import zelesta.topka.other.utils.animation.EasedAnimation;
 public class Setting<Value> implements Hideable, IMinecraft {
     private Runnable onAction;
     private Runnable onSetVisible;
-    private Value value;
+    private Value cachedValue2;
     public final String name;
     private Supplier<Boolean> visible = () -> true;
     private Module parent;
@@ -26,28 +26,28 @@ public class Setting<Value> implements Hideable, IMinecraft {
         return this.name;
     }
 
-    public Setting(String var1, Value var2) {
-        this.name = var1;
-        this.value = var2;
+    public Setting(String name, Value red) {
+        this.name = name;
+        this.cachedValue2 = red;
     }
 
-    public Setting(Module var1, String var2, Value var3) {
-        this.parent = var1;
-        this.name = var2;
-        this.value = var3;
-        var1.getSettings().add(this);
+    public Setting(Module parent, String name, Value red) {
+        this.parent = parent;
+        this.name = name;
+        this.cachedValue2 = red;
+        parent.getSettings().add(this);
     }
 
     public Value getValue() {
-        return this.value;
+        return this.cachedValue2;
     }
 
     public Module getParent() {
         return this.parent;
     }
 
-    public Setting<?> set(Value var1) {
-        this.value = var1;
+    public Setting<?> set(Value red) {
+        this.cachedValue2 = red;
         if (this.onAction != null) {
             this.onAction.run();
         }
@@ -59,16 +59,16 @@ public class Setting<Value> implements Hideable, IMinecraft {
         return this.onSetVisible;
     }
 
-    public void setGroupParent(GroupSetting var1) {
-        this.groupParent = var1;
+    public void setGroupParent(GroupSetting groupParent) {
+        this.groupParent = groupParent;
     }
 
     public Animation getAnimation1() {
         return this.animation1;
     }
 
-    public Setting<?> onSetVisible(Runnable var1) {
-        this.onSetVisible = var1;
+    public Setting<?> onSetVisible(Runnable onSetVisible) {
+        this.onSetVisible = onSetVisible;
         return this;
     }
 
@@ -85,8 +85,8 @@ public class Setting<Value> implements Hideable, IMinecraft {
     }
 
     @Override
-    public Setting<?> setVisible(Supplier<Boolean> var1) {
-        this.visible = var1;
+    public Setting<?> setVisible(Supplier<Boolean> visible) {
+        this.visible = visible;
         if (this.onSetVisible != null) {
             this.onSetVisible.run();
         }
@@ -98,8 +98,8 @@ public class Setting<Value> implements Hideable, IMinecraft {
         return this.animation;
     }
 
-    public Setting<?> onAction(Runnable var1) {
-        this.onAction = var1;
+    public Setting<?> onAction(Runnable onAction) {
+        this.onAction = onAction;
         return this;
     }
 }

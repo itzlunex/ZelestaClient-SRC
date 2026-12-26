@@ -20,7 +20,7 @@ public class ItemGuiElementRenderStateMixin implements Unnamed_Dj.Callback_az {
         method = {"<init>"},
         at = {@At("RETURN")}
     )
-    private void minee$captureItemAlpha(CallbackInfo var1) {
+    private void minee$captureItemAlpha(CallbackInfo ci) {
         this.minee$itemAlpha = Unnamed_Dj.selection;
     }
 

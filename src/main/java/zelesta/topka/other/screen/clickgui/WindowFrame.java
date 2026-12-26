@@ -9,8 +9,8 @@ public record WindowFrame(float x, float y, float w, float h) {
         return this.y + this.h;
     }
 
-    public boolean contains(float var1, float var2) {
-        return var1 >= this.x && var1 < this.right() && var2 >= this.y && var2 < this.bottom();
+    public boolean contains(float x, float y) {
+        return x >= this.x && x < this.right() && y >= this.y && y < this.bottom();
     }
 
     public float right() {

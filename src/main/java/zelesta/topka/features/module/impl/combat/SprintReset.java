@@ -53,82 +53,82 @@ public class SprintReset extends Module {
     private final BooleanSetting keepCrits = new BooleanSetting(this, "Keep crits", true).setVisible(() -> this.mode.is("Packet"));
     private final NumberSetting wTapDelay = new NumberSetting(this, "WTap delay", 0.0F, 0.0F, 10.0F, 1.0F).setVisible(() -> this.mode.is("WTap"));
     private final NumberSetting wTapLength = new NumberSetting(this, "WTap length", 1.0F, 1.0F, 10.0F, 1.0F).setVisible(() -> this.mode.is("WTap"));
-    private static final float FLOAT_VALUE = 60.0F;
-    private boolean flag;
-    private int intValue;
-    private long longValue;
-    private int intValue2;
-    private int intValue3;
-    private int intValue4;
-    private boolean flag2;
+    private static final float FLOAT_VALUE_16 = 60.0F;
+    private boolean flag39;
+    private int intValue29;
+    private long longValue10;
+    private int intValue30;
+    private int wTapDelay2;
+    private int wTapLength2;
+    private boolean flag40;
 
     public static SprintReset get() {
         return Modules.get(SprintReset.class);
     }
 
     @Subscribe
-    public void onInput(MoveInputEvent var1) {
-        if (this.intValue4 > 0) {
-            if (this.intValue3 > 0) {
-                this.intValue3--;
+    public void onInput(MoveInputEvent moveInputEvent) {
+        if (this.wTapLength2 > 0) {
+            if (this.wTapDelay2 > 0) {
+                this.wTapDelay2--;
             } else {
-                var1.setForward(0.0F);
-                var1.setStrafe(0.0F);
-                var1.setDirectionalLow(false, false, false, false);
-                this.intValue4--;
+                moveInputEvent.setForward(0.0F);
+                moveInputEvent.setStrafe(0.0F);
+                moveInputEvent.setDirectionalLow(false, false, false, false);
+                this.wTapLength2--;
             }
-        } else if (this.intValue2 > 0) {
+        } else if (this.intValue30 > 0) {
             if (MovementUtil.isMoving()) {
-                var1.setForward(0.0F);
+                moveInputEvent.setForward(0.0F);
             }
 
-            this.intValue2--;
+            this.intValue30--;
         }
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        if (this.flag && mc.player != null) {
+    public void onTick(TickEvent tickEvent) {
+        if (this.flag39 && mc.player != null) {
             if (!this.autoReSprint.getValue()) {
-                this.flag = false;
+                this.flag39 = false;
             } else if (this.randomDelay.getValue()) {
-                if (System.currentTimeMillis() >= this.longValue) {
-                    this.longValue = 0L;
+                if (System.currentTimeMillis() >= this.longValue10) {
+                    this.longValue10 = 0L;
                     mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_SPRINTING));
-                    this.flag = false;
+                    this.flag39 = false;
                 }
-            } else if (this.intValue > 0) {
-                this.intValue--;
+            } else if (this.intValue29 > 0) {
+                this.intValue29--;
             } else {
                 mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_SPRINTING));
-                this.flag = false;
+                this.flag39 = false;
             }
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (mc.player != null
             && this.mode.is("Sprint reset")
             && this.keepSprint.getValue()
-            && var1.isSend()
-            && var1.getPacket() instanceof ClientCommandC2SPacket clientcommandc2spacket
-            && clientcommandc2spacket.getMode() == Mode.STOP_SPRINTING) {
-            var1.cancel();
+            && packetEvent.isSend()
+            && packetEvent.getPacket() instanceof ClientCommandC2SPacket clientCommandC2SPacket
+            && clientCommandC2SPacket.getMode() == Mode.STOP_SPRINTING) {
+            packetEvent.cancel();
             mc.player.setSprinting(true);
         }
     }
 
-    private boolean priv_kdx(Entity var1) {
+    private boolean canReset(Entity target) {
         if (this.onlyOnGround.getValue() && !mc.player.isOnGround()) {
             return false;
         } else if (!this.notInWater.getValue() || !mc.player.isTouchingWater() && !mc.player.isInLava()) {
             if (!this.onlyForward.getValue()
                 || !(mc.player.input.getMovementInput().y <= 0.0F) && mc.player.input.getMovementInput().x == 0.0F) {
-                if (this.onlyFacing.getValue() && var1 != null) {
-                    Vec3d vec3d = var1.getEntityPos().subtract(mc.player.getEntityPos());
-                    float f = (float)Math.toDegrees(Math.atan2(-vec3d.x, vec3d.z));
-                    if (Math.abs(MathHelper.wrapDegrees(f - mc.player.getYaw())) > 60.0F) {
+                if (this.onlyFacing.getValue() && target != null) {
+                    Vec3d vec = target.getEntityPos().subtract(mc.player.getEntityPos());
+                    float angle = (float)Math.toDegrees(Math.atan2(-vec.x, vec.z));
+                    if (Math.abs(MathHelper.wrapDegrees(angle - mc.player.getYaw())) > 60.0F) {
                         return false;
                     }
                 }
@@ -142,7 +142,7 @@ public class SprintReset extends Module {
         }
     }
 
-    private boolean priv_hdx() {
+    private boolean isFullyChargedAndFree() {
         if (mc.player.getAttackCooldownProgress(0.5F) < 0.9F) {
             return false;
         } else {
@@ -160,23 +160,23 @@ public class SprintReset extends Module {
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
+    public void onAttack(AttackEvent attackEvent) {
         if (mc.player != null) {
             if (this.mode.is("Sprint reset") && this.keepSprint.getValue()) {
                 mc.player.setSprinting(true);
                 mc.options.sprintKey.setPressed(true);
-                this.flag2 = true;
-            } else if (var1.getTarget() instanceof LivingEntity
+                this.flag40 = true;
+            } else if (attackEvent.getTarget() instanceof LivingEntity
                 && (!this.onlyWhileMoving.getValue() || MovementUtil.isMoving())
-                && this.priv_kdx(var1.getTarget())) {
-                if (var1.getTarget() instanceof LivingEntity livingentity && livingentity.hurtTime > this.maxTargetHurtTime.getValue().intValue()) {
+                && this.canReset(attackEvent.getTarget())) {
+                if (attackEvent.getTarget() instanceof LivingEntity living && living.hurtTime > this.maxTargetHurtTime.getValue().intValue()) {
                     return;
                 }
 
                 boolean flagx = this.mode.is("Packet") && this.forceSprintHit.getValue();
                 if ((mc.player.isSprinting() || flagx) && ThreadLocalRandom.current().nextInt(100) < this.chance.getValue().intValue()) {
                     if (this.mode.is("Packet")) {
-                        if (!this.keepCrits.getValue() || !this.priv_hdx()) {
+                        if (!this.keepCrits.getValue() || !this.isFullyChargedAndFree()) {
                             if (mc.player.isSprinting()) {
                                 mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.STOP_SPRINTING));
                                 mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_SPRINTING));
@@ -188,23 +188,23 @@ public class SprintReset extends Module {
                             mc.player.lastSprinting = true;
                         }
                     } else if (this.mode.is("WTap")) {
-                        if (this.intValue4 <= 0) {
-                            this.intValue3 = this.wTapDelay.getValue().intValue();
-                            this.intValue4 = this.wTapLength.getValue().intValue();
+                        if (this.wTapLength2 <= 0) {
+                            this.wTapDelay2 = this.wTapDelay.getValue().intValue();
+                            this.wTapLength2 = this.wTapLength.getValue().intValue();
                         }
                     } else {
                         mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.STOP_SPRINTING));
-                        this.flag = true;
+                        this.flag39 = true;
                         if (this.inputReset.getValue() && mc.player.isOnGround() && !mc.player.isTouchingWater() && !mc.player.isInLava()) {
-                            this.intValue2 = 1;
+                            this.intValue30 = 1;
                         }
 
                         if (this.randomDelay.getValue()) {
                             double d1 = (double)Math.min(this.minDelay.getValue(), this.maxDelay.getValue());
                             double d0 = (double)Math.max(this.minDelay.getValue(), this.maxDelay.getValue());
-                            this.longValue = System.currentTimeMillis() + (long)(d1 + ThreadLocalRandom.current().nextDouble() * (d0 - d1));
+                            this.longValue10 = System.currentTimeMillis() + (long)(d1 + ThreadLocalRandom.current().nextDouble() * (d0 - d1));
                         } else {
-                            this.intValue = 2;
+                            this.intValue29 = 2;
                         }
                     }
                 }
@@ -215,16 +215,16 @@ public class SprintReset extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        if (this.flag2) {
+        if (this.flag40) {
             KeyUtil.restore(mc.options.sprintKey);
         }
 
-        this.flag2 = false;
-        this.flag = false;
-        this.intValue = 0;
-        this.longValue = 0L;
-        this.intValue2 = 0;
-        this.intValue3 = 0;
-        this.intValue4 = 0;
+        this.flag40 = false;
+        this.flag39 = false;
+        this.intValue29 = 0;
+        this.longValue10 = 0L;
+        this.intValue30 = 0;
+        this.wTapDelay2 = 0;
+        this.wTapLength2 = 0;
     }
 }

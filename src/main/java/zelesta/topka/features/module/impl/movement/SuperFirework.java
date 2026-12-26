@@ -38,205 +38,205 @@ public class SuperFirework extends Module {
         .setVisible(() -> this.strongerBoost.getValue() && this.mode.is("Grim"));
     private final NumberSetting rescaleAmount = new NumberSetting(this, "Rescale amount", 2.0F, 0.5F, 5.0F, 0.05F)
         .setVisible(() -> this.mode.is("Grim") && this.autoRescale.getValue());
-    private final NumberSetting numberSetting2 = this.priv_bfw("XZ 0-5");
-    private final NumberSetting numberSetting3 = this.priv_bfw("XZ 5-10");
-    private final NumberSetting numberSetting4 = this.priv_bfw("XZ 10-15");
-    private final NumberSetting numberSetting5 = this.priv_bfw("XZ 15-20");
-    private final NumberSetting numberSetting6 = this.priv_bfw("XZ 20-25");
-    private final NumberSetting numberSetting7 = this.priv_bfw("XZ 25-30");
-    private final NumberSetting numberSetting8 = this.priv_bfw("XZ 30-35");
-    private final NumberSetting numberSetting9 = this.priv_bfw("XZ 35-40");
-    private final NumberSetting numberSetting10 = this.priv_bfw("XZ 40-45");
-    private final NumberSetting numberSetting11 = this.priv_bfw("Y 0-5");
-    private final NumberSetting numberSetting12 = this.priv_bfw("Y 5-10");
-    private final NumberSetting numberSetting13 = this.priv_bfw("Y 10-15");
-    private final NumberSetting numberSetting14 = this.priv_bfw("Y 15-20");
-    private final NumberSetting numberSetting15 = this.priv_bfw("Y 20-25");
-    private final NumberSetting numberSetting16 = this.priv_bfw("Y 25-30");
-    private final NumberSetting numberSetting17 = this.priv_bfw("Y 30-35");
-    private final NumberSetting numberSetting18 = this.priv_bfw("Y 35-40");
-    private final NumberSetting numberSetting19 = this.priv_bfw("Y 40-45");
+    private final NumberSetting angleSetting = this.createAngleSetting("XZ 0-5");
+    private final NumberSetting angleSetting2 = this.createAngleSetting("XZ 5-10");
+    private final NumberSetting angleSetting3 = this.createAngleSetting("XZ 10-15");
+    private final NumberSetting angleSetting4 = this.createAngleSetting("XZ 15-20");
+    private final NumberSetting angleSetting5 = this.createAngleSetting("XZ 20-25");
+    private final NumberSetting angleSetting6 = this.createAngleSetting("XZ 25-30");
+    private final NumberSetting angleSetting7 = this.createAngleSetting("XZ 30-35");
+    private final NumberSetting angleSetting8 = this.createAngleSetting("XZ 35-40");
+    private final NumberSetting angleSetting9 = this.createAngleSetting("XZ 40-45");
+    private final NumberSetting angleSetting10 = this.createAngleSetting("Y 0-5");
+    private final NumberSetting angleSetting11 = this.createAngleSetting("Y 5-10");
+    private final NumberSetting angleSetting12 = this.createAngleSetting("Y 10-15");
+    private final NumberSetting angleSetting13 = this.createAngleSetting("Y 15-20");
+    private final NumberSetting angleSetting14 = this.createAngleSetting("Y 20-25");
+    private final NumberSetting angleSetting15 = this.createAngleSetting("Y 25-30");
+    private final NumberSetting angleSetting16 = this.createAngleSetting("Y 30-35");
+    private final NumberSetting angleSetting17 = this.createAngleSetting("Y 35-40");
+    private final NumberSetting angleSetting18 = this.createAngleSetting("Y 40-45");
     private final ButtonSetting bravoHvHPreset = new ButtonSetting(this, "BravoHvH preset", () -> {
-        this.numberSetting2.set(1.64F);
-        this.numberSetting3.set(1.65F);
-        this.numberSetting4.set(1.66F);
-        this.numberSetting5.set(1.67F);
-        this.numberSetting6.set(1.68F);
-        this.numberSetting7.set(1.69F);
-        this.numberSetting8.set(1.93F);
-        this.numberSetting9.set(1.96F);
-        this.numberSetting10.set(1.96F);
-        this.numberSetting11.set(1.55F);
-        this.numberSetting12.set(1.56F);
-        this.numberSetting13.set(1.57F);
-        this.numberSetting14.set(1.61F);
-        this.numberSetting15.set(1.62F);
-        this.numberSetting16.set(1.63F);
-        this.numberSetting17.set(1.93F);
-        this.numberSetting18.set(1.96F);
-        this.numberSetting19.set(1.96F);
-    }).setVisible(this::priv_tfw);
+        this.angleSetting.set(1.64F);
+        this.angleSetting2.set(1.65F);
+        this.angleSetting3.set(1.66F);
+        this.angleSetting4.set(1.67F);
+        this.angleSetting5.set(1.68F);
+        this.angleSetting6.set(1.69F);
+        this.angleSetting7.set(1.93F);
+        this.angleSetting8.set(1.96F);
+        this.angleSetting9.set(1.96F);
+        this.angleSetting10.set(1.55F);
+        this.angleSetting11.set(1.56F);
+        this.angleSetting12.set(1.57F);
+        this.angleSetting13.set(1.61F);
+        this.angleSetting14.set(1.62F);
+        this.angleSetting15.set(1.63F);
+        this.angleSetting16.set(1.93F);
+        this.angleSetting17.set(1.96F);
+        this.angleSetting18.set(1.96F);
+    }).setVisible(this::isAngledBoost);
     private final ButtonSetting reallyWorldPreset = new ButtonSetting(
             this,
             "ReallyWorld preset",
             () -> {
-                for (NumberSetting numbersetting : new NumberSetting[]{
-                    this.numberSetting2,
-                    this.numberSetting3,
-                    this.numberSetting4,
-                    this.numberSetting5,
-                    this.numberSetting6,
-                    this.numberSetting7,
-                    this.numberSetting8,
-                    this.numberSetting9,
-                    this.numberSetting10,
-                    this.numberSetting11,
-                    this.numberSetting12,
-                    this.numberSetting13,
-                    this.numberSetting14,
-                    this.numberSetting15,
-                    this.numberSetting16,
-                    this.numberSetting17,
-                    this.numberSetting18,
-                    this.numberSetting19
+                for (NumberSetting numberSetting : new NumberSetting[]{
+                    this.angleSetting,
+                    this.angleSetting2,
+                    this.angleSetting3,
+                    this.angleSetting4,
+                    this.angleSetting5,
+                    this.angleSetting6,
+                    this.angleSetting7,
+                    this.angleSetting8,
+                    this.angleSetting9,
+                    this.angleSetting10,
+                    this.angleSetting11,
+                    this.angleSetting12,
+                    this.angleSetting13,
+                    this.angleSetting14,
+                    this.angleSetting15,
+                    this.angleSetting16,
+                    this.angleSetting17,
+                    this.angleSetting18
                 }) {
-                    numbersetting.set(1.5F);
+                    numberSetting.set(1.5F);
                 }
             }
         )
-        .setVisible(this::priv_tfw);
-    private boolean flag;
-    private Vec3d vec3d;
-    private float floatValue;
-    private float floatValue2;
-    private boolean flag2;
-    private boolean flag3;
+        .setVisible(this::isAngledBoost);
+    private boolean isGliding;
+    private Vec3d velocity;
+    private float pitch5;
+    private float yaw8;
+    private boolean isTouchingWater;
+    private boolean isInLava;
 
     public static SuperFirework get() {
         return Modules.get(SuperFirework.class);
     }
 
-    private void priv_jfw() {
-        this.flag = false;
-        this.vec3d = null;
+    private void resetState() {
+        this.isGliding = false;
+        this.velocity = null;
     }
 
-    private Vec3d priv_hfw(Vec3d var1, Vec3d var2) {
+    private Vec3d smoothVelocity(Vec3d velocity, Vec3d velocity2) {
         double d0 = (double)this.numberSetting.getValue().floatValue() / 20.0;
         if (d0 == 0.0) {
-            return var2;
+            return velocity2;
         } else {
-            double d1 = Math.max(d0 * d0, var1.lengthSquared());
-            double d2 = var2.lengthSquared();
-            return d2 > d1 ? var2.multiply(Math.sqrt(d1 / d2)) : var2;
+            double d1 = Math.max(d0 * d0, velocity.lengthSquared());
+            double d2 = velocity2.lengthSquared();
+            return d2 > d1 ? velocity2.multiply(Math.sqrt(d1 / d2)) : velocity2;
         }
     }
 
-    private float priv_dfw(float var1, NumberSetting var2, NumberSetting... var3) {
+    private float speedForAngle(float var1, NumberSetting angleSetting, NumberSetting... numberSettings) {
         if (var1 <= 5.0F) {
-            return var2.getValue();
+            return angleSetting.getValue();
         } else {
             int i = (int)Math.ceil((double)(var1 / 5.0F)) - 2;
-            i = Math.max(0, Math.min(i, var3.length - 1));
-            return var3[i].getValue();
+            i = Math.max(0, Math.min(i, numberSettings.length - 1));
+            return numberSettings[i].getValue();
         }
     }
 
-    private NumberSetting priv_bfw(String var1) {
-        return new NumberSetting(this, var1, 1.6F, 1.5F, 3.0F, 0.01F).setVisible(this::priv_tfw);
+    private NumberSetting createAngleSetting(String name) {
+        return new NumberSetting(this, name, 1.6F, 1.5F, 3.0F, 0.01F).setVisible(this::isAngledBoost);
     }
 
-    private boolean priv_tfw() {
+    private boolean isAngledBoost() {
         return this.strongerBoost.getValue() && this.mode.is("Angled");
     }
 
-    private static int priv_cfw(ItemStack var0) {
-        if (!var0.isOf(Items.FIREWORK_ROCKET)) {
+    private static int flightDuration(ItemStack stack) {
+        if (!stack.isOf(Items.FIREWORK_ROCKET)) {
             return -1;
         } else {
-            FireworksComponent fireworkscomponent = (FireworksComponent)var0.get(DataComponentTypes.FIREWORKS);
-            return fireworkscomponent != null && fireworkscomponent.explosions().isEmpty() ? fireworkscomponent.flightDuration() : -1;
+            FireworksComponent fireworksComponent = (FireworksComponent)stack.get(DataComponentTypes.FIREWORKS);
+            return fireworksComponent != null && fireworksComponent.explosions().isEmpty() ? fireworksComponent.flightDuration() : -1;
         }
     }
 
-    private Vec3d priv_kfw(Vec3d var1) {
-        Vec3d vec3dx = this.vec3d;
-        if (mc.player != null && mc.world != null && vec3dx != null) {
-            if (var1.lengthSquared() < 1.0E-6) {
-                return var1;
+    private Vec3d boostVelocity(Vec3d velocity) {
+        Vec3d velocity2 = this.velocity;
+        if (mc.player != null && mc.world != null && velocity2 != null) {
+            if (velocity.lengthSquared() < 1.0E-6) {
+                return velocity;
             } else {
-                Vec3d vec3d1 = Vec3d.fromPolar(mc.player.getPitch(), mc.player.getYaw());
-                Vec3d vec3d2 = !this.flag2 && !this.flag3
-                    ? MovementSimulation.calculateGlidingVelocity(mc.player, vec3dx, vec3d1)
-                    : MovementSimulation.simulateTravelInFluidVelocity(mc.player, vec3dx, this.flag2, this.flag3);
-                Vec3d vec3d3 = vec3d1.normalize();
-                Vec3d vec3d4 = Vec3d.fromPolar(this.floatValue, this.floatValue2).normalize();
+                Vec3d vec = Vec3d.fromPolar(mc.player.getPitch(), mc.player.getYaw());
+                Vec3d vec2 = !this.isTouchingWater && !this.isInLava
+                    ? MovementSimulation.calculateGlidingVelocity(mc.player, velocity2, vec)
+                    : MovementSimulation.simulateTravelInFluidVelocity(mc.player, velocity2, this.isTouchingWater, this.isInLava);
+                Vec3d vec3 = vec.normalize();
+                Vec3d vec4 = Vec3d.fromPolar(this.pitch5, this.yaw8).normalize();
                 double d0 = 0.05;
-                double d1 = Math.min(-d0, vec3d3.x) + Math.min(-d0, vec3d4.x);
-                double d2 = Math.min(-d0, vec3d3.y) + Math.min(-d0, vec3d4.y);
-                double d3 = Math.min(-d0, vec3d3.z) + Math.min(-d0, vec3d4.z);
-                double d4 = Math.max(d0, vec3d3.x) + Math.max(d0, vec3d4.x);
-                double d5 = Math.max(d0, vec3d3.y) + Math.max(d0, vec3d4.y);
-                double d6 = Math.max(d0, vec3d3.z) + Math.max(d0, vec3d4.z);
-                double d7 = Math.min((double)this.rescaleAmount.getValue().floatValue(), var1.length());
+                double d1 = Math.min(-d0, vec3.x) + Math.min(-d0, vec4.x);
+                double d2 = Math.min(-d0, vec3.y) + Math.min(-d0, vec4.y);
+                double d3 = Math.min(-d0, vec3.z) + Math.min(-d0, vec4.z);
+                double d4 = Math.max(d0, vec3.x) + Math.max(d0, vec4.x);
+                double d5 = Math.max(d0, vec3.y) + Math.max(d0, vec4.y);
+                double d6 = Math.max(d0, vec3.z) + Math.max(d0, vec4.z);
+                double d7 = Math.min((double)this.rescaleAmount.getValue().floatValue(), velocity.length());
                 d1 = Math.max(-d7, d1 * d7);
                 d4 = Math.min(d7, d4 * d7);
                 d2 = Math.max(-d7, d2 * d7);
                 d5 = Math.min(d7, d5 * d7);
                 d3 = Math.max(-d7, d3 * d7);
                 d6 = Math.min(d7, d6 * d7);
-                double d8 = Math.min(0.0, d1 - vec3dx.x);
-                double d9 = Math.max(0.0, d4 - vec3dx.x);
-                double d10 = Math.min(0.0, d2 - vec3dx.y);
-                double d11 = Math.max(0.0, d5 - vec3dx.y);
-                double d12 = Math.min(0.0, d3 - vec3dx.z);
-                double d13 = Math.max(0.0, d6 - vec3dx.z);
-                double d14 = vec3d2.x + d8;
-                double d15 = vec3d2.x + d9;
-                double d16 = vec3d2.y + d10;
-                double d17 = vec3d2.y + d11;
-                double d18 = vec3d2.z + d12;
-                double d19 = vec3d2.z + d13;
-                double d20 = var1.x;
-                double d21 = var1.y;
-                double d22 = var1.z;
+                double d8 = Math.min(0.0, d1 - velocity2.x);
+                double d9 = Math.max(0.0, d4 - velocity2.x);
+                double d10 = Math.min(0.0, d2 - velocity2.y);
+                double d11 = Math.max(0.0, d5 - velocity2.y);
+                double d12 = Math.min(0.0, d3 - velocity2.z);
+                double d13 = Math.max(0.0, d6 - velocity2.z);
+                double d14 = vec2.x + d8;
+                double d15 = vec2.x + d9;
+                double d16 = vec2.y + d10;
+                double d17 = vec2.y + d11;
+                double d18 = vec2.z + d12;
+                double d19 = vec2.z + d13;
+                double x = velocity.x;
+                double y = velocity.y;
+                double z = velocity.z;
                 double d23 = 0.0;
                 double d24 = 0.0;
                 double d25 = 0.0;
-                if (d20 > 0.0) {
-                    d23 = d20 / d15;
-                } else if (d20 < 0.0) {
-                    d23 = d20 / d14;
+                if (x > 0.0) {
+                    d23 = x / d15;
+                } else if (x < 0.0) {
+                    d23 = x / d14;
                 }
 
-                if (d21 > 0.0) {
-                    d24 = d21 / d17;
-                } else if (d21 < 0.0) {
-                    d24 = d21 / d16;
+                if (y > 0.0) {
+                    d24 = y / d17;
+                } else if (y < 0.0) {
+                    d24 = y / d16;
                 }
 
-                if (d22 > 0.0) {
-                    d25 = d22 / d19;
-                } else if (d22 < 0.0) {
-                    d25 = d22 / d18;
+                if (z > 0.0) {
+                    d25 = z / d19;
+                } else if (z < 0.0) {
+                    d25 = z / d18;
                 }
 
                 double d26 = Math.max(d23, Math.max(d24, d25));
                 if (d26 < 1.0E-6) {
-                    return var1;
+                    return velocity;
                 } else {
-                    Vec3d vec3d5 = MovementSimulation.calculateGlidingVelocity(mc.player, var1, vec3d1);
-                    double d27 = var1.length() / vec3d5.length();
-                    return d26 >= d27 ? var1 : var1.multiply(1.0 / d26);
+                    Vec3d glidingVelocity = MovementSimulation.calculateGlidingVelocity(mc.player, velocity, vec);
+                    double d27 = velocity.length() / glidingVelocity.length();
+                    return d26 >= d27 ? velocity : velocity.multiply(1.0 / d26);
                 }
             }
         } else {
-            return var1;
+            return velocity;
         }
     }
 
-    private float priv_qfw(float var1) {
-        float f = var1 % 180.0F;
+    private float foldYaw(float yaw) {
+        float f = yaw % 180.0F;
         if (f > 90.0F) {
             f -= 180.0F;
         } else if (f < -90.0F) {
@@ -247,109 +247,109 @@ public class SuperFirework extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
-            this.vec3d = mc.player.getVelocity();
-            this.floatValue = mc.player.getPitch();
-            this.floatValue2 = mc.player.getYaw();
-            this.flag2 = mc.player.isTouchingWater();
-            this.flag3 = mc.player.isInLava();
-            boolean flagx = mc.player.isGliding();
-            if (this.strongerBoost.getValue() && !this.mode.is("Grim") && flagx && !this.flag && this.vec3d.lengthSquared() > 0.25) {
-                Vec3d vec3dx;
+            this.velocity = mc.player.getVelocity();
+            this.pitch5 = mc.player.getPitch();
+            this.yaw8 = mc.player.getYaw();
+            this.isTouchingWater = mc.player.isTouchingWater();
+            this.isInLava = mc.player.isInLava();
+            boolean isGliding = mc.player.isGliding();
+            if (this.strongerBoost.getValue() && !this.mode.is("Grim") && isGliding && !this.isGliding && this.velocity.lengthSquared() > 0.25) {
+                Vec3d velocity;
                 if (this.mode.is("Angled")) {
-                    float f = this.priv_qfw(mc.player.getPitch());
+                    float f = this.foldYaw(mc.player.getPitch());
                     float f1 = Math.abs(f);
                     if (f1 > 45.0F) {
                         f1 = 90.0F - f1;
                     }
 
-                    float f2 = this.priv_qfw(mc.player.getYaw());
+                    float f2 = this.foldYaw(mc.player.getYaw());
                     float f3 = Math.abs(f2);
                     if (f3 > 45.0F) {
                         f3 = 90.0F - f3;
                     }
 
-                    float f4 = this.priv_dfw(
+                    float f4 = this.speedForAngle(
                         f3,
-                        this.numberSetting2,
-                        this.numberSetting3,
-                        this.numberSetting4,
-                        this.numberSetting5,
-                        this.numberSetting6,
-                        this.numberSetting7,
-                        this.numberSetting8,
-                        this.numberSetting9,
-                        this.numberSetting10
+                        this.angleSetting,
+                        this.angleSetting2,
+                        this.angleSetting3,
+                        this.angleSetting4,
+                        this.angleSetting5,
+                        this.angleSetting6,
+                        this.angleSetting7,
+                        this.angleSetting8,
+                        this.angleSetting9
                     );
-                    float f5 = this.priv_dfw(
+                    float f5 = this.speedForAngle(
                         f1,
-                        this.numberSetting11,
-                        this.numberSetting12,
-                        this.numberSetting13,
-                        this.numberSetting14,
-                        this.numberSetting15,
-                        this.numberSetting16,
-                        this.numberSetting17,
-                        this.numberSetting18,
-                        this.numberSetting19
+                        this.angleSetting10,
+                        this.angleSetting11,
+                        this.angleSetting12,
+                        this.angleSetting13,
+                        this.angleSetting14,
+                        this.angleSetting15,
+                        this.angleSetting16,
+                        this.angleSetting17,
+                        this.angleSetting18
                     );
-                    vec3dx = this.vec3d.multiply((double)f4, (double)f5, (double)f4);
+                    velocity = this.velocity.multiply((double)f4, (double)f5, (double)f4);
                 } else {
-                    vec3dx = this.vec3d.multiply((double)this.boost.getValue().floatValue());
+                    velocity = this.velocity.multiply((double)this.boost.getValue().floatValue());
                 }
 
-                mc.player.setVelocity(this.priv_hfw(this.vec3d, vec3dx));
+                mc.player.setVelocity(this.smoothVelocity(this.velocity, velocity));
             }
 
-            this.flag = flagx;
+            this.isGliding = isGliding;
         }
     }
 
-    public Vec3d limitFireworkBoost(Vec3d var1) {
+    public Vec3d limitFireworkBoost(Vec3d velocity) {
         if (this.strongerBoost.getValue() && this.mode.is("Grim")) {
-            Vec3d vec3dx = var1.multiply((double)this.boost.getValue().floatValue());
+            Vec3d velocity2 = velocity.multiply((double)this.boost.getValue().floatValue());
             if (this.autoRescale.getValue()) {
-                vec3dx = this.priv_kfw(vec3dx);
+                velocity2 = this.boostVelocity(velocity2);
             }
 
-            return this.priv_hfw(var1, vec3dx);
+            return this.smoothVelocity(velocity, velocity2);
         } else {
-            return var1;
+            return velocity;
         }
     }
 
     public void selectLongerRocket() {
         if (this.isEnabled() && this.preferLongRockets.getValue() && mc.player != null && mc.player.isGliding()) {
-            PlayerInventory playerinventory = mc.player.getInventory();
-            int i = playerinventory.getSelectedSlot();
-            int j = priv_cfw(playerinventory.getStack(i));
+            PlayerInventory inventory = mc.player.getInventory();
+            int selectedSlot = inventory.getSelectedSlot();
+            int j = flightDuration(inventory.getStack(selectedSlot));
             if (j >= 0) {
-                int k = i;
+                int selectedSlot2 = selectedSlot;
 
-                for (int l = 0; l < PlayerInventory.getHotbarSize(); l++) {
-                    int i1 = priv_cfw(playerinventory.getStack(l));
+                for (int selectedSlot3 = 0; selectedSlot3 < PlayerInventory.getHotbarSize(); selectedSlot3++) {
+                    int i1 = flightDuration(inventory.getStack(selectedSlot3));
                     if (i1 > j) {
                         j = i1;
-                        k = l;
+                        selectedSlot2 = selectedSlot3;
                     }
                 }
 
-                if (k != i) {
-                    playerinventory.setSelectedSlot(k);
+                if (selectedSlot2 != selectedSlot) {
+                    inventory.setSelectedSlot(selectedSlot2);
                 }
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_jfw();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Override
     public void onDisable() {
-        this.priv_jfw();
+        this.resetState();
         super.onDisable();
     }
 }

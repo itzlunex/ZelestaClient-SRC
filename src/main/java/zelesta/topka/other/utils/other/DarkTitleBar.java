@@ -12,10 +12,10 @@ import org.lwjgl.glfw.GLFWNativeWin32;
 
 @Environment(EnvType.CLIENT)
 public class DarkTitleBar {
-    public static void enableImmersiveDarkMode(long var0) {
-        if (Platform.isWindows() && var0 != 0L) {
+    public static void enableImmersiveDarkMode(long handle) {
+        if (Platform.isWindows() && handle != 0L) {
             try {
-                long i = GLFWNativeWin32.glfwGetWin32Window(var0);
+                long i = GLFWNativeWin32.glfwGetWin32Window(handle);
                 if (i == 0L) {
                     return;
                 }
@@ -29,7 +29,7 @@ public class DarkTitleBar {
                     byte b1 = 19;
                     DarkTitleBar.Callback_dn.INSTANCE.DwmSetWindowAttribute(hwnd, b1, memory, 4);
                 }
-            } catch (Throwable var9) {
+            } catch (Throwable throwable) {
             }
         }
     }
@@ -38,6 +38,6 @@ public class DarkTitleBar {
     public interface Callback_dn extends StdCallLibrary {
         DarkTitleBar.Callback_dn INSTANCE = (DarkTitleBar.Callback_dn)Native.loadLibrary("dwmapi", DarkTitleBar.Callback_dn.class);
 
-        int DwmSetWindowAttribute(HWND var1, int var2, Pointer var3, int var4);
+        int DwmSetWindowAttribute(HWND hwnd, int var2, Pointer pointer, int var4);
     }
 }

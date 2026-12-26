@@ -24,30 +24,30 @@ import zelesta.hud.render.font.MsdfFont;
 
 @Environment(EnvType.CLIENT)
 public final class LyricsModule extends HudElement implements Dockable {
-    private static final float FLOAT_VALUE = 230.0F;
-    private static final float FLOAT_VALUE_2 = 340.0F;
-    private static final float FLOAT_VALUE_3 = 24.0F;
-    private static final float FLOAT_VALUE_4 = 14.5F;
-    private static final float FLOAT_VALUE_5 = 13.7025F;
-    private static final float FLOAT_VALUE_6 = 13.0F;
-    private static final float FLOAT_VALUE_7 = 5.0F;
-    private static final float FLOAT_VALUE_8 = 35.0F;
-    private static final float FLOAT_VALUE_9 = 8.0F;
-    private static final float FLOAT_VALUE_10 = 0.34F;
-    private static final float FLOAT_VALUE_11 = 0.5F;
-    private static final float FLOAT_VALUE_12 = 0.6F;
-    private static final float FLOAT_VALUE_13 = 0.62F;
-    private static final float FLOAT_VALUE_14 = 3.0F;
-    private static final float FLOAT_VALUE_15 = 5.0F;
-    private static final float FLOAT_VALUE_16 = 3.0F;
-    private static final float FLOAT_VALUE_17 = 14.0F;
-    private static final float FLOAT_VALUE_18 = 0.6F;
-    private static final float FLOAT_VALUE_19 = 22.0F;
-    private static final float FLOAT_VALUE_20 = 30.0F;
-    private static final long LONG_VALUE = 220L;
-    private static final long LONG_VALUE_2 = 6000L;
-    private static final long LONG_VALUE_3 = 1500L;
-    private static final long LONG_VALUE_4 = 700L;
+    private static final float FLOAT_VALUE_51 = 230.0F;
+    private static final float FLOAT_VALUE_52 = 340.0F;
+    private static final float FLOAT_VALUE_53 = 24.0F;
+    private static final float FLOAT_VALUE_54 = 14.5F;
+    private static final float FLOAT_VALUE_55 = 13.7025F;
+    private static final float FLOAT_VALUE_56 = 13.0F;
+    private static final float FLOAT_VALUE_57 = 5.0F;
+    private static final float FLOAT_VALUE_58 = 35.0F;
+    private static final float FLOAT_VALUE_59 = 8.0F;
+    private static final float FLOAT_VALUE_60 = 0.34F;
+    private static final float FLOAT_VALUE_61 = 0.5F;
+    private static final float FLOAT_VALUE_62 = 0.6F;
+    private static final float FLOAT_VALUE_63 = 0.62F;
+    private static final float FLOAT_VALUE_64 = 3.0F;
+    private static final float FLOAT_VALUE_65 = 5.0F;
+    private static final float FLOAT_VALUE_66 = 3.0F;
+    private static final float FLOAT_VALUE_67 = 14.0F;
+    private static final float FLOAT_VALUE_68 = 0.6F;
+    private static final float FLOAT_VALUE_69 = 22.0F;
+    private static final float FLOAT_VALUE_70 = 30.0F;
+    private static final long LONG_VALUE_2 = 220L;
+    private static final long LONG_VALUE_3 = 6000L;
+    private static final long LONG_VALUE_4 = 1500L;
+    private static final long LONG_VALUE_5 = 700L;
     private static final String MUSIC = "music";
     private static final String SAMPLE_LYRICS_LINE = "Sample Lyrics Line";
     private final HudModeSetting<LyricsModule.Mode_en> animation = this.add(new HudModeSetting<>("animation", LyricsModule.Mode_en.REVEAL).alias("LIFT", "POP"));
@@ -59,23 +59,23 @@ public final class LyricsModule extends HudElement implements Dockable {
     private final HudBooleanSetting indicator = this.add(new HudBooleanSetting("indicator", true));
     private final HudBooleanSetting cues = this.add(new HudBooleanSetting("cues", true));
     public final HudBooleanSetting underWatermark = this.add(new HudBooleanSetting("under_watermark", false));
-    private final PieceLayout pieceLayout;
+    private final PieceLayout pieceLayout7;
     private final LyricsModule.Inner_kd innerKd = new LyricsModule.Inner_kd();
-    private final Map<MediaTracker.Line, LyricsModule.Inner_eu> map = new IdentityHashMap<>();
-    private List<MediaTracker.Line> list;
-    private List<LyricsModule.Data_co> list2 = List.of();
+    private final Map<MediaTracker.Line, LyricsModule.Inner_eu> map5 = new IdentityHashMap<>();
+    private List<MediaTracker.Line> list4;
+    private List<LyricsModule.Data_co> list5 = List.of();
     private LyricsModule.Data_co dataCo;
-    private int intValue;
+    private int intValue3;
     private LyricsModule.Data_co dataCo2;
-    private int intValue2;
+    private int intValue4;
     private long longValue;
     private long longValue2 = 220L;
-    private float floatValue = 35.0F;
-    private float floatValue2 = 187.0F;
+    private float floatValue10 = 35.0F;
+    private float innerWidth2 = 187.0F;
 
     public LyricsModule() {
         super("lyrics", false, HudAnchor.TOP, 0.0F, 106.0F);
-        this.pieceLayout = this.pieces().icon(PieceLayout.IconSide.LEFT).build();
+        this.pieceLayout7 = this.pieces().icon(PieceLayout.IconSide.LEFT).build();
         this.revealFill.visibleWhen(() -> this.animation.get() == LyricsModule.Mode_en.REVEAL);
         this.customColor.visibleWhen(() -> this.colorMode.get() == LyricsModule.Mode_eo.CUSTOM);
         this.rainbowSpeed.visibleWhen(() -> this.colorMode.get() == LyricsModule.Mode_eo.RAINBOW);
@@ -92,84 +92,84 @@ public final class LyricsModule extends HudElement implements Dockable {
     }
 
     @Override
-    public void render(HudContext var1, float var2, float var3) {
-        MediaTracker.Track mediatracker$track = MediaTracker.selection(MediaTracker.Mode_u.ANY);
-        List listx = this.priv_gae(mediatracker$track);
-        boolean flag = var1 != null && var1.preview;
-        if (!listx.isEmpty() || flag) {
-            int i = this.priv_aaae();
-            long j = System.currentTimeMillis();
-            float f = var3 / 2.0F;
-            priv_xaf(var1, var2, var3);
-            this.priv_baf(var1, var2);
-            if (listx.isEmpty()) {
-                this.priv_saf(var1, var2, f, i, true, j, 0.6F);
-                PieceStyle.txt(var1.penalizedPathLength, var1, "Sample Lyrics Line", this.floatValue, f, 14.5F, PieceStyle.txtColor(), false, 0);
+    public void render(HudContext hud, float innerWidth, float contentHeight) {
+        MediaTracker.Track track = MediaTracker.selection(MediaTracker.Mode_u.ANY);
+        List list = this.segmentsFor(track);
+        boolean flag = hud != null && hud.preview;
+        if (!list.isEmpty() || flag) {
+            int accentColor = this.accentColor();
+            long now = System.currentTimeMillis();
+            float halfContentHeight = contentHeight / 2.0F;
+            drawBackground(hud, innerWidth, contentHeight);
+            this.updateTextArea(hud, innerWidth);
+            if (list.isEmpty()) {
+                this.drawIndicator(hud, innerWidth, halfContentHeight, accentColor, true, now, 0.6F);
+                PieceStyle.txt(hud.penalizedPathLength, hud, "Sample Lyrics Line", this.floatValue10, halfContentHeight, 14.5F, PieceStyle.txtColor(), false, 0);
             } else {
-                long k = this.priv_yae(mediatracker$track);
-                boolean flag1 = mediatracker$track.isPlaying();
-                LyricsModule.Data_co lyricsmodule$data_co = (LyricsModule.Data_co)listx.get(priv_lae(listx, k));
-                LyricsModule.Inner_eu lyricsmodule$inner_eu = lyricsmodule$data_co.kind() == LyricsModule.Kind.LINE
-                    ? this.priv_kaf(lyricsmodule$data_co.line(), var1)
+                long k = this.lyricPositionMs(track);
+                boolean isPlaying = track.isPlaying();
+                LyricsModule.Data_co data = (LyricsModule.Data_co)list.get(segmentIndexAt(list, k));
+                LyricsModule.Inner_eu inner = data.kind() == LyricsModule.Kind.LINE
+                    ? this.layoutFor(data.line(), hud)
                     : null;
-                int l = lyricsmodule$inner_eu != null ? lyricsmodule$inner_eu.pageAt(k) : 0;
-                if (lyricsmodule$data_co != this.dataCo || l != this.intValue) {
+                int l = inner != null ? inner.pageAt(k) : 0;
+                if (data != this.dataCo || l != this.intValue3) {
                     this.dataCo2 = this.dataCo;
-                    this.intValue2 = this.intValue;
-                    this.dataCo = lyricsmodule$data_co;
-                    this.intValue = l;
-                    long i1 = l == 0 ? lyricsmodule$data_co.start() : (long)Math.ceil(lyricsmodule$inner_eu.wordStart(l));
-                    long j1 = lyricsmodule$inner_eu == null ? lyricsmodule$data_co.end() : lyricsmodule$inner_eu.pageEnd(l, lyricsmodule$data_co.end());
+                    this.intValue4 = this.intValue3;
+                    this.dataCo = data;
+                    this.intValue3 = l;
+                    long i1 = l == 0 ? data.start() : (long)Math.ceil(inner.wordStart(l));
+                    long j1 = inner == null ? data.end() : inner.pageEnd(l, data.end());
                     this.longValue2 = Math.clamp((j1 - i1) / 2L, 1L, 220L);
-                    this.longValue = j - Math.clamp(k - i1, 0L, this.longValue2);
+                    this.longValue = now - Math.clamp(k - i1, 0L, this.longValue2);
                 }
 
-                this.priv_saf(var1, var2, f, i, flag1, j, priv_haf(lyricsmodule$inner_eu, k));
-                float f2 = Math.clamp((float)(j - this.longValue) / (float)this.longValue2, 0.0F, 1.0F);
-                float f1 = priv_uaf(f2);
-                var1.clip(this.floatValue, 0.0F, this.floatValue2, var3);
-                if (f2 < 1.0F && this.dataCo2 != null) {
-                    this.priv_daf(var1, mediatracker$track, this.dataCo2, this.intValue2, k, f - 5.0F * f1, 1.0F - f1, i, flag1, j);
+                this.drawIndicator(hud, innerWidth, halfContentHeight, accentColor, isPlaying, now, pulseAt(inner, k));
+                float clamped = Math.clamp((float)(now - this.longValue) / (float)this.longValue2, 0.0F, 1.0F);
+                float f1 = easeOutCubic(clamped);
+                hud.clip(this.floatValue10, 0.0F, this.innerWidth2, contentHeight);
+                if (clamped < 1.0F && this.dataCo2 != null) {
+                    this.drawSegment(hud, track, this.dataCo2, this.intValue4, k, halfContentHeight - 5.0F * f1, 1.0F - f1, accentColor, isPlaying, now);
                 }
 
-                this.priv_daf(var1, mediatracker$track, lyricsmodule$data_co, l, k, f + 6.0F * (1.0F - f1), f1, i, flag1, j);
-                var1.unclip();
+                this.drawSegment(hud, track, data, l, k, halfContentHeight + 6.0F * (1.0F - f1), f1, accentColor, isPlaying, now);
+                hud.unclip();
             }
         }
     }
 
-    private static MsdfFont priv_eaf(HudContext var0) {
-        return var0.bold != null ? var0.bold : (var0.semibold != null ? var0.semibold : var0.medium);
+    private static MsdfFont lyricFont(HudContext hud) {
+        return hud.bold != null ? hud.bold : (hud.semibold != null ? hud.semibold : hud.medium);
     }
 
     @Override
-    public Measure measure(HudContext var1) {
-        MediaTracker.Track mediatracker$track = MediaTracker.selection(MediaTracker.Mode_u.ANY);
-        List listx = this.priv_gae(mediatracker$track);
-        if (listx.isEmpty()) {
-            return var1 != null && var1.preview ? new Measure(230.0F, 24.0F) : new Measure(0.0F, 0.0F);
+    public Measure measure(HudContext hud) {
+        MediaTracker.Track track = MediaTracker.selection(MediaTracker.Mode_u.ANY);
+        List list = this.segmentsFor(track);
+        if (list.isEmpty()) {
+            return hud != null && hud.preview ? new Measure(230.0F, 24.0F) : new Measure(0.0F, 0.0F);
         } else {
-            long i = this.priv_yae(mediatracker$track);
-            int j = priv_lae(listx, i);
-            LyricsModule.Data_co lyricsmodule$data_co = (LyricsModule.Data_co)listx.get(j);
-            float f = this.priv_taf(var1, mediatracker$track, lyricsmodule$data_co, i);
-            if (lyricsmodule$data_co.kind() == LyricsModule.Kind.BREAK && lyricsmodule$data_co.end() - i <= 700L && j + 1 < listx.size()) {
-                f = Math.max(f, this.priv_taf(var1, mediatracker$track, (LyricsModule.Data_co)listx.get(j + 1), lyricsmodule$data_co.end()));
-            } else if (lyricsmodule$data_co.kind() == LyricsModule.Kind.LINE) {
-                long k = Math.min(lyricsmodule$data_co.end(), i + 220L);
-                LyricsModule.Data_co lyricsmodule$data_co1 = k == lyricsmodule$data_co.end() ? (LyricsModule.Data_co)listx.get(j + 1) : lyricsmodule$data_co;
-                if (lyricsmodule$data_co1.kind() == LyricsModule.Kind.LINE) {
-                    f = Math.max(f, this.priv_taf(var1, mediatracker$track, lyricsmodule$data_co1, k));
+            long i = this.lyricPositionMs(track);
+            int j = segmentIndexAt(list, i);
+            LyricsModule.Data_co data = (LyricsModule.Data_co)list.get(j);
+            float f = this.segmentWidth(hud, track, data, i);
+            if (data.kind() == LyricsModule.Kind.BREAK && data.end() - i <= 700L && j + 1 < list.size()) {
+                f = Math.max(f, this.segmentWidth(hud, track, (LyricsModule.Data_co)list.get(j + 1), data.end()));
+            } else if (data.kind() == LyricsModule.Kind.LINE) {
+                long k = Math.min(data.end(), i + 220L);
+                LyricsModule.Data_co data2 = k == data.end() ? (LyricsModule.Data_co)list.get(j + 1) : data;
+                if (data2.kind() == LyricsModule.Kind.LINE) {
+                    f = Math.max(f, this.segmentWidth(hud, track, data2, k));
                 }
             }
 
-            float f1 = this.priv_aaf();
+            float f1 = this.totalSideWidth();
             return new Measure(Math.clamp(f + f1, f1 + 14.0F + 4.0F, 340.0F), 24.0F);
         }
     }
 
-    private static float priv_caf(HudContext var0, String var1) {
-        return (var1.isEmpty() ? 0.0F : PieceStyle.measureText(var0, var1, 13.0F, false) + 3.0F) + 14.0F;
+    private static float cueWidth(HudContext hud, String text) {
+        return (text.isEmpty() ? 0.0F : PieceStyle.measureText(hud, text, 13.0F, false) + 3.0F) + 14.0F;
     }
 
     @Override
@@ -178,100 +178,100 @@ public final class LyricsModule extends HudElement implements Dockable {
     }
 
     @Override
-    public String dockText(HudContext var1) {
-        MediaTracker.Track mediatracker$track = MediaTracker.selection(MediaTracker.Mode_u.ANY);
-        List listx = this.priv_gae(mediatracker$track);
-        if (!listx.isEmpty()) {
-            LyricsModule.Data_co lyricsmodule$data_co = (LyricsModule.Data_co)listx.get(priv_lae(listx, this.priv_yae(mediatracker$track)));
+    public String dockText(HudContext hud) {
+        MediaTracker.Track track = MediaTracker.selection(MediaTracker.Mode_u.ANY);
+        List list = this.segmentsFor(track);
+        if (!list.isEmpty()) {
+            LyricsModule.Data_co data = (LyricsModule.Data_co)list.get(segmentIndexAt(list, this.lyricPositionMs(track)));
 
-            return switch (lyricsmodule$data_co.kind()) {
-                case LINE -> lyricsmodule$data_co.line().text().length() > 40
-                ? lyricsmodule$data_co.line().text().substring(0, 37) + "..."
-                : lyricsmodule$data_co.line().text();
-                case BREAK -> this.priv_nae(lyricsmodule$data_co).isEmpty() ? "♪" : this.priv_nae(lyricsmodule$data_co) + "...";
+            return switch (data.kind()) {
+                case LINE -> data.line().text().length() > 40
+                ? data.line().text().substring(0, 37) + "..."
+                : data.line().text();
+                case BREAK -> this.cueText(data).isEmpty() ? "♪" : this.cueText(data) + "...";
                 case OUTRO -> "♪";
             };
         } else {
-            return var1 != null && var1.preview ? "Sample Lyrics Line" : "♪";
+            return hud != null && hud.preview ? "Sample Lyrics Line" : "♪";
         }
     }
 
-    private static float priv_iaf(float var0) {
-        float f = Math.clamp(var0, 0.0F, 1.0F);
-        return f * f * (3.0F - 2.0F * f);
+    private static float smoothStep(float var0) {
+        float clamped = Math.clamp(var0, 0.0F, 1.0F);
+        return clamped * clamped * (3.0F - 2.0F * clamped);
     }
 
-    private List<LyricsModule.Data_co> priv_gae(MediaTracker.Track var1) {
-        List listx = MediaTracker.lyrics(var1);
-        if (listx != this.list) {
-            this.list = listx;
-            this.list2 = listx == null ? List.of() : priv_fae(listx);
-            this.map.clear();
+    private List<LyricsModule.Data_co> segmentsFor(MediaTracker.Track none) {
+        List list = MediaTracker.lyrics(none);
+        if (list != this.list4) {
+            this.list4 = list;
+            this.list5 = list == null ? List.of() : buildSegments(list);
+            this.map5.clear();
             this.dataCo = null;
             this.dataCo2 = null;
         }
 
-        return this.list2;
+        return this.list5;
     }
 
-    private static float priv_uaf(float var0) {
-        float f = 1.0F - Math.clamp(var0, 0.0F, 1.0F);
-        return 1.0F - f * f * f;
+    private static float easeOutCubic(float var0) {
+        float inverseClamped = 1.0F - Math.clamp(var0, 0.0F, 1.0F);
+        return 1.0F - inverseClamped * inverseClamped * inverseClamped;
     }
 
-    private static List<LyricsModule.Data_co> priv_fae(List<MediaTracker.Line> var0) {
-        ArrayList<MediaTracker.Line> arraylist = new ArrayList<>();
-        ArrayList arraylist1 = new ArrayList();
+    private static List<LyricsModule.Data_co> buildSegments(List<MediaTracker.Line> list) {
+        ArrayList<MediaTracker.Line> list2 = new ArrayList<>();
+        ArrayList list3 = new ArrayList();
 
-        for (MediaTracker.Line mediatracker$line : var0) {
-            if (priv_mae(mediatracker$line)) {
-                arraylist.add(mediatracker$line);
-            } else if (mediatracker$line != null && mediatracker$line.text() != null && !mediatracker$line.text().isBlank()) {
-                arraylist1.add(mediatracker$line);
+        for (MediaTracker.Line line : list) {
+            if (isSungLine(line)) {
+                list2.add(line);
+            } else if (line != null && line.text() != null && !line.text().isBlank()) {
+                list3.add(line);
             }
         }
 
-        ArrayList arraylist2 = new ArrayList();
-        if (arraylist.isEmpty()) {
-            return arraylist2;
+        ArrayList list4 = new ArrayList();
+        if (list2.isEmpty()) {
+            return list4;
         } else {
-            MediaTracker.Line mediatracker$line3 = null;
-            long i = 0L;
+            MediaTracker.Line line = null;
+            long start = 0L;
 
-            for (MediaTracker.Line mediatracker$line1 : arraylist) {
-                long j = mediatracker$line3 == null ? 0L : mediatracker$line3.startMs();
-                MediaTracker.Line mediatracker$line2 = priv_wae(arraylist1, j, mediatracker$line1.startMs(), mediatracker$line3 == null);
-                long k = mediatracker$line3 == null
+            for (MediaTracker.Line line2 : list2) {
+                long j = line == null ? 0L : line.startMs();
+                MediaTracker.Line line3 = nextLineBetween(list3, j, line2.startMs(), line == null);
+                long start2 = line == null
                     ? 0L
-                    : (mediatracker$line2 != null ? mediatracker$line2.startMs() : MediaTracker.displayEndMs(mediatracker$line3));
-                k = Math.clamp(k, j, mediatracker$line1.startMs());
-                long l = mediatracker$line3 == null ? 1L : (mediatracker$line2 != null ? 1500L : 6000L);
-                boolean flag = mediatracker$line1.startMs() - k >= l;
-                if (mediatracker$line3 != null) {
-                    priv_pae(arraylist2, new LyricsModule.Data_co(LyricsModule.Kind.LINE, i, flag ? k : mediatracker$line1.startMs(), mediatracker$line3, null));
+                    : (line3 != null ? line3.startMs() : MediaTracker.displayEndMs(line));
+                start2 = Math.clamp(start2, j, line2.startMs());
+                long l = line == null ? 1L : (line3 != null ? 1500L : 6000L);
+                boolean flag = line2.startMs() - start2 >= l;
+                if (line != null) {
+                    addIfNotEmpty(list4, new LyricsModule.Data_co(LyricsModule.Kind.LINE, start, flag ? start2 : line2.startMs(), line, null));
                 }
 
                 if (flag) {
-                    priv_pae(
-                        arraylist2,
+                    addIfNotEmpty(
+                        list4,
                         new LyricsModule.Data_co(
-                            LyricsModule.Kind.BREAK, k, mediatracker$line1.startMs(), null, mediatracker$line2 != null ? mediatracker$line2.text() : "music"
+                            LyricsModule.Kind.BREAK, start2, line2.startMs(), null, line3 != null ? line3.text() : "music"
                         )
                     );
                 }
 
-                i = mediatracker$line1.startMs();
-                mediatracker$line3 = mediatracker$line1;
+                start = line2.startMs();
+                line = line2;
             }
 
-            long i1 = Math.max(i + 1L, MediaTracker.displayEndMs(mediatracker$line3));
-            arraylist2.add(new LyricsModule.Data_co(LyricsModule.Kind.LINE, i, i1, mediatracker$line3, null));
-            arraylist2.add(new LyricsModule.Data_co(LyricsModule.Kind.OUTRO, i1, Long.MAX_VALUE, null, null));
-            return arraylist2;
+            long start2 = Math.max(start + 1L, MediaTracker.displayEndMs(line));
+            list4.add(new LyricsModule.Data_co(LyricsModule.Kind.LINE, start, start2, line, null));
+            list4.add(new LyricsModule.Data_co(LyricsModule.Kind.OUTRO, start2, Long.MAX_VALUE, null, null));
+            return list4;
         }
     }
 
-    private int priv_aaae() {
+    private int accentColor() {
         return switch ((LyricsModule.Mode_eo)this.colorMode.get()) {
             case THEME -> PieceStyle.A();
             case CUSTOM -> this.customColor.getColor();
@@ -282,210 +282,210 @@ public final class LyricsModule extends HudElement implements Dockable {
         };
     }
 
-    private float priv_aaf() {
-        return this.priv_bbae(true) + this.priv_bbae(false);
+    private float totalSideWidth() {
+        return this.indicatorWidth(true) + this.indicatorWidth(false);
     }
 
-    private static void priv_xaf(HudContext var0, float var1, float var2) {
-        boolean flag = PieceStyle.isGlass();
-        if (flag) {
-            PieceStyle.drawHudGlass(var0, 0.0F, 0.0F, var1, var2, 8.0F);
+    private static void drawBackground(HudContext hud, float width, float height) {
+        boolean isGlass = PieceStyle.isGlass();
+        if (isGlass) {
+            PieceStyle.drawHudGlass(hud, 0.0F, 0.0F, width, height, 8.0F);
         }
 
-        PieceStyle.rr(var0.penalizedPathLength, 0.0F, 0.0F, var1, var2, 8.0F, PieceStyle.tileFill());
+        PieceStyle.rr(hud.penalizedPathLength, 0.0F, 0.0F, width, height, 8.0F, PieceStyle.tileFill());
     }
 
-    private void priv_raf(HudContext var1, LyricsModule.Data_co var2, long var3, float var5, float var6, int var7, boolean var8, long var9) {
-        float f = var1.getAlpha * var6;
-        int i = PieceStyle.txtColor();
-        float f1 = Math.clamp((float)(var3 - var2.start()) / (float)Math.max(1L, var2.end() - var2.start()), 0.0F, 1.0F);
-        String s = this.priv_nae(var2);
-        float f2 = this.floatValue;
-        if (!s.isEmpty()) {
-            float f3 = var8 ? 0.85F + 0.15F * (float)Math.sin((double)var9 / 1000.0 * Math.PI * 2.0 / 2.4) : 0.85F;
-            PieceStyle.txt(var1.penalizedPathLength, var1, s, f2, var5, 13.0F, HudColors.fade(i, f * 0.62F * f3), false, 0);
-            f2 += PieceStyle.measureText(var1, s, 13.0F, false) + 3.0F;
+    private void drawBreakSegment(HudContext hud, LyricsModule.Data_co data, long var3, float centerY, float var6, int to, boolean isPlaying, long now) {
+        float f = hud.getAlpha * var6;
+        int txtColor = PieceStyle.txtColor();
+        float clamped = Math.clamp((float)(var3 - data.start()) / (float)Math.max(1L, data.end() - data.start()), 0.0F, 1.0F);
+        String text = this.cueText(data);
+        float x = this.floatValue10;
+        if (!text.isEmpty()) {
+            float f3 = isPlaying ? 0.85F + 0.15F * (float)Math.sin((double)now / 1000.0 * Math.PI * 2.0 / 2.4) : 0.85F;
+            PieceStyle.txt(hud.penalizedPathLength, hud, text, x, centerY, 13.0F, HudColors.fade(txtColor, f * 0.62F * f3), false, 0);
+            x += PieceStyle.measureText(hud, text, 13.0F, false) + 3.0F;
         }
 
         for (int j = 0; j < 3; j++) {
-            float f4 = priv_iaf(f1 * 3.0F - (float)j);
-            float f5 = 3.0F + 0.6F * f4;
-            float f6 = f2 + (float)j * 5.0F + (3.0F - f5) * 0.5F;
-            PieceStyle.rr(var1.penalizedPathLength, f6, var5 - f5 * 0.5F, f5, f5, f5 * 0.5F, HudColors.lerp(i, var7, f4), f * (0.3F + 0.7F * f4));
+            float progress = smoothStep(clamped * 3.0F - (float)j);
+            float width = 3.0F + 0.6F * progress;
+            float x2 = x + (float)j * 5.0F + (3.0F - width) * 0.5F;
+            PieceStyle.rr(hud.penalizedPathLength, x2, centerY - width * 0.5F, width, width, width * 0.5F, HudColors.lerp(txtColor, to, progress), f * (0.3F + 0.7F * progress));
         }
     }
 
-    private void priv_daf(
-        HudContext var1, MediaTracker.Track var2, LyricsModule.Data_co var3, int var4, long var5, float var7, float var8, int var9, boolean var10, long var11
+    private void drawSegment(
+        HudContext hud, MediaTracker.Track none, LyricsModule.Data_co data, int var4, long var5, float centerY, float var8, int accentColor, boolean isPlaying, long now
     ) {
         if (!(var8 <= 0.01F)) {
-            switch (var3.kind()) {
+            switch (data.kind()) {
                 case LINE:
-                    this.priv_qaf(var1, this.priv_kaf(var3.line(), var1), var4, var5, var7, var8, var9);
+                    this.drawLyricLine(hud, this.layoutFor(data.line(), hud), var4, var5, centerY, var8, accentColor);
                     break;
                 case BREAK:
-                    this.priv_raf(var1, var3, var5, var7, var8, var9, var10, var11);
+                    this.drawBreakSegment(hud, data, var5, centerY, var8, accentColor, isPlaying, now);
                     break;
                 case OUTRO:
-                    this.priv_zaf(var1, priv_jaf(var2), var7, var8, var11);
+                    this.drawOutro(hud, trackLabel(none), centerY, var8, now);
             }
         }
     }
 
-    private static float priv_haf(LyricsModule.Inner_eu var0, long var1) {
-        if (var0 == null) {
+    private static float pulseAt(LyricsModule.Inner_eu inner, long var1) {
+        if (inner == null) {
             return 0.3F;
         } else {
-            float f = var0.progressAt(var1);
+            float f = inner.progressAt(var1);
             if (f >= 1.0F) {
                 return 0.45F;
             } else {
-                double d0 = Math.max(0.0, (double)var1 - var0.wordStart(var0.wordAt(f)));
+                double d0 = Math.max(0.0, (double)var1 - inner.wordStart(inner.wordAt(f)));
                 return 0.45F + 0.55F * (float)Math.exp(-d0 / 240.0);
             }
         }
     }
 
-    private float priv_bbae(boolean var1) {
-        return var1 && this.indicator.isOn() ? 35.0F : 8.0F;
+    private float indicatorWidth(boolean iconRight) {
+        return iconRight && this.indicator.isOn() ? 35.0F : 8.0F;
     }
 
-    private String priv_nae(LyricsModule.Data_co var1) {
-        return this.cues.isOn() && var1.cue() != null ? var1.cue() : "";
+    private String cueText(LyricsModule.Data_co data) {
+        return this.cues.isOn() && data.cue() != null ? data.cue() : "";
     }
 
-    private void priv_baf(HudContext var1, float var2) {
-        boolean flag = this.pieceLayout.iconRight();
-        this.floatValue = var1.animate("lyrics:lead", this.priv_bbae(!flag), 0.34, 0.9);
-        this.floatValue2 = Math.max(10.0F, var2 - this.floatValue - var1.animate("lyrics:trail", this.priv_bbae(flag), 0.34, 0.9));
+    private void updateTextArea(HudContext hud, float innerWidth) {
+        boolean iconRight = this.pieceLayout7.iconRight();
+        this.floatValue10 = hud.animate("lyrics:lead", this.indicatorWidth(!iconRight), 0.34, 0.9);
+        this.innerWidth2 = Math.max(10.0F, innerWidth - this.floatValue10 - hud.animate("lyrics:trail", this.indicatorWidth(iconRight), 0.34, 0.9));
     }
 
-    private long priv_yae(MediaTracker.Track var1) {
-        return Math.max(0L, MediaTracker.getSessionPositionMs(var1)) + (long)this.syncOffset.floatValue();
+    private long lyricPositionMs(MediaTracker.Track none) {
+        return Math.max(0L, MediaTracker.getSessionPositionMs(none)) + (long)this.syncOffset.floatValue();
     }
 
-    private LyricsModule.Inner_eu priv_kaf(MediaTracker.Line var1, HudContext var2) {
-        LyricsModule.Inner_eu lyricsmodule$inner_eu = this.map.computeIfAbsent(var1, var1x -> new LyricsModule.Inner_eu(var1x, var2));
-        lyricsmodule$inner_eu.paginate(340.0F - this.priv_aaf());
-        return lyricsmodule$inner_eu;
+    private LyricsModule.Inner_eu layoutFor(MediaTracker.Line line, HudContext hud) {
+        LyricsModule.Inner_eu ifAbsent = this.map5.computeIfAbsent(line, line2 -> new LyricsModule.Inner_eu(line2, hud));
+        ifAbsent.paginate(340.0F - this.totalSideWidth());
+        return ifAbsent;
     }
 
-    private static String priv_jaf(MediaTracker.Track var0) {
-        String s = var0.message() != null ? var0.message() : "";
-        String s1 = var0.artist() != null ? var0.artist().trim() : "";
+    private static String trackLabel(MediaTracker.Track track) {
+        String s = track.message() != null ? track.message() : "";
+        String s1 = track.artist() != null ? track.artist().trim() : "";
         return s1.isEmpty() ? s : s + "  ·  " + s1;
     }
 
-    private float priv_taf(HudContext var1, MediaTracker.Track var2, LyricsModule.Data_co var3, long var4) {
-        return switch (var3.kind()) {
+    private float segmentWidth(HudContext hud, MediaTracker.Track none, LyricsModule.Data_co data, long var4) {
+        return switch (data.kind()) {
             case LINE -> {
-                LyricsModule.Inner_eu lyricsmodule$inner_eu = this.priv_kaf(var3.line(), var1);
-                yield lyricsmodule$inner_eu.pageWidth(lyricsmodule$inner_eu.pageAt(var4));
+                LyricsModule.Inner_eu inner = this.layoutFor(data.line(), hud);
+                yield inner.pageWidth(inner.pageAt(var4));
             }
-            case BREAK -> priv_caf(var1, this.priv_nae(var3));
-            case OUTRO -> PieceStyle.measureText(var1, priv_jaf(var2), 13.0F, false) + 4.0F;
+            case BREAK -> cueWidth(hud, this.cueText(data));
+            case OUTRO -> PieceStyle.measureText(hud, trackLabel(none), 13.0F, false) + 4.0F;
         };
     }
 
-    private static void priv_pae(List<LyricsModule.Data_co> var0, LyricsModule.Data_co var1) {
-        if (var1.end() > var1.start()) {
-            var0.add(var1);
+    private static void addIfNotEmpty(List<LyricsModule.Data_co> list, LyricsModule.Data_co data) {
+        if (data.end() > data.start()) {
+            list.add(data);
         }
     }
 
-    private static MediaTracker.Line priv_wae(List<MediaTracker.Line> var0, long var1, long var3, boolean var5) {
-        for (MediaTracker.Line mediatracker$line : var0) {
-            if ((mediatracker$line.startMs() > var1 || var5) && mediatracker$line.startMs() < var3) {
-                return mediatracker$line;
+    private static MediaTracker.Line nextLineBetween(List<MediaTracker.Line> list, long var1, long var3, boolean var5) {
+        for (MediaTracker.Line line : list) {
+            if ((line.startMs() > var1 || var5) && line.startMs() < var3) {
+                return line;
             }
         }
 
         return null;
     }
 
-    private static int priv_lae(List<LyricsModule.Data_co> var0, long var1) {
-        for (int i = 0; i < var0.size(); i++) {
-            if (var1 < var0.get(i).end()) {
+    private static int segmentIndexAt(List<LyricsModule.Data_co> list, long var1) {
+        for (int i = 0; i < list.size(); i++) {
+            if (var1 < list.get(i).end()) {
                 return i;
             }
         }
 
-        return var0.size() - 1;
+        return list.size() - 1;
     }
 
-    private void priv_zaf(HudContext var1, String var2, float var3, float var4, long var5) {
-        if (!var2.isEmpty()) {
-            int i = HudColors.fade(PieceStyle.txtColor(), var1.getAlpha * var4 * 0.6F);
-            float f = PieceStyle.measureText(var1, var2, 13.0F, false);
-            if (f <= this.floatValue2) {
-                PieceStyle.txt(var1.penalizedPathLength, var1, var2, this.floatValue, var3, 13.0F, i, false, 0);
+    private void drawOutro(HudContext hud, String text, float centerY, float var4, long now) {
+        if (!text.isEmpty()) {
+            int color = HudColors.fade(PieceStyle.txtColor(), hud.getAlpha * var4 * 0.6F);
+            float f = PieceStyle.measureText(hud, text, 13.0F, false);
+            if (f <= this.innerWidth2) {
+                PieceStyle.txt(hud.penalizedPathLength, hud, text, this.floatValue10, centerY, 13.0F, color, false, 0);
             } else {
                 float f1 = f + 30.0F;
-                float f2 = (float)var5 / 1000.0F * 22.0F % f1;
-                PieceStyle.txt(var1.penalizedPathLength, var1, var2, this.floatValue - f2, var3, 13.0F, i, false, 0);
-                PieceStyle.txt(var1.penalizedPathLength, var1, var2, this.floatValue - f2 + f1, var3, 13.0F, i, false, 0);
+                float f2 = (float)now / 1000.0F * 22.0F % f1;
+                PieceStyle.txt(hud.penalizedPathLength, hud, text, this.floatValue10 - f2, centerY, 13.0F, color, false, 0);
+                PieceStyle.txt(hud.penalizedPathLength, hud, text, this.floatValue10 - f2 + f1, centerY, 13.0F, color, false, 0);
             }
         }
     }
 
-    private void priv_qaf(HudContext var1, LyricsModule.Inner_eu var2, int var3, long var4, float var6, float var7, int var8) {
-        if (var3 < var2.count) {
-            LyricsModule.Mode_en lyricsmodule$mode_en = this.animation.get();
-            int i = lyricsmodule$mode_en == LyricsModule.Mode_en.REVEAL && this.revealFill.get() == LyricsModule.Mode_ev.WHITE ? -1 : var8;
-            float f = var4 < var2.line.startMs() ? -1.0F : var2.progressAt(var4);
-            MsdfFont msdffont = priv_eaf(var1);
-            float f1 = msdffont != null ? msdffont.centeredBaseline(var6, 13.7025F) : var6;
-            int j = PieceStyle.txtColor();
+    private void drawLyricLine(HudContext hud, LyricsModule.Inner_eu inner, int var3, long var4, float centerY, float var7, int accentColor) {
+        if (var3 < inner.count) {
+            LyricsModule.Mode_en animation = this.animation.get();
+            int accentColor2 = animation == LyricsModule.Mode_en.REVEAL && this.revealFill.get() == LyricsModule.Mode_ev.WHITE ? -1 : accentColor;
+            float f = var4 < inner.line2.startMs() ? -1.0F : inner.progressAt(var4);
+            MsdfFont msdfFont = lyricFont(hud);
+            float f1 = msdfFont != null ? msdfFont.centeredBaseline(centerY, 13.7025F) : centerY;
+            int txtColor = PieceStyle.txtColor();
 
-            for (int k = var3; k < var2.count && var2.pages[k] == var3; k++) {
-                String s = var2.words[k];
-                float f2 = this.floatValue + var2.xs[k] - var2.xs[var3];
-                float f3 = var1.getAlpha * var7 * (var2.backing[k] ? 0.6F : 1.0F);
-                int l = HudColors.fade(j, f3);
-                int i1 = HudColors.fade(i, f3);
-                int j1 = HudColors.fade(l, lyricsmodule$mode_en == LyricsModule.Mode_en.REVEAL ? 0.34F : 0.5F);
-                boolean flag = f >= var2.ends[k];
-                boolean flag1 = !flag && f >= var2.starts[k];
-                int k1 = flag ? (lyricsmodule$mode_en == LyricsModule.Mode_en.REVEAL ? i1 : l) : j1;
+            for (int k = var3; k < inner.count && inner.pages[k] == var3; k++) {
+                String word = inner.words[k];
+                float x = this.floatValue10 + inner.xs[k] - inner.xs[var3];
+                float alpha = hud.getAlpha * var7 * (inner.backing[k] ? 0.6F : 1.0F);
+                int from = HudColors.fade(txtColor, alpha);
+                int to = HudColors.fade(accentColor2, alpha);
+                int from2 = HudColors.fade(from, animation == LyricsModule.Mode_en.REVEAL ? 0.34F : 0.5F);
+                boolean flag = f >= inner.ends[k];
+                boolean flag1 = !flag && f >= inner.starts[k];
+                int textColor = flag ? (animation == LyricsModule.Mode_en.REVEAL ? to : from) : from2;
                 if (flag1) {
-                    float f4 = f - var2.starts[k];
-                    float f5 = Math.clamp(f4 / Math.max(1.0E-4F, var2.ends[k] - var2.starts[k]), 0.0F, 1.0F);
-                    if (msdffont != null) {
-                        this.innerKd.configure(lyricsmodule$mode_en, f5, f4 * (float)var2.vocalMs, l, j1, i1);
-                        msdffont.drawAnimated(var1.penalizedPathLength, s, f2, f1 - msdffont.getAscent(13.7025F), 13.7025F, 0.0F, l, this.innerKd);
+                    float f4 = f - inner.starts[k];
+                    float clamped = Math.clamp(f4 / Math.max(1.0E-4F, inner.ends[k] - inner.starts[k]), 0.0F, 1.0F);
+                    if (msdfFont != null) {
+                        this.innerKd.configure(animation, clamped, f4 * (float)inner.vocalMs, from, from2, to);
+                        msdfFont.drawAnimated(hud.penalizedPathLength, word, x, f1 - msdfFont.getAscent(13.7025F), 13.7025F, 0.0F, from, this.innerKd);
                         continue;
                     }
 
-                    k1 = lyricsmodule$mode_en == LyricsModule.Mode_en.REVEAL ? HudColors.lerp(j1, i1, f5) : l;
+                    textColor = animation == LyricsModule.Mode_en.REVEAL ? HudColors.lerp(from2, to, clamped) : from;
                 }
 
-                if (msdffont != null) {
-                    msdffont.drawAtBaseline(var1.penalizedPathLength, s, f2, f1, 13.7025F, k1);
+                if (msdfFont != null) {
+                    msdfFont.drawAtBaseline(hud.penalizedPathLength, word, x, f1, 13.7025F, textColor);
                 } else {
-                    PieceStyle.txt(var1.penalizedPathLength, var1, s, f2, var6, 14.5F, k1, true, 0);
+                    PieceStyle.txt(hud.penalizedPathLength, hud, word, x, centerY, 14.5F, textColor, true, 0);
                 }
             }
         }
     }
 
-    private static boolean priv_mae(MediaTracker.Line var0) {
-        return var0 != null && !var0.isInstrumental() && var0.text() != null && !var0.text().isBlank() && var0.words() != null && var0.words().length > 0;
+    private static boolean isSungLine(MediaTracker.Line line) {
+        return line != null && !line.isInstrumental() && line.text() != null && !line.text().isBlank() && line.words() != null && line.words().length > 0;
     }
 
-    private void priv_saf(HudContext var1, float var2, float var3, int var4, boolean var5, long var6, float var8) {
+    private void drawIndicator(HudContext hud, float innerWidth, float halfContentHeight, int color, boolean isPlaying, long now, float var8) {
         if (this.indicator.isOn()) {
-            boolean flag = this.pieceLayout.iconRight();
-            float f = var1.animate("lyrics:ex", flag ? var2 - 24.0F : 12.0F, 0.34, 0.9);
-            float f1 = var1.animate("lyrics:divider", flag ? var2 - 29.0F : 27.0F, 0.34, 0.9);
-            float f2 = var5 ? var8 : 0.0F;
-            float f3 = 2.5F + f2 * (float)Math.abs(Math.sin((double)var6 / 180.0)) * 7.0F;
-            float f4 = 3.0F + f2 * (float)Math.abs(Math.cos((double)var6 / 150.0)) * 9.0F;
-            float f5 = 2.5F + f2 * (float)Math.abs(Math.sin((double)var6 / 210.0)) * 8.0F;
-            PieceStyle.rr(var1.penalizedPathLength, f, var3 + 4.0F - f3, 2.0F, f3, 1.0F, var4);
-            PieceStyle.rr(var1.penalizedPathLength, f + 4.0F, var3 + 4.0F - f4, 2.0F, f4, 1.0F, var4);
-            PieceStyle.rr(var1.penalizedPathLength, f + 8.0F, var3 + 4.0F - f5, 2.0F, f5, 1.0F, var4);
-            PieceStyle.rr(var1.penalizedPathLength, f1, var3 - 6.0F, 1.0F, 12.0F, 0.5F, 704643071);
-            this.pieceLayout.piece(var1, "icon", f - 3.0F, var3 - 8.0F, 19.0F, 16.0F);
+            boolean iconRight = this.pieceLayout7.iconRight();
+            float x = hud.animate("lyrics:ex", iconRight ? innerWidth - 24.0F : 12.0F, 0.34, 0.9);
+            float x2 = hud.animate("lyrics:divider", iconRight ? innerWidth - 29.0F : 27.0F, 0.34, 0.9);
+            float f2 = isPlaying ? var8 : 0.0F;
+            float height = 2.5F + f2 * (float)Math.abs(Math.sin((double)now / 180.0)) * 7.0F;
+            float height2 = 3.0F + f2 * (float)Math.abs(Math.cos((double)now / 150.0)) * 9.0F;
+            float height3 = 2.5F + f2 * (float)Math.abs(Math.sin((double)now / 210.0)) * 8.0F;
+            PieceStyle.rr(hud.penalizedPathLength, x, halfContentHeight + 4.0F - height, 2.0F, height, 1.0F, color);
+            PieceStyle.rr(hud.penalizedPathLength, x + 4.0F, halfContentHeight + 4.0F - height2, 2.0F, height2, 1.0F, color);
+            PieceStyle.rr(hud.penalizedPathLength, x + 8.0F, halfContentHeight + 4.0F - height3, 2.0F, height3, 1.0F, color);
+            PieceStyle.rr(hud.penalizedPathLength, x2, halfContentHeight - 6.0F, 1.0F, 12.0F, 0.5F, 704643071);
+            this.pieceLayout7.piece(hud, "icon", x - 3.0F, halfContentHeight - 8.0F, 19.0F, 16.0F);
         }
     }
 
@@ -495,8 +495,8 @@ public final class LyricsModule extends HudElement implements Dockable {
     }
 
     @Override
-    public boolean hasEnoughInfo(HudContext var1) {
-        return var1 != null && var1.preview || !this.priv_gae(MediaTracker.selection(MediaTracker.Mode_u.ANY)).isEmpty();
+    public boolean hasEnoughInfo(HudContext context) {
+        return context != null && context.preview || !this.segmentsFor(MediaTracker.selection(MediaTracker.Mode_u.ANY)).isEmpty();
     }
 
     @Environment(EnvType.CLIENT)
@@ -505,7 +505,7 @@ public final class LyricsModule extends HudElement implements Dockable {
 
     @Environment(EnvType.CLIENT)
     private static final class Inner_eu {
-        public final MediaTracker.Line line;
+        public final MediaTracker.Line line2;
         public final String[] words;
         public final int count;
         public final float[] widths;
@@ -518,9 +518,9 @@ public final class LyricsModule extends HudElement implements Dockable {
         public final long vocalMs;
         public float pagedFor = -1.0F;
 
-        public Inner_eu(MediaTracker.Line var1, HudContext var2) {
-            this.line = var1;
-            this.words = var1.words();
+        public Inner_eu(MediaTracker.Line line, HudContext hud) {
+            this.line2 = line;
+            this.words = line.words();
             this.count = this.words.length;
             this.widths = new float[this.count];
             this.xs = new float[this.count];
@@ -528,39 +528,39 @@ public final class LyricsModule extends HudElement implements Dockable {
             this.ends = new float[this.count];
             this.backing = new boolean[this.count];
             this.pages = new int[this.count];
-            this.vocalMs = Math.max(1L, MediaTracker.vocalEndMs(var1) - var1.startMs());
-            MsdfFont msdffont = LyricsModule.priv_eaf(var2);
-            float f = msdffont != null ? Math.max(5.0F, msdffont.getWidth(" ", 13.7025F) * 1.15F) : 5.0F;
+            this.vocalMs = Math.max(1L, MediaTracker.vocalEndMs(line) - line.startMs());
+            MsdfFont msdfFont = LyricsModule.lyricFont(hud);
+            float f = msdfFont != null ? Math.max(5.0F, msdfFont.getWidth(" ", 13.7025F) * 1.15F) : 5.0F;
             float f1 = 0.0F;
             int i = 0;
 
             for (int j = 0; j < this.count; j++) {
-                String s = this.words[j];
-                this.widths[j] = msdffont != null ? msdffont.getWidth(s, 13.7025F) : PieceStyle.measureText(var2, s, 14.5F, true);
+                String word = this.words[j];
+                this.widths[j] = msdfFont != null ? msdfFont.getWidth(word, 13.7025F) : PieceStyle.measureText(hud, word, 14.5F, true);
                 this.xs[j] = f1;
                 f1 += this.widths[j] + f;
-                int k = priv_sac(s, '(');
+                int k = countChar(word, '(');
                 this.backing[j] = i > 0 || k > 0;
-                i = Math.max(0, i + k - priv_sac(s, ')'));
+                i = Math.max(0, i + k - countChar(word, ')'));
             }
 
             this.total = Math.max(0.0F, f1 - f);
-            if (var1.hasWordTimings()) {
+            if (line.hasWordTimings()) {
                 for (int l = 0; l < this.count; l++) {
-                    this.starts[l] = Math.clamp((float)(var1.wordStartMs()[l] - var1.startMs()) / (float)this.vocalMs, 0.0F, 1.0F);
-                    this.ends[l] = Math.clamp((float)(var1.wordEndMs()[l] - var1.startMs()) / (float)this.vocalMs, this.starts[l], 1.0F);
+                    this.starts[l] = Math.clamp((float)(line.wordStartMs()[l] - line.startMs()) / (float)this.vocalMs, 0.0F, 1.0F);
+                    this.ends[l] = Math.clamp((float)(line.wordEndMs()[l] - line.startMs()) / (float)this.vocalMs, this.starts[l], 1.0F);
                 }
             } else {
                 float f2 = 0.0F;
 
                 for (int i1 = 0; i1 < this.count; i1++) {
-                    f2 += this.priv_xac(i1) + (float)Math.max(1, MediaTracker.syllables(this.words[i1]));
+                    f2 += this.pauseAfterWord(i1) + (float)Math.max(1, MediaTracker.syllables(this.words[i1]));
                 }
 
                 float f3 = 0.0F;
 
                 for (int j1 = 0; j1 < this.count; j1++) {
-                    float f4 = f3 + this.priv_xac(j1);
+                    float f4 = f3 + this.pauseAfterWord(j1);
                     this.starts[j1] = f4 / f2;
                     f3 = f4 + (float)Math.max(1, MediaTracker.syllables(this.words[j1]));
                     this.ends[j1] = f3 / f2;
@@ -569,18 +569,18 @@ public final class LyricsModule extends HudElement implements Dockable {
         }
 
         public float progressAt(long var1) {
-            return Math.clamp((float)(var1 - this.line.startMs()) / (float)this.vocalMs, 0.0F, 1.0F);
+            return Math.clamp((float)(var1 - this.line2.startMs()) / (float)this.vocalMs, 0.0F, 1.0F);
         }
 
         public int pageAt(long var1) {
             return this.count == 0 ? 0 : this.pages[this.wordAt(this.progressAt(var1))];
         }
 
-        private static int priv_sac(String var0, char var1) {
+        private static int countChar(String word, char var1) {
             int i = 0;
 
-            for (int j = 0; j < var0.length(); j++) {
-                if (var0.charAt(j) == var1) {
+            for (int j = 0; j < word.length(); j++) {
+                if (word.charAt(j) == var1) {
                     i++;
                 }
             }
@@ -588,13 +588,13 @@ public final class LyricsModule extends HudElement implements Dockable {
             return i;
         }
 
-        private float priv_xac(int var1) {
+        private float pauseAfterWord(int var1) {
             if (var1 == 0) {
                 return 0.0F;
             } else {
-                String s = this.words[var1 - 1];
-                if (!s.endsWith(",") && !s.endsWith(";") && !s.endsWith(":") && !s.endsWith("—")) {
-                    return !s.endsWith(".") && !s.endsWith("!") && !s.endsWith("?") ? 0.0F : 1.2F;
+                String word = this.words[var1 - 1];
+                if (!word.endsWith(",") && !word.endsWith(";") && !word.endsWith(":") && !word.endsWith("—")) {
+                    return !word.endsWith(".") && !word.endsWith("!") && !word.endsWith("?") ? 0.0F : 1.2F;
                 } else {
                     return 0.6F;
                 }
@@ -612,18 +612,18 @@ public final class LyricsModule extends HudElement implements Dockable {
         }
 
         public double wordStart(int var1) {
-            return (double)this.line.startMs() + (double)this.starts[var1] * (double)this.vocalMs;
+            return (double)this.line2.startMs() + (double)this.starts[var1] * (double)this.vocalMs;
         }
 
-        public void paginate(float var1) {
-            if (var1 != this.pagedFor) {
-                this.pagedFor = var1;
-                float f = this.total / Math.max(1.0F, (float)Math.ceil((double)(this.total / var1)));
+        public void paginate(float pagedFor) {
+            if (pagedFor != this.pagedFor) {
+                this.pagedFor = pagedFor;
+                float f = this.total / Math.max(1.0F, (float)Math.ceil((double)(this.total / pagedFor)));
                 int i = 0;
 
                 for (int j = 0; j < this.count; j++) {
                     float f1 = this.xs[j] - this.xs[i];
-                    boolean flag = f1 + this.widths[j] > var1 || this.total > var1 && f1 + this.widths[j] * 0.5F > f;
+                    boolean flag = f1 + this.widths[j] > pagedFor || this.total > pagedFor && f1 + this.widths[j] * 0.5F > f;
                     if (j > i && flag) {
                         i = j;
                     }
@@ -660,40 +660,40 @@ public final class LyricsModule extends HudElement implements Dockable {
         private static final float FLOAT_VALUE = 1.6F;
         private static final float FLOAT_VALUE_2 = 70.0F;
         private static final float FLOAT_VALUE_3 = 280.0F;
-        private LyricsModule.Mode_en modeEn;
+        private LyricsModule.Mode_en animation2;
         private float floatValue;
         private float floatValue2;
-        private int intValue;
-        private int intValue2;
-        private int intValue3;
+        private int from;
+        private int from2;
+        private int to;
 
         @Override
-        public void apply(int var1, int var2, MsdfFont.Inner_db var3) {
-            var3.x = 0.0F;
-            var3.y = 0.0F;
-            var3.scaleFactor = 1.0F;
-            var3.angle = 0.0F;
-            switch (this.modeEn) {
+        public void apply(int var1, int var2, MsdfFont.Inner_db inner) {
+            inner.x = 0.0F;
+            inner.y = 0.0F;
+            inner.scaleFactor = 1.0F;
+            inner.angle = 0.0F;
+            switch (this.animation2) {
                 case REVEAL:
-                    float f2 = Math.clamp((this.floatValue * ((float)var2 + 1.6F) - (float)var1) / 1.6F, 0.0F, 1.0F);
-                    var3.getColor = HudColors.lerp(this.intValue2, this.intValue3, LyricsModule.priv_iaf(f2));
+                    float clamped = Math.clamp((this.floatValue * ((float)var2 + 1.6F) - (float)var1) / 1.6F, 0.0F, 1.0F);
+                    inner.getColor = HudColors.lerp(this.from2, this.to, LyricsModule.smoothStep(clamped));
                     break;
                 case POP:
-                    float f = LyricsModule.priv_iaf(this.floatValue2 / 70.0F);
+                    float f = LyricsModule.smoothStep(this.floatValue2 / 70.0F);
                     float f1 = f * (float)Math.exp((double)(-Math.max(0.0F, this.floatValue2 - 70.0F) / 280.0F));
-                    var3.scaleFactor = 1.0F + 0.07F * f1;
-                    var3.y = -0.8F * f1;
-                    var3.getColor = HudColors.lerp(this.intValue, this.intValue3, 0.35F + 0.65F * f1);
+                    inner.scaleFactor = 1.0F + 0.07F * f1;
+                    inner.y = -0.8F * f1;
+                    inner.getColor = HudColors.lerp(this.from, this.to, 0.35F + 0.65F * f1);
             }
         }
 
-        public void configure(LyricsModule.Mode_en var1, float var2, float var3, int var4, int var5, int var6) {
-            this.modeEn = var1;
+        public void configure(LyricsModule.Mode_en animation, float var2, float var3, int from, int from2, int to) {
+            this.animation2 = animation;
             this.floatValue = var2;
             this.floatValue2 = var3;
-            this.intValue = var4;
-            this.intValue2 = var5;
-            this.intValue3 = var6;
+            this.from = from;
+            this.from2 = from2;
+            this.to = to;
         }
     }
 

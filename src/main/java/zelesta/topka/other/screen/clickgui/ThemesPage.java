@@ -18,166 +18,166 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 @Environment(EnvType.CLIENT)
 public final class ThemesPage extends FramePage {
     private static final int INT_VALUE = 3;
-    private static final float FLOAT_VALUE = 72.0F;
-    private static final float FLOAT_VALUE_2 = 5.0F;
-    private static final float FLOAT_VALUE_3 = 44.0F;
-    private static final List<String> LIST = List.of("Solid", "Gradient", "Rainbow");
-    private static final List<String> LIST_2 = List.of("Shifting", "Static");
-    private final FramePage.Inner_ez innerEz = new FramePage.Inner_ez(32);
-    private final FramePage.Inner_ez innerEz2 = new FramePage.Inner_ez(7);
-    private final float[] floatValues = new float[3];
-    private final Map<String, ThemesPage.Inner_gg> map = new HashMap<>();
-    private final ThemesPage.Inner_gg innerGg = new ThemesPage.Inner_gg(false);
+    private static final float FLOAT_VALUE_14 = 72.0F;
+    private static final float FLOAT_VALUE_15 = 5.0F;
+    private static final float FLOAT_VALUE_16 = 44.0F;
+    private static final List<String> LIST_5 = List.of("Solid", "Gradient", "Rainbow");
+    private static final List<String> LIST_6 = List.of("Shifting", "Static");
+    private final FramePage.Inner_ez innerEz4 = new FramePage.Inner_ez(32);
+    private final FramePage.Inner_ez innerEz5 = new FramePage.Inner_ez(7);
+    private final float[] floatValues3 = new float[3];
+    private final Map<String, ThemesPage.Inner_gg> map5 = new HashMap<>();
+    private final ThemesPage.Inner_gg ifAbsent = new ThemesPage.Inner_gg(false);
     private final Spring[] springs = new Spring[]{new Spring(1.0, 0.3, 0.62), new Spring(0.0, 0.3, 0.62)};
-    private final Spring spring = new Spring(1.0, 0.36, 0.72);
-    private final Spring spring2 = new Spring(0.5, 0.2, 0.86);
-    private final Spring spring3 = new Spring(0.5, 0.2, 0.86);
-    private final Spring spring4 = new Spring(0.5, 0.2, 0.86);
-    private final Spring spring5 = new Spring(1.0, 0.32, 0.78);
-    private final Spring spring6 = new Spring(1.0, 0.3, 0.8);
-    private ThemeColors.Mode mode = ThemeColors.Mode.TWO_COLORS;
+    private final Spring spring4 = new Spring(1.0, 0.36, 0.72);
+    private final Spring spring5 = new Spring(0.5, 0.2, 0.86);
+    private final Spring spring6 = new Spring(0.5, 0.2, 0.86);
+    private final Spring spring7 = new Spring(0.5, 0.2, 0.86);
+    private final Spring spring8 = new Spring(1.0, 0.32, 0.78);
+    private final Spring spring9 = new Spring(1.0, 0.3, 0.8);
+    private ThemeColors.Mode twoColors = ThemeColors.Mode.TWO_COLORS;
     private String text;
-    private int intValue;
-    private int intValue2;
-    private int intValue3;
-    private int intValue4;
-    private boolean flag;
-    private boolean flag2;
-    private boolean flag3;
+    private int intValue5;
+    private int editColor;
+    private int from;
+    private int from2;
+    private boolean flag6;
+    private boolean flag7;
+    private boolean flag8;
 
     @Override
     public String icon() {
         return "#7";
     }
 
-    private void priv_qqp(CustomThemeManager.Theme var1) {
-        ThemeColors.Mode themecolors$mode = ThemeColors.getMode();
-        boolean flagx = themecolors$mode == ThemeColors.Mode.TWO_COLORS;
-        boolean flag1 = themecolors$mode == ThemeColors.Mode.RAINBOW;
+    private void drawEditor(CustomThemeManager.Theme activeTheme) {
+        ThemeColors.Mode mode = ThemeColors.getMode();
+        boolean flagx = mode == ThemeColors.Mode.TWO_COLORS;
+        boolean flag1 = mode == ThemeColors.Mode.RAINBOW;
         if (!flagx) {
-            this.intValue = 0;
+            this.intValue5 = 0;
         }
 
-        int i = this.intValue == 0 ? ThemeColors.getColor1() : ThemeColors.getColor2();
-        if (!this.flag || this.intValue2 != i) {
-            this.priv_uqp(i);
+        int editColor = this.intValue5 == 0 ? ThemeColors.getColor1() : ThemeColors.getColor2();
+        if (!this.flag6 || this.editColor != editColor) {
+            this.setEditColor(editColor);
         }
 
-        float f = ScrollBar.glide(this.step);
-        this.intValue3 = ScrollBar.mix(this.intValue3, ThemeColors.getColor1() | 0xFF000000, f);
-        this.intValue4 = ScrollBar.mix(this.intValue4, (flagx ? ThemeColors.getColor2() : ThemeColors.getColor1()) | 0xFF000000, f);
-        float f1 = this.side.x() + 8.0F * this.s;
-        float f2 = this.side.w() - 16.0F * this.s;
-        float f3 = this.side.y() + 8.0F * this.s;
+        float progress = ScrollBar.glide(this.step);
+        this.from = ScrollBar.mix(this.from, ThemeColors.getColor1() | 0xFF000000, progress);
+        this.from2 = ScrollBar.mix(this.from2, (flagx ? ThemeColors.getColor2() : ThemeColors.getColor1()) | 0xFF000000, progress);
+        float x = this.side.x() + 8.0F * this.s;
+        float w = this.side.w() - 16.0F * this.s;
+        float y = this.side.y() + 8.0F * this.s;
         this.field(
-            new WindowFrame(f1, f3, f2 - 42.0F * this.s, 18.0F * this.s),
-            this.innerEz,
-            var1 == null ? "Unsaved colors" : "Theme name",
+            new WindowFrame(x, y, w - 42.0F * this.s, 18.0F * this.s),
+            this.innerEz4,
+            activeTheme == null ? "Unsaved colors" : "Theme name",
             "#36",
-            () -> this.priv_wqp(var1)
+            () -> this.updateTheme(activeTheme)
         );
         this.button(
             "duplicate",
-            new WindowFrame(f1 + f2 - 39.0F * this.s, f3, 18.0F * this.s, 18.0F * this.s),
+            new WindowFrame(x + w - 39.0F * this.s, y, 18.0F * this.s, 18.0F * this.s),
             "#1",
             "",
             FramePage.Mode_er.NORMAL,
-            var1 == null ? null : () -> this.priv_pqp(var1)
+            activeTheme == null ? null : () -> this.duplicateTheme(activeTheme)
         );
         this.button(
             "delete",
-            new WindowFrame(f1 + f2 - 18.0F * this.s, f3, 18.0F * this.s, 18.0F * this.s),
+            new WindowFrame(x + w - 18.0F * this.s, y, 18.0F * this.s, 18.0F * this.s),
             "#34",
             "",
             FramePage.Mode_er.DANGER,
-            var1 == null ? null : () -> this.priv_lqp(var1)
+            activeTheme == null ? null : () -> this.confirmDelete(activeTheme)
         );
-        f3 += 26.0F * this.s;
-        this.priv_rqp(f1, f3, f2, 18.0F * this.s, themecolors$mode);
-        f3 += 26.0F * this.s;
-        float f4 = Math.max(60.0F * this.s, this.side.bottom() - 8.0F * this.s - 25.0F * this.s - 8.0F * this.s - 75.0F * this.s - 22.0F * this.s - f3);
-        this.priv_zqp(f1, f3, f2, f4, i, flag1);
-        f3 += f4 + 22.0F * this.s;
-        Draw.rect(f1, f3, 18.0F * this.s, 18.0F * this.s, ScrollBar.tint(i | 0xFF000000, this.a * (flag1 ? 0.4F : 1.0F)), 4.5F * this.s);
-        ScrollBar.rim(f1, f3, 18.0F * this.s, 18.0F * this.s, 4.5F * this.s, 352321535, this.a);
-        this.field(new WindowFrame(f1 + 22.0F * this.s, f3, f2 - 22.0F * this.s, 18.0F * this.s), this.innerEz2, "#RRGGBB", null, this::priv_oqp);
-        f3 += 25.0F * this.s;
+        y += 26.0F * this.s;
+        this.drawModeGradient(x, y, w, 18.0F * this.s, mode);
+        y += 26.0F * this.s;
+        float height = Math.max(60.0F * this.s, this.side.bottom() - 8.0F * this.s - 25.0F * this.s - 8.0F * this.s - 75.0F * this.s - 22.0F * this.s - y);
+        this.drawColorPicker(x, y, w, height, editColor, flag1);
+        y += height + 22.0F * this.s;
+        Draw.rect(x, y, 18.0F * this.s, 18.0F * this.s, ScrollBar.tint(editColor | 0xFF000000, this.a * (flag1 ? 0.4F : 1.0F)), 4.5F * this.s);
+        ScrollBar.rim(x, y, 18.0F * this.s, 18.0F * this.s, 4.5F * this.s, 352321535, this.a);
+        this.field(new WindowFrame(x + 22.0F * this.s, y, w - 22.0F * this.s, 18.0F * this.s), this.innerEz5, "#RRGGBB", null, this::applyHexInput);
+        y += 25.0F * this.s;
         this.segmented(
             "mode",
-            new WindowFrame(f1, f3, f2, 17.0F * this.s),
-            LIST,
+            new WindowFrame(x, y, w, 17.0F * this.s),
+            LIST_5,
             flag1 ? 2 : (flagx ? 1 : 0),
             8.0F,
-            var1x -> this.priv_eqp(var1x == 0 ? ThemeColors.Mode.ONE_COLOR : (var1x == 1 ? ThemeColors.Mode.TWO_COLORS : ThemeColors.Mode.RAINBOW))
+            var1x -> this.setMode(var1x == 0 ? ThemeColors.Mode.ONE_COLOR : (var1x == 1 ? ThemeColors.Mode.TWO_COLORS : ThemeColors.Mode.RAINBOW))
         );
-        f3 += 25.0F * this.s;
-        float f5 = this.a;
-        this.a = this.a * this.spring6.setOwner(flagx ? 1.0 : 0.35).getFloat();
+        y += 25.0F * this.s;
+        float a = this.a;
+        this.a = this.a * this.spring9.setOwner(flagx ? 1.0 : 0.35).getFloat();
         this.segmented(
             "flow",
-            new WindowFrame(f1, f3, f2, 17.0F * this.s),
-            LIST_2,
+            new WindowFrame(x, y, w, 17.0F * this.s),
+            LIST_6,
             ThemeColors.getFlow() == ThemeColors.Flow.STATIC ? 1 : 0,
             8.0F,
-            var1x -> this.priv_iqp(var1x == 1 ? ThemeColors.Flow.STATIC : ThemeColors.Flow.SHIFTING)
+            var1x -> this.setFlow(var1x == 1 ? ThemeColors.Flow.STATIC : ThemeColors.Flow.SHIFTING)
         );
-        this.a = f5;
-        f3 += 25.0F * this.s;
-        this.priv_sqp(new WindowFrame(f1, f3, f2, 25.0F * this.s));
+        this.a = a;
+        y += 25.0F * this.s;
+        this.drawPreviewBar(new WindowFrame(x, y, w, 25.0F * this.s));
     }
 
-    private static String priv_mqp(String var0) {
+    private static String uniqueName(String text) {
         int i = 2;
 
         while (true) {
-            String s = var0 + " " + i;
-            if (!CustomThemeManager.nameInUse(s, null)) {
-                return s;
+            String text2 = text + " " + i;
+            if (!CustomThemeManager.nameInUse(text2, null)) {
+                return text2;
             }
 
             i++;
         }
     }
 
-    private void priv_vqp() {
-        int i = Color.HSBtoRGB(this.floatValues[0], this.floatValues[1], this.floatValues[2]);
-        this.priv_gqp(i);
-        this.intValue2 = i;
-        this.innerEz2.set(String.format(Locale.ROOT, "#%06X", i & 16777215));
+    private void applyHsv() {
+        int editColor = Color.HSBtoRGB(this.floatValues3[0], this.floatValues3[1], this.floatValues3[2]);
+        this.applyEditColor(editColor);
+        this.editColor = editColor;
+        this.innerEz5.set(String.format(Locale.ROOT, "#%06X", editColor & 16777215));
     }
 
-    private WindowFrame priv_cqp(WindowFrame var1, ThemesPage.Inner_gg var2, int var3, boolean var4) {
-        float f = Math.clamp(var2.enter.setOwner(1.0).getFloat(), 0.0F, 1.2F);
-        float f1 = Math.clamp(this.enter(var3) * 1.4F, 0.0F, 1.0F);
-        if (f1 < 1.0F) {
-            var2.enter.snap(0.0);
+    private WindowFrame tileFrame(WindowFrame frame, ThemesPage.Inner_gg ifAbsent, int var3, boolean var4) {
+        float clamped = Math.clamp(ifAbsent.enter.setOwner(1.0).getFloat(), 0.0F, 1.2F);
+        float clamped2 = Math.clamp(this.enter(var3) * 1.4F, 0.0F, 1.0F);
+        if (clamped2 < 1.0F) {
+            ifAbsent.enter.snap(0.0);
         }
 
-        float f2 = var2.press.setOwner(0.0).getFloat();
-        float f3 = (f2 * 3.2F - (var4 ? 0.6F : 0.0F)) * this.s + (1.0F - f) * 6.0F * this.s;
-        return new WindowFrame(var1.x() + f3, var1.y() + f3 + (1.0F - f) * 10.0F * this.s, var1.w() - f3 * 2.0F, var1.h() - f3 * 2.0F);
+        float f2 = ifAbsent.press.setOwner(0.0).getFloat();
+        float f3 = (f2 * 3.2F - (var4 ? 0.6F : 0.0F)) * this.s + (1.0F - clamped) * 6.0F * this.s;
+        return new WindowFrame(frame.x() + f3, frame.y() + f3 + (1.0F - clamped) * 10.0F * this.s, frame.w() - f3 * 2.0F, frame.h() - f3 * 2.0F);
     }
 
-    private void priv_tqp(CustomThemeManager.Theme var1) {
-        List list = CustomThemeManager.getThemes();
+    private void drawThemeGrid(CustomThemeManager.Theme activeTheme) {
+        List themes = CustomThemeManager.getThemes();
         float f = 5.0F * this.s;
-        float f1 = (this.main.w() - f * 2.0F) / 3.0F;
-        float f2 = 72.0F * this.s;
-        int i = list.size() + 1;
+        float w = (this.main.w() - f * 2.0F) / 3.0F;
+        float h = 72.0F * this.s;
+        int i = themes.size() + 1;
         int j = (i + 3 - 1) / 3;
-        float f3 = this.listOffset(this.main, (float)j * f2 + (float)(j - 1) * f);
+        float f3 = this.listOffset(this.main, (float)j * h + (float)(j - 1) * f);
         this.beginClip(
             new WindowFrame(this.main.x() - 2.0F * this.s, this.main.y() - 2.0F * this.s, this.main.w() + 4.0F * this.s, this.main.h() + 4.0F * this.s)
         );
 
         for (int k = 0; k < i; k++) {
-            WindowFrame windowframe = new WindowFrame(this.main.x() + (float)(k % 3) * (f1 + f), this.main.y() + (float)(k / 3) * (f2 + f) - f3, f1, f2);
-            if (!(windowframe.bottom() < this.main.y()) && !(windowframe.y() > this.main.bottom())) {
-                if (k == list.size()) {
-                    this.priv_dqp(windowframe, k);
+            WindowFrame frame = new WindowFrame(this.main.x() + (float)(k % 3) * (w + f), this.main.y() + (float)(k / 3) * (h + f) - f3, w, h);
+            if (!(frame.bottom() < this.main.y()) && !(frame.y() > this.main.bottom())) {
+                if (k == themes.size()) {
+                    this.drawAddTile(frame, k);
                 } else {
-                    CustomThemeManager.Theme customthememanager$theme = (CustomThemeManager.Theme)list.get(k);
-                    this.priv_jqp(windowframe, customthememanager$theme, customthememanager$theme == var1, k, list.size());
+                    CustomThemeManager.Theme theme = (CustomThemeManager.Theme)themes.get(k);
+                    this.drawThemeTile(frame, theme, theme == activeTheme, k, themes.size());
                 }
             }
         }
@@ -185,289 +185,289 @@ public final class ThemesPage extends FramePage {
         this.endClip();
     }
 
-    private void priv_kqp(float var1, float var2, float var3, float var4, float var5, ThemeColors.Mode var6, int var7, int var8, float var9) {
-        if (var6 == ThemeColors.Mode.RAINBOW) {
-            ScrollBar.rainbow(var1, var2, var3, var4, var5, this.a * var9);
+    private void drawModePreview(float x, float y, float width, float height, float radius, ThemeColors.Mode twoColors, int color, int color2, float var9) {
+        if (twoColors == ThemeColors.Mode.RAINBOW) {
+            ScrollBar.rainbow(x, y, width, height, radius, this.a * var9);
         } else {
-            Draw.gradientLR(var1, var2, var3, var4, ScrollBar.tint(var7, this.a * var9), ScrollBar.tint(var8, this.a * var9), var5);
+            Draw.gradientLR(x, y, width, height, ScrollBar.tint(color, this.a * var9), ScrollBar.tint(color2, this.a * var9), radius);
         }
     }
 
-    private void priv_uqp(int var1) {
-        this.intValue2 = var1;
-        this.flag = true;
-        Color.RGBtoHSB(var1 >> 16 & 0xFF, var1 >> 8 & 0xFF, var1 & 0xFF, this.floatValues);
-        this.innerEz2.set(String.format(Locale.ROOT, "#%06X", var1 & 16777215));
+    private void setEditColor(int editColor) {
+        this.editColor = editColor;
+        this.flag6 = true;
+        Color.RGBtoHSB(editColor >> 16 & 0xFF, editColor >> 8 & 0xFF, editColor & 0xFF, this.floatValues3);
+        this.innerEz5.set(String.format(Locale.ROOT, "#%06X", editColor & 16777215));
     }
 
-    private void priv_iqp(ThemeColors.Flow var1) {
-        ThemeColors.setFlow(var1);
+    private void setFlow(ThemeColors.Flow flow) {
+        ThemeColors.setFlow(flow);
         if (ThemeColors.getMode() != ThemeColors.Mode.TWO_COLORS) {
-            this.priv_eqp(ThemeColors.Mode.TWO_COLORS);
+            this.setMode(ThemeColors.Mode.TWO_COLORS);
         }
     }
 
-    private void priv_jqp(WindowFrame var1, CustomThemeManager.Theme var2, boolean var3, int var4, int var5) {
-        ThemesPage.Inner_gg themespage$inner_gg = this.map.computeIfAbsent(var2.name, var1x -> new ThemesPage.Inner_gg(var3));
-        boolean flagx = this.hovered(var1);
-        WindowFrame windowframe = this.priv_cqp(var1, themespage$inner_gg, var4, flagx);
-        float f = Math.clamp(themespage$inner_gg.on.setOwner(var3 ? 1.0 : 0.0).getFloat(), 0.0F, 1.15F);
-        String s = var2.name;
-        float f1 = this.hover("tile " + s, var1);
-        int i = var2.color1 | 0xFF000000;
-        int j = (var2.mode == ThemeColors.Mode.ONE_COLOR ? var2.color1 : var2.color2) | 0xFF000000;
-        int k = ScrollBar.mix(352321535, ScrollBar.accent(), Math.min(f, 1.0F) * 0.9F);
-        ScrollBar.card(windowframe, ScrollBar.mix(ScrollBar.deep(), -1, 0.045F + 0.03F * f1), k, this.s, this.a);
-        WindowFrame windowframe1 = new WindowFrame(
-            windowframe.x() + 4.0F * this.s,
-            windowframe.y() + 4.0F * this.s,
-            windowframe.w() - 8.0F * this.s,
-            44.0F * this.s * windowframe.h() / (72.0F * this.s)
+    private void drawThemeTile(WindowFrame frame, CustomThemeManager.Theme theme, boolean var3, int var4, int tabLabelCount) {
+        ThemesPage.Inner_gg ifAbsent = this.map5.computeIfAbsent(theme.name, text -> new ThemesPage.Inner_gg(var3));
+        boolean flagx = this.hovered(frame);
+        WindowFrame frame2 = this.tileFrame(frame, ifAbsent, var4, flagx);
+        float clamped = Math.clamp(ifAbsent.on.setOwner(var3 ? 1.0 : 0.0).getFloat(), 0.0F, 1.15F);
+        String name = theme.name;
+        float f1 = this.hover("tile " + name, frame);
+        int color = theme.color1 | 0xFF000000;
+        int color2 = (theme.twoColors == ThemeColors.Mode.ONE_COLOR ? theme.color1 : theme.color2) | 0xFF000000;
+        int outline = ScrollBar.mix(352321535, ScrollBar.accent(), Math.min(clamped, 1.0F) * 0.9F);
+        ScrollBar.card(frame2, ScrollBar.mix(ScrollBar.deep(), -1, 0.045F + 0.03F * f1), outline, this.s, this.a);
+        WindowFrame windowFrame = new WindowFrame(
+            frame2.x() + 4.0F * this.s,
+            frame2.y() + 4.0F * this.s,
+            frame2.w() - 8.0F * this.s,
+            44.0F * this.s * frame2.h() / (72.0F * this.s)
         );
-        float f2 = themespage$inner_gg.fill.setOwner(flagx ? 0.86 : (var3 ? 0.62 : 0.42)).getFloat();
-        this.priv_hqp(windowframe1, var2.mode, i, j, f2, var3);
-        float f3 = (windowframe1.bottom() + windowframe.bottom()) / 2.0F;
-        float f4 = 9.0F * this.s * Math.clamp(f, 0.0F, 1.15F);
-        float f5 = windowframe.w() - 16.0F * this.s - (f > 0.02F ? 12.0F * this.s : 0.0F);
+        float f2 = ifAbsent.fill.setOwner(flagx ? 0.86 : (var3 ? 0.62 : 0.42)).getFloat();
+        this.drawTileSwatch(windowFrame, theme.twoColors, color, color2, f2, var3);
+        float centerY = (windowFrame.bottom() + frame2.bottom()) / 2.0F;
+        float width = 9.0F * this.s * Math.clamp(clamped, 0.0F, 1.15F);
+        float maxWidth = frame2.w() - 16.0F * this.s - (clamped > 0.02F ? 12.0F * this.s : 0.0F);
         ScrollBar.label(
             FontRegistry.sf_bold,
-            var2.name,
-            windowframe.x() + 8.0F * this.s,
-            f3,
+            theme.name,
+            frame2.x() + 8.0F * this.s,
+            centerY,
             8.6F * this.s,
-            f5,
-            ScrollBar.tint(ScrollBar.mix(-1107296257, -1, Math.max(Math.min(f, 1.0F), f1)), this.a)
+            maxWidth,
+            ScrollBar.tint(ScrollBar.mix(-1107296257, -1, Math.max(Math.min(clamped, 1.0F), f1)), this.a)
         );
-        if (f > 0.02F) {
-            float f6 = windowframe.right() - 8.0F * this.s - 4.5F * this.s;
-            Draw.rect(f6 - f4 / 2.0F, f3 - f4 / 2.0F, f4, f4, ScrollBar.tint(-1, this.a * Math.min(f, 1.0F)), f4 / 2.0F);
-            Unnamed_Dcx.check(f6, f3, f4 * 0.7F, ScrollBar.tint(-16381941, this.a * Math.min(f, 1.0F)));
+        if (clamped > 0.02F) {
+            float centerX = frame2.right() - 8.0F * this.s - 4.5F * this.s;
+            Draw.rect(centerX - width / 2.0F, centerY - width / 2.0F, width, width, ScrollBar.tint(-1, this.a * Math.min(clamped, 1.0F)), width / 2.0F);
+            Unnamed_Dcx.check(centerX, centerY, width * 0.7F, ScrollBar.tint(-16381941, this.a * Math.min(clamped, 1.0F)));
         }
 
-        this.action(var1, () -> {
-            themespage$inner_gg.press.push(9.0);
+        this.action(frame, () -> {
+            ifAbsent.press.push(9.0);
             if (!var3) {
-                CustomThemeManager.apply(var2.name);
-                this.flag = false;
-                UiSoundPlayer.theme(var4, var5);
+                CustomThemeManager.apply(theme.name);
+                this.flag6 = false;
+                UiSoundPlayer.theme(var4, tabLabelCount);
             }
         });
     }
 
-    private void priv_hqp(WindowFrame var1, ThemeColors.Mode var2, int var3, int var4, float var5, boolean var6) {
-        float f = 4.5F * this.s;
-        Draw.rect(var1.x(), var1.y(), var1.w(), var1.h(), ScrollBar.tint(1543503872, this.a), f);
-        if (var2 == ThemeColors.Mode.RAINBOW) {
-            ScrollBar.rainbow(var1.x(), var1.y(), var1.w(), var1.h(), f, this.a * 0.16F);
+    private void drawTileSwatch(WindowFrame windowFrame, ThemeColors.Mode twoColors, int color, int color2, float var5, boolean var6) {
+        float radius = 4.5F * this.s;
+        Draw.rect(windowFrame.x(), windowFrame.y(), windowFrame.w(), windowFrame.h(), ScrollBar.tint(1543503872, this.a), radius);
+        if (twoColors == ThemeColors.Mode.RAINBOW) {
+            ScrollBar.rainbow(windowFrame.x(), windowFrame.y(), windowFrame.w(), windowFrame.h(), radius, this.a * 0.16F);
         } else {
-            Draw.gradientLR(var1.x(), var1.y(), var1.w(), var1.h(), ScrollBar.tint(var3, this.a * 0.16F), ScrollBar.tint(var4, this.a * 0.16F), f);
+            Draw.gradientLR(windowFrame.x(), windowFrame.y(), windowFrame.w(), windowFrame.h(), ScrollBar.tint(color, this.a * 0.16F), ScrollBar.tint(color2, this.a * 0.16F), radius);
         }
 
-        float f1 = var1.x() + 6.0F * this.s;
-        float f2 = var1.y() + 6.0F * this.s;
-        float f3 = 13.0F * this.s;
-        this.priv_kqp(f1, f2, f3, f3, f3 * 0.29F, var2, var3, var4, 1.0F);
-        Unnamed_Dcx.draw("A", f1 + f3 / 2.0F, f2 + f3 / 2.0F, f3 * 0.66F, ScrollBar.tint(-16381941, this.a));
-        Draw.rect(f1 + f3 + 5.0F * this.s, f2 + 2.6F * this.s, var1.w() * 0.32F, 3.0F * this.s, ScrollBar.tint(-1929379841, this.a), 1.5F * this.s);
-        Draw.rect(f1 + f3 + 5.0F * this.s, f2 + 8.0F * this.s, var1.w() * 0.2F, 2.4F * this.s, ScrollBar.tint(1090519039, this.a), 1.2F * this.s);
-        float f4 = 16.0F * this.s;
-        float f5 = 9.0F * this.s;
-        float f6 = var1.right() - 6.0F * this.s - f4;
-        float f7 = f2 + f3 / 2.0F - f5 / 2.0F;
-        this.priv_kqp(f6, f7, f4, f5, f5 / 2.0F, var2, var3, var4, 1.0F);
-        float f8 = f5 - 3.0F * this.s;
-        Draw.rect(f6 + f4 - 1.5F * this.s - f8, f7 + 1.5F * this.s, f8, f8, ScrollBar.tint(-1, this.a), f8 / 2.0F);
-        float f9 = var1.bottom() - 8.0F * this.s;
-        float f10 = var1.x() + 8.0F * this.s;
-        float f11 = var1.w() - 16.0F * this.s;
-        Draw.rect(f10, f9 - 1.6F * this.s, f11, 3.2F * this.s, ScrollBar.tint(1711276032, this.a), 1.6F * this.s);
-        float f12 = Math.clamp(var5, 0.0F, 1.0F);
-        this.priv_kqp(f10, f9 - 1.6F * this.s, Math.max(3.2F * this.s, f11 * f12), 3.2F * this.s, 1.6F * this.s, var2, var3, var4, 1.0F);
-        float f13 = (var6 ? 7.0F : 6.0F) * this.s;
-        Draw.rect(f10 + f11 * f12 - f13 / 2.0F, f9 - f13 / 2.0F, f13, f13, ScrollBar.tint(-1, this.a), f13 / 2.0F);
+        float x = windowFrame.x() + 6.0F * this.s;
+        float y = windowFrame.y() + 6.0F * this.s;
+        float width = 13.0F * this.s;
+        this.drawModePreview(x, y, width, width, width * 0.29F, twoColors, color, color2, 1.0F);
+        Unnamed_Dcx.draw("A", x + width / 2.0F, y + width / 2.0F, width * 0.66F, ScrollBar.tint(-16381941, this.a));
+        Draw.rect(x + width + 5.0F * this.s, y + 2.6F * this.s, windowFrame.w() * 0.32F, 3.0F * this.s, ScrollBar.tint(-1929379841, this.a), 1.5F * this.s);
+        Draw.rect(x + width + 5.0F * this.s, y + 8.0F * this.s, windowFrame.w() * 0.2F, 2.4F * this.s, ScrollBar.tint(1090519039, this.a), 1.2F * this.s);
+        float width2 = 16.0F * this.s;
+        float height = 9.0F * this.s;
+        float x2 = windowFrame.right() - 6.0F * this.s - width2;
+        float y2 = y + width / 2.0F - height / 2.0F;
+        this.drawModePreview(x2, y2, width2, height, height / 2.0F, twoColors, color, color2, 1.0F);
+        float width3 = height - 3.0F * this.s;
+        Draw.rect(x2 + width2 - 1.5F * this.s - width3, y2 + 1.5F * this.s, width3, width3, ScrollBar.tint(-1, this.a), width3 / 2.0F);
+        float f9 = windowFrame.bottom() - 8.0F * this.s;
+        float x3 = windowFrame.x() + 8.0F * this.s;
+        float width4 = windowFrame.w() - 16.0F * this.s;
+        Draw.rect(x3, f9 - 1.6F * this.s, width4, 3.2F * this.s, ScrollBar.tint(1711276032, this.a), 1.6F * this.s);
+        float clamped = Math.clamp(var5, 0.0F, 1.0F);
+        this.drawModePreview(x3, f9 - 1.6F * this.s, Math.max(3.2F * this.s, width4 * clamped), 3.2F * this.s, 1.6F * this.s, twoColors, color, color2, 1.0F);
+        float width5 = (var6 ? 7.0F : 6.0F) * this.s;
+        Draw.rect(x3 + width4 * clamped - width5 / 2.0F, f9 - width5 / 2.0F, width5, width5, ScrollBar.tint(-1, this.a), width5 / 2.0F);
     }
 
-    private static CustomThemeManager.Theme priv_xqp() {
-        String s = CustomThemeManager.getActiveThemeName();
-        ThemeColors.Mode themecolors$mode = ThemeColors.getMode();
+    private static CustomThemeManager.Theme activeTheme() {
+        String activeThemeName = CustomThemeManager.getActiveThemeName();
+        ThemeColors.Mode mode = ThemeColors.getMode();
 
-        for (CustomThemeManager.Theme customthememanager$theme : CustomThemeManager.getThemes()) {
-            if (customthememanager$theme.name.equalsIgnoreCase(s)
-                && themecolors$mode == customthememanager$theme.mode
+        for (CustomThemeManager.Theme theme : CustomThemeManager.getThemes()) {
+            if (theme.name.equalsIgnoreCase(activeThemeName)
+                && mode == theme.twoColors
                 && (
-                    themecolors$mode == ThemeColors.Mode.RAINBOW
-                        || customthememanager$theme.color1 == ThemeColors.getColor1()
-                            && (themecolors$mode == ThemeColors.Mode.ONE_COLOR || customthememanager$theme.color2 == ThemeColors.getColor2())
+                    mode == ThemeColors.Mode.RAINBOW
+                        || theme.color1 == ThemeColors.getColor1()
+                            && (mode == ThemeColors.Mode.ONE_COLOR || theme.color2 == ThemeColors.getColor2())
                 )) {
-                return customthememanager$theme;
+                return theme;
             }
         }
 
         return null;
     }
 
-    private void priv_oqp() {
-        String s = this.innerEz2.text.strip().replaceFirst("^#", "");
+    private void applyHexInput() {
+        String s = this.innerEz5.text.strip().replaceFirst("^#", "");
         if (!s.matches("[0-9A-Fa-f]{6}")) {
-            this.priv_uqp(this.intValue2);
+            this.setEditColor(this.editColor);
             UiSoundPlayer.editCancel();
         } else {
-            int i = 0xFF000000 | Integer.parseInt(s, 16);
-            this.priv_gqp(i);
-            this.priv_uqp(i);
+            int editColor = 0xFF000000 | Integer.parseInt(s, 16);
+            this.applyEditColor(editColor);
+            this.setEditColor(editColor);
             UiSoundPlayer.editCommit();
         }
     }
 
-    private void priv_dqp(WindowFrame var1, int var2) {
-        boolean flagx = this.hovered(var1);
-        WindowFrame windowframe = this.priv_cqp(var1, this.innerGg, var2, flagx);
-        float f = this.hover("adder", var1);
-        ScrollBar.card(windowframe, ScrollBar.mix(1241513984, 536870911, f), 352321535, this.s, this.a);
-        float f1 = (14.0F + 2.0F * f) * this.s;
-        float f2 = windowframe.cy() - 6.0F * this.s;
+    private void drawAddTile(WindowFrame frame, int var2) {
+        boolean flagx = this.hovered(frame);
+        WindowFrame frame2 = this.tileFrame(frame, this.ifAbsent, var2, flagx);
+        float progress = this.hover("adder", frame);
+        ScrollBar.card(frame2, ScrollBar.mix(1241513984, 536870911, progress), 352321535, this.s, this.a);
+        float width = (14.0F + 2.0F * progress) * this.s;
+        float centerY = frame2.cy() - 6.0F * this.s;
         Draw.rect(
-            windowframe.cx() - f1 / 2.0F, f2 - f1 / 2.0F, f1, f1, ScrollBar.tint(ScrollBar.mix(587202559, ScrollBar.accent(), f * 0.9F), this.a), f1 / 2.0F
+            frame2.cx() - width / 2.0F, centerY - width / 2.0F, width, width, ScrollBar.tint(ScrollBar.mix(587202559, ScrollBar.accent(), progress * 0.9F), this.a), width / 2.0F
         );
-        Unnamed_Dcx.draw("#31", windowframe.cx(), f2, f1 * (0.6F + f * 0.05F), ScrollBar.tint(ScrollBar.mix(-1107296257, -16381941, f), this.a));
+        Unnamed_Dcx.draw("#31", frame2.cx(), centerY, width * (0.6F + progress * 0.05F), ScrollBar.tint(ScrollBar.mix(-1107296257, -16381941, progress), this.a));
         ScrollBar.center(
             FontRegistry.sf_medium,
             "Save current colors",
-            windowframe.cx(),
-            windowframe.cy() + 12.0F * this.s,
+            frame2.cx(),
+            frame2.cy() + 12.0F * this.s,
             7.8F * this.s,
-            ScrollBar.tint(ScrollBar.mix(-1962934273, -1, f), this.a)
+            ScrollBar.tint(ScrollBar.mix(-1962934273, -1, progress), this.a)
         );
-        this.action(var1, () -> {
-            this.innerGg.press.push(9.0);
-            this.priv_fqp();
+        this.action(frame, () -> {
+            this.ifAbsent.press.push(9.0);
+            this.createTheme();
         });
     }
 
-    private void priv_eqp(ThemeColors.Mode var1) {
-        ThemeColors.Mode themecolors$mode = ThemeColors.getMode();
-        if (themecolors$mode != ThemeColors.Mode.RAINBOW) {
-            this.mode = themecolors$mode;
+    private void setMode(ThemeColors.Mode mode) {
+        ThemeColors.Mode mode2 = ThemeColors.getMode();
+        if (mode2 != ThemeColors.Mode.RAINBOW) {
+            this.twoColors = mode2;
         }
 
-        if (themecolors$mode != var1) {
-            if (var1 == ThemeColors.Mode.TWO_COLORS && themecolors$mode == ThemeColors.Mode.ONE_COLOR && ThemeColors.getColor2() == ThemeColors.getColor1()) {
+        if (mode2 != mode) {
+            if (mode == ThemeColors.Mode.TWO_COLORS && mode2 == ThemeColors.Mode.ONE_COLOR && ThemeColors.getColor2() == ThemeColors.getColor1()) {
                 float[] afloat = Color.RGBtoHSB(ThemeColors.getColor1() >> 16 & 0xFF, ThemeColors.getColor1() >> 8 & 0xFF, ThemeColors.getColor1() & 0xFF, null);
                 ThemeColors.setColor2(0xFF000000 | Color.HSBtoRGB((afloat[0] + 0.16F) % 1.0F, afloat[1], afloat[2]));
             }
 
             CustomThemeManager.clearActive();
-            ThemeColors.setMode(var1);
-            this.intValue = 0;
-            this.flag = false;
+            ThemeColors.setMode(mode);
+            this.intValue5 = 0;
+            this.flag6 = false;
         }
     }
 
-    private void priv_gqp(int var1) {
+    private void applyEditColor(int editColor) {
         CustomThemeManager.clearActive();
-        if (this.intValue == 0) {
-            ThemeColors.setColor1(var1);
+        if (this.intValue5 == 0) {
+            ThemeColors.setColor1(editColor);
         }
 
-        if (this.intValue == 1 || ThemeColors.getMode() == ThemeColors.Mode.ONE_COLOR) {
-            ThemeColors.setColor2(var1);
+        if (this.intValue5 == 1 || ThemeColors.getMode() == ThemeColors.Mode.ONE_COLOR) {
+            ThemeColors.setColor2(editColor);
         }
     }
 
-    private void priv_sqp(WindowFrame var1) {
-        boolean flagx = this.spring5.owner() > 0.5;
-        float f = this.spring5.getFloat();
-        ScrollBar.panel(var1, Math.clamp(f, 0.0F, 1.0F), this.hover("preview", var1), this.s, this.a);
-        ScrollBar.tile("A", var1.x() + 5.0F * this.s, var1.y() + 4.5F * this.s, 16.0F * this.s, f, this.a);
+    private void drawPreviewBar(WindowFrame frame) {
+        boolean flagx = this.spring8.owner() > 0.5;
+        float on = this.spring8.getFloat();
+        ScrollBar.panel(frame, Math.clamp(on, 0.0F, 1.0F), this.hover("preview", frame), this.s, this.a);
+        ScrollBar.tile("A", frame.x() + 5.0F * this.s, frame.y() + 4.5F * this.s, 16.0F * this.s, on, this.a);
         ScrollBar.label(
-            FontRegistry.sf_bold, "Attack Aura", var1.x() + 26.0F * this.s, var1.cy(), 8.6F * this.s, var1.w() - 54.0F * this.s, ScrollBar.tint(-1, this.a)
+            FontRegistry.sf_bold, "Attack Aura", frame.x() + 26.0F * this.s, frame.cy(), 8.6F * this.s, frame.w() - 54.0F * this.s, ScrollBar.tint(-1, this.a)
         );
-        ScrollBar.toggle(var1.right() - 25.0F * this.s, var1.cy() - 5.5F * this.s, 19.0F * this.s, 11.0F * this.s, f, 0.0F, this.s, this.a);
-        this.action(var1, () -> {
-            this.spring5.setOwner(flagx ? 0.0 : 1.0);
+        ScrollBar.toggle(frame.right() - 25.0F * this.s, frame.cy() - 5.5F * this.s, 19.0F * this.s, 11.0F * this.s, on, 0.0F, this.s, this.a);
+        this.action(frame, () -> {
+            this.spring8.setOwner(flagx ? 0.0 : 1.0);
             UiSoundPlayer.toggle(!flagx);
         });
     }
 
-    private void priv_zqp(float var1, float var2, float var3, float var4, int var5, boolean var6) {
-        float f = this.a * (var6 ? 0.35F : 1.0F);
-        int i = Color.HSBtoRGB(this.floatValues[0], 1.0F, 1.0F);
-        float f1 = 4.5F * this.s;
-        Draw.gradientLR(var1, var2, var3, var4, ScrollBar.tint(-1, f), ScrollBar.tint(i | 0xFF000000, f), f1);
-        Draw.gradientRect(var1, var2, var3, var4, new int[]{0, 0, ScrollBar.tint(-16777216, f), ScrollBar.tint(-16777216, f)}, f1);
-        ScrollBar.rim(var1, var2, var3, var4, f1, 352321535, f);
-        if (!this.flag3) {
-            this.spring2.snap((double)Math.clamp(this.floatValues[1], 0.03F, 0.97F));
-            this.spring3.snap((double)Math.clamp(1.0F - this.floatValues[2], 0.04F, 0.96F));
-            this.spring4.snap((double)this.floatValues[0]);
-            this.flag3 = true;
+    private void drawColorPicker(float x, float y, float width, float height, int editColor, boolean var6) {
+        float a = this.a * (var6 ? 0.35F : 1.0F);
+        int i = Color.HSBtoRGB(this.floatValues3[0], 1.0F, 1.0F);
+        float radius = 4.5F * this.s;
+        Draw.gradientLR(x, y, width, height, ScrollBar.tint(-1, a), ScrollBar.tint(i | 0xFF000000, a), radius);
+        Draw.gradientRect(x, y, width, height, new int[]{0, 0, ScrollBar.tint(-16777216, a), ScrollBar.tint(-16777216, a)}, radius);
+        ScrollBar.rim(x, y, width, height, radius, 352321535, a);
+        if (!this.flag8) {
+            this.spring5.snap((double)Math.clamp(this.floatValues3[1], 0.03F, 0.97F));
+            this.spring6.snap((double)Math.clamp(1.0F - this.floatValues3[2], 0.04F, 0.96F));
+            this.spring7.snap((double)this.floatValues3[0]);
+            this.flag8 = true;
         }
 
-        float f2 = var1 + Math.clamp(this.spring2.setOwner((double)Math.clamp(this.floatValues[1], 0.03F, 0.97F)).getFloat(), 0.0F, 1.0F) * var3;
-        float f3 = var2 + Math.clamp(this.spring3.setOwner((double)Math.clamp(1.0F - this.floatValues[2], 0.04F, 0.96F)).getFloat(), 0.0F, 1.0F) * var4;
-        float f4 = (this.flag2 ? 6.8F : 5.5F) * this.s;
-        Draw.rect(f2 - f4, f3 - f4, f4 * 2.0F, f4 * 2.0F, ScrollBar.tint(-1, f), f4);
+        float f2 = x + Math.clamp(this.spring5.setOwner((double)Math.clamp(this.floatValues3[1], 0.03F, 0.97F)).getFloat(), 0.0F, 1.0F) * width;
+        float f3 = y + Math.clamp(this.spring6.setOwner((double)Math.clamp(1.0F - this.floatValues3[2], 0.04F, 0.96F)).getFloat(), 0.0F, 1.0F) * height;
+        float radius2 = (this.flag7 ? 6.8F : 5.5F) * this.s;
+        Draw.rect(f2 - radius2, f3 - radius2, radius2 * 2.0F, radius2 * 2.0F, ScrollBar.tint(-1, a), radius2);
         Draw.rect(
-            f2 - f4 + 1.7F * this.s,
-            f3 - f4 + 1.7F * this.s,
-            (f4 - 1.7F * this.s) * 2.0F,
-            (f4 - 1.7F * this.s) * 2.0F,
-            ScrollBar.tint(var5 | 0xFF000000, f),
-            f4 - 1.7F * this.s
+            f2 - radius2 + 1.7F * this.s,
+            f3 - radius2 + 1.7F * this.s,
+            (radius2 - 1.7F * this.s) * 2.0F,
+            (radius2 - 1.7F * this.s) * 2.0F,
+            ScrollBar.tint(editColor | 0xFF000000, a),
+            radius2 - 1.7F * this.s
         );
-        float f5 = var2 + var4 + 8.0F * this.s;
-        ScrollBar.rainbow(var1, f5, var3, 6.0F * this.s, 3.0F * this.s, f);
-        float f6 = var1 + 4.0F * this.s + Math.clamp(this.spring4.setOwner((double)this.floatValues[0]).getFloat(), 0.0F, 1.0F) * (var3 - 8.0F * this.s);
-        Draw.rect(f6 - 5.0F * this.s, f5 - 2.0F * this.s, 10.0F * this.s, 10.0F * this.s, ScrollBar.tint(-1, f), 5.0F * this.s);
-        Draw.rect(f6 - 3.2F * this.s, f5 - 0.2F * this.s, 6.4F * this.s, 6.4F * this.s, ScrollBar.tint(i | 0xFF000000, f), 3.2F * this.s);
+        float y2 = y + height + 8.0F * this.s;
+        ScrollBar.rainbow(x, y2, width, 6.0F * this.s, 3.0F * this.s, a);
+        float f6 = x + 4.0F * this.s + Math.clamp(this.spring7.setOwner((double)this.floatValues3[0]).getFloat(), 0.0F, 1.0F) * (width - 8.0F * this.s);
+        Draw.rect(f6 - 5.0F * this.s, y2 - 2.0F * this.s, 10.0F * this.s, 10.0F * this.s, ScrollBar.tint(-1, a), 5.0F * this.s);
+        Draw.rect(f6 - 3.2F * this.s, y2 - 0.2F * this.s, 6.4F * this.s, 6.4F * this.s, ScrollBar.tint(i | 0xFF000000, a), 3.2F * this.s);
         if (!var6) {
-            this.draggable(new WindowFrame(var1, var2, var3, var4), (var1x, var2x) -> {
-                this.flag2 = true;
-                this.floatValues[1] = var1x;
-                this.floatValues[2] = 1.0F - var2x;
-                this.priv_vqp();
+            this.draggable(new WindowFrame(x, y, width, height), (var1x, var2x) -> {
+                this.flag7 = true;
+                this.floatValues3[1] = var1x;
+                this.floatValues3[2] = 1.0F - var2x;
+                this.applyHsv();
             });
-            this.draggable(new WindowFrame(var1, f5 - 5.0F * this.s, var3, 16.0F * this.s), (var2x, var3xx) -> {
-                this.flag2 = true;
-                this.floatValues[0] = Math.clamp((var2x * var3 - 4.0F * this.s) / (var3 - 8.0F * this.s), 0.0F, 0.999F);
-                this.priv_vqp();
+            this.draggable(new WindowFrame(x, y2 - 5.0F * this.s, width, 16.0F * this.s), (var2x, var3xx) -> {
+                this.flag7 = true;
+                this.floatValues3[0] = Math.clamp((var2x * width - 4.0F * this.s) / (width - 8.0F * this.s), 0.0F, 0.999F);
+                this.applyHsv();
             });
         }
     }
 
-    private void priv_fqp() {
-        String s = this.innerEz.text.strip();
-        if (s.isEmpty() || CustomThemeManager.nameInUse(s, null)) {
-            s = priv_mqp(s.isEmpty() ? "Theme" : s);
+    private void createTheme() {
+        String text = this.innerEz4.text.strip();
+        if (text.isEmpty() || CustomThemeManager.nameInUse(text, null)) {
+            text = uniqueName(text.isEmpty() ? "Theme" : text);
         }
 
-        if (CustomThemeManager.saveCurrentAs(s)) {
-            CustomThemeManager.apply(s);
+        if (CustomThemeManager.saveCurrentAs(text)) {
+            CustomThemeManager.apply(text);
             UiSoundPlayer.editCommit();
         }
     }
 
-    private void priv_wqp(CustomThemeManager.Theme var1) {
-        if (var1 == null) {
-            this.priv_fqp();
-        } else if (CustomThemeManager.update(var1, this.innerEz.text, var1.mode, var1.color1, var1.color2)) {
+    private void updateTheme(CustomThemeManager.Theme activeTheme) {
+        if (activeTheme == null) {
+            this.createTheme();
+        } else if (CustomThemeManager.update(activeTheme, this.innerEz4.text, activeTheme.twoColors, activeTheme.color1, activeTheme.color2)) {
             UiSoundPlayer.editCommit();
         } else {
-            this.innerEz.set(var1.name);
+            this.innerEz4.set(activeTheme.name);
             UiSoundPlayer.editCancel();
         }
     }
 
-    private void priv_pqp(CustomThemeManager.Theme var1) {
-        String s = priv_mqp(var1.name);
-        if (CustomThemeManager.saveCurrentAs(s)) {
-            CustomThemeManager.apply(s);
+    private void duplicateTheme(CustomThemeManager.Theme activeTheme) {
+        String text = uniqueName(activeTheme.name);
+        if (CustomThemeManager.saveCurrentAs(text)) {
+            CustomThemeManager.apply(text);
         }
     }
 
-    private void priv_lqp(CustomThemeManager.Theme var1) {
-        String s = var1.name;
-        InputOverlay.show("Delete theme", "Delete " + s + "?", () -> CustomThemeManager.delete(var1.name));
+    private void confirmDelete(CustomThemeManager.Theme activeTheme) {
+        String name = activeTheme.name;
+        InputOverlay.show("Delete theme", "Delete " + name + "?", () -> CustomThemeManager.delete(activeTheme.name));
     }
 
     @Override
@@ -478,18 +478,18 @@ public final class ThemesPage extends FramePage {
     @Override
     public void opened() {
         super.opened();
-        this.intValue = 0;
-        this.flag = false;
+        this.intValue5 = 0;
+        this.flag6 = false;
         this.text = null;
-        this.intValue3 = ThemeColors.getColor1() | 0xFF000000;
-        this.intValue4 = ThemeColors.getColor2() | 0xFF000000;
-        this.flag3 = false;
+        this.from = ThemeColors.getColor1() | 0xFF000000;
+        this.from2 = ThemeColors.getColor2() | 0xFF000000;
+        this.flag8 = false;
     }
 
     @Override
     public void mouseReleased(int var1) {
-        if (var1 == 0 && this.flag2) {
-            this.flag2 = false;
+        if (var1 == 0 && this.flag7) {
+            this.flag7 = false;
             UiSoundPlayer.sliderRelease();
         }
 
@@ -498,62 +498,62 @@ public final class ThemesPage extends FramePage {
 
     @Override
     public void draw() {
-        CustomThemeManager.Theme customthememanager$theme = priv_xqp();
-        String s = customthememanager$theme == null ? "" : customthememanager$theme.name;
-        if (!s.equals(this.text)) {
-            this.text = s;
-            this.innerEz.set(s);
+        CustomThemeManager.Theme activeTheme = activeTheme();
+        String text = activeTheme == null ? "" : activeTheme.name;
+        if (!text.equals(this.text)) {
+            this.text = text;
+            this.innerEz4.set(text);
         }
 
-        int i = CustomThemeManager.getThemes().size();
+        int themeCount = CustomThemeManager.getThemes().size();
         ScrollBar.right(
             FontRegistry.sf_regular,
-            i == 1 ? "1 saved theme" : i + " saved themes",
+            themeCount == 1 ? "1 saved theme" : themeCount + " saved themes",
             this.head.right(),
             this.head.cy(),
             7.8F * this.s,
             ScrollBar.tint(-1962934273, this.a)
         );
-        this.priv_tqp(customthememanager$theme);
-        this.priv_qqp(customthememanager$theme);
+        this.drawThemeGrid(activeTheme);
+        this.drawEditor(activeTheme);
     }
 
-    private void priv_rqp(float var1, float var2, float var3, float var4, ThemeColors.Mode var5) {
-        float f = var4 / 2.0F;
-        if (var5 == ThemeColors.Mode.RAINBOW) {
+    private void drawModeGradient(float x, float y, float width, float height, ThemeColors.Mode mode) {
+        float radius = height / 2.0F;
+        if (mode == ThemeColors.Mode.RAINBOW) {
             float f8 = (float)(System.nanoTime() % 4000000000L) / 4.0E9F;
-            ScrollBar.rainbow(var1, var2, var3, var4, f, this.a);
-            Draw.rect(var1 + f8 * (var3 - var4), var2, var4, var4, ScrollBar.tint(1442840575, this.a), f);
-            ScrollBar.rim(var1, var2, var3, var4, f, 352321535, this.a);
+            ScrollBar.rainbow(x, y, width, height, radius, this.a);
+            Draw.rect(x + f8 * (width - height), y, height, height, ScrollBar.tint(1442840575, this.a), radius);
+            ScrollBar.rim(x, y, width, height, radius, 352321535, this.a);
         } else {
-            Draw.gradientLR(var1, var2, var3, var4, ScrollBar.tint(this.intValue3, this.a), ScrollBar.tint(this.intValue4, this.a), f);
-            ScrollBar.rim(var1, var2, var3, var4, f, 352321535, this.a);
-            boolean flagx = var5 == ThemeColors.Mode.TWO_COLORS;
-            float f1 = Math.clamp(this.spring.setOwner(flagx ? 1.0 : 0.0).getFloat(), 0.0F, 1.1F);
-            float f2 = var2 + var4 / 2.0F;
-            int i = !flagx && !(f1 > 0.02F) ? 1 : 2;
+            Draw.gradientLR(x, y, width, height, ScrollBar.tint(this.from, this.a), ScrollBar.tint(this.from2, this.a), radius);
+            ScrollBar.rim(x, y, width, height, radius, 352321535, this.a);
+            boolean flagx = mode == ThemeColors.Mode.TWO_COLORS;
+            float clamped = Math.clamp(this.spring4.setOwner(flagx ? 1.0 : 0.0).getFloat(), 0.0F, 1.1F);
+            float f2 = y + height / 2.0F;
+            int i = !flagx && !(clamped > 0.02F) ? 1 : 2;
 
             for (int j = 0; j < i; j++) {
-                float f3 = j == 0 ? var1 + f : var1 + var3 - f;
-                float f4 = var1 + var3 / 2.0F + (f3 - var1 - var3 / 2.0F) * f1;
-                WindowFrame windowframe = new WindowFrame(f4 - 11.0F * this.s, var2 - 3.0F * this.s, 22.0F * this.s, var4 + 6.0F * this.s);
-                float f5 = this.springs[j].setOwner(j == this.intValue ? 1.0 : 0.0).getFloat();
-                float f6 = (5.5F + 1.8F * f5 + 0.8F * this.hover("stop " + j, windowframe)) * this.s;
-                float f7 = this.a * (j == 1 && !flagx ? f1 : 1.0F);
+                float f3 = j == 0 ? x + radius : x + width - radius;
+                float f4 = x + width / 2.0F + (f3 - x - width / 2.0F) * clamped;
+                WindowFrame frame = new WindowFrame(f4 - 11.0F * this.s, y - 3.0F * this.s, 22.0F * this.s, height + 6.0F * this.s);
+                float f5 = this.springs[j].setOwner(j == this.intValue5 ? 1.0 : 0.0).getFloat();
+                float radius2 = (5.5F + 1.8F * f5 + 0.8F * this.hover("stop " + j, frame)) * this.s;
+                float a = this.a * (j == 1 && !flagx ? clamped : 1.0F);
                 Draw.rect(
-                    f4 - f6 - 1.6F * this.s,
-                    f2 - f6 - 1.6F * this.s,
-                    (f6 + 1.6F * this.s) * 2.0F,
-                    (f6 + 1.6F * this.s) * 2.0F,
-                    ScrollBar.tint(-1, f7 * (0.6F + 0.4F * Math.clamp(f5, 0.0F, 1.0F))),
-                    f6 + 1.6F * this.s
+                    f4 - radius2 - 1.6F * this.s,
+                    f2 - radius2 - 1.6F * this.s,
+                    (radius2 + 1.6F * this.s) * 2.0F,
+                    (radius2 + 1.6F * this.s) * 2.0F,
+                    ScrollBar.tint(-1, a * (0.6F + 0.4F * Math.clamp(f5, 0.0F, 1.0F))),
+                    radius2 + 1.6F * this.s
                 );
-                Draw.rect(f4 - f6, f2 - f6, f6 * 2.0F, f6 * 2.0F, ScrollBar.tint(j == 0 ? this.intValue3 : this.intValue4, f7), f6);
+                Draw.rect(f4 - radius2, f2 - radius2, radius2 * 2.0F, radius2 * 2.0F, ScrollBar.tint(j == 0 ? this.from : this.from2, a), radius2);
                 int k = j;
-                if (flagx && j != this.intValue) {
-                    this.action(windowframe, () -> {
-                        this.intValue = k;
-                        this.flag = false;
+                if (flagx && j != this.intValue5) {
+                    this.action(frame, () -> {
+                        this.intValue5 = k;
+                        this.flag6 = false;
                         UiSoundPlayer.chip(k, 2);
                     });
                 }

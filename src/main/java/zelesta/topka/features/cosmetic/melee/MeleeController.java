@@ -43,13 +43,13 @@ public final class MeleeController {
     private boolean flag3;
     private boolean flag4;
     private float floatValue5;
-    private int intValue = Integer.MIN_VALUE;
-    private float floatValue6;
-    private float floatValue7;
+    private int minValue = Integer.MIN_VALUE;
+    private float distanceTraveled;
+    private float distanceTraveled2;
     private int intValue2;
-    private long longValue;
+    private long lastTime;
     private Item item;
-    private int intValue3 = -1;
+    private int selectedSlot = -1;
 
     private MeleeController() {
     }
@@ -65,11 +65,11 @@ public final class MeleeController {
         this.flag4 = false;
         this.intValue2 = 0;
         this.item = null;
-        this.intValue3 = -1;
+        this.selectedSlot = -1;
         this.floatValue = 0.0F;
         this.floatValue3 = 0.0F;
-        this.longValue = 0L;
-        this.intValue = Integer.MIN_VALUE;
+        this.lastTime = 0L;
+        this.minValue = Integer.MIN_VALUE;
     }
 
     public void stop() {
@@ -78,22 +78,22 @@ public final class MeleeController {
         }
     }
 
-    public MeleeModel prepare(AbstractClientPlayerEntity var1, Hand var2) {
-        MeleeSkin meleeskin = CosmeticsManager.equipped(CosmeticSlot.MELEE);
-        if (meleeskin != null && var1 != null) {
-            MeleeModel meleemodel = MeleeModels.get(meleeskin);
-            if (meleemodel == null) {
+    public MeleeModel prepare(AbstractClientPlayerEntity player, Hand offHand) {
+        MeleeSkin meleeSkin = CosmeticsManager.equipped(CosmeticSlot.MELEE);
+        if (meleeSkin != null && player != null) {
+            MeleeModel meleeModel = MeleeModels.get(meleeSkin);
+            if (meleeModel == null) {
                 return null;
             } else {
                 this.flag = true;
-                if (meleemodel != this.meleeModel || !meleeskin.key().equals(this.text)) {
-                    this.priv_fbp(meleeskin, meleemodel);
-                } else if (this.priv_gbp(var1, var2)) {
-                    this.priv_obp();
+                if (meleeModel != this.meleeModel || !meleeSkin.key().equals(this.text)) {
+                    this.equip(meleeSkin, meleeModel);
+                } else if (this.hasHeldItemChanged(player, offHand)) {
+                    this.resetState();
                 }
 
-                this.priv_lbp(var1, this.priv_wbp());
-                this.priv_abq();
+                this.advance(player, this.frameDelta());
+                this.evaluatePose();
                 return this.meleeModel;
             }
         } else {
@@ -115,25 +115,25 @@ public final class MeleeController {
         return this.pose;
     }
 
-    private String priv_pbp(String var1) {
+    private String withSuffix(String text) {
         String s = this.variant.suffix();
         if (this.meleeModel != null && !s.isEmpty()) {
-            String s1 = var1 + s;
-            return this.meleeModel.hasClip(s1) ? s1 : var1;
+            String s1 = text + s;
+            return this.meleeModel.hasClip(s1) ? s1 : text;
         } else {
-            return var1;
+            return text;
         }
     }
 
-    private void priv_ybp(String var1, float var2) {
-        MeleeClip meleeclip = this.meleeModel.clip(var1);
-        if (meleeclip != null) {
-            this.priv_bbbp(this.floatValues, this.floatValues3, var2, true);
-            this.meleeAnimator2.play(meleeclip, MeleeAnimator.Mode_fu.ONCE_STOP);
+    private void playMain(String text, float var2) {
+        MeleeClip meleeClip = this.meleeModel.clip(text);
+        if (meleeClip != null) {
+            this.beginBlend(this.floatValues, this.floatValues3, var2, true);
+            this.meleeAnimator2.play(meleeClip, MeleeAnimator.Mode_fu.ONCE_STOP);
         }
     }
 
-    private void priv_obp() {
+    private void resetState() {
         this.flag2 = false;
         this.flag3 = false;
         this.flag4 = false;
@@ -143,51 +143,51 @@ public final class MeleeController {
         this.floatValue3 = 0.0F;
     }
 
-    private boolean priv_gbp(AbstractClientPlayerEntity var1, Hand var2) {
-        Item itemx = var1.getStackInHand(var2).getItem();
-        int i = var2 == Hand.MAIN_HAND ? var1.getInventory().getSelectedSlot() : -1;
-        if (itemx == this.item && i == this.intValue3) {
+    private boolean hasHeldItemChanged(AbstractClientPlayerEntity player, Hand offHand) {
+        Item item = player.getStackInHand(offHand).getItem();
+        int selectedSlot = offHand == Hand.MAIN_HAND ? player.getInventory().getSelectedSlot() : -1;
+        if (item == this.item && selectedSlot == this.selectedSlot) {
             return false;
         } else {
-            this.item = itemx;
-            this.intValue3 = i;
+            this.item = item;
+            this.selectedSlot = selectedSlot;
             return true;
         }
     }
 
-    private float priv_wbp() {
-        long i = System.nanoTime();
-        if (this.longValue != 0L && !MinecraftClient.getInstance().isPaused()) {
-            float f = (float)(i - this.longValue) / 1.0E9F;
-            this.longValue = i;
+    private float frameDelta() {
+        long lastTime = System.nanoTime();
+        if (this.lastTime != 0L && !MinecraftClient.getInstance().isPaused()) {
+            float f = (float)(lastTime - this.lastTime) / 1.0E9F;
+            this.lastTime = lastTime;
             return Math.max(0.0F, Math.min(f, 0.25F));
         } else {
-            this.longValue = i;
+            this.lastTime = lastTime;
             return 0.0F;
         }
     }
 
-    private void priv_mbp(AbstractClientPlayerEntity var1) {
-        boolean flagx = var1.isSprinting() && this.meleeAnimator2.isStopped();
+    private void updateMovement(AbstractClientPlayerEntity player) {
+        boolean flagx = player.isSprinting() && this.meleeAnimator2.isStopped();
         if (!this.flag3) {
-            if (flagx && this.meleeModel.hasClip(this.priv_pbp("run_start"))) {
+            if (flagx && this.meleeModel.hasClip(this.withSuffix("run_start"))) {
                 this.flag3 = true;
                 this.flag4 = false;
-                this.priv_aabp(this.priv_pbp("run_start"), MeleeAnimator.Mode_fu.ONCE_HOLD, 0.2F);
+                this.playOverlay(this.withSuffix("run_start"), MeleeAnimator.Mode_fu.ONCE_HOLD, 0.2F);
             }
         } else if (!flagx) {
             this.flag3 = false;
             this.flag4 = false;
-            this.priv_aabp(this.priv_pbp("run_end"), MeleeAnimator.Mode_fu.ONCE_HOLD, 0.3F);
+            this.playOverlay(this.withSuffix("run_end"), MeleeAnimator.Mode_fu.ONCE_HOLD, 0.3F);
         } else {
             if (!this.flag4 && this.meleeAnimator3.isHolding()) {
                 this.flag4 = true;
-                this.floatValue5 = this.priv_nbp(var1);
-                this.priv_aabp(this.priv_pbp("run"), MeleeAnimator.Mode_fu.LOOP, 0.2F);
+                this.floatValue5 = this.updateDistance(player);
+                this.playOverlay(this.withSuffix("run"), MeleeAnimator.Mode_fu.LOOP, 0.2F);
             }
 
-            if (this.flag4 && var1.isOnGround()) {
-                float f = (this.priv_nbp(var1) - this.floatValue5) % 2.0F;
+            if (this.flag4 && player.isOnGround()) {
+                float f = (this.updateDistance(player) - this.floatValue5) % 2.0F;
                 if (f < 0.0F) {
                     f += 2.0F;
                 }
@@ -197,27 +197,27 @@ public final class MeleeController {
         }
     }
 
-    private void priv_aabp(String var1, MeleeAnimator.Mode_fu var2, float var3) {
-        MeleeClip meleeclip = this.meleeModel.clip(var1);
-        if (meleeclip == null) {
+    private void playOverlay(String text, MeleeAnimator.Mode_fu onceHold, float var3) {
+        MeleeClip meleeClip = this.meleeModel.clip(text);
+        if (meleeClip == null) {
             this.meleeAnimator3.clear();
         } else {
-            this.priv_bbbp(this.floatValues2, this.floatValues4, var3, false);
-            this.meleeAnimator3.play(meleeclip, var2);
+            this.beginBlend(this.floatValues2, this.floatValues4, var3, false);
+            this.meleeAnimator3.play(meleeClip, onceHold);
         }
     }
 
-    private float priv_nbp(AbstractClientPlayerEntity var1) {
-        if (var1.age != this.intValue) {
-            this.floatValue6 = var1.age == this.intValue + 1 ? this.floatValue7 : var1.distanceTraveled;
-            this.floatValue7 = var1.distanceTraveled;
-            this.intValue = var1.age;
+    private float updateDistance(AbstractClientPlayerEntity player) {
+        if (player.age != this.minValue) {
+            this.distanceTraveled = player.age == this.minValue + 1 ? this.distanceTraveled2 : player.distanceTraveled;
+            this.distanceTraveled2 = player.distanceTraveled;
+            this.minValue = player.age;
         }
 
-        return MathHelper.lerp(MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false), this.floatValue6, this.floatValue7);
+        return MathHelper.lerp(MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false), this.distanceTraveled, this.distanceTraveled2);
     }
 
-    private static void priv_tbq(float[] var0) {
+    private static void resetPose(float[] var0) {
         Arrays.fill(var0, 0.0F);
 
         for (int b0 = 0; b0 < var0.length; b0 += 9) {
@@ -227,7 +227,7 @@ public final class MeleeController {
         }
     }
 
-    private static void priv_bbq(float[] var0, float[] var1, float var2, float var3) {
+    private static void blendTowards(float[] var0, float[] var1, float var2, float var3) {
         if (!(var3 <= 0.0F) && !(var2 <= 0.0F)) {
             float f = 1.0F - var2 / var3;
 
@@ -237,20 +237,20 @@ public final class MeleeController {
         }
     }
 
-    private void priv_abq() {
-        priv_tbq(this.floatValues);
+    private void evaluatePose() {
+        resetPose(this.floatValues);
         this.meleeAnimator.evaluate(this.floatValues);
         if (this.meleeAnimator2.isActive()) {
             this.meleeAnimator2.evaluate(this.floatValues);
         }
 
-        priv_bbq(this.floatValues, this.floatValues3, this.floatValue, this.floatValue2);
-        priv_tbq(this.floatValues2);
+        blendTowards(this.floatValues, this.floatValues3, this.floatValue, this.floatValue2);
+        resetPose(this.floatValues2);
         if (this.meleeAnimator3.isActive()) {
             this.meleeAnimator3.evaluate(this.floatValues2);
         }
 
-        priv_bbq(this.floatValues2, this.floatValues4, this.floatValue3, this.floatValue4);
+        blendTowards(this.floatValues2, this.floatValues4, this.floatValue3, this.floatValue4);
 
         for (int b0 = 0; b0 < this.pose.length; b0 += 9) {
             for (int i = 0; i < 3; i++) {
@@ -264,23 +264,23 @@ public final class MeleeController {
         }
     }
 
-    private void priv_lbp(AbstractClientPlayerEntity var1, float var2) {
-        this.meleeAnimator.advance(var2);
-        this.meleeAnimator2.advance(var2);
-        this.meleeAnimator3.advance(var2);
-        this.floatValue = Math.max(0.0F, this.floatValue - var2);
-        this.floatValue3 = Math.max(0.0F, this.floatValue3 - var2);
+    private void advance(AbstractClientPlayerEntity player, float frameDelta) {
+        this.meleeAnimator.advance(frameDelta);
+        this.meleeAnimator2.advance(frameDelta);
+        this.meleeAnimator3.advance(frameDelta);
+        this.floatValue = Math.max(0.0F, this.floatValue - frameDelta);
+        this.floatValue3 = Math.max(0.0F, this.floatValue3 - frameDelta);
         if (!this.flag2) {
-            String s = this.priv_pbp("draw_1");
+            String s = this.withSuffix("draw_1");
             boolean flagx = this.meleeModel.hasClip(s) && ThreadLocalRandom.current().nextBoolean();
-            this.priv_ybp(flagx ? s : this.priv_pbp("draw"), 0.0F);
+            this.playMain(flagx ? s : this.withSuffix("draw"), 0.0F);
             this.flag2 = true;
         }
 
-        this.priv_mbp(var1);
+        this.updateMovement(player);
     }
 
-    private void priv_bbbp(float[] var1, float[] var2, float var3, boolean var4) {
+    private void beginBlend(float[] var1, float[] var2, float var3, boolean var4) {
         float f = 0.0F;
         if (var3 > 0.0F) {
             System.arraycopy(var1, 0, var2, 0, var1.length);
@@ -296,32 +296,32 @@ public final class MeleeController {
         }
     }
 
-    private void priv_fbp(MeleeSkin var1, MeleeModel var2) {
+    private void equip(MeleeSkin meleeSkin, MeleeModel meleeModel) {
         this.item = null;
-        this.intValue3 = -1;
-        this.meleeModel = var2;
-        this.text = var1.key();
-        int i = var2.boneCount();
-        int j = i * 9;
+        this.selectedSlot = -1;
+        this.meleeModel = meleeModel;
+        this.text = meleeSkin.key();
+        int boneCount = meleeModel.boneCount();
+        int j = boneCount * 9;
         this.floatValues = new float[j];
         this.floatValues2 = new float[j];
         this.floatValues3 = new float[j];
         this.floatValues4 = new float[j];
         this.pose = new float[j];
-        this.hidden = new boolean[i];
-        List list = var1.variants;
-        this.variant = list.isEmpty() ? MeleeSkin.Variant.DEFAULT : (MeleeSkin.Variant)list.get(ThreadLocalRandom.current().nextInt(list.size()));
-        var2.markBranches(this.variant.hiddenBones(), this.hidden);
-        this.priv_obp();
-        this.meleeAnimator.play(var2.clip(this.priv_pbp("static_idle")), MeleeAnimator.Mode_fu.LOOP);
-        this.longValue = 0L;
+        this.hidden = new boolean[boneCount];
+        List variants = meleeSkin.variants;
+        this.variant = variants.isEmpty() ? MeleeSkin.Variant.DEFAULT : (MeleeSkin.Variant)variants.get(ThreadLocalRandom.current().nextInt(variants.size()));
+        meleeModel.markBranches(this.variant.hiddenBones(), this.hidden);
+        this.resetState();
+        this.meleeAnimator.play(meleeModel.clip(this.withSuffix("static_idle")), MeleeAnimator.Mode_fu.LOOP);
+        this.lastTime = 0L;
     }
 
     public void onInspect() {
         if (this.meleeModel != null && this.flag2) {
-            String s = this.priv_pbp("inspect_1");
+            String s = this.withSuffix("inspect_1");
             boolean flagx = this.meleeModel.hasClip(s) && ThreadLocalRandom.current().nextBoolean();
-            this.priv_ybp(flagx ? s : this.priv_pbp("inspect"), 0.2F);
+            this.playMain(flagx ? s : this.withSuffix("inspect"), 0.2F);
         }
     }
 
@@ -333,11 +333,11 @@ public final class MeleeController {
     public void onAttack(boolean var1) {
         if (this.meleeModel != null && this.flag2) {
             if (var1) {
-                String s = this.priv_pbp("melee_" + (this.intValue2 + 1));
+                String s = this.withSuffix("melee_" + (this.intValue2 + 1));
                 this.intValue2 = (this.intValue2 + 1) % 2;
-                this.priv_ybp(s, 0.2F);
+                this.playMain(s, 0.2F);
             } else {
-                this.priv_ybp(this.priv_pbp("melee_3"), 0.2F);
+                this.playMain(this.withSuffix("melee_3"), 0.2F);
             }
         }
     }

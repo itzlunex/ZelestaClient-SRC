@@ -40,8 +40,8 @@ public abstract class ConnectScreenMixin extends Screen {
     @Unique
     private long zelesta$futureSeenAt = -1L;
 
-    protected ConnectScreenMixin(Text var1) {
-        super(var1);
+    protected ConnectScreenMixin(Text text) {
+        super(text);
     }
 
     @Inject(
@@ -49,11 +49,11 @@ public abstract class ConnectScreenMixin extends Screen {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$timeoutUnreachable(CallbackInfo var1) {
+    private void zelesta$timeoutUnreachable(CallbackInfo ci) {
         boolean var10000;
         label39: {
-            if (this.status.getContent() instanceof TranslatableTextContent translatabletextcontent
-                && "connect.connecting".equals(translatabletextcontent.getKey())
+            if (this.status.getContent() instanceof TranslatableTextContent translatableTextContent
+                && "connect.connecting".equals(translatableTextContent.getKey())
                 && (this.future == null || !this.future.isDone())) {
                 var10000 = true;
                 break label39;

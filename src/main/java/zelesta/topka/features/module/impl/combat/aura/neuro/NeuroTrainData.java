@@ -46,145 +46,145 @@ public final class NeuroTrainData {
     public int frames;
     public int attacks;
     private int intValue;
-    private float floatValue;
-    private float floatValue2;
+    private float yawGain;
+    private float pitchGain;
 
-    private NeuroTrainData(long var1) {
-        this.random = new Random(var1);
+    private NeuroTrainData(long now) {
+        this.random = new Random(now);
     }
 
-    public void scale(Zhq var1) {
-        for (List<NeuroTrainData.Train> listx : List.of(this.train, this.validation)) {
-            for (NeuroTrainData.Train neurotraindata$train : listx) {
-                for (int i = 0; i < neurotraindata$train.length; i++) {
+    public void scale(Zhq scaler) {
+        for (List<NeuroTrainData.Train> list : List.of(this.train, this.validation)) {
+            for (NeuroTrainData.Train train : list) {
+                for (int i = 0; i < train.length; i++) {
                     int j = i * 54;
-                    var1.applyInto(neurotraindata$train.inputs, j, neurotraindata$train.inputs, j);
+                    scaler.applyInto(train.inputs, j, train.inputs, j);
                 }
             }
         }
     }
 
-    public static NeuroTrainData build(List<NeuroRecord> var0, long var1, IntConsumer var3) {
-        NeuroTrainData neurotraindata = new NeuroTrainData(var1);
-        ArrayList<List<NeuroFrame>> arraylist = new ArrayList<>();
+    public static NeuroTrainData build(List<NeuroRecord> records, long now, IntConsumer intConsumer) {
+        NeuroTrainData neuroTrainData = new NeuroTrainData(now);
+        ArrayList<List<NeuroFrame>> list = new ArrayList<>();
 
-        for (int i = 0; i < var0.size(); i++) {
-            var3.accept(i);
-            ArrayList<NeuroFrame> arraylist1 = new ArrayList<>();
+        for (int i = 0; i < records.size(); i++) {
+            intConsumer.accept(i);
+            ArrayList<NeuroFrame> list2 = new ArrayList<>();
 
-            for (NeuroFrame neuroframe : var0.get(i).frames()) {
-                if (!arraylist1.isEmpty() && !continues(arraylist1.get(arraylist1.size() - 1), neuroframe)) {
-                    neurotraindata.priv_yeh(arraylist1, arraylist);
-                    arraylist1 = new ArrayList<>();
+            for (NeuroFrame neuroFrame : records.get(i).frames()) {
+                if (!list2.isEmpty() && !continues(list2.get(list2.size() - 1), neuroFrame)) {
+                    neuroTrainData.addRecording(list2, list);
+                    list2 = new ArrayList<>();
                 }
 
-                arraylist1.add(neuroframe);
+                list2.add(neuroFrame);
             }
 
-            neurotraindata.priv_yeh(arraylist1, arraylist);
+            neuroTrainData.addRecording(list2, list);
         }
 
-        neurotraindata.priv_aaeh(arraylist);
+        neuroTrainData.computeScaler(list);
 
-        for (List<NeuroFrame> list1 : arraylist) {
-            List<NeuroFrame> list3x = list1.stream().map(NeuroFrame::mirrored).toList();
+        for (List<NeuroFrame> list2 : list) {
+            List<NeuroFrame> list3 = list2.stream().map(NeuroFrame::mirrored).toList();
 
-            for (List<NeuroFrame> listx : List.of(list1, list3x)) {
-                neurotraindata.priv_aei(listx, null, neurotraindata.train);
-                if (neurotraindata.random.nextFloat() < 1.0F) {
-                    neurotraindata.priv_aei(listx, neurotraindata.priv_bbeh(listx.size()), neurotraindata.train);
+            for (List<NeuroFrame> validationBlock : List.of(list2, list3)) {
+                neuroTrainData.buildSequence(validationBlock, null, neuroTrainData.train);
+                if (neuroTrainData.random.nextFloat() < 1.0F) {
+                    neuroTrainData.buildSequence(validationBlock, neuroTrainData.createAugmentation(validationBlock.size()), neuroTrainData.train);
                 }
             }
         }
 
-        for (List list2x : neurotraindata.validationBlocks) {
-            neurotraindata.priv_aei(list2x, null, neurotraindata.validation);
+        for (List validationBlock : neuroTrainData.validationBlocks) {
+            neuroTrainData.buildSequence(validationBlock, null, neuroTrainData.validation);
         }
 
-        return neurotraindata;
+        return neuroTrainData;
     }
 
-    public Fqwa.Vzc style(float var1) {
-        Fqwa.Vzc fqwa$vzc = Fqwa.DEFAULT_STYLE;
+    public Fqwa.Vzc style(float noiseCorrelation) {
+        Fqwa.Vzc defaultStyle = Fqwa.DEFAULT_STYLE;
         return new Fqwa.Vzc(
-            Math.clamp(priv_hei(this.list, 0.995F, fqwa$vzc.yawPeak()), 4.0F, 60.0F),
-            Math.clamp(priv_hei(this.list2, 0.995F, fqwa$vzc.pitchPeak()), 2.0F, 40.0F),
-            Math.clamp(priv_hei(this.list3, 0.995F, fqwa$vzc.yawAccel()), 2.0F, 50.0F),
-            Math.clamp(priv_hei(this.list4, 0.995F, fqwa$vzc.pitchAccel()), 1.0F, 35.0F),
-            this.floatValue,
-            this.floatValue2,
-            var1,
-            (int)Math.clamp(Math.ceil((double)priv_hei(this.list5, 0.9F, (float)fqwa$vzc.maxAttackDelay())), 1.0, 5.0)
+            Math.clamp(percentile(this.list, 0.995F, defaultStyle.yawPeak()), 4.0F, 60.0F),
+            Math.clamp(percentile(this.list2, 0.995F, defaultStyle.pitchPeak()), 2.0F, 40.0F),
+            Math.clamp(percentile(this.list3, 0.995F, defaultStyle.yawAccel()), 2.0F, 50.0F),
+            Math.clamp(percentile(this.list4, 0.995F, defaultStyle.pitchAccel()), 1.0F, 35.0F),
+            this.yawGain,
+            this.pitchGain,
+            noiseCorrelation,
+            (int)Math.clamp(Math.ceil((double)percentile(this.list5, 0.9F, (float)defaultStyle.maxAttackDelay())), 1.0, 5.0)
         );
     }
 
-    private void priv_aaeh(List<List<NeuroFrame>> var1) {
+    private void computeScaler(List<List<NeuroFrame>> list) {
         double d0 = 0.0;
         double d1 = 0.0;
         double d2 = 0.0;
         double d3 = 0.0;
 
-        for (List listx : var1) {
+        for (List list2 : list) {
             this.neuroFeatures.reset();
 
-            for (int i = 0; i + 1 < listx.size(); i++) {
-                NeuroFrame neuroframe = (NeuroFrame)listx.get(i);
-                NeuroFrame neuroframe1 = (NeuroFrame)listx.get(i + 1);
-                this.neuroFeatures.observe(neuroframe);
+            for (int i = 0; i + 1 < list2.size(); i++) {
+                NeuroFrame neuroFrame = (NeuroFrame)list2.get(i);
+                NeuroFrame neuroFrame2 = (NeuroFrame)list2.get(i + 1);
+                this.neuroFeatures.observe(neuroFrame);
                 this.neuroFeatures.policyInputs();
-                float f = this.neuroFeatures.errorYaw();
-                float f1 = this.neuroFeatures.errorPitch();
-                float f2 = NeuroFeatures.wrap(neuroframe1.yaw() - neuroframe.yaw());
-                float f3 = neuroframe1.pitch() - neuroframe.pitch();
-                if (!(Math.abs(f) > 30.0F) && !(Math.abs(f1) > 30.0F) && !(Math.abs(f2) > 120.0F) && !(Math.abs(f3) > 60.0F)) {
-                    d0 += (double)(f * f2);
-                    d1 += (double)(f * f);
-                    d2 += (double)(f1 * f3);
-                    d3 += (double)(f1 * f1);
+                float errorYaw = this.neuroFeatures.errorYaw();
+                float errorPitch = this.neuroFeatures.errorPitch();
+                float f2 = NeuroFeatures.wrap(neuroFrame2.yaw() - neuroFrame.yaw());
+                float f3 = neuroFrame2.pitch() - neuroFrame.pitch();
+                if (!(Math.abs(errorYaw) > 30.0F) && !(Math.abs(errorPitch) > 30.0F) && !(Math.abs(f2) > 120.0F) && !(Math.abs(f3) > 60.0F)) {
+                    d0 += (double)(errorYaw * f2);
+                    d1 += (double)(errorYaw * errorYaw);
+                    d2 += (double)(errorPitch * f3);
+                    d3 += (double)(errorPitch * errorPitch);
                 }
             }
         }
 
-        Fqwa.Vzc fqwa$vzc = Fqwa.DEFAULT_STYLE;
-        this.floatValue = d1 > 0.0 ? (float)Math.clamp(d0 / d1, 0.05, 0.9) : fqwa$vzc.yawGain();
-        this.floatValue2 = d3 > 0.0 ? (float)Math.clamp(d2 / d3, 0.05, 0.9) : fqwa$vzc.pitchGain();
+        Fqwa.Vzc defaultStyle = Fqwa.DEFAULT_STYLE;
+        this.yawGain = d1 > 0.0 ? (float)Math.clamp(d0 / d1, 0.05, 0.9) : defaultStyle.yawGain();
+        this.pitchGain = d3 > 0.0 ? (float)Math.clamp(d2 / d3, 0.05, 0.9) : defaultStyle.pitchGain();
     }
 
-    public static double reach(NeuroFrame var0) {
-        double d0 = var0.targetX() - var0.playerX();
-        double d1 = var0.targetZ() - var0.playerZ();
-        double d2 = var0.targetY() + (double)var0.targetHeight() * 0.5 - (var0.playerY() + (double)var0.eyeHeight());
+    public static double reach(NeuroFrame neuroFrame) {
+        double d0 = neuroFrame.targetX() - neuroFrame.playerX();
+        double d1 = neuroFrame.targetZ() - neuroFrame.playerZ();
+        double d2 = neuroFrame.targetY() + (double)neuroFrame.targetHeight() * 0.5 - (neuroFrame.playerY() + (double)neuroFrame.eyeHeight());
         return Math.sqrt(d0 * d0 + d2 * d2 + d1 * d1);
     }
 
     public Zhq fitScaler() {
         int i = 0;
 
-        for (NeuroTrainData.Train neurotraindata$train : this.train) {
-            i += neurotraindata$train.length;
+        for (NeuroTrainData.Train train : this.train) {
+            i += train.length;
         }
 
         float[] afloat = new float[i * 54];
         int j = 0;
 
-        for (NeuroTrainData.Train neurotraindata$train1 : this.train) {
-            System.arraycopy(neurotraindata$train1.inputs, 0, afloat, j, neurotraindata$train1.length * 54);
-            j += neurotraindata$train1.length * 54;
+        for (NeuroTrainData.Train train : this.train) {
+            System.arraycopy(train.inputs, 0, afloat, j, train.length * 54);
+            j += train.length * 54;
         }
 
         return Zhq.fit(afloat, i, 54);
     }
 
-    private void priv_cei(List<NeuroFrame> var1) {
+    private void computeStyle(List<NeuroFrame> list) {
         float f = 0.0F;
         float f1 = 0.0F;
         int i = 0;
 
-        for (int j = 0; j + 1 < var1.size(); j++) {
-            NeuroFrame neuroframe = var1.get(j);
-            NeuroFrame neuroframe1 = var1.get(j + 1);
-            float f2 = NeuroFeatures.wrap(neuroframe1.yaw() - neuroframe.yaw());
-            float f3 = neuroframe1.pitch() - neuroframe.pitch();
+        for (int j = 0; j + 1 < list.size(); j++) {
+            NeuroFrame neuroFrame = list.get(j);
+            NeuroFrame neuroFrame2 = list.get(j + 1);
+            float f2 = NeuroFeatures.wrap(neuroFrame2.yaw() - neuroFrame.yaw());
+            float f3 = neuroFrame2.pitch() - neuroFrame.pitch();
             if (Math.abs(f2) <= 120.0F && Math.abs(f3) <= 60.0F) {
                 this.list.add(Math.abs(f2));
                 this.list2.add(Math.abs(f3));
@@ -196,10 +196,10 @@ public final class NeuroTrainData {
 
             f = f2;
             f1 = f3;
-            boolean flag = NeuroFeatures.rayHit(neuroframe) != null && neuroframe.cooldown() >= 0.9F && reach(neuroframe) <= 3.6;
+            boolean flag = NeuroFeatures.rayHit(neuroFrame) != null && neuroFrame.cooldown() >= 0.9F && reach(neuroFrame) <= 3.6;
             if (!flag) {
                 i = 0;
-            } else if (neuroframe1.has(256)) {
+            } else if (neuroFrame2.has(256)) {
                 this.list5.add((float)i);
                 i = 0;
             } else {
@@ -208,12 +208,12 @@ public final class NeuroTrainData {
         }
     }
 
-    private float[][] priv_bbeh(int var1) {
-        float[][] afloat = new float[var1][2];
+    private float[][] createAugmentation(int validationBlockSize) {
+        float[][] afloat = new float[validationBlockSize][2];
         float f = 0.0F;
         float f1 = 0.0F;
 
-        for (int i = 0; i < var1; i++) {
+        for (int i = 0; i < validationBlockSize; i++) {
             if (i >= 8 && this.random.nextFloat() < 0.06666667F) {
                 f += (float)this.random.nextGaussian() * 8.0F;
                 f1 += (float)this.random.nextGaussian() * 3.0F;
@@ -228,14 +228,14 @@ public final class NeuroTrainData {
         return afloat;
     }
 
-    private static float priv_hei(List<Float> var0, float var1, float var2) {
-        if (var0.isEmpty()) {
+    private static float percentile(List<Float> list, float var1, float var2) {
+        if (list.isEmpty()) {
             return var2;
         } else {
-            float[] afloat = new float[var0.size()];
+            float[] afloat = new float[list.size()];
 
             for (int i = 0; i < afloat.length; i++) {
-                afloat[i] = var0.get(i);
+                afloat[i] = list.get(i);
             }
 
             Arrays.sort(afloat);
@@ -243,77 +243,77 @@ public final class NeuroTrainData {
         }
     }
 
-    private void priv_yeh(List<NeuroFrame> var1, List<List<NeuroFrame>> var2) {
-        if (var1.size() >= 24) {
-            for (NeuroFrame neuroframe : var1) {
+    private void addRecording(List<NeuroFrame> list, List<List<NeuroFrame>> list2) {
+        if (list.size() >= 24) {
+            for (NeuroFrame neuroFrame : list) {
                 this.frames++;
-                if (neuroframe.has(256)) {
+                if (neuroFrame.has(256)) {
                     this.attacks++;
                 }
             }
 
-            for (int short1 = 0; short1 < var1.size(); short1 += 192) {
-                List listx = var1.subList(short1, Math.min(var1.size(), short1 + 192));
-                if (listx.size() >= 24) {
+            for (int short1 = 0; short1 < list.size(); short1 += 192) {
+                List list3 = list.subList(short1, Math.min(list.size(), short1 + 192));
+                if (list3.size() >= 24) {
                     if (Math.floorMod(this.intValue++ * 7 + 3, 6) == 0) {
-                        this.validationBlocks.add(listx);
+                        this.validationBlocks.add(list3);
                     } else {
-                        this.priv_cei(listx);
-                        var2.add(listx);
+                        this.computeStyle(list3);
+                        list2.add(list3);
                     }
                 }
             }
         }
     }
 
-    private NeuroFrame priv_tei(List<NeuroFrame> var1, float[][] var2, int var3) {
-        NeuroFrame neuroframe = var1.get(var3);
-        return var2 == null
-            ? neuroframe
-            : neuroframe.withRotation(neuroframe.yaw() + var2[var3][0], Math.clamp(neuroframe.pitch() + var2[var3][1], -90.0F, 90.0F));
+    private NeuroFrame frameAt(List<NeuroFrame> validationBlock, float[][] augmentation, int var3) {
+        NeuroFrame neuroFrame = validationBlock.get(var3);
+        return augmentation == null
+            ? neuroFrame
+            : neuroFrame.withRotation(neuroFrame.yaw() + augmentation[var3][0], Math.clamp(neuroFrame.pitch() + augmentation[var3][1], -90.0F, 90.0F));
     }
 
-    public static boolean continues(NeuroFrame var0, NeuroFrame var1) {
-        int i = var1.tick() - var0.tick();
-        return i >= 1 && i <= 2 && var1.targetId() == var0.targetId();
+    public static boolean continues(NeuroFrame neuroFrame, NeuroFrame neuroFrame2) {
+        int i = neuroFrame2.tick() - neuroFrame.tick();
+        return i >= 1 && i <= 2 && neuroFrame2.targetId() == neuroFrame.targetId();
     }
 
-    private void priv_bei(List<NeuroFrame> var1, float[][] var2, float[] var3, int var4, NeuroTrainData.Train var5, int var6) {
-        NeuroFrame neuroframe = var1.get(var4);
-        NeuroFrame neuroframe1 = var4 + 1 < var1.size() ? var1.get(var4 + 1) : null;
-        if (neuroframe1 != null) {
-            float f = NeuroFeatures.wrap(neuroframe1.yaw() - neuroframe.yaw());
-            float f1 = neuroframe1.pitch() - neuroframe.pitch();
-            if (var2 != null) {
-                f -= 0.3F * var2[var4][0];
-                f1 -= 0.3F * var2[var4][1];
+    private void fillTargets(List<NeuroFrame> validationBlock, float[][] augmentation, float[] var3, int var4, NeuroTrainData.Train train, int var6) {
+        NeuroFrame neuroFrame = validationBlock.get(var4);
+        NeuroFrame neuroFrame2 = var4 + 1 < validationBlock.size() ? validationBlock.get(var4 + 1) : null;
+        if (neuroFrame2 != null) {
+            float f = NeuroFeatures.wrap(neuroFrame2.yaw() - neuroFrame.yaw());
+            float f1 = neuroFrame2.pitch() - neuroFrame.pitch();
+            if (augmentation != null) {
+                f -= 0.3F * augmentation[var4][0];
+                f1 -= 0.3F * augmentation[var4][1];
             }
 
             if (Math.abs(f) <= 120.0F && Math.abs(f1) <= 60.0F) {
-                var5.steps[var6 * 2] = NeuroFeatures.squash(f - this.floatValue * var3[0]);
-                var5.steps[var6 * 2 + 1] = NeuroFeatures.squash(f1 - this.floatValue2 * var3[1]);
-                var5.stepWeights[var6] = priv_jei(var1, var4) ? 2.0F : 1.0F;
+                train.steps[var6 * 2] = NeuroFeatures.squash(f - this.yawGain * var3[0]);
+                train.steps[var6 * 2 + 1] = NeuroFeatures.squash(f1 - this.pitchGain * var3[1]);
+                train.stepWeights[var6] = attacksSoon(validationBlock, var4) ? 2.0F : 1.0F;
             }
 
-            if (var2 == null) {
-                float[] afloat = NeuroFeatures.rayHit(neuroframe);
+            if (augmentation == null) {
+                float[] afloat = NeuroFeatures.rayHit(neuroFrame);
                 if (afloat != null) {
-                    var5.aims[var6 * 2] = afloat[0];
-                    var5.aims[var6 * 2 + 1] = Math.clamp(afloat[1], 0.0F, 1.1F);
-                    var5.aimMask[var6] = 1.0F;
+                    train.aims[var6 * 2] = afloat[0];
+                    train.aims[var6 * 2 + 1] = Math.clamp(afloat[1], 0.0F, 1.1F);
+                    train.aimMask[var6] = 1.0F;
                 }
 
-                if (afloat != null && neuroframe.cooldown() >= 0.9F && reach(neuroframe) <= 3.6) {
-                    var5.attacks[var6] = neuroframe1.has(256) ? 1.0F : 0.0F;
-                    var5.attackMask[var6] = 1.0F;
+                if (afloat != null && neuroFrame.cooldown() >= 0.9F && reach(neuroFrame) <= 3.6) {
+                    train.attacks[var6] = neuroFrame2.has(256) ? 1.0F : 0.0F;
+                    train.attackMask[var6] = 1.0F;
                 }
             }
         }
     }
 
-    private static boolean priv_jei(List<NeuroFrame> var0, int var1) {
-        for (int i = 1; i <= 4 && var1 + i < var0.size(); i++) {
-            if (var0.get(var1 + i).has(256)) {
+    private static boolean attacksSoon(List<NeuroFrame> validationBlock, int var1) {
+        for (int i = 1; i <= 4 && var1 + i < validationBlock.size(); i++) {
+            if (validationBlock.get(var1 + i).has(256)) {
                 return true;
             }
         }
@@ -321,31 +321,31 @@ public final class NeuroTrainData {
         return false;
     }
 
-    private void priv_aei(List<NeuroFrame> var1, float[][] var2, List<NeuroTrainData.Train> var3) {
-        int i = var1.size();
-        float[][] afloat = new float[i][];
-        float[][] afloat1 = new float[i][];
+    private void buildSequence(List<NeuroFrame> validationBlock, float[][] augmentation, List<NeuroTrainData.Train> train) {
+        int validationBlockSize = validationBlock.size();
+        float[][] afloat = new float[validationBlockSize][];
+        float[][] afloat1 = new float[validationBlockSize][];
         this.neuroFeatures.reset();
 
-        for (int j = 0; j < i; j++) {
-            NeuroFrame neuroframe = this.priv_tei(var1, var2, j);
-            this.neuroFeatures.observe(neuroframe);
+        for (int j = 0; j < validationBlockSize; j++) {
+            NeuroFrame neuroFrame = this.frameAt(validationBlock, augmentation, j);
+            this.neuroFeatures.observe(neuroFrame);
             afloat[j] = this.neuroFeatures.policyInputs();
             afloat1[j] = new float[]{this.neuroFeatures.errorYaw(), this.neuroFeatures.errorPitch()};
         }
 
-        for (int b0 = 0; b0 + 24 <= i; b0 += 24) {
-            NeuroTrainData.Train neurotraindata$train = new NeuroTrainData.Train();
-            neurotraindata$train.length = Math.min(48, i - b0);
+        for (int b0 = 0; b0 + 24 <= validationBlockSize; b0 += 24) {
+            NeuroTrainData.Train train2 = new NeuroTrainData.Train();
+            train2.length = Math.min(48, validationBlockSize - b0);
 
-            for (int k = 0; k < neurotraindata$train.length; k++) {
+            for (int k = 0; k < train2.length; k++) {
                 int l = b0 + k;
-                System.arraycopy(afloat[l], 0, neurotraindata$train.inputs, k * 54, 54);
-                this.priv_bei(var1, var2, afloat1[l], l, neurotraindata$train, k);
+                System.arraycopy(afloat[l], 0, train2.inputs, k * 54, 54);
+                this.fillTargets(validationBlock, augmentation, afloat1[l], l, train2, k);
             }
 
-            var3.add(neurotraindata$train);
-            if (b0 + 48 >= i) {
+            train.add(train2);
+            if (b0 + 48 >= validationBlockSize) {
                 break;
             }
         }

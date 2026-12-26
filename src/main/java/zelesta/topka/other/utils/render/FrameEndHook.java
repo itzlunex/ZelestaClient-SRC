@@ -21,11 +21,11 @@ public final class FrameEndHook {
             KawaseBlur.endFrame();
             GuiPrimitives.endFrame();
 
-            for (Runnable runnable : LIST) {
-                runnable.run();
+            for (Runnable action : LIST) {
+                action.run();
             }
-        } catch (RuntimeException var2) {
-            ZelestaHud.LOGGER.error("[zelesta] frame end failed", var2);
+        } catch (RuntimeException runtimeException) {
+            ZelestaHud.LOGGER.error("[zelesta] frame end failed", runtimeException);
         }
     }
 
@@ -33,7 +33,7 @@ public final class FrameEndHook {
         return ticksSinceOpened;
     }
 
-    public static void onEnd(Runnable var0) {
-        LIST.add(var0);
+    public static void onEnd(Runnable action) {
+        LIST.add(action);
     }
 }

@@ -35,48 +35,48 @@ public final class CosmeticsManager {
     }
 
     public static void init() {
-        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((LivingEntityFeatureRendererRegistrationCallback)(var0, var1, var2, var3) -> {
-            if (var1 instanceof PlayerEntityRenderer playerentityrenderer) {
-                var2.register(new CosmeticFeatureRenderer(playerentityrenderer));
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((LivingEntityFeatureRendererRegistrationCallback)(entityType, livingEntityRenderer, registrationHelper, context) -> {
+            if (livingEntityRenderer instanceof PlayerEntityRenderer playerEntityRenderer) {
+                registrationHelper.register(new CosmeticFeatureRenderer(playerEntityRenderer));
             }
         });
         Client.eventHandler().subscribe(new CosmeticTicker());
     }
 
-    public static List<? extends CosmeticItem> catalog(CosmeticSlot var0) {
-        return MAP.getOrDefault(var0, List.of());
+    public static List<? extends CosmeticItem> catalog(CosmeticSlot cosmeticSlot) {
+        return MAP.getOrDefault(cosmeticSlot, List.of());
     }
 
     public static float meleeViewScale() {
         return meleeViewScale;
     }
 
-    public static void setPatPatKey(int var0) {
-        patPatKey = var0;
+    public static void setPatPatKey(int patPatKey2) {
+        patPatKey = patPatKey2;
     }
 
-    public static void setInspectKey(int var0) {
-        inspectKey = var0;
+    public static void setInspectKey(int inspectKey2) {
+        inspectKey = inspectKey2;
     }
 
-    public static void setPatPatEnabled(boolean var0) {
-        patPatEnabled = var0;
+    public static void setPatPatEnabled(boolean patPatEnabled2) {
+        patPatEnabled = patPatEnabled2;
     }
 
     public static boolean skinWheelEnabled() {
         return skinWheelEnabled;
     }
 
-    public static void setSkinWheelKey(int var0) {
-        skinWheelKey = var0;
+    public static void setSkinWheelKey(int skinWheelKey2) {
+        skinWheelKey = skinWheelKey2;
     }
 
     public static boolean meleeThirdPerson() {
         return meleeThirdPerson;
     }
 
-    public static void setMeleeViewScale(float var0) {
-        meleeViewScale = Math.clamp(var0, 0.5F, 1.5F);
+    public static void setMeleeViewScale(float meleeViewScale2) {
+        meleeViewScale = Math.clamp(meleeViewScale2, 0.5F, 1.5F);
     }
 
     public static int skinWheelKey() {
@@ -91,17 +91,17 @@ public final class CosmeticsManager {
         return meleeFirstPerson;
     }
 
-    public static void fromJson(JsonObject var0) {
+    public static void fromJson(JsonObject cosmetics) {
         MAP_2.clear();
-        if (var0.has("equipped") && var0.get("equipped").isJsonObject()) {
-            for (Entry entry : var0.getAsJsonObject("equipped").entrySet()) {
-                CosmeticSlot cosmeticslot = priv_fbj((String)entry.getKey());
-                if (cosmeticslot != null) {
+        if (cosmetics.has("equipped") && cosmetics.get("equipped").isJsonObject()) {
+            for (Entry entry : cosmetics.getAsJsonObject("equipped").entrySet()) {
+                CosmeticSlot cosmeticSlot = slotByName((String)entry.getKey());
+                if (cosmeticSlot != null) {
                     String s = ((JsonElement)entry.getValue()).getAsString();
 
-                    for (CosmeticItem cosmeticitem : catalog(cosmeticslot)) {
-                        if (cosmeticitem.key().equals(s)) {
-                            MAP_2.put(cosmeticslot, cosmeticitem);
+                    for (CosmeticItem cosmeticItem : catalog(cosmeticSlot)) {
+                        if (cosmeticItem.key().equals(s)) {
+                            MAP_2.put(cosmeticSlot, cosmeticItem);
                             break;
                         }
                     }
@@ -109,137 +109,137 @@ public final class CosmeticsManager {
             }
         }
 
-        if (var0.has("meleeFirstPerson")) {
-            meleeFirstPerson = var0.get("meleeFirstPerson").getAsBoolean();
+        if (cosmetics.has("meleeFirstPerson")) {
+            meleeFirstPerson = cosmetics.get("meleeFirstPerson").getAsBoolean();
         }
 
-        if (var0.has("meleeThirdPerson")) {
-            meleeThirdPerson = var0.get("meleeThirdPerson").getAsBoolean();
+        if (cosmetics.has("meleeThirdPerson")) {
+            meleeThirdPerson = cosmetics.get("meleeThirdPerson").getAsBoolean();
         }
 
-        if (var0.has("meleeViewScale")) {
-            setMeleeViewScale(var0.get("meleeViewScale").getAsFloat());
+        if (cosmetics.has("meleeViewScale")) {
+            setMeleeViewScale(cosmetics.get("meleeViewScale").getAsFloat());
         }
 
-        if (var0.has("inspectKey")) {
-            inspectKey = var0.get("inspectKey").getAsInt();
+        if (cosmetics.has("inspectKey")) {
+            inspectKey = cosmetics.get("inspectKey").getAsInt();
         }
 
-        if (var0.has("patPatEnabled")) {
-            patPatEnabled = var0.get("patPatEnabled").getAsBoolean();
+        if (cosmetics.has("patPatEnabled")) {
+            patPatEnabled = cosmetics.get("patPatEnabled").getAsBoolean();
         }
 
-        if (var0.has("patPatKey")) {
-            patPatKey = var0.get("patPatKey").getAsInt();
+        if (cosmetics.has("patPatKey")) {
+            patPatKey = cosmetics.get("patPatKey").getAsInt();
         }
 
-        if (var0.has("skinWheelEnabled")) {
-            skinWheelEnabled = var0.get("skinWheelEnabled").getAsBoolean();
+        if (cosmetics.has("skinWheelEnabled")) {
+            skinWheelEnabled = cosmetics.get("skinWheelEnabled").getAsBoolean();
         }
 
-        if (var0.has("skinWheelKey")) {
-            skinWheelKey = var0.get("skinWheelKey").getAsInt();
+        if (cosmetics.has("skinWheelKey")) {
+            skinWheelKey = cosmetics.get("skinWheelKey").getAsInt();
         }
 
-        for (CosmeticSlot cosmeticslot1 : CosmeticSlot.values()) {
-            priv_obj(cosmeticslot1);
+        for (CosmeticSlot slot : CosmeticSlot.values()) {
+            onSlotChanged(slot);
         }
     }
 
     public static JsonObject toJson() {
-        JsonObject jsonobject = new JsonObject();
-        JsonObject jsonobject1 = new JsonObject();
+        JsonObject json = new JsonObject();
+        JsonObject equipped = new JsonObject();
 
         for (Entry entry : MAP_2.entrySet()) {
-            jsonobject1.addProperty(((CosmeticSlot)entry.getKey()).name(), ((CosmeticItem)entry.getValue()).key());
+            equipped.addProperty(((CosmeticSlot)entry.getKey()).name(), ((CosmeticItem)entry.getValue()).key());
         }
 
-        jsonobject.add("equipped", jsonobject1);
-        jsonobject.addProperty("meleeFirstPerson", meleeFirstPerson);
-        jsonobject.addProperty("meleeThirdPerson", meleeThirdPerson);
-        jsonobject.addProperty("meleeViewScale", meleeViewScale);
-        jsonobject.addProperty("inspectKey", inspectKey);
-        jsonobject.addProperty("patPatEnabled", patPatEnabled);
-        jsonobject.addProperty("patPatKey", patPatKey);
-        jsonobject.addProperty("skinWheelEnabled", skinWheelEnabled);
-        jsonobject.addProperty("skinWheelKey", skinWheelKey);
-        return jsonobject;
+        json.add("equipped", equipped);
+        json.addProperty("meleeFirstPerson", meleeFirstPerson);
+        json.addProperty("meleeThirdPerson", meleeThirdPerson);
+        json.addProperty("meleeViewScale", meleeViewScale);
+        json.addProperty("inspectKey", inspectKey);
+        json.addProperty("patPatEnabled", patPatEnabled);
+        json.addProperty("patPatKey", patPatKey);
+        json.addProperty("skinWheelEnabled", skinWheelEnabled);
+        json.addProperty("skinWheelKey", skinWheelKey);
+        return json;
     }
 
     public static int patPatKey() {
         return patPatKey;
     }
 
-    public static void toggle(CosmeticItem var0) {
-        if (isEquipped(var0)) {
-            unequip(var0.slot());
+    public static void toggle(CosmeticItem cosmeticItem) {
+        if (isEquipped(cosmeticItem)) {
+            unequip(cosmeticItem.slot());
         } else {
-            equip(var0);
+            equip(cosmeticItem);
         }
     }
 
-    public static void setSkinWheelEnabled(boolean var0) {
-        skinWheelEnabled = var0;
+    public static void setSkinWheelEnabled(boolean skinWheelEnabled2) {
+        skinWheelEnabled = skinWheelEnabled2;
     }
 
-    public static void setMeleeFirstPerson(boolean var0) {
-        meleeFirstPerson = var0;
+    public static void setMeleeFirstPerson(boolean meleeFirstPerson2) {
+        meleeFirstPerson = meleeFirstPerson2;
     }
 
-    public static void setMeleeThirdPerson(boolean var0) {
-        meleeThirdPerson = var0;
+    public static void setMeleeThirdPerson(boolean meleeThirdPerson2) {
+        meleeThirdPerson = meleeThirdPerson2;
     }
 
-    public static boolean isEquipped(CosmeticItem var0) {
-        return MAP_2.get(var0.slot()) == var0;
+    public static boolean isEquipped(CosmeticItem cosmeticItem) {
+        return MAP_2.get(cosmeticItem.slot()) == cosmeticItem;
     }
 
-    private static CosmeticSlot priv_fbj(String var0) {
-        for (CosmeticSlot cosmeticslot : CosmeticSlot.values()) {
-            if (cosmeticslot.name().equals(var0)) {
-                return cosmeticslot;
+    private static CosmeticSlot slotByName(String text) {
+        for (CosmeticSlot cosmeticSlot : CosmeticSlot.values()) {
+            if (cosmeticSlot.name().equals(text)) {
+                return cosmeticSlot;
             }
         }
 
         return null;
     }
 
-    public static <T extends CosmeticItem> T equipped(CosmeticSlot var0) {
-        return (T)MAP_2.get(var0);
+    public static <T extends CosmeticItem> T equipped(CosmeticSlot cosmeticSlot) {
+        return (T)MAP_2.get(cosmeticSlot);
     }
 
-    public static void unequip(CosmeticSlot var0) {
-        MAP_2.remove(var0);
-        priv_obj(var0);
+    public static void unequip(CosmeticSlot slot) {
+        MAP_2.remove(slot);
+        onSlotChanged(slot);
     }
 
-    private static void priv_obj(CosmeticSlot var0) {
-        if (var0 == CosmeticSlot.CAPES) {
+    private static void onSlotChanged(CosmeticSlot slot) {
+        if (slot == CosmeticSlot.CAPES) {
             CAPE_PHYSICS.reset();
         }
 
-        if (var0 == CosmeticSlot.MELEE) {
-            MeleeSkin meleeskin = equipped(CosmeticSlot.MELEE);
-            MeleeModels.retainOnly(meleeskin);
-            if (meleeskin != null) {
-                MeleeModels.preload(meleeskin);
+        if (slot == CosmeticSlot.MELEE) {
+            MeleeSkin meleeSkin = equipped(CosmeticSlot.MELEE);
+            MeleeModels.retainOnly(meleeSkin);
+            if (meleeSkin != null) {
+                MeleeModels.preload(meleeSkin);
             }
 
             MeleeController.resetAll();
         }
     }
 
-    public static void equip(CosmeticItem var0) {
-        MAP_2.put(var0.slot(), var0);
-        priv_obj(var0.slot());
-        priv_gbj(var0.slot());
+    public static void equip(CosmeticItem selectedSkin) {
+        MAP_2.put(selectedSkin.slot(), selectedSkin);
+        onSlotChanged(selectedSkin.slot());
+        onSlotSaved(selectedSkin.slot());
     }
 
     public static int inspectKey() {
         return inspectKey;
     }
 
-    private static void priv_gbj(CosmeticSlot var0) {
+    private static void onSlotSaved(CosmeticSlot slot) {
         return;
     }
 

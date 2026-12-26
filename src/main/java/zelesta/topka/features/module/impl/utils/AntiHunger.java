@@ -33,10 +33,10 @@ public class AntiHunger extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (mc.player != null && mc.world != null && var1.isSend() && !mc.player.isGliding() && !mc.player.hasVehicle()) {
-            if (var1.getPacket() instanceof PlayerMoveC2SPacket playermovec2spacket && this.ground.getValue()) {
-                if (playermovec2spacket.isOnGround()) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (mc.player != null && mc.world != null && packetEvent.isSend() && !mc.player.isGliding() && !mc.player.hasVehicle()) {
+            if (packetEvent.getPacket() instanceof PlayerMoveC2SPacket playerMoveC2SPacket && this.ground.getValue()) {
+                if (playerMoveC2SPacket.isOnGround()) {
                     return;
                 }
 
@@ -44,41 +44,41 @@ public class AntiHunger extends Module {
                     return;
                 }
 
-                Object object;
-                if (playermovec2spacket.changesPosition() && playermovec2spacket.changesLook()) {
-                    object = new Full(
-                        playermovec2spacket.getX(0.0),
-                        playermovec2spacket.getY(0.0),
-                        playermovec2spacket.getZ(0.0),
-                        playermovec2spacket.getYaw(0.0F),
-                        playermovec2spacket.getPitch(0.0F),
+                Object packet;
+                if (playerMoveC2SPacket.changesPosition() && playerMoveC2SPacket.changesLook()) {
+                    packet = new Full(
+                        playerMoveC2SPacket.getX(0.0),
+                        playerMoveC2SPacket.getY(0.0),
+                        playerMoveC2SPacket.getZ(0.0),
+                        playerMoveC2SPacket.getYaw(0.0F),
+                        playerMoveC2SPacket.getPitch(0.0F),
                         true,
-                        playermovec2spacket.horizontalCollision()
+                        playerMoveC2SPacket.horizontalCollision()
                     );
-                } else if (playermovec2spacket.changesPosition()) {
-                    object = new PositionAndOnGround(
-                        playermovec2spacket.getX(0.0),
-                        playermovec2spacket.getY(0.0),
-                        playermovec2spacket.getZ(0.0),
+                } else if (playerMoveC2SPacket.changesPosition()) {
+                    packet = new PositionAndOnGround(
+                        playerMoveC2SPacket.getX(0.0),
+                        playerMoveC2SPacket.getY(0.0),
+                        playerMoveC2SPacket.getZ(0.0),
                         true,
-                        playermovec2spacket.horizontalCollision()
+                        playerMoveC2SPacket.horizontalCollision()
                     );
-                } else if (playermovec2spacket.changesLook()) {
-                    object = new LookAndOnGround(
-                        playermovec2spacket.getYaw(0.0F), playermovec2spacket.getPitch(0.0F), true, playermovec2spacket.horizontalCollision()
+                } else if (playerMoveC2SPacket.changesLook()) {
+                    packet = new LookAndOnGround(
+                        playerMoveC2SPacket.getYaw(0.0F), playerMoveC2SPacket.getPitch(0.0F), true, playerMoveC2SPacket.horizontalCollision()
                     );
                 } else {
-                    object = new OnGroundOnly(true, playermovec2spacket.horizontalCollision());
+                    packet = new OnGroundOnly(true, playerMoveC2SPacket.horizontalCollision());
                 }
 
-                var1.setPacket((Packet<?>)object);
+                packetEvent.setPacket((Packet<?>)packet);
                 return;
             }
 
-            if (var1.getPacket() instanceof ClientCommandC2SPacket clientcommandc2spacket
+            if (packetEvent.getPacket() instanceof ClientCommandC2SPacket clientCommandC2SPacket
                 && this.sprint.getValue()
-                && (clientcommandc2spacket.getMode() == Mode.START_SPRINTING || clientcommandc2spacket.getMode() == Mode.STOP_SPRINTING)) {
-                var1.cancel();
+                && (clientCommandC2SPacket.getMode() == Mode.START_SPRINTING || clientCommandC2SPacket.getMode() == Mode.STOP_SPRINTING)) {
+                packetEvent.cancel();
             }
         }
     }

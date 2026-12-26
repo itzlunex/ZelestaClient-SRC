@@ -27,10 +27,10 @@ public abstract class StatusEffectFogModifierMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onShouldApply(@Nullable CameraSubmersionType var1, Entity var2, CallbackInfoReturnable<Boolean> var3) {
-        RegistryEntry registryentry = this.getStatusEffect();
-        if ((registryentry.equals(StatusEffects.BLINDNESS) || registryentry.equals(StatusEffects.DARKNESS)) && Removals.hides("Blindness and darkness")) {
-            var3.setReturnValue(false);
+    private void onShouldApply(@Nullable CameraSubmersionType cameraSubmersionType, Entity entity, CallbackInfoReturnable<Boolean> cir) {
+        RegistryEntry statusEffect = this.getStatusEffect();
+        if ((statusEffect.equals(StatusEffects.BLINDNESS) || statusEffect.equals(StatusEffects.DARKNESS)) && Removals.hides("Blindness and darkness")) {
+            cir.setReturnValue(false);
         }
     }
 }

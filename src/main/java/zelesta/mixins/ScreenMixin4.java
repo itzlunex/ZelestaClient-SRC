@@ -36,7 +36,7 @@ public abstract class ScreenMixin4 {
         at = {@At("HEAD")},
         require = 0
     )
-    private void zelesta$screenScaleHead(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$screenScaleHead(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         this.zelesta$scaled = false;
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null
@@ -44,16 +44,16 @@ public abstract class ScreenMixin4 {
             && (Object)this instanceof HandledScreen
             && animations.isEnabled()
             && animations.inventory.getValue()) {
-            HandledScreenAccessor HandledScreenAccessor = (HandledScreenAccessor)(Object)this;
-            float f = (float)HandledScreenAccessor.getScreenX() + (float)HandledScreenAccessor.getBackgroundWidth() / 2.0F;
-            float f1 = (float)HandledScreenAccessor.getScreenY() + (float)HandledScreenAccessor.getBackgroundHeight() / 2.0F;
+            HandledScreenAccessor handledScreenAccessor = (HandledScreenAccessor)(Object)this;
+            float f = (float)handledScreenAccessor.getScreenX() + (float)handledScreenAccessor.getBackgroundWidth() / 2.0F;
+            float f1 = (float)handledScreenAccessor.getScreenY() + (float)handledScreenAccessor.getBackgroundHeight() / 2.0F;
             PanelTransform.setCenter(f, f1);
-            float f2 = PanelTransform.scale();
-            float f3 = PanelTransform.slideY();
-            var1.getMatrices().pushMatrix();
-            var1.getMatrices().translate(f, f1 + f3);
-            var1.getMatrices().scale(f2, f2);
-            var1.getMatrices().translate(-f, -f1);
+            float scale = PanelTransform.scale();
+            float slideY = PanelTransform.slideY();
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(f, f1 + slideY);
+            context.getMatrices().scale(scale, scale);
+            context.getMatrices().translate(-f, -f1);
             this.zelesta$scaled = true;
             this.zelesta$rideWidgets();
         } else {
@@ -66,10 +66,10 @@ public abstract class ScreenMixin4 {
         at = {@At("TAIL")},
         require = 0
     )
-    private void zelesta$screenScaleTail(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$screenScaleTail(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if (this.zelesta$scaled) {
             this.zelesta$scaled = false;
-            var1.getMatrices().popMatrix();
+            context.getMatrices().popMatrix();
             this.zelesta$restoreWidgets();
         }
     }
@@ -80,14 +80,14 @@ public abstract class ScreenMixin4 {
         cancellable = true,
         require = 0
     )
-    private void zelesta$skipBlur(DrawContext var1, CallbackInfo var2) {
+    private void zelesta$skipBlur(DrawContext context, CallbackInfo ci) {
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null
             && MinecraftClient.getInstance().world != null
             && (Object)this instanceof HandledScreen
             && animations.isEnabled()
             && animations.inventory.getValue()) {
-            var2.cancel();
+            ci.cancel();
         }
     }
 
@@ -97,14 +97,14 @@ public abstract class ScreenMixin4 {
         cancellable = true,
         require = 0
     )
-    private void zelesta$skipVanillaDim(DrawContext var1, int var2, int var3, int var4, int var5, CallbackInfo var6) {
+    private void zelesta$skipVanillaDim(DrawContext context, int var2, int var3, int var4, int var5, CallbackInfo ci) {
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null
             && MinecraftClient.getInstance().world != null
             && (Object)this instanceof HandledScreen
             && animations.isEnabled()
             && animations.inventory.getValue()) {
-            var6.cancel();
+            ci.cancel();
         }
     }
 
@@ -112,14 +112,14 @@ public abstract class ScreenMixin4 {
     private void zelesta$rideWidgets() {
         for (Element element : this.children()) {
             if (element instanceof ClickableWidget) {
-                ClickableWidget clickablewidget = (ClickableWidget)element;
-                float[] afloat = zelesta$BASE_POS.computeIfAbsent(
-                    clickablewidget, var0 -> new float[]{(float)var0.getX(), (float)var0.getY(), 0.0F}
+                ClickableWidget clickableWidget = (ClickableWidget)element;
+                float[] ifAbsent = zelesta$BASE_POS.computeIfAbsent(
+                    clickableWidget, clickableWidget2 -> new float[]{(float)clickableWidget2.getX(), (float)clickableWidget2.getY(), 0.0F}
                 );
-                if (afloat[2] == 0.0F) {
-                    afloat[2] = 1.0F;
-                    float[] afloat1 = PanelTransform.transform(afloat[0], afloat[1]);
-                    clickablewidget.setPosition(Math.round(afloat1[0]), Math.round(afloat1[1]));
+                if (ifAbsent[2] == 0.0F) {
+                    ifAbsent[2] = 1.0F;
+                    float[] afloat1 = PanelTransform.transform(ifAbsent[0], ifAbsent[1]);
+                    clickableWidget.setPosition(Math.round(afloat1[0]), Math.round(afloat1[1]));
                 }
             }
         }
@@ -129,10 +129,10 @@ public abstract class ScreenMixin4 {
     private void zelesta$restoreWidgets() {
         for (Element element : this.children()) {
             if (element instanceof ClickableWidget) {
-                ClickableWidget clickablewidget = (ClickableWidget)element;
-                float[] afloat = zelesta$BASE_POS.get(clickablewidget);
+                ClickableWidget clickableWidget = (ClickableWidget)element;
+                float[] afloat = zelesta$BASE_POS.get(clickableWidget);
                 if (afloat != null && afloat[2] != 0.0F) {
-                    clickablewidget.setPosition(Math.round(afloat[0]), Math.round(afloat[1]));
+                    clickableWidget.setPosition(Math.round(afloat[0]), Math.round(afloat[1]));
                     afloat[2] = 0.0F;
                 }
             }

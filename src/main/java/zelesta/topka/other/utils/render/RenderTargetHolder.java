@@ -23,8 +23,8 @@ public final class RenderTargetHolder implements AutoCloseable {
     private int width;
     private int height;
 
-    private RenderTargetHolder(String var1, boolean var2, boolean var3) {
-        this.text = var1;
+    private RenderTargetHolder(String text, boolean var2, boolean var3) {
+        this.text = text;
         this.flag = var2;
         this.flag2 = var3;
     }
@@ -61,19 +61,19 @@ public final class RenderTargetHolder implements AutoCloseable {
         return this.view;
     }
 
-    public static RenderTargetHolder ensure(RenderTargetHolder var0, String var1, int var2, int var3, boolean var4, boolean var5) {
-        RenderTargetHolder rendertargetholder = var0 == null ? new RenderTargetHolder(var1, var4, var5) : var0;
-        int i = Math.max(1, var2);
-        int j = Math.max(1, var3);
-        if (rendertargetholder.texture == null || rendertargetholder.width != i || rendertargetholder.height != j) {
-            rendertargetholder.priv_pay(i, j);
+    public static RenderTargetHolder ensure(RenderTargetHolder renderTargetHolder, String text, int textureWidth, int textureHeight, boolean var4, boolean var5) {
+        RenderTargetHolder renderTargetHolder2 = renderTargetHolder == null ? new RenderTargetHolder(text, var4, var5) : renderTargetHolder;
+        int textureWidth2 = Math.max(1, textureWidth);
+        int textureHeight2 = Math.max(1, textureHeight);
+        if (renderTargetHolder2.texture == null || renderTargetHolder2.width != textureWidth2 || renderTargetHolder2.height != textureHeight2) {
+            renderTargetHolder2.resize(textureWidth2, textureHeight2);
         }
 
-        return rendertargetholder;
+        return renderTargetHolder2;
     }
 
-    public static RenderTargetHolder ensure(RenderTargetHolder var0, String var1, int var2, int var3, boolean var4) {
-        return ensure(var0, var1, var2, var3, var4, false);
+    public static RenderTargetHolder ensure(RenderTargetHolder renderTargetHolder, String text, int textureWidth, int textureHeight, boolean var4) {
+        return ensure(renderTargetHolder, text, textureWidth, textureHeight, var4, false);
     }
 
     public static GpuSampler linear() {
@@ -108,38 +108,38 @@ public final class RenderTargetHolder implements AutoCloseable {
         return this.depthAttachment;
     }
 
-    private void priv_pay(int var1, int var2) {
+    private void resize(int textureWidth, int textureWidth2) {
         this.close();
         GpuInfo.logOnce();
-        this.width = GpuInfo.clampTextureSize(var1);
-        this.height = GpuInfo.clampTextureSize(var2);
-        GpuDevice gpudevice = RenderSystem.getDevice();
+        this.width = GpuInfo.clampTextureSize(textureWidth);
+        this.height = GpuInfo.clampTextureSize(textureWidth2);
+        GpuDevice device = RenderSystem.getDevice();
         byte b0 = 15;
-        boolean flagx = this.flag && GpuInfo.supportsHdrTargets();
-        floatRequested = flagx;
+        boolean floatRequested2 = this.flag && GpuInfo.supportsHdrTargets();
+        floatRequested = floatRequested2;
 
         try {
-            this.texture = gpudevice.createTexture(() -> "zelesta " + this.text, b0, TextureFormat.RGBA8, this.width, this.height, 1, 1);
-            this.view = gpudevice.createTextureView(this.texture);
-        } catch (RuntimeException var10) {
-            if (!flagx) {
-                throw var10;
+            this.texture = device.createTexture(() -> "zelesta " + this.text, b0, TextureFormat.RGBA8, this.width, this.height, 1, 1);
+            this.view = device.createTextureView(this.texture);
+        } catch (RuntimeException runtimeException) {
+            if (!floatRequested2) {
+                throw runtimeException;
             }
 
             this.close();
-            this.width = GpuInfo.clampTextureSize(var1);
-            this.height = GpuInfo.clampTextureSize(var2);
-            GpuInfo.disableHdrTargets(var10.getMessage());
+            this.width = GpuInfo.clampTextureSize(textureWidth);
+            this.height = GpuInfo.clampTextureSize(textureWidth2);
+            GpuInfo.disableHdrTargets(runtimeException.getMessage());
             floatRequested = false;
-            this.texture = gpudevice.createTexture(() -> "zelesta " + this.text, b0, TextureFormat.RGBA8, this.width, this.height, 1, 1);
-            this.view = gpudevice.createTextureView(this.texture);
+            this.texture = device.createTexture(() -> "zelesta " + this.text, b0, TextureFormat.RGBA8, this.width, this.height, 1, 1);
+            this.view = device.createTextureView(this.texture);
         } finally {
             floatRequested = false;
         }
 
         if (this.flag2) {
-            this.depthAttachment = gpudevice.createTexture(() -> "zelesta " + this.text + " depth", b0, TextureFormat.DEPTH32, this.width, this.height, 1, 1);
-            this.depthView = gpudevice.createTextureView(this.depthAttachment);
+            this.depthAttachment = device.createTexture(() -> "zelesta " + this.text + " depth", b0, TextureFormat.DEPTH32, this.width, this.height, 1, 1);
+            this.depthView = device.createTextureView(this.depthAttachment);
         }
     }
 }

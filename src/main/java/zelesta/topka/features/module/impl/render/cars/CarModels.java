@@ -13,7 +13,7 @@ public final class CarModels {
     private CarModels() {
     }
 
-    public static Identifier id(String var0) {
-        return Identifier.of("client", var0);
+    public static Identifier id(String text) {
+        return Identifier.of("client", text);
     }
 }

@@ -29,28 +29,28 @@ public final class GlassTooltipsModule extends HudModule {
         return 58741;
     }
 
-    public void renderBackground(DrawContext var1, int var2, int var3, int var4, int var5, int var6) {
+    public void renderBackground(DrawContext context, int var2, int var3, int var4, int var5, int var6) {
         Backdrop.handleEvents();
-        var1.getMatrices().pushMatrix();
-        var1.getMatrices().translate(0.0F, 0.0F);
-        float f = (float)(var2 - 4);
-        float f1 = (float)(var3 - 4);
-        float f2 = (float)(var4 + 8);
-        float f3 = (float)(var5 + 8);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(0.0F, 0.0F);
+        float x = (float)(var2 - 4);
+        float y = (float)(var3 - 4);
+        float width = (float)(var4 + 8);
+        float height = (float)(var5 + 8);
         Corners corners = Corners.themed(7.0F);
-        GlassMaterial glassmaterial = Paint.glass().copy();
-        glassmaterial.tint = Gradient.solid(-938471402);
-        glassmaterial.refraction = 4.0F;
-        glassmaterial.bevel = 5.0F;
-        HudDraw.shadow(var1, f, f1 + 2.0F, f2, f3, corners, new Shadow(1610612736, 8.0F, 0.0F, 0.0F, 3.0F), 1.0F);
-        ShapeBatch.renderPreparedDraws(var1, f, f1, f2, f3, corners, glassmaterial, 1.0F);
+        GlassMaterial glass = Paint.glass().copy();
+        glass.tint = Gradient.solid(-938471402);
+        glass.refraction = 4.0F;
+        glass.bevel = 5.0F;
+        HudDraw.shadow(context, x, y + 2.0F, width, height, corners, new Shadow(1610612736, 8.0F, 0.0F, 0.0F, 3.0F), 1.0F);
+        ShapeBatch.renderPreparedDraws(context, x, y, width, height, corners, glass, 1.0F);
         if (this.accentLine.isOn()) {
-            int i = Paint.accent();
+            int accent = Paint.accent();
             HudDraw.border(
-                var1, f, f1, f2, f3, corners, 0.8F, Gradient.linear(90.0F, HudColors.withAlpha(i, 192), HudColors.withAlpha(Paint.accent2(), 64)), 1.0F
+                context, x, y, width, height, corners, 0.8F, Gradient.linear(90.0F, HudColors.withAlpha(accent, 192), HudColors.withAlpha(Paint.accent2(), 64)), 1.0F
             );
         }
 
-        var1.getMatrices().popMatrix();
+        context.getMatrices().popMatrix();
     }
 }

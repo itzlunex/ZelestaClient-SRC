@@ -29,8 +29,8 @@ public class BlockListSetting extends Setting<List<String>> implements RegistryL
     private static final Map<String, Integer> MAP_2 = new HashMap<>();
 
     @Override
-    public boolean addId(String var1) {
-        String s = normalize(var1);
+    public boolean addId(String id) {
+        String s = normalize(id);
         if (s != null && !this.getValue().contains(s)) {
             this.getValue().add(s);
             return true;
@@ -50,78 +50,78 @@ public class BlockListSetting extends Setting<List<String>> implements RegistryL
     }
 
     @Override
-    public boolean containsId(String var1) {
-        String s = normalize(var1);
+    public boolean containsId(String id) {
+        String s = normalize(id);
         return s != null && this.getValue().contains(s);
     }
 
-    public BlockListSetting(Module var1, String var2) {
-        super(var1, var2, new ArrayList<>());
+    public BlockListSetting(Module parent, String name) {
+        super(parent, name, new ArrayList<>());
     }
 
     @Override
-    public void remove(String var1) {
-        this.getValue().remove(var1);
+    public void remove(String id) {
+        this.getValue().remove(id);
     }
 
     @Override
-    public List<String> search(String var1) {
+    public List<String> search(String text) {
         if (list == null) {
-            priv_fcg();
+            loadEntries();
         }
 
-        String s = var1 == null ? "" : var1.trim().toLowerCase();
-        if (s.isEmpty()) {
+        String text2 = text == null ? "" : text.trim().toLowerCase();
+        if (text2.isEmpty()) {
             return list;
         } else {
-            ArrayList arraylist = new ArrayList();
+            ArrayList list2 = new ArrayList();
 
             for (int i = 0; i < list.size(); i++) {
-                if (texts[i].contains(s)) {
-                    arraylist.add(list.get(i));
+                if (texts[i].contains(text2)) {
+                    list2.add(list.get(i));
                 }
             }
 
-            return arraylist;
+            return list2;
         }
     }
 
     @Override
-    public String displayName(String var1) {
-        return MAP.computeIfAbsent(var1, BlockListSetting::priv_pcg);
+    public String displayName(String id) {
+        return MAP.computeIfAbsent(id, BlockListSetting::displayNameOf);
     }
 
-    public static String normalize(String var0) {
-        if (var0 == null) {
+    public static String normalize(String id) {
+        if (id == null) {
             return null;
         } else {
-            String s = var0.trim().toLowerCase();
-            if (s.isEmpty()) {
+            String id2 = id.trim().toLowerCase();
+            if (id2.isEmpty()) {
                 return null;
             } else {
-                if (!s.contains(":")) {
-                    s = "minecraft:" + s;
+                if (!id2.contains(":")) {
+                    id2 = "minecraft:" + id2;
                 }
 
-                Identifier identifier = Identifier.tryParse(s);
-                return identifier != null && Registries.BLOCK.containsId(identifier) ? s : null;
+                Identifier id3 = Identifier.tryParse(id2);
+                return id3 != null && Registries.BLOCK.containsId(id3) ? id2 : null;
             }
         }
     }
 
-    public static String shortName(String var0) {
-        int i = var0.indexOf(58);
-        return i >= 0 ? var0.substring(i + 1) : var0;
+    public static String shortName(String text) {
+        int index = text.indexOf(58);
+        return index >= 0 ? text.substring(index + 1) : text;
     }
 
     @Override
-    public void setInput(String var1) {
-        this.input = var1 == null ? "" : var1;
+    public void setInput(String input) {
+        this.input = input == null ? "" : input;
     }
 
     @Override
-    public void setPickerOpen(boolean var1) {
-        this.pickerOpen = var1;
+    public void setPickerOpen(boolean pickerOpen) {
+        this.pickerOpen = pickerOpen;
     }
 
     @Override
@@ -140,8 +140,8 @@ public class BlockListSetting extends Setting<List<String>> implements RegistryL
     }
 
     @Override
-    public int swatchColor(String var1) {
-        return MAP_2.computeIfAbsent(var1, BlockListSetting::priv_wcg);
+    public int swatchColor(String id) {
+        return MAP_2.computeIfAbsent(id, BlockListSetting::colorOf);
     }
 
     @Override
@@ -149,38 +149,38 @@ public class BlockListSetting extends Setting<List<String>> implements RegistryL
         return this.pickerAnim;
     }
 
-    public BlockListSetting setVisible(Supplier<Boolean> var1) {
-        return (BlockListSetting)super.setVisible(var1);
+    public BlockListSetting setVisible(Supplier<Boolean> visible) {
+        return (BlockListSetting)super.setVisible(visible);
     }
 
     public static List<String> allIds() {
         if (list == null) {
-            priv_fcg();
+            loadEntries();
         }
 
         return list;
     }
 
-    private static String priv_pcg(String var0) {
-        Identifier identifier = Identifier.tryParse(var0);
-        if (identifier != null) {
-            Optional optional = Registries.BLOCK.getOptionalValue(identifier);
-            if (optional.isPresent()) {
-                return ((Block)optional.get()).getName().getString();
+    private static String displayNameOf(String text) {
+        Identifier id = Identifier.tryParse(text);
+        if (id != null) {
+            Optional optionalValue = Registries.BLOCK.getOptionalValue(id);
+            if (optionalValue.isPresent()) {
+                return ((Block)optionalValue.get()).getName().getString();
             }
         }
 
-        return shortName(var0);
+        return shortName(text);
     }
 
-    private static int priv_wcg(String var0) {
-        Identifier identifier = Identifier.tryParse(var0);
-        if (identifier != null) {
-            Optional optional = Registries.BLOCK.getOptionalValue(identifier);
-            if (optional.isPresent()) {
-                int i = ((Block)optional.get()).getDefaultMapColor().color;
-                if (i != 0) {
-                    return 0xFF000000 | i & 16777215;
+    private static int colorOf(String text) {
+        Identifier id = Identifier.tryParse(text);
+        if (id != null) {
+            Optional optionalValue = Registries.BLOCK.getOptionalValue(id);
+            if (optionalValue.isPresent()) {
+                int color = ((Block)optionalValue.get()).getDefaultMapColor().color;
+                if (color != 0) {
+                    return 0xFF000000 | color & 16777215;
                 }
             }
         }
@@ -188,62 +188,62 @@ public class BlockListSetting extends Setting<List<String>> implements RegistryL
         return -11184811;
     }
 
-    private static void priv_fcg() {
-        ArrayList<String> arraylist = new ArrayList<>();
+    private static void loadEntries() {
+        ArrayList<String> list2 = new ArrayList<>();
 
         try {
-            for (Identifier identifier : Registries.BLOCK.getIds()) {
-                arraylist.add(identifier.toString());
+            for (Identifier id : Registries.BLOCK.getIds()) {
+                list2.add(id.toString());
             }
-        } catch (Exception var9) {
+        } catch (Exception exception) {
         }
 
-        arraylist.sort(String::compareTo);
-        String[] astring = new String[arraylist.size()];
+        list2.sort(String::compareTo);
+        String[] texts2 = new String[list2.size()];
 
-        for (int j = 0; j < arraylist.size(); j++) {
-            String s = arraylist.get(j);
+        for (int j = 0; j < list2.size(); j++) {
+            String s = list2.get(j);
 
             String s1;
             try {
-                s1 = priv_pcg(s);
-            } catch (Exception var8) {
+                s1 = displayNameOf(s);
+            } catch (Exception exception) {
                 s1 = shortName(s);
             }
 
             int i;
             try {
-                i = priv_wcg(s);
-            } catch (Exception var7) {
+                i = colorOf(s);
+            } catch (Exception exception) {
                 i = -11184811;
             }
 
             MAP.put(s, s1);
             MAP_2.put(s, i);
             String s2 = shortName(s);
-            astring[j] = (s2 + " " + s1 + " " + s).toLowerCase();
+            texts2[j] = (s2 + " " + s1 + " " + s).toLowerCase();
         }
 
-        texts = astring;
-        list = arraylist;
+        texts = texts2;
+        list = list2;
     }
 
     public Set<Block> resolveBlocks() {
-        HashSet hashset = new HashSet();
+        HashSet set = new HashSet();
 
         for (String s : this.getValue()) {
-            Identifier identifier = Identifier.tryParse(s);
-            if (identifier != null) {
-                Registries.BLOCK.getOptionalValue(identifier).ifPresent(hashset::add);
+            Identifier id = Identifier.tryParse(s);
+            if (id != null) {
+                Registries.BLOCK.getOptionalValue(id).ifPresent(set::add);
             }
         }
 
-        return hashset;
+        return set;
     }
 
     @Override
-    public boolean toggle(String var1) {
-        String s = normalize(var1);
+    public boolean toggle(String id) {
+        String s = normalize(id);
         if (s == null) {
             return false;
         } else if (this.getValue().contains(s)) {

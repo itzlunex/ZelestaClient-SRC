@@ -15,19 +15,19 @@ public abstract class Command {
         return this.name;
     }
 
-    public Command(String var1, String var2, String var3) {
-        this.name = var1;
-        this.usage = var2;
-        this.description = var3;
+    public Command(String name, String usage, String description) {
+        this.name = name;
+        this.usage = usage;
+        this.description = description;
     }
 
-    public abstract void execute(String[] var1);
+    public abstract void execute(String[] texts);
 
     public String getDescription() {
         return this.description;
     }
 
-    public List<String> getSuggestions(String var1) {
+    public List<String> getSuggestions(String text) {
         return Collections.emptyList();
     }
 

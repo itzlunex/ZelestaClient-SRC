@@ -22,17 +22,17 @@ public class PacketEvent extends CancellableEvent {
         return this.type;
     }
 
-    public void setPacket(Packet<?> var1) {
-        this.packet = var1;
+    public void setPacket(Packet<?> packet) {
+        this.packet = packet;
     }
 
-    public void setType(PacketEvent.Mode_hf var1) {
-        this.type = var1;
+    public void setType(PacketEvent.Mode_hf type) {
+        this.type = type;
     }
 
-    public PacketEvent(Packet<?> var1, PacketEvent.Mode_hf var2) {
-        this.packet = var1;
-        this.type = var2;
+    public PacketEvent(Packet<?> packet, PacketEvent.Mode_hf type) {
+        this.packet = packet;
+        this.type = type;
     }
 
     @Environment(EnvType.CLIENT)

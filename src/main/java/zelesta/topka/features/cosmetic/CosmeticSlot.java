@@ -14,7 +14,7 @@ public enum CosmeticSlot {
 
     public final String displayName;
 
-    private CosmeticSlot(String var3) {
-        this.displayName = var3;
+    private CosmeticSlot(String displayName) {
+        this.displayName = displayName;
     }
 }

@@ -61,16 +61,16 @@ import zelesta.topka.other.manager.event_impl.WorldLoadEvent;
 @Environment(EnvType.CLIENT)
 public class FakePlayer extends Module {
     public static OtherClientPlayerEntity fakePlayer;
-    private int intValue = 0;
-    private long longValue = 0L;
+    private int intValue127 = 0;
+    private long lastTime69 = 0L;
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null && fakePlayer != null) {
             fakePlayer.setMainArm(mc.player.getMainArm());
-            if (this.intValue > 0) {
-                this.intValue--;
-                if (this.intValue % 20 == 0) {
+            if (this.intValue127 > 0) {
+                this.intValue127--;
+                if (this.intValue127 % 20 == 0) {
                     fakePlayer.setHealth(Math.min(fakePlayer.getHealth() + 1.0F, 20.0F));
                 }
             }
@@ -78,27 +78,27 @@ public class FakePlayer extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (mc.player != null && mc.world != null && fakePlayer != null) {
-            if (!var1.isSend() && var1.getPacket() instanceof ExplosionS2CPacket explosions2cpacket) {
+            if (!packetEvent.isSend() && packetEvent.getPacket() instanceof ExplosionS2CPacket explosionS2CPacket) {
                 mc.execute(() -> {
                     if (fakePlayer != null) {
-                        this.priv_bbmt(explosions2cpacket);
+                        this.handleExplosion(explosionS2CPacket);
                     }
                 });
-            } else if (var1.isSend()
-                && var1.getPacket() instanceof PlayerInteractEntityC2SPacket playerinteractentityc2spacket
-                && ((PlayerInteractEntityC2SPacketAccessor)playerinteractentityc2spacket).getEntityId() == fakePlayer.getId()) {
-                var1.cancel();
-                playerinteractentityc2spacket.handle(new Handler() {
-                    public void interactAt(Hand var1, Vec3d var2) {
+            } else if (packetEvent.isSend()
+                && packetEvent.getPacket() instanceof PlayerInteractEntityC2SPacket playerInteractEntityC2SPacket
+                && ((PlayerInteractEntityC2SPacketAccessor)playerInteractEntityC2SPacket).getEntityId() == fakePlayer.getId()) {
+                packetEvent.cancel();
+                playerInteractEntityC2SPacket.handle(new Handler() {
+                    public void interactAt(Hand hand, Vec3d vec) {
                     }
 
                     public void attack() {
-                        FakePlayer.this.priv_wmt();
+                        FakePlayer.this.handleAttack();
                     }
 
-                    public void interact(Hand var1) {
+                    public void interact(Hand hand) {
                     }
                 });
             }
@@ -106,38 +106,38 @@ public class FakePlayer extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         if (fakePlayer != null) {
             fakePlayer = null;
         }
 
-        this.intValue = 0;
+        this.intValue127 = 0;
     }
 
-    private float priv_lmt(PlayerEntity var1, LivingEntity var2, float var3, boolean var4) {
-        ItemStack itemstack = var1.getMainHandStack();
-        double d0 = var1.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
-        float f = (float)(d0 * (double)(0.2F + var3 * var3 * 0.8F));
+    private float calculateDamage(PlayerEntity player, LivingEntity fakePlayer, float attackCooldownProgress, boolean var4) {
+        ItemStack mainHandStack = player.getMainHandStack();
+        double attributeValue = player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
+        float f = (float)(attributeValue * (double)(0.2F + attackCooldownProgress * attackCooldownProgress * 0.8F));
         if (var4) {
             f *= 1.5F;
         }
 
-        DynamicRegistryManager dynamicregistrymanager = var1.getEntityWorld().getRegistryManager();
-        var registry = dynamicregistrymanager.getOrThrow(RegistryKeys.ENCHANTMENT);
-        int i = registry.getEntry(Enchantments.SHARPNESS.getValue()).<Integer>map(var1x -> EnchantmentHelper.getLevel(var1x, itemstack)).orElse(0);
+        DynamicRegistryManager registryManager = player.getEntityWorld().getRegistryManager();
+        var orThrow = registryManager.getOrThrow(RegistryKeys.ENCHANTMENT);
+        int i = orThrow.getEntry(Enchantments.SHARPNESS.getValue()).<Integer>map(reference -> EnchantmentHelper.getLevel(reference, mainHandStack)).orElse(0);
         if (i > 0) {
             float f1 = 0.5F + 0.5F * (float)i;
             f += f1;
         }
 
-        int j = registry.getEntry(Enchantments.SMITE.getValue()).<Integer>map(var1x -> EnchantmentHelper.getLevel(var1x, itemstack)).orElse(0);
-        if (j > 0 && this.priv_mmt(var2)) {
+        int j = orThrow.getEntry(Enchantments.SMITE.getValue()).<Integer>map(reference -> EnchantmentHelper.getLevel(reference, mainHandStack)).orElse(0);
+        if (j > 0 && this.isUndead(fakePlayer)) {
             float f2 = 2.5F * (float)j;
             f += f2;
         }
 
-        int k = registry.getEntry(Enchantments.BANE_OF_ARTHROPODS.getValue()).<Integer>map(var1x -> EnchantmentHelper.getLevel(var1x, itemstack)).orElse(0);
-        if (k > 0 && this.priv_nmt(var2)) {
+        int k = orThrow.getEntry(Enchantments.BANE_OF_ARTHROPODS.getValue()).<Integer>map(reference -> EnchantmentHelper.getLevel(reference, mainHandStack)).orElse(0);
+        if (k > 0 && this.isArthropod(fakePlayer)) {
             float f3 = 2.5F * (float)k;
             f += f3;
         }
@@ -145,65 +145,65 @@ public class FakePlayer extends Module {
         return f;
     }
 
-    private void priv_ymt(OtherClientPlayerEntity var1, float var2) {
-        float f = var1.getAbsorptionAmount();
-        if (f > 0.0F) {
-            float f1 = Math.min(f, var2);
-            var1.setAbsorptionAmount(f - f1);
-            var2 -= f1;
+    private void applyDamage(OtherClientPlayerEntity fakePlayer, float damage) {
+        float absorptionAmount = fakePlayer.getAbsorptionAmount();
+        if (absorptionAmount > 0.0F) {
+            float f1 = Math.min(absorptionAmount, damage);
+            fakePlayer.setAbsorptionAmount(absorptionAmount - f1);
+            damage -= f1;
         }
 
-        if (var2 > 0.0F) {
-            float f3 = var1.getHealth();
-            float f2 = Math.max(var1.getHealth() - var2, 0.5F);
-            var1.setHealth(f2);
+        if (damage > 0.0F) {
+            float health = fakePlayer.getHealth();
+            float f2 = Math.max(fakePlayer.getHealth() - damage, 0.5F);
+            fakePlayer.setHealth(f2);
         }
 
-        var1.hurtTime = 10;
-        var1.timeUntilRegen = 10;
-        if (var1.getHealth() <= 1.0F && var1.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) {
-            this.priv_aamt(var1);
+        fakePlayer.hurtTime = 10;
+        fakePlayer.timeUntilRegen = 10;
+        if (fakePlayer.getHealth() <= 1.0F && fakePlayer.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) {
+            this.popTotem(fakePlayer);
         }
     }
 
-    private void priv_aamt(OtherClientPlayerEntity var1) {
+    private void popTotem(OtherClientPlayerEntity entity) {
         mc.player.playSound(SoundEvents.ITEM_TOTEM_USE, 1.0F, 1.0F);
-        TotemPop totempop = Client.get().moduleManager().get(TotemPop.class);
-        if (totempop != null) {
-            totempop.spawnGhost(var1);
+        TotemPop totemPop = Client.get().moduleManager().get(TotemPop.class);
+        if (totemPop != null) {
+            totemPop.spawnGhost(entity);
         }
 
-        mc.particleManager.addEmitter(var1, ParticleTypes.TOTEM_OF_UNDYING, 30);
-        var1.clearStatusEffects();
-        var1.setHealth(4.0F);
-        var1.setAbsorptionAmount(12.0F);
-        var1.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 900, 1));
-        var1.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 100, 1));
-        this.intValue = 1400;
+        mc.particleManager.addEmitter(entity, ParticleTypes.TOTEM_OF_UNDYING, 30);
+        entity.clearStatusEffects();
+        entity.setHealth(4.0F);
+        entity.setAbsorptionAmount(12.0F);
+        entity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 900, 1));
+        entity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 100, 1));
+        this.intValue127 = 1400;
     }
 
-    private void priv_bbmt(ExplosionS2CPacket var1) {
-        Vec3d vec3d = var1.center();
-        double d0 = fakePlayer.getEntityPos().distanceTo(vec3d);
-        if (!(d0 > 11.0)) {
-            float f = (float)((1.0 - d0 / 11.0) * 12.0);
-            this.priv_ymt(fakePlayer, f);
+    private void handleExplosion(ExplosionS2CPacket explosionS2CPacket) {
+        Vec3d vec = explosionS2CPacket.center();
+        double distance = fakePlayer.getEntityPos().distanceTo(vec);
+        if (!(distance > 11.0)) {
+            float damage = (float)((1.0 - distance / 11.0) * 12.0);
+            this.applyDamage(fakePlayer, damage);
             mc.player.playSound((SoundEvent)SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 0.7F, 1.0F);
         }
     }
 
-    private boolean priv_mmt(Entity var1) {
-        return var1 instanceof ZombieEntity
-            || var1 instanceof SkeletonEntity
-            || var1 instanceof WitherSkeletonEntity
-            || var1 instanceof WitherEntity
-            || var1 instanceof ZoglinEntity
-            || var1 instanceof ZombieHorseEntity
-            || var1 instanceof ZombieVillagerEntity
-            || var1 instanceof HuskEntity
-            || var1 instanceof StrayEntity
-            || var1 instanceof DrownedEntity
-            || var1 instanceof PhantomEntity;
+    private boolean isUndead(Entity fakePlayer) {
+        return fakePlayer instanceof ZombieEntity
+            || fakePlayer instanceof SkeletonEntity
+            || fakePlayer instanceof WitherSkeletonEntity
+            || fakePlayer instanceof WitherEntity
+            || fakePlayer instanceof ZoglinEntity
+            || fakePlayer instanceof ZombieHorseEntity
+            || fakePlayer instanceof ZombieVillagerEntity
+            || fakePlayer instanceof HuskEntity
+            || fakePlayer instanceof StrayEntity
+            || fakePlayer instanceof DrownedEntity
+            || fakePlayer instanceof PhantomEntity;
     }
 
     public void onToggled(boolean var1) {
@@ -214,8 +214,8 @@ public class FakePlayer extends Module {
                     fakePlayer = null;
                 }
             } else {
-                GameProfile gameprofile = new GameProfile(UUID.fromString("32d0a964-137a-2c03-7cc9-df6700000000"), "zelesta");
-                fakePlayer = new OtherClientPlayerEntity(mc.world, gameprofile);
+                GameProfile gameProfile = new GameProfile(UUID.fromString("32d0a964-137a-2c03-7cc9-df6700000000"), "zelesta");
+                fakePlayer = new OtherClientPlayerEntity(mc.world, gameProfile);
                 fakePlayer.refreshPositionAndAngles(
                     mc.player.getX(),
                     mc.player.getY(),
@@ -232,26 +232,26 @@ public class FakePlayer extends Module {
         }
     }
 
-    private boolean priv_nmt(Entity var1) {
-        return var1 instanceof SpiderEntity
-            || var1 instanceof CaveSpiderEntity
-            || var1 instanceof SilverfishEntity
-            || var1 instanceof EndermiteEntity
-            || var1 instanceof BeeEntity;
+    private boolean isArthropod(Entity fakePlayer) {
+        return fakePlayer instanceof SpiderEntity
+            || fakePlayer instanceof CaveSpiderEntity
+            || fakePlayer instanceof SilverfishEntity
+            || fakePlayer instanceof EndermiteEntity
+            || fakePlayer instanceof BeeEntity;
     }
 
-    private void priv_wmt() {
+    private void handleAttack() {
         if (!(mc.player.squaredDistanceTo(fakePlayer) > 36.0)) {
-            float f = mc.player.getAttackCooldownProgress(0.5F);
-            boolean flag = f > 0.9F && mc.player.isCriticalHit(fakePlayer);
-            float f1 = this.priv_lmt(mc.player, fakePlayer, f, flag);
-            long i = System.currentTimeMillis();
-            if (i - this.longValue >= 100L) {
+            float attackCooldownProgress = mc.player.getAttackCooldownProgress(0.5F);
+            boolean flag = attackCooldownProgress > 0.9F && mc.player.isCriticalHit(fakePlayer);
+            float damage = this.calculateDamage(mc.player, fakePlayer, attackCooldownProgress, flag);
+            long now = System.currentTimeMillis();
+            if (now - this.lastTime69 >= 100L) {
                 mc.player.playSound(flag ? SoundEvents.ENTITY_PLAYER_ATTACK_CRIT : SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.0F);
-                this.longValue = i;
+                this.lastTime69 = now;
             }
 
-            this.priv_ymt(fakePlayer, f1);
+            this.applyDamage(fakePlayer, damage);
         }
     }
 

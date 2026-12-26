@@ -31,9 +31,9 @@ public final class HudDragManager {
     private final HudDragManager.Inner_eg innerEg = new HudDragManager.Inner_eg();
     private final HudDragManager.Inner_eg innerEg2 = new HudDragManager.Inner_eg();
     private final Matrix4f matrix4f = new Matrix4f();
-    private float floatValue;
-    private float floatValue2;
-    private ItemPose itemPose;
+    private float width2;
+    private float height2;
+    private ItemPose target2;
     private HudDragManager.Data_bz dataBz;
 
     public void beginFrame(int var1, int var2, float var3) {
@@ -41,11 +41,11 @@ public final class HudDragManager {
         this.innerEg2.flag = false;
         this.innerEg.flag2 = false;
         this.innerEg2.flag2 = false;
-        this.itemPose = isEditing() ? ItemPose.active() : null;
-        if (this.itemPose != null) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            this.floatValue = (float)minecraftclient.getWindow().getWidth();
-            this.floatValue2 = (float)minecraftclient.getWindow().getHeight();
+        this.target2 = isEditing() ? ItemPose.active() : null;
+        if (this.target2 != null) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            this.width2 = (float)client.getWindow().getWidth();
+            this.height2 = (float)client.getWindow().getHeight();
             this.matrix4f.setPerspective(var3 * (float) (Math.PI / 180.0), (float)var1 / (float)var2, 0.05F, 100.0F);
         }
     }
@@ -58,28 +58,28 @@ public final class HudDragManager {
     }
 
     public void mouseMoved(double var1, double var3) {
-        HudDragManager.Data_bz huddragmanager$data_bz = this.dataBz;
-        if (huddragmanager$data_bz != null) {
-            if (isEditing() && huddragmanager$data_bz.target == ItemPose.active()) {
-                Vector4f vector4f = huddragmanager$data_bz.anchor;
-                Vector4f vector4f1 = huddragmanager$data_bz.xAxis;
-                Vector4f vector4f2 = huddragmanager$data_bz.yAxis;
-                double d0 = (double)(vector4f.x / vector4f.w) + 2.0 * (var1 - huddragmanager$data_bz.mouseX) / (double)huddragmanager$data_bz.width;
-                double d1 = (double)(vector4f.y / vector4f.w) - 2.0 * (var3 - huddragmanager$data_bz.mouseY) / (double)huddragmanager$data_bz.height;
-                double d2 = (double)vector4f1.x - d0 * (double)vector4f1.w;
-                double d3 = (double)vector4f2.x - d0 * (double)vector4f2.w;
-                double d4 = (double)vector4f1.y - d1 * (double)vector4f1.w;
-                double d5 = (double)vector4f2.y - d1 * (double)vector4f2.w;
+        HudDragManager.Data_bz data = this.dataBz;
+        if (data != null) {
+            if (isEditing() && data.target == ItemPose.active()) {
+                Vector4f anchor = data.anchor;
+                Vector4f xAxis = data.xAxis;
+                Vector4f yAxis = data.yAxis;
+                double d0 = (double)(anchor.x / anchor.w) + 2.0 * (var1 - data.mouseX) / (double)data.width;
+                double d1 = (double)(anchor.y / anchor.w) - 2.0 * (var3 - data.mouseY) / (double)data.height;
+                double d2 = (double)xAxis.x - d0 * (double)xAxis.w;
+                double d3 = (double)yAxis.x - d0 * (double)yAxis.w;
+                double d4 = (double)xAxis.y - d1 * (double)xAxis.w;
+                double d5 = (double)yAxis.y - d1 * (double)yAxis.w;
                 double d6 = d2 * d5 - d3 * d4;
                 if (Double.isFinite(d6) && !(Math.abs(d6) < 1.0E-6)) {
-                    double d7 = d0 * (double)vector4f.w - (double)vector4f.x;
-                    double d8 = d1 * (double)vector4f.w - (double)vector4f.y;
-                    NumberSetting numbersetting = huddragmanager$data_bz.target.poseX(huddragmanager$data_bz.arm);
-                    NumberSetting numbersetting1 = huddragmanager$data_bz.target.poseY(huddragmanager$data_bz.arm);
-                    float f = (float)((d7 * d5 - d8 * d3) / d6) * huddragmanager$data_bz.target.poseXDirection(huddragmanager$data_bz.arm);
+                    double d7 = d0 * (double)anchor.w - (double)anchor.x;
+                    double d8 = d1 * (double)anchor.w - (double)anchor.y;
+                    NumberSetting numberSetting = data.target.poseX(data.arm);
+                    NumberSetting numberSetting2 = data.target.poseY(data.arm);
+                    float f = (float)((d7 * d5 - d8 * d3) / d6) * data.target.poseXDirection(data.arm);
                     float f1 = (float)((d2 * d8 - d4 * d7) / d6);
-                    numbersetting.set(MathHelper.clamp(huddragmanager$data_bz.valueX + f, numbersetting.min, numbersetting.max));
-                    numbersetting1.set(MathHelper.clamp(huddragmanager$data_bz.valueY + f1, numbersetting1.min, numbersetting1.max));
+                    numberSetting.set(MathHelper.clamp(data.valueX + f, numberSetting.min, numberSetting.max));
+                    numberSetting2.set(MathHelper.clamp(data.valueY + f1, numberSetting2.min, numberSetting2.max));
                 }
             } else {
                 this.finishDrag();
@@ -96,12 +96,12 @@ public final class HudDragManager {
         }
     }
 
-    private Arm priv_goq(double var1, double var3) {
-        if (this.itemPose != null && isEditing() && this.itemPose == ItemPose.active()) {
-            boolean flag = this.innerEg.priv_doq(var1, var3);
-            boolean flag1 = this.innerEg2.priv_doq(var1, var3);
+    private Arm armAt(double x, double y) {
+        if (this.target2 != null && isEditing() && this.target2 == ItemPose.active()) {
+            boolean flag = this.innerEg.contains(x, y);
+            boolean flag1 = this.innerEg2.contains(x, y);
             if (flag && flag1) {
-                return this.innerEg.priv_qoq(var1, var3) <= this.innerEg2.priv_qoq(var1, var3) ? Arm.LEFT : Arm.RIGHT;
+                return this.innerEg.distanceSquared(x, y) <= this.innerEg2.distanceSquared(x, y) ? Arm.LEFT : Arm.RIGHT;
             } else {
                 return flag ? Arm.LEFT : (flag1 ? Arm.RIGHT : null);
             }
@@ -111,96 +111,96 @@ public final class HudDragManager {
     }
 
     public static boolean isEditing() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        return minecraftclient.currentScreen instanceof ChatScreen && minecraftclient.options.getPerspective().isFirstPerson() && ItemPose.active() != null;
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client.currentScreen instanceof ChatScreen && client.options.getPerspective().isFirstPerson() && ItemPose.active() != null;
     }
 
-    private Matrix4f priv_poq(MatrixStack var1) {
-        return this.matrix4f.mul(RenderSystem.getModelViewMatrix(), new Matrix4f()).mul(var1.peek().getPositionMatrix());
+    private Matrix4f currentMatrix(MatrixStack matrices) {
+        return this.matrix4f.mul(RenderSystem.getModelViewMatrix(), new Matrix4f()).mul(matrices.peek().getPositionMatrix());
     }
 
-    private HudDragManager.Inner_eg priv_foq(Arm var1) {
-        return var1 == Arm.LEFT ? this.innerEg : this.innerEg2;
+    private HudDragManager.Inner_eg boundsFor(Arm arm) {
+        return arm == Arm.LEFT ? this.innerEg : this.innerEg2;
     }
 
-    public void capturePoseAxes(Arm var1, MatrixStack var2) {
-        if (this.itemPose != null) {
-            HudDragManager.Inner_eg huddragmanager$inner_eg = this.priv_foq(var1);
-            Matrix4f matrix4fx = this.priv_poq(var2);
-            matrix4fx.getColumn(0, huddragmanager$inner_eg.vector4f2);
-            matrix4fx.getColumn(1, huddragmanager$inner_eg.vector4f3);
-            huddragmanager$inner_eg.flag2 = true;
+    public void capturePoseAxes(Arm arm, MatrixStack matrices) {
+        if (this.target2 != null) {
+            HudDragManager.Inner_eg inner = this.boundsFor(arm);
+            Matrix4f matrix = this.currentMatrix(matrices);
+            matrix.getColumn(0, inner.vector4f2);
+            matrix.getColumn(1, inner.vector4f3);
+            inner.flag2 = true;
         }
     }
 
-    public void updateHandBounds(Arm var1, MatrixStack var2) {
-        if (this.itemPose != null) {
-            HudDragManager.Inner_eg huddragmanager$inner_eg = this.priv_foq(var1);
-            if (huddragmanager$inner_eg.flag2) {
-                Matrix4f matrix4fx = this.priv_poq(var2);
-                matrix4fx.getColumn(3, huddragmanager$inner_eg.vector4f);
-                if (!(huddragmanager$inner_eg.vector4f.w <= 0.05F)) {
-                    float f = Float.POSITIVE_INFINITY;
-                    float f1 = Float.POSITIVE_INFINITY;
-                    float f2 = Float.NEGATIVE_INFINITY;
-                    float f3 = Float.NEGATIVE_INFINITY;
+    public void updateHandBounds(Arm arm, MatrixStack matrices) {
+        if (this.target2 != null) {
+            HudDragManager.Inner_eg inner = this.boundsFor(arm);
+            if (inner.flag2) {
+                Matrix4f matrix = this.currentMatrix(matrices);
+                matrix.getColumn(3, inner.vector4f);
+                if (!(inner.vector4f.w <= 0.05F)) {
+                    float positiveInfinity = Float.POSITIVE_INFINITY;
+                    float positiveInfinity2 = Float.POSITIVE_INFINITY;
+                    float negativeInfinity = Float.NEGATIVE_INFINITY;
+                    float negativeInfinity2 = Float.NEGATIVE_INFINITY;
                     Vector4f vector4f = new Vector4f();
 
                     for (float[] afloat : FLOAT_VALUES) {
-                        vector4f.set(afloat[0], afloat[1], afloat[2], 1.0F).mul(matrix4fx);
+                        vector4f.set(afloat[0], afloat[1], afloat[2], 1.0F).mul(matrix);
                         if (!(vector4f.w <= 0.05F)) {
-                            float f4 = (vector4f.x / vector4f.w * 0.5F + 0.5F) * this.floatValue;
-                            float f5 = (0.5F - vector4f.y / vector4f.w * 0.5F) * this.floatValue2;
-                            f = Math.min(f, f4);
-                            f1 = Math.min(f1, f5);
-                            f2 = Math.max(f2, f4);
-                            f3 = Math.max(f3, f5);
+                            float f4 = (vector4f.x / vector4f.w * 0.5F + 0.5F) * this.width2;
+                            float f5 = (0.5F - vector4f.y / vector4f.w * 0.5F) * this.height2;
+                            positiveInfinity = Math.min(positiveInfinity, f4);
+                            positiveInfinity2 = Math.min(positiveInfinity2, f5);
+                            negativeInfinity = Math.max(negativeInfinity, f4);
+                            negativeInfinity2 = Math.max(negativeInfinity2, f5);
                         }
                     }
 
-                    if (Float.isFinite(f) && Float.isFinite(f3)) {
-                        huddragmanager$inner_eg.floatValue = (huddragmanager$inner_eg.vector4f.x / huddragmanager$inner_eg.vector4f.w * 0.5F + 0.5F)
-                            * this.floatValue;
-                        huddragmanager$inner_eg.floatValue2 = (0.5F - huddragmanager$inner_eg.vector4f.y / huddragmanager$inner_eg.vector4f.w * 0.5F)
-                            * this.floatValue2;
-                        huddragmanager$inner_eg.floatValue3 = Math.max(0.0F, f - 12.0F);
-                        huddragmanager$inner_eg.floatValue4 = Math.max(0.0F, f1 - 12.0F);
-                        huddragmanager$inner_eg.floatValue5 = Math.min(this.floatValue, f2 + 12.0F);
-                        huddragmanager$inner_eg.floatValue6 = Math.min(this.floatValue2, f3 + 12.0F);
-                        huddragmanager$inner_eg.flag = true;
+                    if (Float.isFinite(positiveInfinity) && Float.isFinite(negativeInfinity2)) {
+                        inner.floatValue = (inner.vector4f.x / inner.vector4f.w * 0.5F + 0.5F)
+                            * this.width2;
+                        inner.floatValue2 = (0.5F - inner.vector4f.y / inner.vector4f.w * 0.5F)
+                            * this.height2;
+                        inner.floatValue3 = Math.max(0.0F, positiveInfinity - 12.0F);
+                        inner.floatValue4 = Math.max(0.0F, positiveInfinity2 - 12.0F);
+                        inner.floatValue5 = Math.min(this.width2, negativeInfinity + 12.0F);
+                        inner.floatValue6 = Math.min(this.height2, negativeInfinity2 + 12.0F);
+                        inner.flag = true;
                     }
                 }
             }
         }
     }
 
-    public boolean mouseButton(double var1, double var3, int var5, boolean var6) {
+    public boolean mouseButton(double x, double y, int button, boolean var6) {
         if (!var6) {
-            if (this.dataBz != null && this.dataBz.button == var5) {
+            if (this.dataBz != null && this.dataBz.button == button) {
                 this.finishDrag();
                 return true;
             } else {
                 return false;
             }
-        } else if (this.dataBz == null && (var5 == 0 || var5 == 1)) {
-            Arm arm = this.priv_goq(var1, var3);
+        } else if (this.dataBz == null && (button == 0 || button == 1)) {
+            Arm arm = this.armAt(x, y);
             if (arm == null) {
                 return false;
             } else {
-                HudDragManager.Inner_eg huddragmanager$inner_eg = this.priv_foq(arm);
+                HudDragManager.Inner_eg inner = this.boundsFor(arm);
                 this.dataBz = new HudDragManager.Data_bz(
-                    this.itemPose,
+                    this.target2,
                     arm,
-                    var5,
-                    var1,
-                    var3,
-                    this.itemPose.poseX(arm).getValue(),
-                    this.itemPose.poseY(arm).getValue(),
-                    new Vector4f(huddragmanager$inner_eg.vector4f),
-                    new Vector4f(huddragmanager$inner_eg.vector4f2),
-                    new Vector4f(huddragmanager$inner_eg.vector4f3),
-                    this.floatValue,
-                    this.floatValue2
+                    button,
+                    x,
+                    y,
+                    this.target2.poseX(arm).getValue(),
+                    this.target2.poseY(arm).getValue(),
+                    new Vector4f(inner.vector4f),
+                    new Vector4f(inner.vector4f2),
+                    new Vector4f(inner.vector4f3),
+                    this.width2,
+                    this.height2
                 );
                 return true;
             }
@@ -209,17 +209,17 @@ public final class HudDragManager {
         }
     }
 
-    public boolean mouseScrolled(double var1, double var3, double var5) {
+    public boolean mouseScrolled(double x, double y, double var5) {
         if (var5 == 0.0) {
             return false;
         } else {
-            Arm arm = this.priv_goq(var1, var3);
+            Arm arm = this.armAt(x, y);
             if (arm == null) {
                 return false;
             } else {
-                NumberSetting numbersetting = this.itemPose.poseScale(arm);
-                float f = numbersetting.getValue() + (var5 > 0.0 ? 1.0F : -1.0F) * numbersetting.increment;
-                numbersetting.set(MathHelper.clamp(MathHelper2.round(f, numbersetting.increment), numbersetting.min, numbersetting.max));
+                NumberSetting numberSetting = this.target2.poseScale(arm);
+                float f = numberSetting.getValue() + (var5 > 0.0 ? 1.0F : -1.0F) * numberSetting.increment;
+                numberSetting.set(MathHelper.clamp(MathHelper2.round(f, numberSetting.increment), numberSetting.min, numberSetting.max));
                 return true;
             }
         }
@@ -256,17 +256,17 @@ public final class HudDragManager {
         private boolean flag;
         private boolean flag2;
 
-        private boolean priv_doq(double var1, double var3) {
+        private boolean contains(double x, double y) {
             return this.flag
-                && var1 >= (double)this.floatValue3
-                && var1 <= (double)this.floatValue5
-                && var3 >= (double)this.floatValue4
-                && var3 <= (double)this.floatValue6;
+                && x >= (double)this.floatValue3
+                && x <= (double)this.floatValue5
+                && y >= (double)this.floatValue4
+                && y <= (double)this.floatValue6;
         }
 
-        private double priv_qoq(double var1, double var3) {
-            double d0 = var1 - (double)this.floatValue;
-            double d1 = var3 - (double)this.floatValue2;
+        private double distanceSquared(double x, double y) {
+            double d0 = x - (double)this.floatValue;
+            double d1 = y - (double)this.floatValue2;
             return d0 * d0 + d1 * d1;
         }
     }

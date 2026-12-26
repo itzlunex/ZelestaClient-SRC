@@ -59,7 +59,7 @@ public class Speed extends Module {
         )
         .alias("Motion", "NCP")
         .alias("MetaHvH", "NCP")
-        .onAction(this::priv_mfs);
+        .onAction(this::resetTpAura);
     public final NumberSetting polarExpand = new NumberSetting(this, "Polar expand", 0.2F, 0.0F, 1.5F, 0.05F).setVisible(() -> this.type.is("Polar"));
     public final NumberSetting polarSpeed = new NumberSetting(this, "Polar speed", 0.08F, 0.01F, 0.15F, 0.005F).setVisible(() -> this.type.is("Polar"));
     public final ModeSetting polarDirection = new ModeSetting(this, "Direction", "Input", "Target").setVisible(() -> this.type.is("Polar"));
@@ -82,51 +82,51 @@ public class Speed extends Module {
     public BooleanSetting ignoreWhileSneaking = new BooleanSetting(this, "Ignore sneaking", false);
     private String text;
     private final ElytraTargetFlight elytraTargetFlight = new ElytraTargetFlight();
-    private ClientPlayerEntity clientPlayerEntity;
-    private double doubleValue;
-    private volatile boolean flag;
-    private int intValue;
-    private volatile int intValue2;
-    private int intValue3;
-    private int intValue4;
-    private int intValue5;
-    private boolean flag2;
-    private volatile boolean flag3;
-    private int intValue6;
-    private int intValue7;
-    private int intValue8;
-    private int intValue9;
-    private boolean flag4;
-    private Speed.Mode_gz modeGz = Speed.Mode_gz.CHARGING;
-    private boolean flag5;
-    private boolean flag6;
-    private int intValue10;
-    private int intValue11;
-    private long longValue;
-    private boolean flag7;
-    private final ArrayDeque<CommonPongC2SPacket> arrayDeque = new ArrayDeque<>();
-    private static final double DOUBLE_VALUE = 3.0;
-    private static final int INT_VALUE = 3;
-    private static final double DOUBLE_VALUE_2 = 2.0;
-    private static final double DOUBLE_VALUE_3 = 0.6;
-    private static final int INT_VALUE_2 = 10;
-    private static final double DOUBLE_VALUE_4 = 1.0E-4;
-    private static final float FLOAT_VALUE = 0.32F;
-    private static final float FLOAT_VALUE_2 = 0.28F;
-    private static final float FLOAT_VALUE_3 = 1.5F;
-    private static final float FLOAT_VALUE_4 = 0.05F;
-    private static final float FLOAT_VALUE_5 = 1.7F;
-    private static final long LONG_VALUE = 1250000000L;
-    private static final long LONG_VALUE_2 = 2400000000L;
-    private static final int INT_VALUE_3 = 4;
-    private static final double DOUBLE_VALUE_5 = 0.25;
-    private static final double DOUBLE_VALUE_6 = 0.39;
-    private static final double DOUBLE_VALUE_7 = 0.2;
-    private static final double DOUBLE_VALUE_8 = 0.15;
-    private static final double DOUBLE_VALUE_9 = 1.25;
-    private static final double DOUBLE_VALUE_10 = 0.3;
-    private static final double DOUBLE_VALUE_11 = 1.05;
-    private static final int INT_VALUE_4 = 2;
+    private ClientPlayerEntity player2;
+    private double doubleValue15;
+    private volatile boolean flag78;
+    private int intValue62;
+    private volatile int intValue63;
+    private int intValue64;
+    private int intValue65;
+    private int intValue66;
+    private boolean flag79;
+    private volatile boolean flag80;
+    private int intValue67;
+    private int intValue68;
+    private int intValue69;
+    private int intValue70;
+    private boolean flag81;
+    private Speed.Mode_gz charging = Speed.Mode_gz.CHARGING;
+    private boolean flag82;
+    private boolean flag83;
+    private int intValue71;
+    private int intValue72;
+    private long lastTime17;
+    private boolean flag84;
+    private final ArrayDeque<CommonPongC2SPacket> arrayDeque3 = new ArrayDeque<>();
+    private static final double DOUBLE_VALUE_80 = 3.0;
+    private static final int INT_VALUE_60 = 3;
+    private static final double DOUBLE_VALUE_81 = 2.0;
+    private static final double DOUBLE_VALUE_82 = 0.6;
+    private static final int INT_VALUE_61 = 10;
+    private static final double DOUBLE_VALUE_83 = 1.0E-4;
+    private static final float FLOAT_VALUE_26 = 0.32F;
+    private static final float FLOAT_VALUE_27 = 0.28F;
+    private static final float FLOAT_VALUE_28 = 1.5F;
+    private static final float FLOAT_VALUE_29 = 0.05F;
+    private static final float FLOAT_VALUE_30 = 1.7F;
+    private static final long LONG_VALUE_24 = 1250000000L;
+    private static final long LONG_VALUE_25 = 2400000000L;
+    private static final int INT_VALUE_62 = 4;
+    private static final double DOUBLE_VALUE_84 = 0.25;
+    private static final double DOUBLE_VALUE_85 = 0.39;
+    private static final double DOUBLE_VALUE_86 = 0.2;
+    private static final double DOUBLE_VALUE_87 = 0.15;
+    private static final double DOUBLE_VALUE_88 = 1.25;
+    private static final double DOUBLE_VALUE_89 = 0.3;
+    private static final double DOUBLE_VALUE_90 = 1.05;
+    private static final int INT_VALUE_63 = 2;
 
     public static Speed get() {
         return Modules.get(Speed.class);
@@ -135,40 +135,40 @@ public class Speed extends Module {
     @Subscribe(
         priority = -501
     )
-    public void onMoveInput(MoveInputEvent var1) {
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
         if (nativeModuleGate) {
             if (this.type.is("TPAura")) {
-                this.priv_lfs(var1);
+                this.tickTpAura(moveInputEvent);
             } else {
-                ClientPlayerEntity clientplayerentity = mc.player;
-                if (clientplayerentity != null && mc.world != null && this.type.is("NCP") && this.flag2 && this.priv_ffs(clientplayerentity)) {
-                    float f = var1.getForward();
-                    float f1 = var1.getStrafe();
-                    if (!((double)Math.abs(f) <= 1.0E-4) || !((double)Math.abs(f1) <= 1.0E-4)) {
-                        PlayerInput playerinput = var1.getInput();
-                        boolean flagx = playerinput.sprint();
-                        if (!clientplayerentity.horizontalCollision
-                            && !clientplayerentity.isUsingItem()
+                ClientPlayerEntity player = mc.player;
+                if (player != null && mc.world != null && this.type.is("NCP") && this.flag79 && this.canMove(player)) {
+                    float forward = moveInputEvent.getForward();
+                    float strafe = moveInputEvent.getStrafe();
+                    if (!((double)Math.abs(forward) <= 1.0E-4) || !((double)Math.abs(strafe) <= 1.0E-4)) {
+                        PlayerInput input = moveInputEvent.getInput();
+                        boolean flagx = input.sprint();
+                        if (!player.horizontalCollision
+                            && !player.isUsingItem()
                             && !AttackAura.get().isSprintPaused()
                             && !AutoTotem.get().holdsSprint()) {
-                            clientplayerentity.setSprinting(true);
+                            player.setSprinting(true);
                             flagx = true;
                         }
 
-                        boolean flag1 = playerinput.jump();
-                        if (!var1.isJumpManaged() && this.priv_nfs(clientplayerentity, f, f1)) {
+                        boolean flag1 = input.jump();
+                        if (!moveInputEvent.isJumpManaged() && this.shouldAutoJump(player, forward, strafe)) {
                             flag1 = true;
                         }
 
-                        if (flag1 != playerinput.jump() || flagx != playerinput.sprint()) {
-                            var1.setInput(
+                        if (flag1 != input.jump() || flagx != input.sprint()) {
+                            moveInputEvent.setInput(
                                 new PlayerInput(
-                                    playerinput.forward(),
-                                    playerinput.backward(),
-                                    playerinput.left(),
-                                    playerinput.right(),
+                                    input.forward(),
+                                    input.backward(),
+                                    input.left(),
+                                    input.right(),
                                     flag1,
-                                    playerinput.sneak(),
+                                    input.sneak(),
                                     flagx
                                 )
                             );
@@ -179,91 +179,91 @@ public class Speed extends Module {
         }
     }
 
-    private void priv_mfs() {
+    private void resetTpAura() {
         this.elytraTargetFlight.reset();
-        this.clientPlayerEntity = null;
-        this.flag = false;
-        this.intValue = 0;
+        this.player2 = null;
+        this.flag78 = false;
+        this.intValue62 = 0;
     }
 
-    private double priv_aafs(ClientPlayerEntity var1) {
+    private double baseSpeed(ClientPlayerEntity player) {
         double d0 = 1.0;
-        StatusEffectInstance statuseffectinstance = var1.getStatusEffect(StatusEffects.SPEED);
-        if (statuseffectinstance != null) {
-            d0 *= 1.0 + 0.2 * (double)(statuseffectinstance.getAmplifier() + 1);
+        StatusEffectInstance statusEffect = player.getStatusEffect(StatusEffects.SPEED);
+        if (statusEffect != null) {
+            d0 *= 1.0 + 0.2 * (double)(statusEffect.getAmplifier() + 1);
         }
 
-        StatusEffectInstance statuseffectinstance1 = var1.getStatusEffect(StatusEffects.SLOWNESS);
-        if (statuseffectinstance1 != null) {
-            d0 /= 1.0 + 0.15 * (double)(statuseffectinstance1.getAmplifier() + 1);
+        StatusEffectInstance statusEffect2 = player.getStatusEffect(StatusEffects.SLOWNESS);
+        if (statusEffect2 != null) {
+            d0 /= 1.0 + 0.15 * (double)(statusEffect2.getAmplifier() + 1);
         }
 
         return d0;
     }
 
-    private void priv_bbfs() {
-        this.flag2 = false;
-        this.flag3 = false;
-        this.intValue6 = 0;
+    private void resetNcp() {
+        this.flag79 = false;
+        this.flag80 = false;
+        this.intValue67 = 0;
     }
 
-    private void priv_rft(ClientPlayerEntity var1, float var2) {
-        double[] adouble = MovementUtil.calculateDirection((double)var2);
-        Vec3d vec3d = var1.getVelocity();
-        var1.setVelocity(adouble[0], vec3d.y, adouble[1]);
+    private void setStrafeVelocity(ClientPlayerEntity player, float vulcanSpeed) {
+        double[] direction = MovementUtil.calculateDirection((double)vulcanSpeed);
+        Vec3d velocity = player.getVelocity();
+        player.setVelocity(direction[0], velocity.y, direction[1]);
     }
 
-    private void priv_bft() {
-        if (this.flag4) {
+    private void resetGrimTimer() {
+        if (this.flag81) {
             TimerSpeedImpl.resetSpeed();
         }
 
-        this.flag4 = false;
-        this.intValue7 = 0;
-        this.intValue8 = 0;
-        this.intValue9 = 0;
+        this.flag81 = false;
+        this.intValue68 = 0;
+        this.intValue69 = 0;
+        this.intValue70 = 0;
     }
 
-    private void priv_cft() {
-        this.priv_kft();
-        this.modeGz = Speed.Mode_gz.CHARGING;
-        this.flag6 = false;
-        this.intValue10 = 0;
-        this.intValue11 = 0;
-        this.longValue = System.nanoTime();
+    private void startCharging() {
+        this.flushPackets();
+        this.charging = Speed.Mode_gz.CHARGING;
+        this.flag83 = false;
+        this.intValue71 = 0;
+        this.intValue72 = 0;
+        this.lastTime17 = System.nanoTime();
         TimerSpeedImpl.setSpeed(0.05F);
     }
 
-    private void priv_lfs(MoveInputEvent var1) {
-        ClientPlayerEntity clientplayerentity = mc.player;
-        if (clientplayerentity != null && mc.world != null && clientplayerentity.isAlive() && !clientplayerentity.isSpectator() && !this.flag) {
-            if (this.priv_wfs(clientplayerentity)
-                && (!clientplayerentity.isUsingItem() || isTPAuraEatingApple())
-                && !clientplayerentity.isSneaking()
-                && !var1.getInput().sneak()
-                && this.intValue <= 0
+    private void tickTpAura(MoveInputEvent moveInputEvent) {
+        ClientPlayerEntity player = mc.player;
+        if (player != null && mc.world != null && player.isAlive() && !player.isSpectator() && !this.flag78) {
+            if (this.canStrafe(player)
+                && (!player.isUsingItem() || isTPAuraEatingApple())
+                && !player.isSneaking()
+                && !moveInputEvent.getInput().sneak()
+                && this.intValue62 <= 0
                 && mc.currentScreen == null) {
-                AttackAura attackaura = AttackAura.get();
-                LivingEntity livingentity = attackaura.isEnabled() ? AttackAura.target : null;
-                if (livingentity != null && (!livingentity.isAlive() || livingentity.isRemoved() || livingentity.getEntityWorld() != mc.world)) {
-                    livingentity = null;
+                AttackAura attackAura = AttackAura.get();
+                LivingEntity target = attackAura.isEnabled() ? AttackAura.target : null;
+                if (target != null && (!target.isAlive() || target.isRemoved() || target.getEntityWorld() != mc.world)) {
+                    target = null;
                 }
 
                 Vec2f vec2f = this.elytraTargetFlight
-                    .steer(clientplayerentity, livingentity, (double)this.tpAuraRetreat.getValue().floatValue(), var1.getForward(), var1.getStrafe());
-                PlayerInput playerinput = var1.getInput();
+                    .steer(player, target, (double)this.tpAuraRetreat.getValue().floatValue(), moveInputEvent.getForward(), moveInputEvent.getStrafe());
+                PlayerInput input = moveInputEvent.getInput();
                 boolean flagx = vec2f.lengthSquared() > 0.0F;
-                var1.setForward(vec2f.y);
-                var1.setStrafe(vec2f.x);
-                var1.setInput(
+                moveInputEvent.setForward(vec2f.y);
+                moveInputEvent.setStrafe(vec2f.x);
+                moveInputEvent.setInput(
                     new PlayerInput(
                         vec2f.y > 0.0F,
                         vec2f.y < 0.0F,
                         vec2f.x > 0.0F,
                         vec2f.x < 0.0F,
-                        playerinput.jump(),
-                        playerinput.sneak(),
-                        flagx && !attackaura.isSprintPaused() && !AutoTotem.get().holdsSprint()
+                        input.jump(),
+                        input.sneak(),
+                        flagx && !attackAura.isSprintPaused() && !AutoTotem.get().holdsSprint()
                     )
                 );
             } else {
@@ -274,449 +274,449 @@ public class Speed extends Module {
         }
     }
 
-    private void priv_sft(ClientPlayerEntity var1) {
+    private void tickIntave(ClientPlayerEntity player) {
         if (!MovementUtil.isMoving()) {
-            this.intValue5 = 0;
+            this.intValue66 = 0;
         } else {
-            this.intValue5 = var1.isOnGround() ? 0 : this.intValue5 + 1;
-            if (var1.input.getMovementInput().y > 0.0F) {
-                var1.setSprinting(true);
+            this.intValue66 = player.isOnGround() ? 0 : this.intValue66 + 1;
+            if (player.input.getMovementInput().y > 0.0F) {
+                player.setSprinting(true);
             }
 
-            if (var1.isSprinting() && (var1.isOnGround() || this.intValue5 == 11)) {
+            if (player.isSprinting() && (player.isOnGround() || this.intValue66 == 11)) {
                 MovementUtil.setSpeed(0.2873 + this.intaveBoost.getValue().doubleValue());
             }
 
-            Vec3d vec3d = var1.getVelocity();
-            if (vec3d.y > 0.003 && var1.isSprinting()) {
-                var1.setVelocity(vec3d.x * 1.00075, vec3d.y, vec3d.z * 1.00075);
+            Vec3d velocity = player.getVelocity();
+            if (velocity.y > 0.003 && player.isSprinting()) {
+                player.setVelocity(velocity.x * 1.00075, velocity.y, velocity.z * 1.00075);
             }
         }
     }
 
-    private void priv_ifs(ClientPlayerEntity var1) {
-        if (var1 != null && this.clientPlayerEntity != var1) {
-            this.clientPlayerEntity = var1;
-            this.doubleValue = var1.getY() - 1.0;
+    private void trackBaseY(ClientPlayerEntity player) {
+        if (player != null && this.player2 != player) {
+            this.player2 = player;
+            this.doubleValue15 = player.getY() - 1.0;
         }
     }
 
-    private void priv_eft() {
+    private void releaseJump() {
         if (mc.player != null && !InputUtil.isKeyPressed(mc.getWindow(), mc.options.jumpKey.getDefaultKey().getCode())) {
             mc.options.jumpKey.setPressed(false);
         }
     }
 
-    private void priv_jft() {
-        this.modeGz = Speed.Mode_gz.BOOSTING;
-        this.flag6 = false;
-        this.intValue10 = 0;
-        this.intValue11 = 0;
-        this.longValue = System.nanoTime();
+    private void startBoosting() {
+        this.charging = Speed.Mode_gz.BOOSTING;
+        this.flag83 = false;
+        this.intValue71 = 0;
+        this.intValue72 = 0;
+        this.lastTime17 = System.nanoTime();
         TimerSpeedImpl.setSpeed(1.7F);
     }
 
-    private void priv_ufs(String var1) {
-        switch (var1) {
+    private void resetMode(String text) {
+        switch (text) {
             case "Polar":
-                this.intValue2 = 0;
+                this.intValue63 = 0;
                 break;
             case "Grim Timer":
-                this.priv_bft();
+                this.resetGrimTimer();
                 break;
             case "Spooky Timer":
-                this.priv_hft();
+                this.resetSpookyTimer();
                 break;
             case "ElytraSurf":
-                this.priv_eft();
+                this.releaseJump();
                 break;
             case "Vulcan":
-                this.priv_zft();
+                this.stopVulcan();
                 break;
             case "NCP":
-                this.priv_bbfs();
+                this.resetNcp();
                 break;
             case "TPAura":
-                this.priv_mfs();
+                this.resetTpAura();
         }
     }
 
-    private boolean priv_wfs(ClientPlayerEntity var1) {
-        return var1 != null
-            && !var1.getAbilities().flying
-            && !var1.isGliding()
-            && !var1.isClimbing()
-            && !var1.hasVehicle()
-            && !var1.isTouchingWater()
-            && !var1.isInLava()
-            && (!this.ignoreWhileSneaking.getValue() || !var1.isSneaking());
+    private boolean canStrafe(ClientPlayerEntity player) {
+        return player != null
+            && !player.getAbilities().flying
+            && !player.isGliding()
+            && !player.isClimbing()
+            && !player.hasVehicle()
+            && !player.isTouchingWater()
+            && !player.isInLava()
+            && (!this.ignoreWhileSneaking.getValue() || !player.isSneaking());
     }
 
-    private boolean priv_vft(Entity var1) {
-        return EntityType.getId(var1.getType()).getPath().contains("boat");
+    private boolean isBoat(Entity entity) {
+        return EntityType.getId(entity.getType()).getPath().contains("boat");
     }
 
-    private void priv_vfs(ClientPlayerEntity var1) {
-        if (this.intValue2 > 0) {
-            this.intValue2--;
-        } else if (!var1.isGliding() && !var1.isSwimming() && !var1.hasVehicle() && !var1.getAbilities().flying) {
-            Box box = var1.getBoundingBox().expand((double)this.polarExpand.getValue().floatValue());
+    private void tickPolar(ClientPlayerEntity player) {
+        if (this.intValue63 > 0) {
+            this.intValue63--;
+        } else if (!player.isGliding() && !player.isSwimming() && !player.hasVehicle() && !player.getAbilities().flying) {
+            Box box = player.getBoundingBox().expand((double)this.polarExpand.getValue().floatValue());
             int i = 0;
 
             for (Entity entity : mc.world.getEntities()) {
-                if (this.priv_ofs(var1, entity) && box.intersects(entity.getBoundingBox())) {
+                if (this.isPushableEntity(player, entity) && box.intersects(entity.getBoundingBox())) {
                     i++;
                 }
             }
 
             i = Math.min(i, 3);
             if (i != 0) {
-                LivingEntity livingentity = AttackAura.get().isEnabled() ? AttackAura.target : null;
-                double d6;
-                if (this.polarDirection.is("Target") && livingentity != null && livingentity.isAlive()) {
-                    Vec3d vec3d = livingentity.getEntityPos().subtract(livingentity.lastX, livingentity.lastY, livingentity.lastZ);
-                    Vec3d vec3d1 = livingentity.getEntityPos().add(vec3d.multiply(2.0)).subtract(var1.getEntityPos());
-                    if (Math.hypot(vec3d1.x, vec3d1.z) < 0.05) {
+                LivingEntity target = AttackAura.get().isEnabled() ? AttackAura.target : null;
+                double direction;
+                if (this.polarDirection.is("Target") && target != null && target.isAlive()) {
+                    Vec3d vec = target.getEntityPos().subtract(target.lastX, target.lastY, target.lastZ);
+                    Vec3d vec2 = target.getEntityPos().add(vec.multiply(2.0)).subtract(player.getEntityPos());
+                    if (Math.hypot(vec2.x, vec2.z) < 0.05) {
                         return;
                     }
 
-                    d6 = Math.atan2(-vec3d1.x, vec3d1.z);
+                    direction = Math.atan2(-vec2.x, vec2.z);
                 } else {
-                    if (!this.priv_uft(var1)) {
+                    if (!this.hasMovementInput(player)) {
                         return;
                     }
 
-                    d6 = (double)MovementUtil.getDirection();
+                    direction = (double)MovementUtil.getDirection();
                 }
 
                 double d7 = (double)(this.polarSpeed.getValue() * (float)i);
-                Vec3d vec3d2 = var1.getVelocity();
-                double d0 = -Math.sin(d6);
-                double d1 = Math.cos(d6);
-                if (var1.hurtTime <= 0 || !(vec3d2.x * d0 + vec3d2.z * d1 < 0.0)) {
-                    double d2 = vec3d2.x + d0 * d7;
-                    double d3 = vec3d2.z + d1 * d7;
-                    double d4 = Math.max(0.6, vec3d2.horizontalLength());
-                    double d5 = Math.hypot(d2, d3);
-                    if (d5 > d4) {
-                        d2 *= d4 / d5;
-                        d3 *= d4 / d5;
+                Vec3d velocity = player.getVelocity();
+                double d0 = -Math.sin(direction);
+                double cos = Math.cos(direction);
+                if (player.hurtTime <= 0 || !(velocity.x * d0 + velocity.z * cos < 0.0)) {
+                    double d2 = velocity.x + d0 * d7;
+                    double d3 = velocity.z + cos * d7;
+                    double d4 = Math.max(0.6, velocity.horizontalLength());
+                    double length = Math.hypot(d2, d3);
+                    if (length > d4) {
+                        d2 *= d4 / length;
+                        d3 *= d4 / length;
                     }
 
-                    var1.setVelocity(d2, vec3d2.y, d3);
+                    player.setVelocity(d2, velocity.y, d3);
                 }
             }
         }
     }
 
-    private void priv_pfs(ClientPlayerEntity var1) {
-        if (this.flag3) {
-            this.flag3 = false;
-            this.intValue6 = 2;
+    private void updateGroundState(ClientPlayerEntity player) {
+        if (this.flag80) {
+            this.flag80 = false;
+            this.intValue67 = 2;
         }
 
-        if (this.intValue6 > 0) {
-            this.intValue6--;
-            this.flag2 = false;
-        } else if (!this.priv_ffs(var1)) {
-            this.priv_bbfs();
+        if (this.intValue67 > 0) {
+            this.intValue67--;
+            this.flag79 = false;
+        } else if (!this.canMove(player)) {
+            this.resetNcp();
         } else {
-            this.flag2 = true;
+            this.flag79 = true;
         }
     }
 
-    private void priv_hft() {
-        this.priv_kft();
-        boolean flagx = this.flag5;
-        this.flag5 = false;
-        this.modeGz = Speed.Mode_gz.CHARGING;
-        this.flag6 = false;
-        this.intValue10 = 0;
-        this.intValue11 = 0;
-        this.longValue = 0L;
+    private void resetSpookyTimer() {
+        this.flushPackets();
+        boolean flagx = this.flag82;
+        this.flag82 = false;
+        this.charging = Speed.Mode_gz.CHARGING;
+        this.flag83 = false;
+        this.intValue71 = 0;
+        this.intValue72 = 0;
+        this.lastTime17 = 0L;
         if (flagx) {
             TimerSpeedImpl.resetSpeed();
         }
     }
 
-    private void priv_dft(ClientPlayerEntity var1) {
-        if (!var1.isSwimming() && !var1.isGliding() && !var1.isSneaking() && !(var1.getBoundingBox().getLengthY() >= 1.5)) {
-            float f = var1.hasStatusEffect(StatusEffects.SPEED) ? 0.32F : 0.28F;
-            this.priv_ift(var1, (double)f);
+    private void tickFunTime(ClientPlayerEntity player) {
+        if (!player.isSwimming() && !player.isGliding() && !player.isSneaking() && !(player.getBoundingBox().getLengthY() >= 1.5)) {
+            float f = player.hasStatusEffect(StatusEffects.SPEED) ? 0.32F : 0.28F;
+            this.accelerateStrafe(player, (double)f);
         }
     }
 
-    private boolean priv_ffs(ClientPlayerEntity var1) {
-        return var1 != null
-            && !var1.getAbilities().flying
-            && !var1.isGliding()
-            && !var1.isClimbing()
-            && !var1.hasVehicle()
-            && !var1.isTouchingWater()
-            && !var1.isInLava()
-            && var1.getHungerManager().getFoodLevel() > 6
-            && (!this.ignoreWhileSneaking.getValue() || !var1.isSneaking());
+    private boolean canMove(ClientPlayerEntity player) {
+        return player != null
+            && !player.getAbilities().flying
+            && !player.isGliding()
+            && !player.isClimbing()
+            && !player.hasVehicle()
+            && !player.isTouchingWater()
+            && !player.isInLava()
+            && player.getHungerManager().getFoodLevel() > 6
+            && (!this.ignoreWhileSneaking.getValue() || !player.isSneaking());
     }
 
-    private boolean priv_nfs(ClientPlayerEntity var1, float var2, float var3) {
-        if (!this.ncpAutoJump.getValue() || !var1.isOnGround() || var1.isSneaking() || !this.priv_yfs(var1)) {
+    private boolean shouldAutoJump(ClientPlayerEntity player, float forward, float strafe) {
+        if (!this.ncpAutoJump.getValue() || !player.isOnGround() || player.isSneaking() || !this.hasHeadroom(player)) {
             return false;
-        } else if (!var1.horizontalCollision) {
+        } else if (!player.horizontalCollision) {
             return true;
         } else {
             Step step = Client.get().moduleManager().get(Step.class);
             if (step != null && step.isEnabled()) {
                 return false;
             } else {
-                double d0 = Math.toRadians((double)var1.getYaw()) - Math.atan2((double)var3, (double)var2);
+                double d0 = Math.toRadians((double)player.getYaw()) - Math.atan2((double)strafe, (double)forward);
                 double d1 = -Math.sin(d0);
-                double d2 = Math.cos(d0);
-                return mc.world.isSpaceEmpty(var1, var1.getBoundingBox().offset(d1 * 0.3, 1.05, d2 * 0.3));
+                double cos = Math.cos(d0);
+                return mc.world.isSpaceEmpty(player, player.getBoundingBox().offset(d1 * 0.3, 1.05, cos * 0.3));
             }
         }
     }
 
-    private void priv_gfs(ClientPlayerEntity var1) {
-        if (!var1.isSubmergedInWater()) {
-            this.priv_ift(var1, (double)(this.speed.getValue() / 3.0F));
+    private void tickVanilla(ClientPlayerEntity player) {
+        if (!player.isSubmergedInWater()) {
+            this.accelerateStrafe(player, (double)(this.speed.getValue() / 3.0F));
         }
     }
 
-    private void priv_xft(ClientPlayerEntity var1) {
-        if (!var1.isTouchingWater() && !var1.isClimbing()) {
+    private void tickElytraSurf(ClientPlayerEntity player) {
+        if (!player.isTouchingWater() && !player.isClimbing()) {
             if (!ArmorSwapUtil.isChestEquippedWith(Items.ELYTRA)) {
                 if (this.surfAutoEquip.getValue()) {
                     ArmorSwapUtil.equipChest(Items.ELYTRA);
                 }
-            } else if (var1.isOnGround()) {
-                if (!var1.isGliding()) {
+            } else if (player.isOnGround()) {
+                if (!player.isGliding()) {
                     if (MovementUtil.isMoving()) {
                         mc.options.jumpKey.setPressed(true);
                     }
                 } else if (!mc.options.jumpKey.isPressed()) {
-                    var1.jump();
-                    Vec3d vec3d = var1.getVelocity();
-                    var1.setVelocity(vec3d.x, 0.25, vec3d.z);
+                    player.jump();
+                    Vec3d velocity = player.getVelocity();
+                    player.setVelocity(velocity.x, 0.25, velocity.z);
                 }
-            } else if (!var1.isGliding() && var1.getVelocity().y < 0.0 && MovementUtil.isMoving()) {
-                var1.networkHandler.sendPacket(new ClientCommandC2SPacket(var1, Mode.START_FALL_FLYING));
+            } else if (!player.isGliding() && player.getVelocity().y < 0.0 && MovementUtil.isMoving()) {
+                player.networkHandler.sendPacket(new ClientCommandC2SPacket(player, Mode.START_FALL_FLYING));
             }
         }
     }
 
-    private void priv_kft() {
-        if (!this.arrayDeque.isEmpty()) {
+    private void flushPackets() {
+        if (!this.arrayDeque3.isEmpty()) {
             if (mc.player == null) {
-                this.arrayDeque.clear();
+                this.arrayDeque3.clear();
             } else {
-                this.flag7 = true;
+                this.flag84 = true;
 
-                CommonPongC2SPacket commonpongc2spacket;
+                CommonPongC2SPacket commonPongC2SPacket;
                 try {
-                    while ((commonpongc2spacket = this.arrayDeque.poll()) != null) {
-                        mc.player.networkHandler.sendPacket(commonpongc2spacket);
+                    while ((commonPongC2SPacket = this.arrayDeque3.poll()) != null) {
+                        mc.player.networkHandler.sendPacket(commonPongC2SPacket);
                     }
                 } finally {
-                    this.flag7 = false;
+                    this.flag84 = false;
                 }
             }
         }
     }
 
-    private void priv_aft(ClientPlayerEntity var1) {
-        if (this.priv_uft(var1) && !var1.getAbilities().flying && !var1.isTouchingWater()) {
-            this.flag4 = true;
+    private void tickGrimTimer(ClientPlayerEntity player) {
+        if (this.hasMovementInput(player) && !player.getAbilities().flying && !player.isTouchingWater()) {
+            this.flag81 = true;
             if (this.timerAuraSync.getValue()
-                && this.intValue9 <= 0
+                && this.intValue70 <= 0
                 && AttackAura.get().isEnabled()
                 && AttackAura.target != null
-                && var1.getAttackCooldownProgress(0.5F) >= 0.88F) {
-                this.intValue9 = 2;
+                && player.getAttackCooldownProgress(0.5F) >= 0.88F) {
+                this.intValue70 = 2;
             }
 
-            if (this.intValue9 > 0) {
+            if (this.intValue70 > 0) {
                 TimerSpeedImpl.setSpeed(1.0F);
-                this.intValue9--;
-            } else if (this.intValue7 % 2 == 0) {
+                this.intValue70--;
+            } else if (this.intValue68 % 2 == 0) {
                 TimerSpeedImpl.setSpeed(this.timerFast.getValue());
             } else {
                 TimerSpeedImpl.setSpeed(this.timerSlow.getValue());
-                var1.networkHandler.sendPacket(new ClientCommandC2SPacket(var1, Mode.START_FALL_FLYING));
+                player.networkHandler.sendPacket(new ClientCommandC2SPacket(player, Mode.START_FALL_FLYING));
             }
 
-            this.intValue8 = var1.verticalCollision ? this.intValue8 + 1 : 0;
-            if (this.timerJump.getValue() && this.intValue8 >= 1 && var1.isOnGround()) {
-                var1.jump();
+            this.intValue69 = player.verticalCollision ? this.intValue69 + 1 : 0;
+            if (this.timerJump.getValue() && this.intValue69 >= 1 && player.isOnGround()) {
+                player.jump();
             }
 
-            if (this.intValue7 > 3 && this.intValue7 % 2 == 0) {
-                double d0 = var1.isOnGround() ? 0.085 : 0.03;
-                double d1 = (double)MovementUtil.getDirection();
-                var1.addVelocity(-Math.sin(d1) * d0, 0.03, Math.cos(d1) * d0);
+            if (this.intValue68 > 3 && this.intValue68 % 2 == 0) {
+                double d0 = player.isOnGround() ? 0.085 : 0.03;
+                double direction = (double)MovementUtil.getDirection();
+                player.addVelocity(-Math.sin(direction) * d0, 0.03, Math.cos(direction) * d0);
             }
 
-            this.intValue7++;
+            this.intValue68++;
         } else {
-            this.priv_bft();
+            this.resetGrimTimer();
         }
     }
 
-    private void priv_tft(ClientPlayerEntity var1) {
+    private void tickSpookyTimer(ClientPlayerEntity player) {
         if (!MovementUtil.isMoving()) {
-            this.priv_hft();
+            this.resetSpookyTimer();
         } else {
-            long i = System.nanoTime();
-            if (!this.flag5) {
-                this.flag5 = true;
-                this.priv_cft();
+            long now = System.nanoTime();
+            if (!this.flag82) {
+                this.flag82 = true;
+                this.startCharging();
             } else {
-                if (this.modeGz == Speed.Mode_gz.BOOSTING) {
-                    if (var1.verticalCollision) {
-                        this.intValue11++;
-                        if (this.flag6) {
-                            this.flag6 = false;
-                            this.intValue10++;
+                if (this.charging == Speed.Mode_gz.BOOSTING) {
+                    if (player.verticalCollision) {
+                        this.intValue72++;
+                        if (this.flag83) {
+                            this.flag83 = false;
+                            this.intValue71++;
                         }
                     } else {
-                        this.flag6 = true;
-                        this.intValue11 = 0;
-                        if (this.intValue10 >= 4 && var1.getVelocity().y <= 0.0) {
-                            this.priv_cft();
+                        this.flag83 = true;
+                        this.intValue72 = 0;
+                        if (this.intValue71 >= 4 && player.getVelocity().y <= 0.0) {
+                            this.startCharging();
                             return;
                         }
                     }
 
-                    var1.setSprinting(true);
-                    if (this.intValue11 > 0) {
+                    player.setSprinting(true);
+                    if (this.intValue72 > 0) {
                         mc.options.jumpKey.setPressed(true);
                     }
                 }
 
-                if (this.modeGz == Speed.Mode_gz.CHARGING && i - this.longValue >= 1250000000L) {
-                    this.priv_jft();
-                } else if (this.modeGz == Speed.Mode_gz.BOOSTING && i - this.longValue >= 2400000000L) {
-                    this.priv_cft();
+                if (this.charging == Speed.Mode_gz.CHARGING && now - this.lastTime17 >= 1250000000L) {
+                    this.startBoosting();
+                } else if (this.charging == Speed.Mode_gz.BOOSTING && now - this.lastTime17 >= 2400000000L) {
+                    this.startCharging();
                 }
             }
         }
     }
 
-    private boolean priv_uft(ClientPlayerEntity var1) {
-        Vec2f vec2f = var1.input.getMovementInput();
-        return (double)Math.abs(vec2f.x) > 1.0E-4 || (double)Math.abs(vec2f.y) > 1.0E-4;
+    private boolean hasMovementInput(ClientPlayerEntity player) {
+        Vec2f movementInput = player.input.getMovementInput();
+        return (double)Math.abs(movementInput.x) > 1.0E-4 || (double)Math.abs(movementInput.y) > 1.0E-4;
     }
 
-    private void priv_qft(ClientPlayerEntity var1) {
-        if (this.intValue4 > 0) {
-            this.intValue4--;
+    private void tickVulcan(ClientPlayerEntity player) {
+        if (this.intValue65 > 0) {
+            this.intValue65--;
         }
 
-        if (!MovementUtil.isMoving() || var1.isTouchingWater() || var1.isInLava() || var1.isClimbing() || var1.isGliding() || var1.hasVehicle()) {
-            this.intValue3 = 0;
-        } else if (var1.isOnGround()) {
-            this.intValue3 = 0;
-            this.intValue4 = 8;
+        if (!MovementUtil.isMoving() || player.isTouchingWater() || player.isInLava() || player.isClimbing() || player.isGliding() || player.hasVehicle()) {
+            this.intValue64 = 0;
+        } else if (player.isOnGround()) {
+            this.intValue64 = 0;
+            this.intValue65 = 8;
             if (this.vulcanAutoJump.getValue() && !mc.options.sneakKey.isPressed()) {
-                var1.jump();
-                this.priv_rft(var1, Math.min(this.vulcanSpeed.getValue(), 0.27F));
+                player.jump();
+                this.setStrafeVelocity(player, Math.min(this.vulcanSpeed.getValue(), 0.27F));
             }
         } else {
-            this.intValue3++;
-            float f = this.vulcanSpeed.getValue();
+            this.intValue64++;
+            float vulcanSpeed = this.vulcanSpeed.getValue();
 
-            float f1 = switch (this.intValue3) {
-                case 1 -> Math.min(f + 0.015F, 0.31F);
-                case 2 -> f;
-                case 3 -> Math.max(0.24F, f - 0.01F);
-                default -> Math.min(Math.max(0.24F, f - 0.005F), 0.295F);
+            float vulcanSpeed2 = switch (this.intValue64) {
+                case 1 -> Math.min(vulcanSpeed + 0.015F, 0.31F);
+                case 2 -> vulcanSpeed;
+                case 3 -> Math.max(0.24F, vulcanSpeed - 0.01F);
+                default -> Math.min(Math.max(0.24F, vulcanSpeed - 0.005F), 0.295F);
             };
-            if (this.intValue3 == 4 && var1.getVelocity().y > -0.18) {
-                Vec3d vec3d = var1.getVelocity();
-                var1.setVelocity(vec3d.x, -0.18, vec3d.z);
+            if (this.intValue64 == 4 && player.getVelocity().y > -0.18) {
+                Vec3d velocity = player.getVelocity();
+                player.setVelocity(velocity.x, -0.18, velocity.z);
             }
 
-            if (this.intValue3 > 4 && this.intValue3 % 6 == 0) {
-                f1 *= 0.94F;
+            if (this.intValue64 > 4 && this.intValue64 % 6 == 0) {
+                vulcanSpeed2 *= 0.94F;
             }
 
-            if (var1.horizontalCollision) {
-                f1 *= 0.65F;
+            if (player.horizontalCollision) {
+                vulcanSpeed2 *= 0.65F;
             }
 
-            this.priv_rft(var1, f1);
+            this.setStrafeVelocity(player, vulcanSpeed2);
         }
     }
 
-    private void priv_ift(ClientPlayerEntity var1, double var2) {
-        Vec2f vec2f = var1.input.getMovementInput();
-        float f = vec2f.y;
-        float f1 = vec2f.x;
-        float f2 = (float)Math.sqrt((double)(f * f + f1 * f1));
-        if ((double)f2 < 1.0E-4) {
-            Vec3d vec3d1 = var1.getVelocity();
-            var1.setVelocity(0.0, vec3d1.y, 0.0);
+    private void accelerateStrafe(ClientPlayerEntity player, double var2) {
+        Vec2f movementInput = player.input.getMovementInput();
+        float y = movementInput.y;
+        float x = movementInput.x;
+        float length = (float)Math.sqrt((double)(y * y + x * x));
+        if ((double)length < 1.0E-4) {
+            Vec3d velocity = player.getVelocity();
+            player.setVelocity(0.0, velocity.y, 0.0);
         } else {
-            f /= f2;
-            f1 /= f2;
-            float f3 = (float)Math.toRadians((double)var1.getYaw());
-            double d0 = (double)(-f) * Math.sin((double)f3) + (double)f1 * Math.cos((double)f3);
-            double d1 = (double)f * Math.cos((double)f3) + (double)f1 * Math.sin((double)f3);
-            Vec3d vec3d = var1.getVelocity();
-            var1.setVelocity(d0 * var2, vec3d.y, d1 * var2);
+            y /= length;
+            x /= length;
+            float yaw = (float)Math.toRadians((double)player.getYaw());
+            double d0 = (double)(-y) * Math.sin((double)yaw) + (double)x * Math.cos((double)yaw);
+            double d1 = (double)y * Math.cos((double)yaw) + (double)x * Math.sin((double)yaw);
+            Vec3d velocity = player.getVelocity();
+            player.setVelocity(d0 * var2, velocity.y, d1 * var2);
         }
     }
 
-    private void priv_zft() {
-        this.intValue3 = 0;
-        this.intValue4 = 10;
+    private void stopVulcan() {
+        this.intValue64 = 0;
+        this.intValue65 = 10;
     }
 
-    private boolean priv_ofs(ClientPlayerEntity var1, Entity var2) {
-        return var2 != var1 && var2 != FakePlayer.fakePlayer && !(var2 instanceof ArmorStandEntity) && !var2.isSpectator()
-            ? var2 instanceof LivingEntity || this.priv_vft(var2)
+    private boolean isPushableEntity(ClientPlayerEntity player, Entity entity) {
+        return entity != player && entity != FakePlayer.fakePlayer && !(entity instanceof ArmorStandEntity) && !entity.isSpectator()
+            ? entity instanceof LivingEntity || this.isBoat(entity)
             : false;
     }
 
-    private boolean priv_yfs(ClientPlayerEntity var1) {
-        return mc.world != null && !mc.world.getBlockCollisions(var1, var1.getBoundingBox().offset(0.0, 1.25, 0.0)).iterator().hasNext();
+    private boolean hasHeadroom(ClientPlayerEntity player) {
+        return mc.world != null && !mc.world.getBlockCollisions(player, player.getBoundingBox().offset(0.0, 1.25, 0.0)).iterator().hasNext();
     }
 
     @Subscribe(
         priority = 250
     )
-    public void onMotion(MoveEvent var1) {
+    public void onMotion(MoveEvent moveEvent) {
         if (nativeModuleGate) {
             if (!this.type.is("TPAura")) {
-                ClientPlayerEntity clientplayerentity1 = mc.player;
-                if (clientplayerentity1 != null
+                ClientPlayerEntity player = mc.player;
+                if (player != null
                     && mc.world != null
                     && this.type.is("NCP")
-                    && var1.getMovementType() == MovementType.SELF
-                    && this.flag2
-                    && this.priv_ffs(clientplayerentity1)
-                    && this.priv_uft(clientplayerentity1)) {
-                    Vec2f vec2f = clientplayerentity1.input.getMovementInput();
-                    double d0 = Math.toRadians((double)clientplayerentity1.getYaw()) - Math.atan2((double)vec2f.x, (double)vec2f.y);
-                    double d1 = 0.39 * this.ncpSpeed.getValue().doubleValue() * this.priv_aafs(clientplayerentity1);
-                    var1.setMovement(new Vec3d(-Math.sin(d0) * d1, var1.getMovement().y, Math.cos(d0) * d1));
+                    && moveEvent.getMovementType() == MovementType.SELF
+                    && this.flag79
+                    && this.canMove(player)
+                    && this.hasMovementInput(player)) {
+                    Vec2f movementInput = player.input.getMovementInput();
+                    double d0 = Math.toRadians((double)player.getYaw()) - Math.atan2((double)movementInput.x, (double)movementInput.y);
+                    double d1 = 0.39 * this.ncpSpeed.getValue().doubleValue() * this.baseSpeed(player);
+                    moveEvent.setMovement(new Vec3d(-Math.sin(d0) * d1, moveEvent.getMovement().y, Math.cos(d0) * d1));
                 }
             } else {
-                ClientPlayerEntity clientplayerentity = mc.player;
-                if (clientplayerentity != null
+                ClientPlayerEntity player = mc.player;
+                if (player != null
                     && mc.world != null
-                    && var1.getMovementType() == MovementType.SELF
-                    && this.priv_wfs(clientplayerentity)
-                    && clientplayerentity.isAlive()
-                    && !clientplayerentity.isSpectator()
-                    && (!clientplayerentity.isUsingItem() || isTPAuraEatingApple())
-                    && !clientplayerentity.isSneaking()
-                    && this.intValue <= 0
-                    && !this.flag
+                    && moveEvent.getMovementType() == MovementType.SELF
+                    && this.canStrafe(player)
+                    && player.isAlive()
+                    && !player.isSpectator()
+                    && (!player.isUsingItem() || isTPAuraEatingApple())
+                    && !player.isSneaking()
+                    && this.intValue62 <= 0
+                    && !this.flag78
                     && mc.currentScreen == null) {
                     this.elytraTargetFlight
                         .move(
-                            clientplayerentity,
-                            var1,
+                            player,
+                            moveEvent,
                             (double)this.tpAuraSpeed.getValue().floatValue() / 20.0,
                             (double)this.tpAuraRetreat.getValue().floatValue()
                         );
@@ -726,10 +726,10 @@ public class Speed extends Module {
     }
 
     public static boolean isTPAuraEatingApple() {
-        ClientPlayerEntity clientplayerentity = mc.player;
-        if (clientplayerentity != null && clientplayerentity.isUsingItem() && isTPAuraActive()) {
-            ItemStack itemstack = clientplayerentity.getActiveItem();
-            return itemstack.isOf(Items.GOLDEN_APPLE) || itemstack.isOf(Items.ENCHANTED_GOLDEN_APPLE);
+        ClientPlayerEntity player = mc.player;
+        if (player != null && player.isUsingItem() && isTPAuraActive()) {
+            ItemStack activeItem = player.getActiveItem();
+            return activeItem.isOf(Items.GOLDEN_APPLE) || activeItem.isOf(Items.ENCHANTED_GOLDEN_APPLE);
         } else {
             return false;
         }
@@ -737,67 +737,67 @@ public class Speed extends Module {
 
     public static boolean holdsNcpSprint() {
         if (Client.get() != null && Client.get().moduleManager() != null) {
-            Speed speedx = get();
-            return speedx != null && speedx.isEnabled() && speedx.type.is("NCP") && speedx.flag2;
+            Speed speed = get();
+            return speed != null && speed.isEnabled() && speed.type.is("NCP") && speed.flag79;
         } else {
             return false;
         }
     }
 
-    public static boolean allowsAuraAttack(LivingEntity var0) {
+    public static boolean allowsAuraAttack(LivingEntity target) {
         if (!isTPAuraActive()) {
             return true;
         } else {
-            Speed speedx = get();
-            ClientPlayerEntity clientplayerentity = mc.player;
-            return clientplayerentity != null
-                && var0 != null
-                && speedx.priv_wfs(clientplayerentity)
-                && !clientplayerentity.isSneaking()
-                && (!clientplayerentity.isUsingItem() || isTPAuraEatingApple())
+            Speed speed = get();
+            ClientPlayerEntity player = mc.player;
+            return player != null
+                && target != null
+                && speed.canStrafe(player)
+                && !player.isSneaking()
+                && (!player.isUsingItem() || isTPAuraEatingApple())
                 && mc.currentScreen == null
-                && !speedx.flag
-                && speedx.intValue <= 0
-                && speedx.elytraTargetFlight.canStrike(clientplayerentity, var0);
+                && !speed.flag78
+                && speed.intValue62 <= 0
+                && speed.elytraTargetFlight.canStrike(player, target);
         }
     }
 
     @Subscribe(
         priority = 500
     )
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (this.type.is("TPAura")) {
-            if (!var1.isSend() && var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-                this.flag = true;
+            if (!packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+                this.flag78 = true;
             }
         } else if (mc.player != null) {
             if (this.type.is("Polar")) {
-                if (!var1.isSend() && var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-                    this.intValue2 = 10;
+                if (!packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+                    this.intValue63 = 10;
                 }
             } else if (this.type.is("Spooky Timer")) {
-                if (!this.flag7 && this.flag5) {
-                    if (var1.isSend() && var1.getPacket() instanceof CommonPongC2SPacket commonpongc2spacket) {
-                        this.arrayDeque.add(commonpongc2spacket);
-                        var1.cancel();
-                    } else if (!var1.isSend() && var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-                        this.priv_cft();
+                if (!this.flag84 && this.flag82) {
+                    if (packetEvent.isSend() && packetEvent.getPacket() instanceof CommonPongC2SPacket commonPongC2SPacket) {
+                        this.arrayDeque3.add(commonPongC2SPacket);
+                        packetEvent.cancel();
+                    } else if (!packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+                        this.startCharging();
                     }
                 }
-            } else if (this.type.is("NCP") && !var1.isSend()) {
-                if (var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-                    this.flag3 = true;
+            } else if (this.type.is("NCP") && !packetEvent.isSend()) {
+                if (packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+                    this.flag80 = true;
                 }
-            } else if (!var1.isSend() && var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
+            } else if (!packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
                 if (this.type.is("Grim Timer")) {
-                    if (this.intValue7 % 2 == 1) {
-                        this.intValue7++;
+                    if (this.intValue68 % 2 == 1) {
+                        this.intValue68++;
                     }
 
                     TimerSpeedImpl.setSpeed(1.0F);
                 }
 
-                if (this.type.is("Vulcan") && this.vulcanSetbackDisable.getValue() && this.intValue4 <= 0) {
+                if (this.type.is("Vulcan") && this.vulcanSetbackDisable.getValue() && this.intValue65 <= 0) {
                     this.setEnabled(false);
                 }
             }
@@ -805,94 +805,94 @@ public class Speed extends Module {
     }
 
     @Subscribe
-    public void onJump(JumpEvent var1) {
+    public void onJump(JumpEvent jumpEvent) {
         if (this.type.is("Vulcan") && mc.player != null) {
-            this.intValue3 = 0;
+            this.intValue64 = 0;
         }
     }
 
-    public static double tpAuraRenderY(Entity var0, double var1) {
-        if (var0 != null && var0 == mc.player && isTPAuraActive()) {
-            Speed speedx = get();
-            speedx.priv_ifs(mc.player);
-            return speedx.doubleValue;
+    public static double tpAuraRenderY(Entity player, double y) {
+        if (player != null && player == mc.player && isTPAuraActive()) {
+            Speed speed = get();
+            speed.trackBaseY(mc.player);
+            return speed.doubleValue15;
         } else {
-            return var1;
+            return y;
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.intValue2 = 0;
-        this.priv_hft();
-        this.priv_bft();
-        this.priv_zft();
-        this.priv_bbfs();
-        this.priv_eft();
-        this.priv_mfs();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.intValue63 = 0;
+        this.resetSpookyTimer();
+        this.resetGrimTimer();
+        this.stopVulcan();
+        this.resetNcp();
+        this.releaseJump();
+        this.resetTpAura();
     }
 
     public static boolean isTPAuraActive() {
         if (Client.get() != null && Client.get().moduleManager() != null) {
-            Speed speedx = get();
-            return speedx != null && speedx.isEnabled() && speedx.type.is("TPAura");
+            Speed speed = get();
+            return speed != null && speed.isEnabled() && speed.type.is("TPAura");
         } else {
             return false;
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (nativeModuleGate) {
-            ClientPlayerEntity clientplayerentity = mc.player;
-            if (clientplayerentity != null && mc.world != null) {
-                String s = this.type.getValue();
-                if (this.text != null && !this.text.equals(s)) {
-                    this.priv_ufs(this.text);
+            ClientPlayerEntity player = mc.player;
+            if (player != null && mc.world != null) {
+                String type = this.type.getValue();
+                if (this.text != null && !this.text.equals(type)) {
+                    this.resetMode(this.text);
                 }
 
-                this.text = s;
-                if (s.equals("TPAura")) {
-                    this.priv_ifs(clientplayerentity);
-                    if (this.flag) {
-                        this.flag = false;
-                        this.intValue = 20;
+                this.text = type;
+                if (type.equals("TPAura")) {
+                    this.trackBaseY(player);
+                    if (this.flag78) {
+                        this.flag78 = false;
+                        this.intValue62 = 20;
                         this.elytraTargetFlight.reset();
-                    } else if (this.intValue > 0) {
-                        this.intValue--;
+                    } else if (this.intValue62 > 0) {
+                        this.intValue62--;
                     }
-                } else if ((!clientplayerentity.isTouchingWater() || !this.ignoreInFluid.getValue())
-                    && (!clientplayerentity.isSneaking() || !this.ignoreWhileSneaking.getValue())) {
-                    switch (s) {
+                } else if ((!player.isTouchingWater() || !this.ignoreInFluid.getValue())
+                    && (!player.isSneaking() || !this.ignoreWhileSneaking.getValue())) {
+                    switch (type) {
                         case "Polar":
-                            this.priv_vfs(clientplayerentity);
+                            this.tickPolar(player);
                             break;
                         case "Vanilla":
-                            this.priv_gfs(clientplayerentity);
+                            this.tickVanilla(player);
                             break;
                         case "NCP":
-                            this.priv_pfs(clientplayerentity);
+                            this.updateGroundState(player);
                             break;
                         case "Grim Timer":
-                            this.priv_aft(clientplayerentity);
+                            this.tickGrimTimer(player);
                             break;
                         case "Spooky Timer":
-                            this.priv_tft(clientplayerentity);
+                            this.tickSpookyTimer(player);
                             break;
                         case "FunTime":
-                            this.priv_dft(clientplayerentity);
+                            this.tickFunTime(player);
                             break;
                         case "Vulcan":
-                            this.priv_qft(clientplayerentity);
+                            this.tickVulcan(player);
                             break;
                         case "Intave":
-                            this.priv_sft(clientplayerentity);
+                            this.tickIntave(player);
                             break;
                         case "ElytraSurf":
-                            this.priv_xft(clientplayerentity);
+                            this.tickElytraSurf(player);
                     }
-                } else if (s.equals("NCP")) {
-                    this.priv_bbfs();
+                } else if (type.equals("NCP")) {
+                    this.resetNcp();
                 }
             }
         }
@@ -901,20 +901,20 @@ public class Speed extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.intValue2 = 0;
-        this.priv_hft();
-        this.priv_bft();
-        this.priv_zft();
-        this.priv_bbfs();
-        this.priv_eft();
-        this.priv_mfs();
+        this.intValue63 = 0;
+        this.resetSpookyTimer();
+        this.resetGrimTimer();
+        this.stopVulcan();
+        this.resetNcp();
+        this.releaseJump();
+        this.resetTpAura();
         this.text = null;
     }
 
     @Override
     public void onEnable() {
         if (this.type.is("TPAura")) {
-            this.priv_ifs(mc.player);
+            this.trackBaseY(mc.player);
         }
     }
 

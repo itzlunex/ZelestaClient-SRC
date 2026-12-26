@@ -21,9 +21,9 @@ public class InGameOverlayRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private static void renderFireOverlayHook(MatrixStack var0, VertexConsumerProvider var1, Sprite var2, CallbackInfo var3) {
+    private static void renderFireOverlayHook(MatrixStack matrices, VertexConsumerProvider consumers, Sprite sprite, CallbackInfo ci) {
         if (Removals.hides("Fire overlay")) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 
@@ -32,9 +32,9 @@ public class InGameOverlayRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private static void zelesta$waterOverlay(MinecraftClient var0, MatrixStack var1, VertexConsumerProvider var2, CallbackInfo var3) {
+    private static void zelesta$waterOverlay(MinecraftClient client, MatrixStack matrices, VertexConsumerProvider consumers, CallbackInfo ci) {
         if (Removals.hides("Water overlay")) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 
@@ -43,9 +43,9 @@ public class InGameOverlayRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private static void renderInWallOverlayHook(Sprite var0, MatrixStack var1, VertexConsumerProvider var2, CallbackInfo var3) {
+    private static void renderInWallOverlayHook(Sprite sprite, MatrixStack matrices, VertexConsumerProvider consumers, CallbackInfo ci) {
         if (Removals.hides("In-wall overlay")) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 }

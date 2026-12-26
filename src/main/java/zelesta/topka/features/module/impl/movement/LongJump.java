@@ -35,101 +35,101 @@ public class LongJump extends Module {
     private final NumberSetting maxDistance = new NumberSetting(this, "Max distance", 10.0F, 5.0F, 40.0F, 1.0F).setVisible(() -> this.mode.is("Staged"));
     private final BooleanSetting autoDisable = new BooleanSetting(this, "Auto disable", true).setVisible(() -> this.mode.is("Staged"));
     private final NumberSetting boatBoost = new NumberSetting(this, "Boat boost", 0.9F, 0.2F, 2.0F, 0.05F).setVisible(() -> this.mode.is("Boat"));
-    private int intValue;
-    private Vec3d vec3d;
-    private double doubleValue;
-    private double doubleValue2;
-    private boolean flag;
-    private boolean flag2;
+    private int intValue52;
+    private Vec3d entityPos3;
+    private double speed;
+    private double length;
+    private boolean flag62;
+    private boolean flag63;
 
     public static LongJump get() {
         return Modules.get(LongJump.class);
     }
 
-    private void priv_kfl() {
-        this.intValue = 0;
-        this.doubleValue = 0.0;
-        this.doubleValue2 = 0.0;
-        this.flag2 = false;
+    private void resetState() {
+        this.intValue52 = 0;
+        this.speed = 0.0;
+        this.length = 0.0;
+        this.flag63 = false;
         if (mc.player != null) {
-            this.vec3d = mc.player.getEntityPos();
+            this.entityPos3 = mc.player.getEntityPos();
         }
     }
 
-    private void priv_qfl() {
+    private void boostFromEntity() {
         if (mc.player.getVehicle() == null) {
             Box box = mc.player.getBoundingBox().expand(1.0);
             boolean flagx = false;
 
             for (Entity entity : mc.world.getEntities()) {
-                if (entity instanceof AbstractBoatEntity abstractboatentity
-                    && !abstractboatentity.hasPassenger(mc.player)
-                    && abstractboatentity.getBoundingBox().intersects(box)) {
+                if (entity instanceof AbstractBoatEntity abstractBoatEntity
+                    && !abstractBoatEntity.hasPassenger(mc.player)
+                    && abstractBoatEntity.getBoundingBox().intersects(box)) {
                     flagx = true;
                     break;
                 }
             }
 
             if (mc.player.isOnGround()) {
-                if (flagx && mc.options.jumpKey.isPressed() && !this.flag2 && mc.player.isSprinting()) {
-                    double d0 = (double)this.boatBoost.getValue().floatValue();
-                    Vec3d vec3dx = mc.player.getVelocity();
+                if (flagx && mc.options.jumpKey.isPressed() && !this.flag63 && mc.player.isSprinting()) {
+                    double boatBoost = (double)this.boatBoost.getValue().floatValue();
+                    Vec3d velocity = mc.player.getVelocity();
                     mc.player
                         .setVelocity(
-                            vec3dx.x - Math.sin(Math.toRadians((double)mc.player.getYaw())) * d0,
-                            vec3dx.y,
-                            vec3dx.z + Math.cos(Math.toRadians((double)mc.player.getYaw())) * d0
+                            velocity.x - Math.sin(Math.toRadians((double)mc.player.getYaw())) * boatBoost,
+                            velocity.y,
+                            velocity.z + Math.cos(Math.toRadians((double)mc.player.getYaw())) * boatBoost
                         );
-                    this.flag2 = true;
+                    this.flag63 = true;
                 }
             } else {
-                this.flag2 = false;
+                this.flag63 = false;
             }
         }
     }
 
-    private void priv_dfl() {
+    private void tickStrafeJump() {
         if (!MovementUtil.isMoving()) {
-            this.flag = false;
+            this.flag62 = false;
         } else {
             if (mc.player.isOnGround()) {
-                this.flag = false;
+                this.flag62 = false;
             }
 
             if (mc.player.isOnGround()
                 && mc.world.getBlockState(mc.player.getBlockPos().down()).isAir()
                 && mc.player.fallDistance < (double)mc.player.getStepHeight()) {
                 mc.player.jump();
-                this.flag = true;
+                this.flag62 = true;
             }
 
-            if (this.flag && mc.player.fallDistance < 0.5) {
-                Vec3d vec3dx = mc.player.getVelocity();
-                mc.player.setVelocity(vec3dx.x * 1.05, vec3dx.y, vec3dx.z * 1.05);
+            if (this.flag62 && mc.player.fallDistance < 0.5) {
+                Vec3d velocity = mc.player.getVelocity();
+                mc.player.setVelocity(velocity.x * 1.05, velocity.y, velocity.z * 1.05);
             }
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (this.mode.is("Staged") && !var1.isSend() && mc.player != null && var1.getPacket() instanceof PlayerPositionLookS2CPacket && this.autoDisable.getValue()) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (this.mode.is("Staged") && !packetEvent.isSend() && mc.player != null && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket && this.autoDisable.getValue()) {
             this.setEnabled(false);
         }
     }
 
     @Subscribe
-    public void onJump(JumpEvent var1) {
+    public void onJump(JumpEvent jumpEvent) {
         if (mc.player != null && mc.world != null) {
             if (this.mode.is("Staged")) {
-                this.priv_kfl();
+                this.resetState();
             } else if (!this.onlySprint.getValue() || mc.player.isSprinting()) {
-                Vec3d vec3dx = mc.player.getVelocity();
-                if (!(Math.abs(vec3dx.x) < 1.0E-4) || !(Math.abs(vec3dx.z) < 1.0E-4)) {
+                Vec3d velocity = mc.player.getVelocity();
+                if (!(Math.abs(velocity.x) < 1.0E-4) || !(Math.abs(velocity.z) < 1.0E-4)) {
                     mc.player
                         .setVelocity(
-                            vec3dx.x * (double)this.boost.getValue().floatValue(),
-                            vec3dx.y,
-                            vec3dx.z * (double)this.boost.getValue().floatValue()
+                            velocity.x * (double)this.boost.getValue().floatValue(),
+                            velocity.y,
+                            velocity.z * (double)this.boost.getValue().floatValue()
                         );
                 }
             }
@@ -137,54 +137,54 @@ public class LongJump extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             if (this.mode.is("Boat")) {
-                this.priv_qfl();
+                this.boostFromEntity();
             } else if (this.mode.is("FunTime")) {
-                this.priv_dfl();
+                this.tickStrafeJump();
             } else if (this.mode.is("Staged")) {
                 if (!MovementUtil.isMoving()) {
-                    this.priv_kfl();
+                    this.resetState();
                 } else {
-                    Vec3d vec3dx = mc.player.getVelocity();
-                    this.doubleValue2 = Math.hypot(
+                    Vec3d velocity = mc.player.getVelocity();
+                    this.length = Math.hypot(
                         mc.player.getX() - mc.player.lastX, mc.player.getZ() - mc.player.lastZ
                     );
-                    if (this.vec3d != null && mc.player.squaredDistanceTo(this.vec3d) > (double)(this.maxDistance.getValue() * this.maxDistance.getValue())) {
+                    if (this.entityPos3 != null && mc.player.squaredDistanceTo(this.entityPos3) > (double)(this.maxDistance.getValue() * this.maxDistance.getValue())) {
                         if (this.autoDisable.getValue()) {
                             this.setEnabled(false);
                         }
 
-                        this.priv_kfl();
-                    } else if (mc.player.isOnGround() && this.intValue >= 3) {
+                        this.resetState();
+                    } else if (mc.player.isOnGround() && this.intValue52 >= 3) {
                         if (this.autoDisable.getValue()) {
                             this.setEnabled(false);
                         }
 
-                        this.priv_kfl();
+                        this.resetState();
                     } else {
-                        switch (this.intValue) {
+                        switch (this.intValue52) {
                             case 0:
-                                this.doubleValue = (double)this.stagedSpeed.getValue().floatValue() * 0.2873;
-                                this.intValue = 1;
+                                this.speed = (double)this.stagedSpeed.getValue().floatValue() * 0.2873;
+                                this.intValue52 = 1;
                                 break;
                             case 1:
                                 double d0 = mc.player.hasStatusEffect(StatusEffects.JUMP_BOOST) ? 0.2 : 0.0;
-                                mc.player.setVelocity(vec3dx.x, 0.42 + d0, vec3dx.z);
-                                this.doubleValue *= 2.149;
-                                this.intValue = 2;
+                                mc.player.setVelocity(velocity.x, 0.42 + d0, velocity.z);
+                                this.speed *= 2.149;
+                                this.intValue52 = 2;
                                 break;
                             case 2:
-                                this.doubleValue = this.doubleValue2 - 0.66 * (this.doubleValue2 - 0.2873);
-                                this.intValue = 3;
+                                this.speed = this.length - 0.66 * (this.length - 0.2873);
+                                this.intValue52 = 3;
                                 break;
                             default:
-                                this.doubleValue = this.doubleValue2 - this.doubleValue2 / 159.0;
+                                this.speed = this.length - this.length / 159.0;
                         }
 
-                        this.doubleValue = Math.max(0.2873, this.doubleValue);
-                        MovementUtil.setSpeed(this.doubleValue);
+                        this.speed = Math.max(0.2873, this.speed);
+                        MovementUtil.setSpeed(this.speed);
                     }
                 }
             }
@@ -194,12 +194,12 @@ public class LongJump extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_kfl();
+        this.resetState();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_kfl();
+        this.resetState();
     }
 }

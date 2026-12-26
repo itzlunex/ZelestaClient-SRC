@@ -22,36 +22,36 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface MinecraftClientAccessor2 {
     @Mutable
     @Accessor("apiServices")
-    void zelesta$setApiServices(ApiServices var1);
+    void zelesta$setApiServices(ApiServices services);
 
     @Mutable
     @Accessor("session")
-    void zelesta$setSession(Session var1);
+    void zelesta$setSession(Session session);
 
     @Mutable
     @Accessor("gameProfileFuture")
-    void zelesta$setGameProfileFuture(CompletableFuture<ProfileResult> var1);
+    void zelesta$setGameProfileFuture(CompletableFuture<ProfileResult> profile);
 
     @Mutable
     @Accessor("userApiService")
-    void zelesta$setUserApiService(UserApiService var1);
+    void zelesta$setUserApiService(UserApiService userApi);
 
     @Mutable
     @Accessor("userPropertiesFuture")
-    void zelesta$setUserPropertiesFuture(CompletableFuture<UserProperties> var1);
+    void zelesta$setUserPropertiesFuture(CompletableFuture<UserProperties> properties);
 
     @Mutable
     @Accessor("socialInteractionsManager")
-    void zelesta$setSocialInteractionsManager(SocialInteractionsManager var1);
+    void zelesta$setSocialInteractionsManager(SocialInteractionsManager socialInteractionsManager);
 
     @Mutable
     @Accessor("telemetryManager")
-    void zelesta$setTelemetryManager(TelemetryManager var1);
+    void zelesta$setTelemetryManager(TelemetryManager telemetryManager);
 
     @Mutable
     @Accessor("profileKeys")
-    void zelesta$setProfileKeys(ProfileKeys var1);
+    void zelesta$setProfileKeys(ProfileKeys profileKeys);
 
     @Accessor("abuseReportContext")
-    void zelesta$setAbuseReportContext(AbuseReportContext var1);
+    void zelesta$setAbuseReportContext(AbuseReportContext abuseReportContext);
 }

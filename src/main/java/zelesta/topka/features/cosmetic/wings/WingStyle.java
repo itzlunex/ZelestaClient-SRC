@@ -28,11 +28,11 @@ public enum WingStyle {
     public final float offsetZ;
     public final BiConsumer<GeoModel, AbstractClientPlayerEntity> procedural;
 
-    private WingStyle(String var3, float var4, float var5, float var6, BiConsumer<GeoModel, AbstractClientPlayerEntity> var7) {
-        this.geometry = var3;
-        this.scale = var4;
-        this.offsetY = var5;
-        this.offsetZ = var6;
-        this.procedural = var7;
+    private WingStyle(String geometry, float scale, float offsetY, float offsetZ, BiConsumer<GeoModel, AbstractClientPlayerEntity> procedural) {
+        this.geometry = geometry;
+        this.scale = scale;
+        this.offsetY = offsetY;
+        this.offsetZ = offsetZ;
+        this.procedural = procedural;
     }
 }

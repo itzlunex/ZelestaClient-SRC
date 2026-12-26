@@ -38,21 +38,21 @@ public abstract class ClientPlayerInteractionManagerMixin implements InteractIte
     private Rotation zelesta$itemUseRotation;
 
     @Shadow
-    public abstract ActionResult interactItem(PlayerEntity var1, Hand var2);
+    public abstract ActionResult interactItem(PlayerEntity player, Hand mainHand);
 
     @Override
-    public ActionResult zelesta$interactItemWithRotation(PlayerEntity var1, Hand var2, Rotation var3) {
+    public ActionResult zelesta$interactItemWithRotation(PlayerEntity player, Hand mainHand, Rotation wallRotation) {
         Rotation rotation = this.zelesta$itemUseRotation;
-        this.zelesta$itemUseRotation = var3;
+        this.zelesta$itemUseRotation = wallRotation;
 
-        ActionResult actionresult;
+        ActionResult actionResult;
         try {
-            actionresult = this.interactItem(var1, var2);
+            actionResult = this.interactItem(player, mainHand);
         } finally {
             this.zelesta$itemUseRotation = rotation;
         }
 
-        return actionresult;
+        return actionResult;
     }
 
     @ModifyExpressionValue(
@@ -63,18 +63,18 @@ public abstract class ClientPlayerInteractionManagerMixin implements InteractIte
         )},
         require = 1
     )
-    private PlayerInteractItemC2SPacket zelesta$applyItemUseRotation(PlayerInteractItemC2SPacket var1) {
-        PearlFeint pearlfeint = PearlFeint.get();
-        if (pearlfeint != null && pearlfeint.isEnabled()) {
-            pearlfeint.observeItemUse(var1.getHand());
+    private PlayerInteractItemC2SPacket zelesta$applyItemUseRotation(PlayerInteractItemC2SPacket playerInteractItemC2SPacket) {
+        PearlFeint pearlFeint = PearlFeint.get();
+        if (pearlFeint != null && pearlFeint.isEnabled()) {
+            pearlFeint.observeItemUse(playerInteractItemC2SPacket.getHand());
         }
 
         Rotation rotation = this.zelesta$itemUseRotation;
         if (rotation == null) {
-            return var1;
+            return playerInteractItemC2SPacket;
         } else {
             this.zelesta$itemUseRotation = null;
-            return new PlayerInteractItemC2SPacket(var1.getHand(), var1.getSequence(), rotation.yaw, rotation.pitch);
+            return new PlayerInteractItemC2SPacket(playerInteractItemC2SPacket.getHand(), playerInteractItemC2SPacket.getSequence(), rotation.yaw, rotation.pitch);
         }
     }
 
@@ -89,18 +89,18 @@ public abstract class ClientPlayerInteractionManagerMixin implements InteractIte
         require = 1
     )
     private int zelesta$skipBlockBreakDelay(int var1) {
-        NoDelay nodelay = NoDelay.get();
-        return nodelay != null && nodelay.isEnabled() && nodelay.blockBreak.getValue() ? 0 : var1;
+        NoDelay noDelay = NoDelay.get();
+        return noDelay != null && noDelay.isEnabled() && noDelay.blockBreak.getValue() ? 0 : var1;
     }
 
     @Inject(
         method = {"interactItem"},
         at = {@At("RETURN")}
     )
-    public void interactItemHook(PlayerEntity var1, Hand var2, CallbackInfoReturnable<ActionResult> var3) {
-        if (var3.getReturnValue() instanceof Success success && !success.swingSource().equals(SwingSource.CLIENT)) {
-            UseItemEvent useitemevent = new UseItemEvent((byte)0);
-            useitemevent.hook();
+    public void interactItemHook(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
+        if (cir.getReturnValue() instanceof Success success && !success.swingSource().equals(SwingSource.CLIENT)) {
+            UseItemEvent useItemEvent = new UseItemEvent((byte)0);
+            useItemEvent.hook();
         }
     }
 
@@ -109,17 +109,17 @@ public abstract class ClientPlayerInteractionManagerMixin implements InteractIte
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onAttackEntity(PlayerEntity var1, Entity var2, CallbackInfo var3) {
-        if (var2 instanceof NeuroDummy neurodummy) {
-            neurodummy.hit(var1);
-            var3.cancel();
-        } else if (AntiTrap.shouldIgnore(var2)) {
-            var3.cancel();
+    private void onAttackEntity(PlayerEntity player, Entity target, CallbackInfo ci) {
+        if (target instanceof NeuroDummy neuroDummy) {
+            neuroDummy.hit(player);
+            ci.cancel();
+        } else if (AntiTrap.shouldIgnore(target)) {
+            ci.cancel();
         } else {
-            AttackEvent attackevent = new AttackEvent(var2);
-            attackevent.hook();
-            if (attackevent.isCancelled()) {
-                var3.cancel();
+            AttackEvent attackEvent = new AttackEvent(target);
+            attackEvent.hook();
+            if (attackEvent.isCancelled()) {
+                ci.cancel();
             }
         }
     }
@@ -129,9 +129,9 @@ public abstract class ClientPlayerInteractionManagerMixin implements InteractIte
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onInteractEntity(PlayerEntity var1, Entity var2, Hand var3, CallbackInfoReturnable<ActionResult> var4) {
-        if (var2 instanceof NeuroDummy || AntiTrap.shouldIgnore(var2)) {
-            var4.setReturnValue(ActionResult.PASS);
+    private void onInteractEntity(PlayerEntity player, Entity target, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
+        if (target instanceof NeuroDummy || AntiTrap.shouldIgnore(target)) {
+            cir.setReturnValue(ActionResult.PASS);
         }
     }
 
@@ -140,9 +140,9 @@ public abstract class ClientPlayerInteractionManagerMixin implements InteractIte
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onInteractEntityAtLocation(PlayerEntity var1, Entity var2, EntityHitResult var3, Hand var4, CallbackInfoReturnable<ActionResult> var5) {
-        if (var2 instanceof NeuroDummy || AntiTrap.shouldIgnore(var2)) {
-            var5.setReturnValue(ActionResult.PASS);
+    private void onInteractEntityAtLocation(PlayerEntity player, Entity target, EntityHitResult entityHit, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
+        if (target instanceof NeuroDummy || AntiTrap.shouldIgnore(target)) {
+            cir.setReturnValue(ActionResult.PASS);
         }
     }
 
@@ -151,11 +151,11 @@ public abstract class ClientPlayerInteractionManagerMixin implements InteractIte
         at = {@At("HEAD")},
         cancellable = true
     )
-    public void stopUsingItemHook(CallbackInfo var1) {
-        UseItemEvent useitemevent = new UseItemEvent((byte)2);
-        useitemevent.hook();
-        if (useitemevent.isCancelled()) {
-            var1.cancel();
+    public void stopUsingItemHook(CallbackInfo ci) {
+        UseItemEvent useItemEvent = new UseItemEvent((byte)2);
+        useItemEvent.hook();
+        if (useItemEvent.isCancelled()) {
+            ci.cancel();
         }
     }
 
@@ -164,11 +164,11 @@ public abstract class ClientPlayerInteractionManagerMixin implements InteractIte
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void gameModeHook(PlayerEntity var1, Hand var2, CallbackInfoReturnable<ActionResult> var3) {
-        UseItemEvent useitemevent = new UseItemEvent((byte)-1, var2);
-        useitemevent.hook();
-        if (useitemevent.isCancelled()) {
-            var3.setReturnValue(ActionResult.PASS);
+    private void gameModeHook(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
+        UseItemEvent useItemEvent = new UseItemEvent((byte)-1, hand);
+        useItemEvent.hook();
+        if (useItemEvent.isCancelled()) {
+            cir.setReturnValue(ActionResult.PASS);
         }
     }
 
@@ -177,11 +177,11 @@ public abstract class ClientPlayerInteractionManagerMixin implements InteractIte
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void interactBlockHook(ClientPlayerEntity var1, Hand var2, BlockHitResult var3, CallbackInfoReturnable<ActionResult> var4) {
-        InteractBlockEvent interactblockevent = new InteractBlockEvent(var1, var2, var3);
-        interactblockevent.hook();
-        if (interactblockevent.isCancelled()) {
-            var4.setReturnValue(ActionResult.PASS);
+    private void interactBlockHook(ClientPlayerEntity player, Hand hand, BlockHitResult hitResult, CallbackInfoReturnable<ActionResult> cir) {
+        InteractBlockEvent interactBlockEvent = new InteractBlockEvent(player, hand, hitResult);
+        interactBlockEvent.hook();
+        if (interactBlockEvent.isCancelled()) {
+            cir.setReturnValue(ActionResult.PASS);
         }
     }
 }

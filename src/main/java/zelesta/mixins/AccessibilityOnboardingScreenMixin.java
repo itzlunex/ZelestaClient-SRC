@@ -36,12 +36,12 @@ public abstract class AccessibilityOnboardingScreenMixin {
         )},
         require = 1
     )
-    private Widget zelesta$groupContinueWithBody(ThreePartsLayoutWidget var1, Widget var2, Operation<Widget> var3, @Local DirectionalLayoutWidget var4) {
+    private Widget zelesta$groupContinueWithBody(ThreePartsLayoutWidget threePartsLayoutWidget, Widget widget, Operation<Widget> operation, @Local DirectionalLayoutWidget directionalLayoutWidget) {
         if (!GlassWidgets.enabled()) {
-            return (Widget)var3.call(new Object[]{var1, var2});
+            return (Widget)operation.call(new Object[]{threePartsLayoutWidget, widget});
         } else {
-            this.zelesta$body = var4;
-            return var4.add(var2);
+            this.zelesta$body = directionalLayoutWidget;
+            return directionalLayoutWidget.add(widget);
         }
     }
 
@@ -53,22 +53,22 @@ public abstract class AccessibilityOnboardingScreenMixin {
         )},
         require = 1
     )
-    private void zelesta$centerBody(ThreePartsLayoutWidget var1, Operation<Void> var2) {
-        DirectionalLayoutWidget directionallayoutwidget = this.zelesta$body;
-        if (directionallayoutwidget != null) {
-            int i = Math.clamp((long)(var1.getWidth() - 32), 32, 374);
-            directionallayoutwidget.forEachElement(var1x -> {
-                if (var1x instanceof NarratedMultilineTextWidget narratedmultilinetextwidget && narratedmultilinetextwidget.getWidth() != i) {
-                    narratedmultilinetextwidget.setWidth(i);
-                    narratedmultilinetextwidget.setMaxWidth(i);
-                    narratedmultilinetextwidget.updateHeight();
+    private void zelesta$centerBody(ThreePartsLayoutWidget threePartsLayoutWidget, Operation<Void> operation) {
+        DirectionalLayoutWidget directionalLayoutWidget = this.zelesta$body;
+        if (directionalLayoutWidget != null) {
+            int clamped = Math.clamp((long)(threePartsLayoutWidget.getWidth() - 32), 32, 374);
+            directionalLayoutWidget.forEachElement(widget -> {
+                if (widget instanceof NarratedMultilineTextWidget narratedMultilineTextWidget && narratedMultilineTextWidget.getWidth() != clamped) {
+                    narratedMultilineTextWidget.setWidth(clamped);
+                    narratedMultilineTextWidget.setMaxWidth(clamped);
+                    narratedMultilineTextWidget.updateHeight();
                 }
             });
         }
 
-        var2.call(new Object[]{var1});
-        if (directionallayoutwidget != null) {
-            directionallayoutwidget.setY(Math.max(0, (var1.getHeight() - directionallayoutwidget.getHeight()) / 2));
+        operation.call(new Object[]{threePartsLayoutWidget});
+        if (directionalLayoutWidget != null) {
+            directionalLayoutWidget.setY(Math.max(0, (threePartsLayoutWidget.getHeight() - directionalLayoutWidget.getHeight()) / 2));
         }
     }
 
@@ -80,7 +80,7 @@ public abstract class AccessibilityOnboardingScreenMixin {
         )},
         require = 1
     )
-    private boolean zelesta$hideVanillaLogo(LogoDrawer var1, DrawContext var2, int var3, float var4) {
+    private boolean zelesta$hideVanillaLogo(LogoDrawer logoDrawer, DrawContext context, int var3, float var4) {
         return !GlassWidgets.enabled();
     }
 
@@ -90,9 +90,9 @@ public abstract class AccessibilityOnboardingScreenMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$waitForVisiblePrompt(CallbackInfo var1) {
+    private void zelesta$waitForVisiblePrompt(CallbackInfo ci) {
         if (MinecraftClient.getInstance().getOverlay() != null) {
-            var1.cancel();
+            ci.cancel();
         }
     }
 
@@ -101,7 +101,7 @@ public abstract class AccessibilityOnboardingScreenMixin {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$finishOnboarding(boolean var1, Runnable var2, CallbackInfo var3) {
+    private void zelesta$finishOnboarding(boolean var1, Runnable action, CallbackInfo ci) {
         if (var1) {
             BootManager.finishOnboarding(MinecraftClient.getInstance());
         }

@@ -60,22 +60,22 @@ public class HitParticles extends Module {
     public final BooleanSetting shaderGlow = new BooleanSetting(this, "Shader glow", false);
     public final NumberSetting glowRadius = new NumberSetting(this, "Glow radius", 0.4F, 0.05F, 1.0F, 0.05F).setVisible(() -> this.shaderGlow.getValue());
     public final NumberSetting glowStrength = new NumberSetting(this, "Glow strength", 1.6F, 0.0F, 4.0F, 0.05F).setVisible(() -> this.shaderGlow.getValue());
-    private static final long LONG_VALUE = 220L;
-    private static final double DOUBLE_VALUE = 4.0;
-    private final List<HitParticles.Data_kl> list = new ArrayList<>();
-    private final List<HitParticles.Inner_nf> list2 = new ArrayList<>();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(32768);
-    private static final Identifier IDENTIFIER = Identifier.of("client", "textures/particles/star.png");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "textures/particles/heart.png");
-    private static final Identifier IDENTIFIER_3 = Identifier.of("client", "textures/particles/sparkle.png");
-    private static final Identifier IDENTIFIER_4 = Identifier.of("client", "textures/particles/snowflake.png");
-    private static final Identifier IDENTIFIER_5 = Identifier.of("client", "textures/particles/circle.png");
-    private static final Identifier IDENTIFIER_6 = Identifier.of("client", "textures/particles/dollar.png");
-    private static final Identifier IDENTIFIER_7 = Identifier.of("client", "textures/particles/pumpkin.png");
-    private static final Identifier IDENTIFIER_8 = Identifier.of("client", "textures/particles/glow.png");
-    private static final Identifier IDENTIFIER_9 = Identifier.of("client", "textures/particles/firefly_core.png");
+    private static final long LONG_VALUE_35 = 220L;
+    private static final double DOUBLE_VALUE_111 = 4.0;
+    private final List<HitParticles.Data_kl> list24 = new ArrayList<>();
+    private final List<HitParticles.Inner_nf> list25 = new ArrayList<>();
+    private final BufferAllocator bufferAllocator25 = new BufferAllocator(32768);
+    private static final Identifier STAR = Identifier.of("client", "textures/particles/star.png");
+    private static final Identifier HEART = Identifier.of("client", "textures/particles/heart.png");
+    private static final Identifier SPARKLE_3 = Identifier.of("client", "textures/particles/sparkle.png");
+    private static final Identifier SNOWFLAKE = Identifier.of("client", "textures/particles/snowflake.png");
+    private static final Identifier CIRCLE = Identifier.of("client", "textures/particles/circle.png");
+    private static final Identifier DOLLAR = Identifier.of("client", "textures/particles/dollar.png");
+    private static final Identifier PUMPKIN = Identifier.of("client", "textures/particles/pumpkin.png");
+    private static final Identifier GLOW_2 = Identifier.of("client", "textures/particles/glow.png");
+    private static final Identifier FIREFLY_CORE = Identifier.of("client", "textures/particles/firefly_core.png");
     private static final Identifier[] IDENTIFIERS = new Identifier[]{
-        IDENTIFIER, IDENTIFIER_2, IDENTIFIER_3, IDENTIFIER_4, IDENTIFIER_5, IDENTIFIER_6, IDENTIFIER_7
+        STAR, HEART, SPARKLE_3, SNOWFLAKE, CIRCLE, DOLLAR, PUMPKIN
     };
 
     public static HitParticles get() {
@@ -83,135 +83,135 @@ public class HitParticles extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
-            long i = System.currentTimeMillis();
-            float f = (float)this.lifetime.getValue().longValue();
+            long now = System.currentTimeMillis();
+            float lifetime = (float)this.lifetime.getValue().longValue();
             float f1 = 0.05F;
-            this.list2.removeIf(var3 -> (float)(i - var3.spawnTime) > f);
+            this.list25.removeIf(inner -> (float)(now - inner.spawnTime) > lifetime);
 
-            for (HitParticles.Inner_nf hitparticles$inner_nf : this.list2) {
-                hitparticles$inner_nf.vel = hitparticles$inner_nf.vel.multiply(0.95);
-                hitparticles$inner_nf.vel = hitparticles$inner_nf.vel.add(0.0, (double)(-this.gravity.getValue()) * 0.4, 0.0);
-                hitparticles$inner_nf.prevPos = hitparticles$inner_nf.pos;
-                hitparticles$inner_nf.pos = hitparticles$inner_nf.pos
+            for (HitParticles.Inner_nf inner : this.list25) {
+                inner.vel = inner.vel.multiply(0.95);
+                inner.vel = inner.vel.add(0.0, (double)(-this.gravity.getValue()) * 0.4, 0.0);
+                inner.prevPos = inner.pos;
+                inner.pos = inner.pos
                     .add(
-                        hitparticles$inner_nf.vel.x * (double)f1,
-                        hitparticles$inner_nf.vel.y * (double)f1,
-                        hitparticles$inner_nf.vel.z * (double)f1
+                        inner.vel.x * (double)f1,
+                        inner.vel.y * (double)f1,
+                        inner.vel.z * (double)f1
                     );
             }
         }
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
-        if (mc.player != null && mc.world != null && (!this.list2.isEmpty() || !this.list.isEmpty())) {
-            long i = System.currentTimeMillis();
-            float f = (float)this.lifetime.getValue().longValue();
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-            MatrixStack matrixstack = var1.getMatrixStack();
-            Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            GlowScene glowscene = null;
+    public void onRender(RenderEvent renderEvent) {
+        if (mc.player != null && mc.world != null && (!this.list25.isEmpty() || !this.list24.isEmpty())) {
+            long now = System.currentTimeMillis();
+            float lifetime = (float)this.lifetime.getValue().longValue();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            MatrixStack matrixStack = renderEvent.getMatrixStack();
+            Matrix4f matrix = matrixStack.peek().getPositionMatrix();
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator25);
+            GlowScene glowScene = null;
             if (this.shaderGlow.getValue()) {
-                glowscene = GlowScene.getInstance();
-                glowscene.captureBefore();
+                glowScene = GlowScene.getInstance();
+                glowScene.captureBefore();
             }
 
-            this.list.removeIf(var2x -> i - var2x.born() > 220L);
+            this.list24.removeIf(data -> now - data.born() > 220L);
 
-            for (HitParticles.Data_kl hitparticles$data_kl : this.list) {
-                float f1 = (float)(i - hitparticles$data_kl.born()) / 220.0F;
+            for (HitParticles.Data_kl data : this.list24) {
+                float f1 = (float)(now - data.born()) / 220.0F;
                 float f2 = 1.0F - f1;
-                int j = hitparticles$data_kl.color() & 16777215 | (int)(130.0F * f2 * f2) << 24;
+                int color = data.color() & 16777215 | (int)(130.0F * f2 * f2) << 24;
                 float f3 = this.size.getValue() * 0.04F;
                 BillboardPipeline.draw(
-                    immediate, matrix4f, IDENTIFIER_8, mc.gameRenderer.getCamera(), vec3d, hitparticles$data_kl.pos(), f3 * (0.8F + 1.4F * f1), 0.0F, j
+                    consumers, matrix, GLOW_2, mc.gameRenderer.getCamera(), cameraPos, data.pos(), f3 * (0.8F + 1.4F * f1), 0.0F, color
                 );
             }
 
-            String s = this.renderMode.getValue();
-            boolean flag = s.equals("Texture");
-            boolean flag1 = s.equals("Streak");
-            ArrayList arraylist = new ArrayList();
-            Iterator iterator = this.list2.iterator();
+            String renderMode = this.renderMode.getValue();
+            boolean flag = renderMode.equals("Texture");
+            boolean flag1 = renderMode.equals("Streak");
+            ArrayList list = new ArrayList();
+            Iterator iterator = this.list25.iterator();
 
             while (iterator.hasNext()) {
-                HitParticles.Inner_nf hitparticles$inner_nf = (HitParticles.Inner_nf)iterator.next();
-                float f4 = (float)(i - hitparticles$inner_nf.spawnTime) / f;
+                HitParticles.Inner_nf inner = (HitParticles.Inner_nf)iterator.next();
+                float f4 = (float)(now - inner.spawnTime) / lifetime;
                 if (f4 >= 1.0F) {
                     iterator.remove();
                 } else {
-                    arraylist.add(hitparticles$inner_nf);
+                    list.add(inner);
                     float f5 = 1.0F - f4;
                     float f6 = f5 * f5 * (3.0F - 2.0F * f5);
-                    float f7 = (this.scaleWithAlpha.getValue() ? hitparticles$inner_nf.size * (0.4F + 0.6F * f5) : hitparticles$inner_nf.size) * 0.07F;
-                    Vec3d vec3d1 = hitparticles$inner_nf.prevPos.lerp(hitparticles$inner_nf.pos, (double)var1.getTickDelta());
+                    float size = (this.scaleWithAlpha.getValue() ? inner.size * (0.4F + 0.6F * f5) : inner.size) * 0.07F;
+                    Vec3d pos = inner.prevPos.lerp(inner.pos, (double)renderEvent.getTickDelta());
                     float f8 = 0.88F
-                        + 0.12F * MathHelper.sin((double)((float)(i - hitparticles$inner_nf.spawnTime) * 0.02F + (float)hitparticles$inner_nf.seed));
-                    int k = hitparticles$inner_nf.color & 16777215;
-                    float f9 = f4 * 160.0F + (float)(hitparticles$inner_nf.seed & 0xFF);
-                    Identifier identifier = this.priv_kip(hitparticles$inner_nf);
+                        + 0.12F * MathHelper.sin((double)((float)(now - inner.spawnTime) * 0.02F + (float)inner.seed));
+                    int k = inner.color & 16777215;
+                    float angleDegrees = f4 * 160.0F + (float)(inner.seed & 0xFF);
+                    Identifier texture = this.particleTexture(inner);
                     if (flag) {
                         BillboardPipeline.draw(
-                            immediate, matrix4f, identifier, mc.gameRenderer.getCamera(), vec3d, vec3d1, f7, f9, k | (int)(255.0F * f6) << 24, true
+                            consumers, matrix, texture, mc.gameRenderer.getCamera(), cameraPos, pos, size, angleDegrees, k | (int)(255.0F * f6) << 24, true
                         );
                     } else if (flag1) {
-                        Vec3d vec3d2 = vec3d1.subtract(hitparticles$inner_nf.vel.multiply(0.14 + 0.1 * (double)f5));
-                        BillboardPipeline.streak(immediate, matrix4f, IDENTIFIER_8, vec3d, vec3d2, vec3d1, f7 * 0.35F, k | (int)(190.0F * f6) << 24);
+                        Vec3d pos2 = pos.subtract(inner.vel.multiply(0.14 + 0.1 * (double)f5));
+                        BillboardPipeline.streak(consumers, matrix, GLOW_2, cameraPos, pos2, pos, size * 0.35F, k | (int)(190.0F * f6) << 24);
                         BillboardPipeline.draw(
-                            immediate, matrix4f, identifier, mc.gameRenderer.getCamera(), vec3d, vec3d1, f7 * 0.85F, f9, k | (int)(255.0F * f6) << 24, true
+                            consumers, matrix, texture, mc.gameRenderer.getCamera(), cameraPos, pos, size * 0.85F, angleDegrees, k | (int)(255.0F * f6) << 24, true
                         );
                     } else {
                         BillboardPipeline.draw(
-                            immediate,
-                            matrix4f,
-                            IDENTIFIER_8,
+                            consumers,
+                            matrix,
+                            GLOW_2,
                             mc.gameRenderer.getCamera(),
-                            vec3d,
-                            vec3d1,
-                            f7 * 1.35F * f8,
+                            cameraPos,
+                            pos,
+                            size * 1.35F * f8,
                             0.0F,
                             k | (int)(95.0F * f6) << 24,
                             true
                         );
                         BillboardPipeline.draw(
-                            immediate, matrix4f, identifier, mc.gameRenderer.getCamera(), vec3d, vec3d1, f7 * f8, f9, k | (int)(255.0F * f6) << 24, true
+                            consumers, matrix, texture, mc.gameRenderer.getCamera(), cameraPos, pos, size * f8, angleDegrees, k | (int)(255.0F * f6) << 24, true
                         );
                     }
                 }
             }
 
-            if (this.links.getValue() && arraylist.size() > 1) {
-                float f10 = this.linkDistance.getValue();
-                float f11 = f10 * f10;
-                VertexConsumer vertexconsumer = immediate.getBuffer(EntityEsp.BOX_LINE_LAYER);
-                Matrix4f matrix4f1 = matrixstack.peek().getPositionMatrix();
+            if (this.links.getValue() && list.size() > 1) {
+                float linkDistance = this.linkDistance.getValue();
+                float f11 = linkDistance * linkDistance;
+                VertexConsumer buffer = consumers.getBuffer(EntityEsp.BOX_LINE_LAYER);
+                Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
 
-                for (int j1 = 0; j1 < arraylist.size(); j1++) {
-                    HitParticles.Inner_nf hitparticles$inner_nf1 = (HitParticles.Inner_nf)arraylist.get(j1);
-                    float f12 = 1.0F - (float)(i - hitparticles$inner_nf1.spawnTime) / f;
+                for (int j1 = 0; j1 < list.size(); j1++) {
+                    HitParticles.Inner_nf inner = (HitParticles.Inner_nf)list.get(j1);
+                    float f12 = 1.0F - (float)(now - inner.spawnTime) / lifetime;
 
-                    for (int k1 = j1 + 1; k1 < arraylist.size(); k1++) {
-                        HitParticles.Inner_nf hitparticles$inner_nf2 = (HitParticles.Inner_nf)arraylist.get(k1);
-                        float f13 = (float)hitparticles$inner_nf1.pos.squaredDistanceTo(hitparticles$inner_nf2.pos);
-                        if (!(f13 > f11)) {
-                            float f14 = 1.0F - (float)(i - hitparticles$inner_nf2.spawnTime) / f;
-                            int l = (int)(160.0F * Math.min(f12, f14) * (1.0F - f13 / f11));
-                            if (l > 2) {
-                                int i1 = ColorUtil.replAlpha(this.priv_dip(), l);
+                    for (int k1 = j1 + 1; k1 < list.size(); k1++) {
+                        HitParticles.Inner_nf inner2 = (HitParticles.Inner_nf)list.get(k1);
+                        float squaredDistance = (float)inner.pos.squaredDistanceTo(inner2.pos);
+                        if (!(squaredDistance > f11)) {
+                            float f14 = 1.0F - (float)(now - inner2.spawnTime) / lifetime;
+                            int alpha = (int)(160.0F * Math.min(f12, f14) * (1.0F - squaredDistance / f11));
+                            if (alpha > 2) {
+                                int startColor = ColorUtil.replAlpha(this.currentColor(), alpha);
                                 EntityEsp.drawDashedLineSegment(
-                                    vertexconsumer,
-                                    matrix4f1,
-                                    hitparticles$inner_nf1.pos.x - vec3d.x,
-                                    hitparticles$inner_nf1.pos.y - vec3d.y,
-                                    hitparticles$inner_nf1.pos.z - vec3d.z,
-                                    hitparticles$inner_nf2.pos.x - vec3d.x,
-                                    hitparticles$inner_nf2.pos.y - vec3d.y,
-                                    hitparticles$inner_nf2.pos.z - vec3d.z,
-                                    i1,
-                                    i1,
+                                    buffer,
+                                    positionMatrix,
+                                    inner.pos.x - cameraPos.x,
+                                    inner.pos.y - cameraPos.y,
+                                    inner.pos.z - cameraPos.z,
+                                    inner2.pos.x - cameraPos.x,
+                                    inner2.pos.y - cameraPos.y,
+                                    inner2.pos.z - cameraPos.z,
+                                    startColor,
+                                    startColor,
                                     1000000.0,
                                     0.0
                                 );
@@ -221,36 +221,36 @@ public class HitParticles extends Module {
                 }
             }
 
-            immediate.draw();
-            if (glowscene != null) {
-                glowscene.finish(this.priv_dip(), this.glowRadius.getValue(), this.glowStrength.getValue(), 1.4F, 1.0F);
+            consumers.draw();
+            if (glowScene != null) {
+                glowScene.finish(this.currentColor(), this.glowRadius.getValue(), this.glowStrength.getValue(), 1.4F, 1.0F);
             }
         }
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
+    public void onAttack(AttackEvent attackEvent) {
         if (mc.player != null
             && mc.world != null
-            && var1.getTarget() instanceof LivingEntity livingentity
-            && (!this.onlyPlayers.getValue() || livingentity instanceof PlayerEntity)
+            && attackEvent.getTarget() instanceof LivingEntity living
+            && (!this.onlyPlayers.getValue() || living instanceof PlayerEntity)
             && (!this.onlyOnCrit.getValue() || !mc.player.isOnGround())) {
-            Vec3d vec3d1 = livingentity.getEntityPos().add(0.0, (double)livingentity.getHeight() * 0.6, 0.0);
-            if (mc.crosshairTarget instanceof EntityHitResult entityhitresult && entityhitresult.getEntity() == livingentity) {
-                vec3d1 = entityhitresult.getPos();
+            Vec3d pos = living.getEntityPos().add(0.0, (double)living.getHeight() * 0.6, 0.0);
+            if (mc.crosshairTarget instanceof EntityHitResult entityHit && entityHit.getEntity() == living) {
+                pos = entityHit.getPos();
             }
 
-            int j = this.priv_qip(livingentity);
-            this.list.add(new HitParticles.Data_kl(vec3d1, System.currentTimeMillis(), j));
-            int k = this.count.getValue().intValue();
+            int color = this.colorFor(living);
+            this.list24.add(new HitParticles.Data_kl(pos, System.currentTimeMillis(), color));
+            int count = this.count.getValue().intValue();
 
-            for (int i = 0; i < k; i++) {
+            for (int i = 0; i < count; i++) {
                 double d0 = ThreadLocalRandom.current().nextDouble(0.0, Math.PI * 2);
                 double d1 = ThreadLocalRandom.current().nextDouble(-Math.PI / 4, Math.PI / 2);
                 double d2 = (double)this.speed.getValue().floatValue() * 4.0 * ThreadLocalRandom.current().nextDouble(0.5, 1.2);
-                String s = this.flightMode.getValue();
+                String flightMode = this.flightMode.getValue();
 
-                Vec3d vec3d = switch (s) {
+                Vec3d vel = switch (flightMode) {
                     case "Outward" -> new Vec3d(Math.cos(d0) * d2, Math.sin(d1) * d2 * 0.5, Math.sin(d0) * d2);
                     case "Upward" -> new Vec3d(Math.cos(d0) * d2 * 0.3, d2, Math.sin(d0) * d2 * 0.3);
                     case "Spiral" -> new Vec3d(Math.cos(d0 + (double)i * 0.5) * d2, d2 * 0.8, Math.sin(d0 + (double)i * 0.5) * d2);
@@ -260,17 +260,17 @@ public class HitParticles extends Module {
                     ThreadLocalRandom.current().nextDouble(-1.0, 1.0) * d2
                 );
                 };
-                Vec3d vec3d2 = vec3d1.add(
+                Vec3d prevPos = pos.add(
                     ThreadLocalRandom.current().nextDouble(-0.3, 0.3),
                     ThreadLocalRandom.current().nextDouble(-0.3, 0.3),
                     ThreadLocalRandom.current().nextDouble(-0.3, 0.3)
                 );
-                this.list2
+                this.list25
                     .add(
                         new HitParticles.Inner_nf(
-                            vec3d2,
-                            vec3d,
-                            j,
+                            prevPos,
+                            vel,
+                            color,
                             this.size.getValue() * (0.7F + ThreadLocalRandom.current().nextFloat() * 0.6F),
                             ThreadLocalRandom.current().nextInt()
                         )
@@ -282,15 +282,15 @@ public class HitParticles extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.list2.clear();
-        this.list.clear();
+        this.list25.clear();
+        this.list24.clear();
         GlowScene.getInstance().invalidate();
     }
 
-    private int priv_dip() {
-        String s = this.colorMode.getValue();
+    private int currentColor() {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
             case "Damage" -> ColorUtil.getColor(255, 80, 80);
@@ -298,32 +298,32 @@ public class HitParticles extends Module {
         };
     }
 
-    private Identifier priv_kip(HitParticles.Inner_nf var1) {
-        if (var1.texture != null) {
-            return var1.texture;
+    private Identifier particleTexture(HitParticles.Inner_nf inner) {
+        if (inner.texture != null) {
+            return inner.texture;
         } else {
-            String s = this.particleType.getValue();
+            String particleType = this.particleType.getValue();
 
-            return switch (s) {
-                case "Heart" -> IDENTIFIER_2;
-                case "Sparkle" -> IDENTIFIER_3;
-                case "Snowflake" -> IDENTIFIER_4;
-                case "Circle" -> IDENTIFIER_5;
-                case "Dollar" -> IDENTIFIER_6;
-                case "Pumpkin" -> IDENTIFIER_7;
-                case "Random" -> IDENTIFIERS[Math.floorMod(var1.seed, IDENTIFIERS.length)];
-                default -> IDENTIFIER;
+            return switch (particleType) {
+                case "Heart" -> HEART;
+                case "Sparkle" -> SPARKLE_3;
+                case "Snowflake" -> SNOWFLAKE;
+                case "Circle" -> CIRCLE;
+                case "Dollar" -> DOLLAR;
+                case "Pumpkin" -> PUMPKIN;
+                case "Random" -> IDENTIFIERS[Math.floorMod(inner.seed, IDENTIFIERS.length)];
+                default -> STAR;
             };
         }
     }
 
-    private int priv_qip(LivingEntity var1) {
-        String s = this.colorMode.getValue();
+    private int colorFor(LivingEntity living) {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
-            case "Damage" -> var1.hurtTime > 0 ? ColorUtil.getColor(255, 80, 80) : ColorUtil.getClientColor1(1);
+            case "Damage" -> living.hurtTime > 0 ? ColorUtil.getColor(255, 80, 80) : ColorUtil.getClientColor1(1);
             default -> ColorUtil.getClientColor1(1);
         };
     }
@@ -343,14 +343,14 @@ public class HitParticles extends Module {
         public final int seed;
         public final Identifier texture;
 
-        public Inner_nf(Vec3d var1, Vec3d var2, int var3, float var4, int var5) {
-            this.prevPos = var1;
-            this.pos = var1;
-            this.vel = var2;
+        public Inner_nf(Vec3d prevPos, Vec3d vel, int color, float size, int seed) {
+            this.prevPos = prevPos;
+            this.pos = prevPos;
+            this.vel = vel;
             this.spawnTime = System.currentTimeMillis();
-            this.color = var3;
-            this.size = var4;
-            this.seed = var5;
+            this.color = color;
+            this.size = size;
+            this.seed = seed;
             this.texture = null;
         }
     }

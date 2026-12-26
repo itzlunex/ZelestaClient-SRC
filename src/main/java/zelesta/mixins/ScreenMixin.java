@@ -23,15 +23,15 @@ public abstract class ScreenMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$menuWorldBackground(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$menuWorldBackground(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if (VanillaScreenRestyle.handles((Screen)(Object)this) || MenuFrame.active((Screen)(Object)this)) {
-            var5.cancel();
+            ci.cancel();
         } else if (MinecraftClient.getInstance().world != null && VanillaScreenRestyle.styled()) {
             VanillaScreenRestyle.settingsCard((Screen)(Object)this);
-            var5.cancel();
+            ci.cancel();
         } else if (MinecraftClient.getInstance().world == null && GlassWidgets.enabled() && MainMenuScreen.renderSharedBackground()) {
-            var1.fill(0, 0, var1.getScaledWindowWidth(), var1.getScaledWindowHeight(), 805306368);
-            var5.cancel();
+            context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), 805306368);
+            ci.cancel();
         }
     }
 }

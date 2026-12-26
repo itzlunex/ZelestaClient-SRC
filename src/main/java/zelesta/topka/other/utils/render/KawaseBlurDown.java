@@ -30,17 +30,17 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class KawaseBlurDown {
-    private static final Identifier IDENTIFIER = Identifier.of("client", "pipeline/kawase_down");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "core/kawase_down");
-    private static final Identifier IDENTIFIER_3 = Identifier.of("client", "core/kawase_down");
-    private static final Identifier IDENTIFIER_4 = Identifier.of("client", "pipeline/kawase_up");
-    private static final Identifier IDENTIFIER_5 = Identifier.of("client", "core/kawase_up");
-    private static final Identifier IDENTIFIER_6 = Identifier.of("client", "core/kawase_up");
+    private static final Identifier KAWASE_DOWN = Identifier.of("client", "pipeline/kawase_down");
+    private static final Identifier KAWASE_DOWN_2 = Identifier.of("client", "core/kawase_down");
+    private static final Identifier KAWASE_DOWN_3 = Identifier.of("client", "core/kawase_down");
+    private static final Identifier KAWASE_UP = Identifier.of("client", "pipeline/kawase_up");
+    private static final Identifier KAWASE_UP_2 = Identifier.of("client", "core/kawase_up");
+    private static final Identifier KAWASE_UP_3 = Identifier.of("client", "core/kawase_up");
     private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
-            .withLocation(IDENTIFIER)
-            .withVertexShader(IDENTIFIER_2)
-            .withFragmentShader(IDENTIFIER_3)
+            .withLocation(KAWASE_DOWN)
+            .withVertexShader(KAWASE_DOWN_2)
+            .withFragmentShader(KAWASE_DOWN_3)
             .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
             .withUniform("KawaseData", UniformType.UNIFORM_BUFFER)
             .withSampler("Sampler0")
@@ -52,9 +52,9 @@ public class KawaseBlurDown {
     );
     private static final RenderPipeline RENDER_PIPELINE_2 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
-            .withLocation(IDENTIFIER_4)
-            .withVertexShader(IDENTIFIER_5)
-            .withFragmentShader(IDENTIFIER_6)
+            .withLocation(KAWASE_UP)
+            .withVertexShader(KAWASE_UP_2)
+            .withFragmentShader(KAWASE_UP_3)
             .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
             .withUniform("KawaseData", UniformType.UNIFORM_BUFFER)
             .withSampler("Sampler0")
@@ -71,7 +71,7 @@ public class KawaseBlurDown {
     private static final int INT_VALUE_2 = 17;
     private static final int INT_VALUE_3 = 16;
     private GpuBuffer[] gpuBuffers;
-    private GpuBuffer gpuBuffer;
+    private GpuBuffer buffer;
     private ByteBuffer byteBuffer;
     private GpuTexture[] gpuTextures;
     private GpuTextureView[] gpuTextureViews;
@@ -81,21 +81,21 @@ public class KawaseBlurDown {
     private int[] intValues2;
     private int[] intValues3;
     private int[] intValues4;
-    private GpuTexture gpuTexture;
-    private GpuTextureView gpuTextureView;
-    private int intValue = 0;
-    private int intValue2 = 0;
+    private GpuTexture texture;
+    private GpuTextureView textureView;
+    private int textureWidth = 0;
+    private int textureHeight = 0;
     private boolean flag = false;
 
-    private void priv_osc() {
-        if (this.gpuTextureView != null) {
-            this.gpuTextureView.close();
-            this.gpuTextureView = null;
+    private void closeTextures() {
+        if (this.textureView != null) {
+            this.textureView.close();
+            this.textureView = null;
         }
 
-        if (this.gpuTexture != null) {
-            this.gpuTexture.close();
-            this.gpuTexture = null;
+        if (this.texture != null) {
+            this.texture.close();
+            this.texture = null;
         }
 
         if (this.gpuTextureViews != null) {
@@ -123,24 +123,24 @@ public class KawaseBlurDown {
         }
     }
 
-    private void priv_gsc(CommandEncoder var1, GpuBuffer var2, int var3, int var4, float var5) {
+    private void writeUniforms(CommandEncoder commandEncoder, GpuBuffer gpuBuffer, int textureWidth, int textureHeight, float blurRadius) {
         this.byteBuffer.clear();
-        this.byteBuffer.putFloat((float)var3);
-        this.byteBuffer.putFloat((float)var4);
-        this.byteBuffer.putFloat(var5);
+        this.byteBuffer.putFloat((float)textureWidth);
+        this.byteBuffer.putFloat((float)textureHeight);
+        this.byteBuffer.putFloat(blurRadius);
         this.byteBuffer.putFloat(0.0F);
         this.byteBuffer.flip();
-        var1.writeToBuffer(var2.slice(), this.byteBuffer);
+        commandEncoder.writeToBuffer(gpuBuffer.slice(), this.byteBuffer);
     }
 
-    private void priv_usc() {
+    private void ensureInitialized() {
         if (!this.flag) {
             this.byteBuffer = MemoryUtil.memAlloc(16);
-            ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-            bytebuffer.putInt(0);
-            bytebuffer.flip();
-            this.gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:kawase_dummy_vertex", 32, bytebuffer);
-            MemoryUtil.memFree(bytebuffer);
+            ByteBuffer buffer = MemoryUtil.memAlloc(4);
+            buffer.putInt(0);
+            buffer.flip();
+            this.buffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:kawase_dummy_vertex", 32, buffer);
+            MemoryUtil.memFree(buffer);
             this.gpuBuffers = new GpuBuffer[17];
 
             for (int i = 0; i < 17; i++) {
@@ -160,48 +160,48 @@ public class KawaseBlurDown {
         }
     }
 
-    private void priv_vsc(int var1, int var2) {
-        if (var1 != this.intValue || var2 != this.intValue2) {
-            this.priv_osc();
-            this.gpuTexture = RenderSystem.getDevice().createTexture(() -> "minecraft:kawase_final", 13, TextureFormat.RGBA8, var1, var2, 1, 1);
-            this.gpuTextureView = RenderSystem.getDevice().createTextureView(this.gpuTexture);
-            int i = var1;
-            int j = var2;
+    private void ensureTextures(int textureWidth, int textureHeight) {
+        if (textureWidth != this.textureWidth || textureHeight != this.textureHeight) {
+            this.closeTextures();
+            this.texture = RenderSystem.getDevice().createTexture(() -> "minecraft:kawase_final", 13, TextureFormat.RGBA8, textureWidth, textureHeight, 1, 1);
+            this.textureView = RenderSystem.getDevice().createTextureView(this.texture);
+            int textureWidth2 = textureWidth;
+            int textureHeight2 = textureHeight;
 
             for (int k = 0; k < 8; k++) {
-                i = Math.max(1, i / 2);
-                j = Math.max(1, j / 2);
+                textureWidth2 = Math.max(1, textureWidth2 / 2);
+                textureHeight2 = Math.max(1, textureHeight2 / 2);
                 int l = k;
-                this.intValues[k] = i;
-                this.intValues2[k] = j;
-                this.intValues3[k] = i;
-                this.intValues4[k] = j;
-                this.gpuTextures[k] = RenderSystem.getDevice().createTexture(() -> "minecraft:kawase_down_" + l, 13, TextureFormat.RGBA8, i, j, 1, 1);
+                this.intValues[k] = textureWidth2;
+                this.intValues2[k] = textureHeight2;
+                this.intValues3[k] = textureWidth2;
+                this.intValues4[k] = textureHeight2;
+                this.gpuTextures[k] = RenderSystem.getDevice().createTexture(() -> "minecraft:kawase_down_" + l, 13, TextureFormat.RGBA8, textureWidth2, textureHeight2, 1, 1);
                 this.gpuTextureViews[k] = RenderSystem.getDevice().createTextureView(this.gpuTextures[k]);
-                this.gpuTextures2[k] = RenderSystem.getDevice().createTexture(() -> "minecraft:kawase_up_" + l, 13, TextureFormat.RGBA8, i, j, 1, 1);
+                this.gpuTextures2[k] = RenderSystem.getDevice().createTexture(() -> "minecraft:kawase_up_" + l, 13, TextureFormat.RGBA8, textureWidth2, textureHeight2, 1, 1);
                 this.gpuTextureViews2[k] = RenderSystem.getDevice().createTextureView(this.gpuTextures2[k]);
             }
 
-            this.intValue = var1;
-            this.intValue2 = var2;
+            this.textureWidth = textureWidth;
+            this.textureHeight = textureHeight;
         }
     }
 
     public void close() {
-        this.priv_osc();
+        this.closeTextures();
         if (this.gpuBuffers != null) {
-            for (GpuBuffer gpubuffer : this.gpuBuffers) {
-                if (gpubuffer != null) {
-                    gpubuffer.close();
+            for (GpuBuffer gpuBuffer : this.gpuBuffers) {
+                if (gpuBuffer != null) {
+                    gpuBuffer.close();
                 }
             }
 
             this.gpuBuffers = null;
         }
 
-        if (this.gpuBuffer != null) {
-            this.gpuBuffer.close();
-            this.gpuBuffer = null;
+        if (this.buffer != null) {
+            this.buffer.close();
+            this.buffer = null;
         }
 
         if (this.byteBuffer != null) {
@@ -212,120 +212,120 @@ public class KawaseBlurDown {
         this.flag = false;
     }
 
-    public GpuTextureView blur(GpuTexture var1, GpuTextureView var2, int var3, int var4, int var5, float var6) {
-        if (var1 == null || var2 == null) {
+    public GpuTextureView blur(GpuTexture texture, GpuTextureView gpuTextureView, int textureWidth, int textureHeight, int blurIterations, float blurRadius) {
+        if (texture == null || gpuTextureView == null) {
             return null;
-        } else if (!var1.isClosed() && !var2.isClosed()) {
-            this.priv_usc();
-            this.priv_vsc(var3, var4);
-            var5 = Math.min(Math.max(var5, 1), 8);
-            CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-            GpuSampler gpusampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
-            GpuBufferSlice gpubufferslice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
-            GpuTextureView gputextureview = var2;
-            int i = var3;
-            int j = var4;
+        } else if (!texture.isClosed() && !gpuTextureView.isClosed()) {
+            this.ensureInitialized();
+            this.ensureTextures(textureWidth, textureHeight);
+            blurIterations = Math.min(Math.max(blurIterations, 1), 8);
+            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+            GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
+            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
+            GpuTextureView gpuTextureView2 = gpuTextureView;
+            int textureWidth2 = textureWidth;
+            int textureHeight2 = textureHeight;
             int k = 0;
 
-            for (int l = 0; l < var5; l++) {
-                GpuBuffer gpubuffer = this.gpuBuffers[k++];
-                this.priv_gsc(commandencoder, gpubuffer, i, j, var6);
-                final int passIdx = l;
-                RenderPass renderpass = commandencoder.createRenderPass(() -> "minecraft:kawase_down_" + passIdx, this.gpuTextureViews[l], OptionalInt.empty());
+            for (int passIdx2 = 0; passIdx2 < blurIterations; passIdx2++) {
+                GpuBuffer gpuBuffer = this.gpuBuffers[k++];
+                this.writeUniforms(commandEncoder, gpuBuffer, textureWidth2, textureHeight2, blurRadius);
+                final int passIdx = passIdx2;
+                RenderPass renderPass = commandEncoder.createRenderPass(() -> "minecraft:kawase_down_" + passIdx, this.gpuTextureViews[passIdx2], OptionalInt.empty());
 
                 try {
-                    renderpass.setPipeline(RENDER_PIPELINE);
-                    renderpass.setVertexBuffer(0, this.gpuBuffer);
-                    renderpass.bindTexture("Sampler0", gputextureview, gpusampler);
-                    RenderSystem.bindDefaultUniforms(renderpass);
-                    renderpass.setUniform("DynamicTransforms", gpubufferslice);
-                    renderpass.setUniform("KawaseData", gpubuffer);
-                    renderpass.draw(0, 6);
-                } catch (Throwable var25) {
-                    if (renderpass != null) {
+                    renderPass.setPipeline(RENDER_PIPELINE);
+                    renderPass.setVertexBuffer(0, this.buffer);
+                    renderPass.bindTexture("Sampler0", gpuTextureView2, gpuSampler);
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+                    renderPass.setUniform("KawaseData", gpuBuffer);
+                    renderPass.draw(0, 6);
+                } catch (Throwable throwable) {
+                    if (renderPass != null) {
                         try {
-                            renderpass.close();
-                        } catch (Throwable var22) {
-                            var25.addSuppressed(var22);
+                            renderPass.close();
+                        } catch (Throwable throwable2) {
+                            throwable.addSuppressed(throwable2);
                         }
                     }
 
-                    throw var25;
+                    throw throwable;
                 }
 
-                if (renderpass != null) {
-                    renderpass.close();
+                if (renderPass != null) {
+                    renderPass.close();
                 }
 
-                gputextureview = this.gpuTextureViews[l];
-                i = this.intValues[l];
-                j = this.intValues2[l];
+                gpuTextureView2 = this.gpuTextureViews[passIdx2];
+                textureWidth2 = this.intValues[passIdx2];
+                textureHeight2 = this.intValues2[passIdx2];
             }
 
-            for (int j1 = var5 - 1; j1 >= 0; j1--) {
-                GpuBuffer gpubuffer2 = this.gpuBuffers[k++];
-                this.priv_gsc(commandencoder, gpubuffer2, i, j, var6);
+            for (int j1 = blurIterations - 1; j1 >= 0; j1--) {
+                GpuBuffer gpuBuffer = this.gpuBuffers[k++];
+                this.writeUniforms(commandEncoder, gpuBuffer, textureWidth2, textureHeight2, blurRadius);
                 int i1 = j1;
-                RenderPass renderpass2 = commandencoder.createRenderPass(() -> "minecraft:kawase_up_" + i1, this.gpuTextureViews2[i1], OptionalInt.empty());
+                RenderPass renderPass = commandEncoder.createRenderPass(() -> "minecraft:kawase_up_" + i1, this.gpuTextureViews2[i1], OptionalInt.empty());
 
                 try {
-                    renderpass2.setPipeline(RENDER_PIPELINE_2);
-                    renderpass2.setVertexBuffer(0, this.gpuBuffer);
-                    renderpass2.bindTexture("Sampler0", gputextureview, gpusampler);
-                    RenderSystem.bindDefaultUniforms(renderpass2);
-                    renderpass2.setUniform("DynamicTransforms", gpubufferslice);
-                    renderpass2.setUniform("KawaseData", gpubuffer2);
-                    renderpass2.draw(0, 6);
-                } catch (Throwable var24) {
-                    if (renderpass2 != null) {
+                    renderPass.setPipeline(RENDER_PIPELINE_2);
+                    renderPass.setVertexBuffer(0, this.buffer);
+                    renderPass.bindTexture("Sampler0", gpuTextureView2, gpuSampler);
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+                    renderPass.setUniform("KawaseData", gpuBuffer);
+                    renderPass.draw(0, 6);
+                } catch (Throwable throwable) {
+                    if (renderPass != null) {
                         try {
-                            renderpass2.close();
-                        } catch (Throwable var21) {
-                            var24.addSuppressed(var21);
+                            renderPass.close();
+                        } catch (Throwable throwable2) {
+                            throwable.addSuppressed(throwable2);
                         }
                     }
 
-                    throw var24;
+                    throw throwable;
                 }
 
-                if (renderpass2 != null) {
-                    renderpass2.close();
+                if (renderPass != null) {
+                    renderPass.close();
                 }
 
-                gputextureview = this.gpuTextureViews2[j1];
-                i = this.intValues3[j1];
-                j = this.intValues4[j1];
+                gpuTextureView2 = this.gpuTextureViews2[j1];
+                textureWidth2 = this.intValues3[j1];
+                textureHeight2 = this.intValues4[j1];
             }
 
-            GpuBuffer gpubuffer1 = this.gpuBuffers[k];
-            this.priv_gsc(commandencoder, gpubuffer1, i, j, var6);
-            RenderPass renderpass1 = commandencoder.createRenderPass(() -> "minecraft:kawase_final", this.gpuTextureView, OptionalInt.empty());
+            GpuBuffer gpuBuffer = this.gpuBuffers[k];
+            this.writeUniforms(commandEncoder, gpuBuffer, textureWidth2, textureHeight2, blurRadius);
+            RenderPass renderPass = commandEncoder.createRenderPass(() -> "minecraft:kawase_final", this.textureView, OptionalInt.empty());
 
             try {
-                renderpass1.setPipeline(RENDER_PIPELINE_2);
-                renderpass1.setVertexBuffer(0, this.gpuBuffer);
-                renderpass1.bindTexture("Sampler0", gputextureview, gpusampler);
-                RenderSystem.bindDefaultUniforms(renderpass1);
-                renderpass1.setUniform("DynamicTransforms", gpubufferslice);
-                renderpass1.setUniform("KawaseData", gpubuffer1);
-                renderpass1.draw(0, 6);
-            } catch (Throwable var23) {
-                if (renderpass1 != null) {
+                renderPass.setPipeline(RENDER_PIPELINE_2);
+                renderPass.setVertexBuffer(0, this.buffer);
+                renderPass.bindTexture("Sampler0", gpuTextureView2, gpuSampler);
+                RenderSystem.bindDefaultUniforms(renderPass);
+                renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+                renderPass.setUniform("KawaseData", gpuBuffer);
+                renderPass.draw(0, 6);
+            } catch (Throwable throwable) {
+                if (renderPass != null) {
                     try {
-                        renderpass1.close();
-                    } catch (Throwable var20) {
-                        var23.addSuppressed(var20);
+                        renderPass.close();
+                    } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                     }
                 }
 
-                throw var23;
+                throw throwable;
             }
 
-            if (renderpass1 != null) {
-                renderpass1.close();
+            if (renderPass != null) {
+                renderPass.close();
             }
 
-            return this.gpuTextureView;
+            return this.textureView;
         } else {
             return null;
         }

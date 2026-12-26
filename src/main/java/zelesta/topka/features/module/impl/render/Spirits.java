@@ -31,7 +31,7 @@ import zelesta.topka.other.utils.render.GlowScene;
 )
 @Environment(EnvType.CLIENT)
 public class Spirits extends Module {
-    private static final int INT_VALUE = 35;
+    private static final int INT_VALUE_166 = 35;
     public final NumberSetting count = new NumberSetting(this, "Count", 8.0F, 3.0F, 16.0F, 1.0F);
     public final ModeSetting palette = new ModeSetting(this, "Palette", "Theme", "Rainbow", "Flame", "Phantom", "Abyss", "Custom");
     public final ColorSetting color1 = new ColorSetting(this, "Color 1", -6862849).setVisible(() -> this.palette.is("Custom"));
@@ -49,36 +49,36 @@ public class Spirits extends Module {
     public final NumberSetting glowRadius = new NumberSetting(this, "Glow radius", 0.5F, 0.05F, 1.0F, 0.05F).setVisible(() -> this.shaderGlow.getValue());
     public final NumberSetting glowStrength = new NumberSetting(this, "Glow strength", 1.8F, 0.0F, 4.0F, 0.05F).setVisible(() -> this.shaderGlow.getValue());
     private final SpiritsRenderer spiritsRenderer = new SpiritsRenderer();
-    private final Immediate immediate = VertexConsumerProvider.immediate(new BufferAllocator(262144));
+    private final Immediate immediate3 = VertexConsumerProvider.immediate(new BufferAllocator(262144));
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         this.spiritsRenderer.onTick();
     }
 
-    private void priv_sjo() {
-        SpiritsRenderer.Config spiritsrenderer$config = this.spiritsRenderer.config;
+    private void updateConfig() {
+        SpiritsRenderer.Config config = this.spiritsRenderer.config;
         boolean flag = this.palette.is("Theme");
-        spiritsrenderer$config.count = Math.round(this.count.getValue());
-        spiritsrenderer$config.palette = this.palette.getValue();
-        spiritsrenderer$config.color1 = flag ? ColorUtil.getClientColor1(1) : this.color1.getValue();
-        spiritsrenderer$config.color2 = flag ? ColorUtil.fade(180) : this.color2.getValue();
-        spiritsrenderer$config.size = this.size.getValue();
-        spiritsrenderer$config.speed = this.speed.getValue();
-        spiritsrenderer$config.radius = this.radius.getValue();
-        spiritsrenderer$config.trailLength = this.trailLength.getValue();
-        spiritsrenderer$config.trailWidth = this.trailWidth.getValue();
-        spiritsrenderer$config.brightness = this.brightness.getValue();
-        spiritsrenderer$config.sparkDensity = this.sparkDensity.getValue();
-        spiritsrenderer$config.hitColor = this.hitColor.getValue();
-        spiritsrenderer$config.hitFlash = 0.0F;
+        config.count = Math.round(this.count.getValue());
+        config.palette = this.palette.getValue();
+        config.color1 = flag ? ColorUtil.getClientColor1(1) : this.color1.getValue();
+        config.color2 = flag ? ColorUtil.fade(180) : this.color2.getValue();
+        config.size = this.size.getValue();
+        config.speed = this.speed.getValue();
+        config.radius = this.radius.getValue();
+        config.trailLength = this.trailLength.getValue();
+        config.trailWidth = this.trailWidth.getValue();
+        config.brightness = this.brightness.getValue();
+        config.sparkDensity = this.sparkDensity.getValue();
+        config.hitColor = this.hitColor.getValue();
+        config.hitFlash = 0.0F;
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (var1.getPacket() instanceof EntityStatusS2CPacket entitystatuss2cpacket && entitystatuss2cpacket.getStatus() == 35) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (packetEvent.getPacket() instanceof EntityStatusS2CPacket entityStatusS2CPacket && entityStatusS2CPacket.getStatus() == 35) {
             mc.execute(() -> {
-                Entity entity = mc.world == null ? null : entitystatuss2cpacket.getEntity(mc.world);
+                Entity entity = mc.world == null ? null : entityStatusS2CPacket.getEntity(mc.world);
                 if (entity != null) {
                     this.spiritsRenderer.onTotemPop(entity);
                 }
@@ -87,31 +87,31 @@ public class Spirits extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.spiritsRenderer.reset();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null) {
-            this.priv_sjo();
-            GlowScene glowscene = null;
+            this.updateConfig();
+            GlowScene glowScene = null;
             if (this.shaderGlow.getValue()) {
-                glowscene = GlowScene.getInstance();
-                glowscene.captureBefore();
+                glowScene = GlowScene.getInstance();
+                glowScene.captureBefore();
             }
 
-            this.spiritsRenderer.render(var1.getMatrixStack(), this.immediate, mc.player, 1.0F, var1.getTickDelta());
-            this.immediate.draw();
-            if (glowscene != null) {
-                glowscene.finish(this.spiritsRenderer.config.color1, this.glowRadius.getValue(), this.glowStrength.getValue(), 1.2F, 1.0F);
+            this.spiritsRenderer.render(renderEvent.getMatrixStack(), this.immediate3, mc.player, 1.0F, renderEvent.getTickDelta());
+            this.immediate3.draw();
+            if (glowScene != null) {
+                glowScene.finish(this.spiritsRenderer.config.color1, this.glowRadius.getValue(), this.glowStrength.getValue(), 1.2F, 1.0F);
             }
         }
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
-        this.spiritsRenderer.onAttack(var1.getTarget());
+    public void onAttack(AttackEvent attackEvent) {
+        this.spiritsRenderer.onAttack(attackEvent.getTarget());
     }
 
     @Override

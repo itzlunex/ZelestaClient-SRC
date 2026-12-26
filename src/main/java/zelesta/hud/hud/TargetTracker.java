@@ -17,9 +17,9 @@ public final class TargetTracker {
     }
 
     public static void register() {
-        AttackEntityCallback.EVENT.register((AttackEntityCallback)(var0, var1, var2, var3, var4) -> {
-            if (var1.isClient() && var3 instanceof LivingEntity livingentity) {
-                livingEntity = livingentity;
+        AttackEntityCallback.EVENT.register((AttackEntityCallback)(player, world, hand, entity, entityHit) -> {
+            if (world.isClient() && entity instanceof LivingEntity living) {
+                livingEntity = living;
                 lastAttackMillis = System.currentTimeMillis();
             }
 
@@ -28,35 +28,35 @@ public final class TargetTracker {
     }
 
     public static LivingEntity owner(long var0, boolean var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.world == null) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null) {
             livingEntity = null;
             return null;
         } else {
             if (livingEntity != null
                 && (
                     livingEntity.isRemoved()
-                        || livingEntity.getEntityWorld() != minecraftclient.world
+                        || livingEntity.getEntityWorld() != client.world
                         || System.currentTimeMillis() - lastAttackMillis > var0
                 )) {
                 livingEntity = null;
             }
 
-            AttackAura attackaura = AttackAura.get();
-            if (attackaura != null
-                && attackaura.isEnabled()
+            AttackAura attackAura = AttackAura.get();
+            if (attackAura != null
+                && attackAura.isEnabled()
                 && AttackAura.target != null
                 && AttackAura.target.isAlive()
                 && !AttackAura.target.isRemoved()) {
                 return AttackAura.target;
             } else if (livingEntity != null) {
-                return livingEntity.isInvisibleTo(minecraftclient.player) ? null : livingEntity;
+                return livingEntity.isInvisibleTo(client.player) ? null : livingEntity;
             } else {
                 return var2
-                        && minecraftclient.targetedEntity instanceof LivingEntity livingentity
-                        && livingentity.isAlive()
-                        && !livingentity.isInvisibleTo(minecraftclient.player)
-                    ? livingentity
+                        && client.targetedEntity instanceof LivingEntity living
+                        && living.isAlive()
+                        && !living.isInvisibleTo(client.player)
+                    ? living
                     : null;
             }
         }

@@ -24,7 +24,7 @@ public final class SoundEffects {
     private static final SoundEffects INSTANCE = new SoundEffects();
     private final SoundEffects.Inner_fr innerFr = new SoundEffects.Inner_fr();
     private final SoundEffects.Inner_gj innerGj = new SoundEffects.Inner_gj();
-    private float floatValue;
+    private float decayTime2;
     private float floatValue2;
     private float floatValue3 = 1.0F;
     private float floatValue4 = 1.0F;
@@ -50,38 +50,38 @@ public final class SoundEffects {
         return this.active;
     }
 
-    public void setActive(boolean var1) {
-        this.active = var1;
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
-    public void setBassBoost(float var1) {
-        this.bassBoost = Math.max(0.0F, var1);
+    public void setBassBoost(float bassBoost) {
+        this.bassBoost = Math.max(0.0F, bassBoost);
     }
 
     public boolean isBassBoostActive() {
         return this.bassBoost > 0.0F;
     }
 
-    private float priv_btc() {
+    private float bassGain() {
         return MathHelper.clamp((float)Math.pow(10.0, (double)(-this.bassBoost / 20.0F)), 0.125F, 1.0F);
     }
 
     public void update(float[] var1, boolean var2, boolean var3, boolean var4) {
         float f = var2 ? 0.75F : 1.0F;
-        this.floatValue = var1[0] * f;
+        this.decayTime2 = var1[0] * f;
         this.floatValue2 = var1[1] * (var2 ? 0.4F : 0.8F);
         this.floatValue3 = var1[2];
         this.floatValue4 = var1[3];
-        float f1 = this.floatValue;
-        float f2 = f1 + this.floatValue2 * 8.000011F;
-        this.innerFr.decayTime = f1;
-        this.innerFr.reflectionsGain = f2 * (0.05F + 0.05F * f1);
-        this.innerFr.reflectionsDelay = 0.125F * f1;
-        this.innerFr.lateReverbGain = f2 * (1.26F + 0.2F * f1);
-        this.innerFr.lateReverbDelay = 0.01F * f1;
+        float decayTime = this.decayTime2;
+        float f2 = decayTime + this.floatValue2 * 8.000011F;
+        this.innerFr.decayTime = decayTime;
+        this.innerFr.reflectionsGain = f2 * (0.05F + 0.05F * decayTime);
+        this.innerFr.reflectionsDelay = 0.125F * decayTime;
+        this.innerFr.lateReverbGain = f2 * (1.26F + 0.2F * decayTime);
+        this.innerFr.lateReverbDelay = 0.01F * decayTime;
         this.innerFr.clampParameters();
-        this.innerGj.gain = priv_ktc(this.innerGj.gain, this.floatValue3, this.innerGj.gainHF > this.floatValue4 ? 0.05F : 0.1F);
-        this.innerGj.gainHF = priv_ktc(this.innerGj.gainHF, this.floatValue4, this.innerGj.gainHF > this.floatValue4 ? 0.3F : 0.12F);
+        this.innerGj.gain = lerp(this.innerGj.gain, this.floatValue3, this.innerGj.gainHF > this.floatValue4 ? 0.05F : 0.1F);
+        this.innerGj.gainHF = lerp(this.innerGj.gainHF, this.floatValue4, this.innerGj.gainHF > this.floatValue4 ? 0.3F : 0.12F);
         this.innerGj.clampParameters();
         if (var3 && MinecraftClient.getInstance().player != null) {
             this.flag3 = true;
@@ -92,23 +92,23 @@ public final class SoundEffects {
         this.flag4 = var4;
     }
 
-    public void injectToSource(SoundInstance var1, int var2) {
-        boolean flagx = this.isBassBoostActive();
-        if (var2 > 0 && (this.active || flagx)) {
+    public void injectToSource(SoundInstance soundInstance, int pointer) {
+        boolean isBassBoostActive = this.isBassBoostActive();
+        if (pointer > 0 && (this.active || isBassBoostActive)) {
             if (!this.flag) {
-                this.priv_htc();
+                this.initialize();
                 this.flag = true;
             }
 
             if (this.flag2) {
                 try {
-                    if (flagx && this.intValue4 != -1) {
+                    if (isBassBoostActive && this.intValue4 != -1) {
                         EXTEfx.alFilterf(this.intValue4, 1, 1.0F);
-                        EXTEfx.alFilterf(this.intValue4, 2, this.priv_btc());
-                        AL10.alSourcei(var2, 131077, this.intValue4);
+                        EXTEfx.alFilterf(this.intValue4, 2, this.bassGain());
+                        AL10.alSourcei(pointer, 131077, this.intValue4);
                     } else if (this.active && this.intValue3 != -1) {
-                        this.priv_ctc();
-                        AL10.alSourcei(var2, 131077, this.intValue3);
+                        this.applyFilter();
+                        AL10.alSourcei(pointer, 131077, this.intValue3);
                     }
 
                     if (!this.active) {
@@ -116,28 +116,28 @@ public final class SoundEffects {
                     }
 
                     if (this.intValue != -1 && this.intValue2 != -1) {
-                        this.priv_ttc();
+                        this.applyReverb();
                         EXTEfx.alAuxiliaryEffectSloti(this.intValue2, 1, this.intValue);
                         if (AL10.alGetError() == 0) {
-                            AL11.alSource3i(var2, 131078, this.intValue2, 0, 0);
+                            AL11.alSource3i(pointer, 131078, this.intValue2, 0, 0);
                         }
                     }
 
-                    if (this.flag3 && var1 != null && !var1.isRelative()) {
-                        this.priv_jtc(var1, var2);
+                    if (this.flag3 && soundInstance != null && !soundInstance.isRelative()) {
+                        this.updateSource(soundInstance, pointer);
                     }
 
-                    if (this.flag4 && var1 != null) {
-                        float f = MathHelper.clamp(1.0F + this.floatValue * 0.05F, 0.95F, 1.05F);
-                        AL10.alSourcef(var2, 4099, var1.getPitch() * f);
+                    if (this.flag4 && soundInstance != null) {
+                        float clamped = MathHelper.clamp(1.0F + this.decayTime2 * 0.05F, 0.95F, 1.05F);
+                        AL10.alSourcef(pointer, 4099, soundInstance.getPitch() * clamped);
                     }
-                } catch (Exception var5) {
+                } catch (Exception exception) {
                 }
             }
         }
     }
 
-    private void priv_ttc() {
+    private void applyReverb() {
         EXTEfx.alEffectf(this.intValue, 1, this.innerFr.density);
         EXTEfx.alEffectf(this.intValue, 2, this.innerFr.diffusion);
         EXTEfx.alEffectf(this.intValue, 3, this.innerFr.gain);
@@ -152,33 +152,33 @@ public final class SoundEffects {
         EXTEfx.alEffectf(this.intValue, 12, this.innerFr.roomRolloffFactor);
     }
 
-    private void priv_ctc() {
+    private void applyFilter() {
         EXTEfx.alFilterf(this.intValue3, 1, this.innerGj.gain);
         EXTEfx.alFilterf(this.intValue3, 2, this.innerGj.gainHF);
     }
 
-    private void priv_jtc(SoundInstance var1, int var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        ClientPlayerEntity clientplayerentity = minecraftclient.player;
-        if (clientplayerentity != null) {
-            double d0 = var1.getX() - clientplayerentity.getX();
-            double d1 = var1.getY() - clientplayerentity.getY();
-            double d2 = var1.getZ() - clientplayerentity.getZ();
-            float f = (float)(MathHelper.atan2(d2, d0) * (180.0 / Math.PI)) - 90.0F;
-            float f1 = Math.abs(clientplayerentity.getYaw() - f) % 360.0F;
+    private void updateSource(SoundInstance soundInstance, int pointer) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientPlayerEntity player = client.player;
+        if (player != null) {
+            double deltaX = soundInstance.getX() - player.getX();
+            double deltaY = soundInstance.getY() - player.getY();
+            double deltaZ = soundInstance.getZ() - player.getZ();
+            float f = (float)(MathHelper.atan2(deltaZ, deltaX) * (180.0 / Math.PI)) - 90.0F;
+            float f1 = Math.abs(player.getYaw() - f) % 360.0F;
             float f2 = f1 > 180.0F ? 360.0F - f1 : f1;
-            float f3 = 1.0F - f2 / 180.0F * 0.3F;
-            f3 = MathHelper.clamp(f3, 0.7F, 1.0F);
-            AL10.alSourcef(var2, 4106, var1.getVolume() * f3);
+            float clamped = 1.0F - f2 / 180.0F * 0.3F;
+            clamped = MathHelper.clamp(clamped, 0.7F, 1.0F);
+            AL10.alSourcef(pointer, 4106, soundInstance.getVolume() * clamped);
         }
     }
 
     public static float[] scanEnclosure(boolean var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        ClientPlayerEntity clientplayerentity = minecraftclient.player;
-        ClientWorld clientworld = minecraftclient.world;
-        if (clientplayerentity != null && clientworld != null) {
-            BlockPos blockpos = clientplayerentity.getBlockPos();
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientPlayerEntity player = client.player;
+        ClientWorld world = client.world;
+        if (player != null && world != null) {
+            BlockPos blockPos = player.getBlockPos();
             int i = var0 ? 3 : 5;
             int j = var0 ? 2 : 3;
             int k = 0;
@@ -188,7 +188,7 @@ public final class SoundEffects {
                 for (int j1 = -j; j1 <= j; j1++) {
                     for (int k1 = -i; k1 <= i; k1++) {
                         l++;
-                        if (!clientworld.getBlockState(blockpos.add(i1, j1, k1)).isReplaceable()) {
+                        if (!world.getBlockState(blockPos.add(i1, j1, k1)).isReplaceable()) {
                             k++;
                         }
                     }
@@ -196,48 +196,48 @@ public final class SoundEffects {
             }
 
             float f2 = l > 0 ? (float)k / (float)l : 0.0F;
-            float f3 = MathHelper.clamp(f2 * 2.0F, 0.0F, 1.5F);
-            float f4 = MathHelper.clamp(f2 * 1.5F, 0.0F, 1.0F);
-            float f = MathHelper.clamp(1.0F - f2 * 0.3F, 0.5F, 1.0F);
-            float f1 = MathHelper.clamp(1.0F - f2 * 0.5F, 0.3F, 1.0F);
-            if (clientplayerentity.isSubmergedInWater()) {
-                f3 *= 0.3F;
-                f4 *= 0.5F;
-                f *= 0.6F;
-                f1 *= 0.4F;
+            float clamped = MathHelper.clamp(f2 * 2.0F, 0.0F, 1.5F);
+            float clamped2 = MathHelper.clamp(f2 * 1.5F, 0.0F, 1.0F);
+            float clamped3 = MathHelper.clamp(1.0F - f2 * 0.3F, 0.5F, 1.0F);
+            float clamped4 = MathHelper.clamp(1.0F - f2 * 0.5F, 0.3F, 1.0F);
+            if (player.isSubmergedInWater()) {
+                clamped *= 0.3F;
+                clamped2 *= 0.5F;
+                clamped3 *= 0.6F;
+                clamped4 *= 0.4F;
             }
 
-            if (clientplayerentity.isInLava()) {
-                f3 *= 0.2F;
-                f4 *= 0.3F;
-                f *= 0.5F;
-                f1 *= 0.3F;
+            if (player.isInLava()) {
+                clamped *= 0.2F;
+                clamped2 *= 0.3F;
+                clamped3 *= 0.5F;
+                clamped4 *= 0.3F;
             }
 
-            return new float[]{f3, f4, f, f1};
+            return new float[]{clamped, clamped2, clamped3, clamped4};
         } else {
             return new float[]{0.0F, 0.0F, 1.0F, 1.0F};
         }
     }
 
-    public void injectAllSources(SoundSystem var1) {
-        if ((this.active || this.isBassBoostActive()) && this.flag2 && var1 != null) {
-            Map<?, SourceManager> map = ((SoundSystemAccessor)var1).getSources();
-            if (map != null && !map.isEmpty()) {
-                for (SourceManager sourcemanager : map.values()) {
+    public void injectAllSources(SoundSystem soundSystem) {
+        if ((this.active || this.isBassBoostActive()) && this.flag2 && soundSystem != null) {
+            Map<?, SourceManager> sources = ((SoundSystemAccessor)soundSystem).getSources();
+            if (sources != null && !sources.isEmpty()) {
+                for (SourceManager sourceManager : sources.values()) {
                     try {
-                        sourcemanager.run(var1x -> this.injectToSource(null, ((SourceAccessor)var1x).getPointer()));
-                    } catch (Exception var6) {
+                        sourceManager.run(source -> this.injectToSource(null, ((SourceAccessor)source).getPointer()));
+                    } catch (Exception exception) {
                     }
                 }
             }
         }
     }
 
-    private void priv_htc() {
+    private void initialize() {
         try {
-            ALCapabilities alcapabilities = AL.getCapabilities();
-            if (alcapabilities == null || !alcapabilities.ALC_EXT_EFX) {
+            ALCapabilities capabilities = AL.getCapabilities();
+            if (capabilities == null || !capabilities.ALC_EXT_EFX) {
                 this.flag2 = false;
                 return;
             }
@@ -270,7 +270,7 @@ public final class SoundEffects {
             }
 
             EXTEfx.alFilteri(this.intValue4, 32769, 1);
-        } catch (Exception var2) {
+        } catch (Exception exception) {
             this.flag2 = false;
         }
     }
@@ -296,14 +296,14 @@ public final class SoundEffects {
                 EXTEfx.alDeleteFilters(this.intValue4);
                 this.intValue4 = -1;
             }
-        } catch (Exception var2) {
+        } catch (Exception exception) {
         }
 
         this.flag = false;
     }
 
-    private static float priv_ktc(float var0, float var1, float var2) {
-        return var0 + (var1 - var0) * var2;
+    private static float lerp(float gainHF, float var1, float var2) {
+        return gainHF + (var1 - gainHF) * var2;
     }
 
     @Environment(EnvType.CLIENT)

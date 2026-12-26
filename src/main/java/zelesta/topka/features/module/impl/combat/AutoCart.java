@@ -40,114 +40,114 @@ public class AutoCart extends Module {
     private final NumberSetting placeDelay = new NumberSetting(this, "Place delay", 1.0F, 1.0F, 10.0F, 1.0F);
     private final NumberSetting aimSpeed = new NumberSetting(this, "Aim speed", 1.0F, 0.5F, 10.0F, 0.5F);
     private final BooleanSetting autoDisable = new BooleanSetting(this, "Auto disable", false);
-    private static final int INT_VALUE = 200;
-    private static final int INT_VALUE_2 = 2;
-    private static final double DOUBLE_VALUE = 0.05;
-    private static final double DOUBLE_VALUE_2 = 1.5;
-    private AutoCart.Mode_hi modeHi = AutoCart.Mode_hi.IDLE;
-    private int intValue;
-    private int intValue2;
-    private int intValue3;
-    private int intValue4;
-    private BlockPos blockPos;
-    private Direction direction;
+    private static final int INT_VALUE_16 = 200;
+    private static final int INT_VALUE_17 = 2;
+    private static final double DOUBLE_VALUE_19 = 0.05;
+    private static final double DOUBLE_VALUE_20 = 1.5;
+    private AutoCart.Mode_hi idle = AutoCart.Mode_hi.IDLE;
+    private int intValue6;
+    private int intValue7;
+    private int intValue8;
+    private int intValue9;
+    private BlockPos blockPos5;
+    private Direction up;
     private Vec3d vec3d;
-    private BlockPos blockPos2;
+    private BlockPos blockPos6;
     private Vec3d vec3d2;
-    private float floatValue;
-    private float floatValue2;
-    private long longValue;
-    private int intValue5 = -1;
-    private int intValue6 = -1;
-    private int intValue7 = -1;
-    private int intValue8 = -1;
+    private float yaw2;
+    private float pitch;
+    private long lastTime4;
+    private int selectedSlot2 = -1;
+    private int inventorySlot = -1;
+    private int inventorySlot2 = -1;
+    private int inventorySlot3 = -1;
     private final ArrayDeque<Integer> arrayDeque = new ArrayDeque<>();
-    private boolean flag;
-    private boolean flag2;
+    private boolean flag8;
+    private boolean flag9;
 
     public static AutoCart get() {
         return Modules.get(AutoCart.class);
     }
 
-    private void priv_ncs() {
+    private void restoreSwaps() {
         while (!this.arrayDeque.isEmpty()) {
             int i = this.arrayDeque.pop();
-            int j = mc.player.getInventory().getSelectedSlot();
-            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, i, j, SlotActionType.SWAP, mc.player);
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, i, selectedSlot, SlotActionType.SWAP, mc.player);
             mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
         }
 
-        if (this.intValue5 != -1 && mc.player.getInventory().getSelectedSlot() != this.intValue5) {
-            this.priv_ycs(this.intValue5);
+        if (this.selectedSlot2 != -1 && mc.player.getInventory().getSelectedSlot() != this.selectedSlot2) {
+            this.selectSlot(this.selectedSlot2);
         }
 
-        this.intValue5 = -1;
+        this.selectedSlot2 = -1;
     }
 
-    private void priv_aacs(Vec3d var1, Direction var2, BlockPos var3) {
-        BlockHitResult blockhitresult = new BlockHitResult(var1, var2, var3, false);
-        mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult);
+    private void interact(Vec3d vec, Direction up, BlockPos blockPos) {
+        BlockHitResult hit = new BlockHitResult(vec, up, blockPos, false);
+        mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
         mc.player.swingHand(Hand.MAIN_HAND);
     }
 
-    private void priv_act() {
+    private void cancel() {
         if (mc.player != null && mc.interactionManager != null) {
-            this.priv_bbcs();
-            if (this.modeHi != AutoCart.Mode_hi.IDLE) {
-                this.priv_ncs();
+            this.releaseUseKey();
+            if (this.idle != AutoCart.Mode_hi.IDLE) {
+                this.restoreSwaps();
             }
         }
 
         this.arrayDeque.clear();
-        this.modeHi = AutoCart.Mode_hi.IDLE;
-        this.intValue = 0;
-        this.intValue3 = 0;
-        this.intValue2 = 0;
-        this.intValue4 = 0;
-        this.longValue = 0L;
-        this.flag = false;
-        this.intValue6 = -1;
-        this.intValue7 = -1;
-        this.intValue8 = -1;
-        this.intValue5 = -1;
+        this.idle = AutoCart.Mode_hi.IDLE;
+        this.intValue6 = 0;
+        this.intValue8 = 0;
+        this.intValue7 = 0;
+        this.intValue9 = 0;
+        this.lastTime4 = 0L;
+        this.flag8 = false;
+        this.inventorySlot = -1;
+        this.inventorySlot2 = -1;
+        this.inventorySlot3 = -1;
+        this.selectedSlot2 = -1;
     }
 
-    private float priv_lcs(double var1, double var3, double var5) {
+    private float ballisticPitch(double length, double deltaY, double var5) {
         double d0 = 0.05;
         double d1 = var5 * var5;
-        double d2 = d1 * d1 - d0 * (d0 * var1 * var1 + 2.0 * var3 * d1);
+        double d2 = d1 * d1 - d0 * (d0 * length * length + 2.0 * deltaY * d1);
         if (d2 < 0.0) {
             return -45.0F;
         } else {
-            double d3 = Math.sqrt(d2);
-            double d4 = (d1 - d3) / (d0 * var1);
+            double length2 = Math.sqrt(d2);
+            double d4 = (d1 - length2) / (d0 * length);
             return (float)(-Math.toDegrees(Math.atan(d4)));
         }
     }
 
-    private void priv_fcs() {
-        this.intValue3++;
+    private void tickHold() {
+        this.intValue8++;
         if (!mc.player.isUsingItem()) {
-            this.priv_act();
+            this.cancel();
         } else {
             mc.options.useKey.setPressed(true);
-            if (this.intValue3 >= this.placeDelay.getValue().intValue() && this.intValue4 >= 2) {
-                this.priv_bbcs();
+            if (this.intValue8 >= this.placeDelay.getValue().intValue() && this.intValue9 >= 2) {
+                this.releaseUseKey();
                 mc.interactionManager.stopUsingItem(mc.player);
-                this.intValue4 = 0;
-                this.modeHi = this.priv_tct() ? AutoCart.Mode_hi.PLACE_RAIL : AutoCart.Mode_hi.RESTORE;
+                this.intValue9 = 0;
+                this.idle = this.isSecondOrder() ? AutoCart.Mode_hi.PLACE_RAIL : AutoCart.Mode_hi.RESTORE;
             }
         }
     }
 
-    private static float priv_jct(Vec3d var0) {
-        double d0 = Math.sqrt(var0.x * var0.x + var0.z * var0.z);
-        return (float)(-Math.toDegrees(Math.atan2(var0.y, d0)));
+    private static float pitchOf(Vec3d vec) {
+        double length = Math.sqrt(vec.x * vec.x + vec.z * vec.z);
+        return (float)(-Math.toDegrees(Math.atan2(vec.y, length)));
     }
 
-    private int priv_bct(Item var1) {
+    private int findInventorySlot(Item item) {
         for (int i = 0; i < 36; i++) {
-            if (mc.player.getInventory().getStack(i).isOf(var1)) {
+            if (mc.player.getInventory().getStack(i).isOf(item)) {
                 return i;
             }
         }
@@ -155,211 +155,211 @@ public class AutoCart extends Module {
         return -1;
     }
 
-    private void priv_bbcs() {
-        if (this.flag2) {
+    private void releaseUseKey() {
+        if (this.flag9) {
             mc.options.useKey.setPressed(false);
-            this.flag2 = false;
+            this.flag9 = false;
         }
     }
 
-    private void priv_ocs() {
-        this.priv_mcs(this.intValue7);
-        this.priv_aacs(Vec3d.ofCenter(this.blockPos2), Direction.UP, this.blockPos2);
-        this.modeHi = this.priv_tct() ? AutoCart.Mode_hi.RESTORE : AutoCart.Mode_hi.USE;
+    private void placeCart() {
+        this.moveToHotbar(this.inventorySlot2);
+        this.interact(Vec3d.ofCenter(this.blockPos6), Direction.UP, this.blockPos6);
+        this.idle = this.isSecondOrder() ? AutoCart.Mode_hi.RESTORE : AutoCart.Mode_hi.USE;
     }
 
-    private void priv_ucs() {
-        if (mc.crosshairTarget instanceof BlockHitResult blockhitresult && blockhitresult.getType() == Type.BLOCK) {
-            this.intValue6 = this.priv_bct(Items.RAIL);
-            this.intValue7 = this.priv_bct(Items.MINECART);
-            this.intValue8 = this.priv_bct(Items.BOW);
-            if (this.intValue6 != -1 && this.intValue7 != -1 && this.intValue8 != -1) {
-                this.blockPos = blockhitresult.getBlockPos().toImmutable();
-                this.direction = blockhitresult.getSide();
-                Vec3d vec3dx = Vec3d.ofCenter(this.blockPos);
-                this.vec3d = vec3dx.add(
-                    (double)this.direction.getOffsetX() * 0.5, (double)this.direction.getOffsetY() * 0.5, (double)this.direction.getOffsetZ() * 0.5
+    private void begin() {
+        if (mc.crosshairTarget instanceof BlockHitResult hit && hit.getType() == Type.BLOCK) {
+            this.inventorySlot = this.findInventorySlot(Items.RAIL);
+            this.inventorySlot2 = this.findInventorySlot(Items.MINECART);
+            this.inventorySlot3 = this.findInventorySlot(Items.BOW);
+            if (this.inventorySlot != -1 && this.inventorySlot2 != -1 && this.inventorySlot3 != -1) {
+                this.blockPos5 = hit.getBlockPos().toImmutable();
+                this.up = hit.getSide();
+                Vec3d vec = Vec3d.ofCenter(this.blockPos5);
+                this.vec3d = vec.add(
+                    (double)this.up.getOffsetX() * 0.5, (double)this.up.getOffsetY() * 0.5, (double)this.up.getOffsetZ() * 0.5
                 );
-                this.blockPos2 = this.blockPos.offset(this.direction);
-                this.vec3d2 = Vec3d.ofCenter(this.blockPos2).add(0.0, 0.0625, 0.0);
-                this.intValue5 = mc.player.getInventory().getSelectedSlot();
+                this.blockPos6 = this.blockPos5.offset(this.up);
+                this.vec3d2 = Vec3d.ofCenter(this.blockPos6).add(0.0, 0.0625, 0.0);
+                this.selectedSlot2 = mc.player.getInventory().getSelectedSlot();
                 this.arrayDeque.clear();
-                this.intValue3 = 0;
-                this.intValue2 = 0;
-                this.intValue4 = 0;
-                this.intValue = 0;
-                this.longValue = 0L;
-                this.floatValue = mc.player.getYaw();
-                this.floatValue2 = mc.player.getPitch();
-                this.modeHi = this.priv_tct() ? AutoCart.Mode_hi.USE : AutoCart.Mode_hi.PLACE_RAIL;
+                this.intValue8 = 0;
+                this.intValue7 = 0;
+                this.intValue9 = 0;
+                this.intValue6 = 0;
+                this.lastTime4 = 0L;
+                this.yaw2 = mc.player.getYaw();
+                this.pitch = mc.player.getPitch();
+                this.idle = this.isSecondOrder() ? AutoCart.Mode_hi.USE : AutoCart.Mode_hi.PLACE_RAIL;
             } else {
-                this.intValue6 = -1;
-                this.intValue7 = -1;
-                this.intValue8 = -1;
+                this.inventorySlot = -1;
+                this.inventorySlot2 = -1;
+                this.inventorySlot3 = -1;
             }
         }
     }
 
-    private void priv_ycs(int var1) {
-        mc.player.getInventory().setSelectedSlot(var1);
+    private void selectSlot(int selectedSlot) {
+        mc.player.getInventory().setSelectedSlot(selectedSlot);
         mc.interactionManager.syncSelectedSlot();
     }
 
-    private void priv_wcs() {
-        if (this.modeHi != AutoCart.Mode_hi.USE && this.modeHi != AutoCart.Mode_hi.HOLD) {
-            Vec3d vec3d1 = this.vec3d.subtract(mc.player.getEyePos());
-            this.floatValue = priv_cct(vec3d1.x, vec3d1.z);
-            this.floatValue2 = priv_jct(vec3d1);
+    private void aim() {
+        if (this.idle != AutoCart.Mode_hi.USE && this.idle != AutoCart.Mode_hi.HOLD) {
+            Vec3d vec = this.vec3d.subtract(mc.player.getEyePos());
+            this.yaw2 = yawOf(vec.x, vec.z);
+            this.pitch = pitchOf(vec);
         } else {
-            int i = Math.max(this.intValue3 + 1, this.chargeTicks.getValue().intValue());
+            int i = Math.max(this.intValue8 + 1, this.chargeTicks.getValue().intValue());
             float f = Math.min((float)i / 20.0F, 1.0F);
             float f1 = (f * f + f + f) / 3.0F * 3.0F;
-            Vec3d vec3dx = mc.player.getEyePos();
-            double d0 = this.vec3d2.x - vec3dx.x;
-            double d1 = this.vec3d2.y - vec3dx.y;
-            double d2 = this.vec3d2.z - vec3dx.z;
-            double d3 = Math.sqrt(d0 * d0 + d2 * d2);
-            this.floatValue = priv_cct(d0, d2);
-            this.floatValue2 = d3 > 0.001 ? this.priv_lcs(d3, d1, (double)f1) : priv_jct(this.vec3d2.subtract(vec3dx));
+            Vec3d eyePos = mc.player.getEyePos();
+            double deltaX = this.vec3d2.x - eyePos.x;
+            double deltaY = this.vec3d2.y - eyePos.y;
+            double deltaZ = this.vec3d2.z - eyePos.z;
+            double length = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
+            this.yaw2 = yawOf(deltaX, deltaZ);
+            this.pitch = length > 0.001 ? this.ballisticPitch(length, deltaY, (double)f1) : pitchOf(this.vec3d2.subtract(eyePos));
         }
 
-        double d4 = (double)MathHelper.wrapDegrees(this.floatValue - mc.player.getYaw());
-        double d5 = (double)(this.floatValue2 - mc.player.getPitch());
-        if (Math.sqrt(d4 * d4 + d5 * d5) < 1.5) {
-            this.intValue4++;
+        double deltaYaw = (double)MathHelper.wrapDegrees(this.yaw2 - mc.player.getYaw());
+        double deltaPitch = (double)(this.pitch - mc.player.getPitch());
+        if (Math.sqrt(deltaYaw * deltaYaw + deltaPitch * deltaPitch) < 1.5) {
+            this.intValue9++;
         } else {
-            this.intValue4 = 0;
+            this.intValue9 = 0;
         }
     }
 
-    private boolean priv_tct() {
+    private boolean isSecondOrder() {
         return this.mode.is("Order 2");
     }
 
-    private void priv_gcs() {
-        this.priv_mcs(this.intValue8);
+    private void startUse() {
+        this.moveToHotbar(this.inventorySlot3);
         mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
         if (!mc.player.isUsingItem()) {
-            this.priv_act();
+            this.cancel();
         } else {
-            this.flag2 = true;
+            this.flag9 = true;
             mc.options.useKey.setPressed(true);
-            this.intValue3 = 0;
-            this.modeHi = AutoCart.Mode_hi.HOLD;
+            this.intValue8 = 0;
+            this.idle = AutoCart.Mode_hi.HOLD;
         }
     }
 
-    private void priv_pcs() {
-        this.priv_ncs();
-        this.priv_bbcs();
-        this.modeHi = AutoCart.Mode_hi.IDLE;
-        this.intValue3 = 0;
-        this.intValue2 = 0;
-        this.intValue = 0;
-        this.flag = false;
+    private void finish() {
+        this.restoreSwaps();
+        this.releaseUseKey();
+        this.idle = AutoCart.Mode_hi.IDLE;
+        this.intValue8 = 0;
+        this.intValue7 = 0;
+        this.intValue6 = 0;
+        this.flag8 = false;
         if (this.autoDisable.getValue()) {
             this.setEnabled(false);
         }
     }
 
-    private void priv_vcs() {
-        this.priv_mcs(this.intValue6);
-        if (this.intValue4 >= 2) {
-            this.priv_aacs(this.vec3d, this.direction, this.blockPos);
-            this.modeHi = AutoCart.Mode_hi.PLACE_CART;
-            this.intValue2 = Math.max(0, this.placeDelay.getValue().intValue() - 1);
+    private void placeRail() {
+        this.moveToHotbar(this.inventorySlot);
+        if (this.intValue9 >= 2) {
+            this.interact(this.vec3d, this.up, this.blockPos5);
+            this.idle = AutoCart.Mode_hi.PLACE_CART;
+            this.intValue7 = Math.max(0, this.placeDelay.getValue().intValue() - 1);
         }
     }
 
-    private void priv_mcs(int var1) {
-        if (var1 < 9) {
-            if (mc.player.getInventory().getSelectedSlot() != var1) {
-                this.priv_ycs(var1);
+    private void moveToHotbar(int inventorySlot) {
+        if (inventorySlot < 9) {
+            if (mc.player.getInventory().getSelectedSlot() != inventorySlot) {
+                this.selectSlot(inventorySlot);
             }
         } else {
-            int i = mc.player.getInventory().getSelectedSlot();
-            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, var1, i, SlotActionType.SWAP, mc.player);
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, inventorySlot, selectedSlot, SlotActionType.SWAP, mc.player);
             mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
-            this.arrayDeque.push(var1);
+            this.arrayDeque.push(inventorySlot);
         }
     }
 
-    private static float priv_cct(double var0, double var2) {
-        return (float)Math.toDegrees(Math.atan2(-var0, var2));
+    private static float yawOf(double x, double z) {
+        return (float)Math.toDegrees(Math.atan2(-x, z));
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
-            if (this.flag) {
-                this.flag = false;
-                if (this.modeHi == AutoCart.Mode_hi.IDLE && mc.currentScreen == null) {
-                    this.priv_ucs();
+            if (this.flag8) {
+                this.flag8 = false;
+                if (this.idle == AutoCart.Mode_hi.IDLE && mc.currentScreen == null) {
+                    this.begin();
                 }
             }
 
-            if (this.modeHi != AutoCart.Mode_hi.IDLE) {
-                this.intValue++;
-                if (this.intValue >= 200) {
-                    this.priv_act();
+            if (this.idle != AutoCart.Mode_hi.IDLE) {
+                this.intValue6++;
+                if (this.intValue6 >= 200) {
+                    this.cancel();
                 } else {
-                    this.priv_wcs();
-                    if (this.intValue2 > 0) {
-                        this.intValue2--;
+                    this.aim();
+                    if (this.intValue7 > 0) {
+                        this.intValue7--;
                     } else {
-                        switch (this.modeHi) {
+                        switch (this.idle) {
                             case PLACE_RAIL:
-                                this.priv_vcs();
+                                this.placeRail();
                                 break;
                             case PLACE_CART:
-                                this.priv_ocs();
+                                this.placeCart();
                                 break;
                             case USE:
-                                this.priv_gcs();
+                                this.startUse();
                                 break;
                             case HOLD:
-                                this.priv_fcs();
+                                this.tickHold();
                                 break;
                             case RESTORE:
-                                this.priv_pcs();
+                                this.finish();
                         }
                     }
                 }
             }
         } else {
-            this.priv_act();
+            this.cancel();
         }
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
-        if (this.modeHi != AutoCart.Mode_hi.IDLE && mc.player != null && mc.currentScreen == null) {
-            long i = System.nanoTime();
-            double d0 = this.longValue == 0L ? 0.0 : (double)(i - this.longValue) / 1.0E9;
-            this.longValue = i;
-            double d1 = (double)MathHelper.wrapDegrees(this.floatValue - mc.player.getYaw());
-            double d2 = (double)(this.floatValue2 - mc.player.getPitch());
-            if (!(Math.abs(d1) < 0.05) || !(Math.abs(d2) < 0.05)) {
-                double d3 = MathHelper.clamp(this.aimSpeed.getValue().doubleValue() * 0.8 * d0, 0.01, 0.95);
-                float f = mc.player.getYaw() + (float)(d3 * d1);
-                float f1 = MathHelper.clamp(mc.player.getPitch() + (float)(d3 * d2), -90.0F, 90.0F);
+    public void onDisplay(DisplayEvent displayEvent) {
+        if (this.idle != AutoCart.Mode_hi.IDLE && mc.player != null && mc.currentScreen == null) {
+            long now = System.nanoTime();
+            double d0 = this.lastTime4 == 0L ? 0.0 : (double)(now - this.lastTime4) / 1.0E9;
+            this.lastTime4 = now;
+            double deltaYaw = (double)MathHelper.wrapDegrees(this.yaw2 - mc.player.getYaw());
+            double deltaPitch = (double)(this.pitch - mc.player.getPitch());
+            if (!(Math.abs(deltaYaw) < 0.05) || !(Math.abs(deltaPitch) < 0.05)) {
+                double clamped = MathHelper.clamp(this.aimSpeed.getValue().doubleValue() * 0.8 * d0, 0.01, 0.95);
+                float f = mc.player.getYaw() + (float)(clamped * deltaYaw);
+                float clamped2 = MathHelper.clamp(mc.player.getPitch() + (float)(clamped * deltaPitch), -90.0F, 90.0F);
                 mc.player.setYaw(f);
-                mc.player.setPitch(f1);
+                mc.player.setPitch(clamped2);
             }
         }
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
-        if (this.activate.getValue() != -1 && var1.getKey() == this.activate.getValue()) {
-            this.flag = true;
+    public void onKey(KeyEvent keyEvent) {
+        if (this.activate.getValue() != -1 && keyEvent.getKey() == this.activate.getValue()) {
+            this.flag8 = true;
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_act();
+        this.cancel();
     }
 
     @Environment(EnvType.CLIENT)

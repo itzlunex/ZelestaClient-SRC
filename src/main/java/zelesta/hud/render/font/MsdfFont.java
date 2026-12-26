@@ -35,112 +35,112 @@ public final class MsdfFont {
     private final ImageTexture imageTexture;
     private final MsdfFont.Inner_db innerDb = new MsdfFont.Inner_db();
 
-    public MsdfFont(MsdfFont.Inner_bd var1) {
-        this.innerBd = var1;
+    public MsdfFont(MsdfFont.Inner_bd inner) {
+        this.innerBd = inner;
         this.long2FloatOpenHashMap.defaultReturnValue(Float.NaN);
-        NativeImage nativeimage = new NativeImage(1024, var1.atlasHeight, false);
+        NativeImage nativeImage = new NativeImage(1024, inner.atlasHeight, false);
 
-        for (int i = 0; i < var1.atlasHeight; i++) {
+        for (int i = 0; i < inner.atlasHeight; i++) {
             for (int j = 0; j < 1024; j++) {
-                int k = var1.atlas[i * 1024 + j] & 255;
-                nativeimage.setColorArgb(j, i, 0xFF000000 | k << 16 | k << 8 | k);
+                int k = inner.atlas[i * 1024 + j] & 255;
+                nativeImage.setColorArgb(j, i, 0xFF000000 | k << 16 | k << 8 | k);
             }
         }
 
-        this.imageTexture = new ImageTexture("font " + var1.name, nativeimage).filter(true, false);
-        MinecraftClient.getInstance().getTextureManager().registerTexture(Identifier.of("zelesta", "font/" + var1.name), this.imageTexture);
+        this.imageTexture = new ImageTexture("font " + inner.name, nativeImage).filter(true, false);
+        MinecraftClient.getInstance().getTextureManager().registerTexture(Identifier.of("zelesta", "font/" + inner.name), this.imageTexture);
     }
 
     public static int[] defaultCharset() {
-        IntArrayList intarraylist = new IntArrayList();
+        IntArrayList intArrayList = new IntArrayList();
 
         for (int i = 32; i < 127; i++) {
-            intarraylist.add(i);
+            intArrayList.add(i);
         }
 
         for (int j = 160; j <= 255; j++) {
-            intarraylist.add(j);
+            intArrayList.add(j);
         }
 
         for (int k = 256; k <= 383; k++) {
-            intarraylist.add(k);
+            intArrayList.add(k);
         }
 
         for (int l = 1024; l <= 1119; l++) {
-            intarraylist.add(l);
+            intArrayList.add(l);
         }
 
-        intarraylist.addElements(
-            intarraylist.size(), new int[]{8211, 8212, 8216, 8217, 8220, 8221, 8226, 8230, 8249, 8250, 8470, 8592, 8593, 8594, 8595, 8722, 8734, 10003, 10005}
+        intArrayList.addElements(
+            intArrayList.size(), new int[]{8211, 8212, 8216, 8217, 8220, 8221, 8226, 8230, 8249, 8250, 8470, 8592, 8593, 8594, 8595, 8722, 8734, 10003, 10005}
         );
-        return intarraylist.toIntArray();
+        return intArrayList.toIntArray();
     }
 
     public boolean has(int var1) {
         return this.innerBd.glyphs.containsKey(var1);
     }
 
-    public float visibleCenterX(String var1, float var2) {
+    public float visibleCenterX(String text, float size) {
         float f = 0.0F;
-        float f1 = Float.POSITIVE_INFINITY;
-        float f2 = Float.NEGATIVE_INFINITY;
+        float positiveInfinity = Float.POSITIVE_INFINITY;
+        float negativeInfinity = Float.NEGATIVE_INFINITY;
         int i = -1;
         int j = 0;
 
-        while (j < var1.length()) {
-            int k = var1.codePointAt(j);
+        while (j < text.length()) {
+            int k = text.codePointAt(j);
             j += Character.charCount(k);
-            MsdfFont.Glyph msdffont$glyph = this.priv_day(k);
-            if (msdffont$glyph != null) {
+            MsdfFont.Glyph glyph = this.glyphFor(k);
+            if (glyph != null) {
                 if (i != -1) {
-                    f += this.priv_qay(i, k);
+                    f += this.kerningOf(i, k);
                 }
 
-                if (msdffont$glyph.inkWidth > 0.0F) {
-                    float f3 = f + msdffont$glyph.x + msdffont$glyph.visualCenterX;
-                    f1 = Math.min(f1, f3 - msdffont$glyph.inkWidth / 2.0F);
-                    f2 = Math.max(f2, f3 + msdffont$glyph.inkWidth / 2.0F);
+                if (glyph.inkWidth > 0.0F) {
+                    float f3 = f + glyph.x + glyph.visualCenterX;
+                    positiveInfinity = Math.min(positiveInfinity, f3 - glyph.inkWidth / 2.0F);
+                    negativeInfinity = Math.max(negativeInfinity, f3 + glyph.inkWidth / 2.0F);
                 }
 
-                f += msdffont$glyph.advance;
+                f += glyph.advance;
                 i = k;
             }
         }
 
-        return f1 <= f2 ? (f1 + f2) / 2.0F * (var2 / (float)this.innerBd.glyphSize) : 0.0F;
+        return positiveInfinity <= negativeInfinity ? (positiveInfinity + negativeInfinity) / 2.0F * (size / (float)this.innerBd.glyphSize) : 0.0F;
     }
 
     public float getTextHeight(float var1) {
         return (this.innerBd.getAscent - this.innerBd.descent + this.innerBd.lineGap) * var1 / (float)this.innerBd.glyphSize;
     }
 
-    public float drawAtBaseline(DrawContext var1, String var2, float var3, float var4, float var5, int var6) {
-        return this.priv_cay(var1, var2, var3, var4, var5, 0.0F, var6, var6, null);
+    public float drawAtBaseline(DrawContext penalizedPathLength, String text, float x, float var4, float size, int textColor) {
+        return this.drawGlyphs(penalizedPathLength, text, x, var4, size, 0.0F, textColor, textColor, null);
     }
 
-    public float drawAnimated(DrawContext var1, String var2, float var3, float var4, float var5, float var6, int var7, MsdfFont.Callback_cq var8) {
-        return this.priv_cay(var1, var2, var3, var4 + this.getAscent(var5), var5, var6, var7, var7, var8);
+    public float drawAnimated(DrawContext penalizedPathLength, String text, float x, float var4, float size, float var6, int from, MsdfFont.Callback_cq callback) {
+        return this.drawGlyphs(penalizedPathLength, text, x, var4 + this.getAscent(size), size, var6, from, from, callback);
     }
 
-    public float centeredBaseline(float var1, float var2) {
-        MsdfFont.Glyph msdffont$glyph = (MsdfFont.Glyph)this.innerBd.glyphs.get(72);
-        float f = msdffont$glyph != null && msdffont$glyph.inkWidth > 0.0F ? msdffont$glyph.y + msdffont$glyph.visualCenterY : -this.innerBd.getAscent * 0.35F;
-        return var1 - f * (var2 / (float)this.innerBd.glyphSize);
+    public float centeredBaseline(float centerY, float size) {
+        MsdfFont.Glyph glyph = (MsdfFont.Glyph)this.innerBd.glyphs.get(72);
+        float f = glyph != null && glyph.inkWidth > 0.0F ? glyph.y + glyph.visualCenterY : -this.innerBd.getAscent * 0.35F;
+        return centerY - f * (size / (float)this.innerBd.glyphSize);
     }
 
-    public float drawGradientAtBaseline(DrawContext var1, String var2, float var3, float var4, float var5, int var6, int var7) {
-        return this.priv_cay(var1, var2, var3, var4, var5, 0.0F, var6, var7, null);
+    public float drawGradientAtBaseline(DrawContext penalizedPathLength, String text, float x, float var4, float size, int from, int to) {
+        return this.drawGlyphs(penalizedPathLength, text, x, var4, size, 0.0F, from, to, null);
     }
 
-    public float getAscent(float var1) {
-        return this.innerBd.getAscent * var1 / (float)this.innerBd.glyphSize;
+    public float getAscent(float size) {
+        return this.innerBd.getAscent * size / (float)this.innerBd.glyphSize;
     }
 
-    public boolean canDisplay(String var1) {
+    public boolean canDisplay(String text) {
         int i = 0;
 
-        while (i < var1.length()) {
-            int j = var1.codePointAt(i);
+        while (i < text.length()) {
+            int j = text.codePointAt(i);
             i += Character.charCount(j);
             if (!this.innerBd.glyphs.containsKey(j)) {
                 return false;
@@ -150,85 +150,85 @@ public final class MsdfFont {
         return true;
     }
 
-    private static float priv_ray(float var0) {
-        double d0 = (double)MinecraftClient.getInstance().getWindow().getScaleFactor();
-        return (float)((double)Math.round((double)var0 * d0) / d0);
+    private static float snapToPixel(float var0) {
+        double scaleFactor = (double)MinecraftClient.getInstance().getWindow().getScaleFactor();
+        return (float)((double)Math.round((double)var0 * scaleFactor) / scaleFactor);
     }
 
-    private float priv_cay(DrawContext var1, String var2, float var3, float var4, float var5, float var6, int var7, int var8, MsdfFont.Callback_cq var9) {
-        KawaseBlur kawaseblur = HudPipelines.text();
-        if (var2.isEmpty()) {
-            return this.getWidth(var2, var5, var6);
+    private float drawGlyphs(DrawContext penalizedPathLength, String text, float x, float var4, float size, float var6, int from, int to, MsdfFont.Callback_cq callback) {
+        KawaseBlur text2 = HudPipelines.text();
+        if (text.isEmpty()) {
+            return this.getWidth(text, size, var6);
         } else {
-            float f = var5 / (float)this.innerBd.glyphSize;
-            float f1 = var7 == var8 ? 1.0F : Math.max(1.0F, this.getWidth(var2, var5, var6));
-            int i = var9 == null ? 0 : var2.codePointCount(0, var2.length());
-            float f2 = var3;
+            float f = size / (float)this.innerBd.glyphSize;
+            float width = from == to ? 1.0F : Math.max(1.0F, this.getWidth(text, size, var6));
+            int i = callback == null ? 0 : text.codePointCount(0, text.length());
+            float x2 = x;
             int j = -1;
             int k = 0;
-            Matrix4f matrix4f = GuiPrimitives.pose(var1);
-            BufferBuilder bufferbuilder = GuiPrimitives.beginPhase(kawaseblur);
+            Matrix4f matrix = GuiPrimitives.pose(penalizedPathLength);
+            BufferBuilder bufferBuilder = GuiPrimitives.beginPhase(text2);
 
-            for (int l = 0; l < var2.length(); k++) {
-                int i1 = var2.codePointAt(l);
+            for (int l = 0; l < text.length(); k++) {
+                int i1 = text.codePointAt(l);
                 l += Character.charCount(i1);
-                MsdfFont.Glyph msdffont$glyph = this.priv_day(i1);
-                if (msdffont$glyph != null) {
+                MsdfFont.Glyph glyph = this.glyphFor(i1);
+                if (glyph != null) {
                     if (j != -1) {
-                        f2 += this.priv_qay(j, i1) * f + var6;
+                        x2 += this.kerningOf(j, i1) * f + var6;
                     }
 
-                    if (msdffont$glyph.width > 0.0F) {
-                        float f3 = f2 + msdffont$glyph.x * f;
-                        float f4 = var4 + msdffont$glyph.y * f;
-                        float f5 = f3 + msdffont$glyph.width * f;
-                        float f6 = f4 + msdffont$glyph.height * f;
-                        if (var9 == null) {
-                            int j1 = var7 == var8 ? var7 : HudColors.lerp(var7, var8, Math.clamp((f3 - var3) / f1, 0.0F, 1.0F));
-                            int k1 = var7 == var8 ? var7 : HudColors.lerp(var7, var8, Math.clamp((f5 - var3) / f1, 0.0F, 1.0F));
-                            bufferbuilder.vertex(matrix4f, f3, f4, 0.0F).texture(msdffont$glyph.u1, msdffont$glyph.v1).color(j1);
-                            bufferbuilder.vertex(matrix4f, f3, f6, 0.0F).texture(msdffont$glyph.u1, msdffont$glyph.v2).color(j1);
-                            bufferbuilder.vertex(matrix4f, f5, f6, 0.0F).texture(msdffont$glyph.u2, msdffont$glyph.v2).color(k1);
-                            bufferbuilder.vertex(matrix4f, f5, f4, 0.0F).texture(msdffont$glyph.u2, msdffont$glyph.v1).color(k1);
+                    if (glyph.width > 0.0F) {
+                        float f3 = x2 + glyph.x * f;
+                        float f4 = var4 + glyph.y * f;
+                        float f5 = f3 + glyph.width * f;
+                        float f6 = f4 + glyph.height * f;
+                        if (callback == null) {
+                            int j1 = from == to ? from : HudColors.lerp(from, to, Math.clamp((f3 - x) / width, 0.0F, 1.0F));
+                            int k1 = from == to ? from : HudColors.lerp(from, to, Math.clamp((f5 - x) / width, 0.0F, 1.0F));
+                            bufferBuilder.vertex(matrix, f3, f4, 0.0F).texture(glyph.u1, glyph.v1).color(j1);
+                            bufferBuilder.vertex(matrix, f3, f6, 0.0F).texture(glyph.u1, glyph.v2).color(j1);
+                            bufferBuilder.vertex(matrix, f5, f6, 0.0F).texture(glyph.u2, glyph.v2).color(k1);
+                            bufferBuilder.vertex(matrix, f5, f4, 0.0F).texture(glyph.u2, glyph.v1).color(k1);
                         } else {
-                            this.innerDb.clearCurrent(var7);
-                            var9.apply(k, i, this.innerDb);
+                            this.innerDb.clearCurrent(from);
+                            callback.apply(k, i, this.innerDb);
                             if (HudColors.getAlpha(this.innerDb.getColor) > 0 && this.innerDb.scaleFactor > 0.001F) {
-                                this.priv_jay(bufferbuilder, matrix4f, msdffont$glyph, f3, f4, f5, f6);
+                                this.putGlyphQuad(bufferBuilder, matrix, glyph, f3, f4, f5, f6);
                             }
                         }
                     }
 
-                    f2 += msdffont$glyph.advance * f;
+                    x2 += glyph.advance * f;
                     j = i1;
                 }
             }
 
-            this.priv_kay(var1, kawaseblur, bufferbuilder);
-            return f2 - var3;
+            this.submitText(penalizedPathLength, text2, bufferBuilder);
+            return x2 - x;
         }
     }
 
-    private MsdfFont.Glyph priv_day(int var1) {
-        MsdfFont.Glyph msdffont$glyph = (MsdfFont.Glyph)this.innerBd.glyphs.get(var1);
-        return msdffont$glyph != null ? msdffont$glyph : (MsdfFont.Glyph)this.innerBd.glyphs.get(63);
+    private MsdfFont.Glyph glyphFor(int var1) {
+        MsdfFont.Glyph glyph = (MsdfFont.Glyph)this.innerBd.glyphs.get(var1);
+        return glyph != null ? glyph : (MsdfFont.Glyph)this.innerBd.glyphs.get(63);
     }
 
-    private void priv_jay(BufferBuilder var1, Matrix4f var2, MsdfFont.Glyph var3, float var4, float var5, float var6, float var7) {
+    private void putGlyphQuad(BufferBuilder bufferBuilder, Matrix4f matrix, MsdfFont.Glyph glyph, float var4, float var5, float var6, float var7) {
         float f = (var4 + var6) / 2.0F + this.innerDb.x;
         float f1 = (var5 + var7) / 2.0F + this.innerDb.y;
         float f2 = (var6 - var4) / 2.0F * this.innerDb.scaleFactor;
         float f3 = (var7 - var5) / 2.0F * this.innerDb.scaleFactor;
-        float f4 = (float)Math.cos((double)this.innerDb.angle);
-        float f5 = (float)Math.sin((double)this.innerDb.angle);
-        int i = this.innerDb.getColor;
-        priv_hay(var1, var2, f, f1, -f2, -f3, f4, f5).texture(var3.u1, var3.v1).color(i);
-        priv_hay(var1, var2, f, f1, -f2, f3, f4, f5).texture(var3.u1, var3.v2).color(i);
-        priv_hay(var1, var2, f, f1, f2, f3, f4, f5).texture(var3.u2, var3.v2).color(i);
-        priv_hay(var1, var2, f, f1, f2, -f3, f4, f5).texture(var3.u2, var3.v1).color(i);
+        float cos = (float)Math.cos((double)this.innerDb.angle);
+        float sin = (float)Math.sin((double)this.innerDb.angle);
+        int getColor = this.innerDb.getColor;
+        rotatedVertex(bufferBuilder, matrix, f, f1, -f2, -f3, cos, sin).texture(glyph.u1, glyph.v1).color(getColor);
+        rotatedVertex(bufferBuilder, matrix, f, f1, -f2, f3, cos, sin).texture(glyph.u1, glyph.v2).color(getColor);
+        rotatedVertex(bufferBuilder, matrix, f, f1, f2, f3, cos, sin).texture(glyph.u2, glyph.v2).color(getColor);
+        rotatedVertex(bufferBuilder, matrix, f, f1, f2, -f3, cos, sin).texture(glyph.u2, glyph.v1).color(getColor);
     }
 
-    private float priv_qay(int var1, int var2) {
+    private float kerningOf(int var1, int var2) {
         long i = (long)var1 << 32 | (long)var2 & 4294967295L;
         float f = this.long2FloatOpenHashMap.get(i);
         if (Float.isNaN(f)) {
@@ -239,67 +239,67 @@ public final class MsdfFont {
         return f;
     }
 
-    private void priv_kay(DrawContext var1, KawaseBlur var2, BufferBuilder var3) {
-        var2.safeGetUniform("DistPerTexel").setter(128.0F / (float)this.innerBd.margin / 255.0F);
+    private void submitText(DrawContext penalizedPathLength, KawaseBlur text, BufferBuilder bufferBuilder) {
+        text.safeGetUniform("DistPerTexel").setter(128.0F / (float)this.innerBd.margin / 255.0F);
         if (this.imageTexture.getGlTextureView() == null) {
             this.imageTexture.upload();
         }
 
-        var2.setSampler("Sampler0", this.imageTexture);
-        GuiPrimitives.add(var1, var2, BlendMode.NORMAL, var3);
+        text.setSampler("Sampler0", this.imageTexture);
+        GuiPrimitives.add(penalizedPathLength, text, BlendMode.NORMAL, bufferBuilder);
     }
 
-    private static VertexConsumer priv_hay(BufferBuilder var0, Matrix4f var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        return var0.vertex(var1, var2 + var4 * var6 - var5 * var7, var3 + var4 * var7 + var5 * var6, 0.0F);
+    private static VertexConsumer rotatedVertex(BufferBuilder bufferBuilder, Matrix4f matrix, float var2, float var3, float var4, float var5, float cos, float sin) {
+        return bufferBuilder.vertex(matrix, var2 + var4 * cos - var5 * sin, var3 + var4 * sin + var5 * cos, 0.0F);
     }
 
-    public void drawIcon(DrawContext var1, int var2, float var3, float var4, float var5, int var6, int var7) {
-        KawaseBlur kawaseblur = HudPipelines.text();
-        MsdfFont.Glyph msdffont$glyph = (MsdfFont.Glyph)this.innerBd.glyphs.get(var2);
-        if (msdffont$glyph != null && !(msdffont$glyph.width <= 0.0F)) {
-            float f = var5 / (float)this.innerBd.glyphSize;
-            float f1 = var3 - msdffont$glyph.visualCenterX * f;
-            float f2 = var4 - msdffont$glyph.visualCenterY * f;
-            float f3 = f1 + msdffont$glyph.width * f;
-            float f4 = f2 + msdffont$glyph.height * f;
-            Matrix4f matrix4f = GuiPrimitives.pose(var1);
-            BufferBuilder bufferbuilder = GuiPrimitives.beginPhase(kawaseblur);
-            int i = var6 == var7 ? var6 : HudColors.lerp(var6, var7, 0.5F);
-            bufferbuilder.vertex(matrix4f, f1, f2, 0.0F).texture(msdffont$glyph.u1, msdffont$glyph.v1).color(var6);
-            bufferbuilder.vertex(matrix4f, f1, f4, 0.0F).texture(msdffont$glyph.u1, msdffont$glyph.v2).color(i);
-            bufferbuilder.vertex(matrix4f, f3, f4, 0.0F).texture(msdffont$glyph.u2, msdffont$glyph.v2).color(var7);
-            bufferbuilder.vertex(matrix4f, f3, f2, 0.0F).texture(msdffont$glyph.u2, msdffont$glyph.v1).color(i);
-            this.priv_kay(var1, kawaseblur, bufferbuilder);
+    public void drawIcon(DrawContext penalizedPathLength, int icon, float x, float y, float size, int from, int to) {
+        KawaseBlur text = HudPipelines.text();
+        MsdfFont.Glyph glyph = (MsdfFont.Glyph)this.innerBd.glyphs.get(icon);
+        if (glyph != null && !(glyph.width <= 0.0F)) {
+            float f = size / (float)this.innerBd.glyphSize;
+            float f1 = x - glyph.visualCenterX * f;
+            float f2 = y - glyph.visualCenterY * f;
+            float f3 = f1 + glyph.width * f;
+            float f4 = f2 + glyph.height * f;
+            Matrix4f matrix = GuiPrimitives.pose(penalizedPathLength);
+            BufferBuilder bufferBuilder = GuiPrimitives.beginPhase(text);
+            int i = from == to ? from : HudColors.lerp(from, to, 0.5F);
+            bufferBuilder.vertex(matrix, f1, f2, 0.0F).texture(glyph.u1, glyph.v1).color(from);
+            bufferBuilder.vertex(matrix, f1, f4, 0.0F).texture(glyph.u1, glyph.v2).color(i);
+            bufferBuilder.vertex(matrix, f3, f4, 0.0F).texture(glyph.u2, glyph.v2).color(to);
+            bufferBuilder.vertex(matrix, f3, f2, 0.0F).texture(glyph.u2, glyph.v1).color(i);
+            this.submitText(penalizedPathLength, text, bufferBuilder);
         }
     }
 
-    public void drawIcon(DrawContext var1, int var2, float var3, float var4, float var5, int var6) {
-        this.drawIcon(var1, var2, var3, var4, var5, var6, var6);
+    public void drawIcon(DrawContext penalizedPathLength, int icon, float x, float y, float size, int to) {
+        this.drawIcon(penalizedPathLength, icon, x, y, size, to, to);
     }
 
-    public float capHeight(float var1) {
-        MsdfFont.Glyph msdffont$glyph = (MsdfFont.Glyph)this.innerBd.glyphs.get(72);
-        return msdffont$glyph == null
-            ? this.innerBd.getAscent * 0.7F * var1 / (float)this.innerBd.glyphSize
-            : (-msdffont$glyph.y - (float)this.innerBd.margin) * var1 / (float)this.innerBd.glyphSize;
+    public float capHeight(float size) {
+        MsdfFont.Glyph glyph = (MsdfFont.Glyph)this.innerBd.glyphs.get(72);
+        return glyph == null
+            ? this.innerBd.getAscent * 0.7F * size / (float)this.innerBd.glyphSize
+            : (-glyph.y - (float)this.innerBd.margin) * size / (float)this.innerBd.glyphSize;
     }
 
-    public float getWidth(String var1, float var2, float var3) {
-        float f = var2 / (float)this.innerBd.glyphSize;
+    public float getWidth(String text, float size, float var3) {
+        float f = size / (float)this.innerBd.glyphSize;
         float f1 = 0.0F;
         int i = -1;
         int j = 0;
 
-        while (j < var1.length()) {
-            int k = var1.codePointAt(j);
+        while (j < text.length()) {
+            int k = text.codePointAt(j);
             j += Character.charCount(k);
-            MsdfFont.Glyph msdffont$glyph = this.priv_day(k);
-            if (msdffont$glyph != null) {
+            MsdfFont.Glyph glyph = this.glyphFor(k);
+            if (glyph != null) {
                 if (i != -1) {
-                    f1 += this.priv_qay(i, k) * f + var3;
+                    f1 += this.kerningOf(i, k) * f + var3;
                 }
 
-                f1 += msdffont$glyph.advance * f;
+                f1 += glyph.advance * f;
                 i = k;
             }
         }
@@ -307,26 +307,26 @@ public final class MsdfFont {
         return f1;
     }
 
-    public float getWidth(String var1, float var2) {
-        return this.getWidth(var1, var2, 0.0F);
+    public float getWidth(String text, float size) {
+        return this.getWidth(text, size, 0.0F);
     }
 
-    public float renderPreparedDraws(DrawContext var1, String var2, float var3, float var4, float var5, float var6, int var7) {
-        return this.priv_cay(var1, var2, var3, priv_ray(var4 + this.getAscent(var5)), var5, var6, var7, var7, null);
+    public float renderPreparedDraws(DrawContext penalizedPathLength, String text, float x, float var4, float size, float var6, int to) {
+        return this.drawGlyphs(penalizedPathLength, text, x, snapToPixel(var4 + this.getAscent(size)), size, var6, to, to, null);
     }
 
-    public float renderPreparedDraws(DrawContext var1, String var2, float var3, float var4, float var5, int var6) {
-        return this.renderPreparedDraws(var1, var2, var3, var4, var5, 0.0F, var6);
+    public float renderPreparedDraws(DrawContext penalizedPathLength, String text, float x, float var4, float size, int getColor) {
+        return this.renderPreparedDraws(penalizedPathLength, text, x, var4, size, 0.0F, getColor);
     }
 
-    public float drawGradient(DrawContext var1, String var2, float var3, float var4, float var5, int var6, int var7) {
-        return this.priv_cay(var1, var2, var3, priv_ray(var4 + this.getAscent(var5)), var5, 0.0F, var6, var7, null);
+    public float drawGradient(DrawContext penalizedPathLength, String text, float x, float var4, float size, int from, int to) {
+        return this.drawGlyphs(penalizedPathLength, text, x, snapToPixel(var4 + this.getAscent(size)), size, 0.0F, from, to, null);
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Callback_cq {
-        void apply(int var1, int var2, MsdfFont.Inner_db var3);
+        void apply(int var1, int var2, MsdfFont.Inner_db inner);
     }
 
     @Environment(EnvType.CLIENT)
@@ -361,15 +361,15 @@ public final class MsdfFont {
         public final byte[] atlas;
         public final int atlasHeight;
 
-        public Inner_bd(String var1, byte[] var2, int[] var3, int var4) {
-            this.name = var1;
-            this.glyphSize = var4;
-            this.margin = var4 / 8;
-            this.getData = BufferUtils.createByteBuffer(var2.length).put(var2).flip();
+        public Inner_bd(String name, byte[] allBytes, int[] defaultCharset, int glyphSize) {
+            this.name = name;
+            this.glyphSize = glyphSize;
+            this.margin = glyphSize / 8;
+            this.getData = BufferUtils.createByteBuffer(allBytes.length).put(allBytes).flip();
             if (!STBTruetype.stbtt_InitFont(this.info, this.getData)) {
-                throw new IllegalStateException("Cannot read font " + var1);
+                throw new IllegalStateException("Cannot read font " + name);
             } else {
-                this.scaleFactor = STBTruetype.stbtt_ScaleForPixelHeight(this.info, (float)var4);
+                this.scaleFactor = STBTruetype.stbtt_ScaleForPixelHeight(this.info, (float)glyphSize);
                 int[] aint = new int[1];
                 int[] aint1 = new int[1];
                 int[] aint2 = new int[1];
@@ -377,7 +377,7 @@ public final class MsdfFont {
                 this.getAscent = (float)aint[0] * this.scaleFactor;
                 this.descent = (float)aint1[0] * this.scaleFactor;
                 this.lineGap = (float)aint2[0] * this.scaleFactor;
-                ArrayList arraylist = new ArrayList();
+                ArrayList list = new ArrayList();
                 int[] aint3 = new int[1];
                 int[] aint4 = new int[1];
                 int[] aint5 = new int[1];
@@ -391,117 +391,117 @@ public final class MsdfFont {
                 ) {
                 }
 
-                for (int i : var3) {
-                    if (i == 32 || STBTruetype.stbtt_FindGlyphIndex(this.info, i) != 0) {
-                        STBTruetype.stbtt_GetCodepointHMetrics(this.info, i, aint7, aint8);
-                        ByteBuffer bytebuffer = STBTruetype.stbtt_GetCodepointSDF(
-                            this.info, this.scaleFactor, i, this.margin, (byte)-128, 128.0F / (float)this.margin, aint3, aint4, aint5, aint6
+                for (int codepoint : defaultCharset) {
+                    if (codepoint == 32 || STBTruetype.stbtt_FindGlyphIndex(this.info, codepoint) != 0) {
+                        STBTruetype.stbtt_GetCodepointHMetrics(this.info, codepoint, aint7, aint8);
+                        ByteBuffer buffer = STBTruetype.stbtt_GetCodepointSDF(
+                            this.info, this.scaleFactor, codepoint, this.margin, (byte)-128, 128.0F / (float)this.margin, aint3, aint4, aint5, aint6
                         );
-                        if (bytebuffer == null) {
-                            arraylist.add(new Data_ds(i, new byte[0], 0, 0, 0, 0, (float)aint7[0] * this.scaleFactor, 0.0F, 0.0F, 0.0F));
+                        if (buffer == null) {
+                            list.add(new Data_ds(codepoint, new byte[0], 0, 0, 0, 0, (float)aint7[0] * this.scaleFactor, 0.0F, 0.0F, 0.0F));
                         } else {
-                            byte[] abyte = new byte[aint3[0] * aint4[0]];
-                            bytebuffer.get(0, abyte);
-                            STBTruetype.stbtt_FreeSDF(bytebuffer);
-                            int j = aint3[0];
-                            int k = aint4[0];
-                            int l = j;
-                            int i1 = -1;
-                            int j1 = k;
-                            int k1 = -1;
+                            byte[] pixels = new byte[aint3[0] * aint4[0]];
+                            buffer.get(0, pixels);
+                            STBTruetype.stbtt_FreeSDF(buffer);
+                            int width = aint3[0];
+                            int height = aint4[0];
+                            int width2 = width;
+                            int width3 = -1;
+                            int height2 = height;
+                            int height3 = -1;
 
-                            for (int l1 = 0; l1 < k; l1++) {
-                                int i2 = l1 * j;
+                            for (int height4 = 0; height4 < height; height4++) {
+                                int i2 = height4 * width;
 
-                                for (int j2 = 0; j2 < j; j2++) {
-                                    int k2 = abyte[i2 + j2] & 255;
+                                for (int width4 = 0; width4 < width; width4++) {
+                                    int k2 = pixels[i2 + width4] & 255;
                                     if (k2 >= 128) {
-                                        if (j2 < l) {
-                                            l = j2;
+                                        if (width4 < width2) {
+                                            width2 = width4;
                                         }
 
-                                        if (j2 > i1) {
-                                            i1 = j2;
+                                        if (width4 > width3) {
+                                            width3 = width4;
                                         }
 
-                                        if (l1 < j1) {
-                                            j1 = l1;
+                                        if (height4 < height2) {
+                                            height2 = height4;
                                         }
 
-                                        if (l1 > k1) {
-                                            k1 = l1;
+                                        if (height4 > height3) {
+                                            height3 = height4;
                                         }
                                     }
                                 }
                             }
 
-                            float f = l <= i1 ? (float)(l + i1 + 1) / 2.0F : (float)j / 2.0F;
-                            float f1 = j1 <= k1 ? (float)(j1 + k1 + 1) / 2.0F : (float)k / 2.0F;
-                            arraylist.add(
-                                new Data_ds(i, abyte, j, k, aint5[0], aint6[0], (float)aint7[0] * this.scaleFactor, f, f1, (float)Math.max(0, i1 - l + 1))
+                            float visualCenterX = width2 <= width3 ? (float)(width2 + width3 + 1) / 2.0F : (float)width / 2.0F;
+                            float visualCenterY = height2 <= height3 ? (float)(height2 + height3 + 1) / 2.0F : (float)height / 2.0F;
+                            list.add(
+                                new Data_ds(codepoint, pixels, width, height, aint5[0], aint6[0], (float)aint7[0] * this.scaleFactor, visualCenterX, visualCenterY, (float)Math.max(0, width3 - width2 + 1))
                             );
                         }
                     }
                 }
 
-                int[][] aint9 = new int[arraylist.size()][];
+                int[][] aint9 = new int[list.size()][];
                 int l2 = 1;
                 int i3 = 1;
                 int j3 = 0;
 
-                for (int k3 = 0; k3 < arraylist.size(); k3++) {
-                    Data_ds msdffont$inner_bd$data_ds = (Data_ds)arraylist.get(k3);
-                    if (l2 + msdffont$inner_bd$data_ds.width + 1 > 1024) {
+                for (int k3 = 0; k3 < list.size(); k3++) {
+                    Data_ds data = (Data_ds)list.get(k3);
+                    if (l2 + data.width + 1 > 1024) {
                         l2 = 1;
                         i3 += j3 + 1;
                         j3 = 0;
                     }
 
                     aint9[k3] = new int[]{l2, i3};
-                    l2 += msdffont$inner_bd$data_ds.width + 1;
-                    j3 = Math.max(j3, msdffont$inner_bd$data_ds.height);
+                    l2 += data.width + 1;
+                    j3 = Math.max(j3, data.height);
                 }
 
-                int b0 = 1;
+                int atlasHeight = 1;
 
-                while (b0 < i3 + j3 + 1) {
-                    b0 <<= 1;
+                while (atlasHeight < i3 + j3 + 1) {
+                    atlasHeight <<= 1;
                 }
 
-                this.atlasHeight = b0;
+                this.atlasHeight = atlasHeight;
                 this.atlas = new byte[1024 * this.atlasHeight];
 
-                for (int l3 = 0; l3 < arraylist.size(); l3++) {
-                    Data_ds msdffont$inner_bd$data_ds1 = (Data_ds)arraylist.get(l3);
+                for (int l3 = 0; l3 < list.size(); l3++) {
+                    Data_ds data = (Data_ds)list.get(l3);
                     int i4 = aint9[l3][0];
                     int j4 = aint9[l3][1];
 
-                    for (int k4 = 0; k4 < msdffont$inner_bd$data_ds1.height; k4++) {
+                    for (int k4 = 0; k4 < data.height; k4++) {
                         System.arraycopy(
-                            msdffont$inner_bd$data_ds1.pixels,
-                            k4 * msdffont$inner_bd$data_ds1.width,
+                            data.pixels,
+                            k4 * data.width,
                             this.atlas,
                             (j4 + k4) * 1024 + i4,
-                            msdffont$inner_bd$data_ds1.width
+                            data.width
                         );
                     }
 
                     this.glyphs
                         .put(
-                            msdffont$inner_bd$data_ds1.codepoint,
+                            data.codepoint,
                             new MsdfFont.Glyph(
                                 (float)i4 / 1024.0F,
                                 (float)j4 / (float)this.atlasHeight,
-                                (float)(i4 + msdffont$inner_bd$data_ds1.width) / 1024.0F,
-                                (float)(j4 + msdffont$inner_bd$data_ds1.height) / (float)this.atlasHeight,
-                                (float)msdffont$inner_bd$data_ds1.x,
-                                (float)msdffont$inner_bd$data_ds1.y,
-                                (float)msdffont$inner_bd$data_ds1.width,
-                                (float)msdffont$inner_bd$data_ds1.height,
-                                msdffont$inner_bd$data_ds1.advance,
-                                msdffont$inner_bd$data_ds1.visualCenterX,
-                                msdffont$inner_bd$data_ds1.visualCenterY,
-                                msdffont$inner_bd$data_ds1.inkWidth
+                                (float)(i4 + data.width) / 1024.0F,
+                                (float)(j4 + data.height) / (float)this.atlasHeight,
+                                (float)data.x,
+                                (float)data.y,
+                                (float)data.width,
+                                (float)data.height,
+                                data.advance,
+                                data.visualCenterX,
+                                data.visualCenterY,
+                                data.inkWidth
                             )
                         );
                 }
@@ -517,10 +517,10 @@ public final class MsdfFont {
         public float angle;
         public int getColor;
 
-        public void clearCurrent(int var1) {
+        public void clearCurrent(int getColor) {
             this.x = this.y = this.angle = 0.0F;
             this.scaleFactor = 1.0F;
-            this.getColor = var1;
+            this.getColor = getColor;
         }
     }
 }

@@ -39,13 +39,13 @@ public final class ExplosionUtil implements IMinecraft {
     private ExplosionUtil() {
     }
 
-    public static boolean inRange(Vec3d var0, float var1, LivingEntity var2) {
-        double d0 = var2.squaredDistanceTo(var0);
+    public static boolean inRange(Vec3d entityPos, float var1, LivingEntity player) {
+        double squaredDistance = player.squaredDistanceTo(entityPos);
         boolean flag;
-        if (!(d0 > ((double)var1 + (double)var1) * (double)var1 + ((double)var1 + (double)var1) * (double)var1)
+        if (!(squaredDistance > ((double)var1 + (double)var1) * (double)var1 + ((double)var1 + (double)var1) * (double)var1)
             && (
-                d0 == ((double)var1 + (double)var1) * (double)var1 + ((double)var1 + (double)var1) * (double)var1
-                    || ((double)var1 + (double)var1) * (double)var1 + ((double)var1 + (double)var1) * (double)var1 > d0
+                squaredDistance == ((double)var1 + (double)var1) * (double)var1 + ((double)var1 + (double)var1) * (double)var1
+                    || ((double)var1 + (double)var1) * (double)var1 + ((double)var1 + (double)var1) * (double)var1 > squaredDistance
             )) {
             flag = true;
         } else {
@@ -55,12 +55,12 @@ public final class ExplosionUtil implements IMinecraft {
         return flag;
     }
 
-    public static float calcExplosionImpact(float var0, double var1, float var3) {
-        double d = (1.0 - var1 / ((double)var3 * 2.0)) * (double)var0;
+    public static float calcExplosionImpact(float var0, double length, float var3) {
+        double d = (1.0 - length / ((double)var3 * 2.0)) * (double)var0;
         return d <= 0.0 ? 0.0F : (float)Math.floor((d * d + d) / 2.0 * 7.0 * (double)(var3 * 2.0F) + 1.0);
     }
 
-    private static float priv_krg(float var0) {
+    private static float scaleForDifficulty(float var0) {
         return switch (mc.world.getDifficulty()) {
             case PEACEFUL -> 0.0F;
             case EASY -> Math.min(var0 * 0.5F + 1.0F, var0);
@@ -70,10 +70,10 @@ public final class ExplosionUtil implements IMinecraft {
         };
     }
 
-    public static boolean reaches(Vec3d var0, Vec3d var1, BlockPos var2, Entity var3) {
-        BlockHitResult blockhitresult = mc.world.raycast(new RaycastContext(var0, var1, ShapeType.COLLIDER, FluidHandling.NONE, var3));
+    public static boolean reaches(Vec3d vec, Vec3d entityPos, BlockPos blockPos, Entity player) {
+        BlockHitResult hit = mc.world.raycast(new RaycastContext(vec, entityPos, ShapeType.COLLIDER, FluidHandling.NONE, player));
         boolean flag;
-        if (blockhitresult.getType() != Type.MISS && !blockhitresult.getBlockPos().equals(var2)) {
+        if (hit.getType() != Type.MISS && !hit.getBlockPos().equals(blockPos)) {
             flag = false;
         } else {
             flag = true;
@@ -82,8 +82,8 @@ public final class ExplosionUtil implements IMinecraft {
         return flag;
     }
 
-    public static float damage(Vec3d var0, float var1, LivingEntity var2, float var3) {
-        float f = calcExplosionImpact(var3, Math.sqrt(var2.squaredDistanceTo(var0)), var1);
+    public static float damage(Vec3d entityPos, float var1, LivingEntity player, float var3) {
+        float f = calcExplosionImpact(var3, Math.sqrt(player.squaredDistanceTo(entityPos)), var1);
         if (!(f > 0.0F)) {
             if (f == 0.0F) {
                 return 0.0F;
@@ -95,31 +95,31 @@ public final class ExplosionUtil implements IMinecraft {
         }
 
         float f1;
-        if (!(var2 instanceof PlayerEntity)) {
+        if (!(player instanceof PlayerEntity)) {
             f1 = f;
         } else {
-            f1 = priv_krg(f);
+            f1 = scaleForDifficulty(f);
         }
 
-        float f2 = DamageUtil.getDamageLeft(
-            var2, f1, mc.world.getDamageSources().badRespawnPoint(var0), (float)var2.getArmor(), (float)var2.getAttributeValue(EntityAttributes.ARMOR_TOUGHNESS)
+        float damageLeft = DamageUtil.getDamageLeft(
+            player, f1, mc.world.getDamageSources().badRespawnPoint(entityPos), (float)player.getArmor(), (float)player.getAttributeValue(EntityAttributes.ARMOR_TOUGHNESS)
         );
-        StatusEffectInstance statuseffectinstance = var2.getStatusEffect(StatusEffects.RESISTANCE);
-        float f3;
-        if (statuseffectinstance == null) {
-            f3 = f2;
+        StatusEffectInstance statusEffect = player.getStatusEffect(StatusEffects.RESISTANCE);
+        float damageLeft2;
+        if (statusEffect == null) {
+            damageLeft2 = damageLeft;
         } else {
-            int i = statuseffectinstance.getAmplifier();
-            f3 = Math.max((float)(25 - (i + 1 + (i + 1) * 4)) * f2 / 25.0F, 0.0F);
+            int amplifier = statusEffect.getAmplifier();
+            damageLeft2 = Math.max((float)(25 - (amplifier + 1 + (amplifier + 1) * 4)) * damageLeft / 25.0F, 0.0F);
         }
 
-        return DamageUtil.getInflictedDamage(f3, priv_drg(var2));
+        return DamageUtil.getInflictedDamage(damageLeft2, protectionPoints(player));
     }
 
-    public static float damage(Vec3d var0, float var1, LivingEntity var2, BlockPos var3) {
+    public static float damage(Vec3d entityPos, float var1, LivingEntity player, BlockPos pos) {
         float f;
-        if (inRange(var0, var1, var2)) {
-            f = damage(var0, var1, var2, exposure(var0, var2, var3));
+        if (inRange(entityPos, var1, player)) {
+            f = damage(entityPos, var1, player, exposure(entityPos, player, pos));
         } else {
             f = 0.0F;
         }
@@ -127,14 +127,14 @@ public final class ExplosionUtil implements IMinecraft {
         return f;
     }
 
-    private static float priv_drg(LivingEntity var0) {
-        EquipmentSlot[] aequipmentslot = EQUIPMENT_SLOTS;
-        int i = aequipmentslot.length;
+    private static float protectionPoints(LivingEntity player) {
+        EquipmentSlot[] equipmentSlots = EQUIPMENT_SLOTS;
+        int equipmentSlotCount = equipmentSlots.length;
         int j = 0;
         int k = 0;
 
-        while (k < i) {
-            Iterator iterator = var0.getEquippedStack(aequipmentslot[k]).getEnchantments().getEnchantmentEntries().iterator();
+        while (k < equipmentSlotCount) {
+            Iterator iterator = player.getEquippedStack(equipmentSlots[k]).getEnchantments().getEnchantmentEntries().iterator();
             int l = j;
 
             while (iterator.hasNext()) {
@@ -161,11 +161,11 @@ public final class ExplosionUtil implements IMinecraft {
         return (float)j;
     }
 
-    public static boolean survives(LivingEntity var0, float var1) {
-        float f = var0.getHealth();
-        float f1 = var0.getAbsorptionAmount();
+    public static boolean survives(LivingEntity living, float var1) {
+        float health = living.getHealth();
+        float absorptionAmount = living.getAbsorptionAmount();
         boolean flag;
-        if (!(var1 > f1 + f) && var1 != f1 + f && f1 + f > var1) {
+        if (!(var1 > absorptionAmount + health) && var1 != absorptionAmount + health && absorptionAmount + health > var1) {
             flag = true;
         } else {
             flag = false;
@@ -174,38 +174,38 @@ public final class ExplosionUtil implements IMinecraft {
         return flag;
     }
 
-    public static List<Vec3d> samplePoints(Entity var0) {
-        Box box = var0.getBoundingBox();
-        double d0 = box.maxX;
-        double d1 = box.minX;
-        double d2 = box.maxY;
-        double d3 = box.minY;
-        double d4 = box.maxZ;
-        double d5 = box.minZ;
-        double d6 = Math.floor(1.0 / (1.0 / (d0 - d1 + (d0 - d1) + 1.0)));
-        double d7 = Math.floor(1.0 / (1.0 / (d4 - d5 + (d4 - d5) + 1.0)));
-        ArrayList arraylist = new ArrayList();
+    public static List<Vec3d> samplePoints(Entity player) {
+        Box box = player.getBoundingBox();
+        double maxX = box.maxX;
+        double minX = box.minX;
+        double maxY = box.maxY;
+        double minY = box.minY;
+        double maxZ = box.maxZ;
+        double minZ = box.minZ;
+        double d6 = Math.floor(1.0 / (1.0 / (maxX - minX + (maxX - minX) + 1.0)));
+        double d7 = Math.floor(1.0 / (1.0 / (maxZ - minZ + (maxZ - minZ) + 1.0)));
+        ArrayList list = new ArrayList();
 
-        for (double d8 = 0.0; !(d8 > 1.0) && (d8 == 1.0 || 1.0 > d8); d8 += 1.0 / (d0 - d1 + (d0 - d1) + 1.0)) {
-            for (double d9 = 0.0; !(d9 > 1.0) && (d9 == 1.0 || 1.0 > d9); d9 += 1.0 / (d2 - d3 + (d2 - d3) + 1.0)) {
-                for (double d10 = 0.0; !(d10 > 1.0) && (d10 == 1.0 || 1.0 > d10); d10 += 1.0 / (d4 - d5 + (d4 - d5) + 1.0)) {
-                    arraylist.add(
+        for (double d8 = 0.0; !(d8 > 1.0) && (d8 == 1.0 || 1.0 > d8); d8 += 1.0 / (maxX - minX + (maxX - minX) + 1.0)) {
+            for (double d9 = 0.0; !(d9 > 1.0) && (d9 == 1.0 || 1.0 > d9); d9 += 1.0 / (maxY - minY + (maxY - minY) + 1.0)) {
+                for (double d10 = 0.0; !(d10 > 1.0) && (d10 == 1.0 || 1.0 > d10); d10 += 1.0 / (maxZ - minZ + (maxZ - minZ) + 1.0)) {
+                    list.add(
                         new Vec3d(
-                            MathHelper.lerp(d8, box.minX, box.maxX) + (1.0 - d6 * (1.0 / (d0 - d1 + (d0 - d1) + 1.0))) * 0.5,
+                            MathHelper.lerp(d8, box.minX, box.maxX) + (1.0 - d6 * (1.0 / (maxX - minX + (maxX - minX) + 1.0))) * 0.5,
                             MathHelper.lerp(d9, box.minY, box.maxY),
-                            MathHelper.lerp(d10, box.minZ, box.maxZ) + (1.0 - d7 * (1.0 / (d4 - d5 + (d4 - d5) + 1.0))) * 0.5
+                            MathHelper.lerp(d10, box.minZ, box.maxZ) + (1.0 - d7 * (1.0 / (maxZ - minZ + (maxZ - minZ) + 1.0))) * 0.5
                         )
                     );
                 }
             }
         }
 
-        return arraylist;
+        return list;
     }
 
-    public static boolean anchorsExplode(BlockPos var0) {
+    public static boolean anchorsExplode(BlockPos blockPos) {
         boolean flag;
-        if (Boolean.TRUE.equals(mc.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS_GAMEPLAY, var0))) {
+        if (Boolean.TRUE.equals(mc.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS_GAMEPLAY, blockPos))) {
             flag = false;
         } else {
             flag = true;
@@ -214,13 +214,13 @@ public final class ExplosionUtil implements IMinecraft {
         return flag;
     }
 
-    public static float exposure(Vec3d var0, Entity var1, BlockPos var2) {
-        List list = samplePoints(var1);
+    public static float exposure(Vec3d entityPos, Entity player, BlockPos pos) {
+        List list = samplePoints(player);
         Iterator iterator = list.iterator();
         int i = 0;
 
         while (iterator.hasNext()) {
-            i = reaches((Vec3d)iterator.next(), var0, var2, var1) ? i + 1 : i;
+            i = reaches((Vec3d)iterator.next(), entityPos, pos, player) ? i + 1 : i;
         }
 
         float f;

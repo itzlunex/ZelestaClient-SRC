@@ -26,27 +26,27 @@ public class AutoWalk extends Module {
         return Modules.get(AutoWalk.class);
     }
 
-    private boolean priv_ffb() {
-        PlayerInput playerinput = mc.player.input.playerInput;
-        String s = this.direction.getValue();
-        switch (s) {
+    private boolean isMovingInDirection() {
+        PlayerInput playerInput = mc.player.input.playerInput;
+        String direction = this.direction.getValue();
+        switch (direction) {
             case "Forward":
-                if (playerinput.backward() || playerinput.left() || playerinput.right()) {
+                if (playerInput.backward() || playerInput.left() || playerInput.right()) {
                     return true;
                 }
                 break;
             case "Backward":
-                if (playerinput.forward() || playerinput.left() || playerinput.right()) {
+                if (playerInput.forward() || playerInput.left() || playerInput.right()) {
                     return true;
                 }
                 break;
             case "Left":
-                if (playerinput.forward() || playerinput.backward() || playerinput.right()) {
+                if (playerInput.forward() || playerInput.backward() || playerInput.right()) {
                     return true;
                 }
                 break;
             case "Right":
-                if (playerinput.forward() || playerinput.backward() || playerinput.left()) {
+                if (playerInput.forward() || playerInput.backward() || playerInput.left()) {
                     return true;
                 }
         }
@@ -55,9 +55,9 @@ public class AutoWalk extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
-            if (this.disableOnInput.getValue() && this.priv_ffb()) {
+            if (this.disableOnInput.getValue() && this.isMovingInDirection()) {
                 this.setEnabled(false);
             } else {
                 mc.options.forwardKey.setPressed(this.direction.is("Forward"));

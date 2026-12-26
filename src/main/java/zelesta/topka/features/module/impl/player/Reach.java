@@ -22,8 +22,8 @@ import zelesta.topka.other.manager.event_impl.UpdateEvent;
 )
 @Environment(EnvType.CLIENT)
 public class Reach extends Module {
-    private static final Identifier IDENTIFIER = Identifier.of("zelesta", "reach_block");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("zelesta", "reach_entity");
+    private static final Identifier REACH_ENTITY = Identifier.of("zelesta", "reach_block");
+    private static final Identifier REACH_ENTITY_2 = Identifier.of("zelesta", "reach_entity");
     private final NumberSetting blockReach = new NumberSetting(this, "Block reach", 4.5F, 4.5F, 8.0F, 0.05F);
     private final NumberSetting entityReach = new NumberSetting(this, "Entity reach", 3.0F, 3.0F, 6.0F, 0.05F);
 
@@ -31,28 +31,28 @@ public class Reach extends Module {
         return Modules.get(Reach.class);
     }
 
-    private void priv_ags(EntityAttributeInstance var1, Identifier var2) {
-        if (var1 != null) {
-            var1.removeModifier(var2);
+    private void removeReachModifier(EntityAttributeInstance attributeInstance, Identifier reachEntity) {
+        if (attributeInstance != null) {
+            attributeInstance.removeModifier(reachEntity);
         }
     }
 
-    private void priv_bbgr(EntityAttributeInstance var1, Identifier var2, float var3) {
-        if (var1 != null) {
-            var1.removeModifier(var2);
+    private void applyReachModifier(EntityAttributeInstance attributeInstance, Identifier reachEntity, float var3) {
+        if (attributeInstance != null) {
+            attributeInstance.removeModifier(reachEntity);
             if (var3 > 0.0F) {
-                var1.addTemporaryModifier(new EntityAttributeModifier(var2, (double)var3, Operation.ADD_VALUE));
+                attributeInstance.addTemporaryModifier(new EntityAttributeModifier(reachEntity, (double)var3, Operation.ADD_VALUE));
             }
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null) {
             float f = Math.max(0.0F, this.blockReach.getValue() - 4.5F);
             float f1 = Math.max(0.0F, this.entityReach.getValue() - 3.0F);
-            this.priv_bbgr(mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE), IDENTIFIER, f);
-            this.priv_bbgr(mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE), IDENTIFIER_2, f1);
+            this.applyReachModifier(mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE), REACH_ENTITY, f);
+            this.applyReachModifier(mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE), REACH_ENTITY_2, f1);
         }
     }
 
@@ -60,8 +60,8 @@ public class Reach extends Module {
     public void onDisable() {
         super.onDisable();
         if (mc.player != null) {
-            this.priv_ags(mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE), IDENTIFIER);
-            this.priv_ags(mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE), IDENTIFIER_2);
+            this.removeReachModifier(mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE), REACH_ENTITY);
+            this.removeReachModifier(mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE), REACH_ENTITY_2);
         }
     }
 }

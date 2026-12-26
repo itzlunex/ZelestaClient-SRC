@@ -36,117 +36,117 @@ public class FpsOptimizer extends Module {
     public final NumberSetting viewDistanceCap = new NumberSetting(this, "View distance", 8.0F, 2.0F, 16.0F, 1.0F).setVisible(this.capViewDistance::getValue);
     public final BooleanSetting freeMemory = new BooleanSetting(this, "Free memory", false);
     public final BooleanSetting autoRestore = new BooleanSetting(this, "Auto restore", true);
-    private static final int INT_VALUE = 260;
-    private static final long LONG_VALUE = 60000L;
-    private static final double DOUBLE_VALUE = 0.78;
-    private final TimerUtil timerUtil = new TimerUtil();
-    private boolean flag;
+    private static final int INT_VALUE_211 = 260;
+    private static final long LONG_VALUE_71 = 60000L;
+    private static final double DOUBLE_VALUE_155 = 0.78;
+    private final TimerUtil timerUtil15 = new TimerUtil();
+    private boolean flag154;
     private CloudRenderMode cloudRenderMode;
-    private Boolean booleanValue;
-    private Boolean booleanValue2;
-    private Boolean booleanValue3;
-    private Integer integer;
-    private Integer integer2;
-    private ParticlesMode particlesMode;
-    private Boolean booleanValue4;
-    private Boolean booleanValue5;
-    private Integer integer3;
-    private Double doubleValue;
-    private Boolean booleanValue6;
-    private Integer integer4;
+    private Boolean cutoutLeaves;
+    private Boolean improvedTransparency;
+    private Boolean vignette;
+    private Integer menuBackgroundBlurriness;
+    private Integer weatherRadius;
+    private ParticlesMode particles;
+    private Boolean ao;
+    private Boolean entityShadows;
+    private Integer biomeBlendRadius;
+    private Double entityDistanceScaling;
+    private Boolean enableVsync;
+    private Integer maxFps2;
     private InactivityFpsLimit inactivityFpsLimit;
-    private Integer integer5;
+    private Integer viewDistance;
 
     public static FpsOptimizer get() {
         return Client.get() != null && Client.get().moduleManager() != null ? Modules.get(FpsOptimizer.class) : null;
     }
 
     public static boolean shouldHideParticles() {
-        FpsOptimizer fpsoptimizer = get();
-        return fpsoptimizer != null && fpsoptimizer.isEnabled() && fpsoptimizer.noParticles.getValue();
+        FpsOptimizer fpsOptimizer = get();
+        return fpsOptimizer != null && fpsOptimizer.isEnabled() && fpsOptimizer.noParticles.getValue();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.options != null) {
-            if (!this.flag) {
-                this.priv_tmv();
+            if (!this.flag154) {
+                this.saveOptions();
             }
 
-            this.priv_cmv();
-            if (this.freeMemory.getValue() && this.timerUtil.isReached(60000L)) {
+            this.applyOptions();
+            if (this.freeMemory.getValue() && this.timerUtil15.isReached(60000L)) {
                 Runtime runtime = Runtime.getRuntime();
                 long i = runtime.totalMemory() - runtime.freeMemory();
                 if (runtime.maxMemory() > 0L && (double)i / (double)runtime.maxMemory() >= 0.78) {
                     System.gc();
                 }
 
-                this.timerUtil.reset();
+                this.timerUtil15.reset();
             }
         }
     }
 
-    private void priv_tmv() {
+    private void saveOptions() {
         this.cloudRenderMode = (CloudRenderMode)mc.options.getCloudRenderMode().getValue();
-        this.booleanValue = (Boolean)mc.options.getCutoutLeaves().getValue();
-        this.booleanValue2 = (Boolean)mc.options.getImprovedTransparency().getValue();
-        this.booleanValue3 = (Boolean)mc.options.getVignette().getValue();
-        this.integer = (Integer)mc.options.getMenuBackgroundBlurriness().getValue();
-        this.integer2 = (Integer)mc.options.getWeatherRadius().getValue();
-        this.particlesMode = (ParticlesMode)mc.options.getParticles().getValue();
-        this.booleanValue4 = (Boolean)mc.options.getAo().getValue();
-        this.booleanValue5 = (Boolean)mc.options.getEntityShadows().getValue();
-        this.integer3 = (Integer)mc.options.getBiomeBlendRadius().getValue();
-        this.doubleValue = (Double)mc.options.getEntityDistanceScaling().getValue();
-        this.booleanValue6 = (Boolean)mc.options.getEnableVsync().getValue();
-        this.integer4 = (Integer)mc.options.getMaxFps().getValue();
+        this.cutoutLeaves = (Boolean)mc.options.getCutoutLeaves().getValue();
+        this.improvedTransparency = (Boolean)mc.options.getImprovedTransparency().getValue();
+        this.vignette = (Boolean)mc.options.getVignette().getValue();
+        this.menuBackgroundBlurriness = (Integer)mc.options.getMenuBackgroundBlurriness().getValue();
+        this.weatherRadius = (Integer)mc.options.getWeatherRadius().getValue();
+        this.particles = (ParticlesMode)mc.options.getParticles().getValue();
+        this.ao = (Boolean)mc.options.getAo().getValue();
+        this.entityShadows = (Boolean)mc.options.getEntityShadows().getValue();
+        this.biomeBlendRadius = (Integer)mc.options.getBiomeBlendRadius().getValue();
+        this.entityDistanceScaling = (Double)mc.options.getEntityDistanceScaling().getValue();
+        this.enableVsync = (Boolean)mc.options.getEnableVsync().getValue();
+        this.maxFps2 = (Integer)mc.options.getMaxFps().getValue();
         this.inactivityFpsLimit = (InactivityFpsLimit)mc.options.getInactivityFpsLimit().getValue();
-        this.integer5 = (Integer)mc.options.getViewDistance().getValue();
-        this.flag = true;
+        this.viewDistance = (Integer)mc.options.getViewDistance().getValue();
+        this.flag154 = true;
     }
 
-    private void priv_cmv() {
+    private void applyOptions() {
         if (mc.options != null) {
             boolean flagx = false;
             if (this.lowGraphics.getValue()) {
-                priv_hmv(mc.options.getCloudRenderMode(), CloudRenderMode.OFF);
-                flagx |= priv_hmv(mc.options.getCutoutLeaves(), false);
-                priv_hmv(mc.options.getImprovedTransparency(), false);
-                priv_hmv(mc.options.getVignette(), false);
-                priv_hmv(mc.options.getMenuBackgroundBlurriness(), 0);
-                priv_hmv(mc.options.getWeatherRadius(), 2);
-                priv_hmv(mc.options.getParticles(), ParticlesMode.MINIMAL);
+                restoreOption(mc.options.getCloudRenderMode(), CloudRenderMode.OFF);
+                flagx |= restoreOption(mc.options.getCutoutLeaves(), false);
+                restoreOption(mc.options.getImprovedTransparency(), false);
+                restoreOption(mc.options.getVignette(), false);
+                restoreOption(mc.options.getMenuBackgroundBlurriness(), 0);
+                restoreOption(mc.options.getWeatherRadius(), 2);
+                restoreOption(mc.options.getParticles(), ParticlesMode.MINIMAL);
             }
 
             if (this.noSmoothLighting.getValue()) {
-                flagx |= priv_hmv(mc.options.getAo(), false);
+                flagx |= restoreOption(mc.options.getAo(), false);
             }
 
             if (this.disableShadows.getValue()) {
-                priv_hmv(mc.options.getEntityShadows(), false);
+                restoreOption(mc.options.getEntityShadows(), false);
             }
 
             if (this.disableBiomeBlend.getValue()) {
-                flagx |= priv_hmv(mc.options.getBiomeBlendRadius(), 0);
+                flagx |= restoreOption(mc.options.getBiomeBlendRadius(), 0);
             }
 
             if (this.lowerEntityRange.getValue()) {
-                priv_hmv(mc.options.getEntityDistanceScaling(), 0.5);
+                restoreOption(mc.options.getEntityDistanceScaling(), 0.5);
             }
 
             if (this.maxFps.getValue()) {
-                priv_hmv(mc.options.getEnableVsync(), false);
-                priv_hmv(mc.options.getMaxFps(), 260);
-                priv_hmv(mc.options.getInactivityFpsLimit(), InactivityFpsLimit.MINIMIZED);
+                restoreOption(mc.options.getEnableVsync(), false);
+                restoreOption(mc.options.getMaxFps(), 260);
+                restoreOption(mc.options.getInactivityFpsLimit(), InactivityFpsLimit.MINIMIZED);
             }
 
             if (this.capViewDistance.getValue()) {
-                int i = Math.round(this.viewDistanceCap.getValue());
-                if (this.integer5 != null) {
-                    int j = Math.min(this.integer5, i);
-                    priv_hmv(mc.options.getViewDistance(), j);
+                int viewDistanceCap = Math.round(this.viewDistanceCap.getValue());
+                if (this.viewDistance != null) {
+                    int j = Math.min(this.viewDistance, viewDistanceCap);
+                    restoreOption(mc.options.getViewDistance(), j);
                 } else {
-                    priv_hmv(mc.options.getViewDistance(), i);
+                    restoreOption(mc.options.getViewDistance(), viewDistanceCap);
                 }
             }
 
@@ -156,40 +156,40 @@ public class FpsOptimizer extends Module {
         }
     }
 
-    private void priv_jmv() {
+    private void restoreOptions() {
         boolean flagx = false;
-        flagx |= priv_kmv(mc.options.getCloudRenderMode(), this.cloudRenderMode);
-        flagx |= priv_kmv(mc.options.getCutoutLeaves(), this.booleanValue);
-        priv_kmv(mc.options.getImprovedTransparency(), this.booleanValue2);
-        priv_kmv(mc.options.getVignette(), this.booleanValue3);
-        priv_kmv(mc.options.getMenuBackgroundBlurriness(), this.integer);
-        priv_kmv(mc.options.getWeatherRadius(), this.integer2);
-        priv_kmv(mc.options.getParticles(), this.particlesMode);
-        flagx |= priv_kmv(mc.options.getAo(), this.booleanValue4);
-        priv_kmv(mc.options.getEntityShadows(), this.booleanValue5);
-        flagx |= priv_kmv(mc.options.getBiomeBlendRadius(), this.integer3);
-        priv_kmv(mc.options.getEntityDistanceScaling(), this.doubleValue);
-        priv_kmv(mc.options.getEnableVsync(), this.booleanValue6);
-        priv_kmv(mc.options.getMaxFps(), this.integer4);
-        priv_kmv(mc.options.getInactivityFpsLimit(), this.inactivityFpsLimit);
-        priv_kmv(mc.options.getViewDistance(), this.integer5);
+        flagx |= setOption(mc.options.getCloudRenderMode(), this.cloudRenderMode);
+        flagx |= setOption(mc.options.getCutoutLeaves(), this.cutoutLeaves);
+        setOption(mc.options.getImprovedTransparency(), this.improvedTransparency);
+        setOption(mc.options.getVignette(), this.vignette);
+        setOption(mc.options.getMenuBackgroundBlurriness(), this.menuBackgroundBlurriness);
+        setOption(mc.options.getWeatherRadius(), this.weatherRadius);
+        setOption(mc.options.getParticles(), this.particles);
+        flagx |= setOption(mc.options.getAo(), this.ao);
+        setOption(mc.options.getEntityShadows(), this.entityShadows);
+        flagx |= setOption(mc.options.getBiomeBlendRadius(), this.biomeBlendRadius);
+        setOption(mc.options.getEntityDistanceScaling(), this.entityDistanceScaling);
+        setOption(mc.options.getEnableVsync(), this.enableVsync);
+        setOption(mc.options.getMaxFps(), this.maxFps2);
+        setOption(mc.options.getInactivityFpsLimit(), this.inactivityFpsLimit);
+        setOption(mc.options.getViewDistance(), this.viewDistance);
         if (flagx && mc.worldRenderer != null) {
             mc.worldRenderer.reload();
         }
     }
 
-    private static <T> boolean priv_kmv(SimpleOption<T> var0, T var1) {
-        if (var0 != null && var1 != null && !Objects.equals(var0.getValue(), var1)) {
-            var0.setValue(var1);
+    private static <T> boolean setOption(SimpleOption<T> simpleOption, T var1) {
+        if (simpleOption != null && var1 != null && !Objects.equals(simpleOption.getValue(), var1)) {
+            simpleOption.setValue(var1);
             return true;
         } else {
             return false;
         }
     }
 
-    private static <T> boolean priv_hmv(SimpleOption<T> var0, T var1) {
-        if (var0 != null && !Objects.equals(var0.getValue(), var1)) {
-            var0.setValue(var1);
+    private static <T> boolean restoreOption(SimpleOption<T> simpleOption, T var1) {
+        if (simpleOption != null && !Objects.equals(simpleOption.getValue(), var1)) {
+            simpleOption.setValue(var1);
             return true;
         } else {
             return false;
@@ -199,21 +199,21 @@ public class FpsOptimizer extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        if (this.autoRestore.getValue() && this.flag && mc.options != null) {
-            this.priv_jmv();
+        if (this.autoRestore.getValue() && this.flag154 && mc.options != null) {
+            this.restoreOptions();
         }
 
-        this.flag = false;
+        this.flag154 = false;
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        if (mc.options != null && !this.flag) {
-            this.priv_tmv();
+        if (mc.options != null && !this.flag154) {
+            this.saveOptions();
         }
 
-        this.priv_cmv();
-        this.timerUtil.reset();
+        this.applyOptions();
+        this.timerUtil15.reset();
     }
 }

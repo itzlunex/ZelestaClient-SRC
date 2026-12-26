@@ -32,33 +32,33 @@ public class NoWeb extends Module {
     public final ModeSetting mode = new ModeSetting(this, "Mode", "Grim", "Ignore Web", "Fast", "Forward");
     public final NumberSetting webSpeed = new NumberSetting(this, "Web Speed", 0.4F, 0.1F, 1.2F, 0.02F).setVisible(() -> !this.mode.is("Grim"));
     public final BooleanSetting noBreak = new BooleanSetting(this, "No Break", false).setVisible(() -> this.mode.is("Grim"));
-    private boolean flag;
+    private boolean flag73;
 
     public static NoWeb get() {
         return Modules.get(NoWeb.class);
     }
 
-    private void priv_nfn() {
-        if (this.flag && mc.interactionManager != null) {
+    private void stopBreaking() {
+        if (this.flag73 && mc.interactionManager != null) {
             mc.interactionManager.cancelBlockBreaking();
         }
 
-        this.flag = false;
+        this.flag73 = false;
     }
 
-    private boolean priv_lfn() {
+    private boolean isInWeb() {
         Box box = mc.player.getBoundingBox();
-        int i = (int)Math.floor(box.minX);
-        int j = (int)Math.ceil(box.maxX);
-        int k = (int)Math.floor(box.minY);
-        int l = (int)Math.ceil(box.maxY);
-        int i1 = (int)Math.floor(box.minZ);
-        int j1 = (int)Math.ceil(box.maxZ);
+        int minX = (int)Math.floor(box.minX);
+        int maxX = (int)Math.ceil(box.maxX);
+        int minY = (int)Math.floor(box.minY);
+        int maxY = (int)Math.ceil(box.maxY);
+        int minZ = (int)Math.floor(box.minZ);
+        int maxZ = (int)Math.ceil(box.maxZ);
 
-        for (int k1 = i; k1 < j; k1++) {
-            for (int l1 = k; l1 < l; l1++) {
-                for (int i2 = i1; i2 < j1; i2++) {
-                    if (mc.world.getBlockState(new BlockPos(k1, l1, i2)).isOf(Blocks.COBWEB)) {
+        for (int minX2 = minX; minX2 < maxX; minX2++) {
+            for (int minY2 = minY; minY2 < maxY; minY2++) {
+                for (int minZ2 = minZ; minZ2 < maxZ; minZ2++) {
+                    if (mc.world.getBlockState(new BlockPos(minX2, minY2, minZ2)).isOf(Blocks.COBWEB)) {
                         return true;
                     }
                 }
@@ -68,48 +68,48 @@ public class NoWeb extends Module {
         return false;
     }
 
-    private void priv_yfn() {
-        BlockPos blockpos = this.priv_aafn();
-        if (blockpos == null) {
-            this.priv_nfn();
+    private void breakWeb() {
+        BlockPos web = this.findWeb();
+        if (web == null) {
+            this.stopBreaking();
         } else {
-            Vec3d vec3d = mc.player.getEyePos().subtract(Vec3d.ofCenter(blockpos));
-            Direction direction = Direction.getFacing(vec3d.x, vec3d.y, vec3d.z);
-            this.flag = true;
-            if (mc.interactionManager.updateBlockBreakingProgress(blockpos, direction)) {
+            Vec3d vec = mc.player.getEyePos().subtract(Vec3d.ofCenter(web));
+            Direction facing = Direction.getFacing(vec.x, vec.y, vec.z);
+            this.flag73 = true;
+            if (mc.interactionManager.updateBlockBreakingProgress(web, facing)) {
                 mc.player.swingHand(Hand.MAIN_HAND);
             }
         }
     }
 
-    private void priv_mfn() {
-        double d0 = (double)this.webSpeed.getValue().floatValue();
-        double d1 = Math.max(0.18, Math.min(1.15, d0 * 3.8));
-        double d2 = mc.player.getVelocity().y;
+    private void boostInWeb() {
+        double webSpeed = (double)this.webSpeed.getValue().floatValue();
+        double y = Math.max(0.18, Math.min(1.15, webSpeed * 3.8));
+        double y2 = mc.player.getVelocity().y;
         if (mc.options.jumpKey.isPressed()) {
-            d2 = d1;
+            y2 = y;
         } else if (mc.options.sneakKey.isPressed()) {
-            d2 = -d1;
+            y2 = -y;
         }
 
         if (MovementUtil.isMoving()) {
-            MovementUtil.setSpeed(d0);
-            mc.player.setVelocity(mc.player.getVelocity().x, d2, mc.player.getVelocity().z);
+            MovementUtil.setSpeed(webSpeed);
+            mc.player.setVelocity(mc.player.getVelocity().x, y2, mc.player.getVelocity().z);
         } else {
-            mc.player.setVelocity(0.0, d2, 0.0);
+            mc.player.setVelocity(0.0, y2, 0.0);
         }
     }
 
-    private BlockPos priv_aafn() {
-        BlockPos blockpos = BlockPos.ofFloored(mc.player.getEyePos());
-        if (mc.world.getBlockState(blockpos).isOf(Blocks.COBWEB)) {
-            return blockpos;
+    private BlockPos findWeb() {
+        BlockPos pos = BlockPos.ofFloored(mc.player.getEyePos());
+        if (mc.world.getBlockState(pos).isOf(Blocks.COBWEB)) {
+            return pos;
         } else {
-            if (mc.crosshairTarget instanceof BlockHitResult blockhitresult && blockhitresult.getType() == Type.BLOCK) {
-                BlockPos blockpos1 = blockhitresult.getBlockPos();
-                if (mc.world.getBlockState(blockpos1).isOf(Blocks.COBWEB)
-                    && mc.player.getBoundingBox().expand(0.05).intersects(new Box(blockpos1))) {
-                    return blockpos1;
+            if (mc.crosshairTarget instanceof BlockHitResult hit && hit.getType() == Type.BLOCK) {
+                BlockPos blockPos = hit.getBlockPos();
+                if (mc.world.getBlockState(blockPos).isOf(Blocks.COBWEB)
+                    && mc.player.getBoundingBox().expand(0.05).intersects(new Box(blockPos))) {
+                    return blockPos;
                 }
             }
 
@@ -118,22 +118,22 @@ public class NoWeb extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
-            boolean flagx = RotationMathUtil.isPlayerInWeb() || this.priv_lfn();
+            boolean flagx = RotationMathUtil.isPlayerInWeb() || this.isInWeb();
             if (!flagx) {
-                this.priv_nfn();
+                this.stopBreaking();
             } else if (this.mode.is("Grim")) {
                 if (!this.noBreak.getValue() && mc.interactionManager != null) {
-                    this.priv_yfn();
+                    this.breakWeb();
                 } else {
-                    this.priv_nfn();
+                    this.stopBreaking();
                 }
             } else if (this.mode.is("Ignore Web") || this.mode.is("Fast")) {
-                this.priv_nfn();
-                this.priv_mfn();
+                this.stopBreaking();
+                this.boostInWeb();
             } else if (this.mode.is("Forward") && mc.options.forwardKey.isPressed()) {
-                this.priv_nfn();
+                this.stopBreaking();
                 MovementUtil.setSpeed((double)this.webSpeed.getValue().floatValue());
             }
         }
@@ -142,6 +142,6 @@ public class NoWeb extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_nfn();
+        this.stopBreaking();
     }
 }

@@ -12,49 +12,49 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class BindRow extends SettingRow {
-    private final BindSetting bindSetting;
+    private final BindSetting setting;
     private final Spring spring = new Spring(0.0, 0.2, 1.0);
     private boolean wantsKeyboard;
 
-    public BindRow(BindSetting var1) {
-        super(var1);
-        this.bindSetting = var1;
+    public BindRow(BindSetting setting) {
+        super(setting);
+        this.setting = setting;
     }
 
     @Override
-    public float render(float var1, float var2, float var3, float var4, float var5, float var6, float var7, boolean var8) {
-        this.lastX = var1;
-        this.lastY = var2;
-        this.lastWidth = var3;
-        this.lastHeight = 18.8F * var7;
-        boolean flag = MathHelper2.isHovered(var4, var5, var1, var2, var3, this.lastHeight);
-        float f = Math.clamp(this.spring.setOwner(!flag && !this.wantsKeyboard ? 0.0 : 1.0).getFloat(), 0.0F, 1.0F);
-        String s = shortKey(this.bindSetting.getValue());
-        float f1 = ScrollBar.keycapWidth(this.wantsKeyboard ? "..." : s, var7);
-        float f2 = 10.7F * var7;
-        float f3 = var2 + this.lastHeight / 2.0F;
-        ScrollBar.keycap(this, var1 + var3 - f1, f3 - f2 / 2.0F, f1, f2, s, f, this.wantsKeyboard, var7, var6);
-        String s1 = this.wantsKeyboard ? "Press a key, Esc clears" : this.bindSetting.getName();
+    public float render(float x, float lastY, float lastWidth, float x2, float y, float a, float scale, boolean var8) {
+        this.lastX = x;
+        this.lastY = lastY;
+        this.lastWidth = lastWidth;
+        this.lastHeight = 18.8F * scale;
+        boolean flag = MathHelper2.isHovered(x2, y, x, lastY, lastWidth, this.lastHeight);
+        float clamped = Math.clamp(this.spring.setOwner(!flag && !this.wantsKeyboard ? 0.0 : 1.0).getFloat(), 0.0F, 1.0F);
+        String text = shortKey(this.setting.getValue());
+        float width = ScrollBar.keycapWidth(this.wantsKeyboard ? "..." : text, scale);
+        float height = 10.7F * scale;
+        float centerY = lastY + this.lastHeight / 2.0F;
+        ScrollBar.keycap(this, x + lastWidth - width, centerY - height / 2.0F, width, height, text, clamped, this.wantsKeyboard, scale, a);
+        String name = this.wantsKeyboard ? "Press a key, Esc clears" : this.setting.getName();
         ScrollBar.label(
             FontRegistry.sf_medium,
-            s1,
-            var1,
-            f3,
-            8.6F * var7,
-            var3 - f1 - 6.0F * var7,
-            ScrollBar.tint(this.wantsKeyboard ? -1962934273 : ScrollBar.mix(-1107296257, -1, f), var6)
+            name,
+            x,
+            centerY,
+            8.6F * scale,
+            lastWidth - width - 6.0F * scale,
+            ScrollBar.tint(this.wantsKeyboard ? -1962934273 : ScrollBar.mix(-1107296257, -1, clamped), a)
         );
         return this.lastHeight;
     }
 
     @Override
-    public boolean mouseClicked(float var1, float var2, int var3, float var4) {
-        if (this.wantsKeyboard && var3 != 0 && var3 != 1) {
-            this.bindSetting.set(var3);
+    public boolean mouseClicked(float x, float y, int red, float scale) {
+        if (this.wantsKeyboard && red != 0 && red != 1) {
+            this.setting.set(red);
             this.wantsKeyboard = false;
             UiSoundPlayer.bindSet();
             return true;
-        } else if (MathHelper2.isHovered(var1, var2, this.lastX, this.lastY, this.lastWidth, this.lastHeight)) {
+        } else if (MathHelper2.isHovered(x, y, this.lastX, this.lastY, this.lastWidth, this.lastHeight)) {
             this.wantsKeyboard = !this.wantsKeyboard;
             if (this.wantsKeyboard) {
                 UiSoundPlayer.bindStart();
@@ -78,15 +78,15 @@ public final class BindRow extends SettingRow {
     }
 
     @Override
-    public boolean keyPressed(int var1) {
+    public boolean keyPressed(int red) {
         if (!this.wantsKeyboard) {
             return false;
         } else {
-            if (var1 != 256 && var1 != 261 && var1 != 259) {
-                this.bindSetting.set(var1);
+            if (red != 256 && red != 261 && red != 259) {
+                this.setting.set(red);
                 UiSoundPlayer.bindSet();
             } else {
-                this.bindSetting.set(-1);
+                this.setting.set(-1);
                 UiSoundPlayer.bindReset();
             }
 
@@ -95,15 +95,15 @@ public final class BindRow extends SettingRow {
         }
     }
 
-    public static String formatKey(int var0) {
-        return var0 == -1 ? "None" : Keyboard.keyName(var0);
+    public static String formatKey(int boardKey) {
+        return boardKey == -1 ? "None" : Keyboard.keyName(boardKey);
     }
 
-    public static String shortKey(int var0) {
-        if (var0 == -1) {
+    public static String shortKey(int boardKey) {
+        if (boardKey == -1) {
             return "";
         } else {
-            String s = formatKey(var0);
+            String s = formatKey(boardKey);
 
             return switch (s) {
                 case "LSHIFT" -> "LSh";

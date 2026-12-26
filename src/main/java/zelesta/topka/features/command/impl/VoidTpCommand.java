@@ -21,18 +21,18 @@ import zelesta.topka.other.utils.other.ChatUtil;
 
 @Environment(EnvType.CLIENT)
 public class VoidTpCommand extends Command implements IMinecraft {
-    private static final double DOUBLE_VALUE = 9.5;
-    private static final int INT_VALUE = 20;
-    private static final double DOUBLE_VALUE_2 = 190.0;
-    private static final int INT_VALUE_2 = 3;
-    private VoidTpCommand.Mode_la modeLa = VoidTpCommand.Mode_la.IDLE;
-    private boolean flag;
+    private static final double DOUBLE_VALUE_2 = 9.5;
+    private static final int INT_VALUE_4 = 20;
+    private static final double DOUBLE_VALUE_3 = 190.0;
+    private static final int INT_VALUE_5 = 3;
+    private VoidTpCommand.Mode_la idle = VoidTpCommand.Mode_la.IDLE;
     private boolean flag2;
-    private Vec3d vec3d;
-    private Vec3d vec3d2;
-    private double doubleValue;
-    private int intValue;
-    private int intValue2;
+    private boolean flag3;
+    private Vec3d entityPos;
+    private Vec3d entityPos2;
+    private double doubleValue5;
+    private int intValue4;
+    private int intValue5;
 
     public VoidTpCommand() {
         super("voidtp", ".voidtp <x> <y> <z>", "Clips under the bedrock and travels to the target coordinates (requires /fly)");
@@ -40,57 +40,57 @@ public class VoidTpCommand extends Command implements IMinecraft {
     }
 
     @Override
-    public void execute(String[] var1) {
-        if (var1.length < 3) {
+    public void execute(String[] texts) {
+        if (texts.length < 3) {
             ChatUtil.addChatMessage("§7Usage: §f.voidtp <x> <y> <z>");
         } else if (mc.player != null && mc.world != null) {
             double d0;
             double d1;
             double d2;
             try {
-                d0 = Double.parseDouble(var1[0]);
-                d1 = Double.parseDouble(var1[1]);
-                d2 = Double.parseDouble(var1[2]);
-            } catch (NumberFormatException var9) {
+                d0 = Double.parseDouble(texts[0]);
+                d1 = Double.parseDouble(texts[1]);
+                d2 = Double.parseDouble(texts[2]);
+            } catch (NumberFormatException numberFormatException) {
                 ChatUtil.addChatMessage("§cError: invalid coordinates");
                 return;
             }
 
-            this.priv_ybh(d0, d1, d2);
+            this.startTeleport(d0, d1, d2);
         } else {
             ChatUtil.addChatMessage("§cYou must be in a world");
         }
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        if (this.flag) {
-            this.flag = false;
+    public void onTick(TickEvent tickEvent) {
+        if (this.flag2) {
+            this.flag2 = false;
             ChatUtil.addChatMessage("§cThe server rolled back the teleport");
         }
 
-        if (this.modeLa != VoidTpCommand.Mode_la.IDLE) {
+        if (this.idle != VoidTpCommand.Mode_la.IDLE) {
             if (mc.player == null || mc.world == null) {
-                this.modeLa = VoidTpCommand.Mode_la.IDLE;
-                this.intValue2 = 0;
-            } else if (this.intValue2 > 0) {
-                this.intValue2--;
-                mc.player.setPosition(this.vec3d);
+                this.idle = VoidTpCommand.Mode_la.IDLE;
+                this.intValue5 = 0;
+            } else if (this.intValue5 > 0) {
+                this.intValue5--;
+                mc.player.setPosition(this.entityPos);
                 mc.player.setVelocity(Vec3d.ZERO);
                 mc.player.fallDistance = 0.0;
             } else {
-                switch (this.modeLa) {
+                switch (this.idle) {
                     case DESCEND:
-                        this.priv_abi(new Vec3d(this.vec3d.x, this.doubleValue, this.vec3d.z), VoidTpCommand.Mode_la.TRAVEL);
+                        this.sendSteps(new Vec3d(this.entityPos.x, this.doubleValue5, this.entityPos.z), VoidTpCommand.Mode_la.TRAVEL);
                         break;
                     case TRAVEL:
-                        this.priv_aabh();
+                        this.tickTravel();
                         break;
                     case ASCEND:
-                        this.priv_bbbh();
+                        this.tickAscend();
                 }
 
-                mc.player.setPosition(this.vec3d);
+                mc.player.setPosition(this.entityPos);
                 mc.player.setVelocity(Vec3d.ZERO);
                 mc.player.fallDistance = 0.0;
             }
@@ -98,19 +98,19 @@ public class VoidTpCommand extends Command implements IMinecraft {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (this.modeLa != VoidTpCommand.Mode_la.IDLE) {
-            if (!var1.isSend() && var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-                this.modeLa = VoidTpCommand.Mode_la.IDLE;
-                this.intValue2 = 0;
-                this.flag = true;
-            } else if (var1.isSend() && !this.flag2 && (var1.getPacket() instanceof PlayerMoveC2SPacket || var1.getPacket() instanceof ClientTickEndC2SPacket)) {
-                var1.cancel();
+    public void onPacket(PacketEvent packetEvent) {
+        if (this.idle != VoidTpCommand.Mode_la.IDLE) {
+            if (!packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+                this.idle = VoidTpCommand.Mode_la.IDLE;
+                this.intValue5 = 0;
+                this.flag2 = true;
+            } else if (packetEvent.isSend() && !this.flag3 && (packetEvent.getPacket() instanceof PlayerMoveC2SPacket || packetEvent.getPacket() instanceof ClientTickEndC2SPacket)) {
+                packetEvent.cancel();
             }
         }
     }
 
-    private void priv_ybh(double var1, double var3, double var5) {
+    private void startTeleport(double var1, double var3, double var5) {
         if (!mc.player.getAbilities().allowFlying) {
             ChatUtil.addChatMessage("§cYou need /fly for this teleport");
         } else {
@@ -121,104 +121,104 @@ public class VoidTpCommand extends Command implements IMinecraft {
                     mc.player.sendAbilitiesUpdate();
                 }
 
-                this.vec3d = mc.player.getEntityPos();
-                this.vec3d2 = new Vec3d(var1, var3, var5);
-                this.doubleValue = d0;
-                this.flag = false;
-                this.intValue = priv_tbi(this.vec3d.y - this.doubleValue) + 2;
-                this.modeLa = VoidTpCommand.Mode_la.DESCEND;
+                this.entityPos = mc.player.getEntityPos();
+                this.entityPos2 = new Vec3d(var1, var3, var5);
+                this.doubleValue5 = d0;
+                this.flag2 = false;
+                this.intValue4 = stepCountFor(this.entityPos.y - this.doubleValue5) + 2;
+                this.idle = VoidTpCommand.Mode_la.DESCEND;
             } else {
                 ChatUtil.addChatMessage(String.format(Locale.ROOT, "§cToo high: clipping under the bedrock works up to Y=%.0f", d0 + 190.0));
             }
         }
     }
 
-    private void priv_bbbh() {
-        if (this.intValue < 0) {
-            Double d0 = this.priv_bbi();
-            if (d0 == null) {
-                this.modeLa = VoidTpCommand.Mode_la.IDLE;
+    private void tickAscend() {
+        if (this.intValue4 < 0) {
+            Double clearHeight = this.findClearHeight();
+            if (clearHeight == null) {
+                this.idle = VoidTpCommand.Mode_la.IDLE;
                 ChatUtil.addChatMessage("§cNo free space above the target, specify a different Y");
                 return;
             }
 
-            this.vec3d2 = new Vec3d(this.vec3d2.x, d0, this.vec3d2.z);
-            this.intValue = priv_tbi(d0 - this.doubleValue) + 2;
+            this.entityPos2 = new Vec3d(this.entityPos2.x, clearHeight, this.entityPos2.z);
+            this.intValue4 = stepCountFor(clearHeight - this.doubleValue5) + 2;
         }
 
-        this.priv_abi(this.vec3d2, VoidTpCommand.Mode_la.IDLE);
-        if (this.modeLa == VoidTpCommand.Mode_la.IDLE) {
+        this.sendSteps(this.entityPos2, VoidTpCommand.Mode_la.IDLE);
+        if (this.idle == VoidTpCommand.Mode_la.IDLE) {
             ChatUtil.addChatMessage(
-                String.format(Locale.ROOT, "§aTeleported to X=%.2f, Y=%.2f, Z=%.2f", this.vec3d2.x, this.vec3d2.y, this.vec3d2.z)
+                String.format(Locale.ROOT, "§aTeleported to X=%.2f, Y=%.2f, Z=%.2f", this.entityPos2.x, this.entityPos2.y, this.entityPos2.z)
             );
         }
     }
 
-    private void priv_aabh() {
-        double d0 = this.vec3d2.x - this.vec3d.x;
-        double d1 = this.vec3d2.z - this.vec3d.z;
-        double d2 = Math.sqrt(d0 * d0 + d1 * d1);
-        if (d2 < 0.001) {
-            this.modeLa = VoidTpCommand.Mode_la.ASCEND;
-            this.intValue = -1;
-            this.intValue2 = 3;
+    private void tickTravel() {
+        double deltaX = this.entityPos2.x - this.entityPos.x;
+        double deltaZ = this.entityPos2.z - this.entityPos.z;
+        double length = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
+        if (length < 0.001) {
+            this.idle = VoidTpCommand.Mode_la.ASCEND;
+            this.intValue4 = -1;
+            this.intValue5 = 3;
         } else {
-            double d3 = Math.min(9.5, d2) / d2;
-            Vec3d vec3dx = new Vec3d(this.vec3d.x + d0 * d3, this.doubleValue, this.vec3d.z + d1 * d3);
-            if (mc.world.isChunkLoaded(ChunkSectionPos.getSectionCoord(vec3dx.x), ChunkSectionPos.getSectionCoord(vec3dx.z))) {
-                this.priv_cbi(vec3dx);
-                this.vec3d = vec3dx;
+            double d3 = Math.min(9.5, length) / length;
+            Vec3d entityPos = new Vec3d(this.entityPos.x + deltaX * d3, this.doubleValue5, this.entityPos.z + deltaZ * d3);
+            if (mc.world.isChunkLoaded(ChunkSectionPos.getSectionCoord(entityPos.x), ChunkSectionPos.getSectionCoord(entityPos.z))) {
+                this.sendPosition(entityPos);
+                this.entityPos = entityPos;
             }
         }
     }
 
-    private static int priv_tbi(double var0) {
-        return Math.max(1, (int)Math.ceil(var0 / 9.5));
+    private static int stepCountFor(double deltaY) {
+        return Math.max(1, (int)Math.ceil(deltaY / 9.5));
     }
 
-    private void priv_cbi(Vec3d var1) {
-        this.flag2 = true;
+    private void sendPosition(Vec3d entityPos) {
+        this.flag3 = true;
 
         try {
-            mc.player.networkHandler.sendPacket(new PositionAndOnGround(var1.x, var1.y, var1.z, false, false));
+            mc.player.networkHandler.sendPacket(new PositionAndOnGround(entityPos.x, entityPos.y, entityPos.z, false, false));
             mc.player.networkHandler.sendPacket(ClientTickEndC2SPacket.INSTANCE);
         } finally {
-            this.flag2 = false;
+            this.flag3 = false;
         }
     }
 
-    private Double priv_bbi() {
-        for (double d0 = this.vec3d2.y; d0 <= this.doubleValue + 190.0; d0 = Math.floor(d0) + 1.0) {
-            Vec3d vec3dx = new Vec3d(this.vec3d2.x, d0, this.vec3d2.z);
-            if (mc.world.isSpaceEmpty(mc.player, mc.player.getDimensions(EntityPose.STANDING).getBoxAt(vec3dx))) {
-                return d0;
+    private Double findClearHeight() {
+        for (double y = this.entityPos2.y; y <= this.doubleValue5 + 190.0; y = Math.floor(y) + 1.0) {
+            Vec3d vec = new Vec3d(this.entityPos2.x, y, this.entityPos2.z);
+            if (mc.world.isSpaceEmpty(mc.player, mc.player.getDimensions(EntityPose.STANDING).getBoxAt(vec))) {
+                return y;
             }
         }
 
         return null;
     }
 
-    private void priv_abi(Vec3d var1, VoidTpCommand.Mode_la var2) {
-        if (this.intValue-- <= 0) {
-            int i = priv_tbi(Math.abs(var1.y - this.vec3d.y));
+    private void sendSteps(Vec3d entityPos, VoidTpCommand.Mode_la idle) {
+        if (this.intValue4-- <= 0) {
+            int i = stepCountFor(Math.abs(entityPos.y - this.entityPos.y));
 
             for (int j = 1; j < i; j++) {
-                this.priv_cbi(this.vec3d);
+                this.sendPosition(this.entityPos);
             }
 
-            this.priv_cbi(var1);
-            this.vec3d = var1;
-            this.modeLa = var2;
-            if (var2 != VoidTpCommand.Mode_la.IDLE) {
-                this.intValue2 = 3;
+            this.sendPosition(entityPos);
+            this.entityPos = entityPos;
+            this.idle = idle;
+            if (idle != VoidTpCommand.Mode_la.IDLE) {
+                this.intValue5 = 3;
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.modeLa = VoidTpCommand.Mode_la.IDLE;
-        this.flag = false;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.idle = VoidTpCommand.Mode_la.IDLE;
+        this.flag2 = false;
     }
 
     @Environment(EnvType.CLIENT)

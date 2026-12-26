@@ -28,21 +28,21 @@ public class HandledScreenMixin2 {
         method = {"renderMain"},
         at = {@At("TAIL")}
     )
-    private void zelesta$renderDropAllButton(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$renderDropAllButton(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if ((Object)this instanceof InventoryScreen) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (minecraftclient.player != null) {
-                HandledScreenAccessor HandledScreenAccessor = (HandledScreenAccessor)(Object)this;
-                int i = HandledScreenAccessor.getScreenX() + 3;
-                int j = HandledScreenAccessor.getScreenY() + -15;
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player != null) {
+                HandledScreenAccessor handledScreenAccessor = (HandledScreenAccessor)(Object)this;
+                int i = handledScreenAccessor.getScreenX() + 3;
+                int j = handledScreenAccessor.getScreenY() + -15;
                 boolean flag = var2 >= i && var2 <= i + 52 && var3 >= j && var3 <= j + 12;
                 int k = flag ? -3394765 : -7855582;
-                var1.fill(i, j, i + 52, j + 12, k);
+                context.fill(i, j, i + 52, j + 12, k);
                 String s = "Drop all";
-                int l = minecraftclient.textRenderer.getWidth(s);
-                int i1 = i + (52 - l) / 2;
+                int width = client.textRenderer.getWidth(s);
+                int i1 = i + (52 - width) / 2;
                 int j1 = j + 1 + 1;
-                var1.drawText(minecraftclient.textRenderer, s, i1, j1, -1, false);
+                context.drawText(client.textRenderer, s, i1, j1, -1, false);
             }
         }
     }

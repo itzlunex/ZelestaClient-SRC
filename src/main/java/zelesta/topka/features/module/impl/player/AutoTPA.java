@@ -41,308 +41,308 @@ import zelesta.topka.other.utils.roles.TpaReplies;
 )
 @Environment(EnvType.CLIENT)
 public final class AutoTPA extends Module {
-    private static final double DOUBLE_VALUE = 5.0;
-    private static final double DOUBLE_VALUE_2 = 32.0;
-    private static final int INT_VALUE = 5;
-    private static final int INT_VALUE_2 = 40;
-    private static final int INT_VALUE_3 = 6000;
-    private static final int INT_VALUE_4 = 12000;
-    private static final int INT_VALUE_5 = 3600;
-    private static final int INT_VALUE_6 = 600;
-    private static final int INT_VALUE_7 = 100;
-    private static final int INT_VALUE_8 = 8;
-    private static final Pattern PATTERN = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    private static final double DOUBLE_VALUE_98 = 5.0;
+    private static final double DOUBLE_VALUE_99 = 32.0;
+    private static final int INT_VALUE_78 = 5;
+    private static final int INT_VALUE_79 = 40;
+    private static final int INT_VALUE_80 = 6000;
+    private static final int INT_VALUE_81 = 12000;
+    private static final int INT_VALUE_82 = 3600;
+    private static final int INT_VALUE_83 = 600;
+    private static final int INT_VALUE_84 = 100;
+    private static final int INT_VALUE_85 = 8;
+    private static final Pattern PATTERN_2 = Pattern.compile("[A-Za-z0-9_]{3,16}");
     private final StringSetting players = new StringSetting(this, "Players", "");
     private final ModeSetting request = new ModeSetting(this, "Request", "TPA", "TPAHere");
     private final BooleanSetting media = new BooleanSetting(this, "Media", false);
     private final BooleanSetting staff = new BooleanSetting(this, "Staff", false);
-    private final BooleanSetting fullSpeed = new BooleanSetting(this, "Full Speed", true).setVisible(this::priv_ogj);
-    private final NumberSetting interval = new NumberSetting(this, "Interval", 3.0F, 1.0F, 60.0F, 0.5F).setVisible(() -> !this.priv_ggj());
-    private final NumberSetting humanize = new NumberSetting(this, "Humanize", 0.25F, 0.0F, 0.5F, 0.05F).setVisible(() -> !this.priv_ggj());
+    private final BooleanSetting fullSpeed = new BooleanSetting(this, "Full Speed", true).setVisible(this::usesRoles);
+    private final NumberSetting interval = new NumberSetting(this, "Interval", 3.0F, 1.0F, 60.0F, 0.5F).setVisible(() -> !this.isFastMode());
+    private final NumberSetting humanize = new NumberSetting(this, "Humanize", 0.25F, 0.0F, 0.5F, 0.05F).setVisible(() -> !this.isFastMode());
     private final ModeSetting whileMoving = new ModeSetting(this, "While Moving", "Wait", "Pause");
     private final BooleanSetting stopWhenTogether = new BooleanSetting(this, "Stop When Together", true);
     private final BooleanSetting notify = new BooleanSetting(this, "Notify", false);
-    private final Random random = new Random();
+    private final Random random3 = new Random();
     private final PlayerNames playerNames = new PlayerNames();
-    private final TpaReplies tpaReplies = new TpaReplies();
-    private final Map<String, Integer> map = new HashMap<>();
-    private final Map<String, Integer> map2 = new HashMap<>();
-    private final ArrayDeque<AutoTPA.Data_ha> arrayDeque = new ArrayDeque<>();
-    private final Map<String, Integer> map3 = new HashMap<>();
-    private final Map<String, CommandBudget.Status> map4 = new HashMap<>();
-    private final Map<String, Double> map5 = new HashMap<>();
-    private final Set<String> set = new HashSet<>();
-    private final Set<String> set2 = new HashSet<>();
-    private int intValue;
-    private int intValue2;
-    private int intValue3;
-    private int intValue4;
-    private int intValue5;
-    private int intValue6;
-    private int intValue7;
-    private int intValue8;
-    private boolean flag;
-    private boolean flag2;
-    private boolean flag3;
-    private boolean flag4;
+    private final TpaReplies tpaReplies2 = new TpaReplies();
+    private final Map<String, Integer> map12 = new HashMap<>();
+    private final Map<String, Integer> map13 = new HashMap<>();
+    private final ArrayDeque<AutoTPA.Data_ha> arrayDeque4 = new ArrayDeque<>();
+    private final Map<String, Integer> map14 = new HashMap<>();
+    private final Map<String, CommandBudget.Status> map15 = new HashMap<>();
+    private final Map<String, Double> map16 = new HashMap<>();
+    private final Set<String> set7 = new HashSet<>();
+    private final Set<String> set8 = new HashSet<>();
+    private int tick2;
+    private int intValue93;
+    private int intValue94;
+    private int intValue95;
+    private int intValue96;
+    private int intValue97;
+    private int intValue98;
+    private int intValue99;
+    private boolean flag110;
+    private boolean flag111;
+    private boolean flag112;
+    private boolean flag113;
 
     public AutoTPA() {
-        ClientReceiveMessageEvents.GAME.register(this::priv_lgj);
-        ClientReceiveMessageEvents.GAME_CANCELED.register(this::priv_lgj);
+        ClientReceiveMessageEvents.GAME.register(this::onChatMessage);
+        ClientReceiveMessageEvents.GAME_CANCELED.register(this::onChatMessage);
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
-        if (this.flag2) {
-            var1.setInput(new PlayerInput(false, false, false, false, false, false, false));
-            var1.setForward(0.0F);
-            var1.setStrafe(0.0F);
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
+        if (this.flag111) {
+            moveInputEvent.setInput(new PlayerInput(false, false, false, false, false, false, false));
+            moveInputEvent.setForward(0.0F);
+            moveInputEvent.setStrafe(0.0F);
         }
     }
 
-    private String priv_cgk(List<String> var1) {
-        String s = null;
-        int i = Integer.MAX_VALUE;
+    private String chooseNextPlayer(List<String> list) {
+        String name = null;
+        int maxValue = Integer.MAX_VALUE;
 
-        for (String s1 : var1) {
-            String s2 = CommandBudget.key(s1);
-            int j = this.map.getOrDefault(s2, -1);
-            if (j < i) {
-                Integer integer = this.map2.get(s2);
-                if ((integer == null || this.intValue - integer >= this.intValue7) && !this.priv_dgk(s2, 32.0)) {
-                    s = s1;
-                    i = j;
+        for (String configuredName : list) {
+            String s2 = CommandBudget.key(configuredName);
+            int orDefault = this.map12.getOrDefault(s2, -1);
+            if (orDefault < maxValue) {
+                Integer integer = this.map13.get(s2);
+                if ((integer == null || this.tick2 - integer >= this.intValue98) && !this.isWithinDistance(s2, 32.0)) {
+                    name = configuredName;
+                    maxValue = orDefault;
                 }
             }
         }
 
-        return s;
+        return name;
     }
 
-    private boolean priv_ggj() {
-        return this.priv_ogj() && this.fullSpeed.getValue();
+    private boolean isFastMode() {
+        return this.usesRoles() && this.fullSpeed.getValue();
     }
 
-    private boolean priv_dgk(String var1, double var2) {
-        Double d0 = this.map5.get(var1);
+    private boolean isWithinDistance(String text, double var2) {
+        Double d0 = this.map16.get(text);
         return d0 != null && d0 <= var2 * var2;
     }
 
-    private void priv_wgj(String var1) {
-        String s = (this.request.is("TPAHere") ? "tpahere " : "tpa ") + var1;
-        if (this.tpaReplies.send(mc, s)) {
-            String s1 = CommandBudget.key(var1);
-            Integer integer = this.map.put(s1, this.intValue3++);
-            Integer integer1 = this.map2.put(s1, this.intValue);
-            this.arrayDeque.addLast(new AutoTPA.Data_ha(s1, this.intValue, integer1 == null ? -1 : integer1, integer == null ? -1 : integer));
-            this.intValue2 = this.priv_ggj() ? 8 : this.priv_qgk();
+    private void sendRequest(String configuredName) {
+        String text = (this.request.is("TPAHere") ? "tpahere " : "tpa ") + configuredName;
+        if (this.tpaReplies2.send(mc, text)) {
+            String s1 = CommandBudget.key(configuredName);
+            Integer integer = this.map12.put(s1, this.intValue94++);
+            Integer integer1 = this.map13.put(s1, this.tick2);
+            this.arrayDeque4.addLast(new AutoTPA.Data_ha(s1, this.tick2, integer1 == null ? -1 : integer1, integer == null ? -1 : integer));
+            this.intValue93 = this.isFastMode() ? 8 : this.nextInterval();
             if (this.notify.getValue()) {
-                this.priv_fgj("Sent /" + s);
+                this.notifyUser("Sent /" + text);
             }
         }
     }
 
-    private AutoTPA.Data_ha priv_mgj(CommandBudget.Read var1) {
-        if (var1.name() != null) {
-            String s = CommandBudget.key(var1.name());
-            AutoTPA.Data_ha autotpa$data_ha;
-            if (this.arrayDeque.stream().anyMatch(var1x -> var1x.key().equals(s))) {
-                while ((autotpa$data_ha = this.arrayDeque.pollFirst()) != null) {
-                    if (autotpa$data_ha.key().equals(s)) {
-                        return autotpa$data_ha;
+    private AutoTPA.Data_ha takeRequestFor(CommandBudget.Read read) {
+        if (read.name() != null) {
+            String s = CommandBudget.key(read.name());
+            AutoTPA.Data_ha data;
+            if (this.arrayDeque4.stream().anyMatch(data2 -> data2.key().equals(s))) {
+                while ((data = this.arrayDeque4.pollFirst()) != null) {
+                    if (data.key().equals(s)) {
+                        return data;
                     }
                 }
             }
         }
 
-        return this.arrayDeque.pollFirst();
+        return this.arrayDeque4.pollFirst();
     }
 
-    private void priv_lgj(Text var1, boolean var2) {
-        if (!var2 && !this.arrayDeque.isEmpty() && this.isEnabled()) {
-            CommandBudget.Read commandbudget$read = CommandBudget.read(var1.getString());
-            if (commandbudget$read != null) {
-                AutoTPA.Data_ha autotpa$data_ha = this.priv_mgj(commandbudget$read);
-                if (autotpa$data_ha != null) {
-                    String s = autotpa$data_ha.key();
-                    this.map4.put(s, commandbudget$read.kind());
-                    switch (commandbudget$read.kind()) {
+    private void onChatMessage(Text text, boolean var2) {
+        if (!var2 && !this.arrayDeque4.isEmpty() && this.isEnabled()) {
+            CommandBudget.Read read = CommandBudget.read(text.getString());
+            if (read != null) {
+                AutoTPA.Data_ha data = this.takeRequestFor(read);
+                if (data != null) {
+                    String s = data.key();
+                    this.map15.put(s, read.kind());
+                    switch (read.kind()) {
                         case SENT:
                         default:
                             break;
                         case OFF:
-                            this.map3.put(s, this.intValue + 12000);
+                            this.map14.put(s, this.tick2 + 12000);
                             break;
                         case OFFLINE:
-                            this.map3.put(s, this.intValue + 3600);
+                            this.map14.put(s, this.tick2 + 3600);
                             break;
                         case UNSAFE:
-                            this.map3.put(s, this.intValue + 600);
+                            this.map14.put(s, this.tick2 + 600);
                             break;
                         case COOLDOWN:
-                            this.priv_ngj(autotpa$data_ha);
-                            this.map4.remove(s);
-                            this.map2.put(s, this.intValue);
-                            int i = autotpa$data_ha.previousTick() >= 0 ? autotpa$data_ha.tick() - autotpa$data_ha.previousTick() : 1200;
-                            this.intValue7 = Math.min(6000, Math.max(this.intValue7, i * 3 / 2 + 100));
+                            this.undoRequest(data);
+                            this.map15.remove(s);
+                            this.map13.put(s, this.tick2);
+                            int i = data.previousTick() >= 0 ? data.tick() - data.previousTick() : 1200;
+                            this.intValue98 = Math.min(6000, Math.max(this.intValue98, i * 3 / 2 + 100));
                             break;
                         case WAIT:
-                            this.priv_ngj(autotpa$data_ha);
-                            this.map4.remove(s);
-                            this.intValue6 = Math.max(this.intValue6, this.intValue + (int)Math.ceil(commandbudget$read.seconds() * 20.0) + 2);
+                            this.undoRequest(data);
+                            this.map15.remove(s);
+                            this.intValue97 = Math.max(this.intValue97, this.tick2 + (int)Math.ceil(read.seconds() * 20.0) + 2);
                     }
                 }
             }
         }
     }
 
-    private List<String> priv_pgj() {
-        ArrayList arraylist = new ArrayList();
+    private List<String> configuredNames() {
+        ArrayList list = new ArrayList();
 
         for (String s : this.players.getValue().split("[,;\\s]+")) {
             if (!s.isBlank()) {
-                arraylist.add(s.strip());
+                list.add(s.strip());
             }
         }
 
-        return arraylist;
+        return list;
     }
 
-    private void priv_bbgj() {
-        if (!this.priv_ogj()) {
-            this.intValue8 = 0;
+    private void refreshNames() {
+        if (!this.usesRoles()) {
+            this.intValue99 = 0;
         } else {
-            if (--this.intValue4 <= 0) {
-                this.intValue4 = 5;
+            if (--this.intValue95 <= 0) {
+                this.intValue95 = 5;
                 this.playerNames.read(mc, this.media.getValue(), this.staff.getValue());
             }
 
-            if (this.intValue5 > 0) {
-                this.intValue5--;
+            if (this.intValue96 > 0) {
+                this.intValue96--;
             } else {
                 int i = (this.media.getValue() ? 1 : 0) | (this.staff.getValue() ? 2 : 0);
-                if (i != this.intValue8) {
-                    this.intValue8 = i;
-                    this.priv_fgj(this.priv_agk(i));
+                if (i != this.intValue99) {
+                    this.intValue99 = i;
+                    this.notifyUser(this.statusText(i));
                 }
             }
         }
     }
 
-    private void priv_ygj() {
-        while (!this.arrayDeque.isEmpty() && this.intValue - this.arrayDeque.peekFirst().tick() > 100) {
-            this.arrayDeque.pollFirst();
+    private void expireRequests() {
+        while (!this.arrayDeque4.isEmpty() && this.tick2 - this.arrayDeque4.peekFirst().tick() > 100) {
+            this.arrayDeque4.pollFirst();
         }
     }
 
-    private void priv_kgk(ClientPlayerEntity var1) {
-        this.map5.clear();
+    private void updateDistances(ClientPlayerEntity player) {
+        this.map16.clear();
 
-        for (PlayerEntity playerentity : mc.world.getPlayers()) {
-            if (playerentity != var1) {
-                double d0 = playerentity.squaredDistanceTo(var1);
-                if (d0 <= 1024.0) {
-                    this.map5.put(CommandBudget.key(playerentity.getGameProfile().name()), d0);
+        for (PlayerEntity player2 : mc.world.getPlayers()) {
+            if (player2 != player) {
+                double squaredDistance = player2.squaredDistanceTo(player);
+                if (squaredDistance <= 1024.0) {
+                    this.map16.put(CommandBudget.key(player2.getGameProfile().name()), squaredDistance);
                 }
             }
         }
     }
 
-    private void priv_aagj(List<String> var1) {
-        if (!this.flag && !this.map4.isEmpty() && this.arrayDeque.isEmpty()) {
-            for (String s : var1) {
-                String s1 = CommandBudget.key(s);
-                if (!this.map4.containsKey(s1) && !this.priv_dgk(s1, 32.0)) {
+    private void reportProgress(List<String> list) {
+        if (!this.flag110 && !this.map15.isEmpty() && this.arrayDeque4.isEmpty()) {
+            for (String configuredName : list) {
+                String s1 = CommandBudget.key(configuredName);
+                if (!this.map15.containsKey(s1) && !this.isWithinDistance(s1, 32.0)) {
                     return;
                 }
             }
 
-            this.flag = true;
+            this.flag110 = true;
             int i = 0;
             int j = 0;
 
-            for (CommandBudget.Status commandbudget$status : this.map4.values()) {
-                if (commandbudget$status == CommandBudget.Status.SENT) {
+            for (CommandBudget.Status status : this.map15.values()) {
+                if (status == CommandBudget.Status.SENT) {
                     i++;
-                } else if (commandbudget$status == CommandBudget.Status.OFF) {
+                } else if (status == CommandBudget.Status.OFF) {
                     j++;
                 }
             }
 
-            this.priv_fgj("Everyone asked: " + i + " got it, " + j + " have requests off");
+            this.notifyUser("Everyone asked: " + i + " got it, " + j + " have requests off");
         }
     }
 
-    private void priv_ngj(AutoTPA.Data_ha var1) {
-        String s = var1.key();
-        if (var1.previousTurn() < 0) {
-            this.map.remove(s);
+    private void undoRequest(AutoTPA.Data_ha data) {
+        String s = data.key();
+        if (data.previousTurn() < 0) {
+            this.map12.remove(s);
         } else {
-            this.map.put(s, var1.previousTurn());
+            this.map12.put(s, data.previousTurn());
         }
 
-        if (var1.previousTick() < 0) {
-            this.map2.remove(s);
+        if (data.previousTick() < 0) {
+            this.map13.remove(s);
         } else {
-            this.map2.put(s, var1.previousTick());
+            this.map13.put(s, data.previousTick());
         }
     }
 
-    private List<String> priv_bgk(ClientPlayerEntity var1) {
-        String s = var1.getGameProfile().name();
-        LinkedHashMap linkedhashmap = new LinkedHashMap();
+    private List<String> collectCandidates(ClientPlayerEntity player) {
+        String s = player.getGameProfile().name();
+        LinkedHashMap map = new LinkedHashMap();
 
-        for (String s1 : this.priv_pgj()) {
-            if (!PATTERN.matcher(s1).matches()) {
-                if (this.set2.add(CommandBudget.key(s1))) {
-                    this.priv_fgj(s1 + ": use 3-16 letters, digits or _");
+        for (String configuredName : this.configuredNames()) {
+            if (!PATTERN_2.matcher(configuredName).matches()) {
+                if (this.set8.add(CommandBudget.key(configuredName))) {
+                    this.notifyUser(configuredName + ": use 3-16 letters, digits or _");
                 }
-            } else if (this.priv_tgk(s1, s)) {
-                linkedhashmap.put(CommandBudget.key(s1), s1);
+            } else if (this.isEligible(configuredName, s)) {
+                map.put(CommandBudget.key(configuredName), configuredName);
             }
         }
 
-        if (this.priv_ogj()) {
-            for (String s2 : this.playerNames.names()) {
-                if (PATTERN.matcher(s2).matches() && this.priv_tgk(s2, s)) {
-                    linkedhashmap.putIfAbsent(CommandBudget.key(s2), s2);
+        if (this.usesRoles()) {
+            for (String name : this.playerNames.names()) {
+                if (PATTERN_2.matcher(name).matches() && this.isEligible(name, s)) {
+                    map.putIfAbsent(CommandBudget.key(name), name);
                 }
             }
         }
 
-        return new ArrayList<>(linkedhashmap.values());
+        return new ArrayList<>(map.values());
     }
 
-    private boolean priv_ogj() {
+    private boolean usesRoles() {
         return this.media.getValue() || this.staff.getValue();
     }
 
-    private void priv_fgj(String var1) {
-        ModuleToast.show(ModuleToast.Kind.INFO, "Auto TPA", var1);
+    private void notifyUser(String text) {
+        ModuleToast.show(ModuleToast.Kind.INFO, "Auto TPA", text);
     }
 
-    private boolean priv_jgk(List<String> var1) {
+    private boolean handleArrivals(List<String> list) {
         boolean flagx = this.request.is("TPAHere");
 
-        for (String s : var1) {
-            String s1 = CommandBudget.key(s);
-            if (this.map.containsKey(s1) && this.priv_dgk(s1, flagx ? 32.0 : 5.0)) {
-                this.set.add(s1);
-                this.map.remove(s1);
+        for (String configuredName : list) {
+            String s1 = CommandBudget.key(configuredName);
+            if (this.map12.containsKey(s1) && this.isWithinDistance(s1, flagx ? 32.0 : 5.0)) {
+                this.set7.add(s1);
+                this.map12.remove(s1);
                 if (!flagx) {
-                    this.priv_fgj("You're with " + s);
+                    this.notifyUser("You're with " + configuredName);
                     if (this.stopWhenTogether.getValue()) {
                         this.setEnabled(false);
                         return true;
                     }
                 } else {
-                    if (this.stopWhenTogether.getValue() && var1.size() - this.priv_hgk(var1) == 0) {
-                        this.priv_fgj(var1.size() == 1 && this.set.size() == 1 ? "You're with " + s : "Everyone is with you");
+                    if (this.stopWhenTogether.getValue() && list.size() - this.countAccepted(list) == 0) {
+                        this.notifyUser(list.size() == 1 && this.set7.size() == 1 ? "You're with " + configuredName : "Everyone is with you");
                         this.setEnabled(false);
                         return true;
                     }
 
-                    this.priv_fgj(s + " is with you");
+                    this.notifyUser(configuredName + " is with you");
                 }
             }
         }
@@ -350,45 +350,45 @@ public final class AutoTPA extends Module {
         return false;
     }
 
-    private int priv_qgk() {
-        double d0 = 1.0 + (this.random.nextDouble() * 2.0 - 1.0) * (double)this.humanize.getValue().floatValue();
+    private int nextInterval() {
+        double d0 = 1.0 + (this.random3.nextDouble() * 2.0 - 1.0) * (double)this.humanize.getValue().floatValue();
         return (int)Math.max(1L, Math.round((double)this.interval.getValue().floatValue() * 20.0 * d0));
     }
 
-    private String priv_agk(int var1) {
+    private String statusText(int var1) {
         if (this.playerNames.names().isEmpty()) {
             return "Nobody with that role is online yet";
         } else {
             String var10000;
             switch (var1) {
                 case 1:
-                    int i = this.playerNames.media();
-                    var10000 = "Found " + i + " media";
+                    int media = this.playerNames.media();
+                    var10000 = "Found " + media + " media";
                     break;
                 case 2:
-                    int j = this.playerNames.staff();
-                    var10000 = "Found " + j + " staff";
+                    int staff = this.playerNames.staff();
+                    var10000 = "Found " + staff + " staff";
                     break;
                 default:
-                    int l = this.playerNames.media();
-                    int k = this.playerNames.staff();
-                    var10000 = "Found " + k + " staff and " + l + " media";
+                    int media2 = this.playerNames.media();
+                    int staff2 = this.playerNames.staff();
+                    var10000 = "Found " + staff2 + " staff and " + media2 + " media";
             }
 
             return var10000;
         }
     }
 
-    private boolean priv_tgk(String var1, String var2) {
-        String s = CommandBudget.key(var1);
-        if (!var1.equalsIgnoreCase(var2) && !this.set.contains(s)) {
-            Integer integer = this.map3.get(s);
+    private boolean isEligible(String configuredName, String text) {
+        String s = CommandBudget.key(configuredName);
+        if (!configuredName.equalsIgnoreCase(text) && !this.set7.contains(s)) {
+            Integer integer = this.map14.get(s);
             if (integer == null) {
                 return true;
-            } else if (this.intValue < integer) {
+            } else if (this.tick2 < integer) {
                 return false;
             } else {
-                this.map3.remove(s);
+                this.map14.remove(s);
                 return true;
             }
         } else {
@@ -396,11 +396,11 @@ public final class AutoTPA extends Module {
         }
     }
 
-    private int priv_hgk(List<String> var1) {
+    private int countAccepted(List<String> list) {
         int i = 0;
 
-        for (String s : var1) {
-            if (this.set.contains(CommandBudget.key(s))) {
+        for (String configuredName : list) {
+            if (this.set7.contains(CommandBudget.key(configuredName))) {
                 i++;
             }
         }
@@ -409,114 +409,114 @@ public final class AutoTPA extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        this.tpaReplies.tick();
-        this.intValue++;
-        ClientPlayerEntity clientplayerentity = mc.player;
-        if (clientplayerentity != null && mc.world != null) {
-            this.priv_bbgj();
-            this.priv_ygj();
-            this.priv_kgk(clientplayerentity);
-            List list = this.priv_bgk(clientplayerentity);
+    public void onTick(TickEvent tickEvent) {
+        this.tpaReplies2.tick();
+        this.tick2++;
+        ClientPlayerEntity player = mc.player;
+        if (player != null && mc.world != null) {
+            this.refreshNames();
+            this.expireRequests();
+            this.updateDistances(player);
+            List list = this.collectCandidates(player);
             if (list.isEmpty()) {
-                this.flag2 = false;
-            } else if (!this.priv_jgk(list)) {
-                this.priv_aagj(list);
-                if (this.priv_ggj() && this.intValue2 > 8) {
-                    this.intValue2 = 8;
+                this.flag111 = false;
+            } else if (!this.handleArrivals(list)) {
+                this.reportProgress(list);
+                if (this.isFastMode() && this.intValue93 > 8) {
+                    this.intValue93 = 8;
                 }
 
-                if (this.intValue2 > 0) {
-                    this.intValue2--;
+                if (this.intValue93 > 0) {
+                    this.intValue93--;
                 } else {
-                    String s = this.intValue < this.intValue6 ? null : this.priv_cgk(list);
-                    if (s == null) {
-                        this.flag2 = false;
+                    String nextPlayer = this.tick2 < this.intValue97 ? null : this.chooseNextPlayer(list);
+                    if (nextPlayer == null) {
+                        this.flag111 = false;
                     } else {
-                        switch (this.tpaReplies.status(mc)) {
+                        switch (this.tpaReplies2.status(mc)) {
                             case READY:
-                                this.priv_wgj(s);
-                                this.flag2 = false;
+                                this.sendRequest(nextPlayer);
+                                this.flag111 = false;
                                 break;
                             case MOVING:
                                 if (this.whileMoving.is("Pause")) {
-                                    this.flag2 = true;
-                                } else if (!this.flag3) {
-                                    this.flag3 = true;
-                                    this.priv_fgj("Sends once you stand still");
+                                    this.flag111 = true;
+                                } else if (!this.flag112) {
+                                    this.flag112 = true;
+                                    this.notifyUser("Sends once you stand still");
                                 }
                                 break;
                             case CHAT_HIDDEN:
-                                if (!this.flag4) {
-                                    this.flag4 = true;
-                                    this.priv_fgj("Can't send while your chat is hidden");
+                                if (!this.flag113) {
+                                    this.flag113 = true;
+                                    this.notifyUser("Can't send while your chat is hidden");
                                 }
                                 break;
                             default:
-                                this.flag2 = false;
+                                this.flag111 = false;
                         }
                     }
                 }
             }
         } else {
-            this.flag2 = false;
+            this.flag111 = false;
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (var1.isSend()) {
-            this.tpaReplies.packetSent(var1.getPacket());
+    public void onPacket(PacketEvent packetEvent) {
+        if (packetEvent.isSend()) {
+            this.tpaReplies2.packetSent(packetEvent.getPacket());
         } else {
-            this.tpaReplies.packetReceived(var1.getPacket());
+            this.tpaReplies2.packetReceived(packetEvent.getPacket());
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.flag2 = false;
-        this.intValue2 = 0;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.flag111 = false;
+        this.intValue93 = 0;
         this.playerNames.clear();
-        this.intValue4 = 0;
-        this.intValue5 = 40;
-        this.intValue8 = 0;
-        this.arrayDeque.clear();
-        this.map3.clear();
-        this.intValue6 = 0;
-        this.intValue7 = 0;
-        this.tpaReplies.reset();
+        this.intValue95 = 0;
+        this.intValue96 = 40;
+        this.intValue99 = 0;
+        this.arrayDeque4.clear();
+        this.map14.clear();
+        this.intValue97 = 0;
+        this.intValue98 = 0;
+        this.tpaReplies2.reset();
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag2 = false;
+        this.flag111 = false;
         this.playerNames.clear();
-        this.arrayDeque.clear();
+        this.arrayDeque4.clear();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.intValue2 = 0;
-        this.intValue3 = 0;
-        this.intValue4 = 0;
-        this.intValue5 = 0;
-        this.intValue6 = 0;
-        this.intValue7 = 0;
-        this.map.clear();
-        this.map2.clear();
-        this.arrayDeque.clear();
-        this.map3.clear();
-        this.map4.clear();
-        this.set.clear();
-        this.set2.clear();
-        this.intValue8 = 0;
-        this.flag = false;
-        this.flag3 = false;
-        this.flag4 = false;
-        if (this.priv_pgj().isEmpty() && !this.priv_ogj()) {
-            this.priv_fgj("Choose players, Media or Staff first");
+        this.intValue93 = 0;
+        this.intValue94 = 0;
+        this.intValue95 = 0;
+        this.intValue96 = 0;
+        this.intValue97 = 0;
+        this.intValue98 = 0;
+        this.map12.clear();
+        this.map13.clear();
+        this.arrayDeque4.clear();
+        this.map14.clear();
+        this.map15.clear();
+        this.set7.clear();
+        this.set8.clear();
+        this.intValue99 = 0;
+        this.flag110 = false;
+        this.flag112 = false;
+        this.flag113 = false;
+        if (this.configuredNames().isEmpty() && !this.usesRoles()) {
+            this.notifyUser("Choose players, Media or Staff first");
         }
     }
 

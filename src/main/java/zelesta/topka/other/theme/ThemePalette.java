@@ -34,8 +34,8 @@ public class ThemePalette {
     public final boolean[] booleans = new boolean[BOOL_NAMES.length];
     public boolean builtin = false;
 
-    public ThemePalette(String var1) {
-        this.name = var1;
+    public ThemePalette(String name) {
+        this.name = name;
         this.colors[0] = -1;
         this.colors[1] = -15856110;
         this.colors[2] = -1;
@@ -56,40 +56,40 @@ public class ThemePalette {
         this.colors[var1] = var2;
     }
 
-    public ThemePalette copy(String var1) {
-        ThemePalette themepalette = new ThemePalette(var1);
-        System.arraycopy(this.colors, 0, themepalette.colors, 0, 8);
-        System.arraycopy(this.sliders, 0, themepalette.sliders, 0, this.sliders.length);
-        System.arraycopy(this.booleans, 0, themepalette.booleans, 0, this.booleans.length);
-        return themepalette;
+    public ThemePalette copy(String name) {
+        ThemePalette themePalette = new ThemePalette(name);
+        System.arraycopy(this.colors, 0, themePalette.colors, 0, 8);
+        System.arraycopy(this.sliders, 0, themePalette.sliders, 0, this.sliders.length);
+        System.arraycopy(this.booleans, 0, themePalette.booleans, 0, this.booleans.length);
+        return themePalette;
     }
 
-    public static int rgb(int var0, int var1, int var2) {
-        return 0xFF000000 | (var0 & 0xFF) << 16 | (var1 & 0xFF) << 8 | var2 & 0xFF;
+    public static int rgb(int red, int green, int blue) {
+        return 0xFF000000 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | blue & 0xFF;
     }
 
     public void setBool(int var1, boolean var2) {
         this.booleans[var1] = var2;
     }
 
-    public void setSlider(int var1, float var2) {
-        this.sliders[var1] = priv_bbqw(var1, var2);
+    public void setSlider(int var1, float slider) {
+        this.sliders[var1] = clampSlider(var1, slider);
     }
 
     public float getSlider(int var1) {
-        return priv_bbqw(var1, this.sliders[var1]);
+        return clampSlider(var1, this.sliders[var1]);
     }
 
-    private static float priv_bbqw(int var0, float var1) {
+    private static float clampSlider(int var0, float slider) {
         float f = SLIDER_STEP[var0];
         if (f > 0.0F) {
-            var1 = (float)Math.round(var1 / f) * f;
+            slider = (float)Math.round(slider / f) * f;
         }
 
-        if (var1 < SLIDER_MIN[var0]) {
+        if (slider < SLIDER_MIN[var0]) {
             return SLIDER_MIN[var0];
         } else {
-            return var1 > SLIDER_MAX[var0] ? SLIDER_MAX[var0] : var1;
+            return slider > SLIDER_MAX[var0] ? SLIDER_MAX[var0] : slider;
         }
     }
 

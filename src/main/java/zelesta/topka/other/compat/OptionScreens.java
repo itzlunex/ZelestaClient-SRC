@@ -15,12 +15,12 @@ public final class OptionScreens {
     }
 
     public static boolean active() {
-        Screen screen = MinecraftClient.getInstance().currentScreen;
-        return screen == null || vanillaOrSodium(screen);
+        Screen currentScreen = MinecraftClient.getInstance().currentScreen;
+        return currentScreen == null || vanillaOrSodium(currentScreen);
     }
 
-    public static boolean vanillaOrSodium(Screen var0) {
-        String s = var0.getClass().getName();
-        return var0 instanceof GameOptionsScreen || s.startsWith("net.minecraft.") || s.startsWith("net.caffeinemc.mods.sodium.");
+    public static boolean vanillaOrSodium(Screen currentScreen) {
+        String name = currentScreen.getClass().getName();
+        return currentScreen instanceof GameOptionsScreen || name.startsWith("net.minecraft.") || name.startsWith("net.caffeinemc.mods.sodium.");
     }
 }

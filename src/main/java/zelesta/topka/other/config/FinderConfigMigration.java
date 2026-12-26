@@ -36,138 +36,138 @@ public final class FinderConfigMigration {
     private FinderConfigMigration() {
     }
 
-    public static JsonObject apply(JsonObject var0) {
-        if (var0 == null) {
+    public static JsonObject apply(JsonObject modules) {
+        if (modules == null) {
             return new JsonObject();
         } else {
-            JsonObject jsonobject = priv_znz(var0, "SusChunks");
-            JsonObject jsonobject1 = priv_znz(var0, "BaseFinder");
-            JsonObject jsonobject2 = priv_znz(var0, "DonutSMP");
-            JsonObject jsonobject3 = priv_znz(priv_znz(var0, "StashFinder"), "settings");
-            boolean flag = jsonobject3 != null && jsonobject3.has("Min per chunk");
-            JsonObject jsonobject4 = priv_znz(priv_znz(var0, "ClickGui"), "settings");
-            boolean flag1 = priv_znz(var0, "Blur") == null && priv_dnz(jsonobject4, "Background blur", false);
-            if (jsonobject == null && jsonobject1 == null && jsonobject2 == null && !flag1 && !flag) {
-                return var0;
+            JsonObject orCreate = objectOrNull(modules, "SusChunks");
+            JsonObject orCreate2 = objectOrNull(modules, "BaseFinder");
+            JsonObject orCreate3 = objectOrNull(modules, "DonutSMP");
+            JsonObject orCreate4 = objectOrNull(objectOrNull(modules, "StashFinder"), "settings");
+            boolean flag = orCreate4 != null && orCreate4.has("Min per chunk");
+            JsonObject orCreate5 = objectOrNull(objectOrNull(modules, "ClickGui"), "settings");
+            boolean flag1 = objectOrNull(modules, "Blur") == null && booleanOr(orCreate5, "Background blur", false);
+            if (orCreate == null && orCreate2 == null && orCreate3 == null && !flag1 && !flag) {
+                return modules;
             } else {
-                JsonObject jsonobject5 = var0.deepCopy();
+                JsonObject orCreate6 = modules.deepCopy();
                 if (flag1) {
-                    JsonObject jsonobject6 = priv_snz(jsonobject5, "Blur");
-                    jsonobject6.addProperty("enabled", true);
-                    JsonObject jsonobject7 = priv_snz(jsonobject6, "settings");
-                    priv_rnz(jsonobject7, "Strength", jsonobject4, "Blur strength");
-                    priv_rnz(jsonobject7, "Darken", jsonobject4, "Darken blur");
+                    JsonObject orCreate7 = getOrCreate(orCreate6, "Blur");
+                    orCreate7.addProperty("enabled", true);
+                    JsonObject orCreate8 = getOrCreate(orCreate7, "settings");
+                    copyIfMissing(orCreate8, "Strength", orCreate5, "Blur strength");
+                    copyIfMissing(orCreate8, "Darken", orCreate5, "Darken blur");
                 }
 
                 if (flag) {
-                    priv_rnz(priv_snz(priv_snz(jsonobject5, "StashFinder"), "settings"), "Min Containers", jsonobject3, "Min per chunk");
+                    copyIfMissing(getOrCreate(getOrCreate(orCreate6, "StashFinder"), "settings"), "Min Containers", orCreate4, "Min per chunk");
                 }
 
-                if (jsonobject != null || jsonobject1 != null) {
-                    JsonObject jsonobject11 = priv_snz(jsonobject5, "ChunkFinder");
-                    if (!jsonobject11.has("enabled") && (priv_knz(jsonobject) || priv_knz(jsonobject1))) {
-                        jsonobject11.addProperty("enabled", true);
+                if (orCreate != null || orCreate2 != null) {
+                    JsonObject orCreate7 = getOrCreate(orCreate6, "ChunkFinder");
+                    if (!orCreate7.has("enabled") && (isEnabled(orCreate) || isEnabled(orCreate2))) {
+                        orCreate7.addProperty("enabled", true);
                     }
 
-                    priv_rnz(jsonobject11, "key", jsonobject, "key");
-                    priv_rnz(jsonobject11, "key", jsonobject1, "key");
-                    JsonObject jsonobject13 = priv_snz(jsonobject11, "settings");
-                    priv_qnz(jsonobject13, priv_znz(jsonobject, "settings"), SUS);
-                    JsonObject jsonobject8 = priv_znz(jsonobject1, "settings");
-                    priv_qnz(jsonobject13, jsonobject8, "Keywords", "Any named stand", "Light Anomalies", "Max Anomaly Y");
-                    priv_rnz(jsonobject13, "Player Blocks", jsonobject8, "Base Blocks");
-                    priv_rnz(jsonobject13, "Log to File", jsonobject8, "Log to bases.txt");
-                    if (priv_knz(jsonobject1) && priv_dnz(jsonobject8, "Storage Clusters", true)) {
-                        JsonObject jsonobject9 = priv_snz(jsonobject5, "StashFinder");
-                        JsonObject jsonobject10 = priv_snz(jsonobject9, "settings");
-                        if (!jsonobject10.has("Storage Clusters")) {
-                            jsonobject10.addProperty("Storage Clusters", true);
-                            jsonobject9.addProperty("enabled", true);
-                            priv_rnz(jsonobject10, "Min Containers", jsonobject8, "Min containers");
+                    copyIfMissing(orCreate7, "key", orCreate, "key");
+                    copyIfMissing(orCreate7, "key", orCreate2, "key");
+                    JsonObject orCreate8 = getOrCreate(orCreate7, "settings");
+                    copyAll(orCreate8, objectOrNull(orCreate, "settings"), SUS);
+                    JsonObject orCreate9 = objectOrNull(orCreate2, "settings");
+                    copyAll(orCreate8, orCreate9, "Keywords", "Any named stand", "Light Anomalies", "Max Anomaly Y");
+                    copyIfMissing(orCreate8, "Player Blocks", orCreate9, "Base Blocks");
+                    copyIfMissing(orCreate8, "Log to File", orCreate9, "Log to bases.txt");
+                    if (isEnabled(orCreate2) && booleanOr(orCreate9, "Storage Clusters", true)) {
+                        JsonObject orCreate10 = getOrCreate(orCreate6, "StashFinder");
+                        JsonObject orCreate11 = getOrCreate(orCreate10, "settings");
+                        if (!orCreate11.has("Storage Clusters")) {
+                            orCreate11.addProperty("Storage Clusters", true);
+                            orCreate10.addProperty("enabled", true);
+                            copyIfMissing(orCreate11, "Min Containers", orCreate9, "Min containers");
                         }
                     }
 
-                    if (!jsonobject13.has("Scan Radius (chunks)") && jsonobject8 != null && jsonobject8.has("Search range")) {
+                    if (!orCreate8.has("Scan Radius (chunks)") && orCreate9 != null && orCreate9.has("Search range")) {
                         try {
-                            int i = (int)Math.ceil(jsonobject8.get("Search range").getAsDouble() / 16.0);
-                            jsonobject13.addProperty("Scan Radius (chunks)", Math.clamp((long)i, 2, 16));
-                        } catch (IllegalStateException | NumberFormatException var14) {
+                            int i = (int)Math.ceil(orCreate9.get("Search range").getAsDouble() / 16.0);
+                            orCreate8.addProperty("Scan Radius (chunks)", Math.clamp((long)i, 2, 16));
+                        } catch (IllegalStateException | NumberFormatException runtimeException) {
                         }
                     }
                 }
 
-                if (jsonobject2 != null) {
-                    JsonObject jsonobject12 = priv_znz(jsonobject2, "settings");
-                    JsonObject jsonobject14 = priv_snz(jsonobject5, "SpawnerRadar");
-                    if (!jsonobject14.has("enabled")) {
-                        jsonobject14.addProperty("enabled", priv_knz(jsonobject2) && priv_dnz(jsonobject12, "Spawner Radar", true));
+                if (orCreate3 != null) {
+                    JsonObject orCreate7 = objectOrNull(orCreate3, "settings");
+                    JsonObject orCreate8 = getOrCreate(orCreate6, "SpawnerRadar");
+                    if (!orCreate8.has("enabled")) {
+                        orCreate8.addProperty("enabled", isEnabled(orCreate3) && booleanOr(orCreate7, "Spawner Radar", true));
                     }
 
-                    priv_rnz(jsonobject14, "key", jsonobject2, "key");
-                    priv_qnz(priv_snz(jsonobject14, "settings"), jsonobject12, "Radar Range (chunks)", "Spawner Sound Alert", "Spawner Color", "Log to File");
-                    JsonObject jsonobject15 = priv_snz(jsonobject5, "ServerAlerts");
-                    if (!jsonobject15.has("enabled")) {
-                        jsonobject15.addProperty(
+                    copyIfMissing(orCreate8, "key", orCreate3, "key");
+                    copyAll(getOrCreate(orCreate8, "settings"), orCreate7, "Radar Range (chunks)", "Spawner Sound Alert", "Spawner Color", "Log to File");
+                    JsonObject orCreate9 = getOrCreate(orCreate6, "ServerAlerts");
+                    if (!orCreate9.has("enabled")) {
+                        orCreate9.addProperty(
                             "enabled",
-                            priv_knz(jsonobject2) && (priv_dnz(jsonobject12, "Claim Alerts", true) || priv_dnz(jsonobject12, "Combat Tag Monitor", true))
+                            isEnabled(orCreate3) && (booleanOr(orCreate7, "Claim Alerts", true) || booleanOr(orCreate7, "Combat Tag Monitor", true))
                         );
                     }
 
-                    priv_qnz(priv_snz(jsonobject15, "settings"), jsonobject12, "Claim Alerts", "Combat Tag Monitor");
-                    if (priv_knz(jsonobject2) && priv_dnz(jsonobject12, "Deep Vault Hunter", true)) {
-                        JsonObject jsonobject16 = priv_snz(jsonobject5, "StashFinder");
-                        JsonObject jsonobject17 = priv_snz(jsonobject16, "settings");
-                        if (!jsonobject17.has("Deep Vault Hunter")) {
-                            if (!jsonobject17.has("Storage Clusters") && !priv_knz(jsonobject16)) {
-                                jsonobject17.addProperty("Storage Clusters", false);
+                    copyAll(getOrCreate(orCreate9, "settings"), orCreate7, "Claim Alerts", "Combat Tag Monitor");
+                    if (isEnabled(orCreate3) && booleanOr(orCreate7, "Deep Vault Hunter", true)) {
+                        JsonObject orCreate10 = getOrCreate(orCreate6, "StashFinder");
+                        JsonObject orCreate11 = getOrCreate(orCreate10, "settings");
+                        if (!orCreate11.has("Deep Vault Hunter")) {
+                            if (!orCreate11.has("Storage Clusters") && !isEnabled(orCreate10)) {
+                                orCreate11.addProperty("Storage Clusters", false);
                             }
 
-                            jsonobject17.addProperty("Deep Vault Hunter", true);
-                            jsonobject16.addProperty("enabled", true);
+                            orCreate11.addProperty("Deep Vault Hunter", true);
+                            orCreate10.addProperty("enabled", true);
                         }
 
-                        priv_rnz(jsonobject17, "Vault Max Y", jsonobject12, "Vault Max Y");
+                        copyIfMissing(orCreate11, "Vault Max Y", orCreate7, "Vault Max Y");
                     }
                 }
 
-                return jsonobject5;
+                return orCreate6;
             }
         }
     }
 
-    private static JsonObject priv_znz(JsonObject var0, String var1) {
-        JsonElement jsonelement = var0 == null ? null : var0.get(var1);
-        return jsonelement != null && jsonelement.isJsonObject() ? jsonelement.getAsJsonObject() : null;
+    private static JsonObject objectOrNull(JsonObject modules, String text) {
+        JsonElement jsonElement = modules == null ? null : modules.get(text);
+        return jsonElement != null && jsonElement.isJsonObject() ? jsonElement.getAsJsonObject() : null;
     }
 
-    private static void priv_rnz(JsonObject var0, String var1, JsonObject var2, String var3) {
-        if (!var0.has(var1) && var2 != null && var2.has(var3)) {
-            var0.add(var1, var2.get(var3).deepCopy());
+    private static void copyIfMissing(JsonObject orCreate, String text, JsonObject orCreate2, String text2) {
+        if (!orCreate.has(text) && orCreate2 != null && orCreate2.has(text2)) {
+            orCreate.add(text, orCreate2.get(text2).deepCopy());
         }
     }
 
-    private static boolean priv_dnz(JsonObject var0, String var1, boolean var2) {
-        JsonElement jsonelement = var0 == null ? null : var0.get(var1);
-        return jsonelement != null && jsonelement.isJsonPrimitive() ? jsonelement.getAsBoolean() : var2;
+    private static boolean booleanOr(JsonObject orCreate, String text, boolean var2) {
+        JsonElement jsonElement = orCreate == null ? null : orCreate.get(text);
+        return jsonElement != null && jsonElement.isJsonPrimitive() ? jsonElement.getAsBoolean() : var2;
     }
 
-    private static JsonObject priv_snz(JsonObject var0, String var1) {
-        JsonObject jsonobject = priv_znz(var0, var1);
-        if (jsonobject == null) {
-            jsonobject = new JsonObject();
-            var0.add(var1, jsonobject);
+    private static JsonObject getOrCreate(JsonObject orCreate, String text) {
+        JsonObject json = objectOrNull(orCreate, text);
+        if (json == null) {
+            json = new JsonObject();
+            orCreate.add(text, json);
         }
 
-        return jsonobject;
+        return json;
     }
 
-    private static void priv_qnz(JsonObject var0, JsonObject var1, String... var2) {
-        for (String s : var2) {
-            priv_rnz(var0, s, var1, s);
+    private static void copyAll(JsonObject orCreate, JsonObject orCreate2, String... texts) {
+        for (String s : texts) {
+            copyIfMissing(orCreate, s, orCreate2, s);
         }
     }
 
-    private static boolean priv_knz(JsonObject var0) {
-        return priv_dnz(var0, "enabled", false);
+    private static boolean isEnabled(JsonObject orCreate) {
+        return booleanOr(orCreate, "enabled", false);
     }
 }

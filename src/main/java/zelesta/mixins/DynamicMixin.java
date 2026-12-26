@@ -23,7 +23,7 @@ public class DynamicMixin implements TimerSpeed {
         method = {"<init>"},
         at = {@At("RETURN")}
     )
-    private void zelesta$initSpeed(float var1, long var2, FloatUnaryOperator var4, CallbackInfo var5) {
+    private void zelesta$initSpeed(float var1, long var2, FloatUnaryOperator floatUnaryOperator, CallbackInfo ci) {
         this.speed = 1.0F;
     }
 
@@ -33,8 +33,8 @@ public class DynamicMixin implements TimerSpeed {
     }
 
     @Override
-    public void setSpeed(float var1) {
-        this.speed = var1 <= 0.05F ? 1.0F : var1;
+    public void setSpeed(float speed) {
+        this.speed = speed <= 0.05F ? 1.0F : speed;
     }
 
     @Redirect(
@@ -44,8 +44,8 @@ public class DynamicMixin implements TimerSpeed {
             target = "Lit/unimi/dsi/fastutil/floats/FloatUnaryOperator;apply(F)F"
         )
     )
-    private float applySpeedToDelta(FloatUnaryOperator var1, float var2) {
-        float f = this.speed <= 0.05F ? 1.0F : this.speed;
-        return var1.apply(var2) / f;
+    private float applySpeedToDelta(FloatUnaryOperator floatUnaryOperator, float var2) {
+        float speed = this.speed <= 0.05F ? 1.0F : this.speed;
+        return floatUnaryOperator.apply(var2) / speed;
     }
 }

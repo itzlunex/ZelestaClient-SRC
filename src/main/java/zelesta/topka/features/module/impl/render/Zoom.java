@@ -23,65 +23,65 @@ public class Zoom extends Module {
     public final BooleanSetting smooth = new BooleanSetting(this, "Smooth", true);
     public final NumberSetting speed = new NumberSetting(this, "Speed", 12.0F, 2.0F, 30.0F, 0.5F).setVisible(() -> this.smooth.getValue());
     public final BooleanSetting cinematic = new BooleanSetting(this, "Cinematic camera", true);
-    private float floatValue;
-    private long longValue = System.nanoTime();
-    private boolean flag;
-    private boolean flag2;
+    private float floatValue54;
+    private long lastTime63 = System.nanoTime();
+    private boolean flag145;
+    private boolean smoothCameraEnabled;
 
     public static Zoom get() {
         return Modules.get(Zoom.class);
     }
 
-    public float apply(float var1) {
-        long i = System.nanoTime();
-        float f = this.longValue == 0L ? 0.016666668F : Math.min((float)(i - this.longValue) / 1.0E9F, 0.1F);
-        this.longValue = i;
-        boolean flagx = this.isEnabled() && mc.currentScreen == null && this.priv_fkr();
+    public float apply(float returnValueF) {
+        long now = System.nanoTime();
+        float f = this.lastTime63 == 0L ? 0.016666668F : Math.min((float)(now - this.lastTime63) / 1.0E9F, 0.1F);
+        this.lastTime63 = now;
+        boolean flagx = this.isEnabled() && mc.currentScreen == null && this.isKeyPressed();
         if (this.cinematic.getValue()) {
-            if (flagx && !this.flag) {
-                this.flag = true;
-                this.flag2 = mc.options.smoothCameraEnabled;
+            if (flagx && !this.flag145) {
+                this.flag145 = true;
+                this.smoothCameraEnabled = mc.options.smoothCameraEnabled;
                 mc.options.smoothCameraEnabled = true;
-            } else if (!flagx && this.flag) {
-                this.priv_gkr();
+            } else if (!flagx && this.flag145) {
+                this.restoreSmoothCamera();
             }
-        } else if (this.flag) {
-            this.priv_gkr();
+        } else if (this.flag145) {
+            this.restoreSmoothCamera();
         }
 
         if (this.smooth.getValue()) {
             float f1 = 1.0F - (float)Math.exp((double)(-this.speed.getValue() * f));
-            this.floatValue = this.floatValue + ((flagx ? 1.0F : 0.0F) - this.floatValue) * f1;
+            this.floatValue54 = this.floatValue54 + ((flagx ? 1.0F : 0.0F) - this.floatValue54) * f1;
         } else {
-            this.floatValue = flagx ? 1.0F : 0.0F;
+            this.floatValue54 = flagx ? 1.0F : 0.0F;
         }
 
-        return this.floatValue < 1.0E-4F ? var1 : var1 / (1.0F + (this.level.getValue() - 1.0F) * this.floatValue);
+        return this.floatValue54 < 1.0E-4F ? returnValueF : returnValueF / (1.0F + (this.level.getValue() - 1.0F) * this.floatValue54);
     }
 
-    private boolean priv_fkr() {
+    private boolean isKeyPressed() {
         int i = this.key.getValue();
         return i <= 0 ? false : InputUtil.isKeyPressed(mc.getWindow(), i);
     }
 
-    private void priv_gkr() {
-        if (this.flag) {
-            this.flag = false;
-            mc.options.smoothCameraEnabled = this.flag2;
+    private void restoreSmoothCamera() {
+        if (this.flag145) {
+            this.flag145 = false;
+            mc.options.smoothCameraEnabled = this.smoothCameraEnabled;
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.floatValue = 0.0F;
-        this.priv_gkr();
+        this.floatValue54 = 0.0F;
+        this.restoreSmoothCamera();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.floatValue = 0.0F;
-        this.longValue = System.nanoTime();
+        this.floatValue54 = 0.0F;
+        this.lastTime63 = System.nanoTime();
     }
 }

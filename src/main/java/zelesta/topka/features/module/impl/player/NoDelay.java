@@ -29,19 +29,19 @@ public class NoDelay extends Module {
     private final BooleanSetting bottles = new BooleanSetting(this, "Bottles", false);
     private final BooleanSetting rightClick = new BooleanSetting(this, "Right click", false);
 
-    private boolean priv_vgr(Item var1) {
-        return var1 == Items.EXPERIENCE_BOTTLE && this.xpBottle.getValue()
-            || var1 == Items.END_CRYSTAL && this.crystal.getValue()
-            || var1 instanceof BlockItem && this.blockPlace.getValue()
-            || var1 instanceof GlassBottleItem && this.bottles.getValue();
+    private boolean hasNoDelay(Item item) {
+        return item == Items.EXPERIENCE_BOTTLE && this.xpBottle.getValue()
+            || item == Items.END_CRYSTAL && this.crystal.getValue()
+            || item instanceof BlockItem && this.blockPlace.getValue()
+            || item instanceof GlassBottleItem && this.bottles.getValue();
     }
 
     public static NoDelay get() {
         return Modules.get(NoDelay.class);
     }
 
-    public boolean skipsUseDelay(ClientPlayerEntity var1) {
+    public boolean skipsUseDelay(ClientPlayerEntity player) {
         return this.isEnabled()
-            && (this.rightClick.getValue() || this.priv_vgr(var1.getMainHandStack().getItem()) || this.priv_vgr(var1.getOffHandStack().getItem()));
+            && (this.rightClick.getValue() || this.hasNoDelay(player.getMainHandStack().getItem()) || this.hasNoDelay(player.getOffHandStack().getItem()));
     }
 }

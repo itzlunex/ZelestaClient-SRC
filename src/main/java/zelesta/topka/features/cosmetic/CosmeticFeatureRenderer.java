@@ -47,18 +47,18 @@ public final class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityR
     private static final float FLOAT_VALUE_5 = 0.1F;
     private static final CapeMesh CAPE_MESH = new CapeMesh();
     private static final BufferAllocator BUFFER_ALLOCATOR = new BufferAllocator(8192);
-    private static RenderLayer renderLayer;
-    private static TextureStrip textureStrip;
+    private static RenderLayer layer;
+    private static TextureStrip strip;
     private static boolean flag;
     private static int intValue;
 
-    public CosmeticFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> var1) {
-        super(var1);
+    public CosmeticFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> featureRendererContext) {
+        super(featureRendererContext);
     }
 
-    public static boolean hidesVanillaModel(Object var0) {
-        if (var0 instanceof PlayerEntityRenderState playerentityrenderstate
-            && cosmeticOwner(playerentityrenderstate) != null
+    public static boolean hidesVanillaModel(Object object) {
+        if (object instanceof PlayerEntityRenderState playerEntityRenderState
+            && cosmeticOwner(playerEntityRenderState) != null
             && CosmeticsManager.equipped(CosmeticSlot.SKINS) != null) {
             return true;
         }
@@ -66,206 +66,206 @@ public final class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityR
         return false;
     }
 
-    public static AbstractClientPlayerEntity cosmeticOwner(PlayerEntityRenderState var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        return minecraftclient.world != null
-                && minecraftclient.player != null
-                && var0.id == minecraftclient.player.getId()
-                && !minecraftclient.player.isInvisible()
+    public static AbstractClientPlayerEntity cosmeticOwner(PlayerEntityRenderState playerEntityRenderState) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client.world != null
+                && client.player != null
+                && playerEntityRenderState.id == client.player.getId()
+                && !client.player.isInvisible()
                 && !Emotes.isPlaying()
-            ? minecraftclient.player
+            ? client.player
             : null;
     }
 
-    public void render(MatrixStack var1, OrderedRenderCommandQueue var2, int var3, PlayerEntityRenderState var4, float var5, float var6) {
-        AbstractClientPlayerEntity abstractclientplayerentity = cosmeticOwner(var4);
-        if (abstractclientplayerentity != null) {
-            PlayerEntityModel playerentitymodel = (PlayerEntityModel)this.getContextModel();
-            SkinCosmetic skincosmetic = CosmeticsManager.equipped(CosmeticSlot.SKINS);
+    public void render(MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var3, PlayerEntityRenderState playerEntityRenderState, float var5, float var6) {
+        AbstractClientPlayerEntity player = cosmeticOwner(playerEntityRenderState);
+        if (player != null) {
+            PlayerEntityModel contextModel = (PlayerEntityModel)this.getContextModel();
+            SkinCosmetic skinCosmetic = CosmeticsManager.equipped(CosmeticSlot.SKINS);
             Cosmetic cosmetic = CosmeticsManager.equipped(CosmeticSlot.HATS);
-            if (skincosmetic != null) {
-                priv_abj(skincosmetic, cosmetic, var1, var2, var3, playerentitymodel, abstractclientplayerentity);
+            if (skinCosmetic != null) {
+                submitSkin(skinCosmetic, cosmetic, matrices, orderedRenderCommandQueue, var3, contextModel, player);
             }
 
-            WingCosmetic wingcosmetic = CosmeticsManager.equipped(CosmeticSlot.WINGS);
-            if (wingcosmetic != null) {
-                priv_cbj(wingcosmetic.model, playerentitymodel.body, -0.3F, 0.0F, var1, var2, var3, abstractclientplayerentity);
+            WingCosmetic wingCosmetic = CosmeticsManager.equipped(CosmeticSlot.WINGS);
+            if (wingCosmetic != null) {
+                submitAttached(wingCosmetic.model, contextModel.body, -0.3F, 0.0F, matrices, orderedRenderCommandQueue, var3, player);
             }
 
-            BackpackCosmetic backpackcosmetic = CosmeticsManager.equipped(CosmeticSlot.BACKPACKS);
-            if (backpackcosmetic != null) {
-                ItemStack itemstack = abstractclientplayerentity.getEquippedStack(EquipmentSlot.CHEST);
-                if (!itemstack.contains(DataComponentTypes.GLIDER)) {
-                    EquippableComponent equippablecomponent = (EquippableComponent)itemstack.get(DataComponentTypes.EQUIPPABLE);
-                    float f = equippablecomponent != null && equippablecomponent.slot() == EquipmentSlot.CHEST ? 0.078125F : 0.0F;
-                    if (wingcosmetic != null) {
+            BackpackCosmetic backpackCosmetic = CosmeticsManager.equipped(CosmeticSlot.BACKPACKS);
+            if (backpackCosmetic != null) {
+                ItemStack equippedStack = player.getEquippedStack(EquipmentSlot.CHEST);
+                if (!equippedStack.contains(DataComponentTypes.GLIDER)) {
+                    EquippableComponent equippableComponent = (EquippableComponent)equippedStack.get(DataComponentTypes.EQUIPPABLE);
+                    float f = equippableComponent != null && equippableComponent.slot() == EquipmentSlot.CHEST ? 0.078125F : 0.0F;
+                    if (wingCosmetic != null) {
                         f = Math.max(f, 0.1375F);
                     }
 
-                    priv_cbj(backpackcosmetic.model, playerentitymodel.body, -0.3F, f, var1, var2, var3, abstractclientplayerentity);
+                    submitAttached(backpackCosmetic.model, contextModel.body, -0.3F, f, matrices, orderedRenderCommandQueue, var3, player);
                 }
             }
 
-            if (cosmetic != null && skincosmetic == null) {
-                float f1 = abstractclientplayerentity.getEquippedStack(EquipmentSlot.HEAD).isEmpty() ? 0.0F : 0.03125F;
-                priv_cbj(cosmetic.model, playerentitymodel.head, f1, 0.0F, var1, var2, var3, abstractclientplayerentity);
+            if (cosmetic != null && skinCosmetic == null) {
+                float f1 = player.getEquippedStack(EquipmentSlot.HEAD).isEmpty() ? 0.0F : 0.03125F;
+                submitAttached(cosmetic.model, contextModel.head, f1, 0.0F, matrices, orderedRenderCommandQueue, var3, player);
             }
         }
     }
 
-    public static void drawCapeOverOutlines(Matrix4f var0) {
-        RenderLayer renderlayer = renderLayer;
-        renderLayer = null;
-        if (renderlayer != null) {
-            Immediate immediate = VertexConsumerProvider.immediate(BUFFER_ALLOCATOR);
-            Matrix4fStack matrix4fstack = RenderSystem.getModelViewStack();
-            matrix4fstack.pushMatrix().mul(var0);
-            priv_tbj(flag, textureStrip, immediate.getBuffer(renderlayer), intValue);
-            immediate.draw();
-            matrix4fstack.popMatrix();
+    public static void drawCapeOverOutlines(Matrix4f matrix) {
+        RenderLayer layer2 = layer;
+        layer = null;
+        if (layer2 != null) {
+            Immediate consumers = VertexConsumerProvider.immediate(BUFFER_ALLOCATOR);
+            Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
+            modelViewStack.pushMatrix().mul(matrix);
+            emitCape(flag, strip, consumers.getBuffer(layer2), intValue);
+            consumers.draw();
+            modelViewStack.popMatrix();
         }
     }
 
-    private static void priv_jbj(CosmeticModel var0, float var1, float var2, MatrixStack var3, OrderedRenderCommandQueue var4, int var5, AbstractClientPlayerEntity var6) {
-        var3.push();
-        var3.translate(var0.offsetX, var0.offsetY + var1, var0.offsetZ + var2);
-        var3.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(var0.rotationY));
-        var3.scale(var0.scale, var0.scale, var0.scale);
-        var4.submitCustom(var3, RenderLayers.entityTranslucent(var0.texture), (var3x, var4x) -> {
-            GeoModel geomodel = var0.pose(var6);
-            if (geomodel != null) {
-                GEO_RENDERER.render(geomodel, var3x, var4x, var5, 1.0F, 1.0F, 1.0F, 1.0F, var0.strip.vScale(), var0.strip.vOffset());
+    private static void submitHeadModel(CosmeticModel model, float var1, float var2, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var5, AbstractClientPlayerEntity player) {
+        matrices.push();
+        matrices.translate(model.offsetX, model.offsetY + var1, model.offsetZ + var2);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(model.rotationY));
+        matrices.scale(model.scale, model.scale, model.scale);
+        orderedRenderCommandQueue.submitCustom(matrices, RenderLayers.entityTranslucent(model.texture), (entry, consumer) -> {
+            GeoModel model2 = model.pose(player);
+            if (model2 != null) {
+                GEO_RENDERER.render(model2, entry, consumer, var5, 1.0F, 1.0F, 1.0F, 1.0F, model.strip.vScale(), model.strip.vOffset());
             }
         });
-        var3.pop();
+        matrices.pop();
     }
 
-    private static void priv_cbj(CosmeticModel var0, ModelPart var1, float var2, float var3, MatrixStack var4, OrderedRenderCommandQueue var5, int var6, AbstractClientPlayerEntity var7) {
-        var4.push();
-        priv_hbj(var4, var1);
-        var4.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
-        priv_jbj(var0, var2, var3, var4, var5, var6, var7);
-        var4.pop();
+    private static void submitAttached(CosmeticModel model, ModelPart body, float var2, float var3, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var6, AbstractClientPlayerEntity player) {
+        matrices.push();
+        applyPartTransform(matrices, body);
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
+        submitHeadModel(model, var2, var3, matrices, orderedRenderCommandQueue, var6, player);
+        matrices.pop();
     }
 
-    private static void priv_hbj(MatrixStack var0, ModelPart var1) {
-        var0.translate(var1.originX / 16.0F, var1.originY / 16.0F, var1.originZ / 16.0F);
-        if (var1.roll != 0.0F) {
-            var0.multiply(RotationAxis.POSITIVE_Z.rotation(var1.roll));
+    private static void applyPartTransform(MatrixStack matrices, ModelPart body) {
+        matrices.translate(body.originX / 16.0F, body.originY / 16.0F, body.originZ / 16.0F);
+        if (body.roll != 0.0F) {
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotation(body.roll));
         }
 
-        if (var1.yaw != 0.0F) {
-            var0.multiply(RotationAxis.POSITIVE_Y.rotation(var1.yaw));
+        if (body.yaw != 0.0F) {
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotation(body.yaw));
         }
 
-        if (var1.pitch != 0.0F) {
-            var0.multiply(RotationAxis.POSITIVE_X.rotation(var1.pitch));
+        if (body.pitch != 0.0F) {
+            matrices.multiply(RotationAxis.POSITIVE_X.rotation(body.pitch));
         }
     }
 
-    public static boolean renderCape(MatrixStack var0, OrderedRenderCommandQueue var1, int var2, PlayerEntityRenderState var3, PlayerEntityModel var4) {
-        AbstractClientPlayerEntity abstractclientplayerentity = cosmeticOwner(var3);
-        if (abstractclientplayerentity == null) {
+    public static boolean renderCape(MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var2, PlayerEntityRenderState playerEntityRenderState, PlayerEntityModel contextModel) {
+        AbstractClientPlayerEntity player = cosmeticOwner(playerEntityRenderState);
+        if (player == null) {
             return false;
         } else {
-            CapeCosmetic capecosmetic = CosmeticsManager.equipped(CosmeticSlot.CAPES);
-            if (capecosmetic != null) {
-                return priv_bbj(
-                    var0,
-                    var1,
+            CapeCosmetic capeCosmetic = CosmeticsManager.equipped(CosmeticSlot.CAPES);
+            if (capeCosmetic != null) {
+                return submitCape(
+                    matrices,
+                    orderedRenderCommandQueue,
                     var2,
-                    var3,
-                    var4,
-                    abstractclientplayerentity,
-                    capecosmetic.layer(),
-                    capecosmetic.outlineLayer(),
-                    capecosmetic.strip,
-                    capecosmetic.shaderLayer != null
+                    playerEntityRenderState,
+                    contextModel,
+                    player,
+                    capeCosmetic.layer(),
+                    capeCosmetic.outlineLayer(),
+                    capeCosmetic.strip,
+                    capeCosmetic.shaderLayer != null
                 );
             } else {
                 Capes capes = Capes.get();
-                Identifier identifier = capes == null ? null : capes.animatedCape();
-                if (identifier == null) {
+                Identifier animatedCape = capes == null ? null : capes.animatedCape();
+                if (animatedCape == null) {
                     return false;
                 } else {
-                    RenderLayer renderlayer = RenderLayers.entityTranslucent(identifier);
-                    return priv_bbj(var0, var1, var2, var3, var4, abstractclientplayerentity, renderlayer, renderlayer, TextureStrip.STATIC, false);
+                    RenderLayer outlineLayer = RenderLayers.entityTranslucent(animatedCape);
+                    return submitCape(matrices, orderedRenderCommandQueue, var2, playerEntityRenderState, contextModel, player, outlineLayer, outlineLayer, TextureStrip.STATIC, false);
                 }
             }
         }
     }
 
-    private static void priv_tbj(boolean var0, TextureStrip var1, VertexConsumer var2, int var3) {
+    private static void emitCape(boolean var0, TextureStrip strip, VertexConsumer buffer, int var3) {
         if (var0) {
-            CAPE_MESH.emitShape(var2);
+            CAPE_MESH.emitShape(buffer);
         } else {
-            CAPE_MESH.emitTextured(var2, var3, var1);
+            CAPE_MESH.emitTextured(buffer, var3, strip);
         }
     }
 
-    private static void priv_abj(SkinCosmetic var0, Cosmetic var1, MatrixStack var2, OrderedRenderCommandQueue var3, int var4, PlayerEntityModel var5, AbstractClientPlayerEntity var6) {
-        GeoModel geomodel = var0.model();
-        if (geomodel != null) {
-            var0.pose(geomodel, SkinCosmetic.captureLimbs(var5), SKIN_POSE, var6);
-            var2.push();
-            var2.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
-            var2.translate(0.0F, -1.375F, 0.0F);
-            var3.submitCustom(
-                var2, RenderLayers.entityTranslucent(var0.texture), (var2x, var3x) -> GEO_RENDERER.render(geomodel, var2x, var3x, var4, 1.0F, 1.0F, 1.0F, 1.0F)
+    private static void submitSkin(SkinCosmetic skinCosmetic, Cosmetic cosmetic, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var4, PlayerEntityModel contextModel, AbstractClientPlayerEntity player) {
+        GeoModel model = skinCosmetic.model();
+        if (model != null) {
+            skinCosmetic.pose(model, SkinCosmetic.captureLimbs(contextModel), SKIN_POSE, player);
+            matrices.push();
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
+            matrices.translate(0.0F, -1.375F, 0.0F);
+            orderedRenderCommandQueue.submitCustom(
+                matrices, RenderLayers.entityTranslucent(skinCosmetic.texture), (entry, consumer) -> GEO_RENDERER.render(model, entry, consumer, var4, 1.0F, 1.0F, 1.0F, 1.0F)
             );
-            HeadFit headfit = var0.headFit();
-            if (var1 != null && headfit != null) {
-                GEO_RENDERER.applyBoneChain(var2, var0.headBone());
-                var2.translate(headfit.centerX(), headfit.topY(), headfit.centerZ());
-                var2.scale(headfit.scale(), headfit.scale(), headfit.scale());
-                priv_jbj(var1.model, -0.5F, 0.0F, var2, var3, var4, var6);
+            HeadFit headFit = skinCosmetic.headFit();
+            if (cosmetic != null && headFit != null) {
+                GEO_RENDERER.applyBoneChain(matrices, skinCosmetic.headBone());
+                matrices.translate(headFit.centerX(), headFit.topY(), headFit.centerZ());
+                matrices.scale(headFit.scale(), headFit.scale(), headFit.scale());
+                submitHeadModel(cosmetic.model, -0.5F, 0.0F, matrices, orderedRenderCommandQueue, var4, player);
             }
 
-            var2.pop();
+            matrices.pop();
         }
     }
 
-    private static boolean priv_bbj(
-        MatrixStack var0,
-        OrderedRenderCommandQueue var1,
+    private static boolean submitCape(
+        MatrixStack matrices,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int var2,
-        PlayerEntityRenderState var3,
-        PlayerEntityModel var4,
-        AbstractClientPlayerEntity var5,
-        RenderLayer var6,
-        RenderLayer var7,
-        TextureStrip var8,
+        PlayerEntityRenderState playerEntityRenderState,
+        PlayerEntityModel contextModel,
+        AbstractClientPlayerEntity player,
+        RenderLayer layer2,
+        RenderLayer outlineLayer,
+        TextureStrip strip2,
         boolean var9
     ) {
-        ItemStack itemstack = var5.getEquippedStack(EquipmentSlot.CHEST);
-        if (itemstack.contains(DataComponentTypes.GLIDER)) {
+        ItemStack equippedStack = player.getEquippedStack(EquipmentSlot.CHEST);
+        if (equippedStack.contains(DataComponentTypes.GLIDER)) {
             return false;
         } else {
-            CapeSimulation capesimulation = CosmeticsManager.capePhysics().simulation();
-            float f = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false);
-            boolean flagx = var5.isSubmergedInWater();
-            var0.push();
-            var4.getRootPart().applyTransform(var0);
-            var4.body.applyTransform(var0);
-            if (!itemstack.isEmpty()) {
-                var0.translate(0.0F, 0.0F, 0.1F);
+            CapeSimulation simulation = CosmeticsManager.capePhysics().simulation();
+            float tickProgress = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false);
+            boolean isSubmergedInWater = player.isSubmergedInWater();
+            matrices.push();
+            contextModel.getRootPart().applyTransform(matrices);
+            contextModel.body.applyTransform(matrices);
+            if (!equippedStack.isEmpty()) {
+                matrices.translate(0.0F, 0.0F, 0.1F);
             }
 
-            int i = var3.outlineColor;
-            var1.submitCustom(var0, var6, (var9xx, var10x) -> {
-                CAPE_MESH.buildSegments(var9xx.getPositionMatrix(), capesimulation, f, flagx);
-                priv_tbj(var9, var8, var10x, var2);
-                if (i != 0) {
-                    OutlineVertexConsumerProvider outlinevertexconsumerprovider = MinecraftClient.getInstance().getBufferBuilders().getOutlineVertexConsumers();
-                    outlinevertexconsumerprovider.setColor(i);
-                    CAPE_MESH.emitTextured(outlinevertexconsumerprovider.getBuffer(var7), var2, var8);
-                    renderLayer = var6;
-                    textureStrip = var8;
+            int outlineColor = playerEntityRenderState.outlineColor;
+            orderedRenderCommandQueue.submitCustom(matrices, layer2, (entry, buffer) -> {
+                CAPE_MESH.buildSegments(entry.getPositionMatrix(), simulation, tickProgress, isSubmergedInWater);
+                emitCape(var9, strip2, buffer, var2);
+                if (outlineColor != 0) {
+                    OutlineVertexConsumerProvider outlineVertexConsumers = MinecraftClient.getInstance().getBufferBuilders().getOutlineVertexConsumers();
+                    outlineVertexConsumers.setColor(outlineColor);
+                    CAPE_MESH.emitTextured(outlineVertexConsumers.getBuffer(outlineLayer), var2, strip2);
+                    layer = layer2;
+                    strip = strip2;
                     flag = var9;
                     intValue = var2;
                 }
             });
-            var0.pop();
+            matrices.pop();
             return true;
         }
     }

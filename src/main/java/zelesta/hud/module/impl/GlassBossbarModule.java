@@ -36,55 +36,55 @@ public final class GlassBossbarModule extends HudModule {
         return 58421;
     }
 
-    public void render(DrawContext var1, Collection<ClientBossBar> var2) {
-        if (!var2.isEmpty()) {
-            boolean flag = PieceStyle.isLiquidGlass();
-            GlassMaterial glassmaterial = null;
-            if (!flag) {
+    public void render(DrawContext context, Collection<ClientBossBar> collection) {
+        if (!collection.isEmpty()) {
+            boolean isLiquidGlass = PieceStyle.isLiquidGlass();
+            GlassMaterial glass = null;
+            if (!isLiquidGlass) {
                 Backdrop.handleEvents();
-                glassmaterial = Paint.glass().copy();
-                glassmaterial.tint = Gradient.solid(-1810886636);
+                glass = Paint.glass().copy();
+                glass.tint = Gradient.solid(-1810886636);
             }
 
-            float f = (float)var1.getScaledWindowWidth() / 2.0F;
-            float f1 = 6.0F;
+            float halfScaledWindowWidth = (float)context.getScaledWindowWidth() / 2.0F;
+            float y = 6.0F;
             if (HudModules.island() != null) {
-                f1 = Math.max(f1, HudModules.island().reservedTop((float)var1.getScaledWindowWidth()) + 5.0F);
+                y = Math.max(y, HudModules.island().reservedTop((float)context.getScaledWindowWidth()) + 5.0F);
             }
 
-            for (ClientBossBar clientbossbar : var2) {
-                float f2 = f - 91.0F;
-                float f3 = f2 - 6.0F;
-                float f4 = 194.0F;
-                float f5 = 22.0F;
-                if (flag) {
-                    GaussianBlur.request(var1, f3, f1, f4, f5, Corners.round(8.0F));
+            for (ClientBossBar clientBossBar : collection) {
+                float x = halfScaledWindowWidth - 91.0F;
+                float x2 = x - 6.0F;
+                float width = 194.0F;
+                float height = 22.0F;
+                if (isLiquidGlass) {
+                    GaussianBlur.request(context, x2, y, width, height, Corners.round(8.0F));
                 } else {
                     Corners corners = Corners.themed(10.0F);
-                    HudDraw.shadow(var1, f3, f1 + 2.0F, f4, f5, corners, new Shadow(1073741824, 8.0F, 0.0F, 0.0F, 2.0F), 1.0F);
-                    ShapeBatch.renderPreparedDraws(var1, f3, f1, f4, f5, corners, glassmaterial, 1.0F);
+                    HudDraw.shadow(context, x2, y + 2.0F, width, height, corners, new Shadow(1073741824, 8.0F, 0.0F, 0.0F, 2.0F), 1.0F);
+                    ShapeBatch.renderPreparedDraws(context, x2, y, width, height, corners, glass, 1.0F);
                 }
 
-                Text text = clientbossbar.getName();
-                PieceStyle.styledText(var1, text, f - PieceStyle.styledText(null, text, 0.0F, 0.0F, 10.5F, -1) / 2.0F, f1 + 7.5F, 10.5F, -1);
-                float f6 = f1 + 14.0F;
-                float f7 = 3.5F;
-                int i = priv_gx(clientbossbar.getColor());
-                HudDraw.fill(var1, f2, f6, 182.0F, f7, Corners.round(f7 / 2.0F), 822083583, 822083583, 822083583, 822083583, 1.0F);
-                float f8 = 182.0F * Math.clamp(clientbossbar.getPercent(), 0.0F, 1.0F);
+                Text name = clientBossBar.getName();
+                PieceStyle.styledText(context, name, halfScaledWindowWidth - PieceStyle.styledText(null, name, 0.0F, 0.0F, 10.5F, -1) / 2.0F, y + 7.5F, 10.5F, -1);
+                float y2 = y + 14.0F;
+                float height2 = 3.5F;
+                int from = barColor(clientBossBar.getColor());
+                HudDraw.fill(context, x, y2, 182.0F, height2, Corners.round(height2 / 2.0F), 822083583, 822083583, 822083583, 822083583, 1.0F);
+                float f8 = 182.0F * Math.clamp(clientBossBar.getPercent(), 0.0F, 1.0F);
                 if (f8 > 0.5F) {
                     HudDraw.fill(
-                        var1,
-                        f2,
-                        f6,
-                        Math.max(f8, f7),
-                        f7,
-                        Corners.round(f7 / 2.0F),
-                        Gradient.linear(0.0F, HudColors.lerp(i, -16777216, 0.15F), HudColors.lerp(i, -1, 0.25F)),
+                        context,
+                        x,
+                        y2,
+                        Math.max(f8, height2),
+                        height2,
+                        Corners.round(height2 / 2.0F),
+                        Gradient.linear(0.0F, HudColors.lerp(from, -16777216, 0.15F), HudColors.lerp(from, -1, 0.25F)),
                         1.0F
                     );
                 }
-                byte b0 = switch (clientbossbar.getStyle()) {
+                byte b0 = switch (clientBossBar.getStyle()) {
                     case NOTCHED_6 -> 6;
                     case NOTCHED_10 -> 10;
                     case NOTCHED_12 -> 12;
@@ -93,20 +93,20 @@ public final class GlassBossbarModule extends HudModule {
                 };
 
                 for (int j = 1; j < b0; j++) {
-                    float f9 = f2 + 182.0F * (float)j / (float)b0;
-                    HudDraw.fill(var1, f9 - 0.4F, f6 - 0.5F, 0.8F, f7 + 1.0F, Corners.NONE, -1879048192, -1879048192, -1879048192, -1879048192, 1.0F);
+                    float f9 = x + 182.0F * (float)j / (float)b0;
+                    HudDraw.fill(context, f9 - 0.4F, y2 - 0.5F, 0.8F, height2 + 1.0F, Corners.NONE, -1879048192, -1879048192, -1879048192, -1879048192, 1.0F);
                 }
 
-                f1 += f5 + 4.0F;
-                if (f1 >= (float)var1.getScaledWindowHeight() / 3.0F) {
+                y += height + 4.0F;
+                if (y >= (float)context.getScaledWindowHeight() / 3.0F) {
                     break;
                 }
             }
         }
     }
 
-    private static int priv_gx(Color var0) {
-        return switch (var0) {
+    private static int barColor(Color color) {
+        return switch (color) {
             case PINK -> -36939;
             case BLUE -> -16087809;
             case RED -> Paint.danger;

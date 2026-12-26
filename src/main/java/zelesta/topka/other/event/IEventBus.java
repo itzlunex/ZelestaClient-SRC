@@ -5,23 +5,23 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface IEventBus {
-    void registerLambdaFactory(String var1, LambdaListener.Factory var2);
+    void registerLambdaFactory(String text, LambdaListener.Factory factory);
 
-    boolean isListening(Class<?> var1);
+    boolean isListening(Class<?> type);
 
     <T> T post(T var1);
 
     <T extends Cancellable> T post(T var1);
 
-    void subscribe(Object var1);
+    void subscribe(Object object);
 
-    void subscribe(Class<?> var1);
+    void subscribe(Class<?> type);
 
-    void subscribe(IListener var1);
+    void subscribe(IListener iListener);
 
-    void unsubscribe(Object var1);
+    void unsubscribe(Object object);
 
-    void unsubscribe(Class<?> var1);
+    void unsubscribe(Class<?> type);
 
-    void unsubscribe(IListener var1);
+    void unsubscribe(IListener iListener);
 }

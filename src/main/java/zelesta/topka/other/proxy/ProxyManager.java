@@ -35,21 +35,21 @@ public class ProxyManager {
     private final AtomicInteger atomicInteger = new AtomicInteger();
     private String text = "";
 
-    public void remove(Proxy var1) {
-        if (this.proxies.remove(var1)) {
-            if (var1.key().equals(this.text)) {
+    public void remove(Proxy proxy) {
+        if (this.proxies.remove(proxy)) {
+            if (proxy.key().equals(this.text)) {
                 this.text = "";
             }
 
-            this.priv_bol();
+            this.save();
         }
     }
 
-    public void test(Proxy var1) {
-        if (var1.getStatus() != Proxy.Status.CHECKING) {
+    public void test(Proxy proxy) {
+        if (proxy.getStatus() != Proxy.Status.CHECKING) {
             this.executorService.execute(() -> {
-                this.priv_yok(var1);
-                this.priv_bol();
+                this.testProxy(proxy);
+                this.save();
             });
         }
     }
@@ -60,28 +60,28 @@ public class ProxyManager {
         } else {
             this.proxies.clear();
             this.text = "";
-            this.priv_bol();
+            this.save();
             return true;
         }
     }
 
-    public boolean add(Proxy var1) {
-        if (var1 != null && !this.priv_bbok(var1)) {
-            this.proxies.add(0, var1);
-            this.priv_aol();
-            this.priv_bol();
+    public boolean add(Proxy proxy) {
+        if (proxy != null && !this.containsEndpoint(proxy)) {
+            this.proxies.add(0, proxy);
+            this.sortProxies();
+            this.save();
             return true;
         } else {
             return false;
         }
     }
 
-    public int[] addAll(List<Proxy> var1) {
+    public int[] addAll(List<Proxy> list) {
         int i = 0;
         int j = 0;
 
-        for (Proxy proxy : var1) {
-            if (this.priv_bbok(proxy)) {
+        for (Proxy proxy : list) {
+            if (this.containsEndpoint(proxy)) {
                 j++;
             } else {
                 this.proxies.add(0, proxy);
@@ -90,15 +90,15 @@ public class ProxyManager {
         }
 
         if (i > 0) {
-            this.priv_aol();
-            this.priv_bol();
+            this.sortProxies();
+            this.save();
         }
 
         return new int[]{i, j};
     }
 
     public void init() {
-        this.priv_tol();
+        this.load();
     }
 
     public List<Proxy> proxies() {
@@ -111,20 +111,20 @@ public class ProxyManager {
 
     public void testAll() {
         if (this.atomicInteger.get() <= 0) {
-            ArrayList<Proxy> arraylist = new ArrayList<>(this.proxies);
-            if (!arraylist.isEmpty()) {
-                this.atomicInteger.set(arraylist.size());
+            ArrayList<Proxy> list = new ArrayList<>(this.proxies);
+            if (!list.isEmpty()) {
+                this.atomicInteger.set(list.size());
 
-                for (Proxy proxy : arraylist) {
+                for (Proxy proxy : list) {
                     if (proxy.getStatus() == Proxy.Status.CHECKING) {
                         this.atomicInteger.decrementAndGet();
                     } else {
                         this.executorService.execute(() -> {
                             try {
-                                this.priv_yok(proxy);
+                                this.testProxy(proxy);
                             } finally {
                                 if (this.atomicInteger.decrementAndGet() == 0) {
-                                    this.priv_bol();
+                                    this.save();
                                 }
                             }
                         });
@@ -134,21 +134,21 @@ public class ProxyManager {
         }
     }
 
-    private void priv_aol() {
-        this.proxies.sort((var0, var1) -> Boolean.compare(var1.isFavorite(), var0.isFavorite()));
+    private void sortProxies() {
+        this.proxies.sort((proxy, proxy2) -> Boolean.compare(proxy2.isFavorite(), proxy.isFavorite()));
     }
 
-    private Proxy priv_col(JsonElement var1) {
-        if (var1 != null && var1.isJsonObject()) {
-            JsonObject jsonobject = var1.getAsJsonObject();
-            String s = priv_jol(jsonobject, "host");
-            int i = priv_hol(jsonobject, "port");
-            if (!s.isEmpty() && i >= 1 && i <= 65535) {
-                Proxy proxy = new Proxy(priv_dol(priv_jol(jsonobject, "type")), s, i, priv_jol(jsonobject, "user"), priv_jol(jsonobject, "pass"));
-                proxy.setFavorite(priv_kol(jsonobject, "favorite"));
-                proxy.setStatus(priv_qol(priv_jol(jsonobject, "status")));
-                proxy.setPing(priv_hol(jsonobject, "ping"));
-                return proxy;
+    private Proxy parseProxy(JsonElement proxy) {
+        if (proxy != null && proxy.isJsonObject()) {
+            JsonObject proxy2 = proxy.getAsJsonObject();
+            String host = stringOrEmpty(proxy2, "host");
+            int port = intOrZero(proxy2, "port");
+            if (!host.isEmpty() && port >= 1 && port <= 65535) {
+                Proxy proxy3 = new Proxy(parseType(stringOrEmpty(proxy2, "type")), host, port, stringOrEmpty(proxy2, "user"), stringOrEmpty(proxy2, "pass"));
+                proxy3.setFavorite(booleanOrFalse(proxy2, "favorite"));
+                proxy3.setStatus(parseStatus(stringOrEmpty(proxy2, "status")));
+                proxy3.setPing(intOrZero(proxy2, "ping"));
+                return proxy3;
             } else {
                 return null;
             }
@@ -157,70 +157,70 @@ public class ProxyManager {
         }
     }
 
-    private synchronized void priv_bol() {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("active", this.text);
-        JsonArray jsonarray = new JsonArray();
+    private synchronized void save() {
+        JsonObject json = new JsonObject();
+        json.addProperty("active", this.text);
+        JsonArray proxies = new JsonArray();
 
         for (Proxy proxy : this.proxies) {
-            JsonObject jsonobject1 = new JsonObject();
-            jsonobject1.addProperty("type", proxy.getType().name());
-            jsonobject1.addProperty("host", proxy.getHost());
-            jsonobject1.addProperty("port", proxy.getPort());
-            jsonobject1.addProperty("user", proxy.getUser());
-            jsonobject1.addProperty("pass", proxy.getPass());
-            jsonobject1.addProperty("favorite", proxy.isFavorite());
-            jsonobject1.addProperty("status", proxy.getStatus().name());
-            jsonobject1.addProperty("ping", proxy.getPing());
-            jsonarray.add(jsonobject1);
+            JsonObject json2 = new JsonObject();
+            json2.addProperty("type", proxy.getType().name());
+            json2.addProperty("host", proxy.getHost());
+            json2.addProperty("port", proxy.getPort());
+            json2.addProperty("user", proxy.getUser());
+            json2.addProperty("pass", proxy.getPass());
+            json2.addProperty("favorite", proxy.isFavorite());
+            json2.addProperty("status", proxy.getStatus().name());
+            json2.addProperty("ping", proxy.getPing());
+            proxies.add(json2);
         }
 
-        jsonobject.add("proxies", jsonarray);
+        json.add("proxies", proxies);
 
         try {
             Files.createDirectories(PATH.getParent());
-            Files.writeString(PATH, GSON.toJson(jsonobject), StandardCharsets.UTF_8);
-        } catch (IOException var6) {
-            var6.printStackTrace();
+            Files.writeString(PATH, GSON.toJson(json), StandardCharsets.UTF_8);
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
         }
     }
 
-    private static int priv_hol(JsonObject var0, String var1) {
-        return var0.has(var1) && var0.get(var1).isJsonPrimitive() ? var0.get(var1).getAsInt() : 0;
+    private static int intOrZero(JsonObject proxy, String text) {
+        return proxy.has(text) && proxy.get(text).isJsonPrimitive() ? proxy.get(text).getAsInt() : 0;
     }
 
-    private static boolean priv_kol(JsonObject var0, String var1) {
-        return var0.has(var1) && var0.get(var1).isJsonPrimitive() && var0.get(var1).getAsBoolean();
+    private static boolean booleanOrFalse(JsonObject proxy, String text) {
+        return proxy.has(text) && proxy.get(text).isJsonPrimitive() && proxy.get(text).getAsBoolean();
     }
 
-    private static String priv_jol(JsonObject var0, String var1) {
-        return var0.has(var1) && var0.get(var1).isJsonPrimitive() ? var0.get(var1).getAsString() : "";
+    private static String stringOrEmpty(JsonObject proxy, String text) {
+        return proxy.has(text) && proxy.get(text).isJsonPrimitive() ? proxy.get(text).getAsString() : "";
     }
 
-    private static boolean priv_aaok(Socket var0) throws IOException {
-        var0.setSoTimeout(6000);
-        OutputStream outputstream = var0.getOutputStream();
-        InputStream inputstream = var0.getInputStream();
-        outputstream.write(new byte[]{5, 2, 0, 2});
-        outputstream.flush();
-        int i = inputstream.read();
-        int j = inputstream.read();
+    private static boolean testHandshake(Socket socket) throws IOException {
+        socket.setSoTimeout(6000);
+        OutputStream outputStream = socket.getOutputStream();
+        InputStream inputStream = socket.getInputStream();
+        outputStream.write(new byte[]{5, 2, 0, 2});
+        outputStream.flush();
+        int i = inputStream.read();
+        int j = inputStream.read();
         return i == 5 && (j == 0 || j == 2);
     }
 
-    private static Proxy.Type priv_dol(String var0) {
+    private static Proxy.Type parseType(String name) {
         try {
-            return Proxy.Type.valueOf(var0);
-        } catch (IllegalArgumentException var2) {
+            return Proxy.Type.valueOf(name);
+        } catch (IllegalArgumentException illegalArgumentException) {
             return Proxy.Type.SOCKS5;
         }
     }
 
-    private boolean priv_bbok(Proxy var1) {
-        return this.proxies.stream().anyMatch(var1xx -> var1xx.sameEndpoint(var1));
+    private boolean containsEndpoint(Proxy proxy) {
+        return this.proxies.stream().anyMatch(proxy2 -> proxy2.sameEndpoint(proxy));
     }
 
-    private synchronized void priv_tol() {
+    private synchronized void load() {
         if (Files.exists(PATH)) {
             try {
                 String s = Files.readString(PATH, StandardCharsets.UTF_8);
@@ -228,81 +228,81 @@ public class ProxyManager {
                     return;
                 }
 
-                JsonObject jsonobject = JsonParser.parseString(s).getAsJsonObject();
-                this.text = jsonobject.has("active") && !jsonobject.get("active").isJsonNull() ? jsonobject.get("active").getAsString() : "";
-                ArrayList arraylist = new ArrayList();
-                if (jsonobject.has("proxies") && jsonobject.get("proxies").isJsonArray()) {
-                    for (JsonElement jsonelement : jsonobject.getAsJsonArray("proxies")) {
-                        Proxy proxy = this.priv_col(jsonelement);
-                        if (proxy != null) {
-                            arraylist.add(proxy);
+                JsonObject json = JsonParser.parseString(s).getAsJsonObject();
+                this.text = json.has("active") && !json.get("active").isJsonNull() ? json.get("active").getAsString() : "";
+                ArrayList list = new ArrayList();
+                if (json.has("proxies") && json.get("proxies").isJsonArray()) {
+                    for (JsonElement proxy : json.getAsJsonArray("proxies")) {
+                        Proxy proxy2 = this.parseProxy(proxy);
+                        if (proxy2 != null) {
+                            list.add(proxy2);
                         }
                     }
                 }
 
                 this.proxies.clear();
-                this.proxies.addAll(arraylist);
-            } catch (IOException | RuntimeException var7) {
-                var7.printStackTrace();
+                this.proxies.addAll(list);
+            } catch (IOException | RuntimeException exception) {
+                exception.printStackTrace();
             }
         }
     }
 
-    private void priv_yok(Proxy var1) {
-        var1.setStatus(Proxy.Status.CHECKING);
-        long i = System.currentTimeMillis();
+    private void testProxy(Proxy proxy) {
+        proxy.setStatus(Proxy.Status.CHECKING);
+        long now = System.currentTimeMillis();
 
         boolean flag;
         try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(var1.getHost(), var1.getPort()), 6000);
-            flag = var1.getType() != Proxy.Type.SOCKS5 || priv_aaok(socket);
-        } catch (IOException var10) {
+            socket.connect(new InetSocketAddress(proxy.getHost(), proxy.getPort()), 6000);
+            flag = proxy.getType() != Proxy.Type.SOCKS5 || testHandshake(socket);
+        } catch (IOException ioException) {
             flag = false;
         }
 
-        var1.setPing((int)(System.currentTimeMillis() - i));
-        var1.setStatus(flag ? Proxy.Status.OK : Proxy.Status.FAIL);
+        proxy.setPing((int)(System.currentTimeMillis() - now));
+        proxy.setStatus(flag ? Proxy.Status.OK : Proxy.Status.FAIL);
     }
 
-    private static Proxy.Status priv_qol(String var0) {
+    private static Proxy.Status parseStatus(String name) {
         try {
-            return Proxy.Status.valueOf(var0);
-        } catch (IllegalArgumentException var2) {
+            return Proxy.Status.valueOf(name);
+        } catch (IllegalArgumentException illegalArgumentException) {
             return Proxy.Status.UNKNOWN;
         }
     }
 
     public int countOnline() {
-        return (int)this.proxies.stream().filter(var0 -> var0.getStatus() == Proxy.Status.OK).count();
+        return (int)this.proxies.stream().filter(proxy -> proxy.getStatus() == Proxy.Status.OK).count();
     }
 
-    public void toggleFavorite(Proxy var1) {
-        var1.setFavorite(!var1.isFavorite());
-        this.priv_aol();
-        this.priv_bol();
+    public void toggleFavorite(Proxy proxy) {
+        proxy.setFavorite(!proxy.isFavorite());
+        this.sortProxies();
+        this.save();
     }
 
-    public void toggleActive(Proxy var1) {
-        this.text = var1.key().equals(this.text) ? "" : var1.key();
-        this.priv_bol();
+    public void toggleActive(Proxy proxy) {
+        this.text = proxy.key().equals(this.text) ? "" : proxy.key();
+        this.save();
     }
 
     public int removeFailed() {
-        int i = this.proxies.size();
-        this.proxies.removeIf(var0 -> !var0.isFavorite() && var0.getStatus() == Proxy.Status.FAIL);
-        int j = i - this.proxies.size();
-        if (j > 0) {
+        int proxyCount = this.proxies.size();
+        this.proxies.removeIf(proxy -> !proxy.isFavorite() && proxy.getStatus() == Proxy.Status.FAIL);
+        int deltaProxyCount = proxyCount - this.proxies.size();
+        if (deltaProxyCount > 0) {
             if (this.getActive() == null) {
                 this.text = "";
             }
 
-            this.priv_bol();
+            this.save();
         }
 
-        return j;
+        return deltaProxyCount;
     }
 
     public Proxy getActive() {
-        return this.proxies.stream().filter(var1 -> var1.key().equals(this.text)).findFirst().orElse(null);
+        return this.proxies.stream().filter(proxy -> proxy.key().equals(this.text)).findFirst().orElse(null);
     }
 }

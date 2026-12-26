@@ -15,12 +15,12 @@ public class RenderEvent extends Event {
     private final Matrix4f projectionMatrix;
     private final float tickDelta;
 
-    public RenderEvent(MatrixStack var1, Matrix4f var2, float var3) {
-        this.matrixStack = var1;
-        this.matrix4f = new Matrix4f(var1.peek().getPositionMatrix());
-        this.matrix3f = new Matrix3f(var1.peek().getNormalMatrix());
-        this.projectionMatrix = var2;
-        this.tickDelta = var3;
+    public RenderEvent(MatrixStack matrixStack, Matrix4f projectionMatrix, float tickDelta) {
+        this.matrixStack = matrixStack;
+        this.matrix4f = new Matrix4f(matrixStack.peek().getPositionMatrix());
+        this.matrix3f = new Matrix3f(matrixStack.peek().getNormalMatrix());
+        this.projectionMatrix = projectionMatrix;
+        this.tickDelta = tickDelta;
     }
 
     public MatrixStack getMatrixStack() {

@@ -33,10 +33,10 @@ public abstract class KeyboardInputMixin extends Input {
             target = "(ZZZZZZZ)Lnet/minecraft/util/PlayerInput;"
         )}
     )
-    private PlayerInput tickHook(PlayerInput var1) {
-        InputEvent inputevent = new InputEvent(var1);
-        inputevent.hook();
-        return inputevent.getInput();
+    private PlayerInput tickHook(PlayerInput input) {
+        InputEvent inputEvent = new InputEvent(input);
+        inputEvent.hook();
+        return inputEvent.getInput();
     }
 
     @Unique
@@ -58,27 +58,27 @@ public abstract class KeyboardInputMixin extends Input {
         )},
         cancellable = true
     )
-    public void injectInputEvent(CallbackInfo var1) {
-        MoveInputEvent moveinputevent = new MoveInputEvent(
+    public void injectInputEvent(CallbackInfo ci) {
+        MoveInputEvent moveInputEvent = new MoveInputEvent(
             this.playerInput,
             this.abobaGetMovementMultiplier(this.playerInput.forward(), this.playerInput.backward()),
             this.abobaGetMovementMultiplier(this.playerInput.left(), this.playerInput.right())
         );
-        moveinputevent.hook();
-        if (!moveinputevent.isCancelled()) {
-            float f = moveinputevent.getForward();
-            float f1 = moveinputevent.getStrafe();
-            this.movementVector = new Vec2f(f1, f).normalize();
+        moveInputEvent.hook();
+        if (!moveInputEvent.isCancelled()) {
+            float forward = moveInputEvent.getForward();
+            float strafe = moveInputEvent.getStrafe();
+            this.movementVector = new Vec2f(strafe, forward).normalize();
             this.playerInput = new PlayerInput(
-                f > 0.0F,
-                f < 0.0F,
-                f1 > 0.0F,
-                f1 < 0.0F,
-                moveinputevent.getInput().jump(),
-                moveinputevent.getInput().sneak(),
-                moveinputevent.getInput().sprint()
+                forward > 0.0F,
+                forward < 0.0F,
+                strafe > 0.0F,
+                strafe < 0.0F,
+                moveInputEvent.getInput().jump(),
+                moveInputEvent.getInput().sneak(),
+                moveInputEvent.getInput().sprint()
             );
-            var1.cancel();
+            ci.cancel();
         }
     }
 }

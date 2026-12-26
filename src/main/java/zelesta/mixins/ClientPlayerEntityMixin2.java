@@ -18,9 +18,9 @@ public abstract class ClientPlayerEntityMixin2 {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$cars_driveHeading(Vec2f var1, CallbackInfoReturnable<Vec2f> var2) {
+    private void zelesta$cars_driveHeading(Vec2f vec2f, CallbackInfoReturnable<Vec2f> cir) {
         if (CarController.driving()) {
-            var2.setReturnValue(CarController.drivingInput((Vec2f)var2.getReturnValue()));
+            cir.setReturnValue(CarController.drivingInput((Vec2f)cir.getReturnValue()));
         }
     }
 }

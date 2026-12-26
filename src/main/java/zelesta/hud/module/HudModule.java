@@ -23,7 +23,7 @@ public abstract class HudModule {
     private final List<HudSetting<?>> list = new ArrayList<>();
     private final HudKeySetting key;
     private final Map<String, Integer> map = new HashMap<>();
-    private String text2 = "";
+    private String section = "";
     private boolean state;
     private boolean favorite;
 
@@ -31,27 +31,27 @@ public abstract class HudModule {
         this.onRegistered();
     }
 
-    public HudModule(String var1, Category var2, boolean var3) {
-        this(var1, var2, var3, -1);
+    public HudModule(String text, Category hud, boolean enabledByDefault) {
+        this(text, hud, enabledByDefault, -1);
     }
 
-    public HudModule(String var1, Category var2, boolean var3, int var4) {
-        this.text = var1;
-        this.category = var2;
-        this.enabledByDefault = var3;
-        this.key = new HudKeySetting("key", var4);
+    public HudModule(String text, Category category, boolean enabledByDefault, int defaultValue) {
+        this.text = text;
+        this.category = category;
+        this.enabledByDefault = enabledByDefault;
+        this.key = new HudKeySetting("key", defaultValue);
         this.key.attach(this);
     }
 
     public String name() {
-        String s1 = this.text;
-        String s = "zelesta.module." + s1;
+        String text = this.text;
+        String s = "zelesta.module." + text;
         return I18n.hasTranslation(s) ? I18n.translate(s, new Object[0]) : humanize(this.text);
     }
 
     public final <S extends HudSetting<?>> S add(S var1) {
         var1.attach(this);
-        var1.setSection(this.text2);
+        var1.setSection(this.section);
         this.list.add(var1);
         return var1;
     }
@@ -68,10 +68,10 @@ public abstract class HudModule {
         return this.key;
     }
 
-    public final void setState(boolean var1) {
-        if (!this.isAlwaysOn() && this.state != var1) {
-            this.state = var1;
-            if (var1) {
+    public final void setState(boolean state) {
+        if (!this.isAlwaysOn() && this.state != state) {
+            this.state = state;
+            if (state) {
                 this.onEnable();
             } else {
                 this.onDisable();
@@ -82,8 +82,8 @@ public abstract class HudModule {
     }
 
     public String description() {
-        String s1 = this.text;
-        String s = "zelesta.module." + s1 + ".description";
+        String text = this.text;
+        String s = "zelesta.module." + text + ".description";
         return I18n.hasTranslation(s) ? I18n.translate(s, new Object[0]) : "";
     }
 
@@ -91,29 +91,29 @@ public abstract class HudModule {
         return this.category;
     }
 
-    public final void section(String var1) {
-        this.text2 = var1;
+    public final void section(String section) {
+        this.section = section;
     }
 
-    public final void section(String var1, int var2) {
-        this.section(var1);
-        this.map.put(var1, var2);
+    public final void section(String section, int var2) {
+        this.section(section);
+        this.map.put(section, var2);
     }
 
     public int icon() {
         return 57684;
     }
 
-    public final int sectionIcon(String var1) {
-        return this.map.getOrDefault(var1, 0);
+    public final int sectionIcon(String text) {
+        return this.map.getOrDefault(text, 0);
     }
 
     public void onRegistered() {
     }
 
     public void resetSettings() {
-        for (HudSetting hudsetting : this.list) {
-            hudsetting.clearCurrent();
+        for (HudSetting hudSetting : this.list) {
+            hudSetting.clearCurrent();
         }
 
         this.key.clearCurrent();
@@ -128,9 +128,9 @@ public abstract class HudModule {
         this.toggle();
     }
 
-    public static String humanize(String var0) {
-        if (var0 != null && !var0.isEmpty()) {
-            String s = var0.replace('_', ' ');
+    public static String humanize(String text) {
+        if (text != null && !text.isEmpty()) {
+            String s = text.replace('_', ' ');
             return Character.toUpperCase(s.charAt(0)) + s.substring(1);
         } else {
             return "";
@@ -144,7 +144,7 @@ public abstract class HudModule {
         return !this.isAlwaysOn();
     }
 
-    public void onHud(DrawContext var1, RenderTickCounter var2) {
+    public void onHud(DrawContext penalizedPathLength, RenderTickCounter renderTickCounter) {
     }
 
     public void onTick() {
@@ -154,9 +154,9 @@ public abstract class HudModule {
         return Collections.unmodifiableList(this.list);
     }
 
-    public final void setFavorite(boolean var1) {
-        if (this.favorite != var1) {
-            this.favorite = var1;
+    public final void setFavorite(boolean favorite) {
+        if (this.favorite != favorite) {
+            this.favorite = favorite;
             ConfigStorage.markDirty();
         }
     }

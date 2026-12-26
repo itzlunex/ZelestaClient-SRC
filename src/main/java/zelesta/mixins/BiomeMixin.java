@@ -16,8 +16,8 @@ import zelesta.topka.features.module.impl.render.Ambience;
 @Mixin({Biome.class})
 public class BiomeMixin {
     private static boolean isClientThread() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        return minecraftclient != null && minecraftclient.isOnThread();
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client != null && client.isOnThread();
     }
 
     @Inject(
@@ -25,11 +25,11 @@ public class BiomeMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void forceSnow(BlockPos var1, int var2, CallbackInfoReturnable<Precipitation> var3) {
+    private void forceSnow(BlockPos pos, int var2, CallbackInfoReturnable<Precipitation> cir) {
         if (isClientThread()) {
             Ambience ambience = Ambience.get();
             if (ambience != null && ambience.isEnabled() && ambience.weather.is("Snow")) {
-                var3.setReturnValue(Precipitation.SNOW);
+                cir.setReturnValue(Precipitation.SNOW);
             }
         }
     }
@@ -39,11 +39,11 @@ public class BiomeMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void forcePrecipitation(CallbackInfoReturnable<Boolean> var1) {
+    private void forcePrecipitation(CallbackInfoReturnable<Boolean> cir) {
         if (isClientThread()) {
             Ambience ambience = Ambience.get();
             if (ambience != null && ambience.isEnabled() && (ambience.weather.is("Rain") || ambience.weather.is("Snow") || ambience.weather.is("Thunder"))) {
-                var1.setReturnValue(true);
+                cir.setReturnValue(true);
             }
         }
     }

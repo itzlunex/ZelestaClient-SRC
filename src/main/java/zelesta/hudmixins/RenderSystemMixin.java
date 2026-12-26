@@ -20,7 +20,7 @@ public abstract class RenderSystemMixin {
         method = {"flipFrame"},
         at = {@At("HEAD")}
     )
-    private static void minee$bindWindow(Window var0, @Nullable TracyFrameCapturer var1, CallbackInfo var2) {
+    private static void minee$bindWindow(Window window, @Nullable TracyFrameCapturer tracyFrameCapturer, CallbackInfo ci) {
         GlStateManager._glBindFramebuffer(36160, 0);
     }
 
@@ -28,7 +28,7 @@ public abstract class RenderSystemMixin {
         method = {"flipFrame"},
         at = {@At("TAIL")}
     )
-    private static void minee$endFrame(Window var0, @Nullable TracyFrameCapturer var1, CallbackInfo var2) {
+    private static void minee$endFrame(Window window, @Nullable TracyFrameCapturer tracyFrameCapturer, CallbackInfo ci) {
         FrameEndHook.end();
     }
 }

@@ -32,20 +32,20 @@ public final class CombatInventory implements IMinecraft {
     private CombatInventory() {
     }
 
-    public static void jump(MoveInputEvent var0) {
-        PlayerInput playerinput = var0.getInput();
-        var0.setInput(
+    public static void jump(MoveInputEvent moveInputEvent) {
+        PlayerInput input = moveInputEvent.getInput();
+        moveInputEvent.setInput(
             new PlayerInput(
-                playerinput.forward(),
-                playerinput.backward(),
-                playerinput.left(),
-                playerinput.right(),
+                input.forward(),
+                input.backward(),
+                input.left(),
+                input.right(),
                 true,
-                playerinput.sneak(),
-                playerinput.sprint()
+                input.sneak(),
+                input.sprint()
             )
         );
-        var0.setJumpManaged(true);
+        moveInputEvent.setJumpManaged(true);
     }
 
     public static boolean canClickInventory() {
@@ -55,26 +55,26 @@ public final class CombatInventory implements IMinecraft {
             && mc.player.playerScreenHandler.getCursorStack().isEmpty();
     }
 
-    public static int glideRetryTicks(int var0) {
-        return Math.max(mc.player.getAbilities().allowFlying ? 8 : 2, var0);
+    public static int glideRetryTicks(int elytraDelay) {
+        return Math.max(mc.player.getAbilities().allowFlying ? 8 : 2, elytraDelay);
     }
 
     public static boolean consumingItem() {
         if (!mc.player.isUsingItem()) {
             return false;
         } else {
-            ItemStack itemstack = mc.player.getActiveItem();
-            return itemstack.contains(DataComponentTypes.FOOD) || itemstack.contains(DataComponentTypes.POTION_CONTENTS);
+            ItemStack activeItem = mc.player.getActiveItem();
+            return activeItem.contains(DataComponentTypes.FOOD) || activeItem.contains(DataComponentTypes.POTION_CONTENTS);
         }
     }
 
-    private static boolean priv_zdn(ItemStack var0) {
-        return var0.isOf(Items.ELYTRA) && LivingEntity.canGlideWith(var0, EquipmentSlot.CHEST);
+    private static boolean isUsableElytra(ItemStack stack) {
+        return stack.isOf(Items.ELYTRA) && LivingEntity.canGlideWith(stack, EquipmentSlot.CHEST);
     }
 
-    public static int findItem(Item var0) {
+    public static int findItem(Item mace) {
         for (int i = 0; i < 36; i++) {
-            if (mc.player.getInventory().getStack(i).isOf(var0)) {
+            if (mc.player.getInventory().getStack(i).isOf(mace)) {
                 return i;
             }
         }
@@ -82,20 +82,20 @@ public final class CombatInventory implements IMinecraft {
         return -1;
     }
 
-    private static void priv_sdn(int var0, int var1, SlotActionType var2) {
-        mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, var0, var1, var2, mc.player);
+    private static void clickSlot(int elytra, int selectedSlot, SlotActionType pickup) {
+        mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, elytra, selectedSlot, pickup, mc.player);
     }
 
     public static boolean equipMace() {
         if (mc.player.getMainHandStack().isOf(Items.MACE)) {
             return true;
         } else {
-            int i = findItem(Items.MACE);
-            if (i >= 0 && canClickInventory()) {
-                if (i < 9) {
-                    mc.player.getInventory().setSelectedSlot(i);
+            int item = findItem(Items.MACE);
+            if (item >= 0 && canClickInventory()) {
+                if (item < 9) {
+                    mc.player.getInventory().setSelectedSlot(item);
                 } else {
-                    priv_sdn(i, mc.player.getInventory().getSelectedSlot(), SlotActionType.SWAP);
+                    clickSlot(item, mc.player.getInventory().getSelectedSlot(), SlotActionType.SWAP);
                 }
 
                 return mc.player.getMainHandStack().isOf(Items.MACE);
@@ -107,7 +107,7 @@ public final class CombatInventory implements IMinecraft {
 
     public static int findElytra() {
         for (int i = 0; i < 36; i++) {
-            if (priv_zdn(mc.player.getInventory().getStack(i))) {
+            if (isUsableElytra(mc.player.getInventory().getStack(i))) {
                 return i;
             }
         }
@@ -116,20 +116,20 @@ public final class CombatInventory implements IMinecraft {
     }
 
     public static boolean hasElytra() {
-        return priv_zdn(mc.player.getEquippedStack(EquipmentSlot.CHEST));
+        return isUsableElytra(mc.player.getEquippedStack(EquipmentSlot.CHEST));
     }
 
-    public static boolean swapChest(int var0) {
+    public static boolean swapChest(int item) {
         if (!canClickInventory()) {
             return false;
         } else {
-            byte b0 = 6;
-            if (var0 < 9) {
-                priv_sdn(b0, var0, SlotActionType.SWAP);
+            byte item2 = 6;
+            if (item < 9) {
+                clickSlot(item2, item, SlotActionType.SWAP);
             } else {
-                priv_sdn(var0, 0, SlotActionType.PICKUP);
-                priv_sdn(b0, 0, SlotActionType.PICKUP);
-                priv_sdn(var0, 0, SlotActionType.PICKUP);
+                clickSlot(item, 0, SlotActionType.PICKUP);
+                clickSlot(item2, 0, SlotActionType.PICKUP);
+                clickSlot(item, 0, SlotActionType.PICKUP);
             }
 
             return true;
@@ -140,51 +140,51 @@ public final class CombatInventory implements IMinecraft {
         return mc.player.getOffHandStack().isOf(Items.FIREWORK_ROCKET) || findItem(Items.FIREWORK_ROCKET) >= 0;
     }
 
-    public static boolean useRocket(boolean var0, boolean var1) {
+    public static boolean useRocket(boolean offhandFirework, boolean altFireworkSwap) {
         if (mc.player.isGliding() && hasElytra() && canClickInventory()) {
-            if (var0 && mc.player.getOffHandStack().isOf(Items.FIREWORK_ROCKET)) {
+            if (offhandFirework && mc.player.getOffHandStack().isOf(Items.FIREWORK_ROCKET)) {
                 return mc.interactionManager.interactItem(mc.player, Hand.OFF_HAND).isAccepted();
             } else if (mc.player.getMainHandStack().isOf(Items.FIREWORK_ROCKET)) {
                 return mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND).isAccepted();
             } else {
-                int i = findItem(Items.FIREWORK_ROCKET);
-                if (i < 0) {
+                int item = findItem(Items.FIREWORK_ROCKET);
+                if (item < 0) {
                     return mc.player.getOffHandStack().isOf(Items.FIREWORK_ROCKET)
                         && mc.interactionManager.interactItem(mc.player, Hand.OFF_HAND).isAccepted();
                 } else {
-                    PlayerInventory playerinventory = mc.player.getInventory();
-                    int j = playerinventory.getSelectedSlot();
-                    if (!var0 && i < 9) {
-                        playerinventory.setSelectedSlot(i);
+                    PlayerInventory inventory = mc.player.getInventory();
+                    int selectedSlot = inventory.getSelectedSlot();
+                    if (!offhandFirework && item < 9) {
+                        inventory.setSelectedSlot(item);
 
-                        boolean flag1;
+                        boolean isAccepted;
                         try {
-                            flag1 = mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND).isAccepted();
+                            isAccepted = mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND).isAccepted();
                         } finally {
-                            playerinventory.setSelectedSlot(j);
+                            inventory.setSelectedSlot(selectedSlot);
                             mc.interactionManager.syncSelectedSlot();
                         }
 
-                        return flag1;
+                        return isAccepted;
                     } else {
-                        int k = i < 9 ? i + 36 : i;
-                        int l = var0 ? 40 : j;
-                        if (var0 && var1) {
-                            priv_sdn(k, 0, SlotActionType.PICKUP);
-                            priv_sdn(45, 0, SlotActionType.PICKUP);
-                            priv_sdn(k, 0, SlotActionType.PICKUP);
+                        int item2 = item < 9 ? item + 36 : item;
+                        int selectedSlot2 = offhandFirework ? 40 : selectedSlot;
+                        if (offhandFirework && altFireworkSwap) {
+                            clickSlot(item2, 0, SlotActionType.PICKUP);
+                            clickSlot(45, 0, SlotActionType.PICKUP);
+                            clickSlot(item2, 0, SlotActionType.PICKUP);
                         } else {
-                            priv_sdn(k, l, SlotActionType.SWAP);
+                            clickSlot(item2, selectedSlot2, SlotActionType.SWAP);
                         }
 
-                        boolean flag;
+                        boolean isAccepted;
                         try {
-                            flag = mc.interactionManager.interactItem(mc.player, var0 ? Hand.OFF_HAND : Hand.MAIN_HAND).isAccepted();
+                            isAccepted = mc.interactionManager.interactItem(mc.player, offhandFirework ? Hand.OFF_HAND : Hand.MAIN_HAND).isAccepted();
                         } finally {
-                            priv_sdn(k, l, SlotActionType.SWAP);
+                            clickSlot(item2, selectedSlot2, SlotActionType.SWAP);
                         }
 
-                        return flag;
+                        return isAccepted;
                     }
                 }
             }
@@ -193,7 +193,7 @@ public final class CombatInventory implements IMinecraft {
         }
     }
 
-    public static boolean useRocket(boolean var0) {
-        return useRocket(var0, false);
+    public static boolean useRocket(boolean offhandFirework) {
+        return useRocket(offhandFirework, false);
     }
 }

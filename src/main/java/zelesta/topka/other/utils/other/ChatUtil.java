@@ -17,53 +17,53 @@ public final class ChatUtil implements IMinecraft {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
-    public static Text solidText(String var0, int var1) {
-        TextColor textcolor = TextColor.fromRgb(var1);
-        return Text.literal(var0).styled(var1x -> var1x.withColor(textcolor));
+    public static Text solidText(String text, int var1) {
+        TextColor textColor = TextColor.fromRgb(var1);
+        return Text.literal(text).styled(style -> style.withColor(textColor));
     }
 
-    public static Text gradientText(String var0, Color var1, Color var2) {
-        MutableText mutabletext = Text.empty();
-        int i = var0.length();
+    public static Text gradientText(String text, Color color, Color color2) {
+        MutableText text2 = Text.empty();
+        int length = text.length();
 
-        for (int j = 0; j < i; j++) {
-            float f = (float)j / (float)(i - 1);
-            int k = (int)((float)var1.getRed() * (1.0F - f) + (float)var2.getRed() * f);
-            int l = (int)((float)var1.getGreen() * (1.0F - f) + (float)var2.getGreen() * f);
-            int i1 = (int)((float)var1.getBlue() * (1.0F - f) + (float)var2.getBlue() * f);
-            TextColor textcolor = TextColor.fromRgb(k << 16 | l << 8 | i1);
-            MutableText mutabletext1 = Text.literal(String.valueOf(var0.charAt(j)))
+        for (int j = 0; j < length; j++) {
+            float f = (float)j / (float)(length - 1);
+            int k = (int)((float)color.getRed() * (1.0F - f) + (float)color2.getRed() * f);
+            int l = (int)((float)color.getGreen() * (1.0F - f) + (float)color2.getGreen() * f);
+            int i1 = (int)((float)color.getBlue() * (1.0F - f) + (float)color2.getBlue() * f);
+            TextColor textColor = TextColor.fromRgb(k << 16 | l << 8 | i1);
+            MutableText text3 = Text.literal(String.valueOf(text.charAt(j)))
                 .copy()
-                .styled(var1x -> var1x.withColor(textcolor));
-            mutabletext = mutabletext.copy().append(mutabletext1);
+                .styled(style -> style.withColor(textColor));
+            text2 = text2.copy().append(text3);
         }
 
-        return mutabletext;
+        return text2;
     }
 
-    public static void addChatMessageDev(String var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.inGameHud != null && minecraftclient.inGameHud.getChatHud() != null) {
-            MutableText mutabletext = Text.literal("")
+    public static void addChatMessageDev(String text) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.inGameHud != null && client.inGameHud.getChatHud() != null) {
+            MutableText text2 = Text.literal("")
                 .append(gradientText("zelesta [Dev]", new Color(ColorUtil.fade(90)), new Color(ColorUtil.fade(180))))
                 .append(Text.literal(" » ").formatted(Formatting.GRAY))
-                .append(Text.literal(var0).formatted(Formatting.WHITE));
-            minecraftclient.inGameHud.getChatHud().addMessage(mutabletext);
+                .append(Text.literal(text).formatted(Formatting.WHITE));
+            client.inGameHud.getChatHud().addMessage(text2);
         } else {
-            System.out.println("[Nightly Logs] " + var0);
+            System.out.println("[Nightly Logs] " + text);
         }
     }
 
-    public static void addChatMessage(String var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.inGameHud != null && minecraftclient.inGameHud.getChatHud() != null) {
-            MutableText mutabletext = Text.literal("")
+    public static void addChatMessage(String text) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.inGameHud != null && client.inGameHud.getChatHud() != null) {
+            MutableText text2 = Text.literal("")
                 .append(gradientText("zelesta", new Color(ColorUtil.fade(90)), new Color(ColorUtil.fade(180))))
                 .append(Text.literal(" » ").formatted(Formatting.GRAY))
-                .append(Text.literal(var0).formatted(Formatting.WHITE));
-            minecraftclient.inGameHud.getChatHud().addMessage(mutabletext);
+                .append(Text.literal(text).formatted(Formatting.WHITE));
+            client.inGameHud.getChatHud().addMessage(text2);
         } else {
-            System.out.println("[Nightly Logs] " + var0);
+            System.out.println("[Nightly Logs] " + text);
         }
     }
 }

@@ -18,15 +18,15 @@ public class GlassSettings {
     public final NumberSetting blur;
     public final NumberSetting tintAmount;
 
-    public GlassSettings(Module var1, Supplier<Boolean> var2, String var3, String... var4) {
-        this.style = new ModeSetting(var1, "Glass style", TEXTS).setVisible(var2);
-        this.animation = new ModeSetting(var1, var3, var4).setVisible(var2);
-        this.refraction = new NumberSetting(var1, "Refraction", 1.0F, 0.0F, 3.0F, 0.1F).setVisible(var2);
-        this.blur = new NumberSetting(var1, "Glass blur", 1.0F, 0.1F, 3.0F, 0.1F).setVisible(var2);
-        this.tintAmount = new NumberSetting(var1, "Tint amount", 0.35F, 0.05F, 1.0F, 0.05F).setVisible(() -> this.style.is("Tint Glass"));
+    public GlassSettings(Module module, Supplier<Boolean> visible, String name, String... texts) {
+        this.style = new ModeSetting(module, "Glass style", TEXTS).setVisible(visible);
+        this.animation = new ModeSetting(module, name, texts).setVisible(visible);
+        this.refraction = new NumberSetting(module, "Refraction", 1.0F, 0.0F, 3.0F, 0.1F).setVisible(visible);
+        this.blur = new NumberSetting(module, "Glass blur", 1.0F, 0.1F, 3.0F, 0.1F).setVisible(visible);
+        this.tintAmount = new NumberSetting(module, "Tint amount", 0.35F, 0.05F, 1.0F, 0.05F).setVisible(() -> this.style.is("Tint Glass"));
     }
 
-    public JumpWavesRenderer.Look look(int var1) {
-        return new JumpWavesRenderer.Look(this.style.getIndex(), this.refraction.getValue(), this.blur.getValue() * 26.0F, var1, this.tintAmount.getValue());
+    public JumpWavesRenderer.Look look(int tint) {
+        return new JumpWavesRenderer.Look(this.style.getIndex(), this.refraction.getValue(), this.blur.getValue() * 26.0F, tint, this.tintAmount.getValue());
     }
 }

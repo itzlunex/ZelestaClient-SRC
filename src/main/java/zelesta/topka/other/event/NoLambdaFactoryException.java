@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class NoLambdaFactoryException extends RuntimeException {
-    public NoLambdaFactoryException(Class<?> var1) {
-        super("No registered lambda listener for '" + var1.getName() + "'.");
+    public NoLambdaFactoryException(Class<?> superclass) {
+        super("No registered lambda listener for '" + superclass.getName() + "'.");
     }
 }

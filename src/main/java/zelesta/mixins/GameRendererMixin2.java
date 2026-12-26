@@ -23,12 +23,12 @@ public class GameRendererMixin2 {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$killZoomFov(Camera var1, float var2, boolean var3, CallbackInfoReturnable<Float> var4) {
-        KillEffect killeffect = KillEffect.get();
-        if (killeffect != null && killeffect.isEnabled()) {
-            float f = killeffect.zoomFactor();
-            if (f < 1.0F) {
-                var4.setReturnValue(var4.getReturnValueF() * f);
+    private void zelesta$killZoomFov(Camera camera, float var2, boolean var3, CallbackInfoReturnable<Float> cir) {
+        KillEffect killEffect = KillEffect.get();
+        if (killEffect != null && killEffect.isEnabled()) {
+            float zoomFactor = killEffect.zoomFactor();
+            if (zoomFactor < 1.0F) {
+                cir.setReturnValue(cir.getReturnValueF() * zoomFactor);
             }
         }
     }
@@ -37,13 +37,13 @@ public class GameRendererMixin2 {
         method = {"getBasicProjectionMatrix"},
         at = {@At("RETURN")}
     )
-    private Matrix4f zelesta$killCameraShake(Matrix4f var1, float var2) {
-        if (var1 == null) {
-            return var1;
+    private Matrix4f zelesta$killCameraShake(Matrix4f matrix, float var2) {
+        if (matrix == null) {
+            return matrix;
         } else {
-            KillEffect killeffect = KillEffect.get();
-            float f = killeffect == null ? 0.0F : killeffect.shakeDegrees();
-            return f == 0.0F ? var1 : new Matrix4f(var1).rotateZ((float)Math.toRadians((double)f));
+            KillEffect killEffect = KillEffect.get();
+            float shakeDegrees = killEffect == null ? 0.0F : killEffect.shakeDegrees();
+            return shakeDegrees == 0.0F ? matrix : new Matrix4f(matrix).rotateZ((float)Math.toRadians((double)shakeDegrees));
         }
     }
 
@@ -53,9 +53,9 @@ public class GameRendererMixin2 {
         cancellable = true,
         require = 1
     )
-    private void zelesta$noViewBobbing(MatrixStack var1, float var2, CallbackInfo var3) {
+    private void zelesta$noViewBobbing(MatrixStack matrices, float var2, CallbackInfo ci) {
         if (Removals.hides("View bobbing")) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 }

@@ -29,15 +29,15 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class TexturePipeline implements Batch2D.Owner {
-    private static final Identifier IDENTIFIER = Identifier.of("client", "pipeline/texture");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "core/texture");
-    private static final Identifier IDENTIFIER_3 = Identifier.of("client", "core/texture");
+    private static final Identifier TEXTURE = Identifier.of("client", "pipeline/texture");
+    private static final Identifier TEXTURE_2 = Identifier.of("client", "core/texture");
+    private static final Identifier TEXTURE_3 = Identifier.of("client", "core/texture");
     private static final float FLOAT_VALUE = 2.0F;
-    private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
+    private static final RenderPipeline PIPELINE = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
-            .withLocation(IDENTIFIER)
-            .withVertexShader(IDENTIFIER_2)
-            .withFragmentShader(IDENTIFIER_3)
+            .withLocation(TEXTURE)
+            .withVertexShader(TEXTURE_2)
+            .withFragmentShader(TEXTURE_3)
             .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
             .withUniform("TextureData", UniformType.UNIFORM_BUFFER)
             .withSampler("Sampler0")
@@ -47,11 +47,11 @@ public class TexturePipeline implements Batch2D.Owner {
             .withCull(false)
             .build()
     );
-    private static final RenderPipeline RENDER_PIPELINE_2 = RenderPipelines.register(
+    private static final RenderPipeline PIPELINE_2 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/texture_glow"))
-            .withVertexShader(IDENTIFIER_2)
-            .withFragmentShader(IDENTIFIER_3)
+            .withVertexShader(TEXTURE_2)
+            .withFragmentShader(TEXTURE_3)
             .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
             .withUniform("TextureData", UniformType.UNIFORM_BUFFER)
             .withSampler("Sampler0")
@@ -65,7 +65,7 @@ public class TexturePipeline implements Batch2D.Owner {
     private static final int INT_VALUE_2 = 64;
     private GpuBuffer[] gpuBuffers;
     private int intValue = 0;
-    private GpuBuffer gpuBuffer;
+    private GpuBuffer buffer;
     private ByteBuffer byteBuffer;
     private boolean flag = false;
     private final ArrayList<TexturePipeline.Data_hx> arrayList = new ArrayList<>();
@@ -86,8 +86,8 @@ public class TexturePipeline implements Batch2D.Owner {
     }
 
     @Override
-    public void drawBatch(RenderPass var1) {
-        this.drawSegment(var1, this.arrayList.size() - this.intValue2);
+    public void drawBatch(RenderPass renderPass) {
+        this.drawSegment(renderPass, this.arrayList.size() - this.intValue2);
         this.discardBatch();
     }
 
@@ -105,17 +105,17 @@ public class TexturePipeline implements Batch2D.Owner {
     public void close() {
         this.discardBatch();
 
-        for (GpuTextureView gputextureview : this.map.values()) {
-            if (!gputextureview.isClosed()) {
-                gputextureview.close();
+        for (GpuTextureView gpuTextureView : this.map.values()) {
+            if (!gpuTextureView.isClosed()) {
+                gpuTextureView.close();
             }
         }
 
         this.map.clear();
         if (this.gpuBuffers != null) {
-            for (GpuBuffer gpubuffer : this.gpuBuffers) {
-                if (gpubuffer != null) {
-                    gpubuffer.close();
+            for (GpuBuffer gpuBuffer : this.gpuBuffers) {
+                if (gpuBuffer != null) {
+                    gpuBuffer.close();
                 }
             }
 
@@ -123,9 +123,9 @@ public class TexturePipeline implements Batch2D.Owner {
         }
 
         this.intValue = 0;
-        if (this.gpuBuffer != null) {
-            this.gpuBuffer.close();
-            this.gpuBuffer = null;
+        if (this.buffer != null) {
+            this.buffer.close();
+            this.buffer = null;
         }
 
         if (this.byteBuffer != null) {
@@ -137,95 +137,95 @@ public class TexturePipeline implements Batch2D.Owner {
     }
 
     public void drawGlowTexture(
-        Identifier var1,
+        Identifier arrow,
         float var2,
         float var3,
         float var4,
         float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
+        float u1,
+        float v1,
+        float u2,
+        float v2,
         int[] var10,
         float[] var11,
-        float var12,
+        float alpha,
         float var13
     ) {
-        this.priv_usp(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, var13, RENDER_PIPELINE_2, FilterMode.LINEAR);
+        this.queueTexture(arrow, var2, var3, var4, var5, u1, v1, u2, v2, var10, var11, alpha, var13, PIPELINE_2, FilterMode.LINEAR);
     }
 
     public void drawTexture(
-        Identifier var1,
+        Identifier arrow,
         float var2,
         float var3,
         float var4,
         float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
+        float u1,
+        float v1,
+        float u2,
+        float v2,
         int[] var10,
         float[] var11,
-        float var12,
+        float alpha,
         float var13
     ) {
-        this.drawTexture(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, var13, FilterMode.LINEAR);
+        this.drawTexture(arrow, var2, var3, var4, var5, u1, v1, u2, v2, var10, var11, alpha, var13, FilterMode.LINEAR);
     }
 
     public void drawTexture(
-        Identifier var1,
+        Identifier arrow,
         float var2,
         float var3,
         float var4,
         float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
+        float u1,
+        float v1,
+        float u2,
+        float v2,
         int[] var10,
         float[] var11,
-        float var12,
+        float alpha,
         float var13,
-        FilterMode var14
+        FilterMode linear
     ) {
-        this.priv_vsp(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, var13, RENDER_PIPELINE, var14, false);
+        this.drawTexture(arrow, var2, var3, var4, var5, u1, v1, u2, v2, var10, var11, alpha, var13, PIPELINE, linear, false);
     }
 
     public void drawTexture(
-        Identifier var1,
+        Identifier arrow,
         float var2,
         float var3,
         float var4,
         float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
+        float u1,
+        float v1,
+        float u2,
+        float v2,
         int[] var10,
         float[] var11,
-        float var12
+        float alpha
     ) {
-        this.drawTexture(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, 0.0F, FilterMode.LINEAR);
+        this.drawTexture(arrow, var2, var3, var4, var5, u1, v1, u2, v2, var10, var11, alpha, 0.0F, FilterMode.LINEAR);
     }
 
     public void drawTexture(
-        Identifier var1,
+        Identifier arrow,
         float var2,
         float var3,
         float var4,
         float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
+        float u1,
+        float v1,
+        float u2,
+        float v2,
         int[] var10,
         float[] var11,
-        float var12,
+        float alpha,
         float var13,
-        FilterMode var14,
+        FilterMode linear,
         boolean var15
     ) {
-        this.priv_vsp(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, var13, RENDER_PIPELINE, var14, var15);
+        this.drawTexture(arrow, var2, var3, var4, var5, u1, v1, u2, v2, var10, var11, alpha, var13, PIPELINE, linear, var15);
     }
 
     @Override
@@ -234,28 +234,28 @@ public class TexturePipeline implements Batch2D.Owner {
     }
 
     @Override
-    public void drawSegment(RenderPass var1, int var2) {
-        RenderPipeline renderpipeline = null;
+    public void drawSegment(RenderPass pass, int var2) {
+        RenderPipeline renderPipeline = null;
 
         for (int i = this.intValue2 + var2; this.intValue2 < i; this.intValue2++) {
-            TexturePipeline.Data_hx texturepipeline$data_hx = this.arrayList.get(this.intValue2);
-            if (!texturepipeline$data_hx.view().isClosed()) {
-                if (texturepipeline$data_hx.pipeline() != renderpipeline) {
-                    var1.setPipeline(texturepipeline$data_hx.pipeline());
-                    var1.setVertexBuffer(0, this.gpuBuffer);
-                    renderpipeline = texturepipeline$data_hx.pipeline();
+            TexturePipeline.Data_hx data = this.arrayList.get(this.intValue2);
+            if (!data.view().isClosed()) {
+                if (data.pipeline() != renderPipeline) {
+                    pass.setPipeline(data.pipeline());
+                    pass.setVertexBuffer(0, this.buffer);
+                    renderPipeline = data.pipeline();
                 }
 
-                GpuSampler gpusampler = RenderSystem.getSamplerCache().get(texturepipeline$data_hx.filterMode(), texturepipeline$data_hx.mipmaps());
-                var1.bindTexture("Sampler0", texturepipeline$data_hx.view(), gpusampler);
-                var1.setUniform("TextureData", texturepipeline$data_hx.uniformBuffer());
-                var1.draw(0, 6);
+                GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(data.filterMode(), data.mipmaps());
+                pass.bindTexture("Sampler0", data.view(), gpuSampler);
+                pass.setUniform("TextureData", data.uniformBuffer());
+                pass.draw(0, 6);
             }
         }
     }
 
     @Override
-    public void uploadBatch(CommandEncoder var1) {
+    public void uploadBatch(CommandEncoder commandEncoder) {
     }
 
     @Override
@@ -272,73 +272,73 @@ public class TexturePipeline implements Batch2D.Owner {
         return i;
     }
 
-    private void priv_esp() {
+    private void ensureInitialized() {
         if (!this.flag) {
             this.byteBuffer = MemoryUtil.memAlloc(8208);
-            ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-            bytebuffer.putInt(0);
-            bytebuffer.flip();
-            this.gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:texture_dummy_vertex", 32, bytebuffer);
-            MemoryUtil.memFree(bytebuffer);
+            ByteBuffer buffer = MemoryUtil.memAlloc(4);
+            buffer.putInt(0);
+            buffer.flip();
+            this.buffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:texture_dummy_vertex", 32, buffer);
+            MemoryUtil.memFree(buffer);
             this.gpuBuffers = new GpuBuffer[64];
             this.flag = true;
         }
     }
 
-    private GpuBuffer priv_isp() {
-        GpuBuffer gpubuffer = this.gpuBuffers[this.intValue];
-        if (gpubuffer == null) {
+    private GpuBuffer nextUniformBuffer() {
+        GpuBuffer gpuBuffer = this.gpuBuffers[this.intValue];
+        if (gpuBuffer == null) {
             int i = this.intValue;
-            gpubuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:texture_uniform_" + i, 136, 8208L);
-            this.gpuBuffers[this.intValue] = gpubuffer;
+            gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:texture_uniform_" + i, 136, 8208L);
+            this.gpuBuffers[this.intValue] = gpuBuffer;
         }
 
         this.intValue = (this.intValue + 1) % 64;
-        return gpubuffer;
+        return gpuBuffer;
     }
 
-    private void priv_vsp(
-        Identifier var1,
+    private void drawTexture(
+        Identifier arrow,
         float var2,
         float var3,
         float var4,
         float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
+        float u1,
+        float v1,
+        float u2,
+        float v2,
         int[] var10,
         float[] var11,
-        float var12,
+        float alpha,
         float var13,
-        RenderPipeline var14,
-        FilterMode var15,
+        RenderPipeline pipeline,
+        FilterMode filterMode,
         boolean var16
     ) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.getFramebuffer() != null) {
-            AbstractTexture abstracttexture = minecraftclient.getTextureManager().getTexture(var1);
-            if (abstracttexture != null) {
-                GpuTexture gputexture;
-                GpuTextureView gputextureview;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.getFramebuffer() != null) {
+            AbstractTexture texture = client.getTextureManager().getTexture(arrow);
+            if (texture != null) {
+                GpuTexture glTexture;
+                GpuTextureView glTextureView;
                 try {
-                    gputexture = abstracttexture.getGlTexture();
-                    gputextureview = abstracttexture.getGlTextureView();
-                } catch (IllegalStateException var26) {
+                    glTexture = texture.getGlTexture();
+                    glTextureView = texture.getGlTextureView();
+                } catch (IllegalStateException illegalStateException) {
                     return;
                 }
 
-                if (gputexture != null && !gputexture.isClosed()) {
-                    this.priv_esp();
-                    float f = (float)minecraftclient.getWindow().getFramebufferWidth() / 2.0F;
-                    float f1 = (float)minecraftclient.getWindow().getFramebufferHeight() / 2.0F;
-                    this.priv_osp(var2, var3, var4, var5, var6, var7, var8, var9, f, f1, 2.0F, var10, var11, var12, var13);
-                    GpuBuffer gpubuffer = this.priv_isp();
-                    RenderSystem.getDevice().createCommandEncoder().writeToBuffer(gpubuffer.slice(0L, (long)this.byteBuffer.remaining()), this.byteBuffer);
-                    boolean flagx = var16 && gputexture.getMipLevels() > 1;
-                    GpuTextureView gputextureview1 = gputextureview != null && !gputextureview.isClosed() ? gputextureview : this.priv_gsp(gputexture);
-                    if (gputextureview1 != null && !gputextureview1.isClosed()) {
-                        this.arrayList.add(new TexturePipeline.Data_hx(var14, gputextureview1, gpubuffer, var15, flagx));
+                if (glTexture != null && !glTexture.isClosed()) {
+                    this.ensureInitialized();
+                    float halfFramebufferWidth = (float)client.getWindow().getFramebufferWidth() / 2.0F;
+                    float halfFramebufferHeight = (float)client.getWindow().getFramebufferHeight() / 2.0F;
+                    this.writeUniforms(var2, var3, var4, var5, u1, v1, u2, v2, halfFramebufferWidth, halfFramebufferHeight, 2.0F, var10, var11, alpha, var13);
+                    GpuBuffer uniformBuffer = this.nextUniformBuffer();
+                    RenderSystem.getDevice().createCommandEncoder().writeToBuffer(uniformBuffer.slice(0L, (long)this.byteBuffer.remaining()), this.byteBuffer);
+                    boolean mipmaps = var16 && glTexture.getMipLevels() > 1;
+                    GpuTextureView view = glTextureView != null && !glTextureView.isClosed() ? glTextureView : this.textureViewFor(glTexture);
+                    if (view != null && !view.isClosed()) {
+                        this.arrayList.add(new TexturePipeline.Data_hx(pipeline, view, uniformBuffer, filterMode, mipmaps));
                         if (Batch2D.isEnabled()) {
                             Batch2D.register(this);
                             if (this.arrayList.size() >= 64) {
@@ -354,36 +354,36 @@ public class TexturePipeline implements Batch2D.Owner {
         }
     }
 
-    private void priv_osp(
+    private void writeUniforms(
         float var1,
         float var2,
         float var3,
         float var4,
-        float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
+        float u1,
+        float v1,
+        float u2,
+        float v2,
+        float halfFramebufferWidth,
+        float halfFramebufferHeight,
         float var11,
         int[] var12,
         float[] var13,
-        float var14,
+        float alpha,
         float var15
     ) {
         this.byteBuffer.clear();
-        this.byteBuffer.putFloat(var9);
-        this.byteBuffer.putFloat(var10);
-        this.byteBuffer.putFloat(var14);
+        this.byteBuffer.putFloat(halfFramebufferWidth);
+        this.byteBuffer.putFloat(halfFramebufferHeight);
+        this.byteBuffer.putFloat(alpha);
         this.byteBuffer.putFloat(var11);
         this.byteBuffer.putFloat(var1);
         this.byteBuffer.putFloat(var2);
         this.byteBuffer.putFloat(var3);
         this.byteBuffer.putFloat(var4);
-        this.byteBuffer.putFloat(var5);
-        this.byteBuffer.putFloat(var6);
-        this.byteBuffer.putFloat(var7);
-        this.byteBuffer.putFloat(var8);
+        this.byteBuffer.putFloat(u1);
+        this.byteBuffer.putFloat(v1);
+        this.byteBuffer.putFloat(u2);
+        this.byteBuffer.putFloat(v2);
         this.byteBuffer.putFloat(var13[0]);
         this.byteBuffer.putFloat(var13[1]);
         this.byteBuffer.putFloat(var13[2]);
@@ -409,45 +409,45 @@ public class TexturePipeline implements Batch2D.Owner {
         this.byteBuffer.flip();
     }
 
-    private GpuTextureView priv_gsp(GpuTexture var1) {
-        GpuTextureView gputextureview = this.map.get(var1);
-        if (gputextureview == null || gputextureview.isClosed()) {
-            this.map.entrySet().removeIf(var0 -> {
-                if (!var0.getKey().isClosed() && !var0.getValue().isClosed()) {
+    private GpuTextureView textureViewFor(GpuTexture glTexture) {
+        GpuTextureView textureView = this.map.get(glTexture);
+        if (textureView == null || textureView.isClosed()) {
+            this.map.entrySet().removeIf(entry -> {
+                if (!entry.getKey().isClosed() && !entry.getValue().isClosed()) {
                     return false;
                 } else {
-                    if (!var0.getValue().isClosed()) {
-                        var0.getValue().close();
+                    if (!entry.getValue().isClosed()) {
+                        entry.getValue().close();
                     }
 
                     return true;
                 }
             });
-            gputextureview = RenderSystem.getDevice().createTextureView(var1);
-            this.map.put(var1, gputextureview);
+            textureView = RenderSystem.getDevice().createTextureView(glTexture);
+            this.map.put(glTexture, textureView);
         }
 
-        return gputextureview;
+        return textureView;
     }
 
-    private void priv_usp(
-        Identifier var1,
+    private void queueTexture(
+        Identifier arrow,
         float var2,
         float var3,
         float var4,
         float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
+        float u1,
+        float v1,
+        float u2,
+        float v2,
         int[] var10,
         float[] var11,
-        float var12,
+        float alpha,
         float var13,
-        RenderPipeline var14,
-        FilterMode var15
+        RenderPipeline pipeline,
+        FilterMode linear
     ) {
-        this.priv_vsp(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, var13, var14, var15, false);
+        this.drawTexture(arrow, var2, var3, var4, var5, u1, v1, u2, v2, var10, var11, alpha, var13, pipeline, linear, false);
     }
 
     @Environment(EnvType.CLIENT)

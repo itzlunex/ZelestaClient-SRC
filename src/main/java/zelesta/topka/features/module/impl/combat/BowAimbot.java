@@ -50,35 +50,35 @@ public class BowAimbot extends Module {
     public NumberSetting smoothV = new NumberSetting(this, "Vertical smoothness", 0.15F, 0.01F, 1.0F, 0.01F);
     public NumberSetting predictMult = new NumberSetting(this, "Prediction strength", 1.0F, 0.0F, 2.0F, 0.05F);
     public BooleanSetting wallCheck = new BooleanSetting(this, "Wall check", true);
-    private final Map<UUID, Vec3d[]> map = new HashMap<>();
-    private LivingEntity livingEntity;
+    private final Map<UUID, Vec3d[]> map8 = new HashMap<>();
+    private LivingEntity entity;
 
-    private boolean priv_kdu(LivingEntity var1) {
-        if (var1 instanceof ClientPlayerEntity) {
+    private boolean isValidTarget(LivingEntity entity) {
+        if (entity instanceof ClientPlayerEntity) {
             return false;
-        } else if (!var1.isAlive() || var1.isInvulnerable()) {
+        } else if (!entity.isAlive() || entity.isInvulnerable()) {
             return false;
-        } else if (var1 instanceof ArmorStandEntity) {
+        } else if (entity instanceof ArmorStandEntity) {
             return false;
-        } else if (var1.squaredDistanceTo(mc.player) > (double)(this.range.getValue() * this.range.getValue())) {
+        } else if (entity.squaredDistanceTo(mc.player) > (double)(this.range.getValue() * this.range.getValue())) {
             return false;
-        } else if (this.wallCheck.getValue() && !mc.player.canSee(var1)) {
+        } else if (this.wallCheck.getValue() && !mc.player.canSee(entity)) {
             return false;
         } else {
-            if (var1 instanceof PlayerEntity playerentity) {
+            if (entity instanceof PlayerEntity player) {
                 if (!this.playersSet.getValue()) {
                     return false;
                 }
 
-                if (playerentity.isCreative() || playerentity.isSpectator()) {
+                if (player.isCreative() || player.isSpectator()) {
                     return false;
                 }
 
-                if (!this.friendsSet.getValue() && Client.get().friendManager().isFriend(playerentity.getName().getString())) {
+                if (!this.friendsSet.getValue() && Client.get().friendManager().isFriend(player.getName().getString())) {
                     return false;
                 }
             } else {
-                if (!(var1 instanceof Monster) && !(var1 instanceof SlimeEntity) && !(var1 instanceof AnimalEntity)) {
+                if (!(entity instanceof Monster) && !(entity instanceof SlimeEntity) && !(entity instanceof AnimalEntity)) {
                     return false;
                 }
 
@@ -91,7 +91,7 @@ public class BowAimbot extends Module {
         }
     }
 
-    private boolean priv_jdu() {
+    private boolean isHoldingBow() {
         if (mc.player == null) {
             return false;
         } else {
@@ -101,20 +101,20 @@ public class BowAimbot extends Module {
             } else if (!mc.player.isUsingItem()) {
                 return false;
             } else {
-                Item item1 = mc.player.getActiveItem().getItem();
-                return item1 instanceof BowItem || item1 instanceof CrossbowItem || item1 instanceof TridentItem;
+                Item item2 = mc.player.getActiveItem().getItem();
+                return item2 instanceof BowItem || item2 instanceof CrossbowItem || item2 instanceof TridentItem;
             }
         }
     }
 
-    private float priv_cdu() {
+    private float projectileSpeed() {
         if (mc.player == null) {
             return 0.0F;
         } else {
             Item item = mc.player.isUsingItem() ? mc.player.getActiveItem().getItem() : mc.player.getMainHandStack().getItem();
-            int i = mc.player.getItemUseTime();
+            int itemUseTime = mc.player.getItemUseTime();
             if (item instanceof BowItem) {
-                float f = (float)i / 20.0F;
+                float f = (float)itemUseTime / 20.0F;
                 f = (f * f + f * 2.0F) / 3.0F;
                 f = Math.min(f, 1.0F);
                 return Math.max(f, 0.2F) * 3.0F;
@@ -128,35 +128,35 @@ public class BowAimbot extends Module {
         }
     }
 
-    private void priv_hdu() {
-        LivingEntity livingentity = null;
-        double d0 = Double.MAX_VALUE;
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = mc.player.getRotationVec(1.0F).normalize();
+    private void updateTarget() {
+        LivingEntity entity = null;
+        double maxValue = Double.MAX_VALUE;
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d rotationVec = mc.player.getRotationVec(1.0F).normalize();
 
-        for (Entity entity : mc.world.getEntities()) {
-            if (entity instanceof LivingEntity) {
-                LivingEntity livingentity1 = (LivingEntity)entity;
-                if (this.priv_kdu(livingentity1)) {
-                    Vec3d vec3d2 = livingentity1.getEntityPos().add(0.0, (double)livingentity1.getHeight() * 0.2, 0.0);
-                    double d1 = Math.acos(MathHelper.clamp(vec3d1.dotProduct(vec3d2.subtract(vec3d).normalize()), -1.0, 1.0));
-                    if (d1 < d0) {
-                        d0 = d1;
-                        livingentity = livingentity1;
+        for (Entity entity2 : mc.world.getEntities()) {
+            if (entity2 instanceof LivingEntity) {
+                LivingEntity entity3 = (LivingEntity)entity2;
+                if (this.isValidTarget(entity3)) {
+                    Vec3d vec = entity3.getEntityPos().add(0.0, (double)entity3.getHeight() * 0.2, 0.0);
+                    double angle = Math.acos(MathHelper.clamp(rotationVec.dotProduct(vec.subtract(eyePos).normalize()), -1.0, 1.0));
+                    if (angle < maxValue) {
+                        maxValue = angle;
+                        entity = entity3;
                     }
                 }
             }
         }
 
-        this.livingEntity = livingentity;
+        this.entity = entity;
     }
 
-    private int priv_bbdt(double var1, double var3, float var5, double var6, double var8) {
-        double d0 = Math.cos(var6);
-        double d1 = Math.sin(var6);
-        double d2 = var1 * d0 * (double)var5;
-        double d3 = d1 * (double)var5;
-        double d4 = var3 * d0 * (double)var5;
+    private int ticksToTravel(double var1, double var3, float projectileSpeed, double var6, double length) {
+        double cos = Math.cos(var6);
+        double sin = Math.sin(var6);
+        double d2 = var1 * cos * (double)projectileSpeed;
+        double d3 = sin * (double)projectileSpeed;
+        double d4 = var3 * cos * (double)projectileSpeed;
         double d5 = 0.0;
         double d6 = 0.0;
 
@@ -167,7 +167,7 @@ public class BowAimbot extends Module {
             d2 *= 0.99;
             d3 *= 0.99;
             d4 *= 0.99;
-            if (Math.sqrt(d5 * d5 + d6 * d6) >= var8) {
+            if (Math.sqrt(d5 * d5 + d6 * d6) >= length) {
                 return i;
             }
         }
@@ -175,41 +175,41 @@ public class BowAimbot extends Module {
         return 40;
     }
 
-    private Vec3d priv_tdu(LivingEntity var1) {
-        Vec3d[] avec3d = this.map.get(var1.getUuid());
-        return avec3d == null ? var1.getVelocity() : avec3d[0].subtract(avec3d[2]).multiply(0.5);
+    private Vec3d observedVelocity(LivingEntity entity) {
+        Vec3d[] vecs = this.map8.get(entity.getUuid());
+        return vecs == null ? entity.getVelocity() : vecs[0].subtract(vecs[2]).multiply(0.5);
     }
 
-    private double priv_aadt(double var1, double var3, double var5, float var7, double var8, double var10) {
-        double d0 = Math.cos(var8);
-        double d1 = Math.sin(var8);
-        double d2 = var3 * d0 * (double)var7;
-        double d3 = d1 * (double)var7;
-        double d4 = var5 * d0 * (double)var7;
+    private double heightError(double y, double var3, double var5, float projectileSpeed, double var8, double length) {
+        double cos = Math.cos(var8);
+        double sin = Math.sin(var8);
+        double d2 = var3 * cos * (double)projectileSpeed;
+        double d3 = sin * (double)projectileSpeed;
+        double d4 = var5 * cos * (double)projectileSpeed;
         double d5 = 0.0;
-        double d6 = var1;
+        double y2 = y;
         double d7 = 0.0;
-        double d8 = 0.0;
+        double length2 = 0.0;
 
         for (int i = 0; i < 120; i++) {
             double d9 = d5 + d2;
-            double d10 = d6 + d3;
+            double y3 = y2 + d3;
             double d11 = d7 + d4;
             d3 -= 0.05;
             d2 *= 0.99;
             d3 *= 0.99;
             d4 *= 0.99;
-            double d12 = Math.sqrt(d9 * d9 + d11 * d11);
-            if (d12 >= var10) {
-                double d13 = d8 < d12 ? (var10 - d8) / (d12 - d8) : 1.0;
-                return d6 + (d10 - d6) * d13;
+            double length3 = Math.sqrt(d9 * d9 + d11 * d11);
+            if (length3 >= length) {
+                double d13 = length2 < length3 ? (length - length2) / (length3 - length2) : 1.0;
+                return y2 + (y3 - y2) * d13;
             }
 
             d5 = d9;
-            d6 = d10;
+            y2 = y3;
             d7 = d11;
-            d8 = d12;
-            if (d3 < -3.0 && d12 < d12 + 0.01) {
+            length2 = length3;
+            if (d3 < -3.0 && length3 < length3 + 0.01) {
                 break;
             }
         }
@@ -217,68 +217,68 @@ public class BowAimbot extends Module {
         return Double.MIN_VALUE;
     }
 
-    private Vec3d priv_adu(Vec3d var1, Vec3d var2, float var3) {
-        BowAimbot.Inner_qc bowaimbot$inner_qc = this.priv_ydt(var1, var2, var3);
-        if (bowaimbot$inner_qc == null) {
-            return var2;
+    private Vec3d compensateOwnMotion(Vec3d eyePos, Vec3d vec, float projectileSpeed) {
+        BowAimbot.Inner_qc inner = this.solveTrajectory(eyePos, vec, projectileSpeed);
+        if (inner == null) {
+            return vec;
         } else {
-            int i = bowaimbot$inner_qc.ticks;
-            double d0 = i > 0 ? (1.0 - Math.pow(0.99, (double)i)) / 0.01 : 0.0;
-            Vec3d vec3d = mc.player.getVelocity();
-            double d1 = vec3d.x * d0;
-            double d2 = mc.player.isOnGround() ? 0.0 : vec3d.y * d0;
-            double d3 = vec3d.z * d0;
-            return var2.subtract(d1, d2, d3);
+            int ticks = inner.ticks;
+            double d0 = ticks > 0 ? (1.0 - Math.pow(0.99, (double)ticks)) / 0.01 : 0.0;
+            Vec3d velocity = mc.player.getVelocity();
+            double d1 = velocity.x * d0;
+            double d2 = mc.player.isOnGround() ? 0.0 : velocity.y * d0;
+            double d3 = velocity.z * d0;
+            return vec.subtract(d1, d2, d3);
         }
     }
 
-    private float priv_bdu(Vec3d var1, Vec3d var2) {
-        return (float)Math.toDegrees(Math.atan2(-(var2.x - var1.x), var2.z - var1.z));
+    private float yawTo(Vec3d eyePos, Vec3d vec) {
+        return (float)Math.toDegrees(Math.atan2(-(vec.x - eyePos.x), vec.z - eyePos.z));
     }
 
-    private Vec3d priv_ndt(Vec3d var1, Vec3d var2, Vec3d var3, float var4) {
-        Vec3d vec3d = var2;
-        float f = this.predictMult.getValue();
+    private Vec3d predictTarget(Vec3d eyePos, Vec3d vec, Vec3d vec2, float projectileSpeed) {
+        Vec3d vec3 = vec;
+        float predictMult = this.predictMult.getValue();
 
         for (int i = 0; i < 10; i++) {
-            BowAimbot.Inner_qc bowaimbot$inner_qc = this.priv_ydt(var1, vec3d, var4);
-            if (bowaimbot$inner_qc == null) {
+            BowAimbot.Inner_qc inner = this.solveTrajectory(eyePos, vec3, projectileSpeed);
+            if (inner == null) {
                 break;
             }
 
-            Vec3d vec3d1 = var2.add(var3.multiply((double)((float)bowaimbot$inner_qc.ticks * f)));
-            if (vec3d1.squaredDistanceTo(vec3d) < 0.001) {
+            Vec3d vec4 = vec.add(vec2.multiply((double)((float)inner.ticks * predictMult)));
+            if (vec4.squaredDistanceTo(vec3) < 0.001) {
                 break;
             }
 
-            vec3d = vec3d1;
+            vec3 = vec4;
         }
 
-        return vec3d;
+        return vec3;
     }
 
-    private BowAimbot.Inner_qc priv_ydt(Vec3d var1, Vec3d var2, float var3) {
-        double d0 = var2.x - var1.x;
-        double d1 = var2.y - var1.y;
-        double d2 = var2.z - var1.z;
-        double d3 = Math.sqrt(d0 * d0 + d2 * d2);
-        double d4 = d3 > 0.001 ? d0 / d3 : 0.0;
-        double d5 = d3 > 0.001 ? d2 / d3 : 1.0;
-        if (d3 < 0.3) {
-            float f1 = d1 > 0.0 ? -89.0F : 89.0F;
-            return new BowAimbot.Inner_qc(f1, 5);
+    private BowAimbot.Inner_qc solveTrajectory(Vec3d eyePos, Vec3d vec, float projectileSpeed) {
+        double deltaX = vec.x - eyePos.x;
+        double deltaY = vec.y - eyePos.y;
+        double deltaZ = vec.z - eyePos.z;
+        double length = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
+        double d4 = length > 0.001 ? deltaX / length : 0.0;
+        double d5 = length > 0.001 ? deltaZ / length : 1.0;
+        if (length < 0.3) {
+            float pitch = deltaY > 0.0 ? -89.0F : 89.0F;
+            return new BowAimbot.Inner_qc(pitch, 5);
         } else {
             double d6 = -1.5607963267948965;
             double d7 = 1.5607963267948965;
-            if (this.priv_aadt(var1.y, d4, d5, var3, Math.toRadians(75.0), d3) == Double.MIN_VALUE) {
+            if (this.heightError(eyePos.y, d4, d5, projectileSpeed, Math.toRadians(75.0), length) == Double.MIN_VALUE) {
                 return null;
             } else {
                 for (int i = 0; i < 40; i++) {
                     double d8 = (d6 + d7) * 0.5;
-                    double d10 = this.priv_aadt(var1.y, d4, d5, var3, d8, d3);
+                    double d10 = this.heightError(eyePos.y, d4, d5, projectileSpeed, d8, length);
                     if (d10 == Double.MIN_VALUE) {
                         d6 = d8;
-                    } else if (d10 < var2.y) {
+                    } else if (d10 < vec.y) {
                         d6 = d8;
                     } else {
                         d7 = d8;
@@ -286,11 +286,11 @@ public class BowAimbot extends Module {
                 }
 
                 double d11 = (d6 + d7) * 0.5;
-                double d9 = this.priv_aadt(var1.y, d4, d5, var3, d11, d3);
-                if (d9 != Double.MIN_VALUE && !(Math.abs(d9 - var2.y) > 2.0)) {
-                    float f = MathHelper.clamp((float)(-Math.toDegrees(d11)), -90.0F, 90.0F);
-                    int j = this.priv_bbdt(d4, d5, var3, d11, d3);
-                    return new BowAimbot.Inner_qc(f, j);
+                double d9 = this.heightError(eyePos.y, d4, d5, projectileSpeed, d11, length);
+                if (d9 != Double.MIN_VALUE && !(Math.abs(d9 - vec.y) > 2.0)) {
+                    float clamped = MathHelper.clamp((float)(-Math.toDegrees(d11)), -90.0F, 90.0F);
+                    int ticks = this.ticksToTravel(d4, d5, projectileSpeed, d11, length);
+                    return new BowAimbot.Inner_qc(clamped, ticks);
                 } else {
                     return null;
                 }
@@ -299,54 +299,54 @@ public class BowAimbot extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             if (mc.player.age % 200 == 0) {
-                this.map.keySet().removeIf(var0 -> mc.world.getEntity(var0) == null);
+                this.map8.keySet().removeIf(uuid -> mc.world.getEntity(uuid) == null);
             }
 
             for (Entity entity : mc.world.getEntities()) {
                 if (entity instanceof LivingEntity && !(entity instanceof ClientPlayerEntity)) {
                     UUID uuid = entity.getUuid();
-                    Vec3d vec3d = entity.getEntityPos();
-                    Vec3d[] avec3d = this.map.computeIfAbsent(uuid, var1x -> new Vec3d[]{vec3d, vec3d, vec3d});
-                    avec3d[2] = avec3d[1];
-                    avec3d[1] = avec3d[0];
-                    avec3d[0] = vec3d;
+                    Vec3d entityPos = entity.getEntityPos();
+                    Vec3d[] ifAbsent = this.map8.computeIfAbsent(uuid, uuid2 -> new Vec3d[]{entityPos, entityPos, entityPos});
+                    ifAbsent[2] = ifAbsent[1];
+                    ifAbsent[1] = ifAbsent[0];
+                    ifAbsent[0] = entityPos;
                 }
             }
 
-            if (this.onlyWhenUsing.getValue() && !this.priv_jdu()) {
-                this.livingEntity = null;
-            } else if (this.livingEntity == null || !this.priv_kdu(this.livingEntity)) {
-                this.priv_hdu();
+            if (this.onlyWhenUsing.getValue() && !this.isHoldingBow()) {
+                this.entity = null;
+            } else if (this.entity == null || !this.isValidTarget(this.entity)) {
+                this.updateTarget();
             }
         }
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
-        if (mc.player != null && mc.world != null && this.livingEntity != null && (!this.onlyWhenUsing.getValue() || this.priv_jdu())) {
-            if (!this.priv_kdu(this.livingEntity)) {
-                this.livingEntity = null;
+    public void onDisplay(DisplayEvent displayEvent) {
+        if (mc.player != null && mc.world != null && this.entity != null && (!this.onlyWhenUsing.getValue() || this.isHoldingBow())) {
+            if (!this.isValidTarget(this.entity)) {
+                this.entity = null;
             } else {
-                float f = this.priv_cdu();
-                if (!(f <= 0.0F)) {
-                    Vec3d vec3d = mc.player.getEyePos();
-                    Vec3d vec3d1 = this.livingEntity.getEntityPos();
-                    Vec3d vec3d2 = vec3d1.add(0.0, (double)this.livingEntity.getHeight() * 0.2, 0.0);
-                    Vec3d vec3d3 = this.priv_tdu(this.livingEntity);
-                    Vec3d vec3d4 = this.priv_ndt(vec3d, vec3d2, vec3d3, f);
-                    vec3d4 = this.priv_adu(vec3d, vec3d4, f);
-                    float f1 = this.priv_bdu(vec3d, vec3d4);
-                    BowAimbot.Inner_qc bowaimbot$inner_qc = this.priv_ydt(vec3d, vec3d4, f);
-                    if (bowaimbot$inner_qc != null) {
-                        float f2 = mc.player.getYaw();
-                        float f3 = mc.player.getPitch();
-                        float f4 = MathHelper.wrapDegrees(f1 - f2);
-                        float f5 = bowaimbot$inner_qc.pitch - f3;
+                float projectileSpeed = this.projectileSpeed();
+                if (!(projectileSpeed <= 0.0F)) {
+                    Vec3d eyePos = mc.player.getEyePos();
+                    Vec3d entityPos = this.entity.getEntityPos();
+                    Vec3d vec = entityPos.add(0.0, (double)this.entity.getHeight() * 0.2, 0.0);
+                    Vec3d vec2 = this.observedVelocity(this.entity);
+                    Vec3d vec3 = this.predictTarget(eyePos, vec, vec2, projectileSpeed);
+                    vec3 = this.compensateOwnMotion(eyePos, vec3, projectileSpeed);
+                    float f1 = this.yawTo(eyePos, vec3);
+                    BowAimbot.Inner_qc inner = this.solveTrajectory(eyePos, vec3, projectileSpeed);
+                    if (inner != null) {
+                        float yaw = mc.player.getYaw();
+                        float pitch = mc.player.getPitch();
+                        float f4 = MathHelper.wrapDegrees(f1 - yaw);
+                        float deltaPitch = inner.pitch - pitch;
                         Rotation rotation = new Rotation(
-                            GcdUtil.applyGCD(f2 + f4 * this.smoothH.getValue(), f2), GcdUtil.applyGCD(f3 + f5 * this.smoothV.getValue(), f3)
+                            GcdUtil.applyGCD(yaw + f4 * this.smoothH.getValue(), yaw), GcdUtil.applyGCD(pitch + deltaPitch * this.smoothV.getValue(), pitch)
                         );
                         RotationComponent.update(rotation, 500.0F, 500.0F, 0, 20);
                     }
@@ -357,8 +357,8 @@ public class BowAimbot extends Module {
 
     @Override
     public void onDisable() {
-        this.livingEntity = null;
-        this.map.clear();
+        this.entity = null;
+        this.map8.clear();
     }
 
     @Environment(EnvType.CLIENT)
@@ -366,9 +366,9 @@ public class BowAimbot extends Module {
         public final float pitch;
         public final int ticks;
 
-        public Inner_qc(float var1, int var2) {
-            this.pitch = var1;
-            this.ticks = var2;
+        public Inner_qc(float pitch, int ticks) {
+            this.pitch = pitch;
+            this.ticks = ticks;
         }
     }
 }

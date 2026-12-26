@@ -34,39 +34,39 @@ public class AntiTrap extends Module {
         return Modules.get(AntiTrap.class);
     }
 
-    public static boolean shouldIgnore(EntityType<?> var0) {
-        if (var0 == null) {
+    public static boolean shouldIgnore(EntityType<?> type) {
+        if (type == null) {
             return false;
         } else {
-            AntiTrap antitrap = get();
-            return antitrap != null && antitrap.isEnabled() ? antitrap.isIgnoredType(var0) : false;
+            AntiTrap antiTrap = get();
+            return antiTrap != null && antiTrap.isEnabled() ? antiTrap.isIgnoredType(type) : false;
         }
     }
 
-    public static boolean shouldIgnore(Entity var0) {
-        if (var0 == null) {
+    public static boolean shouldIgnore(Entity target) {
+        if (target == null) {
             return false;
         } else {
-            AntiTrap antitrap = get();
-            return antitrap != null && antitrap.isEnabled() ? antitrap.isIgnoredEntity(var0) : false;
+            AntiTrap antiTrap = get();
+            return antiTrap != null && antiTrap.isEnabled() ? antiTrap.isIgnoredEntity(target) : false;
         }
     }
 
-    public boolean isIgnoredType(EntityType<?> var1) {
-        if (var1 == EntityType.ARMOR_STAND) {
+    public boolean isIgnoredType(EntityType<?> type) {
+        if (type == EntityType.ARMOR_STAND) {
             return this.armorStands.getValue();
-        } else if (var1 == EntityType.ITEM_FRAME || var1 == EntityType.GLOW_ITEM_FRAME) {
+        } else if (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME) {
             return this.itemFrames.getValue();
-        } else if (var1 == EntityType.PAINTING) {
+        } else if (type == EntityType.PAINTING) {
             return this.paintings.getValue();
-        } else if (var1 == EntityType.FALLING_BLOCK) {
+        } else if (type == EntityType.FALLING_BLOCK) {
             return this.fallingBlocks.getValue();
-        } else if (var1 == EntityType.VILLAGER) {
+        } else if (type == EntityType.VILLAGER) {
             return this.villagers.getValue();
-        } else if (var1 == EntityType.END_CRYSTAL) {
+        } else if (type == EntityType.END_CRYSTAL) {
             return this.crystals.getValue();
         } else {
-            Class oclass = var1.getBaseClass();
+            Class oclass = type.getBaseClass();
             if (oclass != null) {
                 if (this.boats.getValue() && AbstractBoatEntity.class.isAssignableFrom(oclass)) {
                     return true;
@@ -85,7 +85,7 @@ public class AntiTrap extends Module {
         }
     }
 
-    public boolean isIgnoredEntity(Entity var1) {
-        return var1 == null ? false : this.isIgnoredType(var1.getType());
+    public boolean isIgnoredEntity(Entity target) {
+        return target == null ? false : this.isIgnoredType(target.getType());
     }
 }

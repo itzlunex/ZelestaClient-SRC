@@ -25,8 +25,8 @@ public abstract class GameOptionsScreenMixin extends Screen implements MenuLayou
     @Unique
     private MenuLayout zelesta$layout;
 
-    protected GameOptionsScreenMixin(Text var1) {
-        super(var1);
+    protected GameOptionsScreenMixin(Text text) {
+        super(text);
     }
 
     @Inject(
@@ -34,14 +34,14 @@ public abstract class GameOptionsScreenMixin extends Screen implements MenuLayou
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$takeOverLayout(CallbackInfo var1) {
+    private void zelesta$takeOverLayout(CallbackInfo ci) {
         this.zelesta$layout = null;
         if (this.body != null && this.body.getClass() == OptionListWidget.class && VanillaScreenRestyle.styled()) {
             this.zelesta$layout = MenuLayout.of(this.body);
             this.remove(this.body);
 
-            for (ClickableWidget clickablewidget : this.zelesta$layout.optionWidgets()) {
-                this.addDrawableChild(clickablewidget);
+            for (ClickableWidget optionWidget : this.zelesta$layout.optionWidgets()) {
+                this.addDrawableChild(optionWidget);
             }
         }
     }

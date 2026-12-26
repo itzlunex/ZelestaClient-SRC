@@ -29,7 +29,7 @@ import net.minecraft.client.texture.NativeImage.Format;
 public final class GuiIcons {
     public static final Identifier ROUNDED_LOGO = Identifier.of("client", "textures/gui/clickgui/dynamic_zelesta_logo.png");
     public static final Identifier ICONS = Identifier.of("client", "textures/gui/clickgui/dynamic_icons.png");
-    private static final Identifier IDENTIFIER = Identifier.of("client", "textures/gui/clickgui/icons.png");
+    private static final Identifier ICONS_2 = Identifier.of("client", "textures/gui/clickgui/icons.png");
     private static final int INT_VALUE = 8;
     private static final int INT_VALUE_2 = 28;
     private static final int INT_VALUE_3 = 5;
@@ -47,36 +47,36 @@ public final class GuiIcons {
     private static final GuiIcons.Inner_sc CLIENT_4 = new GuiIcons.Inner_sc(
         Identifier.of("client", "textures/gui/clickgui/dynamic_zelesta_crumb_logo_exact.png")
     );
-    private static volatile BufferedImage bufferedImage;
+    private static volatile BufferedImage logo;
     private static volatile GuiIcons.IconCell[] iconCells;
     private static volatile boolean flag = false;
     private static volatile boolean ready = false;
     private static volatile boolean flag2 = false;
 
     public static GuiIcons.IconCell iconCell(int var0) {
-        GuiIcons.IconCell[] aguiicons$iconcell = iconCells;
-        return aguiicons$iconcell == null ? GuiIcons.IconCell.priv_tqq(var0, 0.5F, 0.5F) : aguiicons$iconcell[var0];
+        GuiIcons.IconCell[] iconCells2 = iconCells;
+        return iconCells2 == null ? GuiIcons.IconCell.cellAt(var0, 0.5F, 0.5F) : iconCells2[var0];
     }
 
     private GuiIcons() {
     }
 
-    public static void register(Identifier var0, String var1, BufferedImage var2, boolean var3) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (var3) {
-            minecraftclient.getTextureManager().destroyTexture(var0);
+    public static void register(Identifier id, String text, BufferedImage saved, boolean discordAvatar) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (discordAvatar) {
+            client.getTextureManager().destroyTexture(id);
         }
 
-        ArrayList arraylist = new ArrayList();
-        BufferedImage bufferedimage = var2;
-        arraylist.add(priv_zqr(var2));
+        ArrayList mipChain = new ArrayList();
+        BufferedImage discordAvatar2 = saved;
+        mipChain.add(toNativeImage(saved));
 
-        while (bufferedimage.getWidth() >= 16 && bufferedimage.getHeight() >= 16) {
-            bufferedimage = downscaleHalve(bufferedimage, true);
-            arraylist.add(priv_zqr(bufferedimage));
+        while (discordAvatar2.getWidth() >= 16 && discordAvatar2.getHeight() >= 16) {
+            discordAvatar2 = downscaleHalve(discordAvatar2, true);
+            mipChain.add(toNativeImage(discordAvatar2));
         }
 
-        minecraftclient.getTextureManager().registerTexture(var0, new GuiIcons.Inner_qt(() -> var1, arraylist));
+        client.getTextureManager().registerTexture(id, new GuiIcons.Inner_qt(() -> text, mipChain));
     }
 
     public static Identifier icons() {
@@ -84,7 +84,7 @@ public final class GuiIcons {
             loadAsync();
         }
 
-        return flag ? ICONS : IDENTIFIER;
+        return flag ? ICONS : ICONS_2;
     }
 
     public static void loadAsync() {
@@ -92,188 +92,188 @@ public final class GuiIcons {
             flag2 = true;
             new Thread(() -> {
                 try {
-                    BufferedImage bufferedimage = priv_yqq();
-                    if (bufferedimage == null) {
+                    BufferedImage logo2 = loadLogo();
+                    if (logo2 == null) {
                         flag2 = false;
                         return;
                     }
 
-                    bufferedimage = priv_aaqq(bufferedimage);
-                    BufferedImage bufferedimage1 = priv_bbqq(bufferedimage, 1024);
-                    List list = priv_jqr(bufferedimage1);
-                    bufferedImage = bufferedimage;
-                    BufferedImage bufferedimage2 = priv_hqr("/assets/client/textures/gui/clickgui/icons.png");
-                    if (bufferedimage2 != null) {
-                        iconCells = priv_kqr(bufferedimage2);
+                    logo2 = cropSquare(logo2);
+                    BufferedImage saved = fitSize(logo2, 1024);
+                    List mipChain = createMipChain(saved);
+                    logo = logo2;
+                    BufferedImage image = readImage("/assets/client/textures/gui/clickgui/icons.png");
+                    if (image != null) {
+                        iconCells = measureCells(image);
                     }
 
-                    List list1 = bufferedimage2 == null ? null : priv_dqr(bufferedimage2, 5);
+                    List mipChain2 = image == null ? null : atlasMipChain(image, 5);
                     MinecraftClient.getInstance().execute(() -> {
                         try {
-                            GuiIcons.Inner_qt guiicons$inner_qt = new GuiIcons.Inner_qt(() -> ROUNDED_LOGO.toString(), list);
-                            MinecraftClient.getInstance().getTextureManager().registerTexture(ROUNDED_LOGO, guiicons$inner_qt);
+                            GuiIcons.Inner_qt inner = new GuiIcons.Inner_qt(() -> ROUNDED_LOGO.toString(), mipChain);
+                            MinecraftClient.getInstance().getTextureManager().registerTexture(ROUNDED_LOGO, inner);
                             ready = true;
-                            if (list1 != null) {
-                                MinecraftClient.getInstance().getTextureManager().registerTexture(ICONS, new GuiIcons.Inner_qt(() -> ICONS.toString(), list1));
+                            if (mipChain2 != null) {
+                                MinecraftClient.getInstance().getTextureManager().registerTexture(ICONS, new GuiIcons.Inner_qt(() -> ICONS.toString(), mipChain2));
                                 flag = true;
                             }
-                        } catch (Throwable var6x) {
-                            var6x.printStackTrace();
+                        } catch (Throwable throwable) {
+                            throwable.printStackTrace();
                         } finally {
                             flag2 = false;
                         }
                     });
-                } catch (Throwable var5) {
-                    var5.printStackTrace();
+                } catch (Throwable throwable) {
+                    throwable.printStackTrace();
                     flag2 = false;
                 }
             }, "ZelestaLogo-Loader").start();
         }
     }
 
-    private static Identifier priv_nqq(GuiIcons.Inner_sc var0, int var1) {
-        Identifier identifier = getLogo();
-        BufferedImage bufferedimage = bufferedImage;
-        return ready && bufferedimage != null && var1 < bufferedimage.getWidth()
-            ? var0.priv_dqq(var1, identifier, () -> priv_rqr(priv_bqr(bufferedimage, var1, var1), 0.12F))
-            : identifier;
+    private static Identifier textureFor(GuiIcons.Inner_sc inner, int var1) {
+        Identifier logo2 = getLogo();
+        BufferedImage logo3 = logo;
+        return ready && logo3 != null && var1 < logo3.getWidth()
+            ? inner.textureAtSize(var1, logo2, () -> sharpen(scaleAtlas(logo3, var1, var1), 0.12F))
+            : logo2;
     }
 
     public static Identifier hudLogo(int var0) {
-        return priv_nqq(CLIENT, var0);
+        return textureFor(CLIENT, var0);
     }
 
-    private static BufferedImage priv_yqq() {
+    private static BufferedImage loadLogo() {
         String[] astring = new String[]{"/assets/client/textures/gui/clickgui/zelesta_logo.png", "/assets/zelesta/textures/zelesta_logo.png"};
 
         for (String s : astring) {
-            try (InputStream inputstream = GuiIcons.class.getResourceAsStream(s)) {
-                if (inputstream != null) {
-                    BufferedImage bufferedimage = ImageIO.read(inputstream);
-                    if (bufferedimage != null) {
-                        return bufferedimage;
+            try (InputStream resourceAsStream = GuiIcons.class.getResourceAsStream(s)) {
+                if (resourceAsStream != null) {
+                    BufferedImage image = ImageIO.read(resourceAsStream);
+                    if (image != null) {
+                        return image;
                     }
                 }
-            } catch (Throwable var10) {
+            } catch (Throwable throwable) {
             }
         }
 
         return null;
     }
 
-    private static NativeImage priv_zqr(BufferedImage var0) {
-        int i = var0.getWidth();
-        int j = var0.getHeight();
-        NativeImage nativeimage = new NativeImage(Format.RGBA, i, j, false);
-        int[] aint = new int[i];
+    private static NativeImage toNativeImage(BufferedImage discordAvatar) {
+        int width = discordAvatar.getWidth();
+        int height = discordAvatar.getHeight();
+        NativeImage nativeImage = new NativeImage(Format.RGBA, width, height, false);
+        int[] aint = new int[width];
 
-        for (int k = 0; k < j; k++) {
-            var0.getRGB(0, k, i, 1, aint, 0, i);
+        for (int k = 0; k < height; k++) {
+            discordAvatar.getRGB(0, k, width, 1, aint, 0, width);
 
-            for (int l = 0; l < i; l++) {
-                nativeimage.setColorArgb(l, k, aint[l]);
+            for (int l = 0; l < width; l++) {
+                nativeImage.setColorArgb(l, k, aint[l]);
             }
         }
 
-        return nativeimage;
+        return nativeImage;
     }
 
-    private static BufferedImage priv_aqr(BufferedImage var0, int var1, int var2) {
-        BufferedImage bufferedimage = var0;
-        int i = var0.getWidth();
+    private static BufferedImage downscale(BufferedImage logo, int width, int width2) {
+        BufferedImage logo2 = logo;
+        int width3 = logo.getWidth();
 
-        int j;
-        for (j = var0.getHeight(); i / 2 >= var1 && j / 2 >= var2 && i > 1 && j > 1; bufferedimage = priv_cqr(bufferedimage, i, j)) {
-            i = Math.max(1, i / 2);
-            j = Math.max(1, j / 2);
+        int height;
+        for (height = logo.getHeight(); width3 / 2 >= width && height / 2 >= width2 && width3 > 1 && height > 1; logo2 = resize(logo2, width3, height)) {
+            width3 = Math.max(1, width3 / 2);
+            height = Math.max(1, height / 2);
         }
 
-        if (i != var1 || j != var2) {
-            bufferedimage = priv_cqr(bufferedimage, var1, var2);
+        if (width3 != width || height != width2) {
+            logo2 = resize(logo2, width, width2);
         }
 
-        return bufferedimage;
+        return logo2;
     }
 
-    private static List<NativeImage> priv_jqr(BufferedImage var0) {
-        ArrayList arraylist = new ArrayList();
-        int i = var0.getWidth();
+    private static List<NativeImage> createMipChain(BufferedImage discordAvatar) {
+        ArrayList list = new ArrayList();
+        int width = discordAvatar.getWidth();
 
-        for (int j = 0; i >= 16; j++) {
-            BufferedImage bufferedimage;
+        for (int j = 0; width >= 16; j++) {
+            BufferedImage saved;
             if (j == 0) {
-                bufferedimage = var0;
+                saved = discordAvatar;
             } else {
-                bufferedimage = priv_aqr(var0, i, i);
-                bufferedimage = i >= 128 ? priv_qqr(bufferedimage) : priv_rqr(bufferedimage, 0.12F);
+                saved = downscale(discordAvatar, width, width);
+                saved = width >= 128 ? sharpen(saved) : sharpen(saved, 0.12F);
             }
 
-            arraylist.add(priv_zqr(bufferedimage));
-            i /= 2;
+            list.add(toNativeImage(saved));
+            width /= 2;
         }
 
-        return arraylist;
+        return list;
     }
 
-    private static List<NativeImage> priv_dqr(BufferedImage var0, int var1) {
-        ArrayList arraylist = new ArrayList();
+    private static List<NativeImage> atlasMipChain(BufferedImage logo, int var1) {
+        ArrayList list = new ArrayList();
 
         for (int i = 0; i < var1; i++) {
-            BufferedImage bufferedimage = i == 0 ? var0 : priv_bqr(var0, var0.getWidth() >> i, var0.getHeight() >> i);
-            arraylist.add(priv_zqr(bufferedimage));
+            BufferedImage saved = i == 0 ? logo : scaleAtlas(logo, logo.getWidth() >> i, logo.getHeight() >> i);
+            list.add(toNativeImage(saved));
         }
 
-        return arraylist;
+        return list;
     }
 
-    private static BufferedImage priv_cqr(BufferedImage var0, int var1, int var2) {
-        BufferedImage bufferedimage = new BufferedImage(var1, var2, 2);
-        Graphics2D graphics2d = bufferedimage.createGraphics();
-        graphics2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        graphics2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-        graphics2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        graphics2d.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING, RenderingHints.VALUE_COLOR_RENDER_QUALITY);
-        graphics2d.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
-        graphics2d.drawImage(var0, 0, 0, var1, var2, null);
-        graphics2d.dispose();
-        return bufferedimage;
+    private static BufferedImage resize(BufferedImage logo, int width, int var2) {
+        BufferedImage image = new BufferedImage(width, var2, 2);
+        Graphics2D graphics = image.createGraphics();
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        graphics.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING, RenderingHints.VALUE_COLOR_RENDER_QUALITY);
+        graphics.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
+        graphics.drawImage(logo, 0, 0, width, var2, null);
+        graphics.dispose();
+        return image;
     }
 
-    private static BufferedImage priv_qqr(BufferedImage var0) {
-        return priv_rqr(var0, 0.03F);
+    private static BufferedImage sharpen(BufferedImage discordAvatar) {
+        return sharpen(discordAvatar, 0.03F);
     }
 
-    private static int priv_tqr(float var0) {
+    private static int linearToSrgb(float var0) {
         return Math.clamp((long)Math.round((float)Math.pow((double)var0, 0.45454545454545453) * 255.0F), 0, 255);
     }
 
-    private static BufferedImage priv_bbqq(BufferedImage var0, int var1) {
-        return var0.getWidth() == var1 && var0.getHeight() == var1 ? var0 : priv_aqr(var0, var1, var1);
+    private static BufferedImage fitSize(BufferedImage logo, int width) {
+        return logo.getWidth() == width && logo.getHeight() == width ? logo : downscale(logo, width, width);
     }
 
-    private static BufferedImage priv_rqr(BufferedImage var0, float var1) {
+    private static BufferedImage sharpen(BufferedImage discordAvatar, float var1) {
         float[] afloat = new float[]{0.0F, -var1, 0.0F, -var1, 1.0F + 4.0F * var1, -var1, 0.0F, -var1, 0.0F};
-        ConvolveOp convolveop = new ConvolveOp(new Kernel(3, 3, afloat), 1, null);
-        return convolveop.filter(var0, null);
+        ConvolveOp convolveOp = new ConvolveOp(new Kernel(3, 3, afloat), 1, null);
+        return convolveOp.filter(discordAvatar, null);
     }
 
-    private static BufferedImage priv_hqr(String var0) throws IOException {
-        BufferedImage bufferedimage;
-        try (InputStream inputstream = GuiIcons.class.getResourceAsStream(var0)) {
-            bufferedimage = inputstream == null ? null : ImageIO.read(inputstream);
+    private static BufferedImage readImage(String text) throws IOException {
+        BufferedImage image;
+        try (InputStream resourceAsStream = GuiIcons.class.getResourceAsStream(text)) {
+            image = resourceAsStream == null ? null : ImageIO.read(resourceAsStream);
         }
 
-        return bufferedimage;
+        return image;
     }
 
-    private static GuiIcons.IconCell[] priv_kqr(BufferedImage var0) {
-        int i = var0.getWidth() / 8;
-        int j = var0.getHeight() / 28;
+    private static GuiIcons.IconCell[] measureCells(BufferedImage image) {
+        int i = image.getWidth() / 8;
+        int j = image.getHeight() / 28;
         int[] aint = new int[i * j];
-        GuiIcons.IconCell[] aguiicons$iconcell = new GuiIcons.IconCell[224];
+        GuiIcons.IconCell[] iconCells = new GuiIcons.IconCell[224];
 
-        for (int k = 0; k < aguiicons$iconcell.length; k++) {
-            var0.getRGB(k % 8 * i, k / 8 * j, i, j, aint, 0, i);
+        for (int k = 0; k < iconCells.length; k++) {
+            image.getRGB(k % 8 * i, k / 8 * j, i, j, aint, 0, i);
             long l = 0L;
             long i1 = 0L;
             long j1 = 0L;
@@ -287,27 +287,27 @@ public final class GuiIcons {
                 }
             }
 
-            float f = l == 0L ? 0.5F : ((float)i1 / (float)l + 0.5F) / (float)i;
-            float f1 = l == 0L ? 0.5F : ((float)j1 / (float)l + 0.5F) / (float)j;
-            aguiicons$iconcell[k] = GuiIcons.IconCell.priv_tqq(k, f, f1);
+            float centerX = l == 0L ? 0.5F : ((float)i1 / (float)l + 0.5F) / (float)i;
+            float centerY = l == 0L ? 0.5F : ((float)j1 / (float)l + 0.5F) / (float)j;
+            iconCells[k] = GuiIcons.IconCell.cellAt(k, centerX, centerY);
         }
 
-        return aguiicons$iconcell;
+        return iconCells;
     }
 
-    private static BufferedImage priv_bqr(BufferedImage var0, int var1, int var2) {
-        int i = var0.getWidth();
-        int j = var0.getHeight();
-        int[] aint = var0.getRGB(0, 0, i, j, null, 0, i);
+    private static BufferedImage scaleAtlas(BufferedImage logo, int var1, int var2) {
+        int width = logo.getWidth();
+        int height = logo.getHeight();
+        int[] rgb = logo.getRGB(0, 0, width, height, null, 0, width);
         float[] afloat = new float[256];
 
         for (int k = 0; k < 256; k++) {
             afloat[k] = (float)Math.pow((double)k / 255.0, 2.2);
         }
 
-        float f13 = (float)i / (float)var1;
-        float f = (float)j / (float)var2;
-        BufferedImage bufferedimage = new BufferedImage(var1, var2, 2);
+        float f13 = (float)width / (float)var1;
+        float f = (float)height / (float)var2;
+        BufferedImage image = new BufferedImage(var1, var2, 2);
 
         for (int l = 0; l < var2; l++) {
             float f1 = (float)l * f;
@@ -322,12 +322,12 @@ public final class GuiIcons {
                 float f8 = 0.0F;
                 float f9 = 0.0F;
 
-                for (int j1 = (int)f1; j1 < Math.min(j, (int)Math.ceil((double)f2)); j1++) {
+                for (int j1 = (int)f1; j1 < Math.min(height, (int)Math.ceil((double)f2)); j1++) {
                     float f10 = Math.min(f2, (float)(j1 + 1)) - Math.max(f1, (float)j1);
 
-                    for (int k1 = (int)f3; k1 < Math.min(i, (int)Math.ceil((double)f4)); k1++) {
+                    for (int k1 = (int)f3; k1 < Math.min(width, (int)Math.ceil((double)f4)); k1++) {
                         float f11 = f10 * (Math.min(f4, (float)(k1 + 1)) - Math.max(f3, (float)k1));
-                        int l1 = aint[j1 * i + k1];
+                        int l1 = rgb[j1 * width + k1];
                         float f12 = (float)(l1 >>> 24) / 255.0F * f11;
                         f5 += f12;
                         f6 += afloat[l1 >> 16 & 0xFF] * f12;
@@ -340,36 +340,36 @@ public final class GuiIcons {
                 int i2 = Math.round(f5 / f9 * 255.0F);
                 int j2 = i2 << 24;
                 if (f5 > 0.0F) {
-                    j2 |= priv_tqr(f6 / f5) << 16 | priv_tqr(f7 / f5) << 8 | priv_tqr(f8 / f5);
+                    j2 |= linearToSrgb(f6 / f5) << 16 | linearToSrgb(f7 / f5) << 8 | linearToSrgb(f8 / f5);
                 }
 
-                bufferedimage.setRGB(i1, l, j2);
+                image.setRGB(i1, l, j2);
             }
         }
 
-        return bufferedimage;
+        return image;
     }
 
-    private static BufferedImage priv_aaqq(BufferedImage var0) {
-        int i = var0.getWidth();
-        int j = var0.getHeight();
-        if (i == j) {
-            return var0;
+    private static BufferedImage cropSquare(BufferedImage logo) {
+        int width = logo.getWidth();
+        int height = logo.getHeight();
+        if (width == height) {
+            return logo;
         } else {
-            int k = Math.min(i, j);
-            return var0.getSubimage((i - k) / 2, (j - k) / 2, k, k);
+            int k = Math.min(width, height);
+            return logo.getSubimage((width - k) / 2, (height - k) / 2, k, k);
         }
     }
 
-    public static BufferedImage downscaleHalve(BufferedImage var0, boolean var1) {
-        int i = Math.max(1, var0.getWidth() / 2);
-        int j = Math.max(1, var0.getHeight() / 2);
-        BufferedImage bufferedimage = priv_cqr(var0, i, j);
-        return var1 && i >= 64 ? priv_qqr(bufferedimage) : bufferedimage;
+    public static BufferedImage downscaleHalve(BufferedImage logo, boolean var1) {
+        int halfWidth = Math.max(1, logo.getWidth() / 2);
+        int halfHeight = Math.max(1, logo.getHeight() / 2);
+        BufferedImage discordAvatar = resize(logo, halfWidth, halfHeight);
+        return var1 && halfWidth >= 64 ? sharpen(discordAvatar) : discordAvatar;
     }
 
     public static Identifier nametagLogo(int var0) {
-        return priv_nqq(CLIENT_2, var0);
+        return textureFor(CLIENT_2, var0);
     }
 
     public static boolean isReady() {
@@ -377,7 +377,7 @@ public final class GuiIcons {
     }
 
     public static Identifier brandLogo(int var0) {
-        return priv_nqq(CLIENT_3, var0);
+        return textureFor(CLIENT_3, var0);
     }
 
     public static Identifier getLogo() {
@@ -389,65 +389,65 @@ public final class GuiIcons {
     }
 
     public static Identifier crumbLogo(int var0) {
-        return priv_nqq(CLIENT_4, var0);
+        return textureFor(CLIENT_4, var0);
     }
 
     @Environment(EnvType.CLIENT)
     public static record IconCell(float u0, float v0, float u1, float v1, float centerX, float centerY) {
-        public float top(float var1, float var2) {
-            return var1 - this.centerY * var2;
+        public float top(float centerY, float size) {
+            return centerY - this.centerY * size;
         }
 
-        public float left(float var1, float var2) {
-            return var1 - this.centerX * var2;
+        public float left(float centerX, float size) {
+            return centerX - this.centerX * size;
         }
 
-        private static GuiIcons.IconCell priv_tqq(int var0, float var1, float var2) {
+        private static GuiIcons.IconCell cellAt(int var0, float centerX, float centerY) {
             int i = var0 % 8;
             int j = var0 / 8;
-            return new GuiIcons.IconCell((float)i / 8.0F, (float)j / 28.0F, (float)(i + 1) / 8.0F, (float)(j + 1) / 28.0F, var1, var2);
+            return new GuiIcons.IconCell((float)i / 8.0F, (float)j / 28.0F, (float)(i + 1) / 8.0F, (float)(j + 1) / 28.0F, centerX, centerY);
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static final class Inner_qt extends AbstractTexture {
-        private final List<NativeImage> list;
+        private final List<NativeImage> mipChain;
 
-        public Inner_qt(Supplier<String> var1, List<NativeImage> var2) {
-            this.list = var2;
-            NativeImage nativeimage = var2.get(0);
-            int i = nativeimage.getWidth();
-            int j = nativeimage.getHeight();
-            int k = var2.size();
-            GpuDevice gpudevice = RenderSystem.getDevice();
-            this.glTexture = gpudevice.createTexture(var1, 5, TextureFormat.RGBA8, i, j, 1, k);
-            this.glTextureView = gpudevice.createTextureView(this.glTexture, 0, k);
+        public Inner_qt(Supplier<String> supplier, List<NativeImage> mipChain) {
+            this.mipChain = mipChain;
+            NativeImage nativeImage = mipChain.get(0);
+            int width = nativeImage.getWidth();
+            int height = nativeImage.getHeight();
+            int mipChainSize = mipChain.size();
+            GpuDevice device = RenderSystem.getDevice();
+            this.glTexture = device.createTexture(supplier, 5, TextureFormat.RGBA8, width, height, 1, mipChainSize);
+            this.glTextureView = device.createTextureView(this.glTexture, 0, mipChainSize);
             this.sampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR, true);
             this.upload();
         }
 
         public void close() {
-            if (this.list != null) {
-                for (NativeImage nativeimage : this.list) {
+            if (this.mipChain != null) {
+                for (NativeImage nativeImage : this.mipChain) {
                     try {
-                        nativeimage.close();
-                    } catch (Throwable var4) {
+                        nativeImage.close();
+                    } catch (Throwable throwable) {
                     }
                 }
 
-                this.list.clear();
+                this.mipChain.clear();
             }
 
             super.close();
         }
 
         public void upload() {
-            if (this.glTexture != null && this.list != null && !this.list.isEmpty()) {
-                CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
+            if (this.glTexture != null && this.mipChain != null && !this.mipChain.isEmpty()) {
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
-                for (int i = 0; i < this.list.size(); i++) {
-                    NativeImage nativeimage = this.list.get(i);
-                    commandencoder.writeToTexture(this.glTexture, nativeimage, i, 0, 0, 0, nativeimage.getWidth(), nativeimage.getHeight(), 0, 0);
+                for (int i = 0; i < this.mipChain.size(); i++) {
+                    NativeImage nativeImage = this.mipChain.get(i);
+                    commandEncoder.writeToTexture(this.glTexture, nativeImage, i, 0, 0, 0, nativeImage.getWidth(), nativeImage.getHeight(), 0, 0);
                 }
             }
         }
@@ -459,39 +459,39 @@ public final class GuiIcons {
         private int intValue = -1;
         private int intValue2 = -1;
 
-        private Inner_sc(Identifier var1) {
-            this.identifier = var1;
+        private Inner_sc(Identifier id) {
+            this.identifier = id;
         }
 
-        private Identifier priv_dqq(int var1, Identifier var2, Supplier<BufferedImage> var3) {
+        private Identifier textureAtSize(int var1, Identifier logo, Supplier<BufferedImage> supplier) {
             if (var1 == this.intValue) {
                 return this.identifier;
             } else {
                 if (var1 > 0 && var1 != this.intValue2) {
                     this.intValue2 = var1;
-                    MinecraftClient minecraftclient = MinecraftClient.getInstance();
-                    CompletableFuture.<NativeImage>supplyAsync(() -> GuiIcons.priv_zqr(var3.get()))
+                    MinecraftClient client = MinecraftClient.getInstance();
+                    CompletableFuture.<NativeImage>supplyAsync(() -> GuiIcons.toNativeImage(supplier.get()))
                         .thenAcceptAsync(
-                            var3x -> {
+                            nativeImage -> {
                                 if (this.intValue2 != var1) {
-                                    var3x.close();
+                                    nativeImage.close();
                                 } else {
-                                    minecraftclient.getTextureManager()
+                                    client.getTextureManager()
                                         .registerTexture(
-                                            this.identifier, new GuiIcons.Inner_qt(this.identifier::toString, new ArrayList<>(List.of((NativeImage)var3x)))
+                                            this.identifier, new GuiIcons.Inner_qt(this.identifier::toString, new ArrayList<>(List.of((NativeImage)nativeImage)))
                                         );
                                     this.intValue = var1;
                                 }
                             },
-                            minecraftclient
+                            client
                         )
-                        .exceptionally(var0 -> {
-                            var0.printStackTrace();
+                        .exceptionally(throwable -> {
+                            throwable.printStackTrace();
                             return null;
                         });
                 }
 
-                return this.intValue > 0 ? this.identifier : var2;
+                return this.intValue > 0 ? this.identifier : logo;
             }
         }
     }

@@ -40,14 +40,14 @@ import zelesta.topka.other.utils.render.ColorUtil;
 )
 @Environment(EnvType.CLIENT)
 public class ElytraTarget extends Module {
-    private static final double DOUBLE_VALUE = 64.0;
-    private static final double DOUBLE_VALUE_2 = 72.0;
-    private static final int INT_VALUE = 4;
-    private static final int INT_VALUE_2 = 9;
-    private static final int INT_VALUE_3 = 6;
-    private static final int INT_VALUE_4 = 2;
-    private static final double DOUBLE_VALUE_3 = 6.0;
-    private static final double DOUBLE_VALUE_4 = 1.7;
+    private static final double DOUBLE_VALUE_30 = 64.0;
+    private static final double DOUBLE_VALUE_31 = 72.0;
+    private static final int INT_VALUE_26 = 4;
+    private static final int INT_VALUE_27 = 9;
+    private static final int INT_VALUE_28 = 6;
+    private static final int INT_VALUE_29 = 2;
+    private static final double DOUBLE_VALUE_32 = 6.0;
+    private static final double DOUBLE_VALUE_33 = 1.7;
     private static final ElytraTarget.Data_mc DATA_MC = new ElytraTarget.Data_mc(180.0F, 180.0F, 10, 120.0, true, 5, 4, 7.0, 16);
     private static final ElytraTarget.Data_mc DATA_MC_2 = new ElytraTarget.Data_mc(60.0F, 45.0F, 10, 120.0, false, 5, 4, 7.0, 12);
     private static final ElytraTarget.Data_mc DATA_MC_3 = new ElytraTarget.Data_mc(40.0F, 30.0F, 16, 100.0, false, 8, 5, 8.0, 8);
@@ -57,55 +57,55 @@ public class ElytraTarget extends Module {
     private final BooleanSetting autoEquipElytra = new BooleanSetting(this, "Auto equip elytra", false);
     private final BooleanSetting peekAssist = new BooleanSetting(this, "Peek assist", true);
     private final BooleanSetting onlyGroundPeek = new BooleanSetting(this, "Only ground peek", true).setVisible(this.peekAssist::getValue);
-    private int intValue;
-    private int intValue2;
-    private int intValue3;
-    private LivingEntity livingEntity;
-    private ElytraTarget.Mode_kg modeKg = ElytraTarget.Mode_kg.APPROACH;
-    private float floatValue;
-    private float floatValue2;
-    private double doubleValue;
-    private Vec3d vec3d = Vec3d.ZERO;
-    private int intValue4;
-    private final List<Vec3d> list = new ArrayList<>(9);
-    private final BufferAllocator bufferAllocator = new BufferAllocator(4096);
+    private int intValue15;
+    private int intValue16;
+    private int intValue17;
+    private LivingEntity target;
+    private ElytraTarget.Mode_kg approach = ElytraTarget.Mode_kg.APPROACH;
+    private float yaw3;
+    private float yaw4;
+    private double positiveInfinity;
+    private Vec3d zero = Vec3d.ZERO;
+    private int age;
+    private final List<Vec3d> list2 = new ArrayList<>(9);
+    private final BufferAllocator bufferAllocator3 = new BufferAllocator(4096);
 
     public boolean steering() {
-        return this.priv_bdn() != null && CombatInventory.hasElytra() && !this.priv_qdn() && (mc.player.isGliding() || this.priv_kdn());
+        return this.currentTarget() != null && CombatInventory.hasElytra() && !this.isPausedForEating() && (mc.player.isGliding() || this.isPursuing());
     }
 
-    public void track(LivingEntity var1) {
-        if (this.livingEntity != var1) {
-            this.livingEntity = var1;
-            this.modeKg = ElytraTarget.Mode_kg.APPROACH;
-            this.intValue3 = 0;
-            this.list.clear();
+    public void track(LivingEntity target) {
+        if (this.target != target) {
+            this.target = target;
+            this.approach = ElytraTarget.Mode_kg.APPROACH;
+            this.intValue17 = 0;
+            this.list2.clear();
         }
 
-        this.priv_tdn(var1);
-        this.vec3d = this.priv_cdn(var1);
-        if (!this.priv_hdn(var1)) {
-            this.modeKg = ElytraTarget.Mode_kg.APPROACH;
+        this.recordTargetPosition(target);
+        this.zero = this.predictAim(target);
+        if (!this.shouldPeek(target)) {
+            this.approach = ElytraTarget.Mode_kg.APPROACH;
         } else {
-            if (this.priv_kdn() && mc.player.isOnGround()) {
-                this.modeKg = ElytraTarget.Mode_kg.CLIMB;
+            if (this.isPursuing() && mc.player.isOnGround()) {
+                this.approach = ElytraTarget.Mode_kg.CLIMB;
             }
 
-            double d0 = mc.player.getY() - var1.getY();
-            if (this.modeKg == ElytraTarget.Mode_kg.BANK && --this.intValue3 <= 0) {
-                this.modeKg = ElytraTarget.Mode_kg.CLIMB;
+            double deltaY = mc.player.getY() - target.getY();
+            if (this.approach == ElytraTarget.Mode_kg.BANK && --this.intValue17 <= 0) {
+                this.approach = ElytraTarget.Mode_kg.CLIMB;
             }
 
-            if (this.modeKg == ElytraTarget.Mode_kg.CLIMB && d0 >= this.priv_adn().climbHeight()) {
-                this.modeKg = ElytraTarget.Mode_kg.DIVE;
-                this.doubleValue = Double.POSITIVE_INFINITY;
+            if (this.approach == ElytraTarget.Mode_kg.CLIMB && deltaY >= this.activeProfile().climbHeight()) {
+                this.approach = ElytraTarget.Mode_kg.DIVE;
+                this.positiveInfinity = Double.POSITIVE_INFINITY;
             }
 
-            if (this.modeKg == ElytraTarget.Mode_kg.DIVE) {
-                double d1 = mc.player.getEyePos().distanceTo(var1.getBoundingBox().getCenter());
-                this.doubleValue = Math.min(this.doubleValue, d1);
-                if (mc.player.getVelocity().y < -0.25 && (d0 < 1.25 && d1 > 3.0 || this.doubleValue < 5.0 && d1 > this.doubleValue + 1.5)) {
-                    this.priv_ddn();
+            if (this.approach == ElytraTarget.Mode_kg.DIVE) {
+                double distance = mc.player.getEyePos().distanceTo(target.getBoundingBox().getCenter());
+                this.positiveInfinity = Math.min(this.positiveInfinity, distance);
+                if (mc.player.getVelocity().y < -0.25 && (deltaY < 1.25 && distance > 3.0 || this.positiveInfinity < 5.0 && distance > this.positiveInfinity + 1.5)) {
+                    this.startBanking();
                 }
             }
         }
@@ -116,21 +116,21 @@ public class ElytraTarget extends Module {
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
-        if (this.intValue2 <= 0
-            && this.priv_bdn() != null
-            && !this.priv_qdn()
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
+        if (this.intValue16 <= 0
+            && this.currentTarget() != null
+            && !this.isPausedForEating()
             && !mc.player.isGliding()
             && CombatInventory.hasElytra()
             && CombatInventory.hasRockets()
-            && (!mc.player.isOnGround() || this.priv_kdn())) {
-            CombatInventory.jump(var1);
-            this.intValue2 = CombatInventory.glideRetryTicks(this.priv_adn().glideRetryTicks());
+            && (!mc.player.isOnGround() || this.isPursuing())) {
+            CombatInventory.jump(moveInputEvent);
+            this.intValue16 = CombatInventory.glideRetryTicks(this.activeProfile().glideRetryTicks());
         }
     }
 
     public double trackingRange() {
-        return this.priv_bbdm() && (mc.player.isGliding() || this.livingEntity != null && (!mc.player.isOnGround() || this.priv_kdn()))
+        return this.canFly() && (mc.player.isGliding() || this.target != null && (!mc.player.isOnGround() || this.isPursuing()))
             ? 64.0
             : 0.0;
     }
@@ -139,129 +139,129 @@ public class ElytraTarget extends Module {
         return this.bypass.is("Vanilla");
     }
 
-    public void onAuraAttack(LivingEntity var1) {
-        if (var1 == this.livingEntity
+    public void onAuraAttack(LivingEntity target) {
+        if (target == this.target
             && this.steering()
-            && this.priv_hdn(var1)
-            && (this.modeKg == ElytraTarget.Mode_kg.APPROACH || this.modeKg == ElytraTarget.Mode_kg.DIVE)) {
-            this.priv_ddn();
+            && this.shouldPeek(target)
+            && (this.approach == ElytraTarget.Mode_kg.APPROACH || this.approach == ElytraTarget.Mode_kg.DIVE)) {
+            this.startBanking();
         }
     }
 
-    public boolean keepsTarget(LivingEntity var1) {
-        return this.livingEntity == var1 && this.trackingRange() > 0.0;
+    public boolean keepsTarget(LivingEntity target) {
+        return this.target == target && this.trackingRange() > 0.0;
     }
 
-    public Rotation rotation(Vec3d var1) {
-        if (this.modeKg == ElytraTarget.Mode_kg.BANK) {
-            return this.priv_jdn(new Rotation(this.floatValue2, -45.0F));
-        } else if (this.modeKg == ElytraTarget.Mode_kg.CLIMB) {
-            return this.priv_jdn(new Rotation(this.floatValue2 + 45.0F, -88.0F));
+    public Rotation rotation(Vec3d center) {
+        if (this.approach == ElytraTarget.Mode_kg.BANK) {
+            return this.limitRotation(new Rotation(this.yaw4, -45.0F));
+        } else if (this.approach == ElytraTarget.Mode_kg.CLIMB) {
+            return this.limitRotation(new Rotation(this.yaw4 + 45.0F, -88.0F));
         } else {
-            Rotation rotation = Rotation.between(mc.player.getEyePos(), var1);
-            Vec3d vec3dx = mc.player.getVelocity();
-            if (vec3dx.horizontalLengthSquared() >= 0.04) {
-                this.floatValue = Rotation.between(Vec3d.ZERO, vec3dx).yaw;
-            } else if (var1.subtract(mc.player.getEyePos()).horizontalLengthSquared() > 0.5) {
-                this.floatValue = rotation.yaw;
+            Rotation rotation = Rotation.between(mc.player.getEyePos(), center);
+            Vec3d velocity = mc.player.getVelocity();
+            if (velocity.horizontalLengthSquared() >= 0.04) {
+                this.yaw3 = Rotation.between(Vec3d.ZERO, velocity).yaw;
+            } else if (center.subtract(mc.player.getEyePos()).horizontalLengthSquared() > 0.5) {
+                this.yaw3 = rotation.yaw;
             }
 
-            return this.priv_jdn(rotation);
+            return this.limitRotation(rotation);
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_rdn();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
-        LivingEntity livingentity = this.priv_bdn();
-        if (livingentity != null && livingentity == this.livingEntity && this.steering()) {
-            Vec3d vec3dx = this.prediction(livingentity);
-            if (vec3dx.lengthSquared() != 0.0) {
-                Vec3d vec3d1 = mc.gameRenderer.getCamera().getCameraPos();
-                Vec3d vec3d2 = livingentity.getLerpedPos(var1.getTickDelta()).subtract(livingentity.getEntityPos());
-                Box box = livingentity.getBoundingBox().offset(vec3d2.add(vec3dx).subtract(vec3d1));
-                Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-                Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
-                int i = ColorUtil.getClientColor1(1);
-                int[] aint = new int[]{i, i, i, i};
+    public void onRender(RenderEvent renderEvent) {
+        LivingEntity currentTarget = this.currentTarget();
+        if (currentTarget != null && currentTarget == this.target && this.steering()) {
+            Vec3d vec = this.prediction(currentTarget);
+            if (vec.lengthSquared() != 0.0) {
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                Vec3d vec2 = currentTarget.getLerpedPos(renderEvent.getTickDelta()).subtract(currentTarget.getEntityPos());
+                Box box = currentTarget.getBoundingBox().offset(vec2.add(vec).subtract(cameraPos));
+                Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator3);
+                Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
+                int clientColor1 = ColorUtil.getClientColor1(1);
+                int[] colors = new int[]{clientColor1, clientColor1, clientColor1, clientColor1};
                 EntityEsp.drawBoxFill(
-                    immediate.getBuffer(EntityEsp.BOX_FILL_LAYER),
-                    matrix4f,
+                    consumers.getBuffer(EntityEsp.BOX_FILL_LAYER),
+                    positionMatrix,
                     box.minX,
                     box.minY,
                     box.minZ,
                     box.maxX,
                     box.maxY,
                     box.maxZ,
-                    aint,
+                    colors,
                     38
                 );
-                immediate.draw(EntityEsp.BOX_FILL_LAYER);
+                consumers.draw(EntityEsp.BOX_FILL_LAYER);
                 EntityEsp.drawBoxOutline(
-                    immediate.getBuffer(EntityEsp.BOX_LINE_LAYER),
-                    matrix4f,
+                    consumers.getBuffer(EntityEsp.BOX_LINE_LAYER),
+                    positionMatrix,
                     box.minX,
                     box.minY,
                     box.minZ,
                     box.maxX,
                     box.maxY,
                     box.maxZ,
-                    aint,
+                    colors,
                     255,
                     1000000.0,
                     0.0
                 );
-                immediate.draw(EntityEsp.BOX_LINE_LAYER);
+                consumers.draw(EntityEsp.BOX_LINE_LAYER);
             }
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
-        LivingEntity livingentity = this.priv_bdn();
-        if (livingentity == null) {
-            this.priv_rdn();
+    public void onUpdate(UpdateEvent updateEvent) {
+        LivingEntity target = this.currentTarget();
+        if (target == null) {
+            this.resetState();
         } else {
-            if (this.intValue > 0) {
-                this.intValue--;
+            if (this.intValue15 > 0) {
+                this.intValue15--;
             }
 
-            if (this.intValue2 > 0) {
-                this.intValue2--;
+            if (this.intValue16 > 0) {
+                this.intValue16--;
             }
 
-            if (!this.priv_qdn()) {
+            if (!this.isPausedForEating()) {
                 if (!CombatInventory.hasElytra() && this.autoEquipElytra.getValue()) {
-                    int i = CombatInventory.findElytra();
-                    if (i >= 0) {
-                        CombatInventory.swapChest(i);
+                    int elytra = CombatInventory.findElytra();
+                    if (elytra >= 0) {
+                        CombatInventory.swapChest(elytra);
                     }
                 }
 
-                if (this.modeKg == ElytraTarget.Mode_kg.APPROACH
+                if (this.approach == ElytraTarget.Mode_kg.APPROACH
                     && mc.player.isOnGround()
-                    && this.priv_hdn(livingentity)
-                    && mc.player.squaredDistanceTo(livingentity) <= 6.25
+                    && this.shouldPeek(target)
+                    && mc.player.squaredDistanceTo(target) <= 6.25
                     && CombatInventory.hasElytra()
                     && CombatInventory.hasRockets()) {
-                    this.livingEntity = livingentity;
-                    this.floatValue2 = Rotation.cameraYaw() + 45.0F;
-                    this.modeKg = ElytraTarget.Mode_kg.CLIMB;
+                    this.target = target;
+                    this.yaw4 = Rotation.cameraYaw() + 45.0F;
+                    this.approach = ElytraTarget.Mode_kg.CLIMB;
                 }
 
-                if (mc.player.isGliding() && this.autoFireworks.getValue() && this.intValue <= 0) {
-                    ElytraTarget.Data_mc elytratarget$data_mc = this.priv_adn();
-                    Vec3d vec3dx = mc.player.getVelocity();
-                    boolean flag = this.modeKg == ElytraTarget.Mode_kg.CLIMB && vec3dx.y < 0.65;
-                    if ((flag || !(vec3dx.length() * 72.0 >= elytratarget$data_mc.boostBelowSpeed()))
-                        && (this.modeKg != ElytraTarget.Mode_kg.APPROACH && this.modeKg != ElytraTarget.Mode_kg.DIVE || !AttackAura.get().flightStrikeNear())) {
-                        boolean flag1 = elytratarget$data_mc.offhandSwap() || mc.player.getOffHandStack().isOf(Items.FIREWORK_ROCKET);
-                        if (CombatInventory.useRocket(flag1)) {
-                            this.intValue = elytratarget$data_mc.rocketInterval();
+                if (mc.player.isGliding() && this.autoFireworks.getValue() && this.intValue15 <= 0) {
+                    ElytraTarget.Data_mc activeProfile = this.activeProfile();
+                    Vec3d velocity = mc.player.getVelocity();
+                    boolean flag = this.approach == ElytraTarget.Mode_kg.CLIMB && velocity.y < 0.65;
+                    if ((flag || !(velocity.length() * 72.0 >= activeProfile.boostBelowSpeed()))
+                        && (this.approach != ElytraTarget.Mode_kg.APPROACH && this.approach != ElytraTarget.Mode_kg.DIVE || !AttackAura.get().flightStrikeNear())) {
+                        boolean offhandFirework = activeProfile.offhandSwap() || mc.player.getOffHandStack().isOf(Items.FIREWORK_ROCKET);
+                        if (CombatInventory.useRocket(offhandFirework)) {
+                            this.intValue15 = activeProfile.rocketInterval();
                         }
                     }
                 }
@@ -269,45 +269,45 @@ public class ElytraTarget extends Module {
         }
     }
 
-    public Vec3d prediction(LivingEntity var1) {
-        return var1 == this.livingEntity ? this.vec3d : Vec3d.ZERO;
+    public Vec3d prediction(LivingEntity target) {
+        return target == this.target ? this.zero : Vec3d.ZERO;
     }
 
-    private boolean priv_bbdm() {
+    private boolean canFly() {
         return this.isEnabled() && !(MaceElytraTarget.get().trackingRange() > 0.0) && CombatInventory.ready()
             ? CombatInventory.hasElytra() || this.autoEquipElytra.getValue() && CombatInventory.findElytra() >= 0
             : false;
     }
 
-    private boolean priv_kdn() {
-        return this.modeKg != ElytraTarget.Mode_kg.APPROACH && CombatInventory.hasRockets();
+    private boolean isPursuing() {
+        return this.approach != ElytraTarget.Mode_kg.APPROACH && CombatInventory.hasRockets();
     }
 
-    private void priv_rdn() {
-        this.livingEntity = null;
-        this.modeKg = ElytraTarget.Mode_kg.APPROACH;
-        this.intValue = 0;
-        this.intValue2 = 0;
-        this.intValue3 = 0;
-        this.floatValue = 0.0F;
-        this.vec3d = Vec3d.ZERO;
-        this.list.clear();
+    private void resetState() {
+        this.target = null;
+        this.approach = ElytraTarget.Mode_kg.APPROACH;
+        this.intValue15 = 0;
+        this.intValue16 = 0;
+        this.intValue17 = 0;
+        this.yaw3 = 0.0F;
+        this.zero = Vec3d.ZERO;
+        this.list2.clear();
     }
 
-    private boolean priv_qdn() {
+    private boolean isPausedForEating() {
         return this.pauseWhileEating.getValue() && CombatInventory.consumingItem();
     }
 
-    private boolean priv_hdn(LivingEntity var1) {
-        return this.peekAssist.getValue() && (!this.onlyGroundPeek.getValue() || !var1.isGliding());
+    private boolean shouldPeek(LivingEntity living) {
+        return this.peekAssist.getValue() && (!this.onlyGroundPeek.getValue() || !living.isGliding());
     }
 
-    private LivingEntity priv_bdn() {
-        AttackAura attackaura = AttackAura.get();
-        return attackaura.isEnabled() && this.priv_bbdm() ? AttackAura.target : null;
+    private LivingEntity currentTarget() {
+        AttackAura attackAura = AttackAura.get();
+        return attackAura.isEnabled() && this.canFly() ? AttackAura.target : null;
     }
 
-    private ElytraTarget.Data_mc priv_adn() {
+    private ElytraTarget.Data_mc activeProfile() {
         if (this.bypass.is("Grim")) {
             return DATA_MC_2;
         } else {
@@ -315,90 +315,90 @@ public class ElytraTarget extends Module {
         }
     }
 
-    private Vec3d priv_cdn(LivingEntity var1) {
-        int i = this.list.size() - 1;
+    private Vec3d predictAim(LivingEntity target) {
+        int i = this.list2.size() - 1;
         if (i < 1) {
             return Vec3d.ZERO;
         } else {
             int j = Math.min(4, i);
-            Vec3d vec3dx = this.list.get(i).subtract(this.list.get(i - j)).multiply(1.0 / (double)j);
+            Vec3d vec = this.list2.get(i).subtract(this.list2.get(i - j)).multiply(1.0 / (double)j);
             int k = Math.min(4, i - j);
-            Vec3d vec3d1 = Vec3d.ZERO;
+            Vec3d zero = Vec3d.ZERO;
             if (k > 0) {
-                Vec3d vec3d2 = this.list.get(i - j).subtract(this.list.get(i - j - k)).multiply(1.0 / (double)k);
-                vec3d1 = vec3dx.subtract(vec3d2).multiply(2.0 / (double)(j + k));
+                Vec3d vec2 = this.list2.get(i - j).subtract(this.list2.get(i - j - k)).multiply(1.0 / (double)k);
+                zero = vec.subtract(vec2).multiply(2.0 / (double)(j + k));
             }
 
-            if (!var1.isGliding()) {
-                vec3dx = new Vec3d(vec3dx.x, 0.0, vec3dx.z);
-                vec3d1 = new Vec3d(vec3d1.x, 0.0, vec3d1.z);
+            if (!target.isGliding()) {
+                vec = new Vec3d(vec.x, 0.0, vec.z);
+                zero = new Vec3d(zero.x, 0.0, zero.z);
             }
 
-            if (vec3dx.lengthSquared() < 0.01) {
+            if (vec.lengthSquared() < 0.01) {
                 return Vec3d.ZERO;
             } else {
-                double d2 = mc.player.getEyePos().distanceTo(var1.getBoundingBox().getCenter());
-                double d0 = Math.min((double)this.priv_adn().leadTicks(), d2 / Math.max(1.0, mc.player.getVelocity().length()) + 2.0);
-                double d1 = Math.max(1.7, vec3dx.length());
-                Vec3d vec3d3 = Vec3d.ZERO;
+                double distance = mc.player.getEyePos().distanceTo(target.getBoundingBox().getCenter());
+                double d0 = Math.min((double)this.activeProfile().leadTicks(), distance / Math.max(1.0, mc.player.getVelocity().length()) + 2.0);
+                double length = Math.max(1.7, vec.length());
+                Vec3d zero2 = Vec3d.ZERO;
 
                 for (int l = 0; (double)l < d0; l++) {
                     if (l < 6) {
-                        vec3dx = vec3dx.add(vec3d1);
+                        vec = vec.add(zero);
                     }
 
-                    if (vec3dx.length() > d1) {
-                        vec3dx = vec3dx.normalize().multiply(d1);
+                    if (vec.length() > length) {
+                        vec = vec.normalize().multiply(length);
                     }
 
-                    vec3d3 = vec3d3.add(vec3dx.multiply(Math.min(1.0, d0 - (double)l)));
+                    zero2 = zero2.add(vec.multiply(Math.min(1.0, d0 - (double)l)));
                 }
 
-                Vec3d vec3d4 = var1.getBoundingBox().getCenter();
-                BlockHitResult blockhitresult = mc.world
-                    .raycast(new RaycastContext(vec3d4, vec3d4.add(vec3d3), ShapeType.COLLIDER, FluidHandling.NONE, var1));
-                return blockhitresult.getType() == Type.MISS ? vec3d3 : blockhitresult.getPos().subtract(vec3d4);
+                Vec3d center = target.getBoundingBox().getCenter();
+                BlockHitResult hit = mc.world
+                    .raycast(new RaycastContext(center, center.add(zero2), ShapeType.COLLIDER, FluidHandling.NONE, target));
+                return hit.getType() == Type.MISS ? zero2 : hit.getPos().subtract(center);
             }
         }
     }
 
-    private void priv_tdn(LivingEntity var1) {
-        Vec3d vec3dx = var1.getEntityPos();
-        if (!this.list.isEmpty() && (mc.player.age - this.intValue4 > 1 || vec3dx.distanceTo(this.list.getLast()) > 6.0)) {
-            this.list.clear();
+    private void recordTargetPosition(LivingEntity target) {
+        Vec3d entityPos = target.getEntityPos();
+        if (!this.list2.isEmpty() && (mc.player.age - this.age > 1 || entityPos.distanceTo(this.list2.getLast()) > 6.0)) {
+            this.list2.clear();
         }
 
-        this.intValue4 = mc.player.age;
-        this.list.add(vec3dx);
-        if (this.list.size() > 9) {
-            this.list.removeFirst();
+        this.age = mc.player.age;
+        this.list2.add(entityPos);
+        if (this.list2.size() > 9) {
+            this.list2.removeFirst();
         }
     }
 
-    private void priv_ddn() {
-        this.modeKg = ElytraTarget.Mode_kg.BANK;
-        this.floatValue2 = this.floatValue + 45.0F;
-        this.intValue3 = this.priv_adn().bankTicks();
+    private void startBanking() {
+        this.approach = ElytraTarget.Mode_kg.BANK;
+        this.yaw4 = this.yaw3 + 45.0F;
+        this.intValue17 = this.activeProfile().bankTicks();
     }
 
     public boolean canAttack() {
         return mc.player.isGliding();
     }
 
-    private Rotation priv_jdn(Rotation var1) {
-        ElytraTarget.Data_mc elytratarget$data_mc = this.priv_adn();
-        float f = MathHelper.wrapDegrees(var1.yaw - mc.player.lastYawClient);
-        float f1 = var1.pitch - mc.player.lastPitchClient;
+    private Rotation limitRotation(Rotation rotation) {
+        ElytraTarget.Data_mc activeProfile = this.activeProfile();
+        float f = MathHelper.wrapDegrees(rotation.yaw - mc.player.lastYawClient);
+        float f1 = rotation.pitch - mc.player.lastPitchClient;
         return new Rotation(
-            mc.player.lastYawClient + MathHelper.clamp(f, -elytratarget$data_mc.yawStep(), elytratarget$data_mc.yawStep()),
-            mc.player.lastPitchClient + MathHelper.clamp(f1, -elytratarget$data_mc.pitchStep(), elytratarget$data_mc.pitchStep())
+            mc.player.lastYawClient + MathHelper.clamp(f, -activeProfile.yawStep(), activeProfile.yawStep()),
+            mc.player.lastPitchClient + MathHelper.clamp(f1, -activeProfile.pitchStep(), activeProfile.pitchStep())
         );
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_rdn();
+        this.resetState();
     }
 
     @Environment(EnvType.CLIENT)

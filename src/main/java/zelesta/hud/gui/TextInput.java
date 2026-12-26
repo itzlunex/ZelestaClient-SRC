@@ -5,32 +5,32 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class TextInput {
-    private final int intValue;
+    private final int maxLength;
     private String text = "";
     private int cursor;
 
-    public TextInput(int var1) {
-        this.intValue = var1;
+    public TextInput(int maxLength) {
+        this.maxLength = maxLength;
     }
 
-    public boolean insert(String var1) {
-        StringBuilder stringbuilder = new StringBuilder();
+    public boolean insert(String clipboard) {
+        StringBuilder builder = new StringBuilder();
 
-        for (int i = 0; i < var1.length(); i++) {
-            char c0 = var1.charAt(i);
+        for (int i = 0; i < clipboard.length(); i++) {
+            char c0 = clipboard.charAt(i);
             if (c0 >= ' ' && c0 != 127 && c0 != 167) {
-                stringbuilder.append(c0);
+                builder.append(c0);
             }
         }
 
-        int j = this.intValue - this.text.length();
-        if (!stringbuilder.isEmpty() && j > 0) {
-            if (stringbuilder.length() > j) {
-                stringbuilder.setLength(j);
+        int j = this.maxLength - this.text.length();
+        if (!builder.isEmpty() && j > 0) {
+            if (builder.length() > j) {
+                builder.setLength(j);
             }
 
-            this.text = this.text.substring(0, this.cursor) + stringbuilder + this.text.substring(this.cursor);
-            this.cursor = this.cursor + stringbuilder.length();
+            this.text = this.text.substring(0, this.cursor) + builder + this.text.substring(this.cursor);
+            this.cursor = this.cursor + builder.length();
             return true;
         } else {
             return false;
@@ -53,22 +53,22 @@ public final class TextInput {
         if (this.cursor >= this.text.length()) {
             return false;
         } else {
-            int i = var1 ? this.priv_bbi(this.cursor) : this.cursor + 1;
+            int i = var1 ? this.nextWordBoundary(this.cursor) : this.cursor + 1;
             this.text = this.text.substring(0, this.cursor) + this.text.substring(i);
             return true;
         }
     }
 
     public void left(boolean var1) {
-        this.cursor = var1 ? this.priv_aai(this.cursor) : Math.max(0, this.cursor - 1);
+        this.cursor = var1 ? this.previousWordBoundary(this.cursor) : Math.max(0, this.cursor - 1);
     }
 
     public void right(boolean var1) {
-        this.cursor = var1 ? this.priv_bbi(this.cursor) : Math.min(this.text.length(), this.cursor + 1);
+        this.cursor = var1 ? this.nextWordBoundary(this.cursor) : Math.min(this.text.length(), this.cursor + 1);
     }
 
-    public void setter(String var1) {
-        this.text = var1.length() > this.intValue ? var1.substring(0, this.intValue) : var1;
+    public void setter(String text) {
+        this.text = text.length() > this.maxLength ? text.substring(0, this.maxLength) : text;
         this.cursor = this.text.length();
     }
 
@@ -84,41 +84,41 @@ public final class TextInput {
         return this.cursor;
     }
 
-    private int priv_bbi(int var1) {
-        int i = var1;
+    private int nextWordBoundary(int cursor) {
+        int cursor2 = cursor;
 
-        while (i < this.text.length() && this.text.charAt(i) == ' ') {
-            i++;
+        while (cursor2 < this.text.length() && this.text.charAt(cursor2) == ' ') {
+            cursor2++;
         }
 
-        while (i < this.text.length() && this.text.charAt(i) != ' ') {
-            i++;
+        while (cursor2 < this.text.length() && this.text.charAt(cursor2) != ' ') {
+            cursor2++;
         }
 
-        return i;
+        return cursor2;
     }
 
-    private int priv_aai(int var1) {
-        int i = var1;
+    private int previousWordBoundary(int cursor) {
+        int cursor2 = cursor;
 
-        while (i > 0 && this.text.charAt(i - 1) == ' ') {
-            i--;
+        while (cursor2 > 0 && this.text.charAt(cursor2 - 1) == ' ') {
+            cursor2--;
         }
 
-        while (i > 0 && this.text.charAt(i - 1) != ' ') {
-            i--;
+        while (cursor2 > 0 && this.text.charAt(cursor2 - 1) != ' ') {
+            cursor2--;
         }
 
-        return i;
+        return cursor2;
     }
 
-    public boolean backspace(boolean var1) {
+    public boolean backspace(boolean hasCtrlOrCmd) {
         if (this.cursor == 0) {
             return false;
         } else {
-            int i = var1 ? this.priv_aai(this.cursor) : this.cursor - 1;
-            this.text = this.text.substring(0, i) + this.text.substring(this.cursor);
-            this.cursor = i;
+            int cursor = hasCtrlOrCmd ? this.previousWordBoundary(this.cursor) : this.cursor - 1;
+            this.text = this.text.substring(0, cursor) + this.text.substring(this.cursor);
+            this.cursor = cursor;
             return true;
         }
     }

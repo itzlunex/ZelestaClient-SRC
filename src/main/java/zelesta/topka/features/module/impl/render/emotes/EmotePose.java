@@ -58,94 +58,94 @@ public class EmotePose {
         this.rootPitch = 0.0F;
     }
 
-    public void set(EmotePose var1) {
-        this.blendToward(var1, 1.0F);
+    public void set(EmotePose emotePose) {
+        this.blendToward(emotePose, 1.0F);
     }
 
-    public EmotePose root(float var1, float var2, float var3) {
-        this.rootX = var1;
-        this.rootUp = var2;
-        this.rootYaw = var3;
+    public EmotePose root(float rootX, float rootUp, float rootYaw) {
+        this.rootX = rootX;
+        this.rootUp = rootUp;
+        this.rootYaw = rootYaw;
         return this;
     }
 
-    public EmotePose head(float var1, float var2, float var3) {
-        this.headPitch = var1;
-        this.headYaw = var2;
-        this.headRoll = var3;
+    public EmotePose head(float headPitch, float headYaw, float headRoll) {
+        this.headPitch = headPitch;
+        this.headYaw = headYaw;
+        this.headRoll = headRoll;
         return this;
     }
 
-    public void blendToward(EmotePose var1, float var2) {
-        this.headPitch = MathHelper.lerp(var2, this.headPitch, var1.headPitch);
-        this.headYaw = MathHelper.lerp(var2, this.headYaw, var1.headYaw);
-        this.headRoll = MathHelper.lerp(var2, this.headRoll, var1.headRoll);
-        this.bodyPitch = MathHelper.lerp(var2, this.bodyPitch, var1.bodyPitch);
-        this.bodyYaw = MathHelper.lerp(var2, this.bodyYaw, var1.bodyYaw);
-        this.bodyRoll = MathHelper.lerp(var2, this.bodyRoll, var1.bodyRoll);
-        this.leftArmPitch = MathHelper.lerp(var2, this.leftArmPitch, var1.leftArmPitch);
-        this.leftArmYaw = MathHelper.lerp(var2, this.leftArmYaw, var1.leftArmYaw);
-        this.leftArmRoll = MathHelper.lerp(var2, this.leftArmRoll, var1.leftArmRoll);
-        this.rightArmPitch = MathHelper.lerp(var2, this.rightArmPitch, var1.rightArmPitch);
-        this.rightArmYaw = MathHelper.lerp(var2, this.rightArmYaw, var1.rightArmYaw);
-        this.rightArmRoll = MathHelper.lerp(var2, this.rightArmRoll, var1.rightArmRoll);
-        this.leftLegPitch = MathHelper.lerp(var2, this.leftLegPitch, var1.leftLegPitch);
-        this.leftLegYaw = MathHelper.lerp(var2, this.leftLegYaw, var1.leftLegYaw);
-        this.leftLegRoll = MathHelper.lerp(var2, this.leftLegRoll, var1.leftLegRoll);
-        this.rightLegPitch = MathHelper.lerp(var2, this.rightLegPitch, var1.rightLegPitch);
-        this.rightLegYaw = MathHelper.lerp(var2, this.rightLegYaw, var1.rightLegYaw);
-        this.rightLegRoll = MathHelper.lerp(var2, this.rightLegRoll, var1.rightLegRoll);
-        this.rootX = MathHelper.lerp(var2, this.rootX, var1.rootX);
-        this.rootUp = MathHelper.lerp(var2, this.rootUp, var1.rootUp);
-        this.rootYaw = MathHelper.lerp(var2, this.rootYaw, var1.rootYaw);
-        this.rootZ = MathHelper.lerp(var2, this.rootZ, var1.rootZ);
-        this.rootPitch = MathHelper.lerp(var2, this.rootPitch, var1.rootPitch);
+    public void blendToward(EmotePose emotePose, float var2) {
+        this.headPitch = MathHelper.lerp(var2, this.headPitch, emotePose.headPitch);
+        this.headYaw = MathHelper.lerp(var2, this.headYaw, emotePose.headYaw);
+        this.headRoll = MathHelper.lerp(var2, this.headRoll, emotePose.headRoll);
+        this.bodyPitch = MathHelper.lerp(var2, this.bodyPitch, emotePose.bodyPitch);
+        this.bodyYaw = MathHelper.lerp(var2, this.bodyYaw, emotePose.bodyYaw);
+        this.bodyRoll = MathHelper.lerp(var2, this.bodyRoll, emotePose.bodyRoll);
+        this.leftArmPitch = MathHelper.lerp(var2, this.leftArmPitch, emotePose.leftArmPitch);
+        this.leftArmYaw = MathHelper.lerp(var2, this.leftArmYaw, emotePose.leftArmYaw);
+        this.leftArmRoll = MathHelper.lerp(var2, this.leftArmRoll, emotePose.leftArmRoll);
+        this.rightArmPitch = MathHelper.lerp(var2, this.rightArmPitch, emotePose.rightArmPitch);
+        this.rightArmYaw = MathHelper.lerp(var2, this.rightArmYaw, emotePose.rightArmYaw);
+        this.rightArmRoll = MathHelper.lerp(var2, this.rightArmRoll, emotePose.rightArmRoll);
+        this.leftLegPitch = MathHelper.lerp(var2, this.leftLegPitch, emotePose.leftLegPitch);
+        this.leftLegYaw = MathHelper.lerp(var2, this.leftLegYaw, emotePose.leftLegYaw);
+        this.leftLegRoll = MathHelper.lerp(var2, this.leftLegRoll, emotePose.leftLegRoll);
+        this.rightLegPitch = MathHelper.lerp(var2, this.rightLegPitch, emotePose.rightLegPitch);
+        this.rightLegYaw = MathHelper.lerp(var2, this.rightLegYaw, emotePose.rightLegYaw);
+        this.rightLegRoll = MathHelper.lerp(var2, this.rightLegRoll, emotePose.rightLegRoll);
+        this.rootX = MathHelper.lerp(var2, this.rootX, emotePose.rootX);
+        this.rootUp = MathHelper.lerp(var2, this.rootUp, emotePose.rootUp);
+        this.rootYaw = MathHelper.lerp(var2, this.rootYaw, emotePose.rootYaw);
+        this.rootZ = MathHelper.lerp(var2, this.rootZ, emotePose.rootZ);
+        this.rootPitch = MathHelper.lerp(var2, this.rootPitch, emotePose.rootPitch);
     }
 
-    public EmotePose torso(float var1, float var2, float var3) {
-        this.bodyPitch = var1;
-        this.bodyYaw = var2;
-        this.bodyRoll = var3;
+    public EmotePose torso(float bodyPitch, float bodyYaw, float bodyRoll) {
+        this.bodyPitch = bodyPitch;
+        this.bodyYaw = bodyYaw;
+        this.bodyRoll = bodyRoll;
         return this;
     }
 
-    public EmotePose arms(float var1, float var2, float var3, float var4, float var5, float var6) {
-        this.rightArmPitch = var1;
-        this.rightArmYaw = var2;
-        this.rightArmRoll = var3;
-        this.leftArmPitch = var4;
-        this.leftArmYaw = var5;
-        this.leftArmRoll = var6;
+    public EmotePose arms(float rightArmPitch, float rightArmYaw, float rightArmRoll, float leftArmPitch, float leftArmYaw, float leftArmRoll) {
+        this.rightArmPitch = rightArmPitch;
+        this.rightArmYaw = rightArmYaw;
+        this.rightArmRoll = rightArmRoll;
+        this.leftArmPitch = leftArmPitch;
+        this.leftArmYaw = leftArmYaw;
+        this.leftArmRoll = leftArmRoll;
         return this;
     }
 
-    public EmotePose legs(float var1, float var2, float var3, float var4) {
-        this.rightLegPitch = var1;
-        this.rightLegRoll = var2;
-        this.leftLegPitch = var3;
-        this.leftLegRoll = var4;
+    public EmotePose legs(float rightLegPitch, float rightLegRoll, float leftLegPitch, float leftLegRoll) {
+        this.rightLegPitch = rightLegPitch;
+        this.rightLegRoll = rightLegRoll;
+        this.leftLegPitch = leftLegPitch;
+        this.leftLegRoll = leftLegRoll;
         return this;
     }
 
     public void mirror() {
         float f = this.leftArmPitch;
-        float f1 = this.leftArmYaw;
-        float f2 = this.leftArmRoll;
+        float leftArmYaw = this.leftArmYaw;
+        float leftArmRoll = this.leftArmRoll;
         this.leftArmPitch = this.rightArmPitch;
         this.leftArmYaw = -this.rightArmYaw;
         this.leftArmRoll = -this.rightArmRoll;
         this.rightArmPitch = f;
-        this.rightArmYaw = -f1;
-        this.rightArmRoll = -f2;
+        this.rightArmYaw = -leftArmYaw;
+        this.rightArmRoll = -leftArmRoll;
         f = this.leftLegPitch;
-        f1 = this.leftLegYaw;
-        f2 = this.leftLegRoll;
+        leftArmYaw = this.leftLegYaw;
+        leftArmRoll = this.leftLegRoll;
         this.leftLegPitch = this.rightLegPitch;
         this.leftLegYaw = -this.rightLegYaw;
         this.leftLegRoll = -this.rightLegRoll;
         this.rightLegPitch = f;
-        this.rightLegYaw = -f1;
-        this.rightLegRoll = -f2;
+        this.rightLegYaw = -leftArmYaw;
+        this.rightLegRoll = -leftArmRoll;
         this.headYaw = -this.headYaw;
         this.headRoll = -this.headRoll;
         this.bodyYaw = -this.bodyYaw;
@@ -154,32 +154,32 @@ public class EmotePose {
         this.rootYaw = -this.rootYaw;
     }
 
-    public void applyTo(BipedEntityModel<?> var1, float var2) {
-        if (!(var2 <= 0.001F)) {
-            var1.head.pitch = MathHelper.lerp(var2, var1.head.pitch, this.headPitch);
-            var1.head.yaw = MathHelper.lerp(var2, var1.head.yaw, this.headYaw);
-            var1.head.roll = MathHelper.lerp(var2, var1.head.roll, this.headRoll);
-            var1.body.pitch = MathHelper.lerp(var2, var1.body.pitch, this.bodyPitch);
-            var1.body.yaw = MathHelper.lerp(var2, var1.body.yaw, this.bodyYaw);
-            var1.body.roll = MathHelper.lerp(var2, var1.body.roll, this.bodyRoll);
-            var1.leftArm.pitch = MathHelper.lerp(var2, var1.leftArm.pitch, this.leftArmPitch);
-            var1.leftArm.yaw = MathHelper.lerp(var2, var1.leftArm.yaw, this.leftArmYaw);
-            var1.leftArm.roll = MathHelper.lerp(var2, var1.leftArm.roll, this.leftArmRoll);
-            var1.rightArm.pitch = MathHelper.lerp(var2, var1.rightArm.pitch, this.rightArmPitch);
-            var1.rightArm.yaw = MathHelper.lerp(var2, var1.rightArm.yaw, this.rightArmYaw);
-            var1.rightArm.roll = MathHelper.lerp(var2, var1.rightArm.roll, this.rightArmRoll);
-            var1.leftLeg.pitch = MathHelper.lerp(var2, var1.leftLeg.pitch, this.leftLegPitch);
-            var1.leftLeg.yaw = MathHelper.lerp(var2, var1.leftLeg.yaw, this.leftLegYaw);
-            var1.leftLeg.roll = MathHelper.lerp(var2, var1.leftLeg.roll, this.leftLegRoll);
-            var1.rightLeg.pitch = MathHelper.lerp(var2, var1.rightLeg.pitch, this.rightLegPitch);
-            var1.rightLeg.yaw = MathHelper.lerp(var2, var1.rightLeg.yaw, this.rightLegYaw);
-            var1.rightLeg.roll = MathHelper.lerp(var2, var1.rightLeg.roll, this.rightLegRoll);
-            ModelPart modelpart = var1.getRootPart();
-            modelpart.yaw = MathHelper.lerp(var2, modelpart.yaw, this.rootYaw);
-            modelpart.pitch = MathHelper.lerp(var2, modelpart.pitch, this.rootPitch);
-            modelpart.originX = modelpart.originX + this.rootX * var2;
-            modelpart.originY = modelpart.originY - this.rootUp * var2;
-            modelpart.originZ = modelpart.originZ + this.rootZ * var2;
+    public void applyTo(BipedEntityModel<?> bipedEntityModel, float stampedWeight) {
+        if (!(stampedWeight <= 0.001F)) {
+            bipedEntityModel.head.pitch = MathHelper.lerp(stampedWeight, bipedEntityModel.head.pitch, this.headPitch);
+            bipedEntityModel.head.yaw = MathHelper.lerp(stampedWeight, bipedEntityModel.head.yaw, this.headYaw);
+            bipedEntityModel.head.roll = MathHelper.lerp(stampedWeight, bipedEntityModel.head.roll, this.headRoll);
+            bipedEntityModel.body.pitch = MathHelper.lerp(stampedWeight, bipedEntityModel.body.pitch, this.bodyPitch);
+            bipedEntityModel.body.yaw = MathHelper.lerp(stampedWeight, bipedEntityModel.body.yaw, this.bodyYaw);
+            bipedEntityModel.body.roll = MathHelper.lerp(stampedWeight, bipedEntityModel.body.roll, this.bodyRoll);
+            bipedEntityModel.leftArm.pitch = MathHelper.lerp(stampedWeight, bipedEntityModel.leftArm.pitch, this.leftArmPitch);
+            bipedEntityModel.leftArm.yaw = MathHelper.lerp(stampedWeight, bipedEntityModel.leftArm.yaw, this.leftArmYaw);
+            bipedEntityModel.leftArm.roll = MathHelper.lerp(stampedWeight, bipedEntityModel.leftArm.roll, this.leftArmRoll);
+            bipedEntityModel.rightArm.pitch = MathHelper.lerp(stampedWeight, bipedEntityModel.rightArm.pitch, this.rightArmPitch);
+            bipedEntityModel.rightArm.yaw = MathHelper.lerp(stampedWeight, bipedEntityModel.rightArm.yaw, this.rightArmYaw);
+            bipedEntityModel.rightArm.roll = MathHelper.lerp(stampedWeight, bipedEntityModel.rightArm.roll, this.rightArmRoll);
+            bipedEntityModel.leftLeg.pitch = MathHelper.lerp(stampedWeight, bipedEntityModel.leftLeg.pitch, this.leftLegPitch);
+            bipedEntityModel.leftLeg.yaw = MathHelper.lerp(stampedWeight, bipedEntityModel.leftLeg.yaw, this.leftLegYaw);
+            bipedEntityModel.leftLeg.roll = MathHelper.lerp(stampedWeight, bipedEntityModel.leftLeg.roll, this.leftLegRoll);
+            bipedEntityModel.rightLeg.pitch = MathHelper.lerp(stampedWeight, bipedEntityModel.rightLeg.pitch, this.rightLegPitch);
+            bipedEntityModel.rightLeg.yaw = MathHelper.lerp(stampedWeight, bipedEntityModel.rightLeg.yaw, this.rightLegYaw);
+            bipedEntityModel.rightLeg.roll = MathHelper.lerp(stampedWeight, bipedEntityModel.rightLeg.roll, this.rightLegRoll);
+            ModelPart rootPart = bipedEntityModel.getRootPart();
+            rootPart.yaw = MathHelper.lerp(stampedWeight, rootPart.yaw, this.rootYaw);
+            rootPart.pitch = MathHelper.lerp(stampedWeight, rootPart.pitch, this.rootPitch);
+            rootPart.originX = rootPart.originX + this.rootX * stampedWeight;
+            rootPart.originY = rootPart.originY - this.rootUp * stampedWeight;
+            rootPart.originZ = rootPart.originZ + this.rootZ * stampedWeight;
         }
     }
 }

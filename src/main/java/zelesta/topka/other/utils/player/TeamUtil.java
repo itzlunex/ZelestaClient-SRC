@@ -18,42 +18,42 @@ public final class TeamUtil {
     private TeamUtil() {
     }
 
-    private static Integer priv_trh(PlayerEntity var0) {
-        Team team = var0.getScoreboardTeam();
-        if (team != null && team.getColor().getColorValue() != null) {
-            return team.getColor().getColorValue();
+    private static Integer teamColor(PlayerEntity target) {
+        Team scoreboardTeam = target.getScoreboardTeam();
+        if (scoreboardTeam != null && scoreboardTeam.getColor().getColorValue() != null) {
+            return scoreboardTeam.getColor().getColorValue();
         } else {
-            String s = var0.getName().getString();
-            return (Integer)var0.getDisplayName()
+            String s = target.getName().getString();
+            return (Integer)target.getDisplayName()
                 .visit(
-                    (var1x, var2x) -> var2x.contains(s) && var1x.getColor() != null ? Optional.of(var1x.getColor().getRgb()) : Optional.empty(),
+                    (style, text) -> text.contains(s) && style.getColor() != null ? Optional.of(style.getColor().getRgb()) : Optional.empty(),
                     Style.EMPTY
                 )
                 .orElse(null);
         }
     }
 
-    public static boolean isTeammate(PlayerEntity var0, PlayerEntity var1) {
-        Integer integer = priv_brh(var0);
-        Integer integer1 = priv_brh(var1);
+    public static boolean isTeammate(PlayerEntity player, PlayerEntity player2) {
+        Integer integer = armorColor(player);
+        Integer integer1 = armorColor(player2);
         if (integer != null && integer1 != null) {
             return integer.equals(integer1);
         } else {
-            Team team = var0.getScoreboardTeam();
-            if (team != null && team == var1.getScoreboardTeam()) {
+            Team scoreboardTeam = player.getScoreboardTeam();
+            if (scoreboardTeam != null && scoreboardTeam == player2.getScoreboardTeam()) {
                 return true;
             } else {
-                Integer integer2 = priv_trh(var0);
-                return integer2 != null && integer2.equals(priv_trh(var1));
+                Integer integer2 = teamColor(player);
+                return integer2 != null && integer2.equals(teamColor(player2));
             }
         }
     }
 
-    private static Integer priv_brh(PlayerEntity var0) {
-        for (EquipmentSlot equipmentslot : LIST) {
-            DyedColorComponent dyedcolorcomponent = (DyedColorComponent)var0.getEquippedStack(equipmentslot).get(DataComponentTypes.DYED_COLOR);
-            if (dyedcolorcomponent != null) {
-                return dyedcolorcomponent.rgb();
+    private static Integer armorColor(PlayerEntity target) {
+        for (EquipmentSlot equipmentSlot : LIST) {
+            DyedColorComponent dyedColorComponent = (DyedColorComponent)target.getEquippedStack(equipmentSlot).get(DataComponentTypes.DYED_COLOR);
+            if (dyedColorComponent != null) {
+                return dyedColorComponent.rgb();
             }
         }
 

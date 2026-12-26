@@ -28,25 +28,25 @@ public class FireworkRocketEntityMixin {
             ordinal = 0
         )
     )
-    private Vec3d zelesta$boostFirework(Vec3d var1, double var2, double var4, double var6) {
-        Vec3d vec3d = var1.add(var2, var4, var6);
+    private Vec3d zelesta$boostFirework(Vec3d vec, double var2, double var4, double var6) {
+        Vec3d fireworkBoost = vec.add(var2, var4, var6);
         if (this.shooter != null && this.shooter == MinecraftClient.getInstance().player) {
-            ElytraBoost elytraboost = ElytraBoost.get();
-            MaceElytraTarget maceelytratarget = MaceElytraTarget.get();
-            if (maceelytratarget != null && maceelytratarget.controlsBoost()) {
-                vec3d = maceelytratarget.rocketVelocity(var1);
-            } else if (elytraboost != null && elytraboost.isEnabled()) {
-                vec3d = elytraboost.getFireworkBoost(vec3d);
+            ElytraBoost elytraBoost = ElytraBoost.get();
+            MaceElytraTarget maceElytraTarget = MaceElytraTarget.get();
+            if (maceElytraTarget != null && maceElytraTarget.controlsBoost()) {
+                fireworkBoost = maceElytraTarget.rocketVelocity(vec);
+            } else if (elytraBoost != null && elytraBoost.isEnabled()) {
+                fireworkBoost = elytraBoost.getFireworkBoost(fireworkBoost);
             }
 
-            SuperFirework superfirework = SuperFirework.get();
-            if (superfirework != null && superfirework.isEnabled()) {
-                vec3d = superfirework.limitFireworkBoost(vec3d);
+            SuperFirework superFirework = SuperFirework.get();
+            if (superFirework != null && superFirework.isEnabled()) {
+                fireworkBoost = superFirework.limitFireworkBoost(fireworkBoost);
             }
 
-            return vec3d;
+            return fireworkBoost;
         } else {
-            return vec3d;
+            return fireworkBoost;
         }
     }
 }

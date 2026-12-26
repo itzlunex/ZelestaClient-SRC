@@ -49,8 +49,8 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class VanillaScreenRestyle {
-    private static final Font FONT = FontRegistry.sf_bold;
-    private static final Font FONT_2 = FontRegistry.sf_regular;
+    private static final Font REGULAR = FontRegistry.sf_bold;
+    private static final Font REGULAR_2 = FontRegistry.sf_regular;
     private static final float FLOAT_VALUE = 18.0F;
     private static final float FLOAT_VALUE_2 = 14.0F;
     private static final float FLOAT_VALUE_3 = 18.0F;
@@ -71,10 +71,10 @@ public final class VanillaScreenRestyle {
     private static final Spring SPRING_3 = new Spring(0.0, 0.46, 0.84);
     private static final Spring SPRING_4 = new Spring(0.0, 0.46, 0.84);
     private static final Spring SPRING_5 = new Spring(0.0, 0.46, 0.84);
-    private static long longValue;
-    private static Screen screen;
-    private static float floatValue;
-    private static long longValue2;
+    private static long lastTime;
+    private static Screen currentScreen;
+    private static float current;
+    private static long lastTime2;
     private static final List<VanillaScreenRestyle.Data_dh> SERVER_NOT_FOUND = List.of(
         new VanillaScreenRestyle.Data_dh("Server not found", "That address doesn't exist. Check the IP for typos.", "unknownhost", "unknown host", "unresolved"),
         new VanillaScreenRestyle.Data_dh("Connection throttled", "You reconnected too fast. Wait a few seconds and try again.", "throttl"),
@@ -106,309 +106,309 @@ public final class VanillaScreenRestyle {
     private VanillaScreenRestyle() {
     }
 
-    public static boolean handles(Screen var0) {
+    public static boolean handles(Screen currentScreen) {
         if (!GlassWidgets.enabled()) {
             return false;
-        } else if (var0 instanceof LevelLoadingScreen levelloadingscreen) {
-            return ((LevelLoadingScreenAccessor)levelloadingscreen).zelesta$getReason() == WorldEntryReason.OTHER;
+        } else if (currentScreen instanceof LevelLoadingScreen levelLoadingScreen) {
+            return ((LevelLoadingScreenAccessor)levelLoadingScreen).zelesta$getReason() == WorldEntryReason.OTHER;
         } else {
-            if (var0 instanceof MenuLayoutHolder menulayoutholder && menulayoutholder.zelesta$menuLayout() != null) {
+            if (currentScreen instanceof MenuLayoutHolder menuLayoutHolder && menuLayoutHolder.zelesta$menuLayout() != null) {
                 return true;
             }
 
-            if (!(var0 instanceof MessageScreen) && !(var0 instanceof AccessibilityOnboardingScreen)) {
-                return var0 instanceof ConfirmScreen ? true : menuContext() && dialog(var0);
+            if (!(currentScreen instanceof MessageScreen) && !(currentScreen instanceof AccessibilityOnboardingScreen)) {
+                return currentScreen instanceof ConfirmScreen ? true : menuContext() && dialog(currentScreen);
             } else {
                 return true;
             }
         }
     }
 
-    public static boolean render(Screen var0, DrawContext var1, int var2, int var3, float var4) {
-        if (!handles(var0)) {
+    public static boolean render(Screen currentScreen, DrawContext context, int var2, int var3, float var4) {
+        if (!handles(currentScreen)) {
             return false;
-        } else if (var0 instanceof LevelLoadingScreen levelloadingscreen) {
-            priv_wpe(var0, "Loading world", null, ((LevelLoadingScreenAccessor)levelloadingscreen).zelesta$getLoadProgress(), var1, var2, var3, var4);
+        } else if (currentScreen instanceof LevelLoadingScreen levelLoadingScreen) {
+            drawPrompt(currentScreen, "Loading world", null, ((LevelLoadingScreenAccessor)levelLoadingScreen).zelesta$getLoadProgress(), context, var2, var3, var4);
             return true;
-        } else if (var0 instanceof AccessibilityOnboardingScreen) {
-            var1.fill(0, 0, var1.getScaledWindowWidth(), var1.getScaledWindowHeight(), -15724524);
-            MainMenuScreen.Box mainmenuscreen$box = priv_rpe(var0);
-            if (mainmenuscreen$box != null) {
-                var1.createNewRootLayer();
-                GlassWidgets.panel(var1, mainmenuscreen$box.x(), mainmenuscreen$box.y(), mainmenuscreen$box.w(), mainmenuscreen$box.h(), 0.0F, true);
+        } else if (currentScreen instanceof AccessibilityOnboardingScreen) {
+            context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), -15724524);
+            MainMenuScreen.Box box = childBounds(currentScreen);
+            if (box != null) {
+                context.createNewRootLayer();
+                GlassWidgets.panel(context, box.x(), box.y(), box.w(), box.h(), 0.0F, true);
             }
 
-            var1.createNewRootLayer();
+            context.createNewRootLayer();
             return false;
-        } else if (var0 instanceof MenuLayoutHolder menulayoutholder) {
-            menulayoutholder.zelesta$menuLayout().render(var0, var1, var2, var3, var4);
+        } else if (currentScreen instanceof MenuLayoutHolder menuLayoutHolder) {
+            menuLayoutHolder.zelesta$menuLayout().render(currentScreen, context, var2, var3, var4);
             return true;
-        } else if (var0 instanceof ConfirmScreen confirmscreen) {
-            priv_fpe(
-                confirmscreen,
-                priv_ope(confirmscreen, confirmscreen.getTitle().getString(), priv_qpe(((ConfirmScreenAccessor)confirmscreen).zelesta$getMessage())),
-                var1,
+        } else if (currentScreen instanceof ConfirmScreen currentScreen2) {
+            drawPromptCard(
+                currentScreen2,
+                promptLayout(currentScreen2, currentScreen2.getTitle().getString(), titleText(((ConfirmScreenAccessor)currentScreen2).zelesta$getMessage())),
+                context,
                 var2,
                 var3,
                 var4
             );
             return true;
-        } else if (var0 instanceof DisconnectedScreen disconnectedscreen) {
-            return priv_ppe(disconnectedscreen, var1, var2, var3, var4);
-        } else if (var0 instanceof ProgressScreen progressscreen) {
-            ProgressScreenAccessor mdy = (ProgressScreenAccessor)progressscreen;
-            priv_wpe(
-                var0,
-                priv_qpe(mdy.zelesta$getProgressTitle()),
-                priv_qpe(mdy.zelesta$getTask()),
+        } else if (currentScreen instanceof DisconnectedScreen currentScreen3) {
+            return drawDisconnected(currentScreen3, context, var2, var3, var4);
+        } else if (currentScreen instanceof ProgressScreen mdy2) {
+            ProgressScreenAccessor mdy = (ProgressScreenAccessor)mdy2;
+            drawPrompt(
+                currentScreen,
+                titleText(mdy.zelesta$getProgressTitle()),
+                titleText(mdy.zelesta$getTask()),
                 mdy.zelesta$getProgress() > 0 ? (float)mdy.zelesta$getProgress() / 100.0F : -1.0F,
-                var1,
+                context,
                 var2,
                 var3,
                 var4
             );
             return true;
-        } else if (var0 instanceof ConnectScreen connectscreen) {
-            priv_wpe(var0, priv_qpe(var0.getTitle()), priv_qpe(((ConnectScreenAccessor)connectscreen).zelesta$getStatus()), -1.0F, var1, var2, var3, var4);
+        } else if (currentScreen instanceof ConnectScreen connectScreen) {
+            drawPrompt(currentScreen, titleText(currentScreen.getTitle()), titleText(((ConnectScreenAccessor)connectScreen).zelesta$getStatus()), -1.0F, context, var2, var3, var4);
             return true;
         } else {
-            priv_wpe(var0, priv_qpe(var0.getTitle()), null, -1.0F, var1, var2, var3, var4);
+            drawPrompt(currentScreen, titleText(currentScreen.getTitle()), null, -1.0F, context, var2, var3, var4);
             return true;
         }
     }
 
-    public static void layoutDialogButtons(ConfirmScreen var0) {
+    public static void layoutDialogButtons(ConfirmScreen currentScreen) {
         if (menuContext() || styled()) {
-            priv_gpe(priv_ope(var0, var0.getTitle().getString(), priv_qpe(((ConfirmScreenAccessor)var0).zelesta$getMessage())).card(), priv_epe(var0));
+            layoutButtons(promptLayout(currentScreen, currentScreen.getTitle().getString(), titleText(((ConfirmScreenAccessor)currentScreen).zelesta$getMessage())).card(), pressableWidgets(currentScreen));
         }
     }
 
-    public static boolean settings(Screen var0) {
-        return var0 instanceof GameOptionsScreen
-            || var0 instanceof OptionsScreen
-            || var0 instanceof PackScreen
-            || var0 instanceof TelemetryInfoScreen
-            || var0 instanceof CreditsAndAttributionScreen
-            || var0 instanceof ConfirmScreen;
+    public static boolean settings(Screen currentScreen) {
+        return currentScreen instanceof GameOptionsScreen
+            || currentScreen instanceof OptionsScreen
+            || currentScreen instanceof PackScreen
+            || currentScreen instanceof TelemetryInfoScreen
+            || currentScreen instanceof CreditsAndAttributionScreen
+            || currentScreen instanceof ConfirmScreen;
     }
 
-    public static boolean dialog(Screen var0) {
-        return var0 instanceof ConfirmScreen
-            || var0 instanceof ProgressScreen
-            || var0 instanceof ConnectScreen
-            || var0 instanceof MessageScreen
-            || var0 instanceof LevelLoadingScreen
-            || var0 instanceof DisconnectedScreen;
+    public static boolean dialog(Screen currentScreen) {
+        return currentScreen instanceof ConfirmScreen
+            || currentScreen instanceof ProgressScreen
+            || currentScreen instanceof ConnectScreen
+            || currentScreen instanceof MessageScreen
+            || currentScreen instanceof LevelLoadingScreen
+            || currentScreen instanceof DisconnectedScreen;
     }
 
     public static boolean menuContext() {
         return MinecraftClient.getInstance().world == null && GlassWidgets.enabled();
     }
 
-    private static void priv_wpe(Screen var0, String var1, String var2, float var3, DrawContext var4, int var5, int var6, float var7) {
-        List<PressableWidget> list = priv_epe(var0);
-        boolean flag = var2 != null && !var2.isBlank();
-        float f = 36.0F + (flag ? 18.0F : 0.0F) + 14.0F + 4.0F + 18.0F + (list.isEmpty() ? 0.0F : 32.0F);
-        float f1 = Math.min(260.0F, (float)var0.width - 24.0F);
-        MainMenuScreen.Box mainmenuscreen$box = new MainMenuScreen.Box(((float)var0.width - f1) / 2.0F, ((float)var0.height - f) / 2.0F, f1, f);
-        MainMenuScreen.Box mainmenuscreen$box1 = priv_spe(mainmenuscreen$box);
-        float f2 = priv_xpe();
-        float f3 = mainmenuscreen$box1.x() + mainmenuscreen$box1.w() / 2.0F;
-        float f4 = mainmenuscreen$box1.w() - 36.0F;
+    private static void drawPrompt(Screen currentScreen, String text, String text2, float var3, DrawContext context, int var5, int var6, float var7) {
+        List<PressableWidget> list = pressableWidgets(currentScreen);
+        boolean flag = text2 != null && !text2.isBlank();
+        float h = 36.0F + (flag ? 18.0F : 0.0F) + 14.0F + 4.0F + 18.0F + (list.isEmpty() ? 0.0F : 32.0F);
+        float w = Math.min(260.0F, (float)currentScreen.width - 24.0F);
+        MainMenuScreen.Box box = new MainMenuScreen.Box(((float)currentScreen.width - w) / 2.0F, ((float)currentScreen.height - h) / 2.0F, w, h);
+        MainMenuScreen.Box box2 = animateCard(box);
+        float factor = cardAlpha();
+        float centerX = box2.x() + box2.w() / 2.0F;
+        float width = box2.w() - 36.0F;
         Render2D.beginGuiOverlay();
-        backdrop(var0);
-        priv_zpe(mainmenuscreen$box1, 0.62F, f2);
-        float f5 = mainmenuscreen$box1.y() + 18.0F;
-        FONT.drawCentered(MainMenuScreen.ellipsize(FONT, var1 == null ? "" : var1, 14.0F, f4), f3, f5, 14.0F, ColorUtil.multAlpha(-1, f2));
-        f5 += 18.0F;
+        backdrop(currentScreen);
+        drawCard(box2, 0.62F, factor);
+        float y = box2.y() + 18.0F;
+        REGULAR.drawCentered(MainMenuScreen.ellipsize(REGULAR, text == null ? "" : text, 14.0F, width), centerX, y, 14.0F, ColorUtil.multAlpha(-1, factor));
+        y += 18.0F;
         if (flag) {
-            f5 += 4.0F;
-            FONT_2.drawCentered(MainMenuScreen.ellipsize(FONT_2, var2, 10.5F, f4), f3, f5, 10.5F, ColorUtil.multAlpha(-1275068417, f2));
-            f5 += 14.0F;
+            y += 4.0F;
+            REGULAR_2.drawCentered(MainMenuScreen.ellipsize(REGULAR_2, text2, 10.5F, width), centerX, y, 10.5F, ColorUtil.multAlpha(-1275068417, factor));
+            y += 14.0F;
         }
 
-        f5 += 14.0F;
-        int i = ColorUtil.multAlpha(ColorUtil.client(), f2);
-        float f6 = mainmenuscreen$box1.x() + 18.0F;
-        Draw.rect(f6, f5, f4, 4.0F, ColorUtil.multAlpha(654311423, f2), 2.0F);
+        y += 14.0F;
+        int color = ColorUtil.multAlpha(ColorUtil.client(), factor);
+        float x = box2.x() + 18.0F;
+        Draw.rect(x, y, width, 4.0F, ColorUtil.multAlpha(654311423, factor), 2.0F);
         if (var3 >= 0.0F) {
-            float f7 = f4 * priv_dpe(var0, MathHelper.clamp(var3, 0.0F, 1.0F));
-            Draw.glow(f6, f5, f7, 4.0F, ColorUtil.replAlpha(i, 0.45F * f2), 2.0F, 6.0F, 0.8F);
-            Draw.rect(f6, f5, f7, 4.0F, i, 2.0F);
+            float width2 = width * transitionAlpha(currentScreen, MathHelper.clamp(var3, 0.0F, 1.0F));
+            Draw.glow(x, y, width2, 4.0F, ColorUtil.replAlpha(color, 0.45F * factor), 2.0F, 6.0F, 0.8F);
+            Draw.rect(x, y, width2, 4.0F, color, 2.0F);
         } else {
             float f13 = (float)(Util.getMeasuringTimeMs() % 2200L) / 2200.0F;
             float f8 = f13 * f13 * (3.0F - 2.0F * f13);
-            float f9 = f4 * 0.32F;
-            float f10 = (f4 + f9) * f8 - f9;
+            float f9 = width * 0.32F;
+            float f10 = (width + f9) * f8 - f9;
             float f11 = Math.max(0.0F, f10);
-            float f12 = Math.min(f4, f10 + f9);
+            float f12 = Math.min(width, f10 + f9);
             if (f12 > f11) {
-                Draw.rect(f6 + f11, f5, f12 - f11, 4.0F, i, 2.0F);
+                Draw.rect(x + f11, y, f12 - f11, 4.0F, color, 2.0F);
             }
         }
 
         Render2D.endGuiOverlay();
         if (!list.isEmpty()) {
-            float f14 = mainmenuscreen$box.y() + mainmenuscreen$box.h() - 18.0F - 20.0F;
-            int j = (int)Math.min(150.0F, mainmenuscreen$box.w() - 36.0F);
+            float f14 = box.y() + box.h() - 18.0F - 20.0F;
+            int j = (int)Math.min(150.0F, box.w() - 36.0F);
 
-            for (PressableWidget pressablewidget : list) {
-                pressablewidget.setWidth(j);
-                pressablewidget.setPosition(Math.round(mainmenuscreen$box.x() + (mainmenuscreen$box.w() - (float)j) / 2.0F), Math.round(f14));
+            for (PressableWidget pressableWidget : list) {
+                pressableWidget.setWidth(j);
+                pressableWidget.setPosition(Math.round(box.x() + (box.w() - (float)j) / 2.0F), Math.round(f14));
             }
 
-            priv_ipe(var0, var4, var5, var6, var7);
+            renderButtons(currentScreen, context, var5, var6, var7);
         }
     }
 
-    private static MainMenuScreen.Box priv_rpe(Screen var0) {
-        float f = Float.MAX_VALUE;
-        float f1 = Float.MAX_VALUE;
+    private static MainMenuScreen.Box childBounds(Screen currentScreen) {
+        float maxValue = Float.MAX_VALUE;
+        float maxValue2 = Float.MAX_VALUE;
         float f2 = -Float.MAX_VALUE;
         float f3 = -Float.MAX_VALUE;
 
-        for (Element element : var0.children()) {
+        for (Element element : currentScreen.children()) {
             if (element instanceof ClickableWidget) {
-                ClickableWidget clickablewidget = (ClickableWidget)element;
-                if (clickablewidget.visible) {
-                    f = Math.min(f, (float)clickablewidget.getX());
-                    f1 = Math.min(f1, (float)clickablewidget.getY());
-                    f2 = Math.max(f2, (float)clickablewidget.getRight());
-                    f3 = Math.max(f3, (float)clickablewidget.getBottom());
+                ClickableWidget clickableWidget = (ClickableWidget)element;
+                if (clickableWidget.visible) {
+                    maxValue = Math.min(maxValue, (float)clickableWidget.getX());
+                    maxValue2 = Math.min(maxValue2, (float)clickableWidget.getY());
+                    f2 = Math.max(f2, (float)clickableWidget.getRight());
+                    f3 = Math.max(f3, (float)clickableWidget.getBottom());
                 }
             }
         }
 
-        if (f2 <= f) {
+        if (f2 <= maxValue) {
             return null;
         } else {
-            float f4 = Math.max(8.0F, f - 18.0F);
-            float f5 = Math.max(8.0F, f1 - 18.0F);
+            float x = Math.max(8.0F, maxValue - 18.0F);
+            float y = Math.max(8.0F, maxValue2 - 18.0F);
             return new MainMenuScreen.Box(
-                f4, f5, Math.min((float)var0.width - 8.0F, f2 + 18.0F) - f4, Math.min((float)var0.height - 8.0F, f3 + 18.0F) - f5
+                x, y, Math.min((float)currentScreen.width - 8.0F, f2 + 18.0F) - x, Math.min((float)currentScreen.height - 8.0F, f3 + 18.0F) - y
             );
         }
     }
 
-    private static String priv_qpe(Text var0) {
-        return var0 == null ? null : var0.getString();
+    private static String titleText(Text title) {
+        return title == null ? null : title.getString();
     }
 
     public static boolean styled() {
         if (!GlassWidgets.enabled()) {
             return false;
         } else {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            return minecraftclient.world == null || settings(minecraftclient.currentScreen);
+            MinecraftClient client = MinecraftClient.getInstance();
+            return client.world == null || settings(client.currentScreen);
         }
     }
 
-    public static void settingsCard(Screen var0) {
-        MainMenuScreen.Box mainmenuscreen$box = priv_rpe(var0);
+    public static void settingsCard(Screen currentScreen) {
+        MainMenuScreen.Box box = childBounds(currentScreen);
         Render2D.beginGuiOverlay();
-        backdrop(var0);
-        if (mainmenuscreen$box != null) {
-            glassCard(mainmenuscreen$box, 0.58F);
+        backdrop(currentScreen);
+        if (box != null) {
+            glassCard(box, 0.58F);
         }
 
         Render2D.endGuiOverlay();
     }
 
-    public static void backdrop(Screen var0) {
+    public static void backdrop(Screen currentScreen) {
         if (MinecraftClient.getInstance().world != null) {
-            Draw.rect(0.0F, 0.0F, (float)var0.width, (float)var0.height, -1609954802);
+            Draw.rect(0.0F, 0.0F, (float)currentScreen.width, (float)currentScreen.height, -1609954802);
         } else if (!MainMenuScreen.renderSharedBackground()) {
-            Draw.rect(0.0F, 0.0F, (float)var0.width, (float)var0.height, -267382764);
+            Draw.rect(0.0F, 0.0F, (float)currentScreen.width, (float)currentScreen.height, -267382764);
         }
     }
 
-    private static VanillaScreenRestyle.Data_cw priv_ope(Screen var0, String var1, String var2) {
-        List list = priv_epe(var0);
+    private static VanillaScreenRestyle.Data_cw promptLayout(Screen currentScreen, String text, String text2) {
+        List list = pressableWidgets(currentScreen);
         float f = (float)list.size() * 150.0F + (float)Math.max(0, list.size() - 1) * 6.0F;
-        float f1 = MathHelper.clamp(f + 36.0F, 280.0F, (float)var0.width - 24.0F);
-        float f2 = f1 - 36.0F;
-        List list1 = priv_upe(FONT, var1, 14.0F, f2);
-        List list2 = var2 == null ? List.of() : priv_upe(FONT_2, var2, 10.5F, f2);
-        float f3 = 18.0F + (float)list1.size() * 18.0F + 6.0F + (float)list2.size() * 14.0F + 16.0F + 20.0F + 18.0F;
+        float clamped = MathHelper.clamp(f + 36.0F, 280.0F, (float)currentScreen.width - 24.0F);
+        float f2 = clamped - 36.0F;
+        List title = wrapText(REGULAR, text, 14.0F, f2);
+        List message = text2 == null ? List.of() : wrapText(REGULAR_2, text2, 10.5F, f2);
+        float h = 18.0F + (float)title.size() * 18.0F + 6.0F + (float)message.size() * 14.0F + 16.0F + 20.0F + 18.0F;
         return new VanillaScreenRestyle.Data_cw(
-            new MainMenuScreen.Box(((float)var0.width - f1) / 2.0F, ((float)var0.height - f3) / 2.0F, f1, f3), list1, list2
+            new MainMenuScreen.Box(((float)currentScreen.width - clamped) / 2.0F, ((float)currentScreen.height - h) / 2.0F, clamped, h), title, message
         );
     }
 
-    private static void priv_fpe(Screen var0, VanillaScreenRestyle.Data_cw var1, DrawContext var2, int var3, int var4, float var5) {
-        MainMenuScreen.Box mainmenuscreen$box = priv_spe(var1.card());
-        float f = priv_xpe();
+    private static void drawPromptCard(Screen currentScreen, VanillaScreenRestyle.Data_cw data, DrawContext context, int var3, int var4, float var5) {
+        MainMenuScreen.Box box = animateCard(data.card());
+        float cardAlpha = cardAlpha();
         Render2D.beginGuiOverlay();
-        backdrop(var0);
-        priv_zpe(mainmenuscreen$box, 0.62F, f);
-        float f1 = mainmenuscreen$box.x() + mainmenuscreen$box.w() / 2.0F;
-        float f2 = mainmenuscreen$box.y() + 18.0F;
+        backdrop(currentScreen);
+        drawCard(box, 0.62F, cardAlpha);
+        float centerX = box.x() + box.w() / 2.0F;
+        float y = box.y() + 18.0F;
 
-        for (String s : var1.title()) {
-            FONT.drawCentered(s, f1, f2, 14.0F, ColorUtil.multAlpha(-1, f));
-            f2 += 18.0F;
+        for (String text : data.title()) {
+            REGULAR.drawCentered(text, centerX, y, 14.0F, ColorUtil.multAlpha(-1, cardAlpha));
+            y += 18.0F;
         }
 
-        f2 += 6.0F;
+        y += 6.0F;
 
-        for (String s1 : var1.message()) {
-            FONT_2.drawCentered(s1, f1, f2, 10.5F, ColorUtil.multAlpha(-1275068417, f));
-            f2 += 14.0F;
+        for (String text : data.message()) {
+            REGULAR_2.drawCentered(text, centerX, y, 10.5F, ColorUtil.multAlpha(-1275068417, cardAlpha));
+            y += 14.0F;
         }
 
         Render2D.endGuiOverlay();
-        priv_ipe(var0, var2, var3, var4, var5);
+        renderButtons(currentScreen, context, var3, var4, var5);
     }
 
-    private static boolean priv_ppe(DisconnectedScreen var0, DrawContext var1, int var2, int var3, float var4) {
-        TextRenderer textrenderer = MinecraftClient.getInstance().textRenderer;
-        Text text = ((DisconnectedScreenAccessor)var0).zelesta$getInfo().reason();
-        VanillaScreenRestyle.Data_dh vanillascreenrestyle$data_dh = priv_vpe(text);
-        MutableText mutabletext = (vanillascreenrestyle$data_dh == null
-                ? var0.getTitle().copy()
-                : Text.literal(vanillascreenrestyle$data_dh.title()))
+    private static boolean drawDisconnected(DisconnectedScreen currentScreen, DrawContext context, int var2, int var3, float var4) {
+        TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
+        Text text = ((DisconnectedScreenAccessor)currentScreen).zelesta$getInfo().reason();
+        VanillaScreenRestyle.Data_dh data = dialogKind(text);
+        MutableText text2 = (data == null
+                ? currentScreen.getTitle().copy()
+                : Text.literal(data.title()))
             .formatted(Formatting.BOLD);
-        Object object = vanillascreenrestyle$data_dh == null ? text : Text.literal(vanillascreenrestyle$data_dh.hint() + "\n\n").append(text);
-        float f = Math.min(360.0F, (float)var0.width - 24.0F);
-        float f1 = Math.max(1.0F, f - 36.0F);
+        Object object = data == null ? text : Text.literal(data.hint() + "\n\n").append(text);
+        float w = Math.min(360.0F, (float)currentScreen.width - 24.0F);
+        float f1 = Math.max(1.0F, w - 36.0F);
         float f2 = 1.4F;
-        List list = textrenderer.wrapLines(mutabletext, Math.max(1, (int)(f1 / f2)));
-        List<OrderedText> list1 = textrenderer.wrapLines((StringVisitable)object, (int)f1);
-        float f3 = 36.0F + (float)list.size() * 18.0F + 9.0F + (float)list1.size() * 14.0F + 16.0F + 20.0F;
+        List list = textRenderer.wrapLines(text2, Math.max(1, (int)(f1 / f2)));
+        List<OrderedText> list2 = textRenderer.wrapLines((StringVisitable)object, (int)f1);
+        float h = 36.0F + (float)list.size() * 18.0F + 9.0F + (float)list2.size() * 14.0F + 16.0F + 20.0F;
         Render2D.beginGuiOverlay();
-        backdrop(var0);
-        if (!(f3 > (float)var0.height - 16.0F) && !(f < 68.0F)) {
-            MainMenuScreen.Box mainmenuscreen$box = new MainMenuScreen.Box(((float)var0.width - f) / 2.0F, ((float)var0.height - f3) / 2.0F, f, f3);
-            priv_zpe(mainmenuscreen$box, 0.62F, 1.0F);
+        backdrop(currentScreen);
+        if (!(h > (float)currentScreen.height - 16.0F) && !(w < 68.0F)) {
+            MainMenuScreen.Box box = new MainMenuScreen.Box(((float)currentScreen.width - w) / 2.0F, ((float)currentScreen.height - h) / 2.0F, w, h);
+            drawCard(box, 0.62F, 1.0F);
             Render2D.endGuiOverlay();
-            var1.createNewRootLayer();
-            float f4 = mainmenuscreen$box.x() + mainmenuscreen$box.w() / 2.0F;
-            float f5 = mainmenuscreen$box.y() + 18.0F;
-            Matrix3x2fStack matrix3x2fstack = var1.getMatrices();
-            matrix3x2fstack.pushMatrix();
-            matrix3x2fstack.translate(f4, f5);
-            matrix3x2fstack.scale(f2, f2);
+            context.createNewRootLayer();
+            float f4 = box.x() + box.w() / 2.0F;
+            float f5 = box.y() + 18.0F;
+            Matrix3x2fStack matrices = context.getMatrices();
+            matrices.pushMatrix();
+            matrices.translate(f4, f5);
+            matrices.scale(f2, f2);
 
             for (int i = 0; i < list.size(); i++) {
-                OrderedText orderedtext = (OrderedText)list.get(i);
-                var1.drawText(textrenderer, orderedtext, -textrenderer.getWidth(orderedtext) / 2, Math.round((float)i * 18.0F / f2), -1, true);
+                OrderedText orderedText = (OrderedText)list.get(i);
+                context.drawText(textRenderer, orderedText, -textRenderer.getWidth(orderedText) / 2, Math.round((float)i * 18.0F / f2), -1, true);
             }
 
-            matrix3x2fstack.popMatrix();
+            matrices.popMatrix();
             f5 += (float)list.size() * 18.0F + 9.0F;
 
-            for (OrderedText orderedtext2 : list1) {
-                OrderedText orderedtext1 = var1x -> orderedtext2.accept(
-                        (var1xxx, var2x, var3x) -> var1x.accept(var1xxx, var2x.isObfuscated() ? var2x.withObfuscated(false) : var2x, var3x)
+            for (OrderedText orderedText : list2) {
+                OrderedText orderedText2 = characterVisitor -> orderedText.accept(
+                        (var1xxx, style, var3x) -> characterVisitor.accept(var1xxx, style.isObfuscated() ? style.withObfuscated(false) : style, var3x)
                     );
-                var1.drawText(
-                    textrenderer, orderedtext1, Math.round(f4 - (float)textrenderer.getWidth(orderedtext1) / 2.0F), Math.round(f5), -1906962, true
+                context.drawText(
+                    textRenderer, orderedText2, Math.round(f4 - (float)textRenderer.getWidth(orderedText2) / 2.0F), Math.round(f5), -1906962, true
                 );
                 f5 += 14.0F;
             }
 
-            priv_gpe(mainmenuscreen$box, priv_epe(var0));
-            priv_ipe(var0, var1, var2, var3, var4);
+            layoutButtons(box, pressableWidgets(currentScreen));
+            renderButtons(currentScreen, context, var2, var3, var4);
             return true;
         } else {
             Render2D.endGuiOverlay();
@@ -416,109 +416,109 @@ public final class VanillaScreenRestyle {
         }
     }
 
-    private static float priv_dpe(Screen var0, float var1) {
-        long i = Util.getMeasuringTimeMs();
-        if (var0 != screen) {
-            screen = var0;
-            floatValue = 0.0F;
+    private static float transitionAlpha(Screen currentScreen2, float target) {
+        long now = Util.getMeasuringTimeMs();
+        if (currentScreen2 != currentScreen) {
+            currentScreen = currentScreen2;
+            current = 0.0F;
         } else {
-            float f = MathHelper.clamp((float)(i - longValue2) / 1000.0F, 0.0F, 0.1F);
-            floatValue = MainMenuScreen.approach(floatValue, var1, f, 5.0F);
+            float clamped = MathHelper.clamp((float)(now - lastTime2) / 1000.0F, 0.0F, 0.1F);
+            current = MainMenuScreen.approach(current, target, clamped, 5.0F);
         }
 
-        longValue2 = i;
-        return floatValue;
+        lastTime2 = now;
+        return current;
     }
 
-    public static void glassCard(MainMenuScreen.Box var0, float var1) {
-        priv_zpe(var0, var1, 1.0F);
+    public static void glassCard(MainMenuScreen.Box box, float var1) {
+        drawCard(box, var1, 1.0F);
     }
 
-    private static void priv_zpe(MainMenuScreen.Box var0, float var1, float var2) {
-        Render2D.glass(var0.x(), var0.y(), var0.w(), var0.h(), 16.0F, 32.0F, var2, 26.0F, 0.06F, 0.07F, 0.11F, var1 * var2);
+    private static void drawCard(MainMenuScreen.Box box, float var1, float alpha) {
+        Render2D.glass(box.x(), box.y(), box.w(), box.h(), 16.0F, 32.0F, alpha, 26.0F, 0.06F, 0.07F, 0.11F, var1 * alpha);
         GlassBlurRenderer.flush();
-        Draw.glassOutline(var0.x(), var0.y(), var0.w(), var0.h(), 1.0F, 16.0F, 0.5F * var2, 0.0F);
+        Draw.glassOutline(box.x(), box.y(), box.w(), box.h(), 1.0F, 16.0F, 0.5F * alpha, 0.0F);
     }
 
-    private static MainMenuScreen.Box priv_spe(MainMenuScreen.Box var0) {
-        long i = Util.getMeasuringTimeMs();
-        if (i - longValue > 250L) {
-            SPRING_2.snap((double)var0.x());
-            SPRING_3.snap((double)var0.y());
-            SPRING_4.snap((double)var0.w());
-            SPRING_5.snap((double)var0.h());
+    private static MainMenuScreen.Box animateCard(MainMenuScreen.Box box) {
+        long now = Util.getMeasuringTimeMs();
+        if (now - lastTime > 250L) {
+            SPRING_2.snap((double)box.x());
+            SPRING_3.snap((double)box.y());
+            SPRING_4.snap((double)box.w());
+            SPRING_5.snap((double)box.h());
             SPRING.snap(0.0);
         }
 
-        longValue = i;
+        lastTime = now;
         float f = 0.93F + 0.06999999F * SPRING.setOwner(1.0).getFloat();
-        float f1 = SPRING_4.setOwner((double)var0.w()).getFloat();
-        float f2 = SPRING_5.setOwner((double)var0.h()).getFloat();
-        float f3 = SPRING_2.setOwner((double)var0.x()).getFloat() + f1 * (1.0F - f) / 2.0F;
-        float f4 = SPRING_3.setOwner((double)var0.y()).getFloat() + f2 * (1.0F - f) / 2.0F;
-        return new MainMenuScreen.Box(f3, f4, f1 * f, f2 * f);
+        float f1 = SPRING_4.setOwner((double)box.w()).getFloat();
+        float f2 = SPRING_5.setOwner((double)box.h()).getFloat();
+        float x = SPRING_2.setOwner((double)box.x()).getFloat() + f1 * (1.0F - f) / 2.0F;
+        float y = SPRING_3.setOwner((double)box.y()).getFloat() + f2 * (1.0F - f) / 2.0F;
+        return new MainMenuScreen.Box(x, y, f1 * f, f2 * f);
     }
 
-    private static List<PressableWidget> priv_epe(Screen var0) {
-        ArrayList arraylist = new ArrayList();
+    private static List<PressableWidget> pressableWidgets(Screen currentScreen) {
+        ArrayList list = new ArrayList();
 
-        for (Element element : var0.children()) {
-            if (element instanceof PressableWidget pressablewidget) {
-                arraylist.add(pressablewidget);
+        for (Element element : currentScreen.children()) {
+            if (element instanceof PressableWidget pressableWidget) {
+                list.add(pressableWidget);
             }
         }
 
-        return arraylist;
+        return list;
     }
 
-    private static float priv_xpe() {
+    private static float cardAlpha() {
         return MathHelper.clamp(SPRING.getFloat(), 0.0F, 1.0F);
     }
 
-    private static void priv_ipe(Screen var0, DrawContext var1, int var2, int var3, float var4) {
-        for (PressableWidget pressablewidget : priv_epe(var0)) {
-            pressablewidget.render(var1, var2, var3, var4);
+    private static void renderButtons(Screen currentScreen, DrawContext context, int var2, int var3, float var4) {
+        for (PressableWidget pressableWidget : pressableWidgets(currentScreen)) {
+            pressableWidget.render(context, var2, var3, var4);
         }
     }
 
-    private static List<String> priv_upe(Font var0, String var1, float var2, float var3) {
-        ArrayList arraylist = new ArrayList();
+    private static List<String> wrapText(Font regular, String text, float size, float var3) {
+        ArrayList list = new ArrayList();
 
-        for (String s : var1.split("\n")) {
-            StringBuilder stringbuilder = new StringBuilder();
+        for (String s : text.split("\n")) {
+            StringBuilder builder = new StringBuilder();
 
-            for (String s1 : s.split(" ")) {
-                String s4;
-                if (stringbuilder.isEmpty()) {
-                    s4 = s1;
+            for (String text2 : s.split(" ")) {
+                String text3;
+                if (builder.isEmpty()) {
+                    text3 = text2;
                 } else {
-                    String s3 = String.valueOf(stringbuilder);
-                    s4 = s3 + " " + s1;
+                    String s3 = String.valueOf(builder);
+                    text3 = s3 + " " + text2;
                 }
 
-                if (!stringbuilder.isEmpty() && var0.getWidth(s4, var2) > var3) {
-                    arraylist.add(stringbuilder.toString());
-                    stringbuilder = new StringBuilder(s1);
+                if (!builder.isEmpty() && regular.getWidth(text3, size) > var3) {
+                    list.add(builder.toString());
+                    builder = new StringBuilder(text2);
                 } else {
-                    stringbuilder = new StringBuilder(s4);
+                    builder = new StringBuilder(text3);
                 }
             }
 
-            arraylist.add(stringbuilder.toString());
+            list.add(builder.toString());
         }
 
-        return arraylist;
+        return list;
     }
 
-    private static VanillaScreenRestyle.Data_dh priv_vpe(Text var0) {
-        String s = var0.getContent() instanceof TranslatableTextContent translatabletextcontent ? translatabletextcontent.getKey() : "";
-        String s2 = var0.getString();
+    private static VanillaScreenRestyle.Data_dh dialogKind(Text text) {
+        String s = text.getContent() instanceof TranslatableTextContent translatableTextContent ? translatableTextContent.getKey() : "";
+        String s2 = text.getString();
         String s3 = (s + " " + s2).toLowerCase(Locale.ROOT);
 
-        for (VanillaScreenRestyle.Data_dh vanillascreenrestyle$data_dh : SERVER_NOT_FOUND) {
-            for (String s1 : vanillascreenrestyle$data_dh.keys()) {
+        for (VanillaScreenRestyle.Data_dh data : SERVER_NOT_FOUND) {
+            for (String s1 : data.keys()) {
                 if (s3.contains(s1)) {
-                    return vanillascreenrestyle$data_dh;
+                    return data;
                 }
             }
         }
@@ -526,17 +526,17 @@ public final class VanillaScreenRestyle {
         return null;
     }
 
-    private static void priv_gpe(MainMenuScreen.Box var0, List<PressableWidget> var1) {
-        if (!var1.isEmpty()) {
-            float f = var0.w() - 36.0F;
-            int i = (int)Math.min(150.0F, (f - (float)(var1.size() - 1) * 6.0F) / (float)var1.size());
-            float f1 = (float)(var1.size() * i) + (float)(var1.size() - 1) * 6.0F;
-            float f2 = var0.x() + (var0.w() - f1) / 2.0F;
-            int j = Math.round(var0.y() + var0.h() - 18.0F - 20.0F);
+    private static void layoutButtons(MainMenuScreen.Box box, List<PressableWidget> list) {
+        if (!list.isEmpty()) {
+            float f = box.w() - 36.0F;
+            int i = (int)Math.min(150.0F, (f - (float)(list.size() - 1) * 6.0F) / (float)list.size());
+            float f1 = (float)(list.size() * i) + (float)(list.size() - 1) * 6.0F;
+            float f2 = box.x() + (box.w() - f1) / 2.0F;
+            int j = Math.round(box.y() + box.h() - 18.0F - 20.0F);
 
-            for (PressableWidget pressablewidget : var1) {
-                pressablewidget.setWidth(i);
-                pressablewidget.setPosition(Math.round(f2), j);
+            for (PressableWidget pressableWidget : list) {
+                pressableWidget.setWidth(i);
+                pressableWidget.setPosition(Math.round(f2), j);
                 f2 += (float)i + 6.0F;
             }
         }

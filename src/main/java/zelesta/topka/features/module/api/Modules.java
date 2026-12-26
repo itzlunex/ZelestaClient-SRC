@@ -14,16 +14,16 @@ public final class Modules {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
-    public static <T extends Module> T get(String var0) {
-        return Client.get().moduleManager().get(var0);
+    public static <T extends Module> T get(String text) {
+        return Client.get().moduleManager().get(text);
     }
 
-    public static <T extends Module> T get(Class<T> var0) {
-        Module module = CONCURRENT_MAP.get(var0);
-        if (module == null) {
-            module = CONCURRENT_MAP.computeIfAbsent(var0, var0x -> Client.get().moduleManager().get((Class<? extends Module>)var0x));
+    public static <T extends Module> T get(Class<T> type) {
+        Module ifAbsent = CONCURRENT_MAP.get(type);
+        if (ifAbsent == null) {
+            ifAbsent = CONCURRENT_MAP.computeIfAbsent(type, type2 -> Client.get().moduleManager().get((Class<? extends Module>)type2));
         }
 
-        return var0.cast(module);
+        return type.cast(ifAbsent);
     }
 }

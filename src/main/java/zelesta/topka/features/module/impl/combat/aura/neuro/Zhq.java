@@ -8,9 +8,9 @@ public record Zhq(float[] mean, float[] std) {
     private static final float FLOAT_VALUE = 0.01F;
     private static final float FLOAT_VALUE_2 = 6.0F;
 
-    public void applyInto(float[] var1, int var2, float[] var3, int var4) {
+    public void applyInto(float[] inputs, int var2, float[] inputs2, int var4) {
         for (int i = 0; i < this.mean.length; i++) {
-            var3[var4 + i] = Math.clamp((var1[var2 + i] - this.mean[i]) / this.std[i], -6.0F, 6.0F);
+            inputs2[var4 + i] = Math.clamp((inputs[var2 + i] - this.mean[i]) / this.std[i], -6.0F, 6.0F);
         }
     }
 
@@ -26,15 +26,15 @@ public record Zhq(float[] mean, float[] std) {
             }
         }
 
-        float[] afloat = new float[var2];
-        float[] afloat1 = new float[var2];
+        float[] mean = new float[var2];
+        float[] std = new float[var2];
 
         for (int k = 0; k < var2; k++) {
             double d1 = adouble[k] / (double)Math.max(1, var1);
-            afloat[k] = (float)d1;
-            afloat1[k] = Math.max(0.01F, (float)Math.sqrt(Math.max(0.0, adouble1[k] / (double)Math.max(1, var1) - d1 * d1)));
+            mean[k] = (float)d1;
+            std[k] = Math.max(0.01F, (float)Math.sqrt(Math.max(0.0, adouble1[k] / (double)Math.max(1, var1) - d1 * d1)));
         }
 
-        return new Zhq(afloat, afloat1);
+        return new Zhq(mean, std);
     }
 }

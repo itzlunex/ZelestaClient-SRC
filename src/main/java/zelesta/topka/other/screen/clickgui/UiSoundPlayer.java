@@ -20,15 +20,15 @@ public class UiSoundPlayer {
         UiSound.CREAM_ERASE,
         UiSound.CREAM_NOTIFY
     };
-    private static long longValue = 0L;
-    private static UiSounds.Mode_b modeB;
+    private static long lastTime = 0L;
+    private static UiSounds.Mode_b creamTab;
 
     public static void type() {
         UiSounds.play(UiSounds.Mode_b.CREAM_KEY);
     }
 
-    public static void expand(boolean var0) {
-        priv_nrc(var0 ? UiSounds.Mode_b.CREAM_EXPAND : UiSounds.Mode_b.CREAM_COLLAPSE);
+    public static void expand(boolean expanded) {
+        play(expanded ? UiSounds.Mode_b.CREAM_EXPAND : UiSounds.Mode_b.CREAM_COLLAPSE);
     }
 
     public static void close() {
@@ -48,8 +48,8 @@ public class UiSoundPlayer {
         UiSounds.play(UiSounds.Mode_b.CREAM_ERASE);
     }
 
-    public static void category(int var0, int var1) {
-        UiSounds.play(UiSounds.Mode_b.CREAM_TAB, 0.92F + 0.16F * priv_aarc(var0, var1));
+    public static void category(int var0, int categoryCount) {
+        UiSounds.play(UiSounds.Mode_b.CREAM_TAB, 0.92F + 0.16F * indexPitch(var0, categoryCount));
     }
 
     public static void sliderRelease() {
@@ -57,19 +57,19 @@ public class UiSoundPlayer {
     }
 
     public static void searchClear() {
-        priv_nrc(UiSounds.Mode_b.CREAM_CANCEL);
+        play(UiSounds.Mode_b.CREAM_CANCEL);
     }
 
-    public static void toggle(boolean var0) {
-        priv_nrc(var0 ? UiSounds.Mode_b.CREAM_ON : UiSounds.Mode_b.CREAM_OFF);
+    public static void toggle(boolean isToggled) {
+        play(isToggled ? UiSounds.Mode_b.CREAM_ON : UiSounds.Mode_b.CREAM_OFF);
     }
 
     public static void button() {
-        priv_nrc(UiSounds.Mode_b.CREAM_CLICK);
+        play(UiSounds.Mode_b.CREAM_CLICK);
     }
 
     public static void bindStart() {
-        priv_nrc(UiSounds.Mode_b.CREAM_PRESS);
+        play(UiSounds.Mode_b.CREAM_PRESS);
     }
 
     public static void sliderTick(float var0) {
@@ -80,12 +80,12 @@ public class UiSoundPlayer {
         UiSounds.play(UiSounds.Mode_b.CREAM_PRESS, 1.06F);
     }
 
-    public static void chipMulti(boolean var0) {
-        priv_nrc(var0 ? UiSounds.Mode_b.CREAM_ON : UiSounds.Mode_b.CREAM_OFF);
+    public static void chipMulti(boolean option) {
+        play(option ? UiSounds.Mode_b.CREAM_ON : UiSounds.Mode_b.CREAM_OFF);
     }
 
     public static void editCancel() {
-        priv_nrc(UiSounds.Mode_b.CREAM_CANCEL);
+        play(UiSounds.Mode_b.CREAM_CANCEL);
     }
 
     public static void colorTick(float var0) {
@@ -93,23 +93,23 @@ public class UiSoundPlayer {
     }
 
     public static void picker(boolean var0) {
-        priv_nrc(var0 ? UiSounds.Mode_b.CREAM_EXPAND : UiSounds.Mode_b.CREAM_COLLAPSE);
+        play(var0 ? UiSounds.Mode_b.CREAM_EXPAND : UiSounds.Mode_b.CREAM_COLLAPSE);
     }
 
     public static void editCommit() {
-        priv_nrc(UiSounds.Mode_b.CREAM_CONFIRM);
+        play(UiSounds.Mode_b.CREAM_CONFIRM);
     }
 
-    public static void theme(int var0, int var1) {
-        priv_yrc(UiSounds.Mode_b.CREAM_TAB, 0.94F + 0.16F * priv_aarc(var0, var1));
+    public static void theme(int var0, int categoryCount) {
+        playThrottled(UiSounds.Mode_b.CREAM_TAB, 0.94F + 0.16F * indexPitch(var0, categoryCount));
     }
 
     public static void bindSet() {
-        priv_nrc(UiSounds.Mode_b.CREAM_CONFIRM);
+        play(UiSounds.Mode_b.CREAM_CONFIRM);
     }
 
     public static void bindReset() {
-        priv_nrc(UiSounds.Mode_b.CREAM_CANCEL);
+        play(UiSounds.Mode_b.CREAM_CANCEL);
     }
 
     public static void scroll() {
@@ -117,36 +117,36 @@ public class UiSoundPlayer {
     }
 
     public static void editStart() {
-        priv_nrc(UiSounds.Mode_b.CREAM_CLICK);
+        play(UiSounds.Mode_b.CREAM_CLICK);
     }
 
-    public static void chip(int var0, int var1) {
-        priv_yrc(UiSounds.Mode_b.CREAM_TAB, 0.95F + 0.15F * priv_aarc(var0, var1));
+    public static void chip(int var0, int tabLabelCount) {
+        playThrottled(UiSounds.Mode_b.CREAM_TAB, 0.95F + 0.15F * indexPitch(var0, tabLabelCount));
     }
 
-    private static void priv_yrc(UiSounds.Mode_b var0, float var1) {
-        if (priv_mrc(var0, 55L)) {
-            UiSounds.play(var0, var1);
+    private static void playThrottled(UiSounds.Mode_b creamTab, float var1) {
+        if (canPlay(creamTab, 55L)) {
+            UiSounds.play(creamTab, var1);
         }
     }
 
-    private static float priv_aarc(int var0, int var1) {
-        return var1 <= 1 ? 0.0F : (float)var0 / (float)(var1 - 1);
+    private static float indexPitch(int var0, int tabLabelCount) {
+        return tabLabelCount <= 1 ? 0.0F : (float)var0 / (float)(tabLabelCount - 1);
     }
 
-    private static void priv_nrc(UiSounds.Mode_b var0) {
-        priv_yrc(var0, 1.0F);
+    private static void play(UiSounds.Mode_b mode) {
+        playThrottled(mode, 1.0F);
     }
 
-    private static synchronized boolean priv_mrc(UiSounds.Mode_b var0, long var1) {
-        long i = System.currentTimeMillis();
-        if (var0 == modeB && i - longValue < var1) {
+    private static synchronized boolean canPlay(UiSounds.Mode_b creamTab2, long var1) {
+        long now = System.currentTimeMillis();
+        if (creamTab2 == creamTab && now - lastTime < var1) {
             return false;
-        } else if (i - longValue < 32L) {
+        } else if (now - lastTime < 32L) {
             return false;
         } else {
-            longValue = i;
-            modeB = var0;
+            lastTime = now;
+            creamTab = creamTab2;
             return true;
         }
     }

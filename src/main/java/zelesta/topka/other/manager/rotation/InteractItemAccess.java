@@ -8,5 +8,5 @@ import net.minecraft.entity.player.PlayerEntity;
 
 @Environment(EnvType.CLIENT)
 public interface InteractItemAccess {
-    ActionResult zelesta$interactItemWithRotation(PlayerEntity var1, Hand var2, Rotation var3);
+    ActionResult zelesta$interactItemWithRotation(PlayerEntity player, Hand mainHand, Rotation wallRotation);
 }

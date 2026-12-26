@@ -50,27 +50,27 @@ public abstract class InGameHudMixin {
         method = {"render"},
         at = {@At("HEAD")}
     )
-    public void zelesta$renderWorldLayer(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
+    public void zelesta$renderWorldLayer(DrawContext drawContext, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         if (this.zelesta$shouldRender()) {
-            var1.createNewRootLayer();
+            drawContext.createNewRootLayer();
             Render2D.beginOverlay();
-            var1.getMatrices().pushMatrix();
-            new DisplayEvent(var1, var2.getTickProgress(false)).hook();
+            drawContext.getMatrices().pushMatrix();
+            new DisplayEvent(drawContext, renderTickCounter.getTickProgress(false)).hook();
             Client.get().render2D().flushAll();
-            var1.getMatrices().popMatrix();
+            drawContext.getMatrices().popMatrix();
             Render2D.endOverlay();
-            var1.createNewRootLayer();
+            drawContext.createNewRootLayer();
         }
     }
 
     @Unique
     private boolean zelesta$shouldRender() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.world == null) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null) {
             return false;
         } else {
-            Screen screen = minecraftclient.currentScreen;
-            return !this.isLoadingScreen(screen);
+            Screen currentScreen = client.currentScreen;
+            return !this.isLoadingScreen(currentScreen);
         }
     }
 
@@ -78,20 +78,20 @@ public abstract class InGameHudMixin {
         method = {"render"},
         at = {@At("TAIL")}
     )
-    public void onRender(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
+    public void onRender(DrawContext drawContext, RenderTickCounter renderTickCounter, CallbackInfo ci) {
+        MinecraftClient client = MinecraftClient.getInstance();
         if (this.zelesta$shouldRender()) {
-            var1.createNewRootLayer();
+            drawContext.createNewRootLayer();
             Render2D.beginOverlay();
-            var1.getMatrices().pushMatrix();
-            Client.get().componentManager().get(CommandListScreen.class).post(var1.getMatrices());
-            new OverlayDisplayEvent(var1, var2.getTickProgress(false)).hook();
-            if (!(minecraftclient.currentScreen instanceof ClickGuiScreen)) {
+            drawContext.getMatrices().pushMatrix();
+            Client.get().componentManager().get(CommandListScreen.class).post(drawContext.getMatrices());
+            new OverlayDisplayEvent(drawContext, renderTickCounter.getTickProgress(false)).hook();
+            if (!(client.currentScreen instanceof ClickGuiScreen)) {
                 ThemeInfectAnimation.render();
             }
 
             Client.get().render2D().flushAll();
-            var1.getMatrices().popMatrix();
+            drawContext.getMatrices().popMatrix();
             Render2D.endOverlay();
         }
     }
@@ -101,8 +101,8 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onRenderStatusEffectOverlay(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
-        var3.cancel();
+    private void onRenderStatusEffectOverlay(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
+        ci.cancel();
     }
 
     @Inject(
@@ -110,14 +110,14 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void removeVanillaCrosshair(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
+    private void removeVanillaCrosshair(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         if (MinecraftClient.getInstance().currentScreen != null) {
-            var3.cancel();
+            ci.cancel();
         } else {
-            CrossHair crosshair = CrossHair.getInstance();
-            if (crosshair != null && crosshair.isEnabled()) {
-                crosshair.renderCrosshair(var1, var2.getTickProgress(false));
-                var3.cancel();
+            CrossHair crossHair = CrossHair.getInstance();
+            if (crossHair != null && crossHair.isEnabled()) {
+                crossHair.renderCrosshair(context, renderTickCounter.getTickProgress(false));
+                ci.cancel();
             }
         }
     }
@@ -127,39 +127,39 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onRenderVignetteOverlay(DrawContext var1, Entity var2, CallbackInfo var3) {
+    private void onRenderVignetteOverlay(DrawContext context, Entity entity, CallbackInfo ci) {
         if (Removals.hides("Vignette")) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 
     @Unique
-    private boolean isLoadingScreen(Screen var1) {
-        if (var1 == null) {
+    private boolean isLoadingScreen(Screen currentScreen) {
+        if (currentScreen == null) {
             return false;
         } else {
-            String s = var1.getClass().getSimpleName().toLowerCase();
-            String s1 = var1.getClass().getName().toLowerCase();
-            if (s.contains("loading")) {
+            String simpleName = currentScreen.getClass().getSimpleName().toLowerCase();
+            String name = currentScreen.getClass().getName().toLowerCase();
+            if (simpleName.contains("loading")) {
                 return true;
-            } else if (s.contains("progress")) {
+            } else if (simpleName.contains("progress")) {
                 return true;
-            } else if (s.contains("connecting")) {
+            } else if (simpleName.contains("connecting")) {
                 return true;
-            } else if (s.contains("downloading")) {
+            } else if (simpleName.contains("downloading")) {
                 return true;
-            } else if (s.contains("terrain")) {
+            } else if (simpleName.contains("terrain")) {
                 return true;
-            } else if (s.contains("generating")) {
+            } else if (simpleName.contains("generating")) {
                 return true;
-            } else if (s.contains("saving")) {
+            } else if (simpleName.contains("saving")) {
                 return true;
-            } else if (s.contains("reload")) {
+            } else if (simpleName.contains("reload")) {
                 return true;
-            } else if (s.contains("resource")) {
+            } else if (simpleName.contains("resource")) {
                 return true;
             } else {
-                return s.contains("pack") ? true : s1.contains("mojang");
+                return simpleName.contains("pack") ? true : name.contains("mojang");
             }
         }
     }
@@ -169,9 +169,9 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onRenderNauseaOverlay(DrawContext var1, float var2, CallbackInfo var3) {
+    private void onRenderNauseaOverlay(DrawContext context, float var2, CallbackInfo ci) {
         if (Removals.hides("Nausea")) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 
@@ -180,9 +180,9 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onRenderPortalOverlay(DrawContext var1, float var2, CallbackInfo var3) {
+    private void onRenderPortalOverlay(DrawContext context, float var2, CallbackInfo ci) {
         if (Removals.hides("Portal overlay")) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 
@@ -191,14 +191,14 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onRenderScoreboard(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
+    private void onRenderScoreboard(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         if (!Panic.isPanicActive()) {
             if (Removals.hides("Scoreboard")) {
-                var3.cancel();
+                ci.cancel();
             } else {
-                HudModule hudmodule = HudModules.byId("scoreboard");
-                if (hudmodule != null && hudmodule.isEnabled()) {
-                    var3.cancel();
+                HudModule hudModule = HudModules.byId("scoreboard");
+                if (hudModule != null && hudModule.isEnabled()) {
+                    ci.cancel();
                 }
             }
         }
@@ -209,9 +209,9 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$cancelVanillaStatusBars(DrawContext var1, CallbackInfo var2) {
+    private void zelesta$cancelVanillaStatusBars(DrawContext context, CallbackInfo ci) {
         if (zelesta$hasCustomHotbar()) {
-            var2.cancel();
+            ci.cancel();
         }
     }
 
@@ -220,9 +220,9 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$cancelExperienceBar(CallbackInfoReturnable<Boolean> var1) {
+    private void zelesta$cancelExperienceBar(CallbackInfoReturnable<Boolean> cir) {
         if (zelesta$hideVanillaExperienceBar()) {
-            var1.setReturnValue(false);
+            cir.setReturnValue(false);
         }
     }
 
@@ -234,8 +234,8 @@ public abstract class InGameHudMixin {
         )},
         require = 1
     )
-    private boolean zelesta$skipVanillaExperienceBar(Bar var1, DrawContext var2, RenderTickCounter var3) {
-        return !zelesta$hiddenBar(var1);
+    private boolean zelesta$skipVanillaExperienceBar(Bar bar, DrawContext context, RenderTickCounter renderTickCounter) {
+        return !zelesta$hiddenBar(bar);
     }
 
     @WrapWithCondition(
@@ -246,8 +246,8 @@ public abstract class InGameHudMixin {
         )},
         require = 1
     )
-    private boolean zelesta$skipVanillaBarAddons(Bar var1, DrawContext var2, RenderTickCounter var3) {
-        return !zelesta$hiddenBar(var1);
+    private boolean zelesta$skipVanillaBarAddons(Bar bar, DrawContext context, RenderTickCounter renderTickCounter) {
+        return !zelesta$hiddenBar(bar);
     }
 
     @WrapWithCondition(
@@ -258,13 +258,13 @@ public abstract class InGameHudMixin {
         )},
         require = 1
     )
-    private boolean zelesta$skipVanillaExperienceLevel(DrawContext var1, TextRenderer var2, int var3) {
+    private boolean zelesta$skipVanillaExperienceLevel(DrawContext context, TextRenderer textRenderer, int var3) {
         return !zelesta$hideVanillaExperienceBar();
     }
 
     @Unique
-    private static boolean zelesta$hiddenBar(Bar var0) {
-        return var0 instanceof ExperienceBar && zelesta$hideVanillaExperienceBar() || var0 instanceof LocatorBar && zelesta$hasCustomHotbar();
+    private static boolean zelesta$hiddenBar(Bar bar) {
+        return bar instanceof ExperienceBar && zelesta$hideVanillaExperienceBar() || bar instanceof LocatorBar && zelesta$hasCustomHotbar();
     }
 
     @Unique
@@ -284,9 +284,9 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onRenderBossBar(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
+    private void onRenderBossBar(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         if (Removals.hides("Bossbar")) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 
@@ -307,8 +307,8 @@ public abstract class InGameHudMixin {
         )},
         require = 2
     )
-    private Object zelesta$hideAttackIndicator(Object var1) {
-        return var1 instanceof AttackIndicator && Removals.hides("Attack indicator") ? AttackIndicator.OFF : var1;
+    private Object zelesta$hideAttackIndicator(Object object) {
+        return object instanceof AttackIndicator && Removals.hides("Attack indicator") ? AttackIndicator.OFF : object;
     }
 
     @Inject(
@@ -317,23 +317,23 @@ public abstract class InGameHudMixin {
         cancellable = true,
         require = 0
     )
-    private void zelesta$renderPlayerList(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
+    private void zelesta$renderPlayerList(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
+        MinecraftClient client = MinecraftClient.getInstance();
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null && animations.isEnabled() && animations.tab.getValue()) {
-            if (!minecraftclient.options.playerListKey.isPressed() && !(animations.tab() > 0.001F)) {
-                minecraftclient.inGameHud.getPlayerListHud().setVisible(false);
+            if (!client.options.playerListKey.isPressed() && !(animations.tab() > 0.001F)) {
+                client.inGameHud.getPlayerListHud().setVisible(false);
             } else {
-                minecraftclient.inGameHud.getPlayerListHud().setVisible(true);
-                var1.createNewRootLayer();
-                if (minecraftclient.world != null) {
-                    Scoreboard scoreboard = minecraftclient.world.getScoreboard();
-                    ScoreboardObjective scoreboardobjective = scoreboard.getObjectiveForSlot(ScoreboardDisplaySlot.LIST);
-                    minecraftclient.inGameHud.getPlayerListHud().render(var1, var1.getScaledWindowWidth(), scoreboard, scoreboardobjective);
+                client.inGameHud.getPlayerListHud().setVisible(true);
+                context.createNewRootLayer();
+                if (client.world != null) {
+                    Scoreboard scoreboard = client.world.getScoreboard();
+                    ScoreboardObjective objectiveForSlot = scoreboard.getObjectiveForSlot(ScoreboardDisplaySlot.LIST);
+                    client.inGameHud.getPlayerListHud().render(context, context.getScaledWindowWidth(), scoreboard, objectiveForSlot);
                 }
             }
 
-            var3.cancel();
+            ci.cancel();
         }
     }
 
@@ -342,11 +342,11 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         require = 0
     )
-    private void zelesta$hotbarHead(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
+    private void zelesta$hotbarHead(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null && animations.isEnabled() && animations.hotbar.getValue()) {
-            var1.getMatrices().pushMatrix();
-            var1.getMatrices().translate(0.0F, -16.0F * animations.chat());
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(0.0F, -16.0F * animations.chat());
         }
     }
 
@@ -355,10 +355,10 @@ public abstract class InGameHudMixin {
         at = {@At("RETURN")},
         require = 0
     )
-    private void zelesta$hotbarReturn(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
+    private void zelesta$hotbarReturn(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null && animations.isEnabled() && animations.hotbar.getValue()) {
-            var1.getMatrices().popMatrix();
+            context.getMatrices().popMatrix();
         }
     }
 
@@ -373,11 +373,11 @@ public abstract class InGameHudMixin {
         require = 0
     )
     private int zelesta$hotbarSelectionSlot(int var1) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
+        MinecraftClient client = MinecraftClient.getInstance();
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
-        if (animations != null && animations.isEnabled() && animations.slot.getValue() && minecraftclient.player != null) {
-            int i = minecraftclient.player.getInventory().getSelectedSlot();
-            return Math.round((float)(var1 - i * 20) + animations.slot() * 20.0F);
+        if (animations != null && animations.isEnabled() && animations.slot.getValue() && client.player != null) {
+            int selectedSlot = client.player.getInventory().getSelectedSlot();
+            return Math.round((float)(var1 - selectedSlot * 20) + animations.slot() * 20.0F);
         } else {
             return var1;
         }
@@ -388,11 +388,11 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         require = 0
     )
-    private void zelesta$heldItemTooltipHead(DrawContext var1, CallbackInfo var2) {
+    private void zelesta$heldItemTooltipHead(DrawContext context, CallbackInfo ci) {
         this.zelesta$shiftedHeldItemTooltip = zelesta$hasCustomHotbar();
         if (this.zelesta$shiftedHeldItemTooltip) {
-            var1.getMatrices().pushMatrix();
-            var1.getMatrices().translate(0.0F, -24.0F);
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(0.0F, -24.0F);
         }
     }
 
@@ -401,9 +401,9 @@ public abstract class InGameHudMixin {
         at = {@At("RETURN")},
         require = 0
     )
-    private void zelesta$heldItemTooltipReturn(DrawContext var1, CallbackInfo var2) {
+    private void zelesta$heldItemTooltipReturn(DrawContext context, CallbackInfo ci) {
         if (this.zelesta$shiftedHeldItemTooltip) {
-            var1.getMatrices().popMatrix();
+            context.getMatrices().popMatrix();
             this.zelesta$shiftedHeldItemTooltip = false;
         }
     }

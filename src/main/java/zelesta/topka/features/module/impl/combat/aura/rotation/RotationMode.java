@@ -26,9 +26,9 @@ public enum RotationMode {
         return this.name;
     }
 
-    private RotationMode(String var3, AuraRotation var4) {
-        this.name = var3;
-        this.rotation = var4;
+    private RotationMode(String name, AuraRotation rotation) {
+        this.name = name;
+        this.rotation = rotation;
     }
 
     public static String[] names() {

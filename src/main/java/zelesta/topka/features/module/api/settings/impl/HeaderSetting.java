@@ -8,23 +8,23 @@ import zelesta.topka.features.module.api.settings.Setting;
 
 @Environment(EnvType.CLIENT)
 public class HeaderSetting extends Setting<String> {
-    public HeaderSetting(Module var1, String var2) {
-        super(var1, var2, "");
+    public HeaderSetting(Module parent, String name) {
+        super(parent, name, "");
     }
 
     public String getValue() {
         return (String)super.getValue();
     }
 
-    public HeaderSetting onSetVisible(Runnable var1) {
-        return (HeaderSetting)super.onSetVisible(var1);
+    public HeaderSetting onSetVisible(Runnable onSetVisible) {
+        return (HeaderSetting)super.onSetVisible(onSetVisible);
     }
 
-    public HeaderSetting setVisible(Supplier<Boolean> var1) {
-        return (HeaderSetting)super.setVisible(var1);
+    public HeaderSetting setVisible(Supplier<Boolean> visible) {
+        return (HeaderSetting)super.setVisible(visible);
     }
 
-    public HeaderSetting onAction(Runnable var1) {
-        return (HeaderSetting)super.onAction(var1);
+    public HeaderSetting onAction(Runnable onAction) {
+        return (HeaderSetting)super.onAction(onAction);
     }
 }

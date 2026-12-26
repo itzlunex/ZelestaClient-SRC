@@ -28,18 +28,18 @@ public class EntityRendererMixin2<T extends Entity, S extends EntityRenderState>
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onRenderLabelIfPresent(S var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
-        if (var1 instanceof PatEntityState patentitystate && PatHandState.hidesNameTag(patentitystate.zelesta$getPatEntityId())) {
-            var5.cancel();
+    private void onRenderLabelIfPresent(S var1, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
+        if (var1 instanceof PatEntityState patEntityState && PatHandState.hidesNameTag(patEntityState.zelesta$getPatEntityId())) {
+            ci.cancel();
             return;
         }
 
-        NameTag nametag = NameTag.get();
-        if (nametag != null && nametag.isEnabled()) {
-            if (var1.entityType == EntityType.PLAYER && nametag.player.getValue()) {
-                var5.cancel();
-            } else if (var1.entityType != EntityType.PLAYER && nametag.mobs.getValue()) {
-                var5.cancel();
+        NameTag nameTag = NameTag.get();
+        if (nameTag != null && nameTag.isEnabled()) {
+            if (var1.entityType == EntityType.PLAYER && nameTag.player.getValue()) {
+                ci.cancel();
+            } else if (var1.entityType != EntityType.PLAYER && nameTag.mobs.getValue()) {
+                ci.cancel();
             }
         }
     }
@@ -49,14 +49,14 @@ public class EntityRendererMixin2<T extends Entity, S extends EntityRenderState>
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void hookNametag(T var1, CallbackInfoReturnable<Text> var2) {
-        NameTag nametag = NameTag.get();
-        if (nametag != null && nametag.isEnabled() && var1 instanceof PlayerEntity playerentity && nametag.player.getValue()) {
-            if (nametag.ignoreNaked.getValue() && !NameTag.hasArmor(playerentity)) {
+    private void hookNametag(T var1, CallbackInfoReturnable<Text> cir) {
+        NameTag nameTag = NameTag.get();
+        if (nameTag != null && nameTag.isEnabled() && var1 instanceof PlayerEntity entity && nameTag.player.getValue()) {
+            if (nameTag.ignoreNaked.getValue() && !NameTag.hasArmor(entity)) {
                 return;
             }
 
-            var2.setReturnValue(null);
+            cir.setReturnValue(null);
         }
     }
 }

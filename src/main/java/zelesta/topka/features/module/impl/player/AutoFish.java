@@ -27,25 +27,25 @@ import zelesta.topka.other.utils.other.CooldownTimer;
 )
 @Environment(EnvType.CLIENT)
 public class AutoFish extends Module {
-    private static final long LONG_VALUE = 350L;
-    private static final long LONG_VALUE_2 = 500L;
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
-    private final CooldownTimer cooldownTimer2 = new CooldownTimer();
-    private boolean flag;
-    private int intValue = -1;
-    private Hand hand = Hand.MAIN_HAND;
+    private static final long LONG_VALUE_26 = 350L;
+    private static final long LONG_VALUE_27 = 500L;
+    private final CooldownTimer cooldownTimer22 = new CooldownTimer();
+    private final CooldownTimer cooldownTimer23 = new CooldownTimer();
+    private boolean flag104;
+    private int selectedSlot15 = -1;
+    private Hand mainHand = Hand.MAIN_HAND;
 
     public static AutoFish get() {
         return Modules.get(AutoFish.class);
     }
 
-    private void priv_tgg() {
-        if (mc.player != null && this.intValue >= 0 && mc.player.getInventory().getSelectedSlot() != this.intValue) {
-            this.priv_bgg(this.intValue);
+    private void restoreSlot() {
+        if (mc.player != null && this.selectedSlot15 >= 0 && mc.player.getInventory().getSelectedSlot() != this.selectedSlot15) {
+            this.selectSlot(this.selectedSlot15);
         }
     }
 
-    private int priv_bbgf() {
+    private int findRodSlot() {
         for (int i = 0; i < 9; i++) {
             if (mc.player.getInventory().getStack(i).getItem() == Items.FISHING_ROD) {
                 return i;
@@ -55,69 +55,69 @@ public class AutoFish extends Module {
         return -1;
     }
 
-    private void priv_bgg(int var1) {
-        mc.player.getInventory().setSelectedSlot(var1);
-        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(var1));
+    private void selectSlot(int selectedSlot) {
+        mc.player.getInventory().setSelectedSlot(selectedSlot);
+        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
     }
 
-    private boolean priv_ygf() {
+    private boolean isHoldingRod() {
         return mc.player.getMainHandStack().getItem() == Items.FISHING_ROD || mc.player.getOffHandStack().getItem() == Items.FISHING_ROD;
     }
 
-    private void priv_agg() {
-        mc.interactionManager.interactItem(mc.player, this.hand);
-        mc.player.swingHand(this.hand);
-        this.cooldownTimer.reset();
-        this.cooldownTimer2.reset();
+    private void useRod() {
+        mc.interactionManager.interactItem(mc.player, this.mainHand);
+        mc.player.swingHand(this.mainHand);
+        this.cooldownTimer22.reset();
+        this.cooldownTimer23.reset();
     }
 
-    private void priv_cgg() {
-        this.cooldownTimer.reset();
-        this.cooldownTimer2.reset();
-        this.flag = false;
-        this.intValue = -1;
-        this.hand = Hand.MAIN_HAND;
+    private void resetState() {
+        this.cooldownTimer22.reset();
+        this.cooldownTimer23.reset();
+        this.flag104 = false;
+        this.selectedSlot15 = -1;
+        this.mainHand = Hand.MAIN_HAND;
     }
 
-    private boolean priv_aagf() {
+    private boolean ensureRodSelected() {
         if (mc.player.getMainHandStack().getItem() == Items.FISHING_ROD) {
-            this.hand = Hand.MAIN_HAND;
+            this.mainHand = Hand.MAIN_HAND;
             return true;
         } else if (mc.player.getOffHandStack().getItem() == Items.FISHING_ROD) {
-            this.hand = Hand.OFF_HAND;
+            this.mainHand = Hand.OFF_HAND;
             return true;
         } else {
-            int i = this.priv_bbgf();
-            if (i == -1) {
+            int rodSlot = this.findRodSlot();
+            if (rodSlot == -1) {
                 return false;
             } else {
-                if (mc.player.getInventory().getSelectedSlot() != i) {
-                    this.intValue = mc.player.getInventory().getSelectedSlot();
-                    this.priv_bgg(i);
+                if (mc.player.getInventory().getSelectedSlot() != rodSlot) {
+                    this.selectedSlot15 = mc.player.getInventory().getSelectedSlot();
+                    this.selectSlot(rodSlot);
                 }
 
-                this.hand = Hand.MAIN_HAND;
+                this.mainHand = Hand.MAIN_HAND;
                 return true;
             }
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend() && var1.getPacket() instanceof PlaySoundS2CPacket playsounds2cpacket) {
-            if (!((SoundEvent)playsounds2cpacket.getSound().value()).id().equals(SoundEvents.ENTITY_FISHING_BOBBER_SPLASH.id())) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend() && packetEvent.getPacket() instanceof PlaySoundS2CPacket playSoundS2CPacket) {
+            if (!((SoundEvent)playSoundS2CPacket.getSound().value()).id().equals(SoundEvents.ENTITY_FISHING_BOBBER_SPLASH.id())) {
                 return;
             }
 
-            Vec3d vec3d = new Vec3d(playsounds2cpacket.getX(), playsounds2cpacket.getY(), playsounds2cpacket.getZ());
+            Vec3d vec = new Vec3d(playSoundS2CPacket.getX(), playSoundS2CPacket.getY(), playSoundS2CPacket.getZ());
             mc.execute(
                 () -> {
                     if (this.isEnabled()
                         && mc.player != null
                         && mc.player.fishHook != null
-                        && vec3d.distanceTo(mc.player.fishHook.getEntityPos()) <= 1.2) {
-                        this.flag = true;
-                        this.cooldownTimer2.reset();
+                        && vec.distanceTo(mc.player.fishHook.getEntityPos()) <= 1.2) {
+                        this.flag104 = true;
+                        this.cooldownTimer23.reset();
                     }
                 }
             );
@@ -125,40 +125,40 @@ public class AutoFish extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_cgg();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player == null || mc.world == null) {
-            this.priv_cgg();
-        } else if (!this.priv_ygf() && !this.priv_aagf()) {
-            this.priv_cgg();
+            this.resetState();
+        } else if (!this.isHoldingRod() && !this.ensureRodSelected()) {
+            this.resetState();
         } else {
-            FishingBobberEntity fishingbobberentity = mc.player.fishHook;
-            if (this.flag) {
-                if (this.cooldownTimer2.finished(500.0)) {
-                    this.priv_agg();
-                    this.flag = false;
-                    this.cooldownTimer.reset();
+            FishingBobberEntity fishHook = mc.player.fishHook;
+            if (this.flag104) {
+                if (this.cooldownTimer23.finished(500.0)) {
+                    this.useRod();
+                    this.flag104 = false;
+                    this.cooldownTimer22.reset();
                 }
-            } else if (fishingbobberentity == null && this.cooldownTimer.finished(350.0)) {
-                this.priv_agg();
+            } else if (fishHook == null && this.cooldownTimer22.finished(350.0)) {
+                this.useRod();
             }
         }
     }
 
     @Override
     public void onDisable() {
-        this.priv_tgg();
-        this.priv_cgg();
+        this.restoreSlot();
+        this.resetState();
         super.onDisable();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_cgg();
+        this.resetState();
     }
 }

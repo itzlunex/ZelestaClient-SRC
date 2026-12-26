@@ -22,16 +22,16 @@ public class PropertiesMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$overrideTimeOfDay(long var1, CallbackInfo var3) {
+    private void zelesta$overrideTimeOfDay(long var1, CallbackInfo ci) {
         Ambience ambience = Ambience.get();
         if (ambience != null && ambience.isEnabled() && ambience.changeTime.getValue()) {
             this.timeOfDay = ambience.getTicks();
-            var3.cancel();
+            ci.cancel();
         } else {
             Time time = Time.get();
             if (time != null && time.isEnabled()) {
                 this.timeOfDay = time.getTicks();
-                var3.cancel();
+                ci.cancel();
             }
         }
     }

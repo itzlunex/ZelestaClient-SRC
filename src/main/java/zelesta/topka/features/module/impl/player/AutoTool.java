@@ -26,198 +26,198 @@ import zelesta.topka.other.utils.other.SimpleTimer;
 )
 @Environment(EnvType.CLIENT)
 public class AutoTool extends Module {
-    private static final long LONG_VALUE = 60L;
-    private AutoTool.Mode_hl modeHl = AutoTool.Mode_hl.IDLE;
-    private final SimpleTimer simpleTimer = new SimpleTimer();
-    private int intValue = -1;
-    private int intValue2 = -1;
+    private static final long LONG_VALUE_30 = 60L;
+    private AutoTool.Mode_hl idle2 = AutoTool.Mode_hl.IDLE;
+    private final SimpleTimer simpleTimer2 = new SimpleTimer();
+    private int bestTool = -1;
+    private int selectedSlot16 = -1;
 
-    private void priv_mgh() {
+    private void restorePreviousSlot() {
         if (mc.player != null && mc.interactionManager != null) {
-            if (this.modeHl == AutoTool.Mode_hl.MINING || this.modeHl == AutoTool.Mode_hl.PREPARE_RESTORE) {
-                if (this.intValue >= 9) {
-                    this.priv_vgh();
-                    this.priv_ogh();
+            if (this.idle2 == AutoTool.Mode_hl.MINING || this.idle2 == AutoTool.Mode_hl.PREPARE_RESTORE) {
+                if (this.bestTool >= 9) {
+                    this.swapBack();
+                    this.closeInventory();
                 } else {
-                    this.priv_ggh();
+                    this.returnToPreviousSlot();
                 }
             }
 
-            this.priv_ngh(true);
+            this.setMovementKeysPressed(true);
         }
 
-        this.modeHl = AutoTool.Mode_hl.IDLE;
-        this.intValue = -1;
-        this.intValue2 = -1;
+        this.idle2 = AutoTool.Mode_hl.IDLE;
+        this.bestTool = -1;
+        this.selectedSlot16 = -1;
     }
 
-    private void priv_xgh() {
-        BlockState blockstate = this.priv_fgh();
-        if (blockstate != null && mc.options.attackKey.isPressed()) {
-            int i = this.priv_pgh(blockstate);
-            int j = mc.player.getInventory().getSelectedSlot();
-            if (i != -1 && i != j) {
-                this.intValue = i;
-                this.intValue2 = j;
-                if (i < 9) {
-                    mc.player.getInventory().setSelectedSlot(i);
+    private void tickIdle() {
+        BlockState targetedBlock = this.targetedBlock();
+        if (targetedBlock != null && mc.options.attackKey.isPressed()) {
+            int bestTool = this.findBestTool(targetedBlock);
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            if (bestTool != -1 && bestTool != selectedSlot) {
+                this.bestTool = bestTool;
+                this.selectedSlot16 = selectedSlot;
+                if (bestTool < 9) {
+                    mc.player.getInventory().setSelectedSlot(bestTool);
                     mc.interactionManager.syncSelectedSlot();
-                    this.modeHl = AutoTool.Mode_hl.MINING;
+                    this.idle2 = AutoTool.Mode_hl.MINING;
                 } else {
-                    this.simpleTimer.reset();
-                    this.modeHl = AutoTool.Mode_hl.PREPARE_SWAP;
+                    this.simpleTimer2.reset();
+                    this.idle2 = AutoTool.Mode_hl.PREPARE_SWAP;
                 }
             }
         }
     }
 
-    private void priv_ggh() {
-        if (this.intValue2 >= 0 && this.intValue2 <= 8) {
-            mc.player.getInventory().setSelectedSlot(this.intValue2);
+    private void returnToPreviousSlot() {
+        if (this.selectedSlot16 >= 0 && this.selectedSlot16 <= 8) {
+            mc.player.getInventory().setSelectedSlot(this.selectedSlot16);
             mc.interactionManager.syncSelectedSlot();
         }
     }
 
-    private BlockState priv_fgh() {
-        if (mc.crosshairTarget instanceof BlockHitResult blockhitresult && blockhitresult.getType() == Type.BLOCK) {
-            return mc.world.getBlockState(blockhitresult.getBlockPos());
+    private BlockState targetedBlock() {
+        if (mc.crosshairTarget instanceof BlockHitResult hit && hit.getType() == Type.BLOCK) {
+            return mc.world.getBlockState(hit.getBlockPos());
         }
 
         return null;
     }
 
-    private void priv_ngh(boolean var1) {
-        KeyBinding[] akeybinding = new KeyBinding[]{
+    private void setMovementKeysPressed(boolean movementKeysPressed) {
+        KeyBinding[] keyBindings = new KeyBinding[]{
             mc.options.forwardKey, mc.options.backKey, mc.options.leftKey, mc.options.rightKey, mc.options.jumpKey
         };
 
-        for (KeyBinding keybinding : akeybinding) {
-            boolean flag = false;
-            if (var1) {
-                Key key = InputUtil.fromTranslationKey(keybinding.getBoundKeyTranslationKey());
+        for (KeyBinding keyBinding : keyBindings) {
+            boolean isKeyPressed = false;
+            if (movementKeysPressed) {
+                Key key = InputUtil.fromTranslationKey(keyBinding.getBoundKeyTranslationKey());
                 if (key.getCategory() == InputUtil.Type.MOUSE) {
-                    flag = GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), key.getCode()) == 1;
+                    isKeyPressed = GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), key.getCode()) == 1;
                 } else if (key.getCode() > 0) {
-                    flag = InputUtil.isKeyPressed(mc.getWindow(), key.getCode());
+                    isKeyPressed = InputUtil.isKeyPressed(mc.getWindow(), key.getCode());
                 }
             }
 
-            keybinding.setPressed(flag);
+            keyBinding.setPressed(isKeyPressed);
         }
     }
 
-    private void priv_egh() {
-        if (mc.options.attackKey.isPressed() && this.priv_fgh() != null) {
-            this.priv_ngh(false);
-            if (this.simpleTimer.hasTimePassed(60L)) {
-                this.priv_ngh(true);
-                this.priv_vgh();
-                this.modeHl = AutoTool.Mode_hl.MINING;
+    private void prepareSwap() {
+        if (mc.options.attackKey.isPressed() && this.targetedBlock() != null) {
+            this.setMovementKeysPressed(false);
+            if (this.simpleTimer2.hasTimePassed(60L)) {
+                this.setMovementKeysPressed(true);
+                this.swapBack();
+                this.idle2 = AutoTool.Mode_hl.MINING;
             }
         } else {
-            this.priv_lgh();
+            this.resetState();
         }
     }
 
-    private void priv_vgh() {
-        if (this.intValue >= 9 && this.intValue2 >= 0 && this.intValue2 <= 8) {
-            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.intValue, this.intValue2, SlotActionType.SWAP, mc.player);
+    private void swapBack() {
+        if (this.bestTool >= 9 && this.selectedSlot16 >= 0 && this.selectedSlot16 <= 8) {
+            mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.bestTool, this.selectedSlot16, SlotActionType.SWAP, mc.player);
         }
     }
 
-    private void priv_igh() {
-        BlockState blockstate = this.priv_fgh();
-        if (mc.options.attackKey.isPressed() && blockstate != null) {
-            if (this.intValue < 9) {
-                int i = this.priv_pgh(blockstate);
-                if (i != -1 && i < 9 && i != mc.player.getInventory().getSelectedSlot()) {
-                    this.intValue = i;
-                    mc.player.getInventory().setSelectedSlot(i);
+    private void tickMining() {
+        BlockState targetedBlock = this.targetedBlock();
+        if (mc.options.attackKey.isPressed() && targetedBlock != null) {
+            if (this.bestTool < 9) {
+                int bestTool = this.findBestTool(targetedBlock);
+                if (bestTool != -1 && bestTool < 9 && bestTool != mc.player.getInventory().getSelectedSlot()) {
+                    this.bestTool = bestTool;
+                    mc.player.getInventory().setSelectedSlot(bestTool);
                     mc.interactionManager.syncSelectedSlot();
                 }
             }
-        } else if (this.intValue < 9) {
-            this.priv_ggh();
-            this.priv_lgh();
+        } else if (this.bestTool < 9) {
+            this.returnToPreviousSlot();
+            this.resetState();
         } else {
-            this.simpleTimer.reset();
-            this.modeHl = AutoTool.Mode_hl.PREPARE_RESTORE;
+            this.simpleTimer2.reset();
+            this.idle2 = AutoTool.Mode_hl.PREPARE_RESTORE;
         }
     }
 
-    private int priv_pgh(BlockState var1) {
-        int i = mc.player.getInventory().getSelectedSlot();
-        int j = this.priv_wgh(mc.player.getInventory().getStack(i)) ? i : -1;
-        float f = j == -1 ? 1.0F : mc.player.getInventory().getStack(j).getMiningSpeedMultiplier(var1);
-        boolean flag = j != -1 && (!var1.isToolRequired() || mc.player.getInventory().getStack(j).isSuitableFor(var1));
+    private int findBestTool(BlockState targetedBlock) {
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        int selectedSlot2 = this.isUsableTool(mc.player.getInventory().getStack(selectedSlot)) ? selectedSlot : -1;
+        float miningSpeedMultiplier = selectedSlot2 == -1 ? 1.0F : mc.player.getInventory().getStack(selectedSlot2).getMiningSpeedMultiplier(targetedBlock);
+        boolean flag = selectedSlot2 != -1 && (!targetedBlock.isToolRequired() || mc.player.getInventory().getStack(selectedSlot2).isSuitableFor(targetedBlock));
 
-        for (int k = 0; k < 36; k++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(k);
-            if (this.priv_wgh(itemstack)) {
-                float f1 = itemstack.getMiningSpeedMultiplier(var1);
-                boolean flag1 = !var1.isToolRequired() || itemstack.isSuitableFor(var1);
-                if (flag1 && !flag || flag1 == flag && f1 > f) {
-                    j = k;
-                    f = f1;
+        for (int selectedSlot3 = 0; selectedSlot3 < 36; selectedSlot3++) {
+            ItemStack stack = mc.player.getInventory().getStack(selectedSlot3);
+            if (this.isUsableTool(stack)) {
+                float miningSpeedMultiplier2 = stack.getMiningSpeedMultiplier(targetedBlock);
+                boolean flag1 = !targetedBlock.isToolRequired() || stack.isSuitableFor(targetedBlock);
+                if (flag1 && !flag || flag1 == flag && miningSpeedMultiplier2 > miningSpeedMultiplier) {
+                    selectedSlot2 = selectedSlot3;
+                    miningSpeedMultiplier = miningSpeedMultiplier2;
                     flag = flag1;
                 }
             }
         }
 
-        return j;
+        return selectedSlot2;
     }
 
-    private void priv_ugh() {
-        this.priv_ngh(false);
-        if (this.simpleTimer.hasTimePassed(60L)) {
-            this.priv_vgh();
-            this.priv_ogh();
-            this.priv_lgh();
+    private void prepareRestore() {
+        this.setMovementKeysPressed(false);
+        if (this.simpleTimer2.hasTimePassed(60L)) {
+            this.swapBack();
+            this.closeInventory();
+            this.resetState();
         }
     }
 
-    private void priv_lgh() {
-        this.priv_ngh(true);
-        this.modeHl = AutoTool.Mode_hl.IDLE;
-        this.intValue = -1;
-        this.intValue2 = -1;
+    private void resetState() {
+        this.setMovementKeysPressed(true);
+        this.idle2 = AutoTool.Mode_hl.IDLE;
+        this.bestTool = -1;
+        this.selectedSlot16 = -1;
     }
 
-    private void priv_ogh() {
+    private void closeInventory() {
         mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
         mc.player.closeHandledScreen();
     }
 
-    private boolean priv_wgh(ItemStack var1) {
-        return !var1.isEmpty() && (!var1.isDamageable() || var1.getMaxDamage() - var1.getDamage() > 1);
+    private boolean isUsableTool(ItemStack stack) {
+        return !stack.isEmpty() && (!stack.isDamageable() || stack.getMaxDamage() - stack.getDamage() > 1);
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player == null || mc.world == null || mc.interactionManager == null) {
-            this.modeHl = AutoTool.Mode_hl.IDLE;
-            this.intValue = -1;
-            this.intValue2 = -1;
+            this.idle2 = AutoTool.Mode_hl.IDLE;
+            this.bestTool = -1;
+            this.selectedSlot16 = -1;
         } else if (mc.currentScreen == null) {
-            switch (this.modeHl) {
+            switch (this.idle2) {
                 case IDLE:
-                    this.priv_xgh();
+                    this.tickIdle();
                     break;
                 case PREPARE_SWAP:
-                    this.priv_egh();
+                    this.prepareSwap();
                     break;
                 case MINING:
-                    this.priv_igh();
+                    this.tickMining();
                     break;
                 case PREPARE_RESTORE:
-                    this.priv_ugh();
+                    this.prepareRestore();
             }
         }
     }
 
     @Override
     public void onDisable() {
-        this.priv_mgh();
+        this.restorePreviousSlot();
         super.onDisable();
     }
 

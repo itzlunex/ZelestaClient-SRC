@@ -30,51 +30,51 @@ public final class SessionSwitcher {
     private SessionSwitcher() {
     }
 
-    public static CompletableFuture<Void> apply(MinecraftClient var0, Account var1) {
-        return var0.world != null
+    public static CompletableFuture<Void> apply(MinecraftClient client, Account account) {
+        return client.world != null
             ? CompletableFuture.failedFuture(new IllegalStateException("Leave the world before switching accounts."))
-            : CompletableFuture.<SessionSwitcher.Data_fh>supplyAsync(() -> priv_vnt(var0, var1), Util.getDownloadWorkerExecutor())
-                .thenAcceptAsync(var1x -> var1x.install(var0), var0);
+            : CompletableFuture.<SessionSwitcher.Data_fh>supplyAsync(() -> applyAccount(client, account), Util.getDownloadWorkerExecutor())
+                .thenAcceptAsync(data -> data.install(client), client);
     }
 
-    private static SessionSwitcher.Data_fh priv_vnt(MinecraftClient var0, Account var1) {
-        boolean flag = var1.microsoft();
-        String s = flag ? var1.accessToken() : "0";
-        Session session = new Session(var1.name(), var1.uuid(), s, Optional.empty(), Optional.empty());
-        YggdrasilAuthenticationService yggdrasilauthenticationservice = flag
-            ? new YggdrasilAuthenticationService(var0.getNetworkProxy())
-            : YggdrasilAuthenticationService.createOffline(var0.getNetworkProxy());
-        ApiServices apiservices = ApiServices.create(yggdrasilauthenticationservice, var0.runDirectory);
-        CompletableFuture completablefuture = flag ? CompletableFuture.supplyAsync(() -> {
-            ProfileResult profileresult = apiservices.sessionService().fetchProfile(var1.uuid(), true);
-            return profileresult != null ? profileresult : new ProfileResult(new GameProfile(var1.uuid(), var1.name()));
-        }, Util.getDownloadWorkerExecutor()) : CompletableFuture.completedFuture(new ProfileResult(new GameProfile(var1.uuid(), var1.name())));
-        UserApiService userapiservice = flag ? yggdrasilauthenticationservice.createUserApiService(s) : UserApiService.OFFLINE;
-        CompletableFuture completablefuture1 = CompletableFuture.supplyAsync(() -> {
+    private static SessionSwitcher.Data_fh applyAccount(MinecraftClient mde, Account account) {
+        boolean flag = account.microsoft();
+        String s = flag ? account.accessToken() : "0";
+        Session session = new Session(account.name(), account.uuid(), s, Optional.empty(), Optional.empty());
+        YggdrasilAuthenticationService yggdrasilAuthenticationService = flag
+            ? new YggdrasilAuthenticationService(mde.getNetworkProxy())
+            : YggdrasilAuthenticationService.createOffline(mde.getNetworkProxy());
+        ApiServices services = ApiServices.create(yggdrasilAuthenticationService, mde.runDirectory);
+        CompletableFuture profile = flag ? CompletableFuture.supplyAsync(() -> {
+            ProfileResult profileResult = services.sessionService().fetchProfile(account.uuid(), true);
+            return profileResult != null ? profileResult : new ProfileResult(new GameProfile(account.uuid(), account.name()));
+        }, Util.getDownloadWorkerExecutor()) : CompletableFuture.completedFuture(new ProfileResult(new GameProfile(account.uuid(), account.name())));
+        UserApiService userApi = flag ? yggdrasilAuthenticationService.createUserApiService(s) : UserApiService.OFFLINE;
+        CompletableFuture properties = CompletableFuture.supplyAsync(() -> {
             try {
-                return userapiservice.fetchProperties();
-            } catch (AuthenticationException var2x) {
-                LOGGER.error("Failed to fetch user properties", var2x);
+                return userApi.fetchProperties();
+            } catch (AuthenticationException authenticationException) {
+                LOGGER.error("Failed to fetch user properties", authenticationException);
                 return UserApiService.OFFLINE_PROPERTIES;
             }
         }, Util.getDownloadWorkerExecutor());
-        return new SessionSwitcher.Data_fh(apiservices, session, completablefuture, userapiservice, completablefuture1);
+        return new SessionSwitcher.Data_fh(services, session, profile, userApi, properties);
     }
 
     @Environment(EnvType.CLIENT)
     private static record Data_fh(
         ApiServices services, Session session, CompletableFuture<ProfileResult> profile, UserApiService userApi, CompletableFuture<UserProperties> properties
     ) {
-        public void install(MinecraftClient var1) {
-            MinecraftClientAccessor2 mde = (MinecraftClientAccessor2)var1;
+        public void install(MinecraftClient mde2) {
+            MinecraftClientAccessor2 mde = (MinecraftClientAccessor2)mde2;
             mde.zelesta$setApiServices(this.services);
             mde.zelesta$setSession(this.session);
             mde.zelesta$setGameProfileFuture(this.profile);
             mde.zelesta$setUserApiService(this.userApi);
             mde.zelesta$setUserPropertiesFuture(this.properties);
-            mde.zelesta$setSocialInteractionsManager(new SocialInteractionsManager(var1, this.userApi));
-            mde.zelesta$setTelemetryManager(new TelemetryManager(var1, this.userApi, this.session));
-            mde.zelesta$setProfileKeys(ProfileKeys.create(this.userApi, this.session, var1.runDirectory.toPath()));
+            mde.zelesta$setSocialInteractionsManager(new SocialInteractionsManager(mde2, this.userApi));
+            mde.zelesta$setTelemetryManager(new TelemetryManager(mde2, this.userApi, this.session));
+            mde.zelesta$setProfileKeys(ProfileKeys.create(this.userApi, this.session, mde2.runDirectory.toPath()));
             mde.zelesta$setAbuseReportContext(AbuseReportContext.create(ReporterEnvironment.ofIntegratedServer(), this.userApi));
             SessionSwitcher.LOGGER.info("Switched session to {}", this.session.getUsername());
         }

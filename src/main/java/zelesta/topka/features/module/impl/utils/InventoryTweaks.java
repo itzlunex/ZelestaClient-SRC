@@ -39,149 +39,149 @@ public class InventoryTweaks extends Module {
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = new EquipmentSlot[]{
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
-    private final Deque<int[]> deque = new ArrayDeque<>();
-    private int intValue = -1;
+    private final Deque<int[]> deque3 = new ArrayDeque<>();
+    private int syncId = -1;
 
     public static InventoryTweaks get() {
         return Modules.get(InventoryTweaks.class);
     }
 
     public static void handleContainerKey(int var0) {
-        InventoryTweaks inventorytweaks = get();
-        if (inventorytweaks != null
-            && inventorytweaks.isEnabled()
+        InventoryTweaks inventoryTweaks = get();
+        if (inventoryTweaks != null
+            && inventoryTweaks.isEnabled()
             && mc.player != null
             && mc.interactionManager != null
             && !(mc.currentScreen instanceof CreativeInventoryScreen)
             && !(mc.currentScreen instanceof AnvilScreen)) {
-            if (inventorytweaks.containerDrop.getValue() != -1 && var0 == inventorytweaks.containerDrop.getValue()) {
-                inventorytweaks.priv_fmv();
-            } else if (inventorytweaks.containerTake.getValue() != -1 && var0 == inventorytweaks.containerTake.getValue()) {
-                inventorytweaks.priv_pmv();
-            } else if (inventorytweaks.containerSort.getValue() != -1 && var0 == inventorytweaks.containerSort.getValue()) {
-                inventorytweaks.priv_wmv();
+            if (inventoryTweaks.containerDrop.getValue() != -1 && var0 == inventoryTweaks.containerDrop.getValue()) {
+                inventoryTweaks.storeAll();
+            } else if (inventoryTweaks.containerTake.getValue() != -1 && var0 == inventoryTweaks.containerTake.getValue()) {
+                inventoryTweaks.takeAll();
+            } else if (inventoryTweaks.containerSort.getValue() != -1 && var0 == inventoryTweaks.containerSort.getValue()) {
+                inventoryTweaks.sortContainer();
             }
         }
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        if (!this.deque.isEmpty()) {
-            if (mc.player != null && mc.interactionManager != null && this.priv_omv() && mc.player.currentScreenHandler.syncId == this.intValue) {
-                int[] aint = this.deque.poll();
+    public void onTick(TickEvent tickEvent) {
+        if (!this.deque3.isEmpty()) {
+            if (mc.player != null && mc.interactionManager != null && this.isContainerOpen() && mc.player.currentScreenHandler.syncId == this.syncId) {
+                int[] aint = this.deque3.poll();
                 if (aint != null) {
-                    this.priv_mmv(mc.player.currentScreenHandler, aint[0], aint[1]);
+                    this.swapSlots(mc.player.currentScreenHandler, aint[0], aint[1]);
                 }
             } else {
-                this.deque.clear();
-                this.intValue = -1;
+                this.deque3.clear();
+                this.syncId = -1;
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.deque.clear();
-        this.intValue = -1;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.deque3.clear();
+        this.syncId = -1;
     }
 
-    private void priv_ymv() {
-        int i = mc.player.playerScreenHandler.syncId;
+    private void dropInventory() {
+        int syncId = mc.player.playerScreenHandler.syncId;
         int j = this.excludeHotbar.getValue() ? 9 : 0;
 
         for (int k = j; k < 36; k++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(k);
-            if (!itemstack.isEmpty()) {
-                mc.interactionManager.clickSlot(i, k < 9 ? k + 36 : k, 1, SlotActionType.THROW, mc.player);
+            ItemStack stack = mc.player.getInventory().getStack(k);
+            if (!stack.isEmpty()) {
+                mc.interactionManager.clickSlot(syncId, k < 9 ? k + 36 : k, 1, SlotActionType.THROW, mc.player);
             }
         }
     }
 
-    private void priv_nmv() {
-        if (!this.priv_omv()) {
-            int i = mc.player.playerScreenHandler.syncId;
+    private void unequipArmor() {
+        if (!this.isContainerOpen()) {
+            int syncId = mc.player.playerScreenHandler.syncId;
 
             for (int j = 0; j < EQUIPMENT_SLOTS.length; j++) {
-                ItemStack itemstack = mc.player.getEquippedStack(EQUIPMENT_SLOTS[j]);
-                if (!itemstack.isEmpty()) {
-                    int k = this.priv_aamv();
-                    if (k == -1) {
+                ItemStack equippedStack = mc.player.getEquippedStack(EQUIPMENT_SLOTS[j]);
+                if (!equippedStack.isEmpty()) {
+                    int firstEmptySlot = this.firstEmptySlot();
+                    if (firstEmptySlot == -1) {
                         return;
                     }
 
                     int l = 5 + j;
-                    mc.interactionManager.clickSlot(i, l, 0, SlotActionType.PICKUP, mc.player);
-                    mc.interactionManager.clickSlot(i, k, 0, SlotActionType.PICKUP, mc.player);
+                    mc.interactionManager.clickSlot(syncId, l, 0, SlotActionType.PICKUP, mc.player);
+                    mc.interactionManager.clickSlot(syncId, firstEmptySlot, 0, SlotActionType.PICKUP, mc.player);
                     if (!mc.player.currentScreenHandler.getCursorStack().isEmpty()) {
-                        mc.interactionManager.clickSlot(i, l, 0, SlotActionType.PICKUP, mc.player);
+                        mc.interactionManager.clickSlot(syncId, l, 0, SlotActionType.PICKUP, mc.player);
                     }
                 }
             }
         }
     }
 
-    private static int priv_lmv(String var0, String var1) {
-        if (var0 == null && var1 == null) {
+    private static int compareNames(String text, String text2) {
+        if (text == null && text2 == null) {
             return 0;
-        } else if (var0 == null) {
+        } else if (text == null) {
             return 1;
         } else {
-            return var1 == null ? -1 : var0.compareToIgnoreCase(var1);
+            return text2 == null ? -1 : text.compareToIgnoreCase(text2);
         }
     }
 
-    private List<Integer> priv_gmv(ScreenHandler var1) {
-        ArrayList arraylist = new ArrayList();
-        int i = Math.max(0, var1.slots.size() - 36);
+    private List<Integer> containerSlots(ScreenHandler currentScreenHandler) {
+        ArrayList list = new ArrayList();
+        int i = Math.max(0, currentScreenHandler.slots.size() - 36);
 
         for (int j = 0; j < i; j++) {
-            arraylist.add(j);
+            list.add(j);
         }
 
-        return arraylist;
+        return list;
     }
 
-    private void priv_wmv() {
-        if (this.priv_omv()) {
-            ScreenHandler screenhandler = mc.player.currentScreenHandler;
-            List<Integer> list = this.priv_gmv(screenhandler);
-            ArrayList arraylist = new ArrayList(list.size());
+    private void sortContainer() {
+        if (this.isContainerOpen()) {
+            ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
+            List<Integer> list = this.containerSlots(currentScreenHandler);
+            ArrayList list2 = new ArrayList(list.size());
 
             for (int i : list) {
-                ItemStack itemstack = screenhandler.getSlot(i).getStack();
-                arraylist.add(itemstack.isEmpty() ? null : itemstack.getName().getString());
+                ItemStack stack = currentScreenHandler.getSlot(i).getStack();
+                list2.add(stack.isEmpty() ? null : stack.getName().getString());
             }
 
-            this.deque.clear();
-            this.intValue = screenhandler.syncId;
+            this.deque3.clear();
+            this.syncId = currentScreenHandler.syncId;
 
             for (int j = 0; j < list.size(); j++) {
                 int k = j;
 
                 for (int l = j + 1; l < list.size(); l++) {
-                    if (priv_lmv((String)arraylist.get(l), (String)arraylist.get(k)) < 0) {
+                    if (compareNames((String)list2.get(l), (String)list2.get(k)) < 0) {
                         k = l;
                     }
                 }
 
                 if (k != j) {
-                    this.deque.add(new int[]{list.get(j), list.get(k)});
-                    String s = (String)arraylist.get(j);
-                    arraylist.set(j, (String)arraylist.get(k));
-                    arraylist.set(k, s);
+                    this.deque3.add(new int[]{list.get(j), list.get(k)});
+                    String s = (String)list2.get(j);
+                    list2.set(j, (String)list2.get(k));
+                    list2.set(k, s);
                 }
             }
         }
     }
 
-    private void priv_mmv(ScreenHandler var1, int var2, int var3) {
-        int i = var1.syncId;
-        mc.interactionManager.clickSlot(i, var2, 0, SlotActionType.PICKUP, mc.player);
-        mc.interactionManager.clickSlot(i, var3, 0, SlotActionType.PICKUP, mc.player);
-        mc.interactionManager.clickSlot(i, var2, 0, SlotActionType.PICKUP, mc.player);
+    private void swapSlots(ScreenHandler currentScreenHandler, int var2, int var3) {
+        int syncId = currentScreenHandler.syncId;
+        mc.interactionManager.clickSlot(syncId, var2, 0, SlotActionType.PICKUP, mc.player);
+        mc.interactionManager.clickSlot(syncId, var3, 0, SlotActionType.PICKUP, mc.player);
+        mc.interactionManager.clickSlot(syncId, var2, 0, SlotActionType.PICKUP, mc.player);
     }
 
-    private int priv_aamv() {
+    private int firstEmptySlot() {
         for (int i = 9; i < 36; i++) {
             if (mc.player.getInventory().getStack(i).isEmpty()) {
                 return i;
@@ -197,47 +197,47 @@ public class InventoryTweaks extends Module {
         return -1;
     }
 
-    private void priv_pmv() {
-        if (this.priv_omv()) {
-            ScreenHandler screenhandler = mc.player.currentScreenHandler;
+    private void takeAll() {
+        if (this.isContainerOpen()) {
+            ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
 
-            for (int i : this.priv_gmv(screenhandler)) {
-                if (screenhandler.getSlot(i).hasStack()) {
-                    mc.interactionManager.clickSlot(screenhandler.syncId, i, 0, SlotActionType.QUICK_MOVE, mc.player);
+            for (int i : this.containerSlots(currentScreenHandler)) {
+                if (currentScreenHandler.getSlot(i).hasStack()) {
+                    mc.interactionManager.clickSlot(currentScreenHandler.syncId, i, 0, SlotActionType.QUICK_MOVE, mc.player);
                 }
             }
         }
     }
 
-    private void priv_fmv() {
-        if (this.priv_omv()) {
-            ScreenHandler screenhandler = mc.player.currentScreenHandler;
+    private void storeAll() {
+        if (this.isContainerOpen()) {
+            ScreenHandler currentScreenHandler = mc.player.currentScreenHandler;
 
-            for (int i : this.priv_gmv(screenhandler)) {
-                if (screenhandler.getSlot(i).hasStack()) {
-                    mc.interactionManager.clickSlot(screenhandler.syncId, i, 1, SlotActionType.THROW, mc.player);
+            for (int i : this.containerSlots(currentScreenHandler)) {
+                if (currentScreenHandler.getSlot(i).hasStack()) {
+                    mc.interactionManager.clickSlot(currentScreenHandler.syncId, i, 1, SlotActionType.THROW, mc.player);
                 }
             }
         }
     }
 
-    private boolean priv_omv() {
+    private boolean isContainerOpen() {
         return mc.player.currentScreenHandler != mc.player.playerScreenHandler;
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
+    public void onKey(KeyEvent keyEvent) {
         if (mc.player != null && mc.interactionManager != null) {
-            if (this.armorSwap.getValue() != -1 && var1.getKey() == this.armorSwap.getValue()) {
-                this.priv_nmv();
-            } else if (this.dropAll.getValue() != -1 && var1.getKey() == this.dropAll.getValue()) {
-                this.priv_ymv();
-            } else if (this.containerDrop.getValue() != -1 && var1.getKey() == this.containerDrop.getValue()) {
-                this.priv_fmv();
-            } else if (this.containerTake.getValue() != -1 && var1.getKey() == this.containerTake.getValue()) {
-                this.priv_pmv();
-            } else if (this.containerSort.getValue() != -1 && var1.getKey() == this.containerSort.getValue()) {
-                this.priv_wmv();
+            if (this.armorSwap.getValue() != -1 && keyEvent.getKey() == this.armorSwap.getValue()) {
+                this.unequipArmor();
+            } else if (this.dropAll.getValue() != -1 && keyEvent.getKey() == this.dropAll.getValue()) {
+                this.dropInventory();
+            } else if (this.containerDrop.getValue() != -1 && keyEvent.getKey() == this.containerDrop.getValue()) {
+                this.storeAll();
+            } else if (this.containerTake.getValue() != -1 && keyEvent.getKey() == this.containerTake.getValue()) {
+                this.takeAll();
+            } else if (this.containerSort.getValue() != -1 && keyEvent.getKey() == this.containerSort.getValue()) {
+                this.sortContainer();
             }
         }
     }
@@ -245,7 +245,7 @@ public class InventoryTweaks extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.deque.clear();
-        this.intValue = -1;
+        this.deque3.clear();
+        this.syncId = -1;
     }
 }

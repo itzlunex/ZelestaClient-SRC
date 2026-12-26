@@ -151,8 +151,8 @@ public enum Keyboard {
         return this.name;
     }
 
-    private Keyboard(String var3, int var4) {
-        this.name = var3;
+    private Keyboard(String name, int var4) {
+        this.name = name;
         this.key = var4;
     }
 
@@ -169,12 +169,12 @@ public enum Keyboard {
         return var1 == this.getKey();
     }
 
-    public static int keyCode(String var0) {
-        if (var0 == null) {
+    public static int keyCode(String orDefault) {
+        if (orDefault == null) {
             return -1;
         } else {
-            String s = var0.toLowerCase().trim();
-            switch (s) {
+            String orDefault2 = orDefault.toLowerCase().trim();
+            switch (orDefault2) {
                 case "mouse4":
                 case "button4":
                 case "m4":
@@ -205,15 +205,15 @@ public enum Keyboard {
                 case "rmb":
                     return 1;
                 default:
-                    Keyboard keyboard = MAP_2.getOrDefault(s, KEY_NONE);
-                    return keyboard.key;
+                    Keyboard orDefault3 = MAP_2.getOrDefault(orDefault2, KEY_NONE);
+                    return orDefault3.key;
             }
         }
     }
 
-    public static String keyName(int var0) {
-        Keyboard keyboard = MAP.getOrDefault(var0, KEY_NONE);
-        return keyboard.name;
+    public static String keyName(int boardKey) {
+        Keyboard orDefault = MAP.getOrDefault(boardKey, KEY_NONE);
+        return orDefault.name;
     }
 
     public static Keyboard findByKeyCode(int var0) {

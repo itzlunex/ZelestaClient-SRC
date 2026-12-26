@@ -26,7 +26,7 @@ public final class ClickGuiWindow {
     }
 
     public float scale() {
-        return this.priv_aqn().scale();
+        return this.currentLayout().scale();
     }
 
     public static ClickGuiWindow get() {
@@ -38,11 +38,11 @@ public final class ClickGuiWindow {
     }
 
     public float x() {
-        return this.priv_aqn().x();
+        return this.currentLayout().x();
     }
 
-    public boolean contains(float var1, float var2) {
-        return this.priv_aqn().contains(var1, var2);
+    public boolean contains(float lastMouseX, float lastMouseY) {
+        return this.currentLayout().contains(lastMouseX, lastMouseY);
     }
 
     public static void create() {
@@ -51,30 +51,30 @@ public final class ClickGuiWindow {
     }
 
     public float y() {
-        return this.priv_aqn().y();
+        return this.currentLayout().y();
     }
 
     public float windowWidth() {
-        return this.priv_aqn().windowWidth();
+        return this.currentLayout().windowWidth();
     }
 
     public void releaseInput() {
         this.flag = false;
-        this.priv_aqn().releaseInput();
+        this.currentLayout().releaseInput();
     }
 
     public float windowHeight() {
-        return this.priv_aqn().windowHeight();
+        return this.currentLayout().windowHeight();
     }
 
     public boolean handleEscape() {
         this.flag = false;
-        return this.priv_aqn().handleEscape();
+        return this.currentLayout().handleEscape();
     }
 
-    private ClickGuiLayout priv_aqn() {
-        ClickGui clickgui = GlassUi.clickGui();
-        Object object = clickgui != null && clickgui.layout.is("Cards") ? this.clickGuiSidebar : this.clickGuiHeader;
+    private ClickGuiLayout currentLayout() {
+        ClickGui clickGui = GlassUi.clickGui();
+        Object object = clickGui != null && clickGui.layout.is("Cards") ? this.clickGuiSidebar : this.clickGuiHeader;
         if (this.clickGuiLayout != object) {
             if (this.clickGuiLayout != null) {
                 this.clickGuiLayout.releaseInput();
@@ -86,24 +86,24 @@ public final class ClickGuiWindow {
         return this.clickGuiLayout;
     }
 
-    public void render(int var1, int var2, float var3, float var4, float var5) {
-        this.priv_aqn().render(var1, var2, var3, var4, var5);
+    public void render(int halfFramebufferWidth, int halfFramebufferHeight, float lastMouseX, float lastMouseY, float glomalAnim) {
+        this.currentLayout().render(halfFramebufferWidth, halfFramebufferHeight, lastMouseX, lastMouseY, glomalAnim);
     }
 
-    public boolean mouseClicked(int var1, int var2, Click var3, boolean var4) {
-        return this.priv_aqn().mouseClicked(var3);
+    public boolean mouseClicked(int halfFramebufferWidth, int halfFramebufferHeight, Click click, boolean var4) {
+        return this.currentLayout().mouseClicked(click);
     }
 
-    public boolean mouseDragged(float var1, float var2) {
-        return this.priv_aqn().mouseDragged(var1, var2);
+    public boolean mouseDragged(float lastMouseX, float lastMouseY) {
+        return this.currentLayout().mouseDragged(lastMouseX, lastMouseY);
     }
 
     public boolean wantsKeyboard() {
-        return this.priv_aqn().wantsKeyboard();
+        return this.currentLayout().wantsKeyboard();
     }
 
     public void mouseReleased(int var1) {
-        this.priv_aqn().mouseReleased(var1);
+        this.currentLayout().mouseReleased(var1);
     }
 
     public void onConfigLoaded() {
@@ -111,28 +111,28 @@ public final class ClickGuiWindow {
         this.clickGuiSidebar.onConfigLoaded();
     }
 
-    public void onPanel(float var1, Runnable var2) {
-        this.priv_aqn().onPanel(var1, var2);
+    public void onPanel(float var1, Runnable action) {
+        this.currentLayout().onPanel(var1, action);
     }
 
-    public boolean charTyped(CharInput var1) {
+    public boolean charTyped(CharInput charInput) {
         if (this.flag) {
             this.flag = false;
             return true;
         } else {
-            return this.priv_aqn().charTyped(var1);
+            return this.currentLayout().charTyped(charInput);
         }
     }
 
     public boolean keyPressed(int var1) {
-        ClickGuiLayout clickguilayout = this.priv_aqn();
-        boolean flagx = clickguilayout.wantsKeyboard();
-        boolean flag1 = clickguilayout.keyPressed(var1);
-        this.flag = flagx && !clickguilayout.wantsKeyboard();
+        ClickGuiLayout currentLayout = this.currentLayout();
+        boolean wantsKeyboard = currentLayout.wantsKeyboard();
+        boolean flag1 = currentLayout.keyPressed(var1);
+        this.flag = wantsKeyboard && !currentLayout.wantsKeyboard();
         return flag1;
     }
 
-    public void scroll(float var1, float var2, double var3) {
-        this.priv_aqn().scroll(var1, var2, var3);
+    public void scroll(float lastMouseX, float lastMouseY, double var3) {
+        this.currentLayout().scroll(lastMouseX, lastMouseY, var3);
     }
 }

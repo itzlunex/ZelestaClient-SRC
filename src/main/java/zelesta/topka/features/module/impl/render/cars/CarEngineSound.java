@@ -32,16 +32,16 @@ public final class CarEngineSound {
         flag = true;
     }
 
-    public static float scale(float var0) {
-        return flag ? var0 : var0 * floatValue;
+    public static float scale(float returnValueF) {
+        return flag ? returnValueF : returnValueF * floatValue;
     }
 
-    public static float scale(SoundInstance var0, float var1) {
-        if (MAP.containsKey(var0)) {
-            return var1;
+    public static float scale(SoundInstance soundInstance, float returnValueF) {
+        if (MAP.containsKey(soundInstance)) {
+            return returnValueF;
         } else {
-            float f = var1 * floatValue;
-            if (VoiceAssistant.isOn() && var0.getId().getPath().endsWith(".death")) {
+            float f = returnValueF * floatValue;
+            if (VoiceAssistant.isOn() && soundInstance.getId().getPath().endsWith(".death")) {
                 f *= 0.5F;
             }
 
@@ -49,19 +49,19 @@ public final class CarEngineSound {
         }
     }
 
-    public static void start(SoundInstance var0) {
-        if (var0 != null) {
-            MAP.put(var0, 10);
+    public static void start(SoundInstance soundInstance) {
+        if (soundInstance != null) {
+            MAP.put(soundInstance, 10);
         }
     }
 
-    public static void tick(MinecraftClient var0) {
-        MAP.replaceAll((var0x, var1x) -> var1x - 1);
-        MAP.entrySet().removeIf(var1x -> var1x.getValue() <= 0 && !var0.getSoundManager().isPlaying(var1x.getKey()));
+    public static void tick(MinecraftClient client) {
+        MAP.replaceAll((soundInstance, var1x) -> var1x - 1);
+        MAP.entrySet().removeIf(entry -> entry.getValue() <= 0 && !client.getSoundManager().isPlaying(entry.getKey()));
         float f = MAP.isEmpty() ? 1.0F : 0.3F;
         if (floatValue != f) {
             floatValue = f < floatValue ? Math.max(f, floatValue - 0.35F) : Math.min(f, floatValue + 0.08F);
-            ((SoundManagerAccessor)var0.getSoundManager()).getSoundSystem().refreshSoundVolumes(SoundCategory.MASTER);
+            ((SoundManagerAccessor)client.getSoundManager()).getSoundSystem().refreshSoundVolumes(SoundCategory.MASTER);
         }
     }
 

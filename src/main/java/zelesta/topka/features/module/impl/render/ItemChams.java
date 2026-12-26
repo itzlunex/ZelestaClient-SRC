@@ -63,16 +63,16 @@ public class ItemChams extends Module {
     }
 
     @Subscribe
-    public void onGlassHandsRender(GlassHandsRenderEvent var1) {
+    public void onGlassHandsRender(GlassHandsRenderEvent glassHandsRenderEvent) {
         if (this.isGlassStyle()) {
-            GlassScene glassscene = GlassScene.getInstance();
-            glassscene.setEnabled(true);
-            this.applyGlassSettings(glassscene);
-            if (var1.getPhase() == GlassHandsRenderEvent.Phase.PRE) {
-                glassscene.captureSceneBeforeHands();
-            } else if (var1.getPhase() == GlassHandsRenderEvent.Phase.POST) {
-                glassscene.captureSceneAfterHands();
-                glassscene.renderGlassEffect();
+            GlassScene glassScene = GlassScene.getInstance();
+            glassScene.setEnabled(true);
+            this.applyGlassSettings(glassScene);
+            if (glassHandsRenderEvent.getPhase() == GlassHandsRenderEvent.Phase.PRE) {
+                glassScene.captureSceneBeforeHands();
+            } else if (glassHandsRenderEvent.getPhase() == GlassHandsRenderEvent.Phase.POST) {
+                glassScene.captureSceneAfterHands();
+                glassScene.renderGlassEffect();
             }
         }
     }
@@ -81,11 +81,11 @@ public class ItemChams extends Module {
         if (this.isFlame()) {
             return this.fireColor.getValue();
         } else {
-            String s = this.colorMode.getValue();
+            String colorMode = this.colorMode.getValue();
 
-            return switch (s) {
+            return switch (colorMode) {
                 case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
-                case "Item" -> this.priv_aiq();
+                case "Item" -> this.itemColor();
                 case "Custom" -> this.customColor.getValue();
                 default -> GlassTheme.getVisualColor();
             };
@@ -98,53 +98,53 @@ public class ItemChams extends Module {
         );
     }
 
-    public void applyGlassSettings(GlassScene var1) {
-        int i = this.resolveColor();
-        float f = this.glassBlur.getValue();
-        var1.setBlurEnabled(f > 0.0F);
-        var1.setBlurRadius(Math.max(1.0F, f));
-        var1.setBlurIterations(this.glassQuality.getValue().intValue());
-        var1.setSaturation(0.0F);
-        var1.setEdgeSoftness(0.0F);
-        var1.setTintColor(i);
-        var1.setTintIntensity(this.glassTint.getValue());
-        float f1 = this.glassDistortion.getValue();
-        var1.setReflect(f1 > 0.0F);
-        var1.setIceIntensity(f1);
-        var1.setFrostScale(f1 > 0.0F ? 25.0F : 0.0F);
-        var1.setCrackIntensity(f1 > 0.0F ? 0.5F : 0.0F);
-        var1.setSmokeAmount(0.0F);
-        float f2 = this.glassFire.getValue();
-        var1.setFireEnabled(f2 > 0.0F);
-        if (f2 > 0.0F) {
-            var1.setFireStrength(f2);
-            var1.setFireRadius(15.0F);
-            var1.setFireSpeed(1.1F);
-            var1.setFireHeight(28.0F);
-            var1.setFireTrailStrength(1.16F);
-            var1.setFireFillMode(false);
-            var1.setFireColor(i & 16777215);
-            var1.setFireColorMix(this.colorMode.is("Item") ? 0.0F : 1.0F);
+    public void applyGlassSettings(GlassScene glassScene) {
+        int color = this.resolveColor();
+        float glassBlur = this.glassBlur.getValue();
+        glassScene.setBlurEnabled(glassBlur > 0.0F);
+        glassScene.setBlurRadius(Math.max(1.0F, glassBlur));
+        glassScene.setBlurIterations(this.glassQuality.getValue().intValue());
+        glassScene.setSaturation(0.0F);
+        glassScene.setEdgeSoftness(0.0F);
+        glassScene.setTintColor(color);
+        glassScene.setTintIntensity(this.glassTint.getValue());
+        float glassDistortion = this.glassDistortion.getValue();
+        glassScene.setReflect(glassDistortion > 0.0F);
+        glassScene.setIceIntensity(glassDistortion);
+        glassScene.setFrostScale(glassDistortion > 0.0F ? 25.0F : 0.0F);
+        glassScene.setCrackIntensity(glassDistortion > 0.0F ? 0.5F : 0.0F);
+        glassScene.setSmokeAmount(0.0F);
+        float glassFire = this.glassFire.getValue();
+        glassScene.setFireEnabled(glassFire > 0.0F);
+        if (glassFire > 0.0F) {
+            glassScene.setFireStrength(glassFire);
+            glassScene.setFireRadius(15.0F);
+            glassScene.setFireSpeed(1.1F);
+            glassScene.setFireHeight(28.0F);
+            glassScene.setFireTrailStrength(1.16F);
+            glassScene.setFireFillMode(false);
+            glassScene.setFireColor(color & 16777215);
+            glassScene.setFireColorMix(this.colorMode.is("Item") ? 0.0F : 1.0F);
         }
 
-        var1.setOutlineEnabled(this.glowOutline.getValue());
+        glassScene.setOutlineEnabled(this.glowOutline.getValue());
         if (this.glowOutline.getValue()) {
-            var1.setOutlineGlowStrength(this.glowStrength.getValue() * 3.5F);
-            var1.setOutlineUseItemColor(false);
-            var1.setOutlineColor(0xFF000000 | i & 16777215);
-            var1.setShimmerEnabled(this.glassShimmer.getValue());
-            var1.setShimmerWidth(0.04F);
-            var1.setShimmerPeriodSec(5.0F);
+            glassScene.setOutlineGlowStrength(this.glowStrength.getValue() * 3.5F);
+            glassScene.setOutlineUseItemColor(false);
+            glassScene.setOutlineColor(0xFF000000 | color & 16777215);
+            glassScene.setShimmerEnabled(this.glassShimmer.getValue());
+            glassScene.setShimmerWidth(0.04F);
+            glassScene.setShimmerPeriodSec(5.0F);
         }
     }
 
-    public boolean isThirdPersonTarget(Object var1) {
+    public boolean isThirdPersonTarget(Object object) {
         if (this.usesPatternPipeline()
             && this.thirdPerson.getValue()
             && mc.player != null
             && !mc.options.getPerspective().isFirstPerson()
-            && var1 instanceof PlayerEntityRenderState playerentityrenderstate
-            && playerentityrenderstate.id == mc.player.getId()) {
+            && object instanceof PlayerEntityRenderState playerEntityRenderState
+            && playerEntityRenderState.id == mc.player.getId()) {
             return true;
         }
 
@@ -163,15 +163,15 @@ public class ItemChams extends Module {
         return this.style.is("Flame");
     }
 
-    private int priv_aiq() {
+    private int itemColor() {
         if (mc.player == null) {
             return GlassTheme.getVisualColor();
         } else {
-            ItemStack itemstack = mc.player.getMainHandStack();
-            if (itemstack.isEmpty()) {
+            ItemStack mainHandStack = mc.player.getMainHandStack();
+            if (mainHandStack.isEmpty()) {
                 return GlassTheme.getVisualColor();
             } else {
-                int i = itemstack.getItem().getName().getString().hashCode();
+                int i = mainHandStack.getItem().getName().getString().hashCode();
                 int j = (i & 0xFF0000) >> 16;
                 int k = (i & 0xFF00) >> 8;
                 int l = i & 0xFF;
@@ -181,7 +181,7 @@ public class ItemChams extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         GlassScene.getInstance().invalidate();
     }
 
@@ -191,8 +191,8 @@ public class ItemChams extends Module {
         return i | j | Chams.speedCode(this.isFlame(), this.fireSpeed.getValue()) << 16;
     }
 
-    public int patternColor(boolean var1) {
-        int i = var1 ? 255 : Math.round(this.fillAlpha.getValue() * 255.0F);
+    public int patternColor(boolean isRenderingMask) {
+        int i = isRenderingMask ? 255 : Math.round(this.fillAlpha.getValue() * 255.0F);
         return i << 24 | this.resolveColor() & 16777215;
     }
 
@@ -203,8 +203,8 @@ public class ItemChams extends Module {
 
     @Override
     public void onEnable() {
-        GlassScene glassscene = GlassScene.getInstance();
-        glassscene.invalidate();
-        glassscene.setEnabled(this.isGlassStyle());
+        GlassScene glassScene = GlassScene.getInstance();
+        glassScene.invalidate();
+        glassScene.setEnabled(this.isGlassStyle());
     }
 }

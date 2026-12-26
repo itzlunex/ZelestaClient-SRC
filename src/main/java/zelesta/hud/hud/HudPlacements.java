@@ -9,25 +9,25 @@ public final class HudPlacements {
     private HudPlacements() {
     }
 
-    public static void apply(HudPlacements.Mode_i var0) {
-        List<HudPlacements.Data_c> list = priv_hl(var0);
+    public static void apply(HudPlacements.Mode_i mode) {
+        List<HudPlacements.Data_c> list = placementsFor(mode);
 
-        for (HudElement hudelement : HudLayout.elements()) {
-            HudPlacements.Data_c hudplacements$data_c = list.stream().filter(var1x -> var1x.id().equals(hudelement.id())).findFirst().orElse(null);
-            if (hudplacements$data_c == null) {
-                if (var0.flag) {
-                    hudelement.setState(false);
+        for (HudElement hudElement : HudLayout.elements()) {
+            HudPlacements.Data_c data = list.stream().filter(data2 -> data2.id().equals(hudElement.id())).findFirst().orElse(null);
+            if (data == null) {
+                if (mode.flag) {
+                    hudElement.setState(false);
                 }
             } else {
-                hudelement.place(hudplacements$data_c.anchor(), hudplacements$data_c.x(), hudplacements$data_c.y());
-                hudelement.setScale(hudplacements$data_c.scaleFactor());
-                hudelement.setState(true);
+                hudElement.place(data.anchor(), data.x(), data.y());
+                hudElement.setScale(data.scaleFactor());
+                hudElement.setState(true);
             }
         }
     }
 
-    private static List<HudPlacements.Data_c> priv_hl(HudPlacements.Mode_i var0) {
-        return switch (var0) {
+    private static List<HudPlacements.Data_c> placementsFor(HudPlacements.Mode_i mode) {
+        return switch (mode) {
             case CLASSIC -> List.of(
             new HudPlacements.Data_c("watermark", HudAnchor.TOP_LEFT, 6.0F, 6.0F, 1.0F),
             new HudPlacements.Data_c("fps", HudAnchor.TOP_LEFT, 6.0F, 28.0F, 1.0F),
@@ -59,9 +59,9 @@ public final class HudPlacements {
     }
 
     public static void resetPlacements() {
-        for (HudElement hudelement : HudLayout.elements()) {
-            hudelement.resetPlacement();
-            hudelement.setScale(1.0F);
+        for (HudElement hudElement : HudLayout.elements()) {
+            hudElement.resetPlacement();
+            hudElement.setScale(1.0F);
         }
     }
 

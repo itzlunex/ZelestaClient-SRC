@@ -22,8 +22,8 @@ import zelesta.topka.other.utils.render.ShaderSkyRenderer;
 )
 @Environment(EnvType.CLIENT)
 public class ShaderSky extends Module {
-    private static final Set<String> SET = Set.of("Aurora", "Northern Lights", "Thunderstorm", "Sun Corona", "Halloween");
-    private static final Set<String> SET_2 = Set.of(
+    private static final Set<String> SET_2 = Set.of("Aurora", "Northern Lights", "Thunderstorm", "Sun Corona", "Halloween");
+    private static final Set<String> SET_3 = Set.of(
         "Aurora", "Northern Lights", "Misty Night", "Milky Way", "Starfall", "Deep Space", "Star Vortex", "Saturn Rings", "Twilight Clouds", "Halloween"
     );
     private static ShaderSky instance;
@@ -61,8 +61,8 @@ public class ShaderSky extends Module {
     );
     public NumberSetting intensity = new NumberSetting(this, "Strength", 1.0F, 0.1F, 1.0F, 0.05F);
     public NumberSetting speed = new NumberSetting(this, "Speed", 1.0F, 0.1F, 3.0F, 0.1F);
-    public NumberSetting scale = new NumberSetting(this, "Scale", 1.1F, 0.45F, 3.0F, 0.05F).setVisible(() -> !SET.contains(this.mode.getValue()));
-    public NumberSetting stars = new NumberSetting(this, "Stars", 0.75F, 0.0F, 1.0F, 0.05F).setVisible(() -> SET_2.contains(this.mode.getValue()));
+    public NumberSetting scale = new NumberSetting(this, "Scale", 1.1F, 0.45F, 3.0F, 0.05F).setVisible(() -> !SET_2.contains(this.mode.getValue()));
+    public NumberSetting stars = new NumberSetting(this, "Stars", 0.75F, 0.0F, 1.0F, 0.05F).setVisible(() -> SET_3.contains(this.mode.getValue()));
     public ModeSetting typeColor = new ModeSetting(this, "Color Mode", "Theme", "Rainbow", "Custom");
     public NumberSetting rainbowSpeed = new NumberSetting(this, "Rainbow speed", 1.0F, 0.1F, 4.0F, 0.1F).setVisible(() -> this.typeColor.is("Rainbow"));
     public ColorSetting color1 = new ColorSetting(this, "Color 1", -8788225).setVisible(() -> this.typeColor.is("Custom"));
@@ -75,23 +75,23 @@ public class ShaderSky extends Module {
     public ColorSetting starColor = new ColorSetting(this, "Star color", -1).setVisible(() -> this.mode.is("Starry Sky"));
 
     public static int geteColor2() {
-        ShaderSky shadersky = getInstance();
-        String s = shadersky.typeColor.getValue();
+        ShaderSky shaderSky = getInstance();
+        String typeColor = shaderSky.typeColor.getValue();
 
-        return switch (s) {
-            case "Rainbow" -> ColorUtil.multDark(ColorUtil.getGlobalRainbow(shadersky.rainbowSpeed.getValue()), 0.25F);
-            case "Custom" -> shadersky.color2.getValue();
+        return switch (typeColor) {
+            case "Rainbow" -> ColorUtil.multDark(ColorUtil.getGlobalRainbow(shaderSky.rainbowSpeed.getValue()), 0.25F);
+            case "Custom" -> shaderSky.color2.getValue();
             default -> ColorUtil.multDark(ColorUtil.getClientColor1(1), 0.25F);
         };
     }
 
     public static int geteColor1() {
-        ShaderSky shadersky = getInstance();
-        String s = shadersky.typeColor.getValue();
+        ShaderSky shaderSky = getInstance();
+        String typeColor = shaderSky.typeColor.getValue();
 
-        return switch (s) {
-            case "Rainbow" -> ColorUtil.getGlobalRainbow(shadersky.rainbowSpeed.getValue());
-            case "Custom" -> shadersky.color1.getValue();
+        return switch (typeColor) {
+            case "Rainbow" -> ColorUtil.getGlobalRainbow(shaderSky.rainbowSpeed.getValue());
+            case "Custom" -> shaderSky.color1.getValue();
             default -> ColorUtil.getClientColor1(1);
         };
     }
@@ -121,11 +121,11 @@ public class ShaderSky extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         if (this.isEnabled()) {
-            ShaderSkyRenderer shaderskyrenderer = ShaderSkyRenderer.getInstance();
-            shaderskyrenderer.invalidate();
-            shaderskyrenderer.setEnabled(true);
+            ShaderSkyRenderer shaderSkyRenderer = ShaderSkyRenderer.getInstance();
+            shaderSkyRenderer.invalidate();
+            shaderSkyRenderer.setEnabled(true);
         }
     }
 
@@ -152,9 +152,9 @@ public class ShaderSky extends Module {
 
     @Override
     public void onEnable() {
-        ShaderSkyRenderer shaderskyrenderer = ShaderSkyRenderer.getInstance();
-        shaderskyrenderer.invalidate();
-        shaderskyrenderer.setEnabled(true);
+        ShaderSkyRenderer shaderSkyRenderer = ShaderSkyRenderer.getInstance();
+        shaderSkyRenderer.invalidate();
+        shaderSkyRenderer.setEnabled(true);
     }
 
     public NumberSetting getScale() {

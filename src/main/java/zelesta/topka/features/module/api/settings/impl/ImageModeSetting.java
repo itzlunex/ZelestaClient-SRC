@@ -12,15 +12,15 @@ public class ImageModeSetting extends MultiModeSetting {
     private final float[] floatValues;
     private final int columns;
 
-    public ImageModeSetting(Module var1, String var2, int var3, BooleanSetting... var4) {
-        this(var1, var2, var3, null, null, var4);
+    public ImageModeSetting(Module parent, String name, int columns, BooleanSetting... booleanSettings) {
+        this(parent, name, columns, null, null, booleanSettings);
     }
 
-    public ImageModeSetting(Module var1, String var2, int var3, Identifier[] var4, float[] var5, BooleanSetting... var6) {
-        super(var1, var2, var6);
-        this.identifiers = var4;
+    public ImageModeSetting(Module parent, String name, int columns, Identifier[] identifiers, float[] var5, BooleanSetting... booleanSettings) {
+        super(parent, name, booleanSettings);
+        this.identifiers = identifiers;
         this.floatValues = var5;
-        this.columns = var3;
+        this.columns = columns;
     }
 
     public Identifier image(int var1) {
@@ -31,8 +31,8 @@ public class ImageModeSetting extends MultiModeSetting {
         return this.columns;
     }
 
-    public ImageModeSetting setVisible(Supplier<Boolean> var1) {
-        return (ImageModeSetting)super.setVisible(var1);
+    public ImageModeSetting setVisible(Supplier<Boolean> visible) {
+        return (ImageModeSetting)super.setVisible(visible);
     }
 
     public float aspect(int var1) {

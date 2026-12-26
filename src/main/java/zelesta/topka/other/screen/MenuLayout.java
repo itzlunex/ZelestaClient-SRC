@@ -22,7 +22,7 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class MenuLayout {
-    private static final Font FONT = FontRegistry.sf_bold;
+    private static final Font REGULAR = FontRegistry.sf_bold;
     private static final float FLOAT_VALUE = 16.0F;
     private static final float FLOAT_VALUE_2 = 40.0F;
     private static final float FLOAT_VALUE_3 = 560.0F;
@@ -34,93 +34,93 @@ public final class MenuLayout {
     private static final float FLOAT_VALUE_8 = 200.0F;
     private final List<MenuLayout.Data_dy> list;
     private final List<ClickableWidget> optionWidgets;
-    private float floatValue;
-    private float floatValue2;
+    private float current;
+    private float target;
     private float floatValue3;
-    private long longValue = System.nanoTime();
+    private long lastTime = System.nanoTime();
 
-    private MenuLayout(List<MenuLayout.Data_dy> var1, List<ClickableWidget> var2) {
-        this.list = var1;
-        this.optionWidgets = var2;
+    private MenuLayout(List<MenuLayout.Data_dy> list, List<ClickableWidget> optionWidgets) {
+        this.list = list;
+        this.optionWidgets = optionWidgets;
     }
 
-    public static MenuLayout of(OptionListWidget var0) {
-        ArrayList arraylist = new ArrayList();
-        ArrayList arraylist1 = new ArrayList();
+    public static MenuLayout of(OptionListWidget body) {
+        ArrayList list = new ArrayList();
+        ArrayList optionWidgets = new ArrayList();
 
-        for (ParentElement parentelement : var0.children()) {
-            ArrayList arraylist2 = new ArrayList();
+        for (ParentElement parentElement : body.children()) {
+            ArrayList widgets = new ArrayList();
 
-            for (Element element : parentelement.children()) {
-                if (element instanceof TextWidget textwidget) {
-                    arraylist.add(new MenuLayout.Data_dy(textwidget.getMessage().getString(), List.of()));
-                } else if (element instanceof ClickableWidget clickablewidget) {
-                    arraylist2.add(clickablewidget);
+            for (Element element : parentElement.children()) {
+                if (element instanceof TextWidget textWidget) {
+                    list.add(new MenuLayout.Data_dy(textWidget.getMessage().getString(), List.of()));
+                } else if (element instanceof ClickableWidget clickableWidget) {
+                    widgets.add(clickableWidget);
                 }
             }
 
-            if (!arraylist2.isEmpty()) {
-                if (arraylist2.size() == 1 && (float)((ClickableWidget)arraylist2.getFirst()).getWidth() < 200.0F && !arraylist.isEmpty()) {
-                    MenuLayout.Data_dy menulayout$data_dy = (MenuLayout.Data_dy)arraylist.getLast();
-                    if (menulayout$data_dy.header() == null
-                        && menulayout$data_dy.widgets().size() == 1
-                        && (float)menulayout$data_dy.widgets().getFirst().getWidth() < 200.0F) {
-                        menulayout$data_dy.widgets().add((ClickableWidget)arraylist2.getFirst());
-                        arraylist1.addAll(arraylist2);
+            if (!widgets.isEmpty()) {
+                if (widgets.size() == 1 && (float)((ClickableWidget)widgets.getFirst()).getWidth() < 200.0F && !list.isEmpty()) {
+                    MenuLayout.Data_dy data = (MenuLayout.Data_dy)list.getLast();
+                    if (data.header() == null
+                        && data.widgets().size() == 1
+                        && (float)data.widgets().getFirst().getWidth() < 200.0F) {
+                        data.widgets().add((ClickableWidget)widgets.getFirst());
+                        optionWidgets.addAll(widgets);
                         continue;
                     }
                 }
 
-                arraylist.add(new MenuLayout.Data_dy(null, arraylist2));
-                arraylist1.addAll(arraylist2);
+                list.add(new MenuLayout.Data_dy(null, widgets));
+                optionWidgets.addAll(widgets);
             }
         }
 
-        return new MenuLayout(arraylist, arraylist1);
+        return new MenuLayout(list, optionWidgets);
     }
 
     public List<ClickableWidget> optionWidgets() {
         return this.optionWidgets;
     }
 
-    private static MainMenuScreen.Box priv_aapc(Screen var0) {
-        if (MenuFrame.active(var0)) {
-            return new MainMenuScreen.Box(0.0F, 0.0F, (float)var0.width, (float)var0.height);
+    private static MainMenuScreen.Box panelBox(Screen currentScreen) {
+        if (MenuFrame.active(currentScreen)) {
+            return new MainMenuScreen.Box(0.0F, 0.0F, (float)currentScreen.width, (float)currentScreen.height);
         } else {
-            float f = Math.min((float)var0.width - 32.0F, 560.0F);
-            return new MainMenuScreen.Box(((float)var0.width - f) / 2.0F, 16.0F, f, (float)var0.height - 32.0F);
+            float w = Math.min((float)currentScreen.width - 32.0F, 560.0F);
+            return new MainMenuScreen.Box(((float)currentScreen.width - w) / 2.0F, 16.0F, w, (float)currentScreen.height - 32.0F);
         }
     }
 
-    private static MainMenuScreen.Box priv_bbpc(MainMenuScreen.Box var0) {
-        return new MainMenuScreen.Box(var0.x() + 16.0F, var0.y() + 16.0F + 40.0F, var0.w() - 32.0F, var0.h() - 32.0F - 40.0F);
+    private static MainMenuScreen.Box contentBox(MainMenuScreen.Box box) {
+        return new MainMenuScreen.Box(box.x() + 16.0F, box.y() + 16.0F + 40.0F, box.w() - 32.0F, box.h() - 32.0F - 40.0F);
     }
 
-    public boolean scroll(Screen var1, double var2, double var4, double var6) {
-        if (!priv_aapc(var1).contains(var2, var4)) {
+    public boolean scroll(Screen currentScreen, double var2, double var4, double var6) {
+        if (!panelBox(currentScreen).contains(var2, var4)) {
             return false;
         } else {
-            this.floatValue2 = MathHelper.clamp(this.floatValue2 - (float)var6 * 28.0F, 0.0F, this.floatValue3);
+            this.target = MathHelper.clamp(this.target - (float)var6 * 28.0F, 0.0F, this.floatValue3);
             return true;
         }
     }
 
-    private float priv_apd(MainMenuScreen.Box var1) {
-        float f = var1.y() - (float)Math.floor((double)this.floatValue);
+    private float layoutWidgets(MainMenuScreen.Box box) {
+        float f = box.y() - (float)Math.floor((double)this.current);
         float f1 = f;
 
-        for (MenuLayout.Data_dy menulayout$data_dy : this.list) {
-            if (menulayout$data_dy.header() != null) {
+        for (MenuLayout.Data_dy data : this.list) {
+            if (data.header() != null) {
                 f += 22.0F;
             } else {
-                int i = menulayout$data_dy.widgets().size();
-                float f2 = (var1.w() - 8.0F * (float)(i - 1)) / (float)i;
-                float f3 = var1.x();
+                int i = data.widgets().size();
+                float f2 = (box.w() - 8.0F * (float)(i - 1)) / (float)i;
+                float f3 = box.x();
 
-                for (ClickableWidget clickablewidget : menulayout$data_dy.widgets()) {
-                    clickablewidget.setWidth(Math.round(f2));
-                    clickablewidget.setPosition(Math.round(f3), Math.round(f));
-                    clickablewidget.visible = f + 20.0F > var1.y() && f < var1.y() + var1.h();
+                for (ClickableWidget clickableWidget : data.widgets()) {
+                    clickableWidget.setWidth(Math.round(f2));
+                    clickableWidget.setPosition(Math.round(f3), Math.round(f));
+                    clickableWidget.visible = f + 20.0F > box.y() && f < box.y() + box.h();
                     f3 += f2 + 8.0F;
                 }
 
@@ -131,72 +131,72 @@ public final class MenuLayout {
         return f - f1 - 6.0F;
     }
 
-    private List<ClickableWidget> priv_bpd(Screen var1) {
-        ArrayList arraylist = new ArrayList();
+    private List<ClickableWidget> clickableWidgets(Screen currentScreen) {
+        ArrayList list = new ArrayList();
 
-        for (Element element : var1.children()) {
+        for (Element element : currentScreen.children()) {
             if (element instanceof ClickableWidget) {
-                ClickableWidget clickablewidget = (ClickableWidget)element;
-                if (!(clickablewidget instanceof TextWidget) && !this.optionWidgets.contains(clickablewidget)) {
-                    arraylist.add(clickablewidget);
+                ClickableWidget clickableWidget = (ClickableWidget)element;
+                if (!(clickableWidget instanceof TextWidget) && !this.optionWidgets.contains(clickableWidget)) {
+                    list.add(clickableWidget);
                 }
             }
         }
 
-        return arraylist;
+        return list;
     }
 
-    public void render(Screen var1, DrawContext var2, int var3, int var4, float var5) {
-        long i = Util.getMeasuringTimeMs();
-        long j = System.nanoTime();
-        float f = MathHelper.clamp((float)(j - this.longValue) / 1.0E9F, 0.0F, 0.1F);
-        this.longValue = j;
-        MainMenuScreen.Box mainmenuscreen$box = priv_aapc(var1);
-        MainMenuScreen.Box mainmenuscreen$box1 = priv_bbpc(mainmenuscreen$box);
-        this.floatValue = MainMenuScreen.approach(this.floatValue, this.floatValue2, f, 16.0F);
-        float f1 = this.priv_apd(mainmenuscreen$box1);
-        this.floatValue3 = Math.max(0.0F, f1 - mainmenuscreen$box1.h());
-        this.floatValue2 = MathHelper.clamp(this.floatValue2, 0.0F, this.floatValue3);
-        List<ClickableWidget> listx = this.priv_bpd(var1);
-        float f2 = mainmenuscreen$box.x() + mainmenuscreen$box.w() - 16.0F;
+    public void render(Screen currentScreen, DrawContext context, int var3, int var4, float var5) {
+        long now = Util.getMeasuringTimeMs();
+        long now2 = System.nanoTime();
+        float clamped = MathHelper.clamp((float)(now2 - this.lastTime) / 1.0E9F, 0.0F, 0.1F);
+        this.lastTime = now2;
+        MainMenuScreen.Box box = panelBox(currentScreen);
+        MainMenuScreen.Box box2 = contentBox(box);
+        this.current = MainMenuScreen.approach(this.current, this.target, clamped, 16.0F);
+        float f1 = this.layoutWidgets(box2);
+        this.floatValue3 = Math.max(0.0F, f1 - box2.h());
+        this.target = MathHelper.clamp(this.target, 0.0F, this.floatValue3);
+        List<ClickableWidget> list = this.clickableWidgets(currentScreen);
+        float f2 = box.x() + box.w() - 16.0F;
 
-        for (int k = listx.size() - 1; k >= 0; k--) {
-            ClickableWidget clickablewidget = listx.get(k);
-            clickablewidget.setWidth(90);
+        for (int k = list.size() - 1; k >= 0; k--) {
+            ClickableWidget clickableWidget = list.get(k);
+            clickableWidget.setWidth(90);
             f2 -= 90.0F;
-            clickablewidget.setPosition(Math.round(f2), Math.round(mainmenuscreen$box.y() + 16.0F));
+            clickableWidget.setPosition(Math.round(f2), Math.round(box.y() + 16.0F));
             f2 -= 6.0F;
         }
 
-        boolean flag = MenuFrame.active(var1);
-        float f7 = flag ? (float)MenuFrame.offsetX() : 0.0F;
-        float f3 = flag ? (float)MenuFrame.offsetY() : 0.0F;
-        float f4 = flag ? MenuFrame.scale() : 1.0F;
+        boolean flag = MenuFrame.active(currentScreen);
+        float offsetX = flag ? (float)MenuFrame.offsetX() : 0.0F;
+        float offsetY = flag ? (float)MenuFrame.offsetY() : 0.0F;
+        float scale = flag ? MenuFrame.scale() : 1.0F;
         Render2D.beginGuiOverlay();
         if (!flag) {
-            VanillaScreenRestyle.backdrop(var1);
-            VanillaScreenRestyle.glassCard(mainmenuscreen$box, 0.58F);
+            VanillaScreenRestyle.backdrop(currentScreen);
+            VanillaScreenRestyle.glassCard(box, 0.58F);
         }
 
-        FONT.draw(
-            MainMenuScreen.ellipsize(FONT, var1.getTitle().getString(), 17.0F, f2 - mainmenuscreen$box.x() - 32.0F),
-            f7 + (mainmenuscreen$box.x() + 16.0F) * f4,
-            f3 + (mainmenuscreen$box.y() + 16.0F + 2.0F) * f4,
-            17.0F * f4,
+        REGULAR.draw(
+            MainMenuScreen.ellipsize(REGULAR, currentScreen.getTitle().getString(), 17.0F, f2 - box.x() - 32.0F),
+            offsetX + (box.x() + 16.0F) * scale,
+            offsetY + (box.y() + 16.0F + 2.0F) * scale,
+            17.0F * scale,
             -1
         );
         RenderStateGuard.enable(
-            f7 + mainmenuscreen$box1.x() * f4, f3 + mainmenuscreen$box1.y() * f4, mainmenuscreen$box1.w() * f4, mainmenuscreen$box1.h() * f4
+            offsetX + box2.x() * scale, offsetY + box2.y() * scale, box2.w() * scale, box2.h() * scale
         );
-        float f5 = mainmenuscreen$box1.y() - this.floatValue;
+        float f5 = box2.y() - this.current;
 
-        for (MenuLayout.Data_dy menulayout$data_dy : this.list) {
-            if (menulayout$data_dy.header() != null) {
-                FONT.draw(
-                    menulayout$data_dy.header().toUpperCase(Locale.ROOT),
-                    f7 + (mainmenuscreen$box1.x() + 2.0F) * f4,
-                    f3 + (f5 + 8.0F) * f4,
-                    8.5F * f4,
+        for (MenuLayout.Data_dy data : this.list) {
+            if (data.header() != null) {
+                REGULAR.draw(
+                    data.header().toUpperCase(Locale.ROOT),
+                    offsetX + (box2.x() + 2.0F) * scale,
+                    offsetY + (f5 + 8.0F) * scale,
+                    8.5F * scale,
                     -2130706433
                 );
                 f5 += 22.0F;
@@ -207,31 +207,31 @@ public final class MenuLayout {
 
         RenderStateGuard.disable();
         if (this.floatValue3 > 0.0F) {
-            float f8 = mainmenuscreen$box1.h();
+            float f8 = box2.h();
             float f9 = Math.max(18.0F, f8 * f8 / (f8 + this.floatValue3));
-            float f6 = mainmenuscreen$box1.y() + (f8 - f9) * (this.floatValue / this.floatValue3);
-            Draw.rect(f7 + (mainmenuscreen$box.x() + mainmenuscreen$box.w() - 7.0F) * f4, f3 + f6 * f4, 2.5F * f4, f9 * f4, 1090519039, 1.25F * f4);
+            float f6 = box2.y() + (f8 - f9) * (this.current / this.floatValue3);
+            Draw.rect(offsetX + (box.x() + box.w() - 7.0F) * scale, offsetY + f6 * scale, 2.5F * scale, f9 * scale, 1090519039, 1.25F * scale);
         }
 
         Render2D.endGuiOverlay();
-        var2.enableScissor(
-            Math.round(mainmenuscreen$box1.x()) - 2,
-            Math.round(mainmenuscreen$box1.y()),
-            Math.round(mainmenuscreen$box1.x() + mainmenuscreen$box1.w()) + 2,
-            Math.round(mainmenuscreen$box1.y() + mainmenuscreen$box1.h())
+        context.enableScissor(
+            Math.round(box2.x()) - 2,
+            Math.round(box2.y()),
+            Math.round(box2.x() + box2.w()) + 2,
+            Math.round(box2.y() + box2.h())
         );
-        var2.getMatrices().pushMatrix();
-        var2.getMatrices().translate(0.0F, (float)Math.floor((double)this.floatValue) - this.floatValue);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(0.0F, (float)Math.floor((double)this.current) - this.current);
 
-        for (ClickableWidget clickablewidget1 : this.optionWidgets) {
-            clickablewidget1.render(var2, var3, var4, var5);
+        for (ClickableWidget optionWidget : this.optionWidgets) {
+            optionWidget.render(context, var3, var4, var5);
         }
 
-        var2.getMatrices().popMatrix();
-        var2.disableScissor();
+        context.getMatrices().popMatrix();
+        context.disableScissor();
 
-        for (ClickableWidget clickablewidget2 : listx) {
-            clickablewidget2.render(var2, var3, var4, var5);
+        for (ClickableWidget clickableWidget : list) {
+            clickableWidget.render(context, var3, var4, var5);
         }
     }
 

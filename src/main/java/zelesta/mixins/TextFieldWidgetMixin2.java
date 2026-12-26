@@ -18,9 +18,9 @@ public class TextFieldWidgetMixin2 {
         method = {"charTyped"},
         at = {@At("RETURN")}
     )
-    private void zelesta$typeSound(CharInput var1, CallbackInfoReturnable<Boolean> var2) {
-        if (var2.getReturnValueZ()) {
-            UiSounds.play(var1.codepoint() == 32 ? UiSounds.Mode_b.CHARACTER_SPACE : UiSounds.Mode_b.CHARACTER);
+    private void zelesta$typeSound(CharInput charInput, CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ()) {
+            UiSounds.play(charInput.codepoint() == 32 ? UiSounds.Mode_b.CHARACTER_SPACE : UiSounds.Mode_b.CHARACTER);
         }
     }
 
@@ -28,8 +28,8 @@ public class TextFieldWidgetMixin2 {
         method = {"keyPressed"},
         at = {@At("RETURN")}
     )
-    private void zelesta$eraseSound(KeyInput var1, CallbackInfoReturnable<Boolean> var2) {
-        if (var2.getReturnValueZ() && (var1.key() == 259 || var1.key() == 261)) {
+    private void zelesta$eraseSound(KeyInput keyInput, CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ() && (keyInput.key() == 259 || keyInput.key() == 261)) {
             UiSounds.play(UiSounds.Mode_b.CHARACTER_ERASE);
         }
     }

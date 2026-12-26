@@ -26,14 +26,14 @@ public final class StringVeil {
         return new String(abyte, StandardCharsets.UTF_8);
     }
 
-    public static byte[] encrypt(String var0, int var1) {
-        byte[] abyte = var0.getBytes(StandardCharsets.UTF_8);
-        byte[] abyte1 = new byte[abyte.length];
+    public static byte[] encrypt(String text, int var1) {
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        byte[] abyte1 = new byte[bytes.length];
         int i = var1;
 
-        for (int j = 0; j < abyte.length; j++) {
+        for (int j = 0; j < bytes.length; j++) {
             i = i * 1664525 + 1013904223;
-            byte b0 = (byte)(abyte[j] ^ i & 0xFF);
+            byte b0 = (byte)(bytes[j] ^ i & 0xFF);
             abyte1[j] = (byte)(b0 << 3 & 0xFF | (b0 & 255) >>> 5);
         }
 

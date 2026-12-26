@@ -40,10 +40,10 @@ public class NeuroRecorder extends Component {
     private static final double DOUBLE_VALUE_2 = 10.0;
     private static final double DOUBLE_VALUE_3 = 6.0;
     private static final double DOUBLE_VALUE_4 = 14.0;
-    private static final float FLOAT_VALUE = 60.0F;
-    private static final float FLOAT_VALUE_2 = 100.0F;
+    private static final float FLOAT_VALUE_3 = 60.0F;
+    private static final float FLOAT_VALUE_4 = 100.0F;
     private static final double DOUBLE_VALUE_5 = 4.5;
-    private static final float FLOAT_VALUE_3 = 25.0F;
+    private static final float FLOAT_VALUE_5 = 25.0F;
     private static final int INT_VALUE = 100;
     private static final int INT_VALUE_2 = 10;
     private static final String NEURO_RECORDING = "Neuro recording";
@@ -60,31 +60,31 @@ public class NeuroRecorder extends Component {
     private static boolean flag;
     private static int intValue;
     private static boolean flag2;
-    private static int intValue2 = -1073741824;
+    private static int age = -1073741824;
     private static int attackCount;
     private static int fightCount;
-    private static LivingEntity livingEntity;
-    private static NeuroDummy neuroDummy;
+    private static LivingEntity player;
+    private static NeuroDummy player2;
 
     public NeuroRecorder() {
-        ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(var1, var2) -> this.priv_ien());
+        ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(networkHandler, client) -> this.finishPractice());
     }
 
     public static int start() {
         return start(null);
     }
 
-    public static int start(NeuroDummy var0) {
+    public static int start(NeuroDummy player3) {
         LIST.clear();
         intValue = 0;
         flag = false;
         attackCount = 0;
         fightCount = 0;
-        livingEntity = null;
+        player = null;
         flag2 = false;
-        intValue2 = -1073741824;
+        age = -1073741824;
         recording = true;
-        neuroDummy = var0;
+        player2 = player3;
         AttackAura.target = null;
 
         for (Module module : Client.get().moduleManager().values()) {
@@ -100,8 +100,8 @@ public class NeuroRecorder extends Component {
 
     public static int stop() throws IOException {
         recording = false;
-        neuroDummy = null;
-        livingEntity = null;
+        player2 = null;
+        player = null;
         flag2 = false;
 
         for (Module module : LIST_2) {
@@ -116,7 +116,7 @@ public class NeuroRecorder extends Component {
         try {
             boolean flagx = intValue + LIST.size() >= 600;
             if (flagx && LIST.size() >= 40) {
-                priv_xen();
+                flushSegment();
             }
         } finally {
             LIST.clear();
@@ -130,7 +130,7 @@ public class NeuroRecorder extends Component {
     }
 
     public static boolean isPracticing() {
-        return neuroDummy != null;
+        return player2 != null;
     }
 
     public static boolean isRecording() {
@@ -142,40 +142,40 @@ public class NeuroRecorder extends Component {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (recording && mc.player != null && mc.world != null) {
-            if (neuroDummy != null && neuroDummy != NeuroDummy.get()) {
-                this.priv_ien();
+            if (player2 != null && player2 != NeuroDummy.get()) {
+                this.finishPractice();
             } else {
-                LivingEntity livingentity = mc.currentScreen == null && mc.player.isAlive() && !RotationComponent.isRotating() ? priv_uen() : null;
-                if (livingentity == null) {
-                    livingEntity = null;
-                    if (mc.player.age - intValue2 > 5) {
+                LivingEntity partner = mc.currentScreen == null && mc.player.isAlive() && !RotationComponent.isRotating() ? findPartner() : null;
+                if (partner == null) {
+                    player = null;
+                    if (mc.player.age - age > 5) {
                         flag2 = false;
                     }
 
                     if (mc.player.age % 10 == 0 && !NeuroManager.isTraining()) {
-                        priv_oen();
+                        updateProgress();
                     }
                 } else {
                     boolean flagx = flag2;
                     flag2 = false;
-                    if (livingentity != livingEntity) {
-                        livingEntity = livingentity;
+                    if (partner != player) {
+                        player = partner;
                         fightCount++;
                     }
 
-                    LIST.add(NeuroCalibration.frame(livingentity, flagx));
+                    LIST.add(NeuroCalibration.frame(partner, flagx));
                     if (flagx) {
                         attackCount++;
                     }
 
                     if (LIST.size() >= 600 && !flag) {
-                        priv_een();
+                        tickSafely();
                     }
 
                     if (mc.player.age % 10 == 0 && !NeuroManager.isTraining()) {
-                        priv_oen();
+                        updateProgress();
                     }
                 }
             }
@@ -190,111 +190,111 @@ public class NeuroRecorder extends Component {
         return intValue + LIST.size();
     }
 
-    private static void priv_xen() throws IOException {
+    private static void flushSegment() throws IOException {
         NeuroManager.saveRecord(LIST);
         intValue = intValue + LIST.size();
         LIST.clear();
     }
 
-    private static float priv_ven(LivingEntity var0) {
-        Rotation rotation = Rotation.between(mc.player.getEyePos(), var0.getBoundingBox().getCenter());
+    private static float angleTo(LivingEntity player) {
+        Rotation rotation = Rotation.between(mc.player.getEyePos(), player.getBoundingBox().getCenter());
         return (float)Math.hypot(
             (double)MathHelper.wrapDegrees(rotation.yaw - mc.player.getYaw()), (double)(rotation.pitch - mc.player.getPitch())
         );
     }
 
-    private static void priv_oen() {
+    private static void updateProgress() {
         int i = frameCount() / 20;
         String s = String.format(Locale.ROOT, "%d:%02d", i / 60, i % 60);
-        String s1 = frameCount() < 600 ? s + " / min 0:30" : s;
+        String detail = frameCount() < 600 ? s + " / min 0:30" : s;
         NotificationsHudModule.setProgress(
-            new NotificationsHudModule.Progress("Neuro recording", s1, -1.0F, String.format(Locale.ROOT, "%d hits | %d fights", attackCount, fightCount))
+            new NotificationsHudModule.Progress("Neuro recording", detail, -1.0F, String.format(Locale.ROOT, "%d hits | %d fights", attackCount, fightCount))
         );
     }
 
-    private static LivingEntity priv_uen() {
-        if (neuroDummy != null) {
-            double d0 = (double)mc.player.distanceTo(neuroDummy);
-            if (livingEntity == neuroDummy) {
-                return d0 <= 14.0 ? neuroDummy : null;
+    private static LivingEntity findPartner() {
+        if (player2 != null) {
+            double distance = (double)mc.player.distanceTo(player2);
+            if (player == player2) {
+                return distance <= 14.0 ? player2 : null;
             } else {
-                return d0 <= 6.0 && priv_ven(neuroDummy) <= 60.0F && mc.player.canSee(neuroDummy) ? neuroDummy : null;
+                return distance <= 6.0 && angleTo(player2) <= 60.0F && mc.player.canSee(player2) ? player2 : null;
             }
         } else {
-            boolean flagx = mc.player.age - intValue2 <= 100 || mc.player.hurtTime > 0;
-            if (livingEntity == null
-                || !livingEntity.isAlive()
-                || livingEntity.isRemoved()
-                || !((double)mc.player.distanceTo(livingEntity) <= 10.0)
-                || !flagx && (!((double)mc.player.distanceTo(livingEntity) <= 8.0) || !(priv_ven(livingEntity) <= 100.0F))) {
-                PlayerEntity playerentity = null;
+            boolean flagx = mc.player.age - age <= 100 || mc.player.hurtTime > 0;
+            if (player == null
+                || !player.isAlive()
+                || player.isRemoved()
+                || !((double)mc.player.distanceTo(player) <= 10.0)
+                || !flagx && (!((double)mc.player.distanceTo(player) <= 8.0) || !(angleTo(player) <= 100.0F))) {
+                PlayerEntity player = null;
                 float f = 60.0F;
 
-                for (PlayerEntity playerentity1 : mc.world.getPlayers()) {
-                    if (playerentity1 != mc.player
-                        && !(playerentity1 instanceof NeuroDummy)
-                        && playerentity1.isAlive()
-                        && !((double)mc.player.distanceTo(playerentity1) > 8.0)) {
-                        float f1 = priv_ven(playerentity1);
-                        boolean flag1 = flagx || (double)mc.player.distanceTo(playerentity1) <= 4.5 && f1 <= 25.0F;
+                for (PlayerEntity player2 : mc.world.getPlayers()) {
+                    if (player2 != mc.player
+                        && !(player2 instanceof NeuroDummy)
+                        && player2.isAlive()
+                        && !((double)mc.player.distanceTo(player2) > 8.0)) {
+                        float f1 = angleTo(player2);
+                        boolean flag1 = flagx || (double)mc.player.distanceTo(player2) <= 4.5 && f1 <= 25.0F;
                         if (flag1 && f1 < f) {
                             f = f1;
-                            playerentity = playerentity1;
+                            player = player2;
                         }
                     }
                 }
 
-                return playerentity;
+                return player;
             } else {
-                return livingEntity;
+                return player;
             }
         }
     }
 
-    public static void onDummyHit(NeuroDummy var0) {
-        if (neuroDummy == var0 && mc.player != null) {
-            intValue2 = mc.player.age;
+    public static void onDummyHit(NeuroDummy partner) {
+        if (player2 == partner && mc.player != null) {
+            age = mc.player.age;
             flag2 = true;
-            livingEntity = var0;
+            player = partner;
         }
     }
 
-    private void priv_ien() {
+    private void finishPractice() {
         NeuroDummy.remove();
-        if (neuroDummy != null) {
+        if (player2 != null) {
             try {
                 stop();
-            } catch (IOException var2) {
-                ChatUtil.addChatMessage("§cNeuro: could not save dummy practice: " + var2.getMessage());
+            } catch (IOException ioException) {
+                ChatUtil.addChatMessage("§cNeuro: could not save dummy practice: " + ioException.getMessage());
             }
         }
 
-        intValue2 = -1073741824;
+        age = -1073741824;
         flag2 = false;
-        livingEntity = null;
+        player = null;
     }
 
-    private static void priv_een() {
+    private static void tickSafely() {
         try {
-            priv_xen();
-        } catch (IOException var1) {
+            flushSegment();
+        } catch (IOException ioException) {
             flag = true;
-            ChatUtil.addChatMessage("§cNeuro: autosave failed, the rest is kept in memory until §f.neuro stop§c: " + var1.getMessage());
+            ChatUtil.addChatMessage("§cNeuro: autosave failed, the rest is kept in memory until §f.neuro stop§c: " + ioException.getMessage());
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_ien();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.finishPractice();
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
-        if (recording && neuroDummy == null && mc.player != null) {
-            intValue2 = mc.player.age;
+    public void onAttack(AttackEvent attackEvent) {
+        if (recording && player2 == null && mc.player != null) {
+            age = mc.player.age;
             flag2 = true;
-            if (var1.getTarget() instanceof PlayerEntity playerentity && playerentity != mc.player) {
-                livingEntity = playerentity;
+            if (attackEvent.getTarget() instanceof PlayerEntity partner && partner != mc.player) {
+                player = partner;
             }
         }
     }

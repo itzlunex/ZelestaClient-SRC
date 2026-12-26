@@ -83,22 +83,22 @@ public class CrossHair extends Module {
     public final NumberSetting silaAnim = new NumberSetting(this, "Animation strength on hit", 5.0F, 0.0F, 10.0F, 1.0F)
         .setVisible(this::isEditorSettingVisible);
     public EasedAnimation animation = new EasedAnimation();
-    private float floatValue = 0.0F;
-    private float floatValue2 = 0.0F;
-    private float floatValue3 = 0.0F;
-    private long longValue = 0L;
-    private float floatValue4;
-    private float floatValue5;
-    private boolean flag;
+    private float floatValue13 = 0.0F;
+    private float progress = 0.0F;
+    private float floatValue14 = 0.0F;
+    private long lastTime28 = 0L;
+    private float yaw11;
+    private float pitch8;
+    private boolean flag126;
 
-    public void drawRect(DrawContext var1, float var2, float var3, float var4, float var5, int var6) {
-        if (!(var4 <= 0.0F) && !(var5 <= 0.0F)) {
-            float f = (float)mc.getWindow().getScaleFactor();
-            float f1 = (float)Math.round(var2 * f) / f;
-            float f2 = (float)Math.round(var3 * f) / f;
-            float f3 = Math.max(1.0F, (float)Math.round((var2 + var4) * f) - f1 * f) / f;
-            float f4 = Math.max(1.0F, (float)Math.round((var3 + var5) * f) - f2 * f) / f;
-            HudDraw.fill(var1, f1, f2, f3, f4, Corners.NONE, var6, var6, var6, var6, 1.0F);
+    public void drawRect(DrawContext context, float var2, float var3, float crosshairThick, float crosshairThick2, int color) {
+        if (!(crosshairThick <= 0.0F) && !(crosshairThick2 <= 0.0F)) {
+            float scaleFactor = (float)mc.getWindow().getScaleFactor();
+            float x = (float)Math.round(var2 * scaleFactor) / scaleFactor;
+            float y = (float)Math.round(var3 * scaleFactor) / scaleFactor;
+            float width = Math.max(1.0F, (float)Math.round((var2 + crosshairThick) * scaleFactor) - x * scaleFactor) / scaleFactor;
+            float height = Math.max(1.0F, (float)Math.round((var3 + crosshairThick2) * scaleFactor) - y * scaleFactor) / scaleFactor;
+            HudDraw.fill(context, x, y, width, height, Corners.NONE, color, color, color, color, 1.0F);
         }
     }
 
@@ -106,53 +106,53 @@ public class CrossHair extends Module {
         return Modules.get(CrossHair.class);
     }
 
-    public void renderCrosshair(DrawContext var1, float var2) {
+    public void renderCrosshair(DrawContext context, float tickProgress) {
         if (mc.player != null && mc.world != null && mc.options.getPerspective().isFirstPerson()) {
-            float f = (float)var1.getScaledWindowWidth() / 2.0F;
-            float f1 = (float)var1.getScaledWindowHeight() / 2.0F;
-            float f2 = this.priv_whp();
-            this.priv_lhp(f2, var2);
-            String s = this.type.getValue();
-            switch (s) {
+            float halfScaledWindowWidth = (float)context.getScaledWindowWidth() / 2.0F;
+            float halfScaledWindowHeight = (float)context.getScaledWindowHeight() / 2.0F;
+            float frameDeltaSeconds = this.frameDeltaSeconds();
+            this.updateSpin(frameDeltaSeconds, tickProgress);
+            String type = this.type.getValue();
+            switch (type) {
                 case "Classic":
-                    this.priv_mhp(var1, f, f1);
+                    this.drawClassic(context, halfScaledWindowWidth, halfScaledWindowHeight);
                     break;
                 case "Circle & Inertia":
-                    this.priv_nhp(var1, f, f1, f2, var2);
+                    this.drawCircleInertia(context, halfScaledWindowWidth, halfScaledWindowHeight, frameDeltaSeconds, tickProgress);
                     break;
                 case "Thunder Shuriken":
-                    this.priv_yhp(var1, f, f1);
+                    this.drawThunderShuriken(context, halfScaledWindowWidth, halfScaledWindowHeight);
                     break;
                 case "Spinning Cross":
-                    this.priv_aahp(var1, f, f1);
+                    this.drawSpinningCross(context, halfScaledWindowWidth, halfScaledWindowHeight);
                     break;
                 case "Dynamic Brackets":
-                    this.priv_bbhp(var1, f, f1);
+                    this.drawDynamicBrackets(context, halfScaledWindowWidth, halfScaledWindowHeight);
                     break;
                 case "Hitmarker":
-                    this.priv_bhq(var1, f, f1);
+                    this.drawHitmarker(context, halfScaledWindowWidth, halfScaledWindowHeight);
                     break;
                 case "Dot":
-                    this.priv_thq(var1, f, f1);
+                    this.drawDotCrosshair(context, halfScaledWindowWidth, halfScaledWindowHeight);
                     break;
                 case "Custom":
-                    this.priv_chq(var1, f, f1);
+                    this.drawCustom(context, halfScaledWindowWidth, halfScaledWindowHeight);
             }
         }
     }
 
-    public void drawPixelCrosshair(DrawContext var1, float var2, float var3, float var4, float var5) {
-        if (!(var5 <= 0.01F)) {
-            float f = Math.max(0.5F, this.pixelSize.getValue());
-            int i = this.grid.center();
+    public void drawPixelCrosshair(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight, float var4, float alpha) {
+        if (!(alpha <= 0.01F)) {
+            float pixelSize = Math.max(0.5F, this.pixelSize.getValue());
+            int center = this.grid.center();
             if (this.pixelOutline.getValue()) {
-                int j = ColorUtil.getColor(0, var5 * 0.85F);
-                this.priv_hhq(var2, var3, f, i, var4, (var4x, var5x, var6x, var7x) -> this.drawRect(var1, var4x - 0.5F, var5x - 0.5F, f + 1.0F, f + 1.0F, j));
+                int color = ColorUtil.getColor(0, alpha * 0.85F);
+                this.forEachPixel(halfScaledWindowWidth, halfScaledWindowHeight, pixelSize, center, var4, (var4x, var5x, var6x, var7x) -> this.drawRect(context, var4x - 0.5F, var5x - 0.5F, pixelSize + 1.0F, pixelSize + 1.0F, color));
             }
 
-            this.priv_hhq(var2, var3, f, i, var4, (var4x, var5xx, var6x, var7x) -> {
-                int k = this.resolvePixelColor(var6x, var7x, var5);
-                this.drawRect(var1, var4x, var5xx, f, f, k);
+            this.forEachPixel(halfScaledWindowWidth, halfScaledWindowHeight, pixelSize, center, var4, (var4x, var5xx, center2, center3) -> {
+                int pixelColor = this.resolvePixelColor(center2, center3, alpha);
+                this.drawRect(context, var4x, var5xx, pixelSize, pixelSize, pixelColor);
             });
         }
     }
@@ -165,98 +165,98 @@ public class CrossHair extends Module {
         return !this.type.is("Custom");
     }
 
-    public void drawBarWithOutline(DrawContext var1, float var2, float var3, float var4, float var5, int var6, boolean var7) {
-        if (var7) {
+    public void drawBarWithOutline(DrawContext context, float var2, float var3, float var4, float var5, int color, boolean crosshairOutline) {
+        if (crosshairOutline) {
             float f = 0.75F;
-            this.drawRect(var1, var2 - f, var3 - f, var4 + f * 2.0F, var5 + f * 2.0F, -301989888);
+            this.drawRect(context, var2 - f, var3 - f, var4 + f * 2.0F, var5 + f * 2.0F, -301989888);
         }
 
-        this.drawRect(var1, var2, var3, var4, var5, var6);
+        this.drawRect(context, var2, var3, var4, var5, color);
     }
 
-    public void drawRotatedBar(DrawContext var1, float var2, float var3, float var4, float var5, float var6, float var7, int var8) {
-        if (!(var6 <= 0.0F) && !(var7 <= 0.0F)) {
-            Matrix3x2fStack matrix3x2fstack = var1.getMatrices();
-            matrix3x2fstack.pushMatrix();
-            matrix3x2fstack.translate(var2, var3);
-            matrix3x2fstack.rotate(var4);
-            HudDraw.fill(var1, var5, -var7 / 2.0F, var6, var7, Corners.NONE, var8, var8, var8, var8, 1.0F);
-            matrix3x2fstack.popMatrix();
+    public void drawRotatedBar(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight, float var4, float x, float width, float height, int var8) {
+        if (!(width <= 0.0F) && !(height <= 0.0F)) {
+            Matrix3x2fStack matrices = context.getMatrices();
+            matrices.pushMatrix();
+            matrices.translate(halfScaledWindowWidth, halfScaledWindowHeight);
+            matrices.rotate(var4);
+            HudDraw.fill(context, x, -height / 2.0F, width, height, Corners.NONE, var8, var8, var8, var8, 1.0F);
+            matrices.popMatrix();
         }
     }
 
-    public int resolvePixelColor(float var1) {
-        return this.resolvePixelColor(this.grid.center(), this.grid.center(), var1);
+    public int resolvePixelColor(float alpha) {
+        return this.resolvePixelColor(this.grid.center(), this.grid.center(), alpha);
     }
 
-    public int resolvePixelColor(int var1, int var2, float var3) {
-        int i = this.priv_khq(false, var1, var2);
-        if (this.targetColorToggle.getValue() && this.floatValue2 > 0.01F) {
-            i = ColorUtil.interpolateColor(i, this.priv_khq(true, var1, var2), this.floatValue2);
+    public int resolvePixelColor(int center, int center2, float alpha) {
+        int from = this.pixelColor(false, center, center2);
+        if (this.targetColorToggle.getValue() && this.progress > 0.01F) {
+            from = ColorUtil.interpolateColor(from, this.pixelColor(true, center, center2), this.progress);
         }
 
-        return ColorUtil.replAlpha(i, var3);
+        return ColorUtil.replAlpha(from, alpha);
     }
 
     public int resolveColor() {
         return this.resolvePixelColor(1.0F);
     }
 
-    private void priv_ahq(DrawContext var1, float var2, float var3, float var4, float var5, int var6, int var7, int var8, boolean var9) {
-        float f = var6 > 0 ? var2 : var2 - var4;
-        float f1 = var7 > 0 ? var3 : var3 - var5;
-        float f2 = var6 > 0 ? var2 : var2 - var5;
-        float f3 = var7 > 0 ? var3 : var3 - var4;
-        if (var9) {
+    private void drawBar(DrawContext context, float var2, float var3, float pixelSize, float crosshairThick, int var6, int var7, int color, boolean crosshairOutline) {
+        float f = var6 > 0 ? var2 : var2 - pixelSize;
+        float f1 = var7 > 0 ? var3 : var3 - crosshairThick;
+        float f2 = var6 > 0 ? var2 : var2 - crosshairThick;
+        float f3 = var7 > 0 ? var3 : var3 - pixelSize;
+        if (crosshairOutline) {
             float f4 = 0.75F;
-            this.drawRect(var1, f - f4, f1 - f4, var4 + f4 * 2.0F, var5 + f4 * 2.0F, -301989888);
-            this.drawRect(var1, f2 - f4, f3 - f4, var5 + f4 * 2.0F, var4 + f4 * 2.0F, -301989888);
+            this.drawRect(context, f - f4, f1 - f4, pixelSize + f4 * 2.0F, crosshairThick + f4 * 2.0F, -301989888);
+            this.drawRect(context, f2 - f4, f3 - f4, crosshairThick + f4 * 2.0F, pixelSize + f4 * 2.0F, -301989888);
         }
 
-        this.drawRect(var1, f, f1, var4, var5, var8);
-        this.drawRect(var1, f2, f3, var5, var4, var8);
+        this.drawRect(context, f, f1, pixelSize, crosshairThick, color);
+        this.drawRect(context, f2, f3, crosshairThick, pixelSize, color);
     }
 
-    public void drawRotatedBarWithOutline(DrawContext var1, float var2, float var3, float var4, float var5, float var6, float var7, int var8, boolean var9) {
-        if (var9) {
+    public void drawRotatedBarWithOutline(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight, float var4, float x, float crosshairSize, float crosshairThick, int color, boolean crosshairOutline) {
+        if (crosshairOutline) {
             float f = 0.75F;
-            this.drawRotatedBar(var1, var2, var3, var4, var5 - f, var6 + f * 2.0F, var7 + f * 2.0F, -301989888);
+            this.drawRotatedBar(context, halfScaledWindowWidth, halfScaledWindowHeight, var4, x - f, crosshairSize + f * 2.0F, crosshairThick + f * 2.0F, -301989888);
         }
 
-        this.drawRotatedBar(var1, var2, var3, var4, var5, var6, var7, var8);
+        this.drawRotatedBar(context, halfScaledWindowWidth, halfScaledWindowHeight, var4, x, crosshairSize, crosshairThick, color);
     }
 
     public boolean isEditorSettingVisible() {
         return this.isDrawing();
     }
 
-    private void priv_bbhp(DrawContext var1, float var2, float var3) {
-        ClientPlayerEntity clientplayerentity = mc.player;
-        float f = clientplayerentity != null ? (float)clientplayerentity.getVelocity().horizontalLength() : 0.0F;
-        float f1 = this.dynamicGap.getValue() ? this.floatValue * 8.0F + Math.min(6.0F, f * 18.0F) : 0.0F;
+    private void drawDynamicBrackets(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight) {
+        ClientPlayerEntity player = mc.player;
+        float f = player != null ? (float)player.getVelocity().horizontalLength() : 0.0F;
+        float f1 = this.dynamicGap.getValue() ? this.floatValue13 * 8.0F + Math.min(6.0F, f * 18.0F) : 0.0F;
         float f2 = Math.max(4.0F, this.crosshairSize.getValue()) + f1;
-        float f3 = Math.max(3.0F, this.crosshairSize.getValue() * 0.65F);
-        float f4 = Math.max(1.0F, this.crosshairThick.getValue());
-        int i = this.resolveColor();
-        boolean flagx = this.crosshairOutline.getValue();
-        this.priv_ahq(var1, var2 - f2, var3 - f2, f3, f4, 1, 1, i, flagx);
-        this.priv_ahq(var1, var2 + f2, var3 - f2, f3, f4, -1, 1, i, flagx);
-        this.priv_ahq(var1, var2 - f2, var3 + f2, f3, f4, 1, -1, i, flagx);
-        this.priv_ahq(var1, var2 + f2, var3 + f2, f3, f4, -1, -1, i, flagx);
+        float crosshairThick = Math.max(3.0F, this.crosshairSize.getValue() * 0.65F);
+        float crosshairThick2 = Math.max(1.0F, this.crosshairThick.getValue());
+        int color = this.resolveColor();
+        boolean crosshairOutline = this.crosshairOutline.getValue();
+        this.drawBar(context, halfScaledWindowWidth - f2, halfScaledWindowHeight - f2, crosshairThick, crosshairThick2, 1, 1, color, crosshairOutline);
+        this.drawBar(context, halfScaledWindowWidth + f2, halfScaledWindowHeight - f2, crosshairThick, crosshairThick2, -1, 1, color, crosshairOutline);
+        this.drawBar(context, halfScaledWindowWidth - f2, halfScaledWindowHeight + f2, crosshairThick, crosshairThick2, 1, -1, color, crosshairOutline);
+        this.drawBar(context, halfScaledWindowWidth + f2, halfScaledWindowHeight + f2, crosshairThick, crosshairThick2, -1, -1, color, crosshairOutline);
         if (this.drawCenterDot.getValue()) {
-            this.drawDot(var1, var2, var3, Math.max(1.2F, f4), i, flagx);
+            this.drawDot(context, halfScaledWindowWidth, halfScaledWindowHeight, Math.max(1.2F, crosshairThick2), color, crosshairOutline);
         }
     }
 
-    private void priv_hhq(float var1, float var2, float var3, int var4, float var5, CrossHair.Callback_ou var6) {
-        for (int i = 0; i < this.grid.size; i++) {
-            for (int j = 0; j < this.grid.size; j++) {
-                if (this.grid.get(j, i)) {
-                    int k = j - var4;
-                    int l = i - var4;
-                    float f = var1 + (float)k * var3 + Math.signum((float)k) * var5 - var3 / 2.0F;
-                    float f1 = var2 + (float)l * var3 + Math.signum((float)l) * var5 - var3 / 2.0F;
-                    var6.accept(f, f1, j, i);
+    private void forEachPixel(float halfScaledWindowWidth, float halfScaledWindowHeight, float pixelSize, int center, float var5, CrossHair.Callback_ou callback) {
+        for (int center2 = 0; center2 < this.grid.size; center2++) {
+            for (int center3 = 0; center3 < this.grid.size; center3++) {
+                if (this.grid.get(center3, center2)) {
+                    int deltaCenter = center3 - center;
+                    int deltaCenter2 = center2 - center;
+                    float f = halfScaledWindowWidth + (float)deltaCenter * pixelSize + Math.signum((float)deltaCenter) * var5 - pixelSize / 2.0F;
+                    float f1 = halfScaledWindowHeight + (float)deltaCenter2 * pixelSize + Math.signum((float)deltaCenter2) * var5 - pixelSize / 2.0F;
+                    callback.accept(f, f1, center3, center2);
                 }
             }
         }
@@ -270,96 +270,96 @@ public class CrossHair extends Module {
         return this.type.is("Circle & Inertia");
     }
 
-    private void priv_mhp(DrawContext var1, float var2, float var3) {
-        float f = this.dynamicGap.getValue() ? this.floatValue * this.cooldownStrength.getValue() : 0.0F;
+    private void drawClassic(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight) {
+        float f = this.dynamicGap.getValue() ? this.floatValue13 * this.cooldownStrength.getValue() : 0.0F;
         float f1 = this.crosshairGap.getValue() + f;
-        float f2 = Math.max(2.0F, this.crosshairSize.getValue());
-        float f3 = Math.max(1.0F, this.crosshairThick.getValue());
-        float f4 = f3 / 2.0F;
-        int i = this.resolveColor();
-        boolean flagx = this.crosshairOutline.getValue();
+        float crosshairThick = Math.max(2.0F, this.crosshairSize.getValue());
+        float crosshairThick2 = Math.max(1.0F, this.crosshairThick.getValue());
+        float halfCrosshairThick = crosshairThick2 / 2.0F;
+        int color = this.resolveColor();
+        boolean crosshairOutline = this.crosshairOutline.getValue();
         if (!this.tShape.getValue()) {
-            this.drawBarWithOutline(var1, var2 - f4, var3 - f1 - f2, f3, f2, i, flagx);
+            this.drawBarWithOutline(context, halfScaledWindowWidth - halfCrosshairThick, halfScaledWindowHeight - f1 - crosshairThick, crosshairThick2, crosshairThick, color, crosshairOutline);
         }
 
-        this.drawBarWithOutline(var1, var2 - f4, var3 + f1, f3, f2, i, flagx);
-        this.drawBarWithOutline(var1, var2 - f1 - f2, var3 - f4, f2, f3, i, flagx);
-        this.drawBarWithOutline(var1, var2 + f1, var3 - f4, f2, f3, i, flagx);
+        this.drawBarWithOutline(context, halfScaledWindowWidth - halfCrosshairThick, halfScaledWindowHeight + f1, crosshairThick2, crosshairThick, color, crosshairOutline);
+        this.drawBarWithOutline(context, halfScaledWindowWidth - f1 - crosshairThick, halfScaledWindowHeight - halfCrosshairThick, crosshairThick, crosshairThick2, color, crosshairOutline);
+        this.drawBarWithOutline(context, halfScaledWindowWidth + f1, halfScaledWindowHeight - halfCrosshairThick, crosshairThick, crosshairThick2, color, crosshairOutline);
         if (this.drawCenterDot.getValue()) {
-            this.drawDot(var1, var2, var3, Math.max(1.5F, f3), i, flagx);
+            this.drawDot(context, halfScaledWindowWidth, halfScaledWindowHeight, Math.max(1.5F, crosshairThick2), color, crosshairOutline);
         }
     }
 
-    private void priv_jhq(DrawContext var1, float var2, float var3, float var4, float var5, int var6, float var7) {
+    private void drawProgressRing(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight, float crosshairSize, float var5, int var6, float var7) {
         if (var7 >= 0.999F) {
-            float f8 = var4 + var5 / 2.0F;
-            HudDraw.border(var1, var2 - f8, var3 - f8, f8 * 2.0F, f8 * 2.0F, Corners.round(f8), var5, var6, 1.0F);
+            float radius = crosshairSize + var5 / 2.0F;
+            HudDraw.border(context, halfScaledWindowWidth - radius, halfScaledWindowHeight - radius, radius * 2.0F, radius * 2.0F, Corners.round(radius), var5, var6, 1.0F);
         } else {
-            int i = Math.max(32, (int)Math.ceil((double)(var4 * 3.5F)));
+            int i = Math.max(32, (int)Math.ceil((double)(crosshairSize * 3.5F)));
             int j = (int)Math.ceil((double)((float)i * var7));
             double d0 = -Math.PI / 2;
-            Matrix3x2fStack matrix3x2fstack = var1.getMatrices();
+            Matrix3x2fStack matrices = context.getMatrices();
 
             for (int k = 0; k < j; k++) {
                 double d1 = d0 + (Math.PI * 2) * (double)var7 * (double)k / (double)j;
                 double d2 = d0 + (Math.PI * 2) * (double)var7 * (double)(k + 1) / (double)j;
-                float f = var2 + (float)Math.cos(d1) * var4;
-                float f1 = var3 + (float)Math.sin(d1) * var4;
-                float f2 = var2 + (float)Math.cos(d2) * var4;
-                float f3 = var3 + (float)Math.sin(d2) * var4;
+                float f = halfScaledWindowWidth + (float)Math.cos(d1) * crosshairSize;
+                float f1 = halfScaledWindowHeight + (float)Math.sin(d1) * crosshairSize;
+                float f2 = halfScaledWindowWidth + (float)Math.cos(d2) * crosshairSize;
+                float f3 = halfScaledWindowHeight + (float)Math.sin(d2) * crosshairSize;
                 float f4 = f2 - f;
                 float f5 = f3 - f1;
-                float f6 = (float)Math.sqrt((double)(f4 * f4 + f5 * f5));
+                float length = (float)Math.sqrt((double)(f4 * f4 + f5 * f5));
                 float f7 = 0.25F;
-                matrix3x2fstack.pushMatrix();
-                matrix3x2fstack.translate(f, f1);
-                matrix3x2fstack.rotate((float)Math.atan2((double)f5, (double)f4));
-                HudDraw.fill(var1, -f7, -var5 * 0.5F, f6 + f7 * 2.0F, var5, Corners.NONE, var6, var6, var6, var6, 1.0F);
-                matrix3x2fstack.popMatrix();
+                matrices.pushMatrix();
+                matrices.translate(f, f1);
+                matrices.rotate((float)Math.atan2((double)f5, (double)f4));
+                HudDraw.fill(context, -f7, -var5 * 0.5F, length + f7 * 2.0F, var5, Corners.NONE, var6, var6, var6, var6, 1.0F);
+                matrices.popMatrix();
             }
         }
     }
 
-    private float priv_whp() {
-        long i = System.nanoTime();
-        if (this.longValue == 0L) {
-            this.longValue = i;
+    private float frameDeltaSeconds() {
+        long lastTime = System.nanoTime();
+        if (this.lastTime28 == 0L) {
+            this.lastTime28 = lastTime;
             return 0.016F;
         } else {
-            float f = (float)(i - this.longValue) / 1.0E9F;
-            this.longValue = i;
+            float f = (float)(lastTime - this.lastTime28) / 1.0E9F;
+            this.lastTime28 = lastTime;
             return Math.clamp(f, 0.001F, 0.1F);
         }
     }
 
-    private void priv_bhq(DrawContext var1, float var2, float var3) {
-        float f = Math.max(3.0F, this.crosshairSize.getValue());
-        float f1 = Math.max(1.0F, this.crosshairThick.getValue());
-        float f2 = this.crosshairGap.getValue();
-        int i = this.resolveColor();
-        boolean flagx = this.crosshairOutline.getValue();
-        long j = System.currentTimeMillis() - TargetTracker.lastAttackMillis();
-        float f3 = j < 320L ? 1.0F - (float)j / 320.0F : 0.0F;
-        int k = f3 > 0.01F ? ColorUtil.interpolateColor(i, -52429, f3) : i;
+    private void drawHitmarker(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight) {
+        float crosshairSize = Math.max(3.0F, this.crosshairSize.getValue());
+        float crosshairThick = Math.max(1.0F, this.crosshairThick.getValue());
+        float crosshairGap = this.crosshairGap.getValue();
+        int color = this.resolveColor();
+        boolean crosshairOutline = this.crosshairOutline.getValue();
+        long elapsed = System.currentTimeMillis() - TargetTracker.lastAttackMillis();
+        float progress = elapsed < 320L ? 1.0F - (float)elapsed / 320.0F : 0.0F;
+        int color2 = progress > 0.01F ? ColorUtil.interpolateColor(color, -52429, progress) : color;
 
         for (int l = 0; l < 4; l++) {
             float f4 = (float)Math.toRadians((double)(45 + 90 * l));
-            this.drawRotatedBarWithOutline(var1, var2, var3, f4, f2, f, f1, k, flagx);
+            this.drawRotatedBarWithOutline(context, halfScaledWindowWidth, halfScaledWindowHeight, f4, crosshairGap, crosshairSize, crosshairThick, color2, crosshairOutline);
         }
 
         if (this.drawCenterDot.getValue()) {
-            this.drawDot(var1, var2, var3, Math.max(1.5F, f1), i, flagx);
+            this.drawDot(context, halfScaledWindowWidth, halfScaledWindowHeight, Math.max(1.5F, crosshairThick), color, crosshairOutline);
         }
     }
 
-    public float expandFor(float var1) {
-        return this.silaAnim.getValue() * var1;
+    public float expandFor(float animation) {
+        return this.silaAnim.getValue() * animation;
     }
 
-    private void priv_thq(DrawContext var1, float var2, float var3) {
-        float f = Math.max(1.5F, this.crosshairSize.getValue() * 0.4F);
-        int i = this.resolveColor();
-        this.drawDot(var1, var2, var3, f, i, this.crosshairOutline.getValue());
+    private void drawDotCrosshair(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight) {
+        float crosshairThick = Math.max(1.5F, this.crosshairSize.getValue() * 0.4F);
+        int color = this.resolveColor();
+        this.drawDot(context, halfScaledWindowWidth, halfScaledWindowHeight, crosshairThick, color, this.crosshairOutline.getValue());
     }
 
     public boolean isClassic() {
@@ -374,44 +374,44 @@ public class CrossHair extends Module {
         return this.type.is("Custom");
     }
 
-    private void priv_nhp(DrawContext var1, float var2, float var3, float var4, float var5) {
-        ClientPlayerEntity clientplayerentity = mc.player;
-        float f = var2;
-        float f1 = var3;
-        if (this.inertia.getValue() && clientplayerentity != null) {
-            float f2 = clientplayerentity.getYaw();
-            float f3 = clientplayerentity.getPitch();
-            if (!this.flag) {
-                this.floatValue4 = f2;
-                this.floatValue5 = f3;
-                this.flag = true;
+    private void drawCircleInertia(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight, float frameDeltaSeconds, float tickProgress) {
+        ClientPlayerEntity player = mc.player;
+        float halfScaledWindowWidth2 = halfScaledWindowWidth;
+        float halfScaledWindowHeight2 = halfScaledWindowHeight;
+        if (this.inertia.getValue() && player != null) {
+            float yaw = player.getYaw();
+            float pitch = player.getPitch();
+            if (!this.flag126) {
+                this.yaw11 = yaw;
+                this.pitch8 = pitch;
+                this.flag126 = true;
             }
 
-            f = var2 + (f2 - this.floatValue4) * 0.5F;
-            f1 = var3 + (f3 - this.floatValue5) * 0.5F;
+            halfScaledWindowWidth2 = halfScaledWindowWidth + (yaw - this.yaw11) * 0.5F;
+            halfScaledWindowHeight2 = halfScaledWindowHeight + (pitch - this.pitch8) * 0.5F;
             float f4 = 50.0F;
-            f = Math.clamp(f, f4, (float)var1.getScaledWindowWidth() - f4);
-            f1 = Math.clamp(f1, f4, (float)var1.getScaledWindowHeight() - f4);
-            float f5 = 1.0F - (float)Math.exp((double)(-var4 * 3.6F));
-            this.floatValue4 = this.floatValue4 + (f2 - this.floatValue4) * f5;
-            this.floatValue5 = this.floatValue5 + (f3 - this.floatValue5) * f5;
+            halfScaledWindowWidth2 = Math.clamp(halfScaledWindowWidth2, f4, (float)context.getScaledWindowWidth() - f4);
+            halfScaledWindowHeight2 = Math.clamp(halfScaledWindowHeight2, f4, (float)context.getScaledWindowHeight() - f4);
+            float f5 = 1.0F - (float)Math.exp((double)(-frameDeltaSeconds * 3.6F));
+            this.yaw11 = this.yaw11 + (yaw - this.yaw11) * f5;
+            this.pitch8 = this.pitch8 + (pitch - this.pitch8) * f5;
         } else {
-            this.flag = false;
+            this.flag126 = false;
         }
 
-        float f6 = clientplayerentity != null ? clientplayerentity.getHandSwingProgress(var5) : 0.0F;
-        if (f6 > 0.5F) {
-            f6 = 1.0F - f6;
+        float handSwingProgress = player != null ? player.getHandSwingProgress(tickProgress) : 0.0F;
+        if (handSwingProgress > 0.5F) {
+            handSwingProgress = 1.0F - handSwingProgress;
         }
 
-        float f7 = Math.max(0.0F, 1.0F - f6 * 2.0F);
-        float f8 = Math.max(3.0F, this.crosshairSize.getValue());
-        float f9 = Math.max(1.0F, this.crosshairThick.getValue());
-        int i = this.resolveColor();
-        this.priv_jhq(var1, f, f1, f8, f9 + (this.crosshairOutline.getValue() ? 1.5F : 0.0F), -939524096, 1.0F);
-        this.priv_jhq(var1, f, f1, f8, f9, i, f7);
+        float f7 = Math.max(0.0F, 1.0F - handSwingProgress * 2.0F);
+        float crosshairSize = Math.max(3.0F, this.crosshairSize.getValue());
+        float crosshairThick = Math.max(1.0F, this.crosshairThick.getValue());
+        int color = this.resolveColor();
+        this.drawProgressRing(context, halfScaledWindowWidth2, halfScaledWindowHeight2, crosshairSize, crosshairThick + (this.crosshairOutline.getValue() ? 1.5F : 0.0F), -939524096, 1.0F);
+        this.drawProgressRing(context, halfScaledWindowWidth2, halfScaledWindowHeight2, crosshairSize, crosshairThick, color, f7);
         if (this.drawCenterDot.getValue()) {
-            this.drawDot(var1, f, f1, Math.max(1.2F, f9 * 0.8F), i, this.crosshairOutline.getValue());
+            this.drawDot(context, halfScaledWindowWidth2, halfScaledWindowHeight2, Math.max(1.2F, crosshairThick * 0.8F), color, this.crosshairOutline.getValue());
         }
     }
 
@@ -419,35 +419,35 @@ public class CrossHair extends Module {
         return !this.type.is("Custom");
     }
 
-    public void drawDot(DrawContext var1, float var2, float var3, float var4, int var5, boolean var6) {
-        float f = var4 / 2.0F;
-        if (var6) {
+    public void drawDot(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight, float crosshairThick, int color, boolean crosshairOutline) {
+        float halfCrosshairThick = crosshairThick / 2.0F;
+        if (crosshairOutline) {
             float f1 = 0.75F;
-            this.drawRect(var1, var2 - f - f1, var3 - f - f1, var4 + f1 * 2.0F, var4 + f1 * 2.0F, -301989888);
+            this.drawRect(context, halfScaledWindowWidth - halfCrosshairThick - f1, halfScaledWindowHeight - halfCrosshairThick - f1, crosshairThick + f1 * 2.0F, crosshairThick + f1 * 2.0F, -301989888);
         }
 
-        this.drawRect(var1, var2 - f, var3 - f, var4, var4, var5);
+        this.drawRect(context, halfScaledWindowWidth - halfCrosshairThick, halfScaledWindowHeight - halfCrosshairThick, crosshairThick, crosshairThick, color);
     }
 
-    private void priv_aahp(DrawContext var1, float var2, float var3) {
-        float f = this.floatValue3;
-        float f1 = Math.max(3.0F, this.crosshairSize.getValue());
-        float f2 = Math.max(1.0F, this.crosshairThick.getValue());
-        float f3 = this.crosshairGap.getValue() + (this.dynamicGap.getValue() ? this.floatValue * 5.0F : 0.0F);
-        int i = this.resolveColor();
-        boolean flagx = this.crosshairOutline.getValue();
+    private void drawSpinningCross(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight) {
+        float f = this.floatValue14;
+        float crosshairSize = Math.max(3.0F, this.crosshairSize.getValue());
+        float crosshairThick = Math.max(1.0F, this.crosshairThick.getValue());
+        float crosshairGap = this.crosshairGap.getValue() + (this.dynamicGap.getValue() ? this.floatValue13 * 5.0F : 0.0F);
+        int color = this.resolveColor();
+        boolean crosshairOutline = this.crosshairOutline.getValue();
 
         for (int j = 0; j < 4; j++) {
             float f4 = f + (float)j * (float) (Math.PI / 2);
-            this.drawRotatedBarWithOutline(var1, var2, var3, f4, f3, f1, f2, i, flagx);
+            this.drawRotatedBarWithOutline(context, halfScaledWindowWidth, halfScaledWindowHeight, f4, crosshairGap, crosshairSize, crosshairThick, color, crosshairOutline);
         }
 
         if (this.drawCenterDot.getValue()) {
-            this.drawDot(var1, var2, var3, Math.max(1.5F, f2), i, flagx);
+            this.drawDot(context, halfScaledWindowWidth, halfScaledWindowHeight, Math.max(1.5F, crosshairThick), color, crosshairOutline);
         }
     }
 
-    private int priv_khq(boolean var1, int var2, int var3) {
+    private int pixelColor(boolean var1, int center, int center2) {
         String s = var1 ? this.targetColorMode.getValue() : this.pixelColorMode.getValue();
 
         return switch (s) {
@@ -455,67 +455,67 @@ public class CrossHair extends Module {
             case "Custom" -> var1 ? this.targetTint.getValue() : this.pixelTint.getValue();
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Gradient" -> {
-                float f = (float)(var2 + var3) / (float)Math.max(1, this.grid.size * 2 - 2);
+                float progress = (float)(center + center2) / (float)Math.max(1, this.grid.size * 2 - 2);
                 String s1 = var1 ? this.targetGradientMode.getValue() : this.gradientMode.getValue();
-                float f1;
+                float progress2;
                 if ("Animated".equalsIgnoreCase(s1)) {
                     double d0 = (var1 ? this.targetGradientSpeed : this.gradientSpeed).getValue().doubleValue();
                     double d1 = (double)System.currentTimeMillis() * d0 / 1000.0;
-                    f1 = (float)((Math.sin(((double)f + d1) * Math.PI * 2.0) + 1.0) / 2.0);
+                    progress2 = (float)((Math.sin(((double)progress + d1) * Math.PI * 2.0) + 1.0) / 2.0);
                 } else {
-                    f1 = f;
+                    progress2 = progress;
                 }
 
-                int j = var1 ? this.targetGradient1.getValue() : this.gradientColor1.getValue();
-                int i = var1 ? this.targetGradient2.getValue() : this.gradientColor2.getValue();
-                yield ColorUtil.interpolateColor(j, i, f1);
+                int from = var1 ? this.targetGradient1.getValue() : this.gradientColor1.getValue();
+                int to = var1 ? this.targetGradient2.getValue() : this.gradientColor2.getValue();
+                yield ColorUtil.interpolateColor(from, to, progress2);
             }
             default -> ColorUtil.getClientColor1(1);
         };
     }
 
-    private void priv_lhp(float var1, float var2) {
-        float f = this.dynamicGap.getValue() && mc.player != null ? 1.0F - mc.player.getAttackCooldownProgress(var2) : 0.0F;
-        this.floatValue = this.floatValue + (f - this.floatValue) * (1.0F - (float)Math.exp((double)(-18.0F * var1)));
+    private void updateSpin(float frameDeltaSeconds, float tickProgress) {
+        float inverseAttackCooldownProgress = this.dynamicGap.getValue() && mc.player != null ? 1.0F - mc.player.getAttackCooldownProgress(tickProgress) : 0.0F;
+        this.floatValue13 = this.floatValue13 + (inverseAttackCooldownProgress - this.floatValue13) * (1.0F - (float)Math.exp((double)(-18.0F * frameDeltaSeconds)));
         boolean flagx = this.targetColorToggle.getValue() && mc.crosshairTarget != null && mc.crosshairTarget.getType() == Type.ENTITY;
-        this.floatValue2 = this.floatValue2 + ((flagx ? 1.0F : 0.0F) - this.floatValue2) * (1.0F - (float)Math.exp((double)(-14.0F * var1)));
-        float f1 = this.spinSpeed.getValue() * (this.type.is("Spinning Cross") ? 0.75F : 1.0F) * (1.0F + this.floatValue * 1.5F);
-        this.floatValue3 = (this.floatValue3 + var1 * f1 * (float) Math.PI * 2.0F) % (float) (Math.PI * 2);
+        this.progress = this.progress + ((flagx ? 1.0F : 0.0F) - this.progress) * (1.0F - (float)Math.exp((double)(-14.0F * frameDeltaSeconds)));
+        float f1 = this.spinSpeed.getValue() * (this.type.is("Spinning Cross") ? 0.75F : 1.0F) * (1.0F + this.floatValue13 * 1.5F);
+        this.floatValue14 = (this.floatValue14 + frameDeltaSeconds * f1 * (float) Math.PI * 2.0F) % (float) (Math.PI * 2);
     }
 
-    private void priv_yhp(DrawContext var1, float var2, float var3) {
-        float f = this.floatValue3;
-        float f1 = Math.max(4.0F, this.crosshairSize.getValue());
-        float f2 = Math.max(1.0F, this.crosshairThick.getValue());
-        float f3 = this.crosshairGap.getValue() + (this.dynamicGap.getValue() ? this.floatValue * 4.0F : 0.0F);
-        int i = this.resolveColor();
-        boolean flagx = this.crosshairOutline.getValue();
+    private void drawThunderShuriken(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight) {
+        float f = this.floatValue14;
+        float crosshairSize = Math.max(4.0F, this.crosshairSize.getValue());
+        float crosshairThick = Math.max(1.0F, this.crosshairThick.getValue());
+        float crosshairGap = this.crosshairGap.getValue() + (this.dynamicGap.getValue() ? this.floatValue13 * 4.0F : 0.0F);
+        int color = this.resolveColor();
+        boolean crosshairOutline = this.crosshairOutline.getValue();
 
         for (int j = 0; j < 4; j++) {
             float f4 = f + (float)j * (float) (Math.PI / 2);
-            this.drawRotatedBarWithOutline(var1, var2, var3, f4, f3, f1, f2, i, flagx);
-            float f5 = var2 + (f3 + f1) * (float)Math.cos((double)f4);
-            float f6 = var3 + (f3 + f1) * (float)Math.sin((double)f4);
+            this.drawRotatedBarWithOutline(context, halfScaledWindowWidth, halfScaledWindowHeight, f4, crosshairGap, crosshairSize, crosshairThick, color, crosshairOutline);
+            float halfScaledWindowWidth2 = halfScaledWindowWidth + (crosshairGap + crosshairSize) * (float)Math.cos((double)f4);
+            float halfScaledWindowHeight2 = halfScaledWindowHeight + (crosshairGap + crosshairSize) * (float)Math.sin((double)f4);
             float f7 = f4 + (float) (Math.PI / 2);
-            float f8 = f1 * 0.5F;
-            this.drawRotatedBarWithOutline(var1, f5, f6, f7, 0.0F, f8, f2, i, flagx);
+            float halfCrosshairSize = crosshairSize * 0.5F;
+            this.drawRotatedBarWithOutline(context, halfScaledWindowWidth2, halfScaledWindowHeight2, f7, 0.0F, halfCrosshairSize, crosshairThick, color, crosshairOutline);
         }
 
         if (this.drawCenterDot.getValue()) {
-            this.drawDot(var1, var2, var3, Math.max(1.5F, f2), i, flagx);
+            this.drawDot(context, halfScaledWindowWidth, halfScaledWindowHeight, Math.max(1.5F, crosshairThick), color, crosshairOutline);
         }
     }
 
-    private void priv_chq(DrawContext var1, float var2, float var3) {
+    private void drawCustom(DrawContext context, float halfScaledWindowWidth, float halfScaledWindowHeight) {
         this.animation.update();
-        float f = mc.player != null ? 1.0F - mc.player.getAttackCooldownProgress(0.0F) : 0.0F;
-        this.animation.run((double)f, 0.001F);
-        this.drawPixelCrosshair(var1, var2, var3, this.expandFor(this.animation.get()), 1.0F);
+        float inverseAttackCooldownProgress = mc.player != null ? 1.0F - mc.player.getAttackCooldownProgress(0.0F) : 0.0F;
+        this.animation.run((double)inverseAttackCooldownProgress, 0.001F);
+        this.drawPixelCrosshair(context, halfScaledWindowWidth, halfScaledWindowHeight, this.expandFor(this.animation.get()), 1.0F);
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     private interface Callback_ou {
-        void accept(float var1, float var2, int var3, int var4);
+        void accept(float var1, float var2, int center, int center2);
     }
 }

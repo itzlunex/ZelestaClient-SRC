@@ -26,7 +26,7 @@ public class Capes extends Module {
     private static final String CUSTOM_CAPE = "Custom Cape";
     private static final String TEXT = "textures/cosmetic/capes/mojang/";
     private static final Map<String, Identifier> MAP = new LinkedHashMap<>();
-    private final ModeSetting cape = new ModeSetting(this, "Cape", priv_xho());
+    private final ModeSetting cape = new ModeSetting(this, "Cape", capeNames());
     private final BooleanSetting applyToFriends = new BooleanSetting(this, "Apply to friends", true);
     private final NumberSetting gravity = new NumberSetting(this, "Gravity", 2.0F, 2.0F, 10.0F, 0.5F);
     private final StringSetting fileURL = new StringSetting(this, "File / URL", "").setVisible(() -> this.cape.is("Custom Cape"));
@@ -46,8 +46,8 @@ public class Capes extends Module {
         return this.gravity.getValue() / 2.0F;
     }
 
-    public Identifier capeFor(boolean var1, boolean var2) {
-        if (this.isEnabled() && (var1 || var2 && this.applyToFriends.getValue())) {
+    public Identifier capeFor(boolean var1, boolean isFriend) {
+        if (this.isEnabled() && (var1 || isFriend && this.applyToFriends.getValue())) {
             return this.cape.is("Custom Cape")
                 ? CapeTextures.texture(this.fileURL.getValue())
                 : MAP.getOrDefault(this.cape.getValue(), MAP.get("Client White"));
@@ -62,11 +62,11 @@ public class Capes extends Module {
         super.onDisable();
     }
 
-    private static void priv_sho(String var0, String var1) {
-        MAP.put(var0, Identifier.of("zelesta", "textures/cosmetic/capes/mojang/" + var1 + ".png"));
+    private static void registerMojangCape(String text, String text2) {
+        MAP.put(text, Identifier.of("zelesta", "textures/cosmetic/capes/mojang/" + text2 + ".png"));
     }
 
-    private static String[] priv_xho() {
+    private static String[] capeNames() {
         String[] astring = MAP.keySet().toArray(new String[MAP.size() + 1]);
         astring[MAP.size()] = "Custom Cape";
         return astring;
@@ -75,49 +75,49 @@ public class Capes extends Module {
     static {
         MAP.put("Client White", Identifier.of("zelesta", "textures/cosmetic/capes/client_white.png"));
         MAP.put("Client Black", Identifier.of("zelesta", "textures/cosmetic/capes/client_black.png"));
-        priv_sho("15th Anniversary", "15th_anniversary");
-        priv_sho("Bacon", "bacon");
-        priv_sho("Birthday", "birthday");
-        priv_sho("Cherry Blossom", "cherry_blossom");
-        priv_sho("Cobalt", "cobalt");
-        priv_sho("Common", "common");
-        priv_sho("Danny Bstyle", "danny_bstyle");
-        priv_sho("Followers", "followers");
-        priv_sho("Home", "home");
-        priv_sho("MCC 15th", "mcc_15th_years");
-        priv_sho("Menace", "menace");
-        priv_sho("Migrator", "migrator");
-        priv_sho("Millionth Customer", "millionth_customer");
-        priv_sho("Minecon 2011", "minecon_2011");
-        priv_sho("Minecon 2012", "minecon_2012");
-        priv_sho("Minecon 2013", "minecon_2013");
-        priv_sho("Minecon 2014", "minecon_2014");
-        priv_sho("Minecon 2015", "minecon_2015");
-        priv_sho("Minecon 2016", "minecon_2016");
-        priv_sho("Minecon 2017", "minecon_2017");
-        priv_sho("Minecon 2018", "minecon_2018");
-        priv_sho("Minecon 2019", "minecon_2019");
-        priv_sho("Experience", "minecraft_experience");
-        priv_sho("Mojang", "mojang");
-        priv_sho("Mojang Old", "mojang_old");
-        priv_sho("Mojang Studios", "mojang_studios");
-        priv_sho("Mojira Moderator", "mojira_moderator");
-        priv_sho("New Year 2010", "new_years_2010");
-        priv_sho("New Year 2011", "new_years_2011");
-        priv_sho("Office", "office");
-        priv_sho("Pancake", "pancake");
-        priv_sho("Prismarine", "prismarine");
-        priv_sho("Purple Heart", "purple_heart");
-        priv_sho("Realms New", "realms_new");
-        priv_sho("Realms Old", "realms_old");
-        priv_sho("Scrolls", "scrolls");
-        priv_sho("Snowman", "snowman");
-        priv_sho("Spade", "spade");
-        priv_sho("Test", "test");
-        priv_sho("Translator", "translator");
-        priv_sho("Turtle", "turtle");
-        priv_sho("Valentine", "valentine");
-        priv_sho("Vanilla", "vanilla");
-        priv_sho("Yearn", "yearn");
+        registerMojangCape("15th Anniversary", "15th_anniversary");
+        registerMojangCape("Bacon", "bacon");
+        registerMojangCape("Birthday", "birthday");
+        registerMojangCape("Cherry Blossom", "cherry_blossom");
+        registerMojangCape("Cobalt", "cobalt");
+        registerMojangCape("Common", "common");
+        registerMojangCape("Danny Bstyle", "danny_bstyle");
+        registerMojangCape("Followers", "followers");
+        registerMojangCape("Home", "home");
+        registerMojangCape("MCC 15th", "mcc_15th_years");
+        registerMojangCape("Menace", "menace");
+        registerMojangCape("Migrator", "migrator");
+        registerMojangCape("Millionth Customer", "millionth_customer");
+        registerMojangCape("Minecon 2011", "minecon_2011");
+        registerMojangCape("Minecon 2012", "minecon_2012");
+        registerMojangCape("Minecon 2013", "minecon_2013");
+        registerMojangCape("Minecon 2014", "minecon_2014");
+        registerMojangCape("Minecon 2015", "minecon_2015");
+        registerMojangCape("Minecon 2016", "minecon_2016");
+        registerMojangCape("Minecon 2017", "minecon_2017");
+        registerMojangCape("Minecon 2018", "minecon_2018");
+        registerMojangCape("Minecon 2019", "minecon_2019");
+        registerMojangCape("Experience", "minecraft_experience");
+        registerMojangCape("Mojang", "mojang");
+        registerMojangCape("Mojang Old", "mojang_old");
+        registerMojangCape("Mojang Studios", "mojang_studios");
+        registerMojangCape("Mojira Moderator", "mojira_moderator");
+        registerMojangCape("New Year 2010", "new_years_2010");
+        registerMojangCape("New Year 2011", "new_years_2011");
+        registerMojangCape("Office", "office");
+        registerMojangCape("Pancake", "pancake");
+        registerMojangCape("Prismarine", "prismarine");
+        registerMojangCape("Purple Heart", "purple_heart");
+        registerMojangCape("Realms New", "realms_new");
+        registerMojangCape("Realms Old", "realms_old");
+        registerMojangCape("Scrolls", "scrolls");
+        registerMojangCape("Snowman", "snowman");
+        registerMojangCape("Spade", "spade");
+        registerMojangCape("Test", "test");
+        registerMojangCape("Translator", "translator");
+        registerMojangCape("Turtle", "turtle");
+        registerMojangCape("Valentine", "valentine");
+        registerMojangCape("Vanilla", "vanilla");
+        registerMojangCape("Yearn", "yearn");
     }
 }

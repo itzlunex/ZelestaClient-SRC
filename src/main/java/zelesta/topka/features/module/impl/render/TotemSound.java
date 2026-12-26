@@ -31,14 +31,14 @@ public class TotemSound extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend()
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend()
             && mc.world != null
             && mc.player != null
-            && var1.getPacket() instanceof EntityStatusS2CPacket entitystatuss2cpacket
-            && entitystatuss2cpacket.getStatus() == 35
-            && entitystatuss2cpacket.getEntity(mc.world) instanceof PlayerEntity playerentity) {
-            boolean flag = playerentity == mc.player;
+            && packetEvent.getPacket() instanceof EntityStatusS2CPacket entityStatusS2CPacket
+            && entityStatusS2CPacket.getStatus() == 35
+            && entityStatusS2CPacket.getEntity(mc.world) instanceof PlayerEntity player) {
+            boolean flag = player == mc.player;
             if ((!flag || !this.trigger.is("Others")) && (flag || !this.trigger.is("Self"))) {
                 HitSoundPlayer.playHitSound(HitSoundPlayer.hitFile(this.sound.getValue()), this.volume.getValue() / 100.0F, this.pitch.getValue());
             }

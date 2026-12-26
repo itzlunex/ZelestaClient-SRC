@@ -13,10 +13,10 @@ public class MoveInputEvent extends CancellableEvent {
     private boolean fixed;
     private boolean jumpManaged;
 
-    public MoveInputEvent(PlayerInput var1, float var2, float var3) {
-        this.input = var1;
-        this.forward = var2;
-        this.strafe = var3;
+    public MoveInputEvent(PlayerInput input, float forward, float strafe) {
+        this.input = input;
+        this.forward = forward;
+        this.strafe = strafe;
     }
 
     public void setDirectionalLow(boolean var1, boolean var2, boolean var3, boolean var4) {
@@ -43,23 +43,23 @@ public class MoveInputEvent extends CancellableEvent {
         return this.jumpManaged;
     }
 
-    public void setInput(PlayerInput var1) {
-        this.input = var1;
+    public void setInput(PlayerInput input) {
+        this.input = input;
     }
 
-    public void setForward(float var1) {
-        this.forward = var1;
+    public void setForward(float forward) {
+        this.forward = forward;
     }
 
-    public void setStrafe(float var1) {
-        this.strafe = var1;
+    public void setStrafe(float strafe) {
+        this.strafe = strafe;
     }
 
-    public void setFixed(boolean var1) {
-        this.fixed = var1;
+    public void setFixed(boolean fixed) {
+        this.fixed = fixed;
     }
 
-    public void setJumpManaged(boolean var1) {
-        this.jumpManaged = var1;
+    public void setJumpManaged(boolean jumpManaged) {
+        this.jumpManaged = jumpManaged;
     }
 }

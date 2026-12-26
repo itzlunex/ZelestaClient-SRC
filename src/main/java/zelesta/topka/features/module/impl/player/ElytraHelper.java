@@ -64,177 +64,177 @@ public class ElytraHelper extends Module {
     public final BooleanSetting autoPvpSwap = new BooleanSetting(this, "AutoPvpSwap", false);
     public final BooleanSetting autoTakeoff = new BooleanSetting(this, "Auto takeoff", false);
     public final BooleanSetting removeElytraOnLanding = new BooleanSetting(this, "Remove elytra on landing", false);
-    private static final float FLOAT_VALUE = 20.0F;
-    private static final int INT_VALUE = 6;
-    private static final double DOUBLE_VALUE = 0.19999997F;
-    private static final int INT_VALUE_2 = 15;
-    private boolean flag;
-    private volatile boolean flag2;
-    private int intValue;
-    private boolean flag3;
-    private boolean flag4;
-    private boolean flag5;
-    private boolean flag6 = false;
-    private boolean flag7 = false;
-    private long longValue = 0L;
-    private ElytraHelper.Mode_os modeOs = ElytraHelper.Mode_os.IDLE;
-    private int intValue2 = -1;
-    private int intValue3 = -1;
-    private final SimpleTimer simpleTimer = new SimpleTimer();
+    private static final float FLOAT_VALUE_36 = 20.0F;
+    private static final int INT_VALUE_90 = 6;
+    private static final double DOUBLE_VALUE_100 = 0.19999997F;
+    private static final int INT_VALUE_91 = 15;
+    private boolean flag115;
+    private volatile boolean flag116;
+    private int age3;
+    private boolean flag117;
+    private boolean isOnGround3;
+    private boolean flag118;
+    private boolean isPvp2 = false;
+    private boolean flag119 = false;
+    private long lastTime21 = 0L;
+    private ElytraHelper.Mode_os idle3 = ElytraHelper.Mode_os.IDLE;
+    private int intValue106 = -1;
+    private int selectedSlot20 = -1;
+    private final SimpleTimer simpleTimer6 = new SimpleTimer();
 
     public static ElytraHelper get() {
         return Modules.get(ElytraHelper.class);
     }
 
     public boolean isPvpJustEnded() {
-        if (this.flag7 && System.currentTimeMillis() - this.longValue < 3000L) {
+        if (this.flag119 && System.currentTimeMillis() - this.lastTime21 < 3000L) {
             return true;
         } else {
-            this.flag7 = false;
+            this.flag119 = false;
             return false;
         }
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
-        if (this.flag
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
+        if (this.flag115
             && mc.player != null
             && !mc.player.isGliding()
             && mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
-            var1.setForward(0.0F);
-            var1.setStrafe(0.0F);
+            moveInputEvent.setForward(0.0F);
+            moveInputEvent.setStrafe(0.0F);
         }
     }
 
     public void clearPvpEnded() {
-        this.flag7 = false;
+        this.flag119 = false;
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend()
-            && this.flag
-            && !this.flag2
-            && var1.getPacket() instanceof GameMessageS2CPacket gamemessages2cpacket
-            && gamemessages2cpacket.content().getString().contains("Эту команду могут писать только донатеры выше рангом")) {
-            this.flag2 = true;
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend()
+            && this.flag115
+            && !this.flag116
+            && packetEvent.getPacket() instanceof GameMessageS2CPacket gameMessageS2CPacket
+            && gameMessageS2CPacket.content().getString().contains("Эту команду могут писать только донатеры выше рангом")) {
+            this.flag116 = true;
         }
     }
 
-    private void priv_ign() {
+    private void releaseJump() {
         if (mc.player != null) {
             mc.options.jumpKey.setPressed(false);
         }
     }
 
-    private void priv_jgn() {
-        boolean flagx = mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA);
-        int i = flagx ? this.priv_xgn() : this.priv_sgn();
+    private void toggleChestplate() {
+        boolean isOf = mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA);
+        int i = isOf ? this.findBestChestplate() : this.findElytraSlot();
         if (i != -1) {
             if (this.swapByUse.getValue() && i < 9) {
-                int k = mc.player.getInventory().getSelectedSlot();
+                int selectedSlot = mc.player.getInventory().getSelectedSlot();
                 mc.player.getInventory().setSelectedSlot(i);
                 mc.interactionManager.syncSelectedSlot();
                 mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
-                mc.player.getInventory().setSelectedSlot(k);
+                mc.player.getInventory().setSelectedSlot(selectedSlot);
                 mc.interactionManager.syncSelectedSlot();
             } else {
                 int j = i < 9 ? i + 36 : i;
                 ArmorSwapUtil.swapIntoArmorHandler(j, 6);
             }
 
-            if (!flagx && this.autoStart.getValue()) {
-                this.flag = true;
-                this.intValue = mc.player.age;
-                this.flag2 = false;
+            if (!isOf && this.autoStart.getValue()) {
+                this.flag115 = true;
+                this.age3 = mc.player.age;
+                this.flag116 = false;
             }
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
-            boolean flagx = ServerUtil.isPvp();
-            if (this.flag6 && !flagx) {
-                this.flag7 = true;
-                this.longValue = System.currentTimeMillis();
+            boolean isPvp = ServerUtil.isPvp();
+            if (this.isPvp2 && !isPvp) {
+                this.flag119 = true;
+                this.lastTime21 = System.currentTimeMillis();
             }
 
-            this.flag6 = flagx;
+            this.isPvp2 = isPvp;
             if (this.autoPvpSwap.getValue()
                 && mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)
-                && (ServerUtil.isPvp() || this.priv_zgn())) {
-                int i = this.priv_xgn();
-                if (i != -1) {
-                    int j = i < 9 ? i + 36 : i;
+                && (ServerUtil.isPvp() || this.isEnemyNearby())) {
+                int bestChestplate = this.findBestChestplate();
+                if (bestChestplate != -1) {
+                    int j = bestChestplate < 9 ? bestChestplate + 36 : bestChestplate;
                     ArmorSwapUtil.swapIntoArmorHandler(j, 6);
                 }
             }
 
             if (this.removeElytraOnLanding.getValue()) {
                 if (mc.player.isGliding()) {
-                    this.flag3 = true;
-                } else if (this.flag3 && mc.player.isOnGround() && !this.flag4) {
-                    this.flag3 = false;
+                    this.flag117 = true;
+                } else if (this.flag117 && mc.player.isOnGround() && !this.isOnGround3) {
+                    this.flag117 = false;
                     if (mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
-                        this.priv_jgn();
+                        this.toggleChestplate();
                     }
                 }
             }
 
-            this.flag4 = mc.player.isOnGround();
-            if (this.modeOs != ElytraHelper.Mode_os.IDLE) {
-                this.priv_cgn();
+            this.isOnGround3 = mc.player.isOnGround();
+            if (this.idle3 != ElytraHelper.Mode_os.IDLE) {
+                this.tickSwap();
             }
 
-            this.priv_kgn();
-            this.priv_hgn();
+            this.tryEquipOnJoin();
+            this.tickAutoTakeoff();
         }
     }
 
-    private void priv_tgn() {
-        this.intValue2 = -1;
+    private void findPearlOrElytra() {
+        this.intValue106 = -1;
 
         for (int i = 0; i < 36; i++) {
             if (mc.player.getInventory().getStack(i).isOf(Items.ENDER_PEARL)) {
-                this.intValue2 = i;
+                this.intValue106 = i;
                 break;
             }
         }
 
-        if (this.intValue2 == -1) {
+        if (this.intValue106 == -1) {
             mc.player.sendMessage(Text.literal("Pearl not found!").formatted(Formatting.RED), true);
         } else {
-            this.intValue3 = mc.player.getInventory().getSelectedSlot();
-            this.simpleTimer.reset();
-            this.modeOs = ElytraHelper.Mode_os.PREPARE;
+            this.selectedSlot20 = mc.player.getInventory().getSelectedSlot();
+            this.simpleTimer6.reset();
+            this.idle3 = ElytraHelper.Mode_os.PREPARE;
         }
     }
 
-    private void priv_qgn() {
-        boolean flagx = mc.player.isGliding();
-        boolean flag1 = mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA);
-        if (!flagx && flag1) {
+    private void tickElytraState() {
+        boolean isGliding = mc.player.isGliding();
+        boolean isOf = mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA);
+        if (!isGliding && isOf) {
             mc.options.jumpKey.setPressed(mc.player.age % 2 == 0);
             if (!this.autoFirework.getValue()) {
-                this.flag = false;
-                this.priv_ign();
+                this.flag115 = false;
+                this.releaseJump();
             }
-        } else if (flagx
+        } else if (isGliding
             && this.autoFirework.getValue()
             && !mc.player.isTouchingWater()
             && !mc.player.isOnGround()
-            && mc.player.age - this.intValue >= 2) {
-            this.priv_rgn();
-            this.flag = false;
-            this.priv_ign();
-        } else if (mc.player.age - this.intValue > 15) {
-            this.flag = false;
-            this.priv_ign();
+            && mc.player.age - this.age3 >= 2) {
+            this.useFirework();
+            this.flag115 = false;
+            this.releaseJump();
+        } else if (mc.player.age - this.age3 > 15) {
+            this.flag115 = false;
+            this.releaseJump();
         }
     }
 
-    private void priv_rgn() {
+    private void useFirework() {
         if (mc.player.getOffHandStack().isOf(Items.FIREWORK_ROCKET)) {
             mc.interactionManager.interactItem(mc.player, Hand.OFF_HAND);
             mc.player.swingHand(Hand.OFF_HAND);
@@ -252,13 +252,13 @@ public class ElytraHelper extends Module {
             }
 
             if (i != -1) {
-                int k = mc.player.getInventory().getSelectedSlot();
+                int selectedSlot = mc.player.getInventory().getSelectedSlot();
                 if (this.fireworkSwapMode.is("Silent packet")) {
                     mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
                     InventoryUtil.sendSequencedPacket(
                         var0 -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, var0, mc.player.getYaw(), mc.player.getPitch())
                     );
-                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(k));
+                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
                 } else if (this.fireworkSwapMode.is("Offhand swap")) {
                     mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, i + 36, 40, SlotActionType.SWAP, mc.player);
                     mc.interactionManager.interactItem(mc.player, Hand.OFF_HAND);
@@ -269,25 +269,25 @@ public class ElytraHelper extends Module {
                     mc.interactionManager.syncSelectedSlot();
                     mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
                     mc.player.swingHand(Hand.MAIN_HAND);
-                    mc.player.getInventory().setSelectedSlot(k);
+                    mc.player.getInventory().setSelectedSlot(selectedSlot);
                     mc.interactionManager.syncSelectedSlot();
                 }
             }
         }
     }
 
-    private int priv_xgn() {
-        ItemStack itemstack = mc.player.getEquippedStack(EquipmentSlot.CHEST);
-        float f = itemstack.isOf(Items.ELYTRA) ? -1.0F : this.priv_egn(itemstack);
+    private int findBestChestplate() {
+        ItemStack equippedStack = mc.player.getEquippedStack(EquipmentSlot.CHEST);
+        float f = equippedStack.isOf(Items.ELYTRA) ? -1.0F : this.armorScore(equippedStack);
         int i = -1;
 
         for (int j = 0; j < 36; j++) {
-            ItemStack itemstack1 = mc.player.getInventory().getStack(j);
-            if (!itemstack1.isEmpty()
-                && itemstack1.contains(DataComponentTypes.EQUIPPABLE)
-                && ((EquippableComponent)itemstack1.get(DataComponentTypes.EQUIPPABLE)).slot() == EquipmentSlot.CHEST
-                && !itemstack1.isOf(Items.ELYTRA)) {
-                float f1 = this.priv_egn(itemstack1);
+            ItemStack stack = mc.player.getInventory().getStack(j);
+            if (!stack.isEmpty()
+                && stack.contains(DataComponentTypes.EQUIPPABLE)
+                && ((EquippableComponent)stack.get(DataComponentTypes.EQUIPPABLE)).slot() == EquipmentSlot.CHEST
+                && !stack.isOf(Items.ELYTRA)) {
+                float f1 = this.armorScore(stack);
                 if (f1 > f) {
                     f = f1;
                     i = j;
@@ -298,12 +298,12 @@ public class ElytraHelper extends Module {
         return i;
     }
 
-    private boolean priv_zgn() {
-        for (PlayerEntity playerentity : mc.world.getPlayers()) {
-            if (playerentity != mc.player
-                && playerentity.isAlive()
-                && !Client.get().friendManager().isFriend(playerentity.getName().getString())
-                && (double)mc.player.distanceTo(playerentity) <= 5.0) {
+    private boolean isEnemyNearby() {
+        for (PlayerEntity player : mc.world.getPlayers()) {
+            if (player != mc.player
+                && player.isAlive()
+                && !Client.get().friendManager().isFriend(player.getName().getString())
+                && (double)mc.player.distanceTo(player) <= 5.0) {
                 return true;
             }
         }
@@ -311,89 +311,89 @@ public class ElytraHelper extends Module {
         return false;
     }
 
-    private void priv_kgn() {
-        if (this.flag && mc.player.age >= 5) {
-            if (!this.priv_dgn()) {
-                this.priv_qgn();
+    private void tryEquipOnJoin() {
+        if (this.flag115 && mc.player.age >= 5) {
+            if (!this.startFlight()) {
+                this.tickElytraState();
             }
         } else {
-            this.flag = mc.player != null && this.flag && mc.player.age >= 5;
+            this.flag115 = mc.player != null && this.flag115 && mc.player.age >= 5;
         }
     }
 
-    private void priv_cgn() {
+    private void tickSwap() {
         if (mc.interactionManager != null) {
-            switch (this.modeOs) {
+            switch (this.idle3) {
                 case PREPARE:
-                    if (!this.simpleTimer.hasTimePassed(50L)) {
+                    if (!this.simpleTimer6.hasTimePassed(50L)) {
                         return;
                     }
 
-                    this.simpleTimer.reset();
-                    this.modeOs = ElytraHelper.Mode_os.SWAP;
+                    this.simpleTimer6.reset();
+                    this.idle3 = ElytraHelper.Mode_os.SWAP;
                     break;
                 case SWAP:
-                    this.flag5 = false;
-                    if (this.intValue2 < 9) {
-                        mc.player.getInventory().setSelectedSlot(this.intValue2);
+                    this.flag118 = false;
+                    if (this.intValue106 < 9) {
+                        mc.player.getInventory().setSelectedSlot(this.intValue106);
                         mc.interactionManager.syncSelectedSlot();
-                        this.flag5 = true;
+                        this.flag118 = true;
                     } else if (!mc.player.isSprinting()) {
-                        mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.intValue2, this.intValue3, SlotActionType.SWAP, mc.player);
-                        this.flag5 = true;
+                        mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.intValue106, this.selectedSlot20, SlotActionType.SWAP, mc.player);
+                        this.flag118 = true;
                     }
 
-                    if (!this.flag5) {
-                        this.modeOs = ElytraHelper.Mode_os.IDLE;
+                    if (!this.flag118) {
+                        this.idle3 = ElytraHelper.Mode_os.IDLE;
                         return;
                     }
 
-                    if (!this.simpleTimer.hasTimePassed(30L)) {
+                    if (!this.simpleTimer6.hasTimePassed(30L)) {
                         return;
                     }
 
-                    this.simpleTimer.reset();
-                    this.modeOs = ElytraHelper.Mode_os.THROW;
+                    this.simpleTimer6.reset();
+                    this.idle3 = ElytraHelper.Mode_os.THROW;
                     break;
                 case THROW:
-                    if (this.flag5) {
+                    if (this.flag118) {
                         InventoryUtil.interactItem(Hand.MAIN_HAND);
                     }
 
-                    if (!this.simpleTimer.hasTimePassed(30L)) {
+                    if (!this.simpleTimer6.hasTimePassed(30L)) {
                         return;
                     }
 
-                    this.simpleTimer.reset();
-                    this.modeOs = ElytraHelper.Mode_os.RESTORE;
+                    this.simpleTimer6.reset();
+                    this.idle3 = ElytraHelper.Mode_os.RESTORE;
                     break;
                 case RESTORE:
-                    if (this.flag5) {
-                        if (this.intValue2 < 9) {
-                            mc.player.getInventory().setSelectedSlot(this.intValue3);
+                    if (this.flag118) {
+                        if (this.intValue106 < 9) {
+                            mc.player.getInventory().setSelectedSlot(this.selectedSlot20);
                             mc.interactionManager.syncSelectedSlot();
                         } else if (mc.player.networkHandler != null) {
                             mc.interactionManager
-                                .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue2, this.intValue3, SlotActionType.SWAP, mc.player);
+                                .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue106, this.selectedSlot20, SlotActionType.SWAP, mc.player);
                             mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
                         }
                     }
 
-                    this.flag5 = false;
-                    this.simpleTimer.reset();
-                    this.modeOs = ElytraHelper.Mode_os.COOLDOWN;
+                    this.flag118 = false;
+                    this.simpleTimer6.reset();
+                    this.idle3 = ElytraHelper.Mode_os.COOLDOWN;
                     break;
                 case COOLDOWN:
-                    if (!this.simpleTimer.hasTimePassed(70L)) {
+                    if (!this.simpleTimer6.hasTimePassed(70L)) {
                         return;
                     }
 
-                    this.modeOs = ElytraHelper.Mode_os.IDLE;
+                    this.idle3 = ElytraHelper.Mode_os.IDLE;
             }
         }
     }
 
-    private int priv_sgn() {
+    private int findElytraSlot() {
         for (int i = 0; i < 36; i++) {
             if (mc.player.getInventory().getStack(i).isOf(Items.ELYTRA)) {
                 return i;
@@ -403,14 +403,14 @@ public class ElytraHelper extends Module {
         return -1;
     }
 
-    private boolean priv_dgn() {
-        if (this.useFlyCommand.getValue() && !this.flag2) {
-            if (this.intValue + 1 == mc.player.age) {
+    private boolean startFlight() {
+        if (this.useFlyCommand.getValue() && !this.flag116) {
+            if (this.age3 + 1 == mc.player.age) {
                 mc.player.networkHandler.sendChatCommand("fly");
             }
 
-            boolean flagx = mc.player.getAbilities().allowFlying;
-            if (flagx && this.intValue <= mc.player.age && mc.player.isOnGround()) {
+            boolean allowFlying = mc.player.getAbilities().allowFlying;
+            if (allowFlying && this.age3 <= mc.player.age && mc.player.isOnGround()) {
                 mc.player
                     .networkHandler
                     .sendPacket(
@@ -423,18 +423,18 @@ public class ElytraHelper extends Module {
                         )
                     );
                 mc.player.setPosition(mc.player.getX(), mc.player.getY() + 0.19999997F, mc.player.getZ());
-                this.intValue = mc.player.age + 9;
+                this.age3 = mc.player.age + 9;
             }
 
-            if (flagx && !mc.player.isOnGround()) {
+            if (allowFlying && !mc.player.isOnGround()) {
                 mc.player.getAbilities().flying = true;
                 mc.player.setVelocity(0.0, 0.0, 0.0);
                 mc.player.sendAbilitiesUpdate();
-                this.flag = false;
+                this.flag115 = false;
                 return true;
-            } else if (mc.player.age - this.intValue > 15
-                || mc.player.age - this.intValue > 3 && !mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
-                this.flag = false;
+            } else if (mc.player.age - this.age3 > 15
+                || mc.player.age - this.age3 > 3 && !mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
+                this.flag115 = false;
                 return true;
             } else {
                 return true;
@@ -444,7 +444,7 @@ public class ElytraHelper extends Module {
         }
     }
 
-    private void priv_hgn() {
+    private void tickAutoTakeoff() {
         if (this.autoTakeoff.getValue() && mc.player != null && mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
             if (mc.player.isOnGround()) {
                 mc.player.jump();
@@ -454,20 +454,20 @@ public class ElytraHelper extends Module {
         }
     }
 
-    private float priv_egn(ItemStack var1) {
-        if (var1.isEmpty()) {
+    private float armorScore(ItemStack stack) {
+        if (stack.isEmpty()) {
             return 0.0F;
         } else {
             float f = 0.0F;
-            Registry registry = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
-            Optional optional = registry.getEntry(Enchantments.PROTECTION.getValue());
+            Registry orThrow = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+            Optional optional = orThrow.getEntry(Enchantments.PROTECTION.getValue());
             if (optional.isPresent()) {
-                f += (float)EnchantmentHelper.getLevel((RegistryEntry)optional.get(), var1);
+                f += (float)EnchantmentHelper.getLevel((RegistryEntry)optional.get(), stack);
             }
 
-            AttributeModifiersComponent attributemodifierscomponent = (AttributeModifiersComponent)var1.get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
-            if (attributemodifierscomponent != null) {
-                for (Entry entry : attributemodifierscomponent.modifiers()) {
+            AttributeModifiersComponent attributeModifiersComponent = (AttributeModifiersComponent)stack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
+            if (attributeModifiersComponent != null) {
+                for (Entry entry : attributeModifiersComponent.modifiers()) {
                     if (entry.attribute() == EntityAttributes.ARMOR || entry.attribute() == EntityAttributes.ARMOR_TOUGHNESS) {
                         f = (float)((double)f + entry.modifier().value());
                     }
@@ -479,16 +479,16 @@ public class ElytraHelper extends Module {
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
+    public void onKey(KeyEvent keyEvent) {
         if (mc.player != null && mc.world != null && mc.currentScreen == null) {
-            int i = var1.getKey();
+            int i = keyEvent.getKey();
             if (i != -1) {
                 if (this.swapChestKey.get() != -1 && i == this.swapChestKey.get()) {
-                    this.priv_jgn();
+                    this.toggleChestplate();
                 } else if (this.fireworkKey.get() != -1 && i == this.fireworkKey.get() && mc.player.isGliding()) {
-                    this.priv_rgn();
-                } else if (this.pearlKey.get() != -1 && i == this.pearlKey.get() && !mc.player.isOnGround() && this.modeOs == ElytraHelper.Mode_os.IDLE) {
-                    this.priv_tgn();
+                    this.useFirework();
+                } else if (this.pearlKey.get() != -1 && i == this.pearlKey.get() && !mc.player.isOnGround() && this.idle3 == ElytraHelper.Mode_os.IDLE) {
+                    this.findPearlOrElytra();
                 }
             }
         }
@@ -497,10 +497,10 @@ public class ElytraHelper extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag = false;
-        this.priv_ign();
-        this.modeOs = ElytraHelper.Mode_os.IDLE;
-        this.intValue2 = -1;
+        this.flag115 = false;
+        this.releaseJump();
+        this.idle3 = ElytraHelper.Mode_os.IDLE;
+        this.intValue106 = -1;
     }
 
     @Environment(EnvType.CLIENT)

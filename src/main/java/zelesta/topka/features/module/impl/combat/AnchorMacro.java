@@ -48,9 +48,9 @@ public class AnchorMacro extends Module {
     private static final float FLOAT_VALUE = 4.5F;
     private static final float FLOAT_VALUE_2 = 1.0F;
     private static final long LONG_VALUE = 2000L;
-    private AnchorMacro.Mode_kf modeKf;
+    private AnchorMacro.Mode_kf stage;
     private BlockPos blockPos;
-    private BlockHitResult blockHitResult;
+    private BlockHitResult shieldHit;
     private int intValue;
     private boolean flag;
     private boolean flag2;
@@ -63,47 +63,47 @@ public class AnchorMacro extends Module {
     }
 
     public boolean busy() {
-        return this.isEnabled() && this.modeKf != null;
+        return this.isEnabled() && this.stage != null;
     }
 
-    public boolean isShieldingAnchor(BlockPos var1) {
-        return this.isEnabled() && this.shield.getValue() && var1.equals(this.blockPos);
-    }
-
-    @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_vdl();
+    public boolean isShieldingAnchor(BlockPos enemyAnchor) {
+        return this.isEnabled() && this.shield.getValue() && enemyAnchor.equals(this.blockPos);
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
+    }
+
+    @Subscribe
+    public void onUpdate(UpdateEvent updateEvent) {
         this.flag = false;
         if (!this.safetySettings.paused()
             && ExplosionUtil.anchorsExplode(mc.player.getBlockPos())
             && (!this.holdRMB.getValue() || mc.options.useKey.isPressed())) {
-            if (this.modeKf != null || this.priv_rdl()) {
+            if (this.stage != null || this.begin()) {
                 if (mc.world.getBlockState(this.blockPos).getBlock() instanceof RespawnAnchorBlock
                     && !this.cooldownTimer2.finished(2000.0)
-                    && !(mc.player.getEyePos().distanceTo(this.blockHitResult.getPos()) > 4.5)) {
+                    && !(mc.player.getEyePos().distanceTo(this.shieldHit.getPos()) > 4.5)) {
                     if (this.interactionSettings.legit()) {
-                        this.blockHitResult = this.interactionSettings.interact(this.blockPos);
-                        if (this.blockHitResult == null) {
-                            this.priv_vdl();
+                        this.shieldHit = this.interactionSettings.interact(this.blockPos);
+                        if (this.shieldHit == null) {
+                            this.resetState();
                             return;
                         }
                     }
 
-                    for (int i = 0; i < 10 && this.modeKf != null; i++) {
-                        long j = this.switchDelay.getValue().longValue() * 50L;
-                        if (this.modeKf == AnchorMacro.Mode_kf.DETONATE) {
-                            j += this.extraDetonateDelayMs.getValue().longValue();
+                    for (int i = 0; i < 10 && this.stage != null; i++) {
+                        long shieldDelayMs = this.switchDelay.getValue().longValue() * 50L;
+                        if (this.stage == AnchorMacro.Mode_kf.DETONATE) {
+                            shieldDelayMs += this.extraDetonateDelayMs.getValue().longValue();
                         }
 
-                        if (!this.cooldownTimer.finished((double)this.interactionSettings.delay(j))) {
+                        if (!this.cooldownTimer.finished((double)this.interactionSettings.delay(shieldDelayMs))) {
                             return;
                         }
 
-                        if (!this.priv_zdl() || this.interactionSettings.singleAction()) {
+                        if (!this.tickStage() || this.interactionSettings.singleAction()) {
                             return;
                         }
                     }
@@ -111,102 +111,102 @@ public class AnchorMacro extends Module {
                     return;
                 }
 
-                this.priv_vdl();
+                this.resetState();
             }
         } else {
-            this.priv_vdl();
+            this.resetState();
         }
     }
 
-    private int priv_edl() {
-        int i = mc.player.getInventory().getSelectedSlot();
-        return mc.player.getInventory().getStack(i).isOf(Items.GLOWSTONE) ? i : CrystalUtil.findHotbarSlot(Items.GLOWSTONE);
+    private int findShieldSlot() {
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        return mc.player.getInventory().getStack(selectedSlot).isOf(Items.GLOWSTONE) ? selectedSlot : CrystalUtil.findHotbarSlot(Items.GLOWSTONE);
     }
 
-    private void priv_odl(String var1) {
+    private void warn(String text) {
         if (this.cooldownTimer3.every(5000.0)) {
-            Notifications.send(var1, Notifications.Mode_nr.WARNING, 3000L);
+            Notifications.send(text, Notifications.Mode_nr.WARNING, 3000L);
         }
     }
 
-    private boolean priv_idl() {
+    private boolean aimAtAnchor() {
         if (CrystalUtil.sentLookHits(this.blockPos)) {
             return true;
         } else if (this.flag) {
             return false;
         } else {
             this.flag = true;
-            return CrystalUtil.aimInTick(this.blockHitResult);
+            return CrystalUtil.aimInTick(this.shieldHit);
         }
     }
 
-    private boolean priv_udl(int var1) {
-        BlockHitResult blockhitresult = this.interactionSettings.grim() ? this.interactionSettings.interact(this.blockPos) : this.blockHitResult;
-        if (!this.interactionSettings.reachable(blockhitresult, 4.5)) {
+    private boolean placeShield(int var1) {
+        BlockHitResult crosshair = this.interactionSettings.grim() ? this.interactionSettings.interact(this.blockPos) : this.shieldHit;
+        if (!this.interactionSettings.reachable(crosshair, 4.5)) {
             return false;
         } else {
             if (this.interactionSettings.custom()) {
-                if (this.rotate.getValue() && !this.priv_idl()) {
+                if (this.rotate.getValue() && !this.aimAtAnchor()) {
                     return false;
                 }
-            } else if (!this.interactionSettings.aim(blockhitresult, this.rotate.getValue())) {
+            } else if (!this.interactionSettings.aim(crosshair, this.rotate.getValue())) {
                 return false;
             }
 
-            int i = mc.player.getInventory().getSelectedSlot();
-            boolean flagx = var1 != i;
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            boolean flagx = var1 != selectedSlot;
 
-            boolean flag2x;
+            boolean isAccepted;
             try {
                 if (flagx) {
                     mc.player.getInventory().setSelectedSlot(var1);
                     mc.interactionManager.syncSelectedSlot();
                 }
 
-                boolean flag1 = mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult).isAccepted();
-                if (flag1 && this.swing.getValue()) {
+                boolean isAccepted2 = mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, crosshair).isAccepted();
+                if (isAccepted2 && this.swing.getValue()) {
                     mc.player.swingHand(Hand.MAIN_HAND);
                 }
 
-                flag2x = flag1;
+                isAccepted = isAccepted2;
             } finally {
                 if (flagx && this.silent.getValue()) {
-                    mc.player.getInventory().setSelectedSlot(i);
+                    mc.player.getInventory().setSelectedSlot(selectedSlot);
                     mc.interactionManager.syncSelectedSlot();
                 }
             }
 
-            return flag2x;
+            return isAccepted;
         }
     }
 
-    private void priv_vdl() {
-        this.modeKf = null;
+    private void resetState() {
+        this.stage = null;
         this.blockPos = null;
-        this.blockHitResult = null;
+        this.shieldHit = null;
         this.intValue = 0;
     }
 
-    private boolean priv_rdl() {
+    private boolean begin() {
         if (!this.interactionSettings.legit() && CrystalUtil.placementRotating()) {
             return false;
         } else {
-            if (!(mc.crosshairTarget instanceof BlockHitResult blockhitresult) || blockhitresult.getType() != Type.BLOCK) {
+            if (!(mc.crosshairTarget instanceof BlockHitResult hit) || hit.getType() != Type.BLOCK) {
                 return false;
             }
 
-            if (!(mc.world.getBlockState(blockhitresult.getBlockPos()).getBlock() instanceof RespawnAnchorBlock)) {
+            if (!(mc.world.getBlockState(hit.getBlockPos()).getBlock() instanceof RespawnAnchorBlock)) {
                 return false;
             } else if (!this.autoDetonate.getValue()
                 && !ChargeDamage.canCharge(
-                    (Integer)mc.world.getBlockState(blockhitresult.getBlockPos()).get(RespawnAnchorBlock.CHARGES),
+                    (Integer)mc.world.getBlockState(hit.getBlockPos()).get(RespawnAnchorBlock.CHARGES),
                     this.detonateAt.getValue().intValue()
                 )) {
                 return false;
             } else {
-                this.blockPos = blockhitresult.getBlockPos().toImmutable();
-                this.blockHitResult = blockhitresult;
-                this.modeKf = this.shield.getValue() && !this.interactionSettings.legit() ? AnchorMacro.Mode_kf.SHIELD : AnchorMacro.Mode_kf.CHARGE;
+                this.blockPos = hit.getBlockPos().toImmutable();
+                this.shieldHit = hit;
+                this.stage = this.shield.getValue() && !this.interactionSettings.legit() ? AnchorMacro.Mode_kf.SHIELD : AnchorMacro.Mode_kf.CHARGE;
                 this.intValue = 0;
                 this.cooldownTimer.setMs(4611686018427387903L);
                 this.cooldownTimer2.reset();
@@ -215,80 +215,80 @@ public class AnchorMacro extends Module {
         }
     }
 
-    private boolean priv_zdl() {
-        if (this.modeKf == AnchorMacro.Mode_kf.SHIELD) {
+    private boolean tickStage() {
+        if (this.stage == AnchorMacro.Mode_kf.SHIELD) {
             this.flag2 = false;
-            boolean flag1 = this.priv_xdl();
+            boolean needsShield = this.needsShield();
             if (this.flag2) {
                 return false;
             } else {
-                if (flag1 && this.intValue < this.shieldBlocks.getValue().intValue()) {
-                    this.priv_sdl(AnchorMacro.Mode_kf.SHIELD);
+                if (needsShield && this.intValue < this.shieldBlocks.getValue().intValue()) {
+                    this.setStage(AnchorMacro.Mode_kf.SHIELD);
                 } else {
-                    this.priv_sdl(AnchorMacro.Mode_kf.CHARGE);
+                    this.setStage(AnchorMacro.Mode_kf.CHARGE);
                 }
 
                 return true;
             }
         } else {
-            BlockState blockstate = mc.world.getBlockState(this.blockPos);
-            if (blockstate.getBlock() instanceof RespawnAnchorBlock && this.safetySettings.anchor(this.blockPos)) {
-                int i = (Integer)blockstate.get(RespawnAnchorBlock.CHARGES);
-                int j = this.detonateAt.getValue().intValue();
-                boolean flagx = ChargeDamage.canCharge(i, j);
-                if (flagx && this.modeKf == AnchorMacro.Mode_kf.DETONATE) {
-                    this.priv_vdl();
+            BlockState blockState = mc.world.getBlockState(this.blockPos);
+            if (blockState.getBlock() instanceof RespawnAnchorBlock && this.safetySettings.anchor(this.blockPos)) {
+                int i = (Integer)blockState.get(RespawnAnchorBlock.CHARGES);
+                int detonateAt = this.detonateAt.getValue().intValue();
+                boolean canCharge = ChargeDamage.canCharge(i, detonateAt);
+                if (canCharge && this.stage == AnchorMacro.Mode_kf.DETONATE) {
+                    this.resetState();
                     return false;
-                } else if (!flagx && !this.autoDetonate.getValue()) {
-                    this.priv_vdl();
+                } else if (!canCharge && !this.autoDetonate.getValue()) {
+                    this.resetState();
                     return false;
-                } else if (!flagx && this.modeKf == AnchorMacro.Mode_kf.CHARGE) {
-                    this.priv_sdl(AnchorMacro.Mode_kf.DETONATE);
+                } else if (!canCharge && this.stage == AnchorMacro.Mode_kf.CHARGE) {
+                    this.setStage(AnchorMacro.Mode_kf.DETONATE);
                     return true;
                 } else {
-                    int k = flagx ? this.priv_edl() : CrystalUtil.detonateSlot();
+                    int k = canCharge ? this.findShieldSlot() : CrystalUtil.detonateSlot();
                     if (k == -1) {
-                        this.priv_odl(flagx ? "No glowstone in hotbar" : "No free hotbar slot to detonate with");
-                        this.priv_vdl();
+                        this.warn(canCharge ? "No glowstone in hotbar" : "No free hotbar slot to detonate with");
+                        this.resetState();
                         return false;
-                    } else if (!this.priv_udl(k)) {
+                    } else if (!this.placeShield(k)) {
                         return false;
-                    } else if (!flagx) {
-                        this.priv_vdl();
+                    } else if (!canCharge) {
+                        this.resetState();
                         return false;
                     } else {
-                        this.priv_sdl(ChargeDamage.canCharge(i + 1, j) ? AnchorMacro.Mode_kf.CHARGE : AnchorMacro.Mode_kf.DETONATE);
+                        this.setStage(ChargeDamage.canCharge(i + 1, detonateAt) ? AnchorMacro.Mode_kf.CHARGE : AnchorMacro.Mode_kf.DETONATE);
                         return true;
                     }
                 }
             } else {
-                this.priv_vdl();
+                this.resetState();
                 return false;
             }
         }
     }
 
-    private boolean priv_xdl() {
+    private boolean needsShield() {
         float f = ExplosionUtil.damage(this.blockPos.toCenterPos(), 5.0F, mc.player, this.blockPos);
         if (f < 1.0F) {
             return false;
         } else {
-            int i = this.priv_edl();
-            if (i == -1) {
+            int shieldSlot = this.findShieldSlot();
+            if (shieldSlot == -1) {
                 return false;
             } else {
-                Vec3d vec3d = mc.player.getEyePos();
-                Vec3d vec3d1 = this.blockHitResult.getPos();
-                BlockHitResult blockhitresult = CrystalUtil.blastShieldHit(this.blockPos, var2x -> new Box(var2x).raycast(vec3d, vec3d1).isEmpty());
-                if (blockhitresult == null) {
+                Vec3d eyePos = mc.player.getEyePos();
+                Vec3d pos = this.shieldHit.getPos();
+                BlockHitResult hit = CrystalUtil.blastShieldHit(this.blockPos, pos2 -> new Box(pos2).raycast(eyePos, pos).isEmpty());
+                if (hit == null) {
                     return false;
                 } else {
                     if (this.interactionSettings.grim()) {
-                        if (!this.interactionSettings.reachable(blockhitresult, 4.5)) {
+                        if (!this.interactionSettings.reachable(hit, 4.5)) {
                             return false;
                         }
 
-                        if (!this.interactionSettings.aim(blockhitresult, true)) {
+                        if (!this.interactionSettings.aim(hit, true)) {
                             this.flag2 = true;
                             return false;
                         }
@@ -298,12 +298,12 @@ public class AnchorMacro extends Module {
                         }
 
                         this.flag = true;
-                        if (!CrystalUtil.aimInTick(blockhitresult)) {
+                        if (!CrystalUtil.aimInTick(hit)) {
                             return false;
                         }
                     }
 
-                    if (!CrystalUtil.place(blockhitresult, i, this.swing.getValue())) {
+                    if (!CrystalUtil.place(hit, shieldSlot, this.swing.getValue())) {
                         return false;
                     } else {
                         this.intValue++;
@@ -314,8 +314,8 @@ public class AnchorMacro extends Module {
         }
     }
 
-    private void priv_sdl(AnchorMacro.Mode_kf var1) {
-        this.modeKf = var1;
+    private void setStage(AnchorMacro.Mode_kf stage) {
+        this.stage = stage;
         this.cooldownTimer.reset();
         this.cooldownTimer2.reset();
     }
@@ -323,13 +323,13 @@ public class AnchorMacro extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_vdl();
+        this.resetState();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_vdl();
+        this.resetState();
     }
 
     @Environment(EnvType.CLIENT)

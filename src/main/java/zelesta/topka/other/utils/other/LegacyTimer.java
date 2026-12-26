@@ -19,8 +19,8 @@ public class LegacyTimer {
         return System.currentTimeMillis() - this.lastMS;
     }
 
-    public void setTime(long var1) {
-        this.lastMS = var1;
+    public void setTime(long time) {
+        this.lastMS = time;
     }
 
     public boolean isRunning() {
@@ -44,15 +44,15 @@ public class LegacyTimer {
         return System.currentTimeMillis() - this.lastMS > var1;
     }
 
-    public void setLastMS(long var1) {
-        this.lastMS = System.currentTimeMillis() + var1;
+    public void setLastMS(long lastMS) {
+        this.lastMS = System.currentTimeMillis() + lastMS;
     }
 
     public long getLastMS() {
         return this.lastMS;
     }
 
-    public boolean isReached(long var1) {
-        return System.currentTimeMillis() - this.lastMS > var1;
+    public boolean isReached(long delay) {
+        return System.currentTimeMillis() - this.lastMS > delay;
     }
 }

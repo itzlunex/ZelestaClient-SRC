@@ -27,11 +27,11 @@ import zelesta.topka.other.manager.event_impl.SwingDurationEvent;
 @Mixin({LivingEntity.class})
 public abstract class LivingEntityMixin {
     @Shadow
-    public abstract boolean hasStatusEffect(RegistryEntry<StatusEffect> var1);
+    public abstract boolean hasStatusEffect(RegistryEntry<StatusEffect> miningFatigue);
 
     @Shadow
     @Nullable
-    public abstract StatusEffectInstance getStatusEffect(RegistryEntry<StatusEffect> var1);
+    public abstract StatusEffectInstance getStatusEffect(RegistryEntry<StatusEffect> miningFatigue);
 
     @ModifyConstant(
         method = {"tickMovement"},
@@ -44,8 +44,8 @@ public abstract class LivingEntityMixin {
         if ((Object)this != MinecraftClient.getInstance().player) {
             return var1;
         } else {
-            NoDelay nodelay = NoDelay.get();
-            return nodelay != null && nodelay.isEnabled() && nodelay.jump.getValue() ? 0 : var1;
+            NoDelay noDelay = NoDelay.get();
+            return noDelay != null && noDelay.isEnabled() && noDelay.jump.getValue() ? 0 : var1;
         }
     }
 
@@ -54,20 +54,20 @@ public abstract class LivingEntityMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void swingProgressHook(CallbackInfoReturnable<Integer> var1) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if ((Object)this == minecraftclient.player) {
-            SwingDurationEvent swingdurationevent = new SwingDurationEvent();
-            swingdurationevent.hook();
-            if (swingdurationevent.isCancelled()) {
-                float f = swingdurationevent.getAnimation();
-                if (StatusEffectUtil.hasHaste(minecraftclient.player)) {
-                    f *= (float)(6 - (1 + StatusEffectUtil.getHasteAmplifier(minecraftclient.player)));
+    private void swingProgressHook(CallbackInfoReturnable<Integer> cir) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if ((Object)this == client.player) {
+            SwingDurationEvent swingDurationEvent = new SwingDurationEvent();
+            swingDurationEvent.hook();
+            if (swingDurationEvent.isCancelled()) {
+                float animation = swingDurationEvent.getAnimation();
+                if (StatusEffectUtil.hasHaste(client.player)) {
+                    animation *= (float)(6 - (1 + StatusEffectUtil.getHasteAmplifier(client.player)));
                 } else {
-                    f *= this.hasStatusEffect(StatusEffects.MINING_FATIGUE) ? (float)(6 + (1 + this.getStatusEffect(StatusEffects.MINING_FATIGUE).getAmplifier()) * 2) : 6.0F;
+                    animation *= this.hasStatusEffect(StatusEffects.MINING_FATIGUE) ? (float)(6 + (1 + this.getStatusEffect(StatusEffects.MINING_FATIGUE).getAmplifier()) * 2) : 6.0F;
                 }
 
-                var1.setReturnValue(Math.max(1, Math.round(f)));
+                cir.setReturnValue(Math.max(1, Math.round(animation)));
             }
         }
     }
@@ -76,9 +76,9 @@ public abstract class LivingEntityMixin {
         method = {"jump"},
         at = {@At("HEAD")}
     )
-    public void jumpYo(CallbackInfo var1) {
-        LivingEntity livingentity = (LivingEntity)(Object)this;
-        if (livingentity instanceof ClientPlayerEntity) {
+    public void jumpYo(CallbackInfo ci) {
+        LivingEntity living = (LivingEntity)(Object)this;
+        if (living instanceof ClientPlayerEntity) {
             new JumpEvent().hook();
         }
     }

@@ -26,23 +26,23 @@ public class EdgeJump extends Module {
         return Modules.get(EdgeJump.class);
     }
 
-    private boolean priv_kfc() {
-        Vec3d vec3d = mc.player.getVelocity();
-        double d0 = Math.sqrt(vec3d.x * vec3d.x + vec3d.z * vec3d.z);
-        if (d0 < 0.03) {
+    private boolean isAtEdge() {
+        Vec3d velocity = mc.player.getVelocity();
+        double length = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+        if (length < 0.03) {
             return false;
         } else {
-            double d1 = (double)this.lookahead.getValue().floatValue() / d0;
-            Vec3d vec3d1 = mc.player.getEntityPos().add(vec3d.x * d1, 0.0, vec3d.z * d1);
-            BlockPos blockpos = BlockPos.ofFloored(vec3d1.x, mc.player.getY() - 0.6, vec3d1.z);
-            return mc.world.getBlockState(blockpos).isAir();
+            double d1 = (double)this.lookahead.getValue().floatValue() / length;
+            Vec3d vec = mc.player.getEntityPos().add(velocity.x * d1, 0.0, velocity.z * d1);
+            BlockPos pos = BlockPos.ofFloored(vec.x, mc.player.getY() - 0.6, vec.z);
+            return mc.world.getBlockState(pos).isAir();
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.player.isAlive()) {
-            if (mc.player.isOnGround() && this.priv_kfc()) {
+            if (mc.player.isOnGround() && this.isAtEdge()) {
                 mc.options.jumpKey.setPressed(true);
             } else if (!mc.player.isOnGround()) {
                 mc.options.jumpKey.setPressed(InputUtil.isKeyPressed(mc.getWindow(), mc.options.jumpKey.getDefaultKey().getCode()));

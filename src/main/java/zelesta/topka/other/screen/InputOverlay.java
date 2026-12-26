@@ -25,40 +25,40 @@ public final class InputOverlay implements IMinecraft {
         return !QUEUE.isEmpty();
     }
 
-    public static boolean onMouseButton(int var0, int var1) {
-        ConfirmDialog confirmdialog = QUEUE.peek();
-        if (confirmdialog == null) {
+    public static boolean onMouseButton(int var0, int action) {
+        ConfirmDialog confirmDialog = QUEUE.peek();
+        if (confirmDialog == null) {
             return false;
         } else {
-            if (var1 == 1 && var0 == 0) {
-                float[] afloat = priv_arb();
-                confirmdialog.press(afloat[2], afloat[3]);
+            if (action == 1 && var0 == 0) {
+                float[] screenMetrics = screenMetrics();
+                confirmDialog.press(screenMetrics[2], screenMetrics[3]);
             }
 
             return true;
         }
     }
 
-    private static void priv_aara() {
+    private static void ensureSubscribed() {
         if (!flag) {
             flag = true;
             Client.eventHandler().subscribe(INPUT_OVERLAY);
         }
     }
 
-    private static void priv_bbra(ConfirmDialog var0) {
-        priv_aara();
+    private static void enqueue(ConfirmDialog confirmDialog) {
+        ensureSubscribed();
 
-        for (ConfirmDialog confirmdialog : QUEUE) {
-            if (confirmdialog.sameAs(var0)) {
+        for (ConfirmDialog confirmDialog2 : QUEUE) {
+            if (confirmDialog2.sameAs(confirmDialog)) {
                 return;
             }
         }
 
-        QUEUE.add(var0);
+        QUEUE.add(confirmDialog);
     }
 
-    private static float[] priv_arb() {
+    private static float[] screenMetrics() {
         Window window = mc.getWindow();
         float f = 2.0F / (float)window.getScaleFactor();
         return new float[]{
@@ -69,56 +69,56 @@ public final class InputOverlay implements IMinecraft {
         };
     }
 
-    public static void showInfo(String var0, String var1) {
-        priv_bbra(new ConfirmDialog(var0, var1, null, null, null, true));
+    public static void showInfo(String text, String text2) {
+        enqueue(new ConfirmDialog(text, text2, null, null, null, true));
     }
 
     public static void renderOverlay() {
-        ConfirmDialog confirmdialog = QUEUE.peek();
-        if (confirmdialog != null && mc != null && mc.getWindow() != null && Client.get() != null && Client.get().render2D() != null) {
+        ConfirmDialog confirmDialog = QUEUE.peek();
+        if (confirmDialog != null && mc != null && mc.getWindow() != null && Client.get() != null && Client.get().render2D() != null) {
             Render2D.beginOverlay();
 
             try {
-                float[] afloat = priv_arb();
-                confirmdialog.render(afloat[0], afloat[1], afloat[2], afloat[3], mc.currentScreen instanceof ClickGuiScreen ? ClickGuiScreen.S : 1.0F);
+                float[] screenMetrics = screenMetrics();
+                confirmDialog.render(screenMetrics[0], screenMetrics[1], screenMetrics[2], screenMetrics[3], mc.currentScreen instanceof ClickGuiScreen ? ClickGuiScreen.S : 1.0F);
             } finally {
                 Client.get().render2D().flushAll();
                 Render2D.endOverlay();
             }
 
-            if (confirmdialog.isDead()) {
+            if (confirmDialog.isDead()) {
                 QUEUE.poll();
-                confirmdialog.finish();
+                confirmDialog.finish();
             }
         }
     }
 
     public static boolean onEsc() {
-        ConfirmDialog confirmdialog = QUEUE.peek();
-        if (confirmdialog == null) {
+        ConfirmDialog confirmDialog = QUEUE.peek();
+        if (confirmDialog == null) {
             return false;
         } else {
-            confirmdialog.close(false);
+            confirmDialog.close(false);
             return true;
         }
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
-        if (var1.getKey() == 256) {
+    public void onKey(KeyEvent keyEvent) {
+        if (keyEvent.getKey() == 256) {
             onEsc();
         }
     }
 
-    public static void show(String var0, String var1, String var2, Runnable var3, Runnable var4) {
-        priv_bbra(new ConfirmDialog(var0, var1, var2, var3, var4, false));
+    public static void show(String text, String text2, String text3, Runnable action, Runnable action2) {
+        enqueue(new ConfirmDialog(text, text2, text3, action, action2, false));
     }
 
-    public static void show(String var0, String var1, String var2, Runnable var3) {
-        priv_bbra(new ConfirmDialog(var0, var1, null, var2, "Cancel", var3, null, false));
+    public static void show(String text, String text2, String text3, Runnable action) {
+        enqueue(new ConfirmDialog(text, text2, null, text3, "Cancel", action, null, false));
     }
 
-    public static void show(String var0, String var1, Runnable var2) {
-        show(var0, var1, null, var2, null);
+    public static void show(String text, String text2, Runnable action) {
+        show(text, text2, null, action, null);
     }
 }

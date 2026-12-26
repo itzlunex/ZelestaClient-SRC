@@ -41,13 +41,13 @@ public final class WindowsMedia {
     private WindowsMedia() {
     }
 
-    public static boolean command(String var0, int var1) {
+    public static boolean command(String text, int var1) {
         boolean[] aboolean = new boolean[1];
-        priv_las((var3, var4) -> {
-            if (!var4.equals(var0)) {
+        withSessionManager((pointerProperty, text2) -> {
+            if (!text2.equals(text)) {
                 return false;
             } else {
-                priv_dat(priv_aaas(var3, var1));
+                releaseComObject(getPointerProperty(pointerProperty, var1));
                 aboolean[0] = true;
                 return true;
             }
@@ -56,135 +56,135 @@ public final class WindowsMedia {
     }
 
     public static List<WindowsMedia.Session> sessions() {
-        ArrayList arraylist = new ArrayList();
-        priv_las(
-            (var1, var2) -> {
-                Pointer pointer = priv_yas(priv_aaas(var1, 7));
+        ArrayList list = new ArrayList();
+        withSessionManager(
+            (pointerProperty, owner) -> {
+                Pointer pointerProperty2 = awaitAsyncOperation(getPointerProperty(pointerProperty, 7));
 
                 boolean var10;
                 try {
-                    String s = priv_aat(pointer, 6);
-                    if (s.isEmpty()) {
+                    String stringProperty = getStringProperty(pointerProperty2, 6);
+                    if (stringProperty.isEmpty()) {
                         return false;
                     }
 
-                    Pointer pointer1 = priv_aaas(var1, 9);
+                    Pointer pointerProperty3 = getPointerProperty(pointerProperty, 9);
 
-                    boolean flag;
+                    boolean playing;
                     try {
-                        IntByReference intbyreference = new IntByReference();
-                        priv_hat(pointer1, 7, intbyreference);
-                        flag = intbyreference.getValue() == 4;
+                        IntByReference intByReference = new IntByReference();
+                        invokeVirtual(pointerProperty3, 7, intByReference);
+                        playing = intByReference.getValue() == 4;
                     } finally {
-                        priv_dat(pointer1);
+                        releaseComObject(pointerProperty3);
                     }
 
-                    Pointer var26 = priv_aaas(var1, 8);
+                    Pointer pointerProperty4 = getPointerProperty(pointerProperty, 8);
 
                     try {
-                        long i = priv_bbas(var26, 6);
-                        arraylist.add(
+                        long longProperty = getLongProperty(pointerProperty4, 6);
+                        list.add(
                             new WindowsMedia.Session(
-                                var2, s, priv_aat(pointer, 9), flag, (priv_bbas(var26, 10) - i) / 10000000L, (priv_bbas(var26, 7) - i) / 10000000L
+                                owner, stringProperty, getStringProperty(pointerProperty2, 9), playing, (getLongProperty(pointerProperty4, 10) - longProperty) / 10000000L, (getLongProperty(pointerProperty4, 7) - longProperty) / 10000000L
                             )
                         );
                         var10 = false;
                     } finally {
-                        priv_dat(var26);
+                        releaseComObject(pointerProperty4);
                     }
                 } finally {
-                    priv_dat(pointer);
+                    releaseComObject(pointerProperty2);
                 }
 
                 return var10;
             }
         );
-        return arraylist;
+        return list;
     }
 
-    private static void priv_las(WindowsMedia.Callback_aq var0) {
-        priv_cat("RoInitialize").invokeInt(new Object[]{1});
-        Pointer pointer = priv_bat("Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager");
-        PointerByReference pointerbyreference = new PointerByReference();
+    private static void withSessionManager(WindowsMedia.Callback_aq callback) {
+        combaseFunction("RoInitialize").invokeInt(new Object[]{1});
+        Pointer hString = createHString("Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager");
+        PointerByReference pointerByReference = new PointerByReference();
 
         try {
-            priv_kat(priv_cat("RoGetActivationFactory").invokeInt(new Object[]{pointer, priv_tat(UUID), pointerbyreference}));
+            checkResult(combaseFunction("RoGetActivationFactory").invokeInt(new Object[]{hString, guidToMemory(UUID), pointerByReference}));
         } finally {
-            priv_cat("WindowsDeleteString").invokeInt(new Object[]{pointer});
+            combaseFunction("WindowsDeleteString").invokeInt(new Object[]{hString});
         }
 
-        Pointer pointer1;
+        Pointer pointerProperty;
         try {
-            pointer1 = priv_yas(priv_aaas(pointerbyreference.getValue(), 6));
+            pointerProperty = awaitAsyncOperation(getPointerProperty(pointerByReference.getValue(), 6));
         } finally {
-            priv_dat(pointerbyreference.getValue());
+            releaseComObject(pointerByReference.getValue());
         }
 
         try {
-            Pointer pointer2 = priv_aaas(pointer1, 7);
+            Pointer pointerProperty2 = getPointerProperty(pointerProperty, 7);
 
             try {
-                IntByReference intbyreference = new IntByReference();
-                priv_hat(pointer2, 7, intbyreference);
+                IntByReference intByReference = new IntByReference();
+                invokeVirtual(pointerProperty2, 7, intByReference);
 
-                for (int i = 0; i < intbyreference.getValue(); i++) {
+                for (int i = 0; i < intByReference.getValue(); i++) {
                     try {
-                        PointerByReference pointerbyreference1 = new PointerByReference();
-                        priv_hat(pointer2, 6, i, pointerbyreference1);
+                        PointerByReference pointerByReference2 = new PointerByReference();
+                        invokeVirtual(pointerProperty2, 6, i, pointerByReference2);
 
                         try {
-                            if (var0.visit(pointerbyreference1.getValue(), priv_aat(pointerbyreference1.getValue(), 6))) {
+                            if (callback.visit(pointerByReference2.getValue(), getStringProperty(pointerByReference2.getValue(), 6))) {
                                 return;
                             }
                         } finally {
-                            priv_dat(pointerbyreference1.getValue());
+                            releaseComObject(pointerByReference2.getValue());
                         }
-                    } catch (IllegalStateException var44) {
-                        LOGGER.debug("Media session closed while being read", var44);
+                    } catch (IllegalStateException illegalStateException) {
+                        LOGGER.debug("Media session closed while being read", illegalStateException);
                     }
                 }
             } finally {
-                priv_dat(pointer2);
+                releaseComObject(pointerProperty2);
             }
         } finally {
-            priv_dat(pointer1);
+            releaseComObject(pointerProperty);
         }
     }
 
-    private static Function priv_cat(String var0) {
-        return NativeLibrary.getInstance("combase").getFunction(var0);
+    private static Function combaseFunction(String text) {
+        return NativeLibrary.getInstance("combase").getFunction(text);
     }
 
-    private static Pointer priv_aaas(Pointer var0, int var1) {
-        PointerByReference pointerbyreference = new PointerByReference();
-        priv_hat(var0, var1, pointerbyreference);
-        if (pointerbyreference.getValue() == null) {
+    private static Pointer getPointerProperty(Pointer pointerProperty, int var1) {
+        PointerByReference pointerByReference = new PointerByReference();
+        invokeVirtual(pointerProperty, var1, pointerByReference);
+        if (pointerByReference.getValue() == null) {
             throw new IllegalStateException("Windows media returned nothing");
         } else {
-            return pointerbyreference.getValue();
+            return pointerByReference.getValue();
         }
     }
 
-    public static byte[] artwork(String var0) {
+    public static byte[] artwork(String text) {
         byte[][] abyte = new byte[1][];
-        priv_las((var2, var3) -> {
-            if (!var3.equals(var0)) {
+        withSessionManager((pointerProperty, text2) -> {
+            if (!text2.equals(text)) {
                 return false;
             } else {
-                Pointer pointer = priv_yas(priv_aaas(var2, 7));
+                Pointer pointerProperty2 = awaitAsyncOperation(getPointerProperty(pointerProperty, 7));
 
                 try {
-                    PointerByReference pointerbyreference = new PointerByReference();
-                    priv_hat(pointer, 15, pointerbyreference);
-                    if (pointerbyreference.getValue() != null) {
+                    PointerByReference pointerByReference = new PointerByReference();
+                    invokeVirtual(pointerProperty2, 15, pointerByReference);
+                    if (pointerByReference.getValue() != null) {
                         try {
-                            abyte[0] = priv_mas(pointerbyreference.getValue());
+                            abyte[0] = readThumbnail(pointerByReference.getValue());
                         } finally {
-                            priv_dat(pointerbyreference.getValue());
+                            releaseComObject(pointerByReference.getValue());
                         }
                     }
                 } finally {
-                    priv_dat(pointer);
+                    releaseComObject(pointerProperty2);
                 }
 
                 return true;
@@ -193,47 +193,47 @@ public final class WindowsMedia {
         return abyte[0];
     }
 
-    private static Memory priv_tat(UUID var0) {
+    private static Memory guidToMemory(UUID uuid) {
         Memory memory = new Memory(16L);
-        long i = var0.getMostSignificantBits();
-        memory.setInt(0L, (int)(i >>> 32));
-        memory.setShort(4L, (short)((int)(i >>> 16)));
-        memory.setShort(6L, (short)((int)i));
+        long mostSignificantBits = uuid.getMostSignificantBits();
+        memory.setInt(0L, (int)(mostSignificantBits >>> 32));
+        memory.setShort(4L, (short)((int)(mostSignificantBits >>> 16)));
+        memory.setShort(6L, (short)((int)mostSignificantBits));
 
         for (int j = 0; j < 8; j++) {
-            memory.setByte((long)(8 + j), (byte)((int)(var0.getLeastSignificantBits() >>> 56 - 8 * j)));
+            memory.setByte((long)(8 + j), (byte)((int)(uuid.getLeastSignificantBits() >>> 56 - 8 * j)));
         }
 
         return memory;
     }
 
-    private static Pointer priv_bat(String var0) {
-        PointerByReference pointerbyreference = new PointerByReference();
-        priv_kat(priv_cat("WindowsCreateString").invokeInt(new Object[]{new WString(var0), var0.length(), pointerbyreference}));
-        return pointerbyreference.getValue();
+    private static Pointer createHString(String text) {
+        PointerByReference pointerByReference = new PointerByReference();
+        checkResult(combaseFunction("WindowsCreateString").invokeInt(new Object[]{new WString(text), text.length(), pointerByReference}));
+        return pointerByReference.getValue();
     }
 
-    private static void priv_kat(int var0) {
+    private static void checkResult(int var0) {
         if (var0 < 0) {
             throw new IllegalStateException("Windows media call failed: 0x" + Integer.toHexString(var0));
         }
     }
 
-    private static Pointer priv_yas(Pointer var0) {
-        Pointer pointer;
+    private static Pointer awaitAsyncOperation(Pointer pointerProperty) {
+        Pointer pointerProperty2;
         try {
-            PointerByReference pointerbyreference = new PointerByReference();
-            priv_hat(var0, 0, priv_tat(UUID_2), pointerbyreference);
+            PointerByReference pointerByReference = new PointerByReference();
+            invokeVirtual(pointerProperty, 0, guidToMemory(UUID_2), pointerByReference);
 
             try {
-                IntByReference intbyreference = new IntByReference();
+                IntByReference intByReference = new IntByReference();
                 long i = System.nanoTime() + 1500000000L;
 
                 while (true) {
-                    priv_hat(pointerbyreference.getValue(), 7, intbyreference);
-                    if (intbyreference.getValue() != 0) {
-                        if (intbyreference.getValue() != 1) {
-                            throw new IllegalStateException("Windows media request failed with status " + intbyreference.getValue());
+                    invokeVirtual(pointerByReference.getValue(), 7, intByReference);
+                    if (intByReference.getValue() != 0) {
+                        if (intByReference.getValue() != 1) {
+                            throw new IllegalStateException("Windows media request failed with status " + intByReference.getValue());
                         }
                         break;
                     }
@@ -244,131 +244,131 @@ public final class WindowsMedia {
 
                     try {
                         Thread.sleep(2L);
-                    } catch (InterruptedException var15) {
+                    } catch (InterruptedException interruptedException) {
                         Thread.currentThread().interrupt();
-                        throw new IllegalStateException(var15);
+                        throw new IllegalStateException(interruptedException);
                     }
                 }
             } finally {
-                priv_dat(pointerbyreference.getValue());
+                releaseComObject(pointerByReference.getValue());
             }
 
-            pointer = priv_aaas(var0, 8);
+            pointerProperty2 = getPointerProperty(pointerProperty, 8);
         } finally {
-            priv_dat(var0);
+            releaseComObject(pointerProperty);
         }
 
-        return pointer;
+        return pointerProperty2;
     }
 
-    private static void priv_dat(Pointer var0) {
-        if (var0 != null) {
-            priv_jat(var0, 2).invokeInt(new Object[]{var0});
+    private static void releaseComObject(Pointer pointerProperty) {
+        if (pointerProperty != null) {
+            vtableFunction(pointerProperty, 2).invokeInt(new Object[]{pointerProperty});
         }
     }
 
-    private static long priv_bbas(Pointer var0, int var1) {
-        LongByReference longbyreference = new LongByReference();
-        priv_hat(var0, var1, longbyreference);
-        return longbyreference.getValue();
+    private static long getLongProperty(Pointer pointerProperty, int var1) {
+        LongByReference longByReference = new LongByReference();
+        invokeVirtual(pointerProperty, var1, longByReference);
+        return longByReference.getValue();
     }
 
-    private static String priv_aat(Pointer var0, int var1) {
-        PointerByReference pointerbyreference = new PointerByReference();
-        priv_hat(var0, var1, pointerbyreference);
-        if (pointerbyreference.getValue() == null) {
+    private static String getStringProperty(Pointer pointerProperty, int var1) {
+        PointerByReference pointerByReference = new PointerByReference();
+        invokeVirtual(pointerProperty, var1, pointerByReference);
+        if (pointerByReference.getValue() == null) {
             return "";
         } else {
             String s;
             try {
-                IntByReference intbyreference = new IntByReference();
-                Pointer pointer = priv_cat("WindowsGetStringRawBuffer").invokePointer(new Object[]{pointerbyreference.getValue(), intbyreference});
-                s = new String(pointer.getCharArray(0L, intbyreference.getValue()));
+                IntByReference intByReference = new IntByReference();
+                Pointer pointer = combaseFunction("WindowsGetStringRawBuffer").invokePointer(new Object[]{pointerByReference.getValue(), intByReference});
+                s = new String(pointer.getCharArray(0L, intByReference.getValue()));
             } finally {
-                priv_cat("WindowsDeleteString").invokeInt(new Object[]{pointerbyreference.getValue()});
+                combaseFunction("WindowsDeleteString").invokeInt(new Object[]{pointerByReference.getValue()});
             }
 
             return s;
         }
     }
 
-    private static void priv_hat(Pointer var0, int var1, Object... var2) {
-        Object[] aobject = new Object[var2.length + 1];
-        aobject[0] = var0;
-        System.arraycopy(var2, 0, aobject, 1, var2.length);
-        priv_kat(priv_jat(var0, var1).invokeInt(aobject));
+    private static void invokeVirtual(Pointer pointerProperty, int var1, Object... objects) {
+        Object[] objects2 = new Object[objects.length + 1];
+        objects2[0] = pointerProperty;
+        System.arraycopy(objects, 0, objects2, 1, objects.length);
+        checkResult(vtableFunction(pointerProperty, var1).invokeInt(objects2));
     }
 
-    private static byte[] priv_mas(Pointer var0) {
-        Pointer pointer = priv_yas(priv_aaas(var0, 6));
+    private static byte[] readThumbnail(Pointer pointerProperty) {
+        Pointer pointerProperty2 = awaitAsyncOperation(getPointerProperty(pointerProperty, 6));
 
         byte[] abyte;
         try {
-            PointerByReference pointerbyreference = new PointerByReference();
-            priv_kat(
+            PointerByReference pointerByReference = new PointerByReference();
+            checkResult(
                 NativeLibrary.getInstance("shcore")
                     .getFunction("CreateStreamOverRandomAccessStream")
-                    .invokeInt(new Object[]{pointer, priv_tat(UUID_3), pointerbyreference})
+                    .invokeInt(new Object[]{pointerProperty2, guidToMemory(UUID_3), pointerByReference})
             );
 
             try {
-                ByteArrayOutputStream bytearrayoutputstream = new ByteArrayOutputStream();
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
                 Memory memory = new Memory(65536L);
 
                 try {
-                    IntByReference intbyreference = new IntByReference();
+                    IntByReference intByReference = new IntByReference();
 
                     do {
-                        priv_kat(
-                            priv_jat(pointerbyreference.getValue(), 3)
-                                .invokeInt(new Object[]{pointerbyreference.getValue(), memory, (int)memory.size(), intbyreference})
+                        checkResult(
+                            vtableFunction(pointerByReference.getValue(), 3)
+                                .invokeInt(new Object[]{pointerByReference.getValue(), memory, (int)memory.size(), intByReference})
                         );
-                        bytearrayoutputstream.write(memory.getByteArray(0L, intbyreference.getValue()), 0, intbyreference.getValue());
-                    } while (intbyreference.getValue() > 0 && bytearrayoutputstream.size() <= 5242880);
-                } catch (Throwable var19) {
+                        byteArrayOutputStream.write(memory.getByteArray(0L, intByReference.getValue()), 0, intByReference.getValue());
+                    } while (intByReference.getValue() > 0 && byteArrayOutputStream.size() <= 5242880);
+                } catch (Throwable throwable) {
                     try {
                         memory.close();
-                    } catch (Throwable var18) {
-                        var19.addSuppressed(var18);
+                    } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                     }
 
-                    throw var19;
+                    throw throwable;
                 }
 
                 memory.close();
-                abyte = priv_nas(bytearrayoutputstream.toByteArray());
+                abyte = convertToPng(byteArrayOutputStream.toByteArray());
             } finally {
-                priv_dat(pointerbyreference.getValue());
+                releaseComObject(pointerByReference.getValue());
             }
         } finally {
-            priv_dat(pointer);
+            releaseComObject(pointerProperty2);
         }
 
         return abyte;
     }
 
-    private static byte[] priv_nas(byte[] var0) {
+    private static byte[] convertToPng(byte[] var0) {
         try {
-            BufferedImage bufferedimage = ImageIO.read(new ByteArrayInputStream(var0));
-            if (bufferedimage == null) {
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(var0));
+            if (image == null) {
                 return null;
             } else {
-                ByteArrayOutputStream bytearrayoutputstream = new ByteArrayOutputStream();
-                ImageIO.write(bufferedimage, "png", bytearrayoutputstream);
-                return bytearrayoutputstream.toByteArray();
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                ImageIO.write(image, "png", byteArrayOutputStream);
+                return byteArrayOutputStream.toByteArray();
             }
-        } catch (IOException var3) {
+        } catch (IOException ioException) {
             return null;
         }
     }
 
-    private static Function priv_jat(Pointer var0, int var1) {
-        return Function.getFunction(var0.getPointer(0L).getPointer((long)var1 * (long)Native.POINTER_SIZE));
+    private static Function vtableFunction(Pointer pointerProperty, int var1) {
+        return Function.getFunction(pointerProperty.getPointer(0L).getPointer((long)var1 * (long)Native.POINTER_SIZE));
     }
 
     @Environment(EnvType.CLIENT)
     private interface Callback_aq {
-        boolean visit(Pointer var1, String var2);
+        boolean visit(Pointer pointer, String stringProperty);
     }
 
     @Environment(EnvType.CLIENT)

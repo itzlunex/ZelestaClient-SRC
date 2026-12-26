@@ -71,32 +71,32 @@ public class MaceAura extends Module {
     public final BooleanSetting pauseWhileEating = new BooleanSetting(this, "Pause while eating", true);
     public final BooleanSetting disableAfterAttack = new BooleanSetting(this, "Disable after attack", false);
     public final NumberSetting smashCharge = new NumberSetting(this, "Smash charge", 0.0F, 0.0F, 1.0F, 0.05F);
-    private static final int INT_VALUE = 19;
-    private static final double DOUBLE_VALUE = 1.5;
-    private static final float FLOAT_VALUE = 80.0F;
-    private static final float FLOAT_VALUE_2 = 0.8F;
-    private static final float FLOAT_VALUE_3 = 1.0F;
-    private static final float FLOAT_VALUE_4 = 0.85F;
-    private static final int INT_VALUE_2 = 4;
-    private static final long LONG_VALUE = 150L;
-    private static final double DOUBLE_VALUE_2 = 0.6;
-    private static final int INT_VALUE_3 = 2;
-    private MaceAura.Mode_hj modeHj = MaceAura.Mode_hj.GROUND;
+    private static final int INT_VALUE_31 = 19;
+    private static final double DOUBLE_VALUE_36 = 1.5;
+    private static final float FLOAT_VALUE_12 = 80.0F;
+    private static final float FLOAT_VALUE_13 = 0.8F;
+    private static final float FLOAT_VALUE_14 = 1.0F;
+    private static final float FLOAT_VALUE_15 = 0.85F;
+    private static final int INT_VALUE_32 = 4;
+    private static final long LONG_VALUE_16 = 150L;
+    private static final double DOUBLE_VALUE_37 = 0.6;
+    private static final int INT_VALUE_33 = 2;
+    private MaceAura.Mode_hj ground = MaceAura.Mode_hj.GROUND;
     private LivingEntity currentTarget;
-    private float floatValue;
-    private float floatValue2;
+    private float yaw5;
+    private float pitch2;
     private float floatValue3;
     private float floatValue4;
-    private boolean flag;
-    private boolean flag2;
-    private int intValue;
-    private double doubleValue;
-    private Vec3d vec3d = Vec3d.ZERO;
-    private Vec3d vec3d2;
-    private int intValue2;
-    private int intValue3 = -1;
-    private boolean flag3;
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
+    private boolean flag31;
+    private boolean flag32;
+    private int intValue19;
+    private double doubleValue4;
+    private Vec3d zero4 = Vec3d.ZERO;
+    private Vec3d entityPos;
+    private int intValue20;
+    private int selectedSlot7 = -1;
+    private boolean flag33;
+    private final CooldownTimer cooldownTimer7 = new CooldownTimer();
 
     public LivingEntity currentTarget() {
         return this.currentTarget;
@@ -106,41 +106,41 @@ public class MaceAura extends Module {
         return Modules.get(MaceAura.class);
     }
 
-    private void priv_bbdq(Vec3d var1, float var2) {
-        if (var1 != null) {
-            Vec2f vec2f = RotationMathUtil.getVecTAKSA1(var1);
-            this.priv_adr(vec2f.x, vec2f.y, var2);
+    private void rotateTo(Vec3d aimPoint, float var2) {
+        if (aimPoint != null) {
+            Vec2f vecTAKSA1 = RotationMathUtil.getVecTAKSA1(aimPoint);
+            this.rotateSmoothly(vecTAKSA1.x, vecTAKSA1.y, var2);
         }
     }
 
-    private boolean priv_ydq(float var1, float var2) {
-        Vec3d vec3dx = mc.player.getEyePos();
+    private boolean canHitWithRotation(float yaw, float pitch) {
+        Vec3d eyePos = mc.player.getEyePos();
         Box box = this.currentTarget.getBoundingBox().expand(0.1);
-        boolean flagx;
-        if (!box.contains(vec3dx)) {
-            flagx = box.raycast(
-                    vec3dx, vec3dx.add(Vec3d.fromPolar(var2, var1).multiply((double)this.attackRange.getValue().floatValue() + 0.5))
+        boolean isPresent;
+        if (!box.contains(eyePos)) {
+            isPresent = box.raycast(
+                    eyePos, eyePos.add(Vec3d.fromPolar(pitch, yaw).multiply((double)this.attackRange.getValue().floatValue() + 0.5))
                 )
                 .isPresent();
         } else {
-            flagx = true;
+            isPresent = true;
         }
 
-        return flagx;
+        return isPresent;
     }
 
-    private void priv_aadq() {
+    private void lookDown() {
         this.floatValue3 = 0.0F;
         this.floatValue4 = 0.0F;
         Rotation rotation = new Rotation(mc.player.getYaw(), 90.0F);
         RotationComponent.update(rotation, 180.0F, 0.0F, 45.0F, 0.0F, 1, 19, false);
     }
 
-    private boolean priv_cdr() {
-        Vec3d vec3dx = mc.player.getEyePos();
+    private boolean isTargetVisible() {
+        Vec3d eyePos = mc.player.getEyePos();
         boolean flagx;
         if (mc.world
-                .raycast(new RaycastContext(vec3dx, vec3dx.add(0.0, 3.0, 0.0), ShapeType.COLLIDER, FluidHandling.NONE, mc.player))
+                .raycast(new RaycastContext(eyePos, eyePos.add(0.0, 3.0, 0.0), ShapeType.COLLIDER, FluidHandling.NONE, mc.player))
                 .getType()
             == Type.MISS) {
             flagx = false;
@@ -151,139 +151,139 @@ public class MaceAura extends Module {
         return flagx;
     }
 
-    private Vec3d priv_edr() {
-        Vec3d vec3dx = this.currentTarget.getEyePos();
-        Vec3d vec3d1;
-        if (this.intValue2 >= 2) {
-            double d1 = Math.max(mc.player.getVelocity().length(), 0.5);
-            double d2 = mc.player.getEyePos().distanceTo(vec3dx);
-            double d0 = Math.min(10.0, d2 / d1);
-            vec3d1 = vec3dx.add(this.vec3d.x * d0, 0.0, this.vec3d.z * d0);
+    private Vec3d aimPoint() {
+        Vec3d eyePos = this.currentTarget.getEyePos();
+        Vec3d eyePos2;
+        if (this.intValue20 >= 2) {
+            double velocityLength = Math.max(mc.player.getVelocity().length(), 0.5);
+            double distance = mc.player.getEyePos().distanceTo(eyePos);
+            double d0 = Math.min(10.0, distance / velocityLength);
+            eyePos2 = eyePos.add(this.zero4.x * d0, 0.0, this.zero4.z * d0);
         } else {
-            vec3d1 = vec3dx;
+            eyePos2 = eyePos;
         }
 
-        return vec3d1;
+        return eyePos2;
     }
 
-    private double priv_idr() {
+    private double targetDistance() {
         return mc.player != null && this.currentTarget != null ? (double)mc.player.distanceTo(this.currentTarget) : Double.MAX_VALUE;
     }
 
-    private void priv_tdr() {
-        int n2 = mc.player.getInventory().getSelectedSlot();
-        int n3 = this.priv_rdr(Items.WIND_CHARGE, true);
-        int n4 = n3 != -1 ? n3 : this.priv_rdr(Items.WIND_CHARGE, false);
-        if (n4 != -1) {
-            boolean bl = n3 == -1;
-            int n5 = mc.player.playerScreenHandler.syncId;
+    private void useWindCharge() {
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        int slot = this.findSlot(Items.WIND_CHARGE, true);
+        int slot2 = slot != -1 ? slot : this.findSlot(Items.WIND_CHARGE, false);
+        if (slot2 != -1) {
+            boolean bl = slot == -1;
+            int syncId = mc.player.playerScreenHandler.syncId;
             if (!bl) {
-                if (n4 != n2) {
-                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(n4));
+                if (slot2 != selectedSlot) {
+                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(slot2));
                 }
             } else {
-                mc.interactionManager.clickSlot(n5, n4, n2, SlotActionType.SWAP, mc.player);
+                mc.interactionManager.clickSlot(syncId, slot2, selectedSlot, SlotActionType.SWAP, mc.player);
             }
 
-            InventoryUtil.sendSequencedPacket(n -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, n, this.floatValue, this.floatValue2));
+            InventoryUtil.sendSequencedPacket(n -> new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, n, this.yaw5, this.pitch2));
             if (!bl) {
-                if (n4 != n2) {
-                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(n2));
+                if (slot2 != selectedSlot) {
+                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
                 }
             } else {
-                mc.interactionManager.clickSlot(n5, n4, n2, SlotActionType.SWAP, mc.player);
+                mc.interactionManager.clickSlot(syncId, slot2, selectedSlot, SlotActionType.SWAP, mc.player);
             }
         }
     }
 
-    private void priv_pdq() {
-        this.priv_sdr();
+    private void performAttack() {
+        this.releaseJump();
         if (this.swapBack.getValue()) {
-            this.priv_hdr();
+            this.restoreSlot();
         }
 
-        if (this.charged() && this.priv_ddr() != -1 && !(this.priv_idr() > (double)this.launchRange.getValue().floatValue()) && this.priv_bdr()) {
-            this.flag2 = true;
-            this.intValue = 0;
-            this.modeHj = MaceAura.Mode_hj.JUMP;
-            this.priv_aadq();
-            this.priv_zdr();
+        if (this.charged() && this.findMaceSlot() != -1 && !(this.targetDistance() > (double)this.launchRange.getValue().floatValue()) && this.canUseWindCharge()) {
+            this.flag32 = true;
+            this.intValue19 = 0;
+            this.ground = MaceAura.Mode_hj.JUMP;
+            this.lookDown();
+            this.pressJump();
         } else {
-            this.priv_bbdq(this.priv_edr(), 0.8F);
+            this.rotateTo(this.aimPoint(), 0.8F);
         }
     }
 
-    private void priv_odq(double var1) {
-        if (mc.player.isOnGround() || var1 > 0.0 || var1 == 0.0) {
-            this.doubleValue = mc.player.getY();
+    private void tickStateMachine(double y) {
+        if (mc.player.isOnGround() || y > 0.0 || y == 0.0) {
+            this.doubleValue4 = mc.player.getY();
         }
 
-        this.currentTarget = this.priv_odr();
-        if (this.currentTarget != null && !this.priv_gdq()) {
-            this.priv_xdr();
-            if (!this.priv_mdq()) {
-                if (mc.player.isOnGround() && this.modeHj != MaceAura.Mode_hj.JUMP) {
-                    this.priv_fdq();
+        this.currentTarget = this.findTarget();
+        if (this.currentTarget != null && !this.isUsingItemInFluid()) {
+            this.updateTargetVelocity();
+            if (!this.shouldDeployElytra()) {
+                if (mc.player.isOnGround() && this.ground != MaceAura.Mode_hj.JUMP) {
+                    this.resetToGround();
                 }
 
-                if (!mc.player.isOnGround() && this.modeHj == MaceAura.Mode_hj.GROUND) {
-                    this.modeHj = MaceAura.Mode_hj.AIR;
+                if (!mc.player.isOnGround() && this.ground == MaceAura.Mode_hj.GROUND) {
+                    this.ground = MaceAura.Mode_hj.AIR;
                 }
 
-                if (this.modeHj != MaceAura.Mode_hj.GROUND) {
+                if (this.ground != MaceAura.Mode_hj.GROUND) {
                     AttackAura.stoptick = Math.max(AttackAura.stoptick, 2);
                 }
 
-                int i = this.modeHj.ordinal();
+                int i = this.ground.ordinal();
                 if (i != 0) {
                     if (i != 1) {
                         if (i - 1 == 1) {
-                            this.priv_ldq(var1);
+                            this.tickAttack(y);
                         }
                     } else {
-                        this.priv_wdq(var1);
+                        this.tickGround(y);
                     }
                 } else {
-                    this.priv_pdq();
+                    this.performAttack();
                 }
             }
         } else {
-            this.priv_sdr();
+            this.releaseJump();
             if (this.currentTarget == null) {
-                this.vec3d2 = null;
+                this.entityPos = null;
             }
 
             if (mc.player.isOnGround()) {
-                this.priv_fdq();
+                this.resetToGround();
             }
         }
     }
 
-    private double priv_udr(LivingEntity var1) {
-        return this.priv_vdr(mc.player.getEyePos(), var1);
+    private double distanceToTarget(LivingEntity currentTarget) {
+        return this.distanceToHitbox(mc.player.getEyePos(), currentTarget);
     }
 
-    private void priv_adr(float var1, float var2, float var3) {
-        float f = mc.player.getYaw();
-        float f1 = mc.player.getPitch();
-        float f2 = MathHelper.wrapDegrees(var1 - f);
-        float f3 = MathHelper.clamp(var2, -90.0F, 90.0F);
+    private void rotateSmoothly(float x, float y, float var3) {
+        float yaw = mc.player.getYaw();
+        float pitch = mc.player.getPitch();
+        float f2 = MathHelper.wrapDegrees(x - yaw);
+        float y2 = MathHelper.clamp(y, -90.0F, 90.0F);
         this.floatValue3 = MathHelper.lerp(0.85F, this.floatValue3, PredictRotation.towards(f2, var3, 1.2F));
-        this.floatValue4 = MathHelper.lerp(0.85F, this.floatValue4, PredictRotation.towards(f3 - f1, var3, 0.8F));
+        this.floatValue4 = MathHelper.lerp(0.85F, this.floatValue4, PredictRotation.towards(y2 - pitch, var3, 0.8F));
         Rotation rotation = new Rotation(
-            MathHelper.clamp(this.floatValue3, -Math.abs(f2), Math.abs(f2)) + f,
-            MathHelper.clamp(f1 + MathHelper.clamp(this.floatValue4, -Math.abs(f3 - f1), Math.abs(f3 - f1)), -90.0F, 90.0F)
+            MathHelper.clamp(this.floatValue3, -Math.abs(f2), Math.abs(f2)) + yaw,
+            MathHelper.clamp(pitch + MathHelper.clamp(this.floatValue4, -Math.abs(y2 - pitch), Math.abs(y2 - pitch)), -90.0F, 90.0F)
         );
         RotationComponent.update(rotation, 180.0F, 0.0F, 45.0F, 0.0F, 1, 19, false);
     }
 
-    private boolean priv_qdr(ItemStack var1) {
+    private boolean hasDensity(ItemStack stack) {
         boolean flagx;
         if (mc.world
                 .getRegistryManager()
                 .getOrThrow(RegistryKeys.ENCHANTMENT)
                 .getEntry(Enchantments.WIND_BURST.getValue())
-                .map(var1xx -> EnchantmentHelper.getLevel(var1xx, var1))
+                .map(reference -> EnchantmentHelper.getLevel(reference, stack))
                 .orElse(0)
             <= 0) {
             flagx = false;
@@ -294,71 +294,71 @@ public class MaceAura extends Module {
         return flagx;
     }
 
-    private void priv_hdr() {
-        if (this.flag3 && this.intValue3 != -1 && mc.player != null && mc.interactionManager != null) {
-            mc.player.getInventory().setSelectedSlot(this.intValue3);
+    private void restoreSlot() {
+        if (this.flag33 && this.selectedSlot7 != -1 && mc.player != null && mc.interactionManager != null) {
+            mc.player.getInventory().setSelectedSlot(this.selectedSlot7);
             mc.interactionManager.syncSelectedSlot();
         }
 
-        this.flag3 = false;
-        this.intValue3 = -1;
+        this.flag33 = false;
+        this.selectedSlot7 = -1;
     }
 
-    private void priv_jdr() {
+    private void equipMace() {
         if (!mc.player.getMainHandStack().isOf(Items.MACE)) {
-            int i = this.priv_ddr();
-            if (i != -1 && i < 9) {
-                if (!this.flag3) {
-                    this.intValue3 = mc.player.getInventory().getSelectedSlot();
+            int maceSlot = this.findMaceSlot();
+            if (maceSlot != -1 && maceSlot < 9) {
+                if (!this.flag33) {
+                    this.selectedSlot7 = mc.player.getInventory().getSelectedSlot();
                 }
 
-                this.flag3 = true;
-                mc.player.getInventory().setSelectedSlot(i);
+                this.flag33 = true;
+                mc.player.getInventory().setSelectedSlot(maceSlot);
                 mc.interactionManager.syncSelectedSlot();
                 return;
             }
 
-            this.priv_kdr();
+            this.moveMaceToHotbar();
         }
     }
 
-    private void priv_xdr() {
-        Vec3d vec3dx = this.currentTarget.getEntityPos();
-        if (this.vec3d2 == null) {
-            this.vec3d = Vec3d.ZERO;
-            this.intValue2 = 0;
+    private void updateTargetVelocity() {
+        Vec3d entityPos = this.currentTarget.getEntityPos();
+        if (this.entityPos == null) {
+            this.zero4 = Vec3d.ZERO;
+            this.intValue20 = 0;
         } else {
-            Vec3d vec3d1 = vec3dx.subtract(this.vec3d2);
-            this.vec3d = this.vec3d.multiply(0.6).add(vec3d1.multiply(0.4));
-            int i = this.intValue2;
+            Vec3d vec = entityPos.subtract(this.entityPos);
+            this.zero4 = this.zero4.multiply(0.6).add(vec.multiply(0.4));
+            int i = this.intValue20;
             if (i < 40) {
-                this.intValue2++;
+                this.intValue20++;
             }
         }
 
-        this.vec3d2 = vec3dx;
+        this.entityPos = entityPos;
     }
 
-    private double priv_vdr(Vec3d var1, LivingEntity var2) {
-        if (var1 != null && var2 != null) {
-            Box box = var2.getBoundingBox();
-            double x = MathHelper.clamp(var1.x, box.minX, box.maxX);
-            double y = MathHelper.clamp(var1.y, box.minY, box.maxY);
-            double z = MathHelper.clamp(var1.z, box.minZ, box.maxZ);
-            return var1.distanceTo(new Vec3d(x, y, z));
+    private double distanceToHitbox(Vec3d eyePos, LivingEntity currentTarget) {
+        if (eyePos != null && currentTarget != null) {
+            Box box = currentTarget.getBoundingBox();
+            double x = MathHelper.clamp(eyePos.x, box.minX, box.maxX);
+            double y = MathHelper.clamp(eyePos.y, box.minY, box.maxY);
+            double z = MathHelper.clamp(eyePos.z, box.minZ, box.maxZ);
+            return eyePos.distanceTo(new Vec3d(x, y, z));
         } else {
             return Double.MAX_VALUE;
         }
     }
 
-    private boolean priv_gdq() {
+    private boolean isUsingItemInFluid() {
         boolean flag1;
         if (mc.player.isTouchingWater() || mc.player.isInLava()) {
             flag1 = true;
         } else if (this.pauseWhileEating.getValue() && mc.player.isUsingItem()) {
-            ItemStack itemstack = mc.player.getActiveItem();
+            ItemStack activeItem = mc.player.getActiveItem();
             boolean flagx;
-            if (!itemstack.contains(DataComponentTypes.FOOD) && !itemstack.contains(DataComponentTypes.POTION_CONTENTS)) {
+            if (!activeItem.contains(DataComponentTypes.FOOD) && !activeItem.contains(DataComponentTypes.POTION_CONTENTS)) {
                 flagx = false;
             } else {
                 flagx = true;
@@ -372,18 +372,18 @@ public class MaceAura extends Module {
         return flag1;
     }
 
-    private void priv_kdr() {
-        if (this.cooldownTimer.finished(150.0)) {
-            int i = this.priv_ddr();
-            if (i >= 9) {
+    private void moveMaceToHotbar() {
+        if (this.cooldownTimer7.finished(150.0)) {
+            int maceSlot = this.findMaceSlot();
+            if (maceSlot >= 9) {
                 mc.interactionManager
-                    .clickSlot(mc.player.playerScreenHandler.syncId, i, mc.player.getInventory().getSelectedSlot(), SlotActionType.SWAP, mc.player);
-                this.cooldownTimer.reset();
+                    .clickSlot(mc.player.playerScreenHandler.syncId, maceSlot, mc.player.getInventory().getSelectedSlot(), SlotActionType.SWAP, mc.player);
+                this.cooldownTimer7.reset();
             }
         }
     }
 
-    private int priv_rdr(Item var1, boolean var2) {
+    private int findSlot(Item windCharge, boolean var2) {
         int k;
         if (!var2) {
             k = 36;
@@ -400,7 +400,7 @@ public class MaceAura extends Module {
                 break;
             }
 
-            if (mc.player.getInventory().getStack(j1).isOf(var1)) {
+            if (mc.player.getInventory().getStack(j1).isOf(windCharge)) {
                 k1 = j1;
                 break;
             }
@@ -411,87 +411,87 @@ public class MaceAura extends Module {
         return k1;
     }
 
-    private void priv_vdq() {
+    private void resetState() {
         this.currentTarget = null;
-        this.modeHj = MaceAura.Mode_hj.GROUND;
+        this.ground = MaceAura.Mode_hj.GROUND;
         this.floatValue3 = 0.0F;
         this.floatValue4 = 0.0F;
-        this.flag2 = false;
-        this.intValue = 0;
-        this.flag3 = false;
-        this.intValue3 = -1;
-        this.intValue2 = 0;
-        this.vec3d = Vec3d.ZERO;
-        this.vec3d2 = null;
+        this.flag32 = false;
+        this.intValue19 = 0;
+        this.flag33 = false;
+        this.selectedSlot7 = -1;
+        this.intValue20 = 0;
+        this.zero4 = Vec3d.ZERO;
+        this.entityPos = null;
     }
 
-    private void priv_sdr() {
-        if (this.flag) {
+    private void releaseJump() {
+        if (this.flag31) {
             mc.options.jumpKey.setPressed(false);
-            this.flag = false;
+            this.flag31 = false;
         }
     }
 
-    private void priv_wdq(double var1) {
-        this.intValue++;
-        if (this.flag2) {
-            this.priv_aadq();
+    private void tickGround(double y) {
+        this.intValue19++;
+        if (this.flag32) {
+            this.lookDown();
         }
 
         if (mc.player.isOnGround()) {
-            if (this.intValue > 4) {
-                this.priv_sdr();
-                this.priv_fdq();
+            if (this.intValue19 > 4) {
+                this.releaseJump();
+                this.resetToGround();
             }
         } else {
-            this.priv_sdr();
-            if (this.flag2 && var1 > 0.0) {
-                float f = this.floatValue2;
-                if (f > 80.0F || f == 80.0F) {
-                    this.priv_tdr();
-                    this.flag2 = false;
+            this.releaseJump();
+            if (this.flag32 && y > 0.0) {
+                float pitch = this.pitch2;
+                if (pitch > 80.0F || pitch == 80.0F) {
+                    this.useWindCharge();
+                    this.flag32 = false;
                 }
             }
 
-            if (!this.flag2 || !(var1 > 0.0) && (var1 == 0.0 || 0.0 > var1)) {
-                this.flag2 = false;
-                this.modeHj = MaceAura.Mode_hj.AIR;
+            if (!this.flag32 || !(y > 0.0) && (y == 0.0 || 0.0 > y)) {
+                this.flag32 = false;
+                this.ground = MaceAura.Mode_hj.AIR;
             }
         }
     }
 
-    private boolean priv_mdq() {
+    private boolean shouldDeployElytra() {
         if (!mc.player.isOnGround() && !ArmorSwapUtil.isChestEquippedWith(Items.ELYTRA) && !mc.player.isGliding()) {
-            Vec3d vec3dx = mc.player.getVelocity();
-            double d0 = vec3dx.y;
-            if (!(d0 > 0.0) && d0 != 0.0) {
-                double d1 = this.doubleValue;
-                double d2 = mc.player.getY();
-                if ((d1 - d2 > 1.5 || d1 - d2 != 1.5 && !(1.5 > d1 - d2)) && this.charged()) {
-                    double d3 = this.priv_udr(this.currentTarget);
+            Vec3d velocity = mc.player.getVelocity();
+            double y = velocity.y;
+            if (!(y > 0.0) && y != 0.0) {
+                double y2 = this.doubleValue4;
+                double y3 = mc.player.getY();
+                if ((y2 - y3 > 1.5 || y2 - y3 != 1.5 && !(1.5 > y2 - y3)) && this.charged()) {
+                    double d3 = this.distanceToTarget(this.currentTarget);
                     if (!(d3 > (double)this.attackRange.getValue().floatValue())) {
                         boolean flagx;
-                        if (mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(vec3dx.add(0.0, -0.08, 0.0)))) {
+                        if (mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(velocity.add(0.0, -0.08, 0.0)))) {
                             flagx = false;
                         } else {
                             flagx = true;
                         }
 
                         boolean flag1;
-                        if (!flagx && !(this.priv_vdr(mc.player.getEyePos().add(vec3dx), this.currentTarget) > d3)) {
+                        if (!flagx && !(this.distanceToHitbox(mc.player.getEyePos().add(velocity), this.currentTarget) > d3)) {
                             flag1 = false;
                         } else {
                             flag1 = true;
                         }
 
-                        if (this.priv_ydq(this.floatValue, this.floatValue2) || flag1) {
-                            int i = this.priv_ddr();
-                            if (i != -1 && i < 9) {
-                                this.priv_ndq(i);
+                        if (this.canHitWithRotation(this.yaw5, this.pitch2) || flag1) {
+                            int maceSlot = this.findMaceSlot();
+                            if (maceSlot != -1 && maceSlot < 9) {
+                                this.attackWithSlot(maceSlot);
                                 if (!this.disableAfterAttack.getValue()) {
                                     this.floatValue3 *= 0.5F;
                                     this.floatValue4 *= 0.5F;
-                                    this.modeHj = MaceAura.Mode_hj.AIR;
+                                    this.ground = MaceAura.Mode_hj.AIR;
                                 } else {
                                     this.setEnabled(false, true);
                                 }
@@ -499,7 +499,7 @@ public class MaceAura extends Module {
                                 return true;
                             }
 
-                            this.priv_kdr();
+                            this.moveMaceToHotbar();
                         }
                     }
                 }
@@ -509,32 +509,32 @@ public class MaceAura extends Module {
         return false;
     }
 
-    private void priv_ndq(int var1) {
-        int i = mc.player.getInventory().getSelectedSlot();
+    private void attackWithSlot(int maceSlot) {
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
         boolean flagx;
-        if (var1 == i) {
+        if (maceSlot == selectedSlot) {
             flagx = false;
         } else {
             flagx = true;
         }
 
         if (flagx) {
-            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(var1));
+            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(maceSlot));
         }
 
         mc.interactionManager.attackEntity(mc.player, this.currentTarget);
         mc.player.swingHand(Hand.MAIN_HAND);
         if (flagx) {
-            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
+            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
         }
     }
 
-    private boolean priv_bdr() {
+    private boolean canUseWindCharge() {
         boolean flagx;
         if (this.autoWindCharge.getValue()
-            && this.priv_rdr(Items.WIND_CHARGE, false) != -1
+            && this.findSlot(Items.WIND_CHARGE, false) != -1
             && !mc.player.getItemCooldownManager().isCoolingDown(Items.WIND_CHARGE.getDefaultStack())
-            && (!this.ceilingCheck.getValue() || !this.priv_cdr())) {
+            && (!this.ceilingCheck.getValue() || !this.isTargetVisible())) {
             flagx = true;
         } else {
             flagx = false;
@@ -543,17 +543,17 @@ public class MaceAura extends Module {
         return flagx;
     }
 
-    private void priv_ldq(double var1) {
-        double d0 = this.priv_udr(this.currentTarget);
-        float f = this.attackRange.getValue();
+    private void tickAttack(double y) {
+        double d0 = this.distanceToTarget(this.currentTarget);
+        float attackRange = this.attackRange.getValue();
         boolean flagx;
-        if (!(d0 > (double)f + 3.0) && d0 != (double)f + 3.0 && (double)f + 3.0 > d0) {
+        if (!(d0 > (double)attackRange + 3.0) && d0 != (double)attackRange + 3.0 && (double)attackRange + 3.0 > d0) {
             flagx = true;
         } else {
             flagx = false;
         }
 
-        Vec3d vec3dx = this.priv_edr();
+        Vec3d aimPoint = this.aimPoint();
         float f1;
         if (!flagx) {
             f1 = 0.8F;
@@ -561,17 +561,17 @@ public class MaceAura extends Module {
             f1 = 1.0F;
         }
 
-        this.priv_bbdq(vec3dx, f1);
-        if (!(var1 > 0.0) && var1 != 0.0 && 0.0 > var1 && this.swapMode.is("Legit")) {
-            this.priv_jdr();
+        this.rotateTo(aimPoint, f1);
+        if (!(y > 0.0) && y != 0.0 && 0.0 > y && this.swapMode.is("Legit")) {
+            this.equipMace();
         }
     }
 
     public boolean charged() {
         if (mc.player != null) {
-            float f = mc.player.getAttackCooldownProgress(0.0F);
-            float f1 = this.smashCharge.getValue();
-            if (f > f1 || f == f1) {
+            float attackCooldownProgress = mc.player.getAttackCooldownProgress(0.0F);
+            float smashCharge = this.smashCharge.getValue();
+            if (attackCooldownProgress > smashCharge || attackCooldownProgress == smashCharge) {
                 return true;
             }
         }
@@ -579,7 +579,7 @@ public class MaceAura extends Module {
         return false;
     }
 
-    private int priv_ddr() {
+    private int findMaceSlot() {
         int i = -1;
         int j = 0;
 
@@ -590,12 +590,12 @@ public class MaceAura extends Module {
                 break;
             }
 
-            ItemStack itemstack = mc.player.getInventory().getStack(j);
+            ItemStack stack = mc.player.getInventory().getStack(j);
             int i1;
-            if (!itemstack.isOf(Items.MACE)) {
+            if (!stack.isOf(Items.MACE)) {
                 i1 = i;
             } else {
-                if (this.priv_qdr(itemstack)) {
+                if (this.hasDensity(stack)) {
                     j1 = j;
                     break;
                 }
@@ -611,159 +611,159 @@ public class MaceAura extends Module {
         return j1;
     }
 
-    private void priv_zdr() {
+    private void pressJump() {
         mc.options.jumpKey.setPressed(true);
-        this.flag = true;
+        this.flag31 = true;
     }
 
-    private void priv_fdq() {
-        this.modeHj = MaceAura.Mode_hj.GROUND;
-        this.flag2 = false;
+    private void resetToGround() {
+        this.ground = MaceAura.Mode_hj.GROUND;
+        this.flag32 = false;
     }
 
-    private LivingEntity priv_odr() {
-        float f = this.range.getValue();
-        Object object4;
-        if (!this.priv_gdr(this.currentTarget, (double)f)) {
+    private LivingEntity findTarget() {
+        float range = this.range.getValue();
+        Object currentTarget;
+        if (!this.isValidTarget(this.currentTarget, (double)range)) {
             Iterator iterator = mc.world.getEntities().iterator();
-            double d0 = Double.MAX_VALUE;
-            Object object = null;
+            double maxValue = Double.MAX_VALUE;
+            Object currentTarget2 = null;
 
             while (iterator.hasNext()) {
-                Object object1 = iterator.next();
-                double d1;
-                Object object2;
-                if (object1 instanceof LivingEntity) {
-                    if (!this.priv_gdr((LivingEntity)object1, (double)f)) {
-                        d1 = d0;
-                        object2 = object;
+                Object currentTarget3 = iterator.next();
+                double maxValue2;
+                Object currentTarget4;
+                if (currentTarget3 instanceof LivingEntity) {
+                    if (!this.isValidTarget((LivingEntity)currentTarget3, (double)range)) {
+                        maxValue2 = maxValue;
+                        currentTarget4 = currentTarget2;
                     } else {
-                        double d2 = mc.player.squaredDistanceTo((Entity)object1);
-                        double d3;
-                        Object object3;
-                        if (!(d2 > d0)) {
-                            if (d2 != d0) {
-                                if (d0 > d2) {
-                                    d3 = d2;
-                                    object3 = object1;
+                        double squaredDistance = mc.player.squaredDistanceTo((Entity)currentTarget3);
+                        double maxValue3;
+                        Object currentTarget5;
+                        if (!(squaredDistance > maxValue)) {
+                            if (squaredDistance != maxValue) {
+                                if (maxValue > squaredDistance) {
+                                    maxValue3 = squaredDistance;
+                                    currentTarget5 = currentTarget3;
                                 } else {
-                                    d3 = d0;
-                                    object3 = object;
+                                    maxValue3 = maxValue;
+                                    currentTarget5 = currentTarget2;
                                 }
                             } else {
-                                d3 = d0;
-                                object3 = object;
+                                maxValue3 = maxValue;
+                                currentTarget5 = currentTarget2;
                             }
                         } else {
-                            d3 = d0;
-                            object3 = object;
+                            maxValue3 = maxValue;
+                            currentTarget5 = currentTarget2;
                         }
 
-                        d1 = d3;
-                        object2 = object3;
+                        maxValue2 = maxValue3;
+                        currentTarget4 = currentTarget5;
                     }
                 } else {
-                    d1 = d0;
-                    object2 = object;
+                    maxValue2 = maxValue;
+                    currentTarget4 = currentTarget2;
                 }
 
-                d0 = d1;
-                object = object2;
+                maxValue = maxValue2;
+                currentTarget2 = currentTarget4;
             }
 
-            object4 = object;
+            currentTarget = currentTarget2;
         } else {
-            object4 = this.currentTarget;
+            currentTarget = this.currentTarget;
         }
 
-        return (LivingEntity)object4;
+        return (LivingEntity)currentTarget;
     }
 
-    private boolean priv_gdr(LivingEntity var1, double var2) {
-        boolean flag1;
-        if (var1 == null
-            || var1 == mc.player
-            || !var1.isAlive()
-            || var1.isRemoved()
-            || var1.isSpectator()
-            || var1 instanceof ArmorStandEntity
-            || (double)mc.player.distanceTo(var1) > var2) {
-            flag1 = false;
-        } else if (var1 instanceof PlayerEntity) {
-            boolean flagx;
-            if (this.targets.getValue("Players") && !Client.get().friendManager().isFriend(((PlayerEntity)var1).getName().getString())) {
-                flagx = true;
+    private boolean isValidTarget(LivingEntity currentTarget, double range) {
+        boolean hostiles;
+        if (currentTarget == null
+            || currentTarget == mc.player
+            || !currentTarget.isAlive()
+            || currentTarget.isRemoved()
+            || currentTarget.isSpectator()
+            || currentTarget instanceof ArmorStandEntity
+            || (double)mc.player.distanceTo(currentTarget) > range) {
+            hostiles = false;
+        } else if (currentTarget instanceof PlayerEntity) {
+            boolean hostiles2;
+            if (this.targets.getValue("Players") && !Client.get().friendManager().isFriend(((PlayerEntity)currentTarget).getName().getString())) {
+                hostiles2 = true;
             } else {
-                flagx = false;
+                hostiles2 = false;
             }
 
-            flag1 = flagx;
-        } else if (var1 instanceof Monster) {
-            flag1 = this.targets.getValue("Hostiles");
+            hostiles = hostiles2;
+        } else if (currentTarget instanceof Monster) {
+            hostiles = this.targets.getValue("Hostiles");
         } else {
-            boolean flag2x;
-            if (var1 instanceof AnimalEntity && this.targets.getValue("Animals")) {
-                flag2x = true;
+            boolean hostiles2;
+            if (currentTarget instanceof AnimalEntity && this.targets.getValue("Animals")) {
+                hostiles2 = true;
             } else {
-                flag2x = false;
+                hostiles2 = false;
             }
 
-            flag1 = flag2x;
+            hostiles = hostiles2;
         }
 
-        return flag1;
+        return hostiles;
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (nativeModuleGate && mc.player != null && mc.world != null && mc.interactionManager != null) {
             if (AttackAura.get().isEnabled() && MaceElytraTarget.get().trackingRange() > 0.0) {
-                this.priv_sdr();
+                this.releaseJump();
                 this.currentTarget = null;
-                this.vec3d2 = null;
-                this.priv_fdq();
+                this.entityPos = null;
+                this.resetToGround();
             } else {
-                this.priv_odq(mc.player.getVelocity().y);
+                this.tickStateMachine(mc.player.getVelocity().y);
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_vdq();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     public Vec3d predictedTargetEye() {
-        Vec3d vec3dx;
+        Vec3d aimPoint;
         if (this.currentTarget != null) {
-            vec3dx = this.priv_edr();
+            aimPoint = this.aimPoint();
         } else {
-            vec3dx = null;
+            aimPoint = null;
         }
 
-        return vec3dx;
+        return aimPoint;
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (nativeModuleGate && mc.player != null) {
-            this.floatValue = mc.player.getYaw();
-            this.floatValue2 = mc.player.getPitch();
+            this.yaw5 = mc.player.getYaw();
+            this.pitch2 = mc.player.getPitch();
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_hdr();
-        this.priv_sdr();
-        this.priv_vdq();
+        this.restoreSlot();
+        this.releaseJump();
+        this.resetState();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_vdq();
+        this.resetState();
     }
 
     static {

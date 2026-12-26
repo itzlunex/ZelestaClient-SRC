@@ -41,26 +41,26 @@ public abstract class LivingEntityRendererMixin2 {
     private boolean zelesta$babyScaleApplied;
 
     @Shadow
-    protected abstract Identifier getTexture(LivingEntityRenderState var1);
+    protected abstract Identifier getTexture(LivingEntityRenderState livingEntityRenderState);
 
     @Inject(
         method = {"updateRenderState"},
         at = {@At("TAIL")}
     )
-    private void zelesta$revealInvisible(LivingEntity var1, LivingEntityRenderState var2, float var3, CallbackInfo var4) {
-        SeeInvisibles seeinvisibles = SeeInvisibles.get();
-        boolean flag = var1 instanceof PlayerEntity || seeinvisibles != null && seeinvisibles.armorStands.getValue() && var1 instanceof ArmorStandEntity;
-        if (seeinvisibles != null && seeinvisibles.isEnabled() && flag && var1 != MinecraftClient.getInstance().player && var1.isInvisible()) {
-            float f = seeinvisibles.alpha.getValue();
-            if (f >= 1.0F) {
-                zelesta$ghostAlpha.remove(var2);
+    private void zelesta$revealInvisible(LivingEntity living, LivingEntityRenderState livingEntityRenderState, float var3, CallbackInfo ci) {
+        SeeInvisibles seeInvisibles = SeeInvisibles.get();
+        boolean flag = living instanceof PlayerEntity || seeInvisibles != null && seeInvisibles.armorStands.getValue() && living instanceof ArmorStandEntity;
+        if (seeInvisibles != null && seeInvisibles.isEnabled() && flag && living != MinecraftClient.getInstance().player && living.isInvisible()) {
+            float alpha = seeInvisibles.alpha.getValue();
+            if (alpha >= 1.0F) {
+                zelesta$ghostAlpha.remove(livingEntityRenderState);
             } else {
-                zelesta$ghostAlpha.put(var2, f);
+                zelesta$ghostAlpha.put(livingEntityRenderState, alpha);
             }
 
-            var2.invisible = false;
+            livingEntityRenderState.invisible = false;
         } else {
-            zelesta$ghostAlpha.remove(var2);
+            zelesta$ghostAlpha.remove(livingEntityRenderState);
         }
     }
 
@@ -69,10 +69,10 @@ public abstract class LivingEntityRendererMixin2 {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$trackArmorWearer(LivingEntity var1, LivingEntityRenderState var2, float var3, CallbackInfo var4) {
-        LiquidArmor liquidarmor = LiquidArmor.getInstance();
-        if (liquidarmor != null && liquidarmor.isEnabled()) {
-            liquidarmor.trackWearer(var1, var2);
+    private void zelesta$trackArmorWearer(LivingEntity living, LivingEntityRenderState livingEntityRenderState, float var3, CallbackInfo ci) {
+        LiquidArmor liquidArmor = LiquidArmor.getInstance();
+        if (liquidArmor != null && liquidArmor.isEnabled()) {
+            liquidArmor.trackWearer(living, livingEntityRenderState);
         }
     }
 
@@ -81,10 +81,10 @@ public abstract class LivingEntityRendererMixin2 {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$ghostLayer(LivingEntityRenderState var1, boolean var2, boolean var3, boolean var4, CallbackInfoReturnable<RenderLayer> var5) {
-        Float f = zelesta$ghostAlpha.get(var1);
+    private void zelesta$ghostLayer(LivingEntityRenderState livingEntityRenderState, boolean var2, boolean var3, boolean var4, CallbackInfoReturnable<RenderLayer> cir) {
+        Float f = zelesta$ghostAlpha.get(livingEntityRenderState);
         if (f != null) {
-            var5.setReturnValue((RenderLayer)RenderLayers.ITEM_ENTITY_TRANSLUCENT_CULL.apply(this.getTexture(var1)));
+            cir.setReturnValue((RenderLayer)RenderLayers.ITEM_ENTITY_TRANSLUCENT_CULL.apply(this.getTexture(livingEntityRenderState)));
         }
     }
 
@@ -93,11 +93,11 @@ public abstract class LivingEntityRendererMixin2 {
         at = {@At("TAIL")},
         cancellable = true
     )
-    private void zelesta$ghostColor(LivingEntityRenderState var1, CallbackInfoReturnable<Integer> var2) {
-        Float f = zelesta$ghostAlpha.get(var1);
+    private void zelesta$ghostColor(LivingEntityRenderState livingEntityRenderState, CallbackInfoReturnable<Integer> cir) {
+        Float f = zelesta$ghostAlpha.get(livingEntityRenderState);
         if (f != null) {
             int i = Math.round(f * 255.0F) & 0xFF;
-            var2.setReturnValue((Integer)var2.getReturnValue() & 16777215 | i << 24);
+            cir.setReturnValue((Integer)cir.getReturnValue() & 16777215 | i << 24);
         }
     }
 
@@ -105,13 +105,13 @@ public abstract class LivingEntityRendererMixin2 {
         method = {"render"},
         at = {@At("HEAD")}
     )
-    private void zelesta$babyScaleStart(LivingEntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
+    private void zelesta$babyScaleStart(LivingEntityRenderState livingEntityRenderState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
         boolean var10000;
         label28: {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (minecraftclient.player != null
-                && var1 instanceof PlayerEntityRenderState playerentityrenderstate
-                && playerentityrenderstate.id == minecraftclient.player.getId()) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player != null
+                && livingEntityRenderState instanceof PlayerEntityRenderState playerEntityRenderState
+                && playerEntityRenderState.id == client.player.getId()) {
                 var10000 = true;
                 break label28;
             }
@@ -120,11 +120,11 @@ public abstract class LivingEntityRendererMixin2 {
         }
 
         boolean flag = var10000;
-        float f = var1 instanceof PlayerEntityRenderState ? BabyMod.scaleFor(flag) : 1.0F;
+        float f = livingEntityRenderState instanceof PlayerEntityRenderState ? BabyMod.scaleFor(flag) : 1.0F;
         this.zelesta$babyScaleApplied = f != 1.0F;
         if (this.zelesta$babyScaleApplied) {
-            var2.push();
-            var2.scale(f, f, f);
+            matrices.push();
+            matrices.scale(f, f, f);
         }
     }
 
@@ -132,9 +132,9 @@ public abstract class LivingEntityRendererMixin2 {
         method = {"render"},
         at = {@At("RETURN")}
     )
-    private void zelesta$babyScaleEnd(LivingEntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
+    private void zelesta$babyScaleEnd(LivingEntityRenderState livingEntityRenderState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
         if (this.zelesta$babyScaleApplied) {
-            var2.pop();
+            matrices.pop();
             this.zelesta$babyScaleApplied = false;
         }
     }
@@ -147,18 +147,18 @@ public abstract class LivingEntityRendererMixin2 {
         )}
     )
     private boolean zelesta$hideBodyUnderCosmeticSkin(
-        OrderedRenderCommandQueue var1,
-        Model<?> var2,
-        Object var3,
-        MatrixStack var4,
-        RenderLayer var5,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        Model<?> model,
+        Object object,
+        MatrixStack matrices,
+        RenderLayer renderLayer,
         int var6,
         int var7,
         int var8,
-        Sprite var9,
+        Sprite sprite,
         int var10,
-        CrumblingOverlayCommand var11
+        CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        return !CosmeticFeatureRenderer.hidesVanillaModel(var3);
+        return !CosmeticFeatureRenderer.hidesVanillaModel(object);
     }
 }

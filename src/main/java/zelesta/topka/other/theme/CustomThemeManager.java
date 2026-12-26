@@ -32,7 +32,7 @@ public final class CustomThemeManager {
         new CustomThemeManager.Theme("Jade", ThemeColors.Mode.TWO_COLORS, -14624355, -1445000, 1.0F),
         new CustomThemeManager.Theme("Rose Gold", ThemeColors.Mode.TWO_COLORS, -5030559, -12423, 1.0F)
     );
-    private static volatile List<CustomThemeManager.Theme> list = List.of();
+    private static volatile List<CustomThemeManager.Theme> lavender = List.of();
     private static volatile String activeThemeName = "";
     private static volatile boolean flag;
     private static boolean flag2;
@@ -40,22 +40,22 @@ public final class CustomThemeManager {
     private CustomThemeManager() {
     }
 
-    public static synchronized boolean update(CustomThemeManager.Theme var0, String var1, ThemeColors.Mode var2, int var3, int var4) {
-        if (var1 == null) {
+    public static synchronized boolean update(CustomThemeManager.Theme activeTheme, String text, ThemeColors.Mode twoColors, int color1, int color2) {
+        if (text == null) {
             return false;
         } else {
-            String s = var1.strip();
-            int i = getThemes().indexOf(var0);
-            if (i >= 0 && !s.isEmpty() && !nameInUse(s, var0)) {
-                CustomThemeManager.Theme customthememanager$theme = new CustomThemeManager.Theme(s, var2, var3, var4, var0.speed);
-                ArrayList arraylist = new ArrayList<>(list);
-                arraylist.set(i, customthememanager$theme);
-                boolean flagx = var0.name.equalsIgnoreCase(activeThemeName);
-                if (!priv_yqw(arraylist, flagx ? s : activeThemeName)) {
+            String text2 = text.strip();
+            int index = getThemes().indexOf(activeTheme);
+            if (index >= 0 && !text2.isEmpty() && !nameInUse(text2, activeTheme)) {
+                CustomThemeManager.Theme theme = new CustomThemeManager.Theme(text2, twoColors, color1, color2, activeTheme.speed);
+                ArrayList lavender2 = new ArrayList<>(lavender);
+                lavender2.set(index, theme);
+                boolean flagx = activeTheme.name.equalsIgnoreCase(activeThemeName);
+                if (!applyChange(lavender2, flagx ? text2 : activeThemeName)) {
                     return false;
                 } else {
                     if (flagx) {
-                        customthememanager$theme.apply();
+                        theme.apply();
                     }
 
                     return true;
@@ -69,60 +69,60 @@ public final class CustomThemeManager {
     public static synchronized void load() {
         flag2 = false;
         if (Files.notExists(PATH)) {
-            list = LAVENDER;
+            lavender = LAVENDER;
             activeThemeName = ThemeColors.getMode() == ThemeColors.Mode.ONE_COLOR && ThemeColors.getColor1() == -4806145 ? LAVENDER.getFirst().name : "";
             flag2 = true;
-            priv_aaqw(list, activeThemeName);
+            writeThemes(lavender, activeThemeName);
         } else {
-            try (BufferedReader bufferedreader = Files.newBufferedReader(PATH, StandardCharsets.UTF_8)) {
-                JsonObject jsonobject = JsonParser.parseReader(bufferedreader).getAsJsonObject();
-                ArrayList<CustomThemeManager.Theme> arraylist = new ArrayList<>();
-                String s = jsonobject.has("active") ? jsonobject.get("active").getAsString() : "";
-                JsonArray jsonarray = jsonobject.getAsJsonArray("themes");
-                if (jsonarray == null) {
+            try (BufferedReader bufferedReader = Files.newBufferedReader(PATH, StandardCharsets.UTF_8)) {
+                JsonObject reader = JsonParser.parseReader(bufferedReader).getAsJsonObject();
+                ArrayList<CustomThemeManager.Theme> list = new ArrayList<>();
+                String active = reader.has("active") ? reader.get("active").getAsString() : "";
+                JsonArray themes = reader.getAsJsonArray("themes");
+                if (themes == null) {
                     throw new IllegalStateException("Missing theme list");
                 }
 
-                for (JsonElement jsonelement : jsonarray) {
-                    if (!jsonelement.isJsonObject()) {
+                for (JsonElement theme : themes) {
+                    if (!theme.isJsonObject()) {
                         throw new IllegalStateException("Invalid theme entry");
                     }
 
-                    JsonObject jsonobject1 = jsonelement.getAsJsonObject();
-                    String s1 = jsonobject1.get("name").getAsString();
-                    ThemeColors.Mode themecolors$mode = ThemeColors.Mode.parse(jsonobject1.get("mode").getAsString());
-                    int i = jsonobject1.get("color1").getAsInt();
-                    int j = jsonobject1.get("color2").getAsInt();
-                    float f = jsonobject1.get("speed").getAsFloat();
-                    arraylist.add(new CustomThemeManager.Theme(s1, themecolors$mode == null ? ThemeColors.Mode.ONE_COLOR : themecolors$mode, i, j, f));
+                    JsonObject theme2 = theme.getAsJsonObject();
+                    String name = theme2.get("name").getAsString();
+                    ThemeColors.Mode mode = ThemeColors.Mode.parse(theme2.get("mode").getAsString());
+                    int color1 = theme2.get("color1").getAsInt();
+                    int color2 = theme2.get("color2").getAsInt();
+                    float speed = theme2.get("speed").getAsFloat();
+                    list.add(new CustomThemeManager.Theme(name, mode == null ? ThemeColors.Mode.ONE_COLOR : mode, color1, color2, speed));
                 }
 
-                int k = jsonobject.has("paletteVersion") ? jsonobject.get("paletteVersion").getAsInt() : 0;
-                if (k < 1) {
-                    List listx = LAVENDER.stream().filter(var1x -> arraylist.stream().noneMatch(var1xxx -> var1xxx.name.equalsIgnoreCase(var1x.name))).toList();
-                    arraylist.addAll(0, listx);
+                int paletteVersion = reader.has("paletteVersion") ? reader.get("paletteVersion").getAsInt() : 0;
+                if (paletteVersion < 1) {
+                    List list2 = LAVENDER.stream().filter(theme -> list.stream().noneMatch(theme2 -> theme2.name.equalsIgnoreCase(theme.name))).toList();
+                    list.addAll(0, list2);
                 }
 
-                list = List.copyOf(arraylist);
-                activeThemeName = s;
+                lavender = List.copyOf(list);
+                activeThemeName = active;
                 flag2 = true;
-                if (k < 1) {
-                    priv_aaqw(list, activeThemeName);
+                if (paletteVersion < 1) {
+                    writeThemes(lavender, activeThemeName);
                 }
-            } catch (IOException | RuntimeException var15) {
-                LOGGER.warn("Could not read themes", var15);
+            } catch (IOException | RuntimeException exception) {
+                LOGGER.warn("Could not read themes", exception);
                 if (!flag) {
-                    list = LAVENDER;
+                    lavender = LAVENDER;
                 }
             }
         }
     }
 
-    public static synchronized void apply(String var0) {
-        for (CustomThemeManager.Theme customthememanager$theme : list) {
-            if (customthememanager$theme.name.equalsIgnoreCase(var0)) {
-                customthememanager$theme.apply();
-                activeThemeName = customthememanager$theme.name;
+    public static synchronized void apply(String text) {
+        for (CustomThemeManager.Theme theme : lavender) {
+            if (theme.name.equalsIgnoreCase(text)) {
+                theme.apply();
+                activeThemeName = theme.name;
                 save();
                 return;
             }
@@ -136,14 +136,14 @@ public final class CustomThemeManager {
         }
     }
 
-    public static synchronized boolean delete(String var0) {
-        List listx = getThemes().stream().filter(var1x -> !var1x.name.equalsIgnoreCase(var0)).toList();
-        return listx.size() != list.size() && priv_yqw(listx, activeThemeName.equalsIgnoreCase(var0) ? "" : activeThemeName);
+    public static synchronized boolean delete(String name) {
+        List lavender2 = getThemes().stream().filter(theme -> !theme.name.equalsIgnoreCase(name)).toList();
+        return lavender2.size() != lavender.size() && applyChange(lavender2, activeThemeName.equalsIgnoreCase(name) ? "" : activeThemeName);
     }
 
     public static synchronized void save() {
         if (flag) {
-            priv_aaqw(list, activeThemeName);
+            writeThemes(lavender, activeThemeName);
         }
     }
 
@@ -154,18 +154,18 @@ public final class CustomThemeManager {
         }
     }
 
-    public static synchronized boolean saveCurrentAs(String var0) {
-        if (var0 == null) {
+    public static synchronized boolean saveCurrentAs(String text) {
+        if (text == null) {
             return false;
         } else {
-            String s = var0.strip();
-            if (!s.isEmpty() && !nameInUse(s, null)) {
-                CustomThemeManager.Theme customthememanager$theme = new CustomThemeManager.Theme(
-                    s, ThemeColors.getMode(), ThemeColors.getColor1(), ThemeColors.getColor2(), ThemeColors.getSpeed()
+            String text2 = text.strip();
+            if (!text2.isEmpty() && !nameInUse(text2, null)) {
+                CustomThemeManager.Theme theme = new CustomThemeManager.Theme(
+                    text2, ThemeColors.getMode(), ThemeColors.getColor1(), ThemeColors.getColor2(), ThemeColors.getSpeed()
                 );
-                ArrayList arraylist = new ArrayList<>(list);
-                arraylist.add(customthememanager$theme);
-                return priv_yqw(arraylist, s);
+                ArrayList lavender2 = new ArrayList<>(lavender);
+                lavender2.add(theme);
+                return applyChange(lavender2, text2);
             } else {
                 return false;
             }
@@ -176,16 +176,16 @@ public final class CustomThemeManager {
         return activeThemeName;
     }
 
-    public static boolean nameInUse(String var0, CustomThemeManager.Theme var1) {
-        return getThemes().stream().anyMatch(var2 -> var2 != var1 && var2.name.equalsIgnoreCase(var0));
+    public static boolean nameInUse(String text, CustomThemeManager.Theme activeTheme) {
+        return getThemes().stream().anyMatch(theme -> theme != activeTheme && theme.name.equalsIgnoreCase(text));
     }
 
-    private static boolean priv_yqw(List<CustomThemeManager.Theme> var0, String var1) {
-        if (!priv_aaqw(var0, var1)) {
+    private static boolean applyChange(List<CustomThemeManager.Theme> lavender2, String activeThemeName2) {
+        if (!writeThemes(lavender2, activeThemeName2)) {
             return false;
         } else {
-            list = List.copyOf(var0);
-            activeThemeName = var1;
+            lavender = List.copyOf(lavender2);
+            activeThemeName = activeThemeName2;
             return true;
         }
     }
@@ -195,50 +195,50 @@ public final class CustomThemeManager {
             init();
         }
 
-        return list;
+        return lavender;
     }
 
-    private static boolean priv_aaqw(List<CustomThemeManager.Theme> var0, String var1) {
+    private static boolean writeThemes(List<CustomThemeManager.Theme> lavender, String activeThemeName) {
         if (!flag2) {
             return false;
         } else {
-            Path path = null;
+            Path tempFile = null;
 
             try {
                 Files.createDirectories(PATH.getParent());
-                JsonObject jsonobject = new JsonObject();
-                jsonobject.addProperty("paletteVersion", 1);
-                jsonobject.addProperty("active", var1);
-                JsonArray jsonarray = new JsonArray();
+                JsonObject json = new JsonObject();
+                json.addProperty("paletteVersion", 1);
+                json.addProperty("active", activeThemeName);
+                JsonArray themes = new JsonArray();
 
-                for (CustomThemeManager.Theme customthememanager$theme : var0) {
-                    JsonObject jsonobject1 = new JsonObject();
-                    jsonobject1.addProperty("name", customthememanager$theme.name);
-                    jsonobject1.addProperty("mode", customthememanager$theme.mode.name());
-                    jsonobject1.addProperty("color1", customthememanager$theme.color1);
-                    jsonobject1.addProperty("color2", customthememanager$theme.color2);
-                    jsonobject1.addProperty("speed", customthememanager$theme.speed);
-                    jsonarray.add(jsonobject1);
+                for (CustomThemeManager.Theme theme : lavender) {
+                    JsonObject json2 = new JsonObject();
+                    json2.addProperty("name", theme.name);
+                    json2.addProperty("mode", theme.twoColors.name());
+                    json2.addProperty("color1", theme.color1);
+                    json2.addProperty("color2", theme.color2);
+                    json2.addProperty("speed", theme.speed);
+                    themes.add(json2);
                 }
 
-                jsonobject.add("themes", jsonarray);
-                path = Files.createTempFile(PATH.getParent(), "custom-themes-", ".tmp");
-                Files.writeString(path, jsonobject.toString(), StandardCharsets.UTF_8);
+                json.add("themes", themes);
+                tempFile = Files.createTempFile(PATH.getParent(), "custom-themes-", ".tmp");
+                Files.writeString(tempFile, json.toString(), StandardCharsets.UTF_8);
 
                 try {
-                    Files.move(path, PATH, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                } catch (AtomicMoveNotSupportedException var9) {
-                    Files.move(path, PATH, StandardCopyOption.REPLACE_EXISTING);
+                    Files.move(tempFile, PATH, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException) {
+                    Files.move(tempFile, PATH, StandardCopyOption.REPLACE_EXISTING);
                 }
 
                 return true;
-            } catch (IOException var10) {
-                LOGGER.warn("Could not save themes", var10);
-                if (path != null) {
+            } catch (IOException ioException) {
+                LOGGER.warn("Could not save themes", ioException);
+                if (tempFile != null) {
                     try {
-                        Files.deleteIfExists(path);
-                    } catch (IOException var8) {
-                        LOGGER.warn("Could not remove temporary themes file", var8);
+                        Files.deleteIfExists(tempFile);
+                    } catch (IOException ioException2) {
+                        LOGGER.warn("Could not remove temporary themes file", ioException2);
                     }
                 }
 
@@ -250,21 +250,21 @@ public final class CustomThemeManager {
     @Environment(EnvType.CLIENT)
     public static class Theme {
         public final String name;
-        public final ThemeColors.Mode mode;
+        public final ThemeColors.Mode twoColors;
         public final int color1;
         public final int color2;
         public final float speed;
 
-        public Theme(String var1, ThemeColors.Mode var2, int var3, int var4, float var5) {
-            this.name = var1;
-            this.mode = var2;
-            this.color1 = var3;
-            this.color2 = var4;
-            this.speed = var5;
+        public Theme(String name, ThemeColors.Mode twoColors, int color1, int color2, float speed) {
+            this.name = name;
+            this.twoColors = twoColors;
+            this.color1 = color1;
+            this.color2 = color2;
+            this.speed = speed;
         }
 
         public void apply() {
-            ThemeColors.setMode(this.mode);
+            ThemeColors.setMode(this.twoColors);
             ThemeColors.setColor1(this.color1);
             ThemeColors.setColor2(this.color2);
             ThemeColors.setSpeed(this.speed);

@@ -19,9 +19,9 @@ public class EntityRendererMixin3 {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$noEntityFire(Entity var1, EntityRenderState var2, float var3, CallbackInfo var4) {
+    private void zelesta$noEntityFire(Entity entity, EntityRenderState entityRenderState, float var3, CallbackInfo ci) {
         if (Removals.hides("Entity fire")) {
-            var2.onFire = false;
+            entityRenderState.onFire = false;
         }
     }
 
@@ -31,10 +31,10 @@ public class EntityRendererMixin3 {
         cancellable = true,
         require = 1
     )
-    private void zelesta$noEntityShadow(Entity var1, EntityRenderState var2, CallbackInfo var3) {
+    private void zelesta$noEntityShadow(Entity entity, EntityRenderState entityRenderState, CallbackInfo ci) {
         if (Removals.hides("Entity shadows")) {
-            var2.shadowPieces.clear();
-            var3.cancel();
+            entityRenderState.shadowPieces.clear();
+            ci.cancel();
         }
     }
 }

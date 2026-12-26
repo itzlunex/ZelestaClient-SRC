@@ -27,70 +27,70 @@ public class SafeWalk extends Module {
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
         if (this.mode.is("Sneak") && mc.player != null && mc.world != null && mc.player.isOnGround() && !mc.player.isSneaking()) {
-            Vec3d vec3d = mc.player.getVelocity();
-            double d0 = vec3d.x != 0.0
-                ? vec3d.x
+            Vec3d velocity = mc.player.getVelocity();
+            double d0 = velocity.x != 0.0
+                ? velocity.x
                 : (mc.player.forwardSpeed > 0.0F ? -Math.sin(Math.toRadians((double)mc.player.getYaw())) * 0.2 : 0.0);
-            double d1 = vec3d.z != 0.0
-                ? vec3d.z
+            double d1 = velocity.z != 0.0
+                ? velocity.z
                 : (mc.player.forwardSpeed > 0.0F ? Math.cos(Math.toRadians((double)mc.player.getYaw())) * 0.2 : 0.0);
             if (mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(d0, -1.0, d1))) {
-                PlayerInput playerinput = var1.getInput();
-                var1.setInput(
+                PlayerInput input = moveInputEvent.getInput();
+                moveInputEvent.setInput(
                     new PlayerInput(
-                        playerinput.forward(),
-                        playerinput.backward(),
-                        playerinput.left(),
-                        playerinput.right(),
-                        playerinput.jump(),
+                        input.forward(),
+                        input.backward(),
+                        input.left(),
+                        input.right(),
+                        input.jump(),
                         true,
-                        playerinput.sprint()
+                        input.sprint()
                     )
                 );
             }
         }
     }
 
-    public static void clampToLedge(MoveEvent var0) {
+    public static void clampToLedge(MoveEvent moveEvent) {
         if (mc.player != null && mc.world != null && mc.player.isOnGround() && !mc.player.isSneaking()) {
-            Vec3d vec3d = var0.getMovement();
-            double d0 = vec3d.x;
-            double d1 = vec3d.z;
-            if (d0 != 0.0 || d1 != 0.0) {
-                while (d0 != 0.0 && mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(d0, -1.0, 0.0))) {
-                    if (d0 < 0.05 && d0 >= -0.05) {
-                        d0 = 0.0;
-                    } else if (d0 > 0.0) {
-                        d0 -= 0.05;
+            Vec3d movement = moveEvent.getMovement();
+            double x = movement.x;
+            double z = movement.z;
+            if (x != 0.0 || z != 0.0) {
+                while (x != 0.0 && mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(x, -1.0, 0.0))) {
+                    if (x < 0.05 && x >= -0.05) {
+                        x = 0.0;
+                    } else if (x > 0.0) {
+                        x -= 0.05;
                     } else {
-                        d0 += 0.05;
+                        x += 0.05;
                     }
                 }
 
-                while (d1 != 0.0 && mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(0.0, -1.0, d1))) {
-                    if (d1 < 0.05 && d1 >= -0.05) {
-                        d1 = 0.0;
-                    } else if (d1 > 0.0) {
-                        d1 -= 0.05;
+                while (z != 0.0 && mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(0.0, -1.0, z))) {
+                    if (z < 0.05 && z >= -0.05) {
+                        z = 0.0;
+                    } else if (z > 0.0) {
+                        z -= 0.05;
                     } else {
-                        d1 += 0.05;
+                        z += 0.05;
                     }
                 }
 
-                while (d0 != 0.0 && d1 != 0.0 && mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(d0, -1.0, d1))) {
-                    d0 = d0 < 0.05 && d0 >= -0.05 ? 0.0 : (d0 > 0.0 ? d0 - 0.05 : d0 + 0.05);
-                    d1 = d1 < 0.05 && d1 >= -0.05 ? 0.0 : (d1 > 0.0 ? d1 - 0.05 : d1 + 0.05);
+                while (x != 0.0 && z != 0.0 && mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(x, -1.0, z))) {
+                    x = x < 0.05 && x >= -0.05 ? 0.0 : (x > 0.0 ? x - 0.05 : x + 0.05);
+                    z = z < 0.05 && z >= -0.05 ? 0.0 : (z > 0.0 ? z - 0.05 : z + 0.05);
                 }
 
-                var0.setMovement(new Vec3d(d0, vec3d.y, d1));
+                moveEvent.setMovement(new Vec3d(x, movement.y, z));
             }
         }
     }
 
     @Subscribe
-    public void onMove(MoveEvent var1) {
-        clampToLedge(var1);
+    public void onMove(MoveEvent moveEvent) {
+        clampToLedge(moveEvent);
     }
 }

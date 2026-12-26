@@ -30,7 +30,7 @@ public final class PieceLayout {
     public HudTextSetting order;
     public HudTextSetting rowOrder;
     public HudModeSetting<PieceLayout.Sort> sort;
-    private int intValue2;
+    private int equipmentSlotCount;
     public int lastMergeState = -1;
     public String liftedRow;
     private List<String> list = List.of();
@@ -38,31 +38,31 @@ public final class PieceLayout {
     private final List<PieceLayout.NearestRow> pieces = new ArrayList<>();
     private final List<PieceLayout.NearestRow> list2 = new ArrayList<>();
 
-    public void items(int var1) {
-        this.intValue2 = var1;
+    public void items(int equipmentSlotCount) {
+        this.equipmentSlotCount = equipmentSlotCount;
     }
 
-    public boolean place(String var1, float var2, float var3, float[] var4, PieceLayout.NearestRow var5) {
-        return this.place(var1, var2, var3, var4, var5, null);
+    public boolean place(String text, float width, float width2, float[] bounds, PieceLayout.NearestRow nearestRow) {
+        return this.place(text, width, width2, bounds, nearestRow, null);
     }
 
-    public boolean place(String var1, float var2, float var3, float[] var4, PieceLayout.NearestRow var5, Boolean var6) {
-        if (var1.startsWith("row")) {
-            return var5 != null && var5.key().startsWith("row") && this.priv_ln(var1.substring(3), var3);
-        } else if (("header".equals(var1) || var1.startsWith("item")) && this.priv_wn(var3, var4)) {
+    public boolean place(String text, float width, float width2, float[] bounds, PieceLayout.NearestRow nearestRow, Boolean var6) {
+        if (text.startsWith("row")) {
+            return nearestRow != null && nearestRow.key().startsWith("row") && this.moveRow(text.substring(3), width2);
+        } else if (("header".equals(text) || text.startsWith("item")) && this.moveHeaderSide(width2, bounds)) {
             return true;
-        } else if (var1.startsWith("item") && this.order != null) {
-            return this.priv_ao(Integer.parseInt(var1.substring(4)), var2, var3);
-        } else if (var1.startsWith("col") && this.swapped != null) {
-            int i = Integer.parseInt(var1.substring(3));
-            if (this.colOrder != null && this.priv_nn(var3) > 2) {
-                return this.priv_yn(i, var2, var3);
+        } else if (text.startsWith("item") && this.order != null) {
+            return this.moveItem(Integer.parseInt(text.substring(4)), width, width2);
+        } else if (text.startsWith("col") && this.swapped != null) {
+            int i = Integer.parseInt(text.substring(3));
+            if (this.colOrder != null && this.columnCountAt(width2) > 2) {
+                return this.moveColumn(i, width, width2);
             } else {
-                float f2 = var4[0] + var4[2] / 2.0F;
-                if (Math.abs(var2 - f2) < var4[2] * 0.08F) {
+                float f2 = bounds[0] + bounds[2] / 2.0F;
+                if (Math.abs(width - f2) < bounds[2] * 0.08F) {
                     return false;
                 } else {
-                    boolean flag = var2 > f2;
+                    boolean flag = width > f2;
                     boolean flag1 = i == 0 ? flag : !flag;
                     if (this.swapped.isOn() != flag1) {
                         this.swapped.setter(Boolean.valueOf(flag1));
@@ -72,32 +72,32 @@ public final class PieceLayout {
                     }
                 }
             }
-        } else if ("icon".equals(var1) && this.iconSide != null) {
-            float f1 = this.vertical() ? var3 - (var4[1] + var4[3] / 2.0F) : var2 - (var4[0] + var4[2] / 2.0F);
-            if (Math.abs(f1) < (this.vertical() ? var4[3] : var4[2]) * 0.08F) {
+        } else if ("icon".equals(text) && this.iconSide != null) {
+            float f1 = this.vertical() ? width2 - (bounds[1] + bounds[3] / 2.0F) : width - (bounds[0] + bounds[2] / 2.0F);
+            if (Math.abs(f1) < (this.vertical() ? bounds[3] : bounds[2]) * 0.08F) {
                 return false;
             } else {
-                PieceLayout.IconSide piecelayout$iconside1 = this.vertical()
-                    ? (var3 > var4[1] + var4[3] / 2.0F ? PieceLayout.IconSide.RIGHT : PieceLayout.IconSide.LEFT)
-                    : (var2 > var4[0] + var4[2] / 2.0F ? PieceLayout.IconSide.RIGHT : PieceLayout.IconSide.LEFT);
-                if (this.iconSide.get() != piecelayout$iconside1) {
-                    this.iconSide.setter(piecelayout$iconside1);
+                PieceLayout.IconSide iconSide = this.vertical()
+                    ? (width2 > bounds[1] + bounds[3] / 2.0F ? PieceLayout.IconSide.RIGHT : PieceLayout.IconSide.LEFT)
+                    : (width > bounds[0] + bounds[2] / 2.0F ? PieceLayout.IconSide.RIGHT : PieceLayout.IconSide.LEFT);
+                if (this.iconSide.get() != iconSide) {
+                    this.iconSide.setter(iconSide);
                     return true;
                 } else {
                     return false;
                 }
             }
-        } else if (priv_pn(var1) && this.iconSide != null && (Boolean.FALSE.equals(var6) || this.headerSide == null)) {
+        } else if (isTextPart(text) && this.iconSide != null && (Boolean.FALSE.equals(var6) || this.headerSide == null)) {
             if (var6 == null) {
                 return false;
             } else {
-                float f = var2 - (var4[0] + var4[2] / 2.0F);
-                if (Math.abs(f) < var4[2] * 0.08F) {
+                float f = width - (bounds[0] + bounds[2] / 2.0F);
+                if (Math.abs(f) < bounds[2] * 0.08F) {
                     return false;
                 } else {
-                    PieceLayout.IconSide piecelayout$iconside = f > 0.0F ? PieceLayout.IconSide.LEFT : PieceLayout.IconSide.RIGHT;
-                    if (this.iconSide.get() != piecelayout$iconside) {
-                        this.iconSide.setter(piecelayout$iconside);
+                    PieceLayout.IconSide iconSide = f > 0.0F ? PieceLayout.IconSide.LEFT : PieceLayout.IconSide.RIGHT;
+                    if (this.iconSide.get() != iconSide) {
+                        this.iconSide.setter(iconSide);
                         return true;
                     } else {
                         return false;
@@ -109,10 +109,10 @@ public final class PieceLayout {
         }
     }
 
-    public int slot(int var1, int var2) {
-        int[] aint = this.columns(var2);
+    public int slot(int var1, int equipmentSlotCount) {
+        int[] aint = this.columns(equipmentSlotCount);
 
-        for (int i = 0; i < var2; i++) {
+        for (int i = 0; i < equipmentSlotCount; i++) {
             if (aint[i] == var1) {
                 return i;
             }
@@ -130,35 +130,35 @@ public final class PieceLayout {
         this.list2.clear();
     }
 
-    public void register(HudSetting<?> var1) {
-        this.settings.add(var1);
+    public void register(HudSetting<?> hudSetting) {
+        this.settings.add(hudSetting);
     }
 
     public PieceLayout.Missing separator() {
         return this.separator == null ? PieceLayout.Missing.NONE : this.separator.get();
     }
 
-    public void rows(List<String> var1) {
-        this.list = var1;
+    public void rows(List<String> list) {
+        this.list = list;
     }
 
-    public static int[] order(String var0, int var1) {
-        int[] aint = new int[var1];
-        boolean[] aboolean = new boolean[var1];
+    public static int[] order(String order, int equipmentSlotCount) {
+        int[] aint = new int[equipmentSlotCount];
+        boolean[] aboolean = new boolean[equipmentSlotCount];
         int i = 0;
 
-        for (String s : var0.split(",")) {
+        for (String s : order.split(",")) {
             String s1 = s.trim();
-            if (priv_fn(s1)) {
+            if (isShortNumber(s1)) {
                 int j = Integer.parseInt(s1);
-                if (j < var1 && !aboolean[j]) {
+                if (j < equipmentSlotCount && !aboolean[j]) {
                     aboolean[j] = true;
                     aint[i++] = j;
                 }
             }
         }
 
-        for (int k = 0; k < var1; k++) {
+        for (int k = 0; k < equipmentSlotCount; k++) {
             if (!aboolean[k]) {
                 aint[i++] = k;
             }
@@ -167,8 +167,8 @@ public final class PieceLayout {
         return aint;
     }
 
-    public int[] order(int var1) {
-        return order(this.order == null ? "" : this.order.get(), var1);
+    public int[] order(int equipmentSlotCount) {
+        return order(this.order == null ? "" : this.order.get(), equipmentSlotCount);
     }
 
     public static int[] visible(int[] var0, boolean[] var1) {
@@ -192,17 +192,17 @@ public final class PieceLayout {
         return aint;
     }
 
-    public void piece(HudContext var1, String var2, float var3, float var4, float var5, float var6) {
-        if (var1 != null && !(var5 <= 0.0F) && !(var6 <= 0.0F) && HudLayout.editing()) {
-            this.list2.add(new PieceLayout.NearestRow(var2, var1.toScreenX(var3), var1.toScreenY(var4), var1.toScreenW(var5), var1.toScreenH(var6)));
+    public void piece(HudContext hud, String name, float x, float y, float width, float height) {
+        if (hud != null && !(width <= 0.0F) && !(height <= 0.0F) && HudLayout.editing()) {
+            this.list2.add(new PieceLayout.NearestRow(name, hud.toScreenX(x), hud.toScreenY(y), hud.toScreenW(width), hud.toScreenH(height)));
         }
     }
 
-    public boolean move(int var1, int var2, int var3) {
+    public boolean move(int var1, int var2, int equipmentSlotCount) {
         if (this.order == null) {
             return false;
         } else {
-            String s = moved(this.order.get(), var1, var2, var3);
+            String s = moved(this.order.get(), var1, var2, equipmentSlotCount);
             if (s == null) {
                 return false;
             } else {
@@ -220,15 +220,15 @@ public final class PieceLayout {
         return this.merged != null && this.merged.isOn();
     }
 
-    public int[] columns(int var1) {
-        String s = this.colOrder == null ? "" : this.colOrder.get();
-        if (!s.isEmpty()) {
-            return order(s, var1);
+    public int[] columns(int equipmentSlotCount) {
+        String colOrder = this.colOrder == null ? "" : this.colOrder.get();
+        if (!colOrder.isEmpty()) {
+            return order(colOrder, equipmentSlotCount);
         } else {
-            int[] aint = new int[var1];
+            int[] aint = new int[equipmentSlotCount];
 
-            for (int i = 0; i < var1; i++) {
-                aint[i] = this.swapped() ? var1 - 1 - i : i;
+            for (int i = 0; i < equipmentSlotCount; i++) {
+                aint[i] = this.swapped() ? equipmentSlotCount - 1 - i : i;
             }
 
             return aint;
@@ -239,10 +239,10 @@ public final class PieceLayout {
         if (this.headerSide == null) {
             return PieceLayout.HeaderSide.TOP;
         } else {
-            PieceLayout.HeaderSide piecelayout$headerside = this.headerSide.get();
-            return piecelayout$headerside == PieceLayout.HeaderSide.BOTTOM && this.headerSide.getDefaultValue() != PieceLayout.HeaderSide.BOTTOM
+            PieceLayout.HeaderSide headerSide = this.headerSide.get();
+            return headerSide == PieceLayout.HeaderSide.BOTTOM && this.headerSide.getDefaultValue() != PieceLayout.HeaderSide.BOTTOM
                 ? PieceLayout.HeaderSide.TOP
-                : piecelayout$headerside;
+                : headerSide;
         }
     }
 
@@ -254,10 +254,10 @@ public final class PieceLayout {
         return this.orient != null && this.orient.get() == PieceLayout.Orient.VERTICAL;
     }
 
-    private static boolean priv_fn(String var0) {
-        if (!var0.isEmpty() && var0.length() <= 3) {
-            for (int i = 0; i < var0.length(); i++) {
-                if (var0.charAt(i) < '0' || var0.charAt(i) > '9') {
+    private static boolean isShortNumber(String text) {
+        if (!text.isEmpty() && text.length() <= 3) {
+            for (int i = 0; i < text.length(); i++) {
+                if (text.charAt(i) < '0' || text.charAt(i) > '9') {
                     return false;
                 }
             }
@@ -268,12 +268,12 @@ public final class PieceLayout {
         }
     }
 
-    public static String moved(String var0, int var1, int var2, int var3) {
-        if (var3 > 1 && var1 >= 0 && var1 < var3) {
-            int[] aint = order(var0, var3);
+    public static String moved(String order, int var1, int var2, int equipmentSlotCount) {
+        if (equipmentSlotCount > 1 && var1 >= 0 && var1 < equipmentSlotCount) {
+            int[] aint = order(order, equipmentSlotCount);
             int i = -1;
 
-            for (int j = 0; j < var3; j++) {
+            for (int j = 0; j < equipmentSlotCount; j++) {
                 if (aint[j] == var1) {
                     i = j;
                     break;
@@ -281,20 +281,20 @@ public final class PieceLayout {
             }
 
             int l = i + var2;
-            if (i >= 0 && l >= 0 && l < var3) {
+            if (i >= 0 && l >= 0 && l < equipmentSlotCount) {
                 aint[i] = aint[l];
                 aint[l] = var1;
-                StringBuilder stringbuilder = new StringBuilder();
+                StringBuilder builder = new StringBuilder();
 
-                for (int k = 0; k < var3; k++) {
+                for (int k = 0; k < equipmentSlotCount; k++) {
                     if (k > 0) {
-                        stringbuilder.append(',');
+                        builder.append(',');
                     }
 
-                    stringbuilder.append(aint[k]);
+                    builder.append(aint[k]);
                 }
 
-                return stringbuilder.toString();
+                return builder.toString();
             } else {
                 return null;
             }
@@ -303,30 +303,30 @@ public final class PieceLayout {
         }
     }
 
-    public List<String> rowOrder(List<String> var1) {
-        PieceLayout.Sort piecelayout$sort = this.sort == null ? PieceLayout.Sort.CUSTOM : this.sort.get();
-        if (piecelayout$sort != PieceLayout.Sort.CUSTOM) {
-            ArrayList arraylist1 = new ArrayList<>(var1);
-            arraylist1.sort(piecelayout$sort == PieceLayout.Sort.A_Z ? String.CASE_INSENSITIVE_ORDER : String.CASE_INSENSITIVE_ORDER.reversed());
-            return arraylist1;
+    public List<String> rowOrder(List<String> list) {
+        PieceLayout.Sort sort = this.sort == null ? PieceLayout.Sort.CUSTOM : this.sort.get();
+        if (sort != PieceLayout.Sort.CUSTOM) {
+            ArrayList list2 = new ArrayList<>(list);
+            list2.sort(sort == PieceLayout.Sort.A_Z ? String.CASE_INSENSITIVE_ORDER : String.CASE_INSENSITIVE_ORDER.reversed());
+            return list2;
         } else if (this.rowOrder != null && !this.rowOrder.get().isEmpty()) {
-            ArrayList arraylist = new ArrayList(var1.size());
+            ArrayList list2 = new ArrayList(list.size());
 
             for (String s : this.rowOrder.get().split("\\|")) {
-                if (var1.contains(s) && !arraylist.contains(s)) {
-                    arraylist.add(s);
+                if (list.contains(s) && !list2.contains(s)) {
+                    list2.add(s);
                 }
             }
 
-            for (String s1 : var1) {
-                if (!arraylist.contains(s1)) {
-                    arraylist.add(s1);
+            for (String s1 : list) {
+                if (!list2.contains(s1)) {
+                    list2.add(s1);
                 }
             }
 
-            return arraylist;
+            return list2;
         } else {
-            return var1;
+            return list;
         }
     }
 
@@ -334,52 +334,52 @@ public final class PieceLayout {
         if (this.rowMerged()) {
             return true;
         } else {
-            String s = this.rowJoins == null ? "" : this.rowJoins.get();
-            return var1 >= 0 && var1 < s.length() && s.charAt(var1) == '1';
+            String rowJoins = this.rowJoins == null ? "" : this.rowJoins.get();
+            return var1 >= 0 && var1 < rowJoins.length() && rowJoins.charAt(var1) == '1';
         }
     }
 
-    public boolean joinedLeft(int var1, int var2) {
-        int i = this.slot(var1, var2);
+    public boolean joinedLeft(int var1, int equipmentSlotCount) {
+        int i = this.slot(var1, equipmentSlotCount);
         return i > 0 && this.gapJoined(i - 1);
     }
 
-    public PieceLayout.Readout readout(PieceLayout.Readout var1) {
-        return this.readout == null ? var1 : this.readout.get();
+    public PieceLayout.Readout readout(PieceLayout.Readout ring) {
+        return this.readout == null ? ring : this.readout.get();
     }
 
     public void gaps(int var1) {
         this.intValue = Math.max(1, var1);
     }
 
-    private static boolean priv_pn(String var0) {
-        return "title".equals(var0) || "body".equals(var0);
+    private static boolean isTextPart(String text) {
+        return "title".equals(text) || "body".equals(text);
     }
 
-    private boolean priv_ln(String var1, float var2) {
+    private boolean moveRow(String text, float width) {
         if (this.rowOrder != null && (this.sort == null || this.sort.get() == PieceLayout.Sort.CUSTOM)) {
-            List<String> listx = this.rowOrder(this.list);
-            if (!listx.contains(var1)) {
+            List<String> list = this.rowOrder(this.list);
+            if (!list.contains(text)) {
                 return false;
             } else {
-                ArrayList arraylist = new ArrayList(listx.size());
+                ArrayList list2 = new ArrayList(list.size());
                 int i = 0;
 
-                for (String s : listx) {
-                    if (!s.equals(var1)) {
-                        arraylist.add(s);
-                        PieceLayout.NearestRow piecelayout$nearestrow = this.priv_aan(s);
-                        if (piecelayout$nearestrow != null && piecelayout$nearestrow.y() + piecelayout$nearestrow.h() / 2.0F < var2) {
-                            i = arraylist.size();
+                for (String s : list) {
+                    if (!s.equals(text)) {
+                        list2.add(s);
+                        PieceLayout.NearestRow nearestRow = this.rowPiece(s);
+                        if (nearestRow != null && nearestRow.y() + nearestRow.h() / 2.0F < width) {
+                            i = list2.size();
                         }
                     }
                 }
 
-                arraylist.add(Math.min(i, arraylist.size()), var1);
-                if (arraylist.equals(listx)) {
+                list2.add(Math.min(i, list2.size()), text);
+                if (list2.equals(list)) {
                     return false;
                 } else {
-                    this.rowOrder.setter(String.join("|", arraylist));
+                    this.rowOrder.setter(String.join("|", list2));
                     return true;
                 }
             }
@@ -388,27 +388,27 @@ public final class PieceLayout {
         }
     }
 
-    private boolean priv_wn(float var1, float[] var2) {
+    private boolean moveHeaderSide(float width, float[] bounds) {
         if (this.headerSide != null && this.headerSide.get() != PieceLayout.HeaderSide.HIDDEN) {
-            float f = var2[1] + var2[3] / 2.0F;
-            float f1 = var2[3] * 0.08F;
-            PieceLayout.HeaderSide piecelayout$headerside;
-            if (var1 < f - f1) {
-                piecelayout$headerside = PieceLayout.HeaderSide.TOP;
+            float f = bounds[1] + bounds[3] / 2.0F;
+            float f1 = bounds[3] * 0.08F;
+            PieceLayout.HeaderSide top;
+            if (width < f - f1) {
+                top = PieceLayout.HeaderSide.TOP;
             } else {
-                if (!(var1 > f + f1)) {
+                if (!(width > f + f1)) {
                     return false;
                 }
 
-                piecelayout$headerside = PieceLayout.HeaderSide.BOTTOM;
+                top = PieceLayout.HeaderSide.BOTTOM;
             }
 
-            if (piecelayout$headerside == PieceLayout.HeaderSide.BOTTOM && this.headerSide.getDefaultValue() != PieceLayout.HeaderSide.BOTTOM) {
+            if (top == PieceLayout.HeaderSide.BOTTOM && this.headerSide.getDefaultValue() != PieceLayout.HeaderSide.BOTTOM) {
                 return false;
-            } else if (this.headerSide() == piecelayout$headerside) {
+            } else if (this.headerSide() == top) {
                 return false;
             } else {
-                this.headerSide.setter(piecelayout$headerside);
+                this.headerSide.setter(top);
                 return true;
             }
         } else {
@@ -428,117 +428,117 @@ public final class PieceLayout {
         return this.rowMerged() || this.rowJoins != null && this.rowJoins.get().indexOf(49) >= 0;
     }
 
-    private boolean priv_ao(int var1, float var2, float var3) {
-        int[] aint = this.order(this.intValue2);
-        ArrayList<Integer> arraylist = new ArrayList<>();
-        float f = Float.MAX_VALUE;
+    private boolean moveItem(int var1, float width, float width2) {
+        int[] aint = this.order(this.equipmentSlotCount);
+        ArrayList<Integer> list = new ArrayList<>();
+        float maxValue = Float.MAX_VALUE;
         float f1 = -Float.MAX_VALUE;
-        float f2 = Float.MAX_VALUE;
+        float maxValue2 = Float.MAX_VALUE;
         float f3 = -Float.MAX_VALUE;
 
         for (int i : aint) {
-            PieceLayout.NearestRow piecelayout$nearestrow = this.priv_bbn(i);
-            if (piecelayout$nearestrow != null) {
-                float f4 = piecelayout$nearestrow.x() + piecelayout$nearestrow.w() / 2.0F;
-                float f5 = piecelayout$nearestrow.y() + piecelayout$nearestrow.h() / 2.0F;
-                f = Math.min(f, f4);
+            PieceLayout.NearestRow nearestRow = this.itemPiece(i);
+            if (nearestRow != null) {
+                float f4 = nearestRow.x() + nearestRow.w() / 2.0F;
+                float f5 = nearestRow.y() + nearestRow.h() / 2.0F;
+                maxValue = Math.min(maxValue, f4);
                 f1 = Math.max(f1, f4);
-                f2 = Math.min(f2, f5);
+                maxValue2 = Math.min(maxValue2, f5);
                 f3 = Math.max(f3, f5);
                 if (i != var1) {
-                    arraylist.add(i);
+                    list.add(i);
                 }
             }
         }
 
-        if (arraylist.isEmpty()) {
+        if (list.isEmpty()) {
             return false;
         } else {
-            boolean flag = f1 - f >= f3 - f2;
+            boolean flag = f1 - maxValue >= f3 - maxValue2;
             int j = 0;
 
-            for (int k : arraylist) {
-                PieceLayout.NearestRow piecelayout$nearestrow1 = this.priv_bbn(k);
+            for (int k : list) {
+                PieceLayout.NearestRow nearestRow = this.itemPiece(k);
                 float f6 = flag
-                    ? piecelayout$nearestrow1.x() + piecelayout$nearestrow1.w() / 2.0F
-                    : piecelayout$nearestrow1.y() + piecelayout$nearestrow1.h() / 2.0F;
-                if (f6 < (flag ? var2 : var3)) {
+                    ? nearestRow.x() + nearestRow.w() / 2.0F
+                    : nearestRow.y() + nearestRow.h() / 2.0F;
+                if (f6 < (flag ? width : width2)) {
                     j++;
                 }
             }
 
-            ArrayList<Integer> arraylist1 = new ArrayList<>(aint.length);
+            ArrayList<Integer> list2 = new ArrayList<>(aint.length);
 
             for (int i1 : aint) {
                 if (i1 != var1) {
-                    arraylist1.add(i1);
+                    list2.add(i1);
                 }
             }
 
-            int l = j < arraylist.size() ? arraylist1.indexOf(arraylist.get(j)) : arraylist1.indexOf(arraylist.get(arraylist.size() - 1)) + 1;
-            arraylist1.add(l, var1);
+            int l = j < list.size() ? list2.indexOf(list.get(j)) : list2.indexOf(list.get(list.size() - 1)) + 1;
+            list2.add(l, var1);
             boolean flag1 = false;
-            StringBuilder stringbuilder = new StringBuilder();
+            StringBuilder builder = new StringBuilder();
 
-            for (int j1 = 0; j1 < arraylist1.size(); j1++) {
-                flag1 |= arraylist1.get(j1) != aint[j1];
+            for (int j1 = 0; j1 < list2.size(); j1++) {
+                flag1 |= list2.get(j1) != aint[j1];
                 if (j1 > 0) {
-                    stringbuilder.append(',');
+                    builder.append(',');
                 }
 
-                stringbuilder.append(arraylist1.get(j1));
+                builder.append(list2.get(j1));
             }
 
             if (!flag1) {
                 return false;
             } else {
-                this.order.setter(stringbuilder.toString());
+                this.order.setter(builder.toString());
                 return true;
             }
         }
     }
 
-    private int priv_nn(float var1) {
-        return this.priv_mn(var1).size();
+    private int columnCountAt(float width) {
+        return this.columnsNear(width).size();
     }
 
-    private PieceLayout.NearestRow priv_aan(String var1) {
-        String s = "row" + var1;
+    private PieceLayout.NearestRow rowPiece(String text) {
+        String s = "row" + text;
 
-        for (PieceLayout.NearestRow piecelayout$nearestrow : this.pieces) {
-            if (piecelayout$nearestrow.key().equals(s)) {
-                return piecelayout$nearestrow;
+        for (PieceLayout.NearestRow piece : this.pieces) {
+            if (piece.key().equals(s)) {
+                return piece;
             }
         }
 
         return null;
     }
 
-    private List<PieceLayout.NearestRow> priv_mn(float var1) {
-        PieceLayout.NearestRow piecelayout$nearestrow = null;
+    private List<PieceLayout.NearestRow> columnsNear(float width) {
+        PieceLayout.NearestRow piece = null;
 
-        for (PieceLayout.NearestRow piecelayout$nearestrow1 : this.pieces) {
-            if (piecelayout$nearestrow1.key().startsWith("col")
+        for (PieceLayout.NearestRow piece2 : this.pieces) {
+            if (piece2.key().startsWith("col")
                 && (
-                    piecelayout$nearestrow == null
-                        || Math.abs(var1 - (piecelayout$nearestrow1.y() + piecelayout$nearestrow1.h() / 2.0F))
-                            < Math.abs(var1 - (piecelayout$nearestrow.y() + piecelayout$nearestrow.h() / 2.0F))
+                    piece == null
+                        || Math.abs(width - (piece2.y() + piece2.h() / 2.0F))
+                            < Math.abs(width - (piece.y() + piece.h() / 2.0F))
                 )) {
-                piecelayout$nearestrow = piecelayout$nearestrow1;
+                piece = piece2;
             }
         }
 
-        ArrayList arraylist = new ArrayList();
-        if (piecelayout$nearestrow == null) {
-            return arraylist;
+        ArrayList list = new ArrayList();
+        if (piece == null) {
+            return list;
         } else {
-            for (PieceLayout.NearestRow piecelayout$nearestrow2 : this.pieces) {
-                if (piecelayout$nearestrow2.key().startsWith("col") && Math.abs(piecelayout$nearestrow2.y() - piecelayout$nearestrow.y()) < 0.5F) {
-                    arraylist.add(piecelayout$nearestrow2);
+            for (PieceLayout.NearestRow piece2 : this.pieces) {
+                if (piece2.key().startsWith("col") && Math.abs(piece2.y() - piece.y()) < 0.5F) {
+                    list.add(piece2);
                 }
             }
 
-            return arraylist;
+            return list;
         }
     }
 
@@ -558,56 +558,56 @@ public final class PieceLayout {
         }
     }
 
-    private boolean priv_yn(int var1, float var2, float var3) {
-        List<PieceLayout.NearestRow> listx = this.priv_mn(var3);
-        int i = listx.size();
-        int[] aint = this.columns(i);
+    private boolean moveColumn(int var1, float width, float width2) {
+        List<PieceLayout.NearestRow> list = this.columnsNear(width2);
+        int equipmentSlotCount = list.size();
+        int[] aint = this.columns(equipmentSlotCount);
         int j = 0;
 
-        for (PieceLayout.NearestRow piecelayout$nearestrow : listx) {
-            if (!piecelayout$nearestrow.key().equals("col" + var1) && piecelayout$nearestrow.x() + piecelayout$nearestrow.w() / 2.0F < var2) {
+        for (PieceLayout.NearestRow nearestRow : list) {
+            if (!nearestRow.key().equals("col" + var1) && nearestRow.x() + nearestRow.w() / 2.0F < width) {
                 j++;
             }
         }
 
-        ArrayList<Integer> arraylist = new ArrayList<>(i);
+        ArrayList<Integer> list2 = new ArrayList<>(equipmentSlotCount);
 
         for (int k : aint) {
             if (k != var1) {
-                arraylist.add(k);
+                list2.add(k);
             }
         }
 
-        arraylist.add(Math.min(j, arraylist.size()), var1);
+        list2.add(Math.min(j, list2.size()), var1);
         boolean flag = false;
         boolean flag1 = true;
-        StringBuilder stringbuilder = new StringBuilder();
+        StringBuilder builder = new StringBuilder();
 
-        for (int l = 0; l < i; l++) {
-            flag |= arraylist.get(l) != aint[l];
-            flag1 &= arraylist.get(l) == i - 1 - l;
+        for (int l = 0; l < equipmentSlotCount; l++) {
+            flag |= list2.get(l) != aint[l];
+            flag1 &= list2.get(l) == equipmentSlotCount - 1 - l;
             if (l > 0) {
-                stringbuilder.append(',');
+                builder.append(',');
             }
 
-            stringbuilder.append(arraylist.get(l));
+            builder.append(list2.get(l));
         }
 
         if (!flag) {
             return false;
         } else {
-            this.colOrder.setter(stringbuilder.toString());
+            this.colOrder.setter(builder.toString());
             this.swapped.setter(Boolean.valueOf(flag1));
             return true;
         }
     }
 
-    private PieceLayout.NearestRow priv_bbn(int var1) {
+    private PieceLayout.NearestRow itemPiece(int var1) {
         String s = "item" + var1;
 
-        for (PieceLayout.NearestRow piecelayout$nearestrow : this.pieces) {
-            if (piecelayout$nearestrow.key().equals(s)) {
-                return piecelayout$nearestrow;
+        for (PieceLayout.NearestRow piece : this.pieces) {
+            if (piece.key().equals(s)) {
+                return piece;
             }
         }
 
@@ -618,21 +618,21 @@ public final class PieceLayout {
         return this.settings;
     }
 
-    public PieceLayout.NearestRow pieceAt(double var1, double var3, boolean var5) {
-        PieceLayout.NearestRow piecelayout$nearestrow = null;
+    public PieceLayout.NearestRow pieceAt(double width, double width2, boolean var5) {
+        PieceLayout.NearestRow piece = null;
 
-        for (PieceLayout.NearestRow piecelayout$nearestrow1 : this.pieces) {
-            if (piecelayout$nearestrow1.separator() == var5
-                && piecelayout$nearestrow1.hit(var1, var3)
+        for (PieceLayout.NearestRow piece2 : this.pieces) {
+            if (piece2.separator() == var5
+                && piece2.hit(width, width2)
                 && (
-                    piecelayout$nearestrow == null
-                        || piecelayout$nearestrow1.w() * piecelayout$nearestrow1.h() < piecelayout$nearestrow.w() * piecelayout$nearestrow.h()
+                    piece == null
+                        || piece2.w() * piece2.h() < piece.w() * piece.h()
                 )) {
-                piecelayout$nearestrow = piecelayout$nearestrow1;
+                piece = piece2;
             }
         }
 
-        return piecelayout$nearestrow;
+        return piece;
     }
 
     public boolean splitAll() {
@@ -650,14 +650,14 @@ public final class PieceLayout {
     public boolean toggleGap(int var1) {
         if (this.rowMerged != null && this.rowJoins != null) {
             int i = Math.max(this.intValue, var1 + 1);
-            StringBuilder stringbuilder = new StringBuilder();
+            StringBuilder builder = new StringBuilder();
 
             for (int j = 0; j < i; j++) {
-                stringbuilder.append((char)(this.gapJoined(j) != (j == var1) ? '1' : '0'));
+                builder.append((char)(this.gapJoined(j) != (j == var1) ? '1' : '0'));
             }
 
-            boolean flag = stringbuilder.indexOf("0") < 0;
-            this.rowJoins.setter(flag ? "" : stringbuilder.toString());
+            boolean flag = builder.indexOf("0") < 0;
+            this.rowJoins.setter(flag ? "" : builder.toString());
             this.rowMerged.setter(Boolean.valueOf(flag));
             return true;
         } else {
@@ -669,49 +669,49 @@ public final class PieceLayout {
         this.liftedRow = null;
     }
 
-    public PieceLayout.NearestRow rowAt(double var1, double var3) {
-        for (PieceLayout.NearestRow piecelayout$nearestrow : this.pieces) {
-            if (piecelayout$nearestrow.key().startsWith("row") && piecelayout$nearestrow.hit(var1, var3)) {
-                return piecelayout$nearestrow;
+    public PieceLayout.NearestRow rowAt(double width, double width2) {
+        for (PieceLayout.NearestRow piece : this.pieces) {
+            if (piece.key().startsWith("row") && piece.hit(width, width2)) {
+                return piece;
             }
         }
 
         return null;
     }
 
-    public boolean draggable(String var1) {
-        if (var1.startsWith("row")) {
+    public boolean draggable(String text) {
+        if (text.startsWith("row")) {
             return this.rowOrder != null;
-        } else if (var1.startsWith("item")) {
+        } else if (text.startsWith("item")) {
             return this.order != null || this.headerSide != null;
-        } else if ("header".equals(var1)) {
+        } else if ("header".equals(text)) {
             return this.headerSide != null;
-        } else if (var1.startsWith("col")) {
+        } else if (text.startsWith("col")) {
             return this.swapped != null;
         } else {
-            return "icon".equals(var1) ? this.iconSide != null : this.iconSide != null && priv_pn(var1);
+            return "icon".equals(text) ? this.iconSide != null : this.iconSide != null && isTextPart(text);
         }
     }
 
-    public PieceLayout.NearestRow nearestRow(double var1) {
-        PieceLayout.NearestRow piecelayout$nearestrow = null;
-        double d0 = Double.MAX_VALUE;
+    public PieceLayout.NearestRow nearestRow(double width) {
+        PieceLayout.NearestRow piece = null;
+        double maxValue = Double.MAX_VALUE;
 
-        for (PieceLayout.NearestRow piecelayout$nearestrow1 : this.pieces) {
-            if (piecelayout$nearestrow1.key().startsWith("row")) {
-                double d1 = Math.abs(var1 - (double)(piecelayout$nearestrow1.y() + piecelayout$nearestrow1.h() / 2.0F));
-                if (d1 < d0) {
-                    d0 = d1;
-                    piecelayout$nearestrow = piecelayout$nearestrow1;
+        for (PieceLayout.NearestRow piece2 : this.pieces) {
+            if (piece2.key().startsWith("row")) {
+                double maxValue2 = Math.abs(width - (double)(piece2.y() + piece2.h() / 2.0F));
+                if (maxValue2 < maxValue) {
+                    maxValue = maxValue2;
+                    piece = piece2;
                 }
             }
         }
 
-        return piecelayout$nearestrow;
+        return piece;
     }
 
-    public void liftRow(String var1) {
-        this.liftedRow = var1;
+    public void liftRow(String liftedRow) {
+        this.liftedRow = liftedRow;
     }
 
     public boolean headerMerged() {
@@ -734,9 +734,9 @@ public final class PieceLayout {
         return this.textSeparated != null && this.textSeparated.isOn();
     }
 
-    public boolean joinedRight(int var1, int var2) {
-        int i = this.slot(var1, var2);
-        return i < var2 - 1 && this.gapJoined(i);
+    public boolean joinedRight(int var1, int equipmentSlotCount) {
+        int i = this.slot(var1, equipmentSlotCount);
+        return i < equipmentSlotCount - 1 && this.gapJoined(i);
     }
 
     public boolean headerHidden() {
@@ -793,9 +793,9 @@ public final class PieceLayout {
         if (this.headerJoin == null) {
             return this.toggleMerged();
         } else {
-            boolean flag = this.headerMerged();
-            this.headerJoin.setter(flag ? PieceLayout.HeaderJoin.SEPARATE : PieceLayout.HeaderJoin.CHIP);
-            if (flag && this.merged != null) {
+            boolean headerMerged = this.headerMerged();
+            this.headerJoin.setter(headerMerged ? PieceLayout.HeaderJoin.SEPARATE : PieceLayout.HeaderJoin.CHIP);
+            if (headerMerged && this.merged != null) {
                 this.merged.setter(Boolean.valueOf(false));
             }
 
@@ -803,18 +803,18 @@ public final class PieceLayout {
         }
     }
 
-    public void onSettingChanged(HudSetting<?> var1) {
-        if (var1 == this.rowMerged && this.rowJoins != null) {
+    public void onSettingChanged(HudSetting<?> hudSetting) {
+        if (hudSetting == this.rowMerged && this.rowJoins != null) {
             this.rowJoins.setter("");
         }
 
-        if (var1 == this.swapped && this.colOrder != null) {
+        if (hudSetting == this.swapped && this.colOrder != null) {
             this.colOrder.setter("");
         }
 
-        if (var1 == this.merged && this.headerJoin != null) {
+        if (hudSetting == this.merged && this.headerJoin != null) {
             this.headerJoin.setter(this.merged.isOn() ? PieceLayout.HeaderJoin.FUSED : PieceLayout.HeaderJoin.CHIP);
-        } else if (var1 == this.headerJoin && this.merged != null) {
+        } else if (hudSetting == this.headerJoin && this.merged != null) {
             this.merged.setter(Boolean.valueOf(this.headerFused()));
         }
     }
@@ -864,8 +864,8 @@ public final class PieceLayout {
             return this.key.startsWith("sep");
         }
 
-        public boolean hit(double var1, double var3) {
-            return var1 >= (double)this.x && var1 <= (double)(this.x + this.w) && var3 >= (double)this.y && var3 <= (double)(this.y + this.h);
+        public boolean hit(double width, double width2) {
+            return width >= (double)this.x && width <= (double)(this.x + this.w) && width2 >= (double)this.y && width2 <= (double)(this.y + this.h);
         }
     }
 
@@ -882,22 +882,22 @@ public final class PieceLayout {
         private final PieceLayout pieceLayout = new PieceLayout();
 
         public PieceLayout.Pieces mergeHeader() {
-            this.pieceLayout.headerJoin = this.priv_kn(new HudModeSetting<>("header_join", PieceLayout.HeaderJoin.CHIP));
+            this.pieceLayout.headerJoin = this.registerPiece(new HudModeSetting<>("header_join", PieceLayout.HeaderJoin.CHIP));
             return this;
         }
 
-        public Pieces(HudElement var1) {
-            this.hudElement = var1;
+        public Pieces(HudElement hudElement) {
+            this.hudElement = hudElement;
         }
 
         public PieceLayout.Pieces merge() {
-            this.pieceLayout.merged = this.priv_kn(new HudBooleanSetting("merged", false));
+            this.pieceLayout.merged = this.registerPiece(new HudBooleanSetting("merged", false));
             return this;
         }
 
-        public PieceLayout.Pieces merge(PieceLayout.Missing var1) {
+        public PieceLayout.Pieces merge(PieceLayout.Missing none) {
             this.merge();
-            this.pieceLayout.separator = this.priv_kn(new HudModeSetting<>("separator", var1));
+            this.pieceLayout.separator = this.registerPiece(new HudModeSetting<>("separator", none));
             this.pieceLayout.separator.visibleWhen(this.pieceLayout::anyJoined);
             return this;
         }
@@ -908,7 +908,7 @@ public final class PieceLayout {
         }
 
         public PieceLayout.Pieces swap() {
-            this.pieceLayout.swapped = this.priv_kn(new HudBooleanSetting("swapped", false));
+            this.pieceLayout.swapped = this.registerPiece(new HudBooleanSetting("swapped", false));
             this.pieceLayout.colOrder = new HudTextSetting("col_order", "", 32);
             this.pieceLayout.colOrder.visibleWhen(() -> false);
             this.hudElement.addPiece(this.pieceLayout.colOrder);
@@ -922,28 +922,28 @@ public final class PieceLayout {
             return this;
         }
 
-        public PieceLayout.Pieces header(PieceLayout.HeaderSide var1) {
-            this.pieceLayout.headerSide = this.priv_kn(new HudModeSetting<>("header_side", var1));
+        public PieceLayout.Pieces header(PieceLayout.HeaderSide top) {
+            this.pieceLayout.headerSide = this.registerPiece(new HudModeSetting<>("header_side", top));
             return this;
         }
 
         public PieceLayout.Pieces missing() {
-            this.pieceLayout.missing = this.priv_kn(new HudModeSetting<>("missing", PieceLayout.Separator.BAR));
+            this.pieceLayout.missing = this.registerPiece(new HudModeSetting<>("missing", PieceLayout.Separator.BAR));
             return this;
         }
 
-        public PieceLayout.Pieces icon(PieceLayout.IconSide var1) {
-            this.pieceLayout.iconSide = this.priv_kn(new HudModeSetting<>("icon_side", var1));
+        public PieceLayout.Pieces icon(PieceLayout.IconSide left) {
+            this.pieceLayout.iconSide = this.registerPiece(new HudModeSetting<>("icon_side", left));
             return this;
         }
 
         public PieceLayout.Pieces orient() {
-            this.pieceLayout.orient = this.priv_kn(new HudModeSetting<>("orient", PieceLayout.Orient.HORIZONTAL));
+            this.pieceLayout.orient = this.registerPiece(new HudModeSetting<>("orient", PieceLayout.Orient.HORIZONTAL));
             return this;
         }
 
-        public PieceLayout.Pieces readout(PieceLayout.Readout var1) {
-            this.pieceLayout.readout = this.priv_kn(new HudModeSetting<>("readout", var1));
+        public PieceLayout.Pieces readout(PieceLayout.Readout ring) {
+            this.pieceLayout.readout = this.registerPiece(new HudModeSetting<>("readout", ring));
             return this;
         }
 
@@ -951,7 +951,7 @@ public final class PieceLayout {
             this.pieceLayout.rowOrder = new HudTextSetting("row_order", "", 512);
             this.pieceLayout.rowOrder.visibleWhen(() -> false);
             this.hudElement.addPiece(this.pieceLayout.rowOrder);
-            this.pieceLayout.sort = this.priv_kn(new HudModeSetting<>("sort", PieceLayout.Sort.CUSTOM));
+            this.pieceLayout.sort = this.registerPiece(new HudModeSetting<>("sort", PieceLayout.Sort.CUSTOM));
             return this;
         }
 
@@ -965,11 +965,11 @@ public final class PieceLayout {
         }
 
         public PieceLayout.Pieces separateText() {
-            this.pieceLayout.textSeparated = this.priv_kn(new HudBooleanSetting("separate_text", false));
+            this.pieceLayout.textSeparated = this.registerPiece(new HudBooleanSetting("separate_text", false));
             return this;
         }
 
-        private <S extends HudSetting<?>> S priv_kn(S var1) {
+        private <S extends HudSetting<?>> S registerPiece(S var1) {
             var1.translatedAs("zelesta.hud.layout");
             this.hudElement.addPiece(var1);
             this.pieceLayout.register(var1);
@@ -977,7 +977,7 @@ public final class PieceLayout {
         }
 
         public PieceLayout.Pieces mergeRow() {
-            this.pieceLayout.rowMerged = this.priv_kn(new HudBooleanSetting("row_merged", false));
+            this.pieceLayout.rowMerged = this.registerPiece(new HudBooleanSetting("row_merged", false));
             this.pieceLayout.rowJoins = new HudTextSetting("row_joins", "", 16);
             this.pieceLayout.rowJoins.visibleWhen(() -> false);
             this.hudElement.addPiece(this.pieceLayout.rowJoins);

@@ -33,10 +33,10 @@ public abstract class AbstractWidgetMixin {
         remap = false,
         require = 0
     )
-    private void zelesta$drawGlassRect(DrawContext var1, int var2, int var3, int var4, int var5, int var6, CallbackInfo var7) {
-        if (var4 - var2 >= 12 && var5 - var3 >= 12 && GlassWidgets.enabled()) {
-            GlassWidgets.panel(var1, (float)var2, (float)var3, (float)(var4 - var2), (float)(var5 - var3), this.hovered ? 1.0F : 0.0F, true);
-            var7.cancel();
+    private void zelesta$drawGlassRect(DrawContext context, int x, int y, int var4, int var5, int var6, CallbackInfo ci) {
+        if (var4 - x >= 12 && var5 - y >= 12 && GlassWidgets.enabled()) {
+            GlassWidgets.panel(context, (float)x, (float)y, (float)(var4 - x), (float)(var5 - y), this.hovered ? 1.0F : 0.0F, true);
+            ci.cancel();
         }
     }
 }

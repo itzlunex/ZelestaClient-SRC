@@ -28,16 +28,16 @@ public class ImmediateMixin {
         )},
         require = 1
     )
-    private boolean zelesta$sortOnlyWhenOrderMatters(boolean var1, RenderLayer var2, BufferBuilder var3) {
+    private boolean zelesta$sortOnlyWhenOrderMatters(boolean var1, RenderLayer renderLayer, BufferBuilder bufferBuilder) {
         if (!var1) {
             return false;
         } else {
-            RenderPipeline renderpipeline = var2.getRenderPipeline();
-            BlendFunction blendfunction = (BlendFunction)renderpipeline.getBlendFunction().orElse(null);
-            return blendfunction == null
-                || renderpipeline.isWriteDepth()
-                || blendfunction.destColor() != DestFactor.ONE
-                || blendfunction.destAlpha() != DestFactor.ONE;
+            RenderPipeline renderPipeline = renderLayer.getRenderPipeline();
+            BlendFunction blendFunction = (BlendFunction)renderPipeline.getBlendFunction().orElse(null);
+            return blendFunction == null
+                || renderPipeline.isWriteDepth()
+                || blendFunction.destColor() != DestFactor.ONE
+                || blendFunction.destAlpha() != DestFactor.ONE;
         }
     }
 
@@ -46,10 +46,10 @@ public class ImmediateMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$handPattern(RenderLayer var1, CallbackInfoReturnable<VertexConsumer> var2) {
-        VertexConsumer vertexconsumer = ShaderEspModelRenderer.substitute((VertexConsumerProvider)(Object)this, var1);
-        if (vertexconsumer != null) {
-            var2.setReturnValue(vertexconsumer);
+    private void zelesta$handPattern(RenderLayer renderLayer, CallbackInfoReturnable<VertexConsumer> cir) {
+        VertexConsumer consumer = ShaderEspModelRenderer.substitute((VertexConsumerProvider)(Object)this, renderLayer);
+        if (consumer != null) {
+            cir.setReturnValue(consumer);
         }
     }
 }

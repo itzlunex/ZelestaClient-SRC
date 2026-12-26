@@ -30,8 +30,8 @@ public final class DiscordIpc implements Closeable {
     private final DiscordIpc.Callback_do callbackDo;
     private JsonObject user;
 
-    private DiscordIpc(DiscordIpc.Callback_do var1) {
-        this.callbackDo = var1;
+    private DiscordIpc(DiscordIpc.Callback_do callback) {
+        this.callbackDo = callback;
     }
 
     @Override
@@ -39,63 +39,63 @@ public final class DiscordIpc implements Closeable {
         this.callbackDo.close();
     }
 
-    public static DiscordIpc open(String var0) throws IOException {
-        IOException ioexception = new IOException("Discord is not running");
+    public static DiscordIpc open(String clientId) throws IOException {
+        IOException ioException = new IOException("Discord is not running");
 
         for (int i = 0; i < 10; i++) {
-            DiscordIpc.Callback_do discordipc$callback_do;
+            DiscordIpc.Callback_do callback;
             try {
-                discordipc$callback_do = priv_src(i);
-            } catch (IOException var8) {
+                callback = openPipe(i);
+            } catch (IOException ioException2) {
                 continue;
             }
 
-            DiscordIpc discordipc = new DiscordIpc(discordipc$callback_do);
+            DiscordIpc discordIpc = new DiscordIpc(callback);
 
             try {
-                JsonObject jsonobject = new JsonObject();
-                jsonobject.addProperty("v", 1);
-                jsonobject.addProperty("client_id", var0);
-                discordipc.priv_rrc(0, jsonobject);
-                JsonObject jsonobject1 = discordipc.priv_zrc();
-                discordipc.priv_qrc(jsonobject1);
-                if (jsonobject1.has("data") && jsonobject1.get("data").isJsonObject() && jsonobject1.getAsJsonObject("data").has("user")) {
-                    discordipc.user = jsonobject1.getAsJsonObject("data").getAsJsonObject("user");
+                JsonObject json = new JsonObject();
+                json.addProperty("v", 1);
+                json.addProperty("client_id", clientId);
+                discordIpc.writeFrame(0, json);
+                JsonObject frame = discordIpc.readFrame();
+                discordIpc.checkError(frame);
+                if (frame.has("data") && frame.get("data").isJsonObject() && frame.getAsJsonObject("data").has("user")) {
+                    discordIpc.user = frame.getAsJsonObject("data").getAsJsonObject("user");
                 }
 
-                return discordipc;
-            } catch (IOException | RuntimeException var7) {
-                ioexception = var7 instanceof IOException ioexception1 ? ioexception1 : new IOException("Malformed Discord handshake", var7);
-                discordipc.close();
+                return discordIpc;
+            } catch (IOException | RuntimeException exception) {
+                ioException = exception instanceof IOException ioException2 ? ioException2 : new IOException("Malformed Discord handshake", exception);
+                discordIpc.close();
             }
         }
 
-        throw ioexception;
+        throw ioException;
     }
 
     public JsonObject user() {
         return this.user;
     }
 
-    public void setActivity(JsonObject var1) throws IOException {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("pid", ProcessHandle.current().pid());
-        jsonobject.add("activity", var1);
-        JsonObject jsonobject1 = new JsonObject();
-        jsonobject1.addProperty("cmd", "SET_ACTIVITY");
-        jsonobject1.addProperty("nonce", UUID.randomUUID().toString());
-        jsonobject1.add("args", jsonobject);
-        this.priv_rrc(1, jsonobject1);
-        this.priv_qrc(this.priv_zrc());
+    public void setActivity(JsonObject activity) throws IOException {
+        JsonObject args = new JsonObject();
+        args.addProperty("pid", ProcessHandle.current().pid());
+        args.add("activity", activity);
+        JsonObject json = new JsonObject();
+        json.addProperty("cmd", "SET_ACTIVITY");
+        json.addProperty("nonce", UUID.randomUUID().toString());
+        json.add("args", args);
+        this.writeFrame(1, json);
+        this.checkError(this.readFrame());
     }
 
-    private JsonObject priv_zrc() throws IOException {
+    private JsonObject readFrame() throws IOException {
         while (true) {
             byte[] abyte = new byte[8];
             this.callbackDo.readFully(abyte);
-            ByteBuffer bytebuffer = ByteBuffer.wrap(abyte).order(ByteOrder.LITTLE_ENDIAN);
-            int i = bytebuffer.getInt();
-            int j = bytebuffer.getInt();
+            ByteBuffer buffer = ByteBuffer.wrap(abyte).order(ByteOrder.LITTLE_ENDIAN);
+            int i = buffer.getInt();
+            int j = buffer.getInt();
             if (j < 0 || j > 65528) {
                 throw new IOException("Invalid Discord frame length: " + j);
             }
@@ -103,27 +103,27 @@ public final class DiscordIpc implements Closeable {
             byte[] abyte1 = new byte[j];
             this.callbackDo.readFully(abyte1);
 
-            JsonObject jsonobject;
+            JsonObject json;
             try {
-                jsonobject = JsonParser.parseString(new String(abyte1, StandardCharsets.UTF_8)).getAsJsonObject();
-            } catch (RuntimeException var8) {
-                throw new IOException("Malformed Discord frame payload", var8);
+                json = JsonParser.parseString(new String(abyte1, StandardCharsets.UTF_8)).getAsJsonObject();
+            } catch (RuntimeException runtimeException) {
+                throw new IOException("Malformed Discord frame payload", runtimeException);
             }
 
             switch (i) {
                 case 2:
-                    String s = String.valueOf(jsonobject);
+                    String s = String.valueOf(json);
                     throw new IOException("Discord closed the connection: " + s);
                 case 3:
-                    this.priv_rrc(4, jsonobject);
+                    this.writeFrame(4, json);
                     break;
                 default:
-                    return jsonobject;
+                    return json;
             }
         }
     }
 
-    private static DiscordIpc.Callback_do priv_src(int var0) throws IOException {
+    private static DiscordIpc.Callback_do openPipe(int var0) throws IOException {
         String s = "discord-ipc-" + var0;
         if (System.getProperty("os.name", "").startsWith("Windows")) {
             return new DiscordIpc.Data_gr(new RandomAccessFile("\\\\.\\pipe\\" + s, "rw"));
@@ -139,21 +139,21 @@ public final class DiscordIpc implements Closeable {
         }
     }
 
-    private void priv_qrc(JsonObject var1) throws IOException {
-        if (var1.has("evt") && var1.get("evt").isJsonPrimitive() && "ERROR".equals(var1.get("evt").getAsString())) {
-            String s = String.valueOf(var1.get("data"));
+    private void checkError(JsonObject frame) throws IOException {
+        if (frame.has("evt") && frame.get("evt").isJsonPrimitive() && "ERROR".equals(frame.get("evt").getAsString())) {
+            String s = String.valueOf(frame.get("data"));
             throw new IOException("Discord refused: " + s);
         }
     }
 
-    private void priv_rrc(int var1, JsonObject var2) throws IOException {
-        byte[] abyte = var2.toString().getBytes(StandardCharsets.UTF_8);
-        if (abyte.length > 65528) {
+    private void writeFrame(int var1, JsonObject json) throws IOException {
+        byte[] bytes = json.toString().getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > 65528) {
             throw new IOException("Discord frame exceeds payload limit");
         } else {
-            ByteBuffer bytebuffer = ByteBuffer.allocate(8 + abyte.length).order(ByteOrder.LITTLE_ENDIAN);
-            bytebuffer.putInt(var1).putInt(abyte.length).put(abyte);
-            this.callbackDo.write(bytebuffer.array());
+            ByteBuffer buffer = ByteBuffer.allocate(8 + bytes.length).order(ByteOrder.LITTLE_ENDIAN);
+            buffer.putInt(var1).putInt(bytes.length).put(bytes);
+            this.callbackDo.write(buffer.array());
         }
     }
 
@@ -168,10 +168,10 @@ public final class DiscordIpc implements Closeable {
     private static record Data_fd(SocketChannel channel) implements DiscordIpc.Callback_do {
         @Override
         public void write(byte[] var1) throws IOException {
-            ByteBuffer bytebuffer = ByteBuffer.wrap(var1);
+            ByteBuffer buffer = ByteBuffer.wrap(var1);
 
-            while (bytebuffer.hasRemaining()) {
-                this.channel.write(bytebuffer);
+            while (buffer.hasRemaining()) {
+                this.channel.write(buffer);
             }
         }
 
@@ -180,25 +180,25 @@ public final class DiscordIpc implements Closeable {
             this.channel.close();
         }
 
-        public static DiscordIpc.Data_fd open(Path var0) throws IOException {
-            SocketChannel socketchannel = SocketChannel.open(StandardProtocolFamily.UNIX);
+        public static DiscordIpc.Data_fd open(Path path) throws IOException {
+            SocketChannel channel = SocketChannel.open(StandardProtocolFamily.UNIX);
 
             try {
-                socketchannel.connect(UnixDomainSocketAddress.of(var0));
-            } catch (IOException var3) {
-                socketchannel.close();
-                throw var3;
+                channel.connect(UnixDomainSocketAddress.of(path));
+            } catch (IOException ioException) {
+                channel.close();
+                throw ioException;
             }
 
-            return new DiscordIpc.Data_fd(socketchannel);
+            return new DiscordIpc.Data_fd(channel);
         }
 
         @Override
         public void readFully(byte[] var1) throws IOException {
-            ByteBuffer bytebuffer = ByteBuffer.wrap(var1);
+            ByteBuffer buffer = ByteBuffer.wrap(var1);
 
-            while (bytebuffer.hasRemaining()) {
-                if (this.channel.read(bytebuffer) < 0) {
+            while (buffer.hasRemaining()) {
+                if (this.channel.read(buffer) < 0) {
                     throw new EOFException("Discord pipe closed");
                 }
             }

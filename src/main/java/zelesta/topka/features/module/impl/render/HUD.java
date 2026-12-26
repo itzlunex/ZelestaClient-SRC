@@ -31,100 +31,100 @@ public class HUD extends Module {
     private final ModeSetting style = new ModeSetting(this, "Style", "Classic", "Tint Glass").alias("Liquid Glass", "Tint Glass");
     private String text;
     private final BooleanSetting hudGlint = new BooleanSetting(this, "HUD Glint", true);
-    private Boolean booleanValue;
+    private Boolean rawValue;
     private final HeaderSetting elements = new HeaderSetting(this, "Elements");
-    private final Map<BooleanSetting, String> map = new LinkedHashMap<>();
-    private final Map<BooleanSetting, Boolean> map2 = new LinkedHashMap<>();
+    private final Map<BooleanSetting, String> map28 = new LinkedHashMap<>();
+    private final Map<BooleanSetting, Boolean> map29 = new LinkedHashMap<>();
 
     public HUD() {
-        this.priv_zez("Watermark", "watermark");
-        this.priv_zez("Hotbar", "hotbar");
-        this.priv_zez("Keybinds", "keybinds");
-        this.priv_zez("Target HUD", "target_hud");
-        this.priv_zez("Potions", "potions");
-        this.priv_zez("Cooldowns", "cooldowns");
-        this.priv_zez("Armor", "armor");
-        this.priv_zez("Inventory", "inventory");
-        this.priv_zez("Coordinates", "coordinates");
-        this.priv_zez("Speed", "speed");
-        this.priv_zez("Music", "music");
-        this.priv_zez("Lyrics", "lyrics");
-        this.priv_zez("Notifications", "notifications");
-        this.priv_zez("Staff list", "staff");
-        this.priv_zez("Scoreboard", "scoreboard");
+        this.addElement("Watermark", "watermark");
+        this.addElement("Hotbar", "hotbar");
+        this.addElement("Keybinds", "keybinds");
+        this.addElement("Target HUD", "target_hud");
+        this.addElement("Potions", "potions");
+        this.addElement("Cooldowns", "cooldowns");
+        this.addElement("Armor", "armor");
+        this.addElement("Inventory", "inventory");
+        this.addElement("Coordinates", "coordinates");
+        this.addElement("Speed", "speed");
+        this.addElement("Music", "music");
+        this.addElement("Lyrics", "lyrics");
+        this.addElement("Notifications", "notifications");
+        this.addElement("Staff list", "staff");
+        this.addElement("Scoreboard", "scoreboard");
     }
 
     public static HUD get() {
         return Modules.get(HUD.class);
     }
 
-    private void priv_zez(String var1, String var2) {
-        this.map.put(new BooleanSetting(this, var1, true), var2);
+    private void addElement(String name, String text) {
+        this.map28.put(new BooleanSetting(this, name, true), text);
     }
 
-    private static HudSettingsModule.Style priv_eez(String var0) {
-        return "Tint Glass".equals(var0) ? HudSettingsModule.Style.LIQUID_GLASS : HudSettingsModule.Style.CLASSIC;
+    private static HudSettingsModule.Style toStyle(String style) {
+        return "Tint Glass".equals(style) ? HudSettingsModule.Style.LIQUID_GLASS : HudSettingsModule.Style.CLASSIC;
     }
 
-    private void priv_iez() {
+    private void syncGlint() {
         if (HudModules.hud() != null) {
-            boolean flag = HudModules.hud().glint();
-            if (this.booleanValue == null) {
-                this.hudGlint.set(flag);
-            } else if (this.hudGlint.rawValue() != this.booleanValue) {
+            boolean glint = HudModules.hud().glint();
+            if (this.rawValue == null) {
+                this.hudGlint.set(glint);
+            } else if (this.hudGlint.rawValue() != this.rawValue) {
                 HudModules.hud().setGlint(this.hudGlint.rawValue());
-            } else if (flag != this.booleanValue) {
-                this.hudGlint.set(flag);
+            } else if (glint != this.rawValue) {
+                this.hudGlint.set(glint);
             }
 
-            this.booleanValue = this.hudGlint.rawValue();
+            this.rawValue = this.hudGlint.rawValue();
         }
     }
 
-    private void priv_sez() {
-        HudSettingsModule hudsettingsmodule = HudModules.hud();
-        if (hudsettingsmodule != null) {
-            String s = priv_xez(hudsettingsmodule.style());
+    private void syncStyle() {
+        HudSettingsModule hud = HudModules.hud();
+        if (hud != null) {
+            String red = styleName(hud.style());
             if (this.text == null) {
-                this.style.set(s);
+                this.style.set(red);
             } else if (!this.style.getValue().equals(this.text)) {
-                hudsettingsmodule.setStyle(priv_eez(this.style.getValue()));
-            } else if (!s.equals(this.text)) {
-                this.style.set(s);
+                hud.setStyle(toStyle(this.style.getValue()));
+            } else if (!red.equals(this.text)) {
+                this.style.set(red);
             }
 
             this.text = this.style.getValue();
         }
     }
 
-    private static String priv_xez(HudSettingsModule.Style var0) {
-        return var0 == HudSettingsModule.Style.LIQUID_GLASS ? "Tint Glass" : "Classic";
+    private static String styleName(HudSettingsModule.Style style) {
+        return style == HudSettingsModule.Style.LIQUID_GLASS ? "Tint Glass" : "Classic";
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        this.priv_sez();
-        this.priv_iez();
+    public void onTick(TickEvent tickEvent) {
+        this.syncStyle();
+        this.syncGlint();
 
-        for (Entry entry : this.map.entrySet()) {
-            this.priv_uez((BooleanSetting)entry.getKey(), (String)entry.getValue());
+        for (Entry entry : this.map28.entrySet()) {
+            this.syncElement((BooleanSetting)entry.getKey(), (String)entry.getValue());
         }
     }
 
-    private void priv_uez(BooleanSetting var1, String var2) {
-        HudModule hudmodule = HudModules.byId(var2);
-        if (hudmodule != null) {
-            boolean flag = var1.rawValue();
-            Boolean obool = this.map2.get(var1);
+    private void syncElement(BooleanSetting booleanSetting, String text) {
+        HudModule hudModule = HudModules.byId(text);
+        if (hudModule != null) {
+            boolean rawValue = booleanSetting.rawValue();
+            Boolean obool = this.map29.get(booleanSetting);
             if (obool == null) {
-                var1.set(hudmodule.isEnabled());
-            } else if (flag != obool) {
-                hudmodule.setState(flag);
-            } else if (hudmodule.isEnabled() != obool) {
-                var1.set(hudmodule.isEnabled());
+                booleanSetting.set(hudModule.isEnabled());
+            } else if (rawValue != obool) {
+                hudModule.setState(rawValue);
+            } else if (hudModule.isEnabled() != obool) {
+                booleanSetting.set(hudModule.isEnabled());
             }
 
-            this.map2.put(var1, var1.rawValue());
+            this.map29.put(booleanSetting, booleanSetting.rawValue());
         }
     }
 }

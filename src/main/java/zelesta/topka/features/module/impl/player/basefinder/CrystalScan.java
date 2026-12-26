@@ -24,7 +24,7 @@ public final class CrystalScan {
     private boolean flag;
 
     public void put(int var1, int var2, int var3, byte var4) {
-        int i = priv_sgu(var1, var2, var3);
+        int i = indexOf(var1, var2, var3);
         this.fields[i] = var4;
         if (var4 == 3) {
             this.list.add(i);
@@ -45,16 +45,16 @@ public final class CrystalScan {
                 int k = 0;
 
                 for (int l : INT_VALUES) {
-                    if (this.priv_igu(j, l, 1) == 4) {
+                    if (this.fieldAt(j, l, 1) == 4) {
                         k++;
                     }
 
-                    if (this.priv_igu(j, l, -1) == 4) {
+                    if (this.fieldAt(j, l, -1) == 4) {
                         k++;
                     }
                 }
 
-                if (k == 0 && this.priv_egu(j)) {
+                if (k == 0 && this.isNearAnchor(j)) {
                     if (++i >= 3) {
                         return CrystalScan.Damage.DEBRIS;
                     }
@@ -67,12 +67,12 @@ public final class CrystalScan {
                 boolean flagx = false;
 
                 for (int i1 : INT_VALUES) {
-                    if (this.priv_ugu(k2, i1)) {
+                    if (this.isSurfaceStep(k2, i1)) {
                         return CrystalScan.Damage.MISSING_STORAGE;
                     }
 
                     for (int j1 = 1; j1 <= 2; j1++) {
-                        if (this.priv_igu(k2, i1, j1) == 3 || this.priv_igu(k2, i1, -j1) == 3) {
+                        if (this.fieldAt(k2, i1, j1) == 3 || this.fieldAt(k2, i1, -j1) == 3) {
                             flagx = true;
                         }
                     }
@@ -88,7 +88,7 @@ public final class CrystalScan {
                 for (int l2 = -12; l2 <= 12; l2++) {
                     for (int i3 = -22; i3 <= 22; i3++) {
                         for (int j3 = -22; j3 <= 22; j3++) {
-                            int k3 = priv_sgu(j3, l2, i3);
+                            int k3 = indexOf(j3, l2, i3);
                             if (this.fields[k3] == 1) {
                                 boolean flag1 = Math.abs(j3) <= 21 && Math.abs(i3) <= 21 && Math.abs(l2) <= 11;
 
@@ -98,8 +98,8 @@ public final class CrystalScan {
                                     int l1 = INT_VALUES[(l3 + 2) % 3];
                                     if (this.fields[k3 + i4] == 1
                                         && this.fields[k3 + k1] == 1
-                                        && (this.priv_ogu(k3, i4, k1, l1, 2) || flag1 && this.priv_ogu(k3, i4, k1, l1, 3))
-                                        && this.priv_egu(k3)) {
+                                        && (this.isEnclosed(k3, i4, k1, l1, 2) || flag1 && this.isEnclosed(k3, i4, k1, l1, 3))
+                                        && this.isNearAnchor(k3)) {
                                         return CrystalScan.Damage.BREACH;
                                     }
                                 }
@@ -115,40 +115,40 @@ public final class CrystalScan {
         }
     }
 
-    private boolean priv_vgu(int var1) {
+    private boolean isCrystalOrBudding(int var1) {
         return this.fields[var1] == 2 || this.fields[var1] == 4;
     }
 
     public void crystal(int var1, int var2, int var3, boolean var4) {
         if (Math.abs(var1) <= 24 && Math.abs(var3) <= 24 && Math.abs(var2) <= 14) {
-            int i = priv_sgu(var1, var2, var3);
-            if (this.priv_egu(i) && (!var4 || this.list2.stream().anyMatch(var1x -> priv_xgu(i, var1x, 3)))) {
+            int i = indexOf(var1, var2, var3);
+            if (this.isNearAnchor(i) && (!var4 || this.list2.stream().anyMatch(var1x -> isWithinReach(i, var1x, 3)))) {
                 this.flag = true;
             }
         }
     }
 
-    private byte priv_igu(int var1, int var2, int var3) {
+    private byte fieldAt(int var1, int var2, int var3) {
         int i = var1 + var2 * var3;
-        return i >= 0 && i < this.fields.length && priv_xgu(var1, i, Math.abs(var3)) ? this.fields[i] : 0;
+        return i >= 0 && i < this.fields.length && isWithinReach(var1, i, Math.abs(var3)) ? this.fields[i] : 0;
     }
 
-    private static boolean priv_xgu(int var0, int var1, int var2) {
+    private static boolean isWithinReach(int var0, int var1, int var2) {
         return Math.abs(var0 / 2401 - var1 / 2401) <= Math.min(6, var2)
             && Math.abs(var0 % 49 - var1 % 49) <= var2
             && Math.abs(var0 / 49 % 49 - var1 / 49 % 49) <= var2;
     }
 
-    private static int priv_sgu(int var0, int var1, int var2) {
+    private static int indexOf(int var0, int var1, int var2) {
         return (var1 + 14) * 2401 + (var2 + 24) * 49 + var0 + 24;
     }
 
-    private boolean priv_egu(int var1) {
-        if (priv_xgu(var1, priv_sgu(0, 0, 0), 9)) {
+    private boolean isNearAnchor(int var1) {
+        if (isWithinReach(var1, indexOf(0, 0, 0), 9)) {
             return true;
         } else {
             for (int i : this.list) {
-                if (priv_xgu(var1, i, 6)) {
+                if (isWithinReach(var1, i, 6)) {
                     return true;
                 }
             }
@@ -157,19 +157,19 @@ public final class CrystalScan {
         }
     }
 
-    private boolean priv_ugu(int var1, int var2) {
-        if (this.priv_igu(var1, var2, -1) == 3 && this.priv_igu(var1, var2, 1) == 1) {
-            int i = this.priv_igu(var1, var2, 2) == 1 ? 3 : 2;
-            return this.priv_igu(var1, var2, i) == 3
-                && this.priv_igu(var1, var2, i + 1) == 3
-                && (this.priv_igu(var1, var2, -2) == 3 || this.priv_igu(var1, var2, i + 2) == 3);
+    private boolean isSurfaceStep(int var1, int var2) {
+        if (this.fieldAt(var1, var2, -1) == 3 && this.fieldAt(var1, var2, 1) == 1) {
+            int i = this.fieldAt(var1, var2, 2) == 1 ? 3 : 2;
+            return this.fieldAt(var1, var2, i) == 3
+                && this.fieldAt(var1, var2, i + 1) == 3
+                && (this.fieldAt(var1, var2, -2) == 3 || this.fieldAt(var1, var2, i + 2) == 3);
         } else {
             return false;
         }
     }
 
-    private boolean priv_ogu(int var1, int var2, int var3, int var4, int var5) {
-        if (this.priv_vgu(var1 - var5 * var2) && this.priv_vgu(var1 + var5 * var2) && this.priv_vgu(var1 - var5 * var3) && this.priv_vgu(var1 + var5 * var3)) {
+    private boolean isEnclosed(int var1, int var2, int var3, int var4, int var5) {
+        if (this.isCrystalOrBudding(var1 - var5 * var2) && this.isCrystalOrBudding(var1 + var5 * var2) && this.isCrystalOrBudding(var1 - var5 * var3) && this.isCrystalOrBudding(var1 + var5 * var3)) {
             int i = 0;
             int j = 0;
             int k = 0;
@@ -187,7 +187,7 @@ public final class CrystalScan {
                         if (b0 == 1) {
                             i++;
                         }
-                    } else if (this.priv_vgu(k1)) {
+                    } else if (this.isCrystalOrBudding(k1)) {
                         j++;
                         if (this.fields[k1 + var4] == 1) {
                             k++;

@@ -41,21 +41,21 @@ import zelesta.topka.other.utils.player.KeyUtil;
 )
 @Environment(EnvType.CLIENT)
 public class InventoryMove extends Module {
-    private static final double DOUBLE_VALUE = 0.0656;
-    private static final double DOUBLE_VALUE_2 = 2.71875E-7;
+    private static final double DOUBLE_VALUE_72 = 0.0656;
+    private static final double DOUBLE_VALUE_73 = 2.71875E-7;
     public final ModeSetting mode = new ModeSetting(this, "Type", "Normal", "Legit", "FunTime", "Strict NCP", "Strict NCP 2", "Matrix NCP", "Disable Clicks");
     public final BooleanSetting rotateOnArrows = new BooleanSetting(this, "Rotate on arrows", true);
     public final BooleanSetting sneak = new BooleanSetting(this, "Sneak", false);
-    private final List<Packet<?>> list = new ArrayList<>();
-    private final Set<Packet<?>> set = new HashSet<>();
-    private final TimerUtil timerUtil = new TimerUtil();
-    private boolean flag = false;
-    private long longValue = 0L;
-    private int intValue = 0;
-    private boolean flag2 = false;
+    private final List<Packet<?>> list3 = new ArrayList<>();
+    private final Set<Packet<?>> set5 = new HashSet<>();
+    private final TimerUtil timerUtil4 = new TimerUtil();
+    private boolean flag60 = false;
+    private long longValue12 = 0L;
+    private int intValue50 = 0;
+    private boolean flag61 = false;
 
-    private void priv_hgr(boolean var1) {
-        KeyBinding[] akeybinding = new KeyBinding[]{
+    private void setMovementKeysPressed(boolean movementKeysPressed) {
+        KeyBinding[] keyBindings = new KeyBinding[]{
             mc.options.forwardKey,
             mc.options.backKey,
             mc.options.leftKey,
@@ -64,39 +64,39 @@ public class InventoryMove extends Module {
             mc.options.sprintKey
         };
 
-        for (KeyBinding keybinding : akeybinding) {
-            keybinding.setPressed(var1);
+        for (KeyBinding keyBinding : keyBindings) {
+            keyBinding.setPressed(movementKeysPressed);
         }
     }
 
-    private void priv_jgr(KeyBinding[] var1) {
-        for (KeyBinding keybinding : var1) {
-            keybinding.setPressed(KeyUtil.isDown(keybinding));
+    private void restoreKeys(KeyBinding[] keyBindings) {
+        for (KeyBinding sprintKey : keyBindings) {
+            sprintKey.setPressed(KeyUtil.isDown(sprintKey));
         }
     }
 
     @Subscribe
-    public void onClose(CloseEvent var1) {
+    public void onClose(CloseEvent closeEvent) {
         if (this.mode.is("FunTime")) {
             boolean flagx = mc.currentScreen instanceof InventoryScreen || mc.currentScreen instanceof GenericContainerScreen;
-            if (flagx && !this.list.isEmpty()) {
-                var1.cancel();
-                this.timerUtil.reset();
-                this.longValue = System.currentTimeMillis() + 60L;
-                this.flag = true;
+            if (flagx && !this.list3.isEmpty()) {
+                closeEvent.cancel();
+                this.timerUtil4.reset();
+                this.longValue12 = System.currentTimeMillis() + 60L;
+                this.flag60 = true;
             }
         }
     }
 
-    public boolean isScreenAllowed(Screen var1) {
-        if (var1 == null) {
+    public boolean isScreenAllowed(Screen currentScreen) {
+        if (currentScreen == null) {
             return false;
-        } else if (var1 instanceof ChatScreen) {
+        } else if (currentScreen instanceof ChatScreen) {
             return false;
-        } else if (var1 instanceof AbstractSignEditScreen) {
+        } else if (currentScreen instanceof AbstractSignEditScreen) {
             return false;
         } else {
-            return var1 instanceof BookEditScreen ? false : !(var1 instanceof ClickGuiScreen) || !ClickGuiScreen.searchActive;
+            return currentScreen instanceof BookEditScreen ? false : !(currentScreen instanceof ClickGuiScreen) || !ClickGuiScreen.searchActive;
         }
     }
 
@@ -107,19 +107,19 @@ public class InventoryMove extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!(var1.getPacket() instanceof CraftRequestC2SPacket) && var1.getPacket() instanceof ClickSlotC2SPacket clickslotc2spacket) {
-            if (this.set.contains(clickslotc2spacket)) {
-                this.set.remove(clickslotc2spacket);
-            } else if (var1.isSend()) {
+    public void onPacket(PacketEvent packetEvent) {
+        if (!(packetEvent.getPacket() instanceof CraftRequestC2SPacket) && packetEvent.getPacket() instanceof ClickSlotC2SPacket clickSlotC2SPacket) {
+            if (this.set5.contains(clickSlotC2SPacket)) {
+                this.set5.remove(clickSlotC2SPacket);
+            } else if (packetEvent.isSend()) {
                 if (mc.player != null && (this.isMoving() || mc.options.jumpKey.isPressed()) && !mc.player.isGliding()) {
                     if (this.mode.is("Disable Clicks")) {
-                        var1.cancel();
+                        packetEvent.cancel();
                         return;
                     }
 
                     if (this.mode.is("Strict NCP") || this.mode.is("Strict NCP 2")) {
-                        this.priv_cgr(this.mode.is("Strict NCP") ? 0.0656 : 2.71875E-7);
+                        this.boostDescent(this.mode.is("Strict NCP") ? 0.0656 : 2.71875E-7);
                     }
 
                     if (this.mode.is("Matrix NCP") && mc.player.networkHandler != null) {
@@ -129,14 +129,14 @@ public class InventoryMove extends Module {
                 }
 
                 if (this.mode.is("Legit")) {
-                    this.intValue = 2;
+                    this.intValue50 = 2;
                 }
 
                 if (this.mode.is("FunTime") && (this.isMoving() || mc.options.jumpKey.isPressed())) {
                     boolean flagx = mc.currentScreen instanceof InventoryScreen || mc.currentScreen instanceof GenericContainerScreen;
                     if (flagx) {
-                        this.list.add(clickslotc2spacket);
-                        var1.cancel();
+                        this.list3.add(clickSlotC2SPacket);
+                        packetEvent.cancel();
                     }
                 }
             }
@@ -144,37 +144,37 @@ public class InventoryMove extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.flag2 = false;
-        this.list.clear();
-        this.set.clear();
-        this.flag = false;
-        this.intValue = 0;
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.flag61 = false;
+        this.list3.clear();
+        this.set5.clear();
+        this.flag60 = false;
+        this.intValue50 = 0;
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null) {
-            if (this.flag2 && mc.player.networkHandler != null) {
-                this.flag2 = false;
+            if (this.flag61 && mc.player.networkHandler != null) {
+                this.flag61 = false;
                 mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_SPRINTING));
             }
 
-            if (this.flag && System.currentTimeMillis() >= this.longValue) {
-                this.flag = false;
+            if (this.flag60 && System.currentTimeMillis() >= this.longValue12) {
+                this.flag60 = false;
                 if (mc.getNetworkHandler() != null) {
-                    for (Packet packet : this.list) {
-                        this.set.add(packet);
+                    for (Packet packet : this.list3) {
+                        this.set5.add(packet);
                         mc.getNetworkHandler().getConnection().send(packet, null);
                     }
                 }
 
-                this.list.clear();
+                this.list3.clear();
                 if (mc.player != null) {
                     mc.execute(
                         () -> {
                             if (mc.player != null) {
-                                KeyBinding[] akeybindingx = new KeyBinding[]{
+                                KeyBinding[] keyBindings = new KeyBinding[]{
                                     mc.options.forwardKey,
                                     mc.options.backKey,
                                     mc.options.leftKey,
@@ -182,7 +182,7 @@ public class InventoryMove extends Module {
                                     mc.options.jumpKey,
                                     mc.options.sprintKey
                                 };
-                                this.priv_jgr(akeybindingx);
+                                this.restoreKeys(keyBindings);
                                 mc.player.closeHandledScreen();
                             }
                         }
@@ -190,11 +190,11 @@ public class InventoryMove extends Module {
                 }
             }
 
-            if (this.intValue > 0) {
-                this.intValue--;
-                this.priv_hgr(false);
+            if (this.intValue50 > 0) {
+                this.intValue50--;
+                this.setMovementKeysPressed(false);
             } else if (this.isScreenAllowed(mc.currentScreen)) {
-                KeyBinding[] akeybinding = new KeyBinding[]{
+                KeyBinding[] keyBindings = new KeyBinding[]{
                     mc.options.forwardKey,
                     mc.options.backKey,
                     mc.options.leftKey,
@@ -202,7 +202,7 @@ public class InventoryMove extends Module {
                     mc.options.jumpKey,
                     mc.options.sprintKey
                 };
-                this.priv_jgr(akeybinding);
+                this.restoreKeys(keyBindings);
                 if (this.sneak.getValue()) {
                     mc.options.sneakKey.setPressed(KeyUtil.isDown(mc.options.sneakKey));
                 }
@@ -237,18 +237,18 @@ public class InventoryMove extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag2 = false;
-        this.priv_hgr(false);
-        this.list.clear();
-        this.set.clear();
-        this.flag = false;
+        this.flag61 = false;
+        this.setMovementKeysPressed(false);
+        this.list3.clear();
+        this.set5.clear();
+        this.flag60 = false;
     }
 
-    private void priv_cgr(double var1) {
+    private void boostDescent(double var1) {
         if (mc.player.isOnGround() && mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(0.0, var1, 0.0))) {
             if (mc.player.isSprinting()) {
                 mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.STOP_SPRINTING));
-                this.flag2 = true;
+                this.flag61 = true;
             }
 
             mc.player

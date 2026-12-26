@@ -11,7 +11,7 @@ public final class NeuroNative {
     }
 
     public static int step(
-        int[] var0, float[] var1, float[][] var2, float[] var3, float[] var4, float[][] var5, float[][] var6, int var7, float[] var8, float[] var9
+        int[] var0, float[] inputs, float[][] var2, float[] var3, float[] var4, float[][] var5, float[][] var6, int count, float[] var8, float[] var9
     ) {
         throw new UnsatisfiedLinkError("Native neuro engine unavailable; using pure-Java NeuroGraph fallback");
     }

@@ -22,7 +22,7 @@ public final class CosmeticTicker {
     private final PatHandRenderer patHandRenderer = new PatHandRenderer();
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         MeleeController.resetAll();
         CosmeticsManager.capePhysics().reset();
         PatHandState.reset();
@@ -30,15 +30,15 @@ public final class CosmeticTicker {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
-        ClientPlayerEntity clientplayerentity = MinecraftClient.getInstance().player;
-        if (clientplayerentity != null) {
+    public void onUpdate(UpdateEvent updateEvent) {
+        ClientPlayerEntity player = MinecraftClient.getInstance().player;
+        if (player != null) {
             if (CosmeticsManager.equipped(CosmeticSlot.CAPES) != null) {
-                CosmeticsManager.capePhysics().tick(clientplayerentity, 1.0F);
+                CosmeticsManager.capePhysics().tick(player, 1.0F);
             } else {
                 Capes capes = Capes.get();
                 if (capes != null && capes.animatedCape() != null) {
-                    CosmeticsManager.capePhysics().tick(clientplayerentity, capes.weight());
+                    CosmeticsManager.capePhysics().tick(player, capes.weight());
                 }
             }
         }
@@ -57,21 +57,21 @@ public final class CosmeticTicker {
     }
 
     @Subscribe
-    public void onDisplay(OverlayDisplayEvent var1) {
+    public void onDisplay(OverlayDisplayEvent overlayDisplayEvent) {
         OmnitrixState.INSTANCE.renderLabel();
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        this.patHandRenderer.render(var1.getMatrixStack(), var1.getTickDelta());
+    public void onRender3D(RenderEvent renderEvent) {
+        this.patHandRenderer.render(renderEvent.getMatrixStack(), renderEvent.getTickDelta());
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
-        if (var1.getKey() == CosmeticsManager.inspectKey() && MeleeRenderer.handlesAnyHand()) {
+    public void onKey(KeyEvent keyEvent) {
+        if (keyEvent.getKey() == CosmeticsManager.inspectKey() && MeleeRenderer.handlesAnyHand()) {
             MeleeController.MAIN.onInspect();
         }
 
-        OmnitrixState.INSTANCE.onKey(var1.getKey());
+        OmnitrixState.INSTANCE.onKey(keyEvent.getKey());
     }
 }

@@ -13,5 +13,5 @@ public interface EmoteState {
 
     boolean isStampedPreview();
 
-    void stampEmote(Emote var1, float var2, float var3, boolean var4);
+    void stampEmote(Emote emote, float var2, float var3, boolean var4);
 }

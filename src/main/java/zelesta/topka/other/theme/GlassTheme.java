@@ -21,28 +21,28 @@ public final class GlassTheme {
         return ColorUtil.getColor(255, 0.1F);
     }
 
-    public static int getSeparatorColor(float var0) {
-        return ColorUtil.multAlpha(ThemeStorage.get().getActive().get(6), var0);
+    public static int getSeparatorColor(float factor) {
+        return ColorUtil.multAlpha(ThemeStorage.get().getActive().get(6), factor);
     }
 
-    public static int getOutlineColor(float var0) {
-        return ColorUtil.multAlpha(ThemeStorage.get().getActive().get(2), var0);
+    public static int getOutlineColor(float factor) {
+        return ColorUtil.multAlpha(ThemeStorage.get().getActive().get(2), factor);
     }
 
     public static int getOutlineColor() {
         return ThemeStorage.get().getActive().get(2);
     }
 
-    public static int getDarkTextColor(float var0) {
-        return ColorUtil.replAlpha(ThemeStorage.get().getActive().get(4), var0);
+    public static int getDarkTextColor(float alpha) {
+        return ColorUtil.replAlpha(ThemeStorage.get().getActive().get(4), alpha);
     }
 
     public static int getDarkTextColor() {
         return ColorUtil.getColor(175);
     }
 
-    public static int getTextColor(float var0) {
-        return ColorUtil.replAlpha(ThemeStorage.get().getActive().get(3), var0);
+    public static int getTextColor(float alpha) {
+        return ColorUtil.replAlpha(ThemeStorage.get().getActive().get(3), alpha);
     }
 
     public static int getTextColor() {
@@ -53,16 +53,16 @@ public final class GlassTheme {
         return ThemeStorage.get().getActive().get(7);
     }
 
-    public static int getLightBackgroundColor(float var0) {
-        return ColorUtil.multAlpha(ThemeStorage.get().getActive().get(7), var0);
+    public static int getLightBackgroundColor(float factor) {
+        return ColorUtil.multAlpha(ThemeStorage.get().getActive().get(7), factor);
     }
 
     public static int getVisualColor() {
         return ColorUtil.client();
     }
 
-    public static int getBackgroundColor(float var0) {
-        return ColorUtil.replAlpha(ThemeStorage.get().getActive().get(1), var0);
+    public static int getBackgroundColor(float alpha) {
+        return ColorUtil.replAlpha(ThemeStorage.get().getActive().get(1), alpha);
     }
 
     public static int getBackgroundColor() {
@@ -73,8 +73,8 @@ public final class GlassTheme {
         return ThemeColors.currentAccent();
     }
 
-    public static int getHudColor(float var0) {
-        return ColorUtil.replAlpha(ThemeColors.currentAccent(), var0);
+    public static int getHudColor(float alpha) {
+        return ColorUtil.replAlpha(ThemeColors.currentAccent(), alpha);
     }
 
     public static float getOpacity() {

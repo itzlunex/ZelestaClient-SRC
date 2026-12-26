@@ -17,8 +17,8 @@ import zelesta.topka.other.screen.GlassWidgets;
 @Environment(EnvType.CLIENT)
 @Mixin({TextFieldWidget.class})
 public abstract class TextFieldWidgetMixin extends ClickableWidget {
-    protected TextFieldWidgetMixin(int var1, int var2, int var3, int var4, Text var5) {
-        super(var1, var2, var3, var4, var5);
+    protected TextFieldWidgetMixin(int var1, int var2, int var3, int var4, Text text) {
+        super(var1, var2, var3, var4, text);
     }
 
     @WrapOperation(
@@ -29,11 +29,11 @@ public abstract class TextFieldWidgetMixin extends ClickableWidget {
             target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIII)V"
         )}
     )
-    private void zelesta$drawGlassField(DrawContext var1, RenderPipeline var2, Identifier var3, int var4, int var5, int var6, int var7, Operation<Void> var8) {
+    private void zelesta$drawGlassField(DrawContext context, RenderPipeline renderPipeline, Identifier id, int x, int y, int width, int height, Operation<Void> operation) {
         if (!GlassWidgets.enabled()) {
-            var8.call(new Object[]{var1, var2, var3, var4, var5, var6, var7});
+            operation.call(new Object[]{context, renderPipeline, id, x, y, width, height});
         } else {
-            GlassWidgets.panel(var1, (float)var4, (float)var5, (float)var6, (float)var7, this.isFocused() ? 1.0F : 0.0F, this.active, this.alpha);
+            GlassWidgets.panel(context, (float)x, (float)y, (float)width, (float)height, this.isFocused() ? 1.0F : 0.0F, this.active, this.alpha);
         }
     }
 }

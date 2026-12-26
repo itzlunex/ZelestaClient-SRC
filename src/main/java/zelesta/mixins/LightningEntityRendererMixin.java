@@ -22,9 +22,9 @@ public class LightningEntityRendererMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$hideVanillaBolt(LightningEntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
+    private void zelesta$hideVanillaBolt(LightningEntityRenderState lightningEntityRenderState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
         if (StormEffects.hidesVanilla()) {
-            var5.cancel();
+            ci.cancel();
         }
     }
 }

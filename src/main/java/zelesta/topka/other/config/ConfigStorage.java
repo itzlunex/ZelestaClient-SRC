@@ -38,16 +38,16 @@ import zelesta.hud.module.setting.HudSetting;
 public final class ConfigStorage {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Gson GSON_2 = new GsonBuilder().disableHtmlEscaping().create();
-    private static final Path PATH = ConfigPaths.HUD;
-    private static final Path PATH_2 = PATH.resolve("config.json");
-    private static final Path PATH_3 = PATH.resolve("profiles");
+    private static final Path HUD = ConfigPaths.HUD;
+    private static final Path PARAM0 = HUD.resolve("config.json");
+    private static final Path PATH_3 = HUD.resolve("profiles");
     private static final long LONG_VALUE = 1000L;
     private static final int INT_VALUE = 1;
     private static final int INT_VALUE_2 = 1048576;
     private static boolean flag;
-    private static long longValue = -1L;
-    private static final ExecutorService EXECUTOR_SERVICE = Executors.newSingleThreadExecutor(var0 -> {
-        Thread thread = new Thread(var0, "zelesta-hud-config-writer");
+    private static long lastTime = -1L;
+    private static final ExecutorService EXECUTOR_SERVICE = Executors.newSingleThreadExecutor(action -> {
+        Thread thread = new Thread(action, "zelesta-hud-config-writer");
         thread.setDaemon(true);
         return thread;
     });
@@ -56,20 +56,20 @@ public final class ConfigStorage {
     }
 
     public static void load() {
-        if (!Files.exists(PATH_2)) {
+        if (!Files.exists(PARAM0)) {
             apply(new JsonObject());
             save();
             ZelestaHud.LOGGER.info("[zelesta] config created with defaults");
         } else {
             try {
-                apply(priv_hb(PATH_2));
+                apply(readJson(PARAM0));
                 ZelestaHud.LOGGER.info("[zelesta] config loaded");
-            } catch (IOException | RuntimeException var3) {
-                ZelestaHud.LOGGER.error("[zelesta] config is broken, using defaults", var3);
+            } catch (IOException | RuntimeException exception) {
+                ZelestaHud.LOGGER.error("[zelesta] config is broken, using defaults", exception);
 
                 try {
-                    Files.copy(PATH_2, PATH.resolve("config.broken.json"), StandardCopyOption.REPLACE_EXISTING);
-                } catch (IOException var2) {
+                    Files.copy(PARAM0, HUD.resolve("config.broken.json"), StandardCopyOption.REPLACE_EXISTING);
+                } catch (IOException ioException) {
                 }
 
                 apply(new JsonObject());
@@ -83,7 +83,7 @@ public final class ConfigStorage {
         boolean flagx;
         try {
             flagx = EXECUTOR_SERVICE.awaitTermination(3L, TimeUnit.SECONDS);
-        } catch (InterruptedException var3) {
+        } catch (InterruptedException interruptedException) {
             Thread.currentThread().interrupt();
             return;
         }
@@ -91,7 +91,7 @@ public final class ConfigStorage {
         if (!flagx) {
             try {
                 ZelestaHud.LOGGER.warn("[zelesta] HUD config writer did not flush before shutdown");
-            } catch (Exception var2) {
+            } catch (Exception exception) {
                 Thread.currentThread().interrupt();
             }
         }
@@ -101,10 +101,10 @@ public final class ConfigStorage {
         flag = true;
 
         try {
-            JsonObject jsonobject = priv_jb(param0, "modules");
+            JsonObject param2 = objectOrNull(param0, "modules");
 
-            for (HudModule hudmodule : HudModules.all()) {
-                applyModule(hudmodule, priv_jb(jsonobject, hudmodule.id()));
+            for (HudModule hudModule : HudModules.all()) {
+                applyModule(hudModule, objectOrNull(param2, hudModule.id()));
             }
 
             HudModules.onConfigLoaded();
@@ -114,9 +114,9 @@ public final class ConfigStorage {
     }
 
     public static void save() {
-        longValue = -1L;
+        lastTime = -1L;
         if (ZelestaHud.uiTest() == null) {
-            priv_kb(PATH_2, asString());
+            saveAsync(PARAM0, asString());
             if (Client.get() != null && Client.get().configManager() != null) {
                 Client.get().configManager().autoSave();
             }
@@ -124,275 +124,275 @@ public final class ConfigStorage {
     }
 
     public static void tick() {
-        if (longValue >= 0L && System.currentTimeMillis() - longValue >= 1000L) {
+        if (lastTime >= 0L && System.currentTimeMillis() - lastTime >= 1000L) {
             save();
         }
     }
 
-    public static JsonObject moduleToJson(HudModule var0) {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("enabled", var0.isEnabled());
-        if (var0.isFavorite()) {
-            jsonobject.addProperty("favorite", true);
+    public static JsonObject moduleToJson(HudModule hudModule) {
+        JsonObject json = new JsonObject();
+        json.addProperty("enabled", hudModule.isEnabled());
+        if (hudModule.isFavorite()) {
+            json.addProperty("favorite", true);
         }
 
-        jsonobject.add("key", var0.key().toJson());
-        JsonObject jsonobject1 = new JsonObject();
+        json.add("key", hudModule.key().toJson());
+        JsonObject settings = new JsonObject();
 
-        for (HudSetting hudsetting : var0.settings()) {
-            jsonobject1.add(hudsetting.id(), hudsetting.toJson());
+        for (HudSetting setting : hudModule.settings()) {
+            settings.add(setting.id(), setting.toJson());
         }
 
-        jsonobject.add("settings", jsonobject1);
-        if (var0 instanceof HudElement hudelement) {
-            jsonobject.addProperty("custom_position", hudelement.isCustomPosition());
-            jsonobject.addProperty("anchor", hudelement.anchor().name());
-            jsonobject.addProperty("x", hudelement.x());
-            jsonobject.addProperty("y", hudelement.y());
-            jsonobject.addProperty("scale", hudelement.scaleFactor());
+        json.add("settings", settings);
+        if (hudModule instanceof HudElement hudElement) {
+            json.addProperty("custom_position", hudElement.isCustomPosition());
+            json.addProperty("anchor", hudElement.anchor().name());
+            json.addProperty("x", hudElement.x());
+            json.addProperty("y", hudElement.y());
+            json.addProperty("scale", hudElement.scaleFactor());
         }
 
-        return jsonobject;
+        return json;
     }
 
-    public static boolean loadProfile(String var0) {
-        Path path = PATH_3.resolve(priv_qb(var0));
-        if (!Files.exists(path)) {
+    public static boolean loadProfile(String text) {
+        Path param0 = PATH_3.resolve(toFileName(text));
+        if (!Files.exists(param0)) {
             return false;
         } else {
-            Path path1 = path;
+            Path param2 = param0;
 
             try {
-                apply(priv_hb(path1));
+                apply(readJson(param2));
                 HudModules.onConfigLoaded();
                 save();
                 return true;
-            } catch (IOException | RuntimeException var4) {
-                ZelestaHud.LOGGER.error("[zelesta] cannot load profile {}", var0, var4);
+            } catch (IOException | RuntimeException exception) {
+                ZelestaHud.LOGGER.error("[zelesta] cannot load profile {}", text, exception);
                 return false;
             }
         }
     }
 
-    public static boolean deleteProfile(String var0) {
+    public static boolean deleteProfile(String text) {
         try {
-            return Files.deleteIfExists(PATH_3.resolve(priv_qb(var0)));
-        } catch (IOException var2) {
+            return Files.deleteIfExists(PATH_3.resolve(toFileName(text)));
+        } catch (IOException ioException) {
             return false;
         }
     }
 
-    public static void applyModule(HudModule var0, JsonObject var1) {
-        JsonElement jsonelement = var1.get("enabled");
+    public static void applyModule(HudModule hudModule, JsonObject param0) {
+        JsonElement enabled = param0.get("enabled");
         boolean flagx;
-        if (jsonelement != null && jsonelement.isJsonPrimitive() && jsonelement.getAsJsonPrimitive().isBoolean()) {
-            flagx = jsonelement.getAsBoolean();
+        if (enabled != null && enabled.isJsonPrimitive() && enabled.getAsJsonPrimitive().isBoolean()) {
+            flagx = enabled.getAsBoolean();
         } else {
-            flagx = var0.enabledByDefault();
-            if ("fps".equals(var0.id())
-                || "keystrokes".equals(var0.id())
-                || "array_list".equals(var0.id())
-                || "ping".equals(var0.id())
-                || "cps".equals(var0.id())
-                || "clock".equals(var0.id())
-                || "island".equals(var0.id())
-                || "warnings".equals(var0.id())
-                || "item_counter".equals(var0.id())
-                || "block_info".equals(var0.id())
-                || "compass".equals(var0.id())
-                || "session".equals(var0.id())
-                || "stopwatch".equals(var0.id())) {
+            flagx = hudModule.enabledByDefault();
+            if ("fps".equals(hudModule.id())
+                || "keystrokes".equals(hudModule.id())
+                || "array_list".equals(hudModule.id())
+                || "ping".equals(hudModule.id())
+                || "cps".equals(hudModule.id())
+                || "clock".equals(hudModule.id())
+                || "island".equals(hudModule.id())
+                || "warnings".equals(hudModule.id())
+                || "item_counter".equals(hudModule.id())
+                || "block_info".equals(hudModule.id())
+                || "compass".equals(hudModule.id())
+                || "session".equals(hudModule.id())
+                || "stopwatch".equals(hudModule.id())) {
                 flagx = false;
             }
         }
 
-        var0.setState(flagx);
-        JsonElement jsonelement1 = var1.get("favorite");
-        var0.setFavorite(jsonelement1 != null && jsonelement1.isJsonPrimitive() && jsonelement1.getAsJsonPrimitive().isBoolean() && jsonelement1.getAsBoolean());
-        if (var1.has("key")) {
-            var0.key().fromJson(var1.get("key"));
+        hudModule.setState(flagx);
+        JsonElement favorite = param0.get("favorite");
+        hudModule.setFavorite(favorite != null && favorite.isJsonPrimitive() && favorite.getAsJsonPrimitive().isBoolean() && favorite.getAsBoolean());
+        if (param0.has("key")) {
+            hudModule.key().fromJson(param0.get("key"));
         } else {
-            var0.key().clearCurrent();
+            hudModule.key().clearCurrent();
         }
 
-        JsonObject jsonobject = priv_jb(var1, "settings");
+        JsonObject json = objectOrNull(param0, "settings");
 
-        for (HudSetting hudsetting : var0.settings()) {
-            if (jsonobject.has(hudsetting.id())) {
-                hudsetting.fromJson(jsonobject.get(hudsetting.id()));
+        for (HudSetting setting : hudModule.settings()) {
+            if (json.has(setting.id())) {
+                setting.fromJson(json.get(setting.id()));
             } else {
-                hudsetting.clearCurrent();
+                setting.clearCurrent();
             }
         }
 
-        if (var0 instanceof HudElement hudelement) {
-            boolean flag1 = var1.has("custom_position") && var1.get("custom_position").getAsBoolean();
-            if (flag1 && var1.has("anchor")) {
+        if (hudModule instanceof HudElement hudElement) {
+            boolean flag1 = param0.has("custom_position") && param0.get("custom_position").getAsBoolean();
+            if (flag1 && param0.has("anchor")) {
                 try {
-                    HudAnchor hudanchor = HudAnchor.valueOf(var1.get("anchor").getAsString());
-                    float f = var1.has("x") ? var1.get("x").getAsFloat() : hudelement.x();
-                    float f1 = var1.has("y") ? var1.get("y").getAsFloat() : hudelement.y();
-                    hudelement.place(hudanchor, f, f1);
-                } catch (Exception var11) {
+                    HudAnchor hudAnchor = HudAnchor.valueOf(param0.get("anchor").getAsString());
+                    float f = param0.has("x") ? param0.get("x").getAsFloat() : hudElement.x();
+                    float f1 = param0.has("y") ? param0.get("y").getAsFloat() : hudElement.y();
+                    hudElement.place(hudAnchor, f, f1);
+                } catch (Exception exception) {
                 }
             } else {
-                hudelement.resetPlacement();
+                hudElement.resetPlacement();
             }
 
-            if (var1.has("scale")) {
-                hudelement.setScale(var1.get("scale").getAsFloat());
+            if (param0.has("scale")) {
+                hudElement.setScale(param0.get("scale").getAsFloat());
             } else {
-                hudelement.setScale(1.0F);
+                hudElement.setScale(1.0F);
             }
 
-            hudelement.onConfigLoaded();
+            hudElement.onConfigLoaded();
         }
     }
 
-    public static void saveProfile(String var0) {
-        priv_kb(PATH_3.resolve(priv_qb(var0)), asString());
+    public static void saveProfile(String text) {
+        saveAsync(PATH_3.resolve(toFileName(text)), asString());
     }
 
     public static void markDirty() {
-        if (!flag && longValue < 0L) {
-            longValue = System.currentTimeMillis();
+        if (!flag && lastTime < 0L) {
+            lastTime = System.currentTimeMillis();
         }
     }
 
     public static List<String> profiles() {
-        ArrayList<String> arraylist = new ArrayList<>();
+        ArrayList<String> list = new ArrayList<>();
         if (!Files.isDirectory(PATH_3)) {
-            return arraylist;
+            return list;
         } else {
             try (Stream<Path> stream = Files.list(PATH_3)) {
                 stream.<String>map(path -> path.getFileName().toString())
-                    .filter(s -> s.endsWith(".json"))
-                    .map(s -> s.substring(0, s.length() - ".json".length()))
+                    .filter(text -> text.endsWith(".json"))
+                    .map(text -> text.substring(0, text.length() - ".json".length()))
                     .sorted(String.CASE_INSENSITIVE_ORDER)
-                    .forEach(arraylist::add);
-            } catch (IOException var6) {
-                ZelestaHud.LOGGER.error("[zelesta] cannot list profiles", var6);
+                    .forEach(list::add);
+            } catch (IOException ioException) {
+                ZelestaHud.LOGGER.error("[zelesta] cannot list profiles", ioException);
             }
 
-            return arraylist;
+            return list;
         }
     }
 
-    private static String priv_qb(String var0) {
-        String s = var0.replaceAll("[^\\p{L}\\p{N} _-]", "").trim();
+    private static String toFileName(String text) {
+        String s = text.replaceAll("[^\\p{L}\\p{N} _-]", "").trim();
         String s1 = s.isEmpty() ? "profile" : s;
         return s1 + ".json";
     }
 
-    private static void priv_db(Path param0, String param1) {
+    private static void writeAtomically(Path param0, String param1) {
         try {
             Files.createDirectories(param0.getParent());
-            Path path = param0.resolveSibling(param0.getFileName() + ".tmp");
-            Files.writeString(path, param1, StandardCharsets.UTF_8);
+            Path sibling = param0.resolveSibling(param0.getFileName() + ".tmp");
+            Files.writeString(sibling, param1, StandardCharsets.UTF_8);
 
             try {
-                Files.move(path, param0, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException var4) {
-                Files.move(path, param0, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(sibling, param0, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException) {
+                Files.move(sibling, param0, StandardCopyOption.REPLACE_EXISTING);
             }
-        } catch (IOException var5) {
-            ZelestaHud.LOGGER.error("[zelesta] cannot save {}", param0, var5);
+        } catch (IOException ioException) {
+            ZelestaHud.LOGGER.error("[zelesta] cannot save {}", param0, ioException);
         }
     }
 
-    public static boolean importCode(String var0) {
-        String s = var0.trim();
+    public static boolean importCode(String text) {
+        String s = text.trim();
         if (!s.startsWith("zelesta1:")) {
             return false;
         } else {
             try {
                 byte[] abyte = Base64.getUrlDecoder().decode(s.substring("zelesta1:".length()));
-                InflaterInputStream inflaterinputstream = new InflaterInputStream(new ByteArrayInputStream(abyte));
+                InflaterInputStream inflaterInputStream = new InflaterInputStream(new ByteArrayInputStream(abyte));
 
-                byte[] abyte1;
+                byte[] nBytes;
                 try {
-                    abyte1 = inflaterinputstream.readNBytes(1048577);
-                } catch (Throwable var8) {
+                    nBytes = inflaterInputStream.readNBytes(1048577);
+                } catch (Throwable throwable) {
                     try {
-                        inflaterinputstream.close();
-                    } catch (Throwable var7) {
-                        var8.addSuppressed(var7);
+                        inflaterInputStream.close();
+                    } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                     }
 
-                    throw var8;
+                    throw throwable;
                 }
 
-                inflaterinputstream.close();
-                if (abyte1.length > 1048576) {
+                inflaterInputStream.close();
+                if (nBytes.length > 1048576) {
                     return false;
                 } else {
-                    JsonElement jsonelement = JsonParser.parseString(new String(abyte1, StandardCharsets.UTF_8));
-                    if (!jsonelement.isJsonObject()) {
+                    JsonElement jsonElement = JsonParser.parseString(new String(nBytes, StandardCharsets.UTF_8));
+                    if (!jsonElement.isJsonObject()) {
                         return false;
                     } else {
-                        apply(jsonelement.getAsJsonObject());
+                        apply(jsonElement.getAsJsonObject());
                         HudModules.onConfigLoaded();
                         save();
                         return true;
                     }
                 }
-            } catch (IOException | RuntimeException var9) {
-                ZelestaHud.LOGGER.warn("[zelesta] config code rejected", var9);
+            } catch (IOException | RuntimeException exception) {
+                ZelestaHud.LOGGER.warn("[zelesta] config code rejected", exception);
                 return false;
             }
         }
     }
 
     public static String exportCode() {
-        byte[] abyte = GSON_2.toJson(asString()).getBytes(StandardCharsets.UTF_8);
-        ByteArrayOutputStream bytearrayoutputstream = new ByteArrayOutputStream();
+        byte[] bytes = GSON_2.toJson(asString()).getBytes(StandardCharsets.UTF_8);
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 
-        try (DeflaterOutputStream deflateroutputstream = new DeflaterOutputStream(bytearrayoutputstream)) {
-            deflateroutputstream.write(abyte);
-        } catch (IOException var7) {
-            throw new IllegalStateException(var7);
+        try (DeflaterOutputStream deflaterOutputStream = new DeflaterOutputStream(byteArrayOutputStream)) {
+            deflaterOutputStream.write(bytes);
+        } catch (IOException ioException) {
+            throw new IllegalStateException(ioException);
         }
 
-        return "zelesta1:" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytearrayoutputstream.toByteArray());
+        return "zelesta1:" + Base64.getUrlEncoder().withoutPadding().encodeToString(byteArrayOutputStream.toByteArray());
     }
 
     public static JsonObject asString() {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("version", 1);
-        JsonObject jsonobject1 = new JsonObject();
+        JsonObject json = new JsonObject();
+        json.addProperty("version", 1);
+        JsonObject modules = new JsonObject();
 
-        for (HudModule hudmodule : HudModules.all()) {
-            jsonobject1.add(hudmodule.id(), moduleToJson(hudmodule));
+        for (HudModule hudModule : HudModules.all()) {
+            modules.add(hudModule.id(), moduleToJson(hudModule));
         }
 
-        jsonobject.add("modules", jsonobject1);
-        return jsonobject;
+        json.add("modules", modules);
+        return json;
     }
 
-    private static JsonObject priv_hb(Path var0) throws IOException {
-        JsonElement jsonelement = JsonParser.parseString(Files.readString(var0, StandardCharsets.UTF_8));
-        if (!jsonelement.isJsonObject()) {
+    private static JsonObject readJson(Path param0) throws IOException {
+        JsonElement jsonElement = JsonParser.parseString(Files.readString(param0, StandardCharsets.UTF_8));
+        if (!jsonElement.isJsonObject()) {
             throw new JsonParseException("Config root is not an object");
         } else {
-            return jsonelement.getAsJsonObject();
+            return jsonElement.getAsJsonObject();
         }
     }
 
-    private static void priv_kb(Path var0, JsonObject var1) {
-        String s = GSON.toJson(var1);
+    private static void saveAsync(Path param0, JsonObject json) {
+        String param1 = GSON.toJson(json);
         if (EXECUTOR_SERVICE.isShutdown()) {
-            priv_db(var0, s);
+            writeAtomically(param0, param1);
         } else {
             try {
-                EXECUTOR_SERVICE.submit(() -> priv_db(var0, s));
-            } catch (RejectedExecutionException var4) {
-                priv_db(var0, s);
+                EXECUTOR_SERVICE.submit(() -> writeAtomically(param0, param1));
+            } catch (RejectedExecutionException rejectedExecutionException) {
+                writeAtomically(param0, param1);
             }
         }
     }
 
-    private static JsonObject priv_jb(JsonObject var0, String var1) {
-        JsonElement jsonelement = var0.get(var1);
-        return jsonelement != null && jsonelement.isJsonObject() ? jsonelement.getAsJsonObject() : new JsonObject();
+    private static JsonObject objectOrNull(JsonObject param0, String text) {
+        JsonElement jsonElement = param0.get(text);
+        return jsonElement != null && jsonElement.isJsonObject() ? jsonElement.getAsJsonObject() : new JsonObject();
     }
 }

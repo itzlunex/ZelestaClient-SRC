@@ -79,15 +79,15 @@ public class MainMenuScreen extends Screen {
     private static final Font FONT_2 = FontRegistry.sf_medium;
     private static final Font FONT_3 = FontRegistry.sf_regular;
     private static final MainMenuScreen.Mode_dg[] MODE_DGS = Arrays.stream(MainMenuScreen.Mode_dg.values())
-        .filter(var0 -> var0 != MainMenuScreen.Mode_dg.MODS || FabricLoader.getInstance().isModLoaded("modmenu"))
+        .filter(mode -> mode != MainMenuScreen.Mode_dg.MODS || FabricLoader.getInstance().isModLoaded("modmenu"))
         .toArray(MainMenuScreen.Mode_dg[]::new);
-    private static final Logger LOGGER = LoggerFactory.getLogger("client/MainMenu");
+    private static final Logger LOGGER_3 = LoggerFactory.getLogger("client/MainMenu");
     private static final Path PATH = ConfigPaths.ROOT.resolve("main_menu.properties");
-    private static final int[] INT_VALUES = priv_eow();
+    private static final int[] SETTINGS = loadSettings();
     private static final MainMenuShaderRenderer MAIN_MENU_SHADER_RENDERER = new MainMenuShaderRenderer();
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
     private static final DateTimeFormatter DATE_TIME_FORMATTER_2 = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH);
-    private static final float FLOAT_VALUE = (float)Math.tan(Math.toRadians(35.0));
+    private static final float FLOAT_VALUE_77 = (float)Math.tan(Math.toRadians(35.0));
     private static final float[] FLOAT_VALUES = new float[]{0.0F, 0.25F, 0.55F, 1.0F};
     private static final float[] FLOAT_VALUES_2 = new float[]{0.0F, 0.6F, 1.3F};
     private static final float[] FLOAT_VALUES_3 = new float[]{0.5F, 0.75F, 1.0F};
@@ -102,128 +102,128 @@ public class MainMenuScreen extends Screen {
         new MainMenuScreen.Data_gb(16777215, 13225946, 0.3F, 0.0F)
     };
     private static final Vector3f[] VECTOR3FS = new Vector3f[0];
-    private static final float FLOAT_VALUE_2 = 40.0F;
-    private static final float FLOAT_VALUE_3 = 0.0F;
-    private static final float FLOAT_VALUE_4 = 2.4F;
-    private static final float FLOAT_VALUE_5 = -0.02F;
-    private static final int INT_VALUE = -38037;
-    private static final int INT_VALUE_2 = -1;
-    private static final int INT_VALUE_3 = -1711276033;
-    private static final int INT_VALUE_4 = 1728053247;
-    private static final long LONG_VALUE = 650L;
-    private static final long LONG_VALUE_2 = 520L;
-    private static final float FLOAT_VALUE_6 = 33.0F;
-    private static final float FLOAT_VALUE_7 = 44.0F;
-    private static final float FLOAT_VALUE_8 = 6.0F;
-    private static final float FLOAT_VALUE_9 = 12.0F;
-    private static final float FLOAT_VALUE_10 = 27.0F;
-    private static final float FLOAT_VALUE_11 = 6.0F;
-    private static final float FLOAT_VALUE_12 = 10.0F;
-    private static final float FLOAT_VALUE_13 = 20.0F;
-    private static final float FLOAT_VALUE_14 = 18.0F;
-    private static final float FLOAT_VALUE_15 = 236.0F;
-    private static final float FLOAT_VALUE_16 = 16.0F;
-    private static final float FLOAT_VALUE_17 = 14.0F;
-    private static final float FLOAT_VALUE_18 = 34.0F;
-    private static final float FLOAT_VALUE_19 = 0.9F;
-    private static final float FLOAT_VALUE_20 = 9.0F;
+    private static final float FLOAT_VALUE_78 = 40.0F;
+    private static final float FLOAT_VALUE_79 = 0.0F;
+    private static final float FLOAT_VALUE_80 = 2.4F;
+    private static final float FLOAT_VALUE_81 = -0.02F;
+    private static final int INT_VALUE_22 = -38037;
+    private static final int INT_VALUE_23 = -1;
+    private static final int INT_VALUE_24 = -1711276033;
+    private static final int INT_VALUE_25 = 1728053247;
+    private static final long LONG_VALUE_4 = 650L;
+    private static final long LONG_VALUE_5 = 520L;
+    private static final float FLOAT_VALUE_82 = 33.0F;
+    private static final float FLOAT_VALUE_83 = 44.0F;
+    private static final float FLOAT_VALUE_84 = 6.0F;
+    private static final float FLOAT_VALUE_85 = 12.0F;
+    private static final float FLOAT_VALUE_86 = 27.0F;
+    private static final float FLOAT_VALUE_87 = 6.0F;
+    private static final float FLOAT_VALUE_88 = 10.0F;
+    private static final float FLOAT_VALUE_89 = 20.0F;
+    private static final float FLOAT_VALUE_90 = 18.0F;
+    private static final float FLOAT_VALUE_91 = 236.0F;
+    private static final float FLOAT_VALUE_92 = 16.0F;
+    private static final float FLOAT_VALUE_93 = 14.0F;
+    private static final float FLOAT_VALUE_94 = 34.0F;
+    private static final float FLOAT_VALUE_95 = 0.9F;
+    private static final float FLOAT_VALUE_96 = 9.0F;
     private static MainMenuScreen frameHost;
-    private static boolean flag;
-    private static boolean flag2;
-    private static boolean flag3;
-    private static int intValue;
-    private static float floatValue = 1.0F;
+    private static boolean flag12;
+    private static boolean flag13;
+    private static boolean flag14;
+    private static int intValue8;
+    private static float floatValue66 = 1.0F;
     private static Identifier identifier;
-    private long longValue = Util.getMeasuringTimeMs();
-    private boolean flag4;
-    private boolean flag5;
-    private final float[] floatValues = new float[MODE_DGS.length];
-    private final List<MainMenuScreen.Data_df> list = new ArrayList<>();
-    private final List<MainMenuScreen.Data_dx> list2 = new ArrayList<>();
+    private long lastTime13 = Util.getMeasuringTimeMs();
+    private boolean flag15;
+    private boolean flag16;
+    private final float[] floatValues7 = new float[MODE_DGS.length];
+    private final List<MainMenuScreen.Data_df> list7 = new ArrayList<>();
+    private final List<MainMenuScreen.Data_dx> list8 = new ArrayList<>();
     private final MenuPets menuPets = new MenuPets(new MainMenuScreen.Inner_gp());
     private final MenuPetPhysics menuPetPhysics = new MenuPetPhysics(this.menuPets);
-    private long longValue2 = System.nanoTime();
-    private long longValue3;
+    private long lastTime14 = System.nanoTime();
+    private long lastTime15;
     private long longValue4;
     private long longValue5;
     private long longValue6;
     private long longValue7;
-    private boolean flag6;
-    private boolean flag7;
+    private boolean flag17;
+    private boolean flag18;
     private float frameDt;
-    private float floatValue2;
-    private int intValue2 = -1;
-    private int intValue3 = -1;
-    private float floatValue3 = -1.0F;
-    private float floatValue4;
-    private float floatValue5;
-    private float floatValue6;
-    private float floatValue7;
-    private boolean flag8;
-    private float floatValue8 = 3.0F;
-    private float floatValue9 = -10.0F;
-    private float floatValue10 = -1.0F;
-    private float floatValue11;
-    private boolean flag9;
-    private boolean flag10;
-    private float floatValue12;
-    private boolean flag11;
-    private float floatValue13;
-    private float floatValue14;
-    private float floatValue15;
-    private float floatValue16 = 1.0F;
-    private float floatValue17;
-    private float floatValue18;
-    private long longValue8;
-    private float floatValue19;
-    private long longValue9;
-    private boolean flag12;
+    private float floatValue67;
+    private int intValue9 = -1;
+    private int intValue10 = -1;
+    private float floatValue68 = -1.0F;
+    private float alpha5;
+    private float alpha6;
+    private float current3;
+    private float target2;
+    private boolean flag19;
+    private float floatValue69 = 3.0F;
+    private float floatValue70 = -10.0F;
+    private float floatValue71 = -1.0F;
+    private float progress4;
+    private boolean flag20;
+    private boolean flag21;
+    private float alpha7;
+    private boolean flag22;
+    private float current4;
+    private float current5;
+    private float floatValue72;
+    private float floatValue73 = 1.0F;
+    private float floatValue74;
+    private float floatValue75;
+    private long lastTime16;
+    private float current6;
+    private long lastTime17;
+    private boolean flag23;
     private volatile LevelSummary levelSummary;
     private ServerInfo serverInfo;
-    private int intValue4;
+    private int intValue11;
     private Supplier<SkinTextures> supplier;
     private final WaypointManager waypointManager = new WaypointManager(this);
     private final MultiplayerPage multiplayerPage = new MultiplayerPage(this);
     private final QuickSettingsPage quickSettingsPage = new QuickSettingsPage(this);
-    private MainMenuScreen.Mode_dg modeDg;
+    private MainMenuScreen.Mode_dg multiplayer;
     private MenuPage menuPage;
-    private float floatValue20;
-    private float floatValue21;
-    private boolean flag13;
-    private final String text = priv_tox();
-    private static final float FLOAT_VALUE_21 = 0.72F;
+    private float current7;
+    private float width9;
+    private boolean flag24;
+    private final String text = randomGreeting();
+    private static final float FLOAT_VALUE_97 = 0.72F;
 
     public MainMenuScreen() {
         super(Text.literal("Main Menu"));
     }
 
     public void hoverSound() {
-        this.priv_aox(HitSounds.UI_HOVER, 0.35F, 1.05F);
+        this.playHitSound(HitSounds.UI_HOVER, 0.35F, 1.05F);
     }
 
     public void pressSound() {
-        this.priv_aox(HitSounds.UI_CLICK, 0.5F, 1.0F);
+        this.playHitSound(HitSounds.UI_CLICK, 0.5F, 1.0F);
     }
 
-    private void priv_bbow(UiSound var1, float var2, float var3) {
-        SoundPlayer.play(var1.id(), var2 * priv_aaow(), var3);
+    private void playUiSound(UiSound water, float var2, float var3) {
+        SoundPlayer.play(water.id(), var2 * soundVolume(), var3);
     }
 
-    private float priv_box(int var1) {
-        return easeOut((this.floatValue2 - 0.25F - (float)var1 * 0.07F) / 0.75F);
+    private float entranceProgress(int var1) {
+        return easeOut((this.floatValue67 - 0.25F - (float)var1 * 0.07F) / 0.75F);
     }
 
-    private static float priv_aaow() {
-        if (priv_vow(MainMenuScreen.Setting.SOUNDS) != 0) {
+    private static float soundVolume() {
+        if (settingValue(MainMenuScreen.Setting.SOUNDS) != 0) {
             return 0.0F;
         } else {
-            SoundsModule soundsmodule = HudModules.sounds();
-            return soundsmodule == null ? 0.6F : soundsmodule.volume(UiSounds.Category.MENU);
+            SoundsModule sounds = HudModules.sounds();
+            return sounds == null ? 0.6F : sounds.volume(UiSounds.Category.MENU);
         }
     }
 
-    public static String timeAgo(long var0) {
-        long i = Math.max(0L, (System.currentTimeMillis() - var0) / 60000L);
+    public static String timeAgo(long lastPlayed) {
+        long i = Math.max(0L, (System.currentTimeMillis() - lastPlayed) / 60000L);
         if (i < 1L) {
             return "just now";
         } else if (i < 60L) {
@@ -239,46 +239,46 @@ public class MainMenuScreen extends Screen {
         }
     }
 
-    private static void priv_uow(int[] var0) {
+    private static void writeSettings(int[] settings) {
         Properties properties = new Properties();
 
-        for (MainMenuScreen.Setting mainmenuscreen$setting : MainMenuScreen.Setting.values()) {
+        for (MainMenuScreen.Setting setting : MainMenuScreen.Setting.values()) {
             properties.setProperty(
-                mainmenuscreen$setting.name().toLowerCase(Locale.ROOT), mainmenuscreen$setting.options[var0[mainmenuscreen$setting.ordinal()]]
+                setting.name().toLowerCase(Locale.ROOT), setting.options[settings[setting.ordinal()]]
             );
         }
 
         try {
             Files.createDirectories(PATH.getParent());
 
-            try (BufferedWriter bufferedwriter = Files.newBufferedWriter(PATH, StandardCharsets.UTF_8)) {
-                properties.store(bufferedwriter, null);
+            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(PATH, StandardCharsets.UTF_8)) {
+                properties.store(bufferedWriter, null);
             }
-        } catch (IOException var8) {
-            LOGGER.warn("Failed to save main menu settings to {}", PATH, var8);
+        } catch (IOException ioException) {
+            LOGGER_3.warn("Failed to save main menu settings to {}", PATH, ioException);
         }
     }
 
-    private float priv_jox() {
+    private float sidebarWidth() {
         return MathHelper.clamp((float)this.width * 0.31F, 220.0F, 310.0F);
     }
 
-    private MainMenuScreen.Box priv_dox(int var1) {
-        return new MainMenuScreen.Box(16.0F, this.priv_kox() + (float)var1 * this.priv_hox(), this.priv_jox() - 36.0F, this.priv_hox() - 4.0F);
+    private MainMenuScreen.Box buttonBox(int var1) {
+        return new MainMenuScreen.Box(16.0F, this.buttonsTop() + (float)var1 * this.buttonHeight(), this.sidebarWidth() - 36.0F, this.buttonHeight() - 4.0F);
     }
 
-    private static String priv_tox() {
-        String[] astring = priv_cox(LocalTime.now().getHour());
+    private static String randomGreeting() {
+        String[] astring = greetingsFor(LocalTime.now().getHour());
         return astring[ThreadLocalRandom.current().nextInt(astring.length)];
     }
 
-    private int priv_fow(double var1, double var3) {
-        MainMenuScreen.Mode_dg[] amainmenuscreen$mode_dg = MODE_DGS;
+    private int buttonAt(double x, double y) {
+        MainMenuScreen.Mode_dg[] modeDgs = MODE_DGS;
 
-        for (int i = 0; i < amainmenuscreen$mode_dg.length; i++) {
-            MainMenuScreen.Box mainmenuscreen$box = this.priv_dox(i);
-            float f = Math.min(mainmenuscreen$box.w(), this.priv_aoy(amainmenuscreen$mode_dg[i], i == this.intValue2));
-            if (new MainMenuScreen.Box(mainmenuscreen$box.x(), mainmenuscreen$box.y() - 2.0F, f, this.priv_hox()).contains(var1, var3)) {
+        for (int i = 0; i < modeDgs.length; i++) {
+            MainMenuScreen.Box box = this.buttonBox(i);
+            float w = Math.min(box.w(), this.buttonWidth(modeDgs[i], i == this.intValue9));
+            if (new MainMenuScreen.Box(box.x(), box.y() - 2.0F, w, this.buttonHeight()).contains(x, y)) {
                 return i;
             }
         }
@@ -286,51 +286,51 @@ public class MainMenuScreen extends Screen {
         return -1;
     }
 
-    private float priv_hox() {
+    private float buttonHeight() {
         float f = (float)this.height - 44.0F - 6.0F - 16.0F - 17.0F - 8.0F;
         return MathHelper.clamp(f / (float)MODE_DGS.length, 22.0F, 33.0F);
     }
 
-    private MainMenuScreen.Box priv_low() {
-        float f = this.priv_jox() + 4.0F;
-        float f1 = priv_rox();
-        return new MainMenuScreen.Box(f, f1, (float)this.width - f - 16.0F, (float)this.height - f1 - 16.0F);
+    private MainMenuScreen.Box pageBox() {
+        float x = this.sidebarWidth() + 4.0F;
+        float contentTop = contentTop();
+        return new MainMenuScreen.Box(x, contentTop, (float)this.width - x - 16.0F, (float)this.height - contentTop - 16.0F);
     }
 
-    private void priv_now() {
-        ServerList serverlist = new ServerList(this.client);
-        serverlist.loadFile();
-        this.intValue4 = serverlist.size();
-        this.serverInfo = this.intValue4 > 0 ? serverlist.get(0) : null;
+    private void loadServers() {
+        ServerList serverList = new ServerList(this.client);
+        serverList.loadFile();
+        this.intValue11 = serverList.size();
+        this.serverInfo = this.intValue11 > 0 ? serverList.get(0) : null;
     }
 
-    private static float priv_rox() {
+    private static float contentTop() {
         return 56.0F;
     }
 
-    private boolean priv_mow(double var1, double var3) {
-        return this.modeDg != null && this.floatValue20 > 0.5F && this.priv_low().contains(var1, var3);
+    private boolean isOverPage(double x, double y) {
+        return this.multiplayer != null && this.current7 > 0.5F && this.pageBox().contains(x, y);
     }
 
-    private static String[] priv_cox(int var0) {
-        if (var0 < 4) {
+    private static String[] greetingsFor(int hour) {
+        if (hour < 4) {
             return new String[]{
                 "It's past midnight. Your bed filed a missing person report",
                 "Go to sleep. The creepers will still be here tomorrow",
                 "Nothing good happens after 2am. Except this, obviously"
             };
-        } else if (var0 < 6) {
+        } else if (hour < 6) {
             return new String[]{"Up this early or never went to bed? Don't answer", "The sun isn't even up and neither should you be"};
-        } else if (var0 < 9) {
+        } else if (hour < 9) {
             return new String[]{"Good morning. Coffee first, diamonds later", "Rise and grind. Mostly grind"};
-        } else if (var0 < 12) {
+        } else if (hour < 12) {
             return new String[]{"Morning! Totally not skipping something important", "Good morning, productivity can wait"};
-        } else if (var0 < 14) {
+        } else if (hour < 14) {
             return new String[]{"Lunch break counts as gaming time, right?", "Midday already. Touch grass? This grass counts"};
-        } else if (var0 < 18) {
+        } else if (hour < 18) {
             return new String[]{"Good afternoon, professional block placer", "Afternoon. Homework can do itself"};
         } else {
-            return var0 < 22
+            return hour < 22
                 ? new String[]{"Good evening. Just one more game, they said", "Evening! Peak gaming hours detected"}
                 : new String[]{"Bedtime was an hour ago, but who's counting", "Sleep is just lag for humans", "Late night session? Bold move"};
         }
@@ -340,117 +340,117 @@ public class MainMenuScreen extends Screen {
         return this.frameDt;
     }
 
-    private float priv_kox() {
-        float f = this.priv_hox() * (float)MODE_DGS.length;
+    private float buttonsTop() {
+        float f = this.buttonHeight() * (float)MODE_DGS.length;
         float f1 = (float)this.height * 0.5F - f * 0.5F - 6.0F;
         float f2 = (float)this.height - 16.0F - 17.0F - 8.0F - f;
         return MathHelper.clamp(f1, 50.0F, Math.max(50.0F, f2));
     }
 
-    private MainMenuScreen.Box priv_zox() {
+    private MainMenuScreen.Box settingsButtonBox() {
         return new MainMenuScreen.Box((float)this.width - 16.0F - 34.0F, 14.0F, 34.0F, 34.0F);
     }
 
-    private float priv_aoy(MainMenuScreen.Mode_dg var1, boolean var2) {
-        float f = 57.0F + FONT_2.getWidth(this.priv_yox(var1), 15.0F);
-        String s = this.priv_bbox(var1, var2);
-        return s == null ? f : f + 10.0F + FONT_3.getWidth(s, 10.5F);
+    private float buttonWidth(MainMenuScreen.Mode_dg modeDg, boolean var2) {
+        float f = 57.0F + FONT_2.getWidth(this.buttonLabel(modeDg), 15.0F);
+        String text = this.visibleSubtitle(modeDg, var2);
+        return text == null ? f : f + 10.0F + FONT_3.getWidth(text, 10.5F);
     }
 
-    private void priv_yow() {
-        LevelStorage levelstorage = this.client.getLevelStorage();
+    private void loadWorlds() {
+        LevelStorage levelStorage = this.client.getLevelStorage();
 
-        LevelList levellist;
+        LevelList levelList;
         try {
-            levellist = levelstorage.getLevelList();
-        } catch (LevelStorageException var4) {
-            LOGGER.warn("Failed to list worlds for the main menu", var4);
+            levelList = levelStorage.getLevelList();
+        } catch (LevelStorageException levelStorageException) {
+            LOGGER_3.warn("Failed to list worlds for the main menu", levelStorageException);
             return;
         }
 
-        if (!levellist.isEmpty()) {
-            levelstorage.loadSummaries(levellist)
+        if (!levelList.isEmpty()) {
+            levelStorage.loadSummaries(levelList)
                 .thenAccept(
-                    var1x -> this.levelSummary = var1x.stream()
-                            .filter(var0 -> !var0.isUnavailable())
+                    list -> this.levelSummary = list.stream()
+                            .filter(levelSummary -> !levelSummary.isUnavailable())
                             .max(Comparator.comparingLong(LevelSummary::getLastPlayed))
                             .orElse(null)
                 )
-                .exceptionally(var0 -> {
-                    LOGGER.warn("Failed to load world summaries for the main menu", var0);
+                .exceptionally(throwable -> {
+                    LOGGER_3.warn("Failed to load world summaries for the main menu", throwable);
                     return null;
                 });
         }
     }
 
-    private static int priv_vow(MainMenuScreen.Setting var0) {
-        return INT_VALUES[var0.ordinal()];
+    private static int settingValue(MainMenuScreen.Setting setting) {
+        return SETTINGS[setting.ordinal()];
     }
 
-    private static int priv_xow(MainMenuScreen.Mode_dg var0) {
-        return Arrays.asList(MODE_DGS).indexOf(var0);
+    private static int buttonIndex(MainMenuScreen.Mode_dg accounts) {
+        return Arrays.asList(MODE_DGS).indexOf(accounts);
     }
 
-    private static void priv_iow() {
-        priv_uow(INT_VALUES);
+    private static void saveSettings() {
+        writeSettings(SETTINGS);
     }
 
-    private static int[] priv_eow() {
-        MainMenuScreen.Setting[] amainmenuscreen$setting = MainMenuScreen.Setting.values();
-        int[] aint = new int[amainmenuscreen$setting.length];
+    private static int[] loadSettings() {
+        MainMenuScreen.Setting[] settings = MainMenuScreen.Setting.values();
+        int[] settings2 = new int[settings.length];
 
-        for (MainMenuScreen.Setting mainmenuscreen$setting : amainmenuscreen$setting) {
-            aint[mainmenuscreen$setting.ordinal()] = mainmenuscreen$setting.fallback;
+        for (MainMenuScreen.Setting setting : settings) {
+            settings2[setting.ordinal()] = setting.fallback;
         }
 
         if (!Files.exists(PATH)) {
-            priv_uow(aint);
-            return aint;
+            writeSettings(settings2);
+            return settings2;
         } else {
             Properties properties = new Properties();
 
-            try (BufferedReader bufferedreader = Files.newBufferedReader(PATH, StandardCharsets.UTF_8)) {
-                properties.load(bufferedreader);
-            } catch (IOException var10) {
-                LOGGER.warn("Failed to read main menu settings from {}", PATH, var10);
-                return aint;
+            try (BufferedReader bufferedReader = Files.newBufferedReader(PATH, StandardCharsets.UTF_8)) {
+                properties.load(bufferedReader);
+            } catch (IOException ioException) {
+                LOGGER_3.warn("Failed to read main menu settings from {}", PATH, ioException);
+                return settings2;
             }
 
-            for (MainMenuScreen.Setting mainmenuscreen$setting1 : amainmenuscreen$setting) {
-                int i = Arrays.asList(mainmenuscreen$setting1.options).indexOf(properties.getProperty(mainmenuscreen$setting1.name().toLowerCase(Locale.ROOT)));
-                if (i >= 0) {
-                    aint[mainmenuscreen$setting1.ordinal()] = i;
+            for (MainMenuScreen.Setting setting : settings) {
+                int index = Arrays.asList(setting.options).indexOf(properties.getProperty(setting.name().toLowerCase(Locale.ROOT)));
+                if (index >= 0) {
+                    settings2[setting.ordinal()] = index;
                 }
             }
 
-            return aint;
+            return settings2;
         }
     }
 
-    private static boolean priv_oow(MainMenuScreen.Setting var0) {
-        return var0 != MainMenuScreen.Setting.TIME
-            || MainMenuShaderRenderer.Biome.values()[priv_vow(MainMenuScreen.Setting.BIOME)] != MainMenuShaderRenderer.Biome.DARK;
+    private static boolean isSettingAvailable(MainMenuScreen.Setting setting) {
+        return setting != MainMenuScreen.Setting.TIME
+            || MainMenuShaderRenderer.Biome.values()[settingValue(MainMenuScreen.Setting.BIOME)] != MainMenuShaderRenderer.Biome.DARK;
     }
 
-    private void priv_gox(boolean var1) {
-        MainMenuShaderRenderer.Biome mainmenushaderrenderer$biome = this.priv_oox();
-        this.floatValue15 = mainmenushaderrenderer$biome.stageHeight(40.0F, 0.0F) + 1.0F + 2.4F;
+    private void layoutPets(boolean var1) {
+        MainMenuShaderRenderer.Biome currentBiome = this.currentBiome();
+        this.floatValue72 = currentBiome.stageHeight(40.0F, 0.0F) + 1.0F + 2.4F;
         this.menuPets
             .layout(
-                mainmenushaderrenderer$biome,
+                currentBiome,
                 40.0F,
-                this.floatValue15,
+                this.floatValue72,
                 0.0F,
                 -0.02F,
-                FLOAT_VALUE,
+                FLOAT_VALUE_77,
                 (float)this.width / (float)Math.max(1, this.height),
-                this.priv_jox() / (float)Math.max(1, this.width),
+                this.sidebarWidth() / (float)Math.max(1, this.width),
                 var1
             );
         this.menuPetPhysics.place(this.menuPets.playerSpot(), this.menuPets.screenLimitX(), this.menuPets.clearX(), this.menuPets.frontZ());
     }
 
-    private MainMenuScreen.Box priv_qox(int var1) {
+    private MainMenuScreen.Box footerLinkBox(int var1) {
         String[] astring = new String[]{"Language", "Accessibility"};
         float f = 28.0F;
 
@@ -461,17 +461,17 @@ public class MainMenuScreen extends Screen {
         return new MainMenuScreen.Box(f - 3.0F, (float)this.height - 16.0F - 17.0F, FONT_3.getWidth(astring[var1], 10.5F) + 6.0F, 15.0F);
     }
 
-    private void priv_aox(HitSounds var1, float var2, float var3) {
-        SoundPlayer.play(var1.id(), var2 * priv_aaow(), var3);
+    private void playHitSound(HitSounds uiClick, float var2, float var3) {
+        SoundPlayer.play(uiClick.id(), var2 * soundVolume(), var3);
     }
 
-    private static int priv_gow(int var0) {
-        float f = ((float)ColorUtil.red(var0) * 0.299F + (float)ColorUtil.green(var0) * 0.587F + (float)ColorUtil.blue(var0) * 0.114F) / 255.0F;
+    private static int contrastColor(int color) {
+        float f = ((float)ColorUtil.red(color) * 0.299F + (float)ColorUtil.green(color) * 0.587F + (float)ColorUtil.blue(color) * 0.114F) / 255.0F;
         return f > 0.6F ? -15724010 : -1;
     }
 
-    private MenuPage priv_pow(MainMenuScreen.Mode_dg var1) {
-        return (MenuPage)(switch (var1) {
+    private MenuPage pageFor(MainMenuScreen.Mode_dg multiplayer) {
+        return (MenuPage)(switch (multiplayer) {
             case SINGLEPLAYER -> this.waypointManager;
             case MULTIPLAYER -> this.multiplayerPage;
             default -> null;
@@ -479,29 +479,29 @@ public class MainMenuScreen extends Screen {
         });
     }
 
-    private void priv_wow(MainMenuScreen.Mode_dg var1) {
-        if (this.modeDg != null) {
-            this.priv_pow(this.modeDg).close();
+    private void togglePage(MainMenuScreen.Mode_dg multiplayer) {
+        if (this.multiplayer != null) {
+            this.pageFor(this.multiplayer).close();
         }
 
-        this.modeDg = this.modeDg == var1 ? null : var1;
-        if (this.modeDg != null) {
-            this.menuPage = this.priv_pow(this.modeDg);
+        this.multiplayer = this.multiplayer == multiplayer ? null : multiplayer;
+        if (this.multiplayer != null) {
+            this.menuPage = this.pageFor(this.multiplayer);
             this.menuPage.open();
         }
     }
 
-    private float priv_iox() {
+    private float settingsContentHeight() {
         float f = 0.0F;
         float f1 = 212.0F;
 
-        for (MainMenuScreen.Setting mainmenuscreen$setting : MainMenuScreen.Setting.values()) {
-            if (priv_oow(mainmenuscreen$setting)) {
+        for (MainMenuScreen.Setting setting : MainMenuScreen.Setting.values()) {
+            if (isSettingAvailable(setting)) {
                 f += 16.0F;
                 float f2 = 0.0F;
 
-                for (String s : mainmenuscreen$setting.options) {
-                    float f3 = FONT_2.getWidth(s, 10.0F) + 16.0F;
+                for (String option : setting.options) {
+                    float f3 = FONT_2.getWidth(option, 10.0F) + 16.0F;
                     if (f2 > 0.0F && f2 + f3 > f1) {
                         f2 = 0.0F;
                         f += 23.0F;
@@ -521,217 +521,217 @@ public class MainMenuScreen extends Screen {
         return frameHost;
     }
 
-    public MainMenuScreen.Box frameBox(int var1, int var2) {
-        if (this.width != var1 || this.height != var2) {
-            this.width = var1;
-            this.height = var2;
-            this.priv_gox(false);
+    public MainMenuScreen.Box frameBox(int width, int height) {
+        if (this.width != width || this.height != height) {
+            this.width = width;
+            this.height = height;
+            this.layoutPets(false);
         }
 
-        return this.priv_low();
+        return this.pageBox();
     }
 
-    private MainMenuScreen.Box priv_sox() {
-        float f = priv_rox();
+    private MainMenuScreen.Box settingsPanelBox() {
+        float contentTop = contentTop();
         return new MainMenuScreen.Box(
-            (float)this.width - 236.0F - 16.0F, f, 236.0F, Math.min(this.priv_iox() + 16.0F, (float)this.height - f - 16.0F)
+            (float)this.width - 236.0F - 16.0F, contentTop, 236.0F, Math.min(this.settingsContentHeight() + 16.0F, (float)this.height - contentTop - 16.0F)
         );
     }
 
-    private float priv_xox() {
-        return Math.max(0.0F, this.priv_iox() + 16.0F - this.priv_sox().h());
+    private float maxSettingsScroll() {
+        return Math.max(0.0F, this.settingsContentHeight() + 16.0F - this.settingsPanelBox().h());
     }
 
-    public static float easeOut(float var0) {
-        return (float)Easings.IOS.ease((double)MathHelper.clamp(var0, 0.0F, 1.0F));
+    public static float easeOut(float current) {
+        return (float)Easings.IOS.ease((double)MathHelper.clamp(current, 0.0F, 1.0F));
     }
 
-    public static String ellipsize(Font var0, String var1, float var2, float var3) {
-        if (var0.getWidth(var1, var2) <= var3) {
-            return var1;
+    public static String ellipsize(Font regular, String displayName, float size, float width) {
+        if (regular.getWidth(displayName, size) <= width) {
+            return displayName;
         } else {
-            String s = var1;
+            String text = displayName;
 
-            while (s.length() > 1 && var0.getWidth(s + "...", var2) > var3) {
-                s = s.substring(0, s.length() - 1);
+            while (text.length() > 1 && regular.getWidth(text + "...", size) > width) {
+                text = text.substring(0, text.length() - 1);
             }
 
-            return s + "...";
+            return text + "...";
         }
     }
 
-    private MainMenuScreen.Box priv_eox() {
-        String s = "Recall letters";
-        float f = FONT_2.getWidth(s, 10.5F) + 26.0F;
-        return new MainMenuScreen.Box((float)this.width - f - 16.0F, (float)this.height - 20.0F - 16.0F, f, 20.0F);
+    private MainMenuScreen.Box recallButtonBox() {
+        String text = "Recall letters";
+        float w = FONT_2.getWidth(text, 10.5F) + 26.0F;
+        return new MainMenuScreen.Box((float)this.width - w - 16.0F, (float)this.height - 20.0F - 16.0F, w, 20.0F);
     }
 
-    public boolean frameClick(Click var1, boolean var2) {
-        double d0 = var1.x();
-        double d1 = var1.y();
-        int i = this.priv_fow(d0, d1);
-        boolean flagx = i >= 0 || this.priv_qox(0).contains(d0, d1) || this.priv_qox(1).contains(d0, d1);
-        if (!flagx || var1.button() != 0) {
+    public boolean frameClick(Click click, boolean var2) {
+        double x = click.x();
+        double y = click.y();
+        int i = this.buttonAt(x, y);
+        boolean flagx = i >= 0 || this.footerLinkBox(0).contains(x, y) || this.footerLinkBox(1).contains(x, y);
+        if (!flagx || click.button() != 0) {
             return false;
-        } else if (i == priv_xow(MainMenuScreen.Mode_dg.ACCOUNTS) && this.client.currentScreen instanceof AccountManagerScreen) {
-            this.priv_aox(HitSounds.UI_CLICK, 0.5F, 1.0F);
+        } else if (i == buttonIndex(MainMenuScreen.Mode_dg.ACCOUNTS) && this.client.currentScreen instanceof AccountManagerScreen) {
+            this.playHitSound(HitSounds.UI_CLICK, 0.5F, 1.0F);
             return true;
         } else {
             this.client.setScreen(this);
-            if (i >= 0 && MODE_DGS[i] == this.modeDg) {
-                this.priv_aox(HitSounds.UI_CLICK, 0.5F, 1.0F);
+            if (i >= 0 && MODE_DGS[i] == this.multiplayer) {
+                this.playHitSound(HitSounds.UI_CLICK, 0.5F, 1.0F);
             } else {
-                this.mouseClicked(var1, var2);
+                this.mouseClicked(click, var2);
             }
 
             return true;
         }
     }
 
-    private void priv_fox() {
-        MainMenuShaderRenderer.Biome mainmenushaderrenderer$biome = this.priv_oox();
-        int i = priv_vow(MainMenuScreen.Setting.QUALITY);
-        int j = priv_vow(MainMenuScreen.Setting.LETTERS);
-        int k = priv_vow(MainMenuScreen.Setting.FOG);
-        MAIN_MENU_SHADER_RENDERER.set(1, 0.0F, -0.02F, 40.0F, (float)mainmenushaderrenderer$biome.ordinal());
-        MAIN_MENU_SHADER_RENDERER.set(2, this.floatValue17, this.floatValue18, this.floatValue16, FLOAT_VALUES_4[i]);
-        this.priv_mox();
-        MainMenuScreen.Data_gb mainmenuscreen$data_gb = DATA_GBS[j];
-        MAIN_MENU_SHADER_RENDERER.set(4, FLOAT_VALUES[k], this.priv_lox(), mainmenuscreen$data_gb.metal(), 1.0F);
-        int l = mainmenuscreen$data_gb.top();
-        int i1 = mainmenuscreen$data_gb.bottom();
+    private void uploadUniforms() {
+        MainMenuShaderRenderer.Biome currentBiome = this.currentBiome();
+        int i = settingValue(MainMenuScreen.Setting.QUALITY);
+        int j = settingValue(MainMenuScreen.Setting.LETTERS);
+        int k = settingValue(MainMenuScreen.Setting.FOG);
+        MAIN_MENU_SHADER_RENDERER.set(1, 0.0F, -0.02F, 40.0F, (float)currentBiome.ordinal());
+        MAIN_MENU_SHADER_RENDERER.set(2, this.floatValue74, this.floatValue75, this.floatValue73, FLOAT_VALUES_4[i]);
+        this.applyDarkBiome();
+        MainMenuScreen.Data_gb dataGb = DATA_GBS[j];
+        MAIN_MENU_SHADER_RENDERER.set(4, FLOAT_VALUES[k], this.nightAmount(), dataGb.metal(), 1.0F);
+        int color = dataGb.top();
+        int color2 = dataGb.bottom();
         MAIN_MENU_SHADER_RENDERER.set(
-            5, (float)ColorUtil.red(l) / 255.0F, (float)ColorUtil.green(l) / 255.0F, (float)ColorUtil.blue(l) / 255.0F, this.floatValue15
+            5, (float)ColorUtil.red(color) / 255.0F, (float)ColorUtil.green(color) / 255.0F, (float)ColorUtil.blue(color) / 255.0F, this.floatValue72
         );
-        MAIN_MENU_SHADER_RENDERER.set(6, (float)ColorUtil.red(i1) / 255.0F, (float)ColorUtil.green(i1) / 255.0F, (float)ColorUtil.blue(i1) / 255.0F, 0.0F);
-        MAIN_MENU_SHADER_RENDERER.set(80, FLOAT_VALUE, mainmenuscreen$data_gb.glass(), 0.0F, 0.0F);
-        int j1 = priv_pox();
-        MAIN_MENU_SHADER_RENDERER.set(139, (float)j1, 0.0F, this.priv_wox(j1), 0.0F);
+        MAIN_MENU_SHADER_RENDERER.set(6, (float)ColorUtil.red(color2) / 255.0F, (float)ColorUtil.green(color2) / 255.0F, (float)ColorUtil.blue(color2) / 255.0F, 0.0F);
+        MAIN_MENU_SHADER_RENDERER.set(80, FLOAT_VALUE_77, dataGb.glass(), 0.0F, 0.0F);
+        int weatherIndex = weatherIndex();
+        MAIN_MENU_SHADER_RENDERER.set(139, (float)weatherIndex, 0.0F, this.lightningFlash(weatherIndex), 0.0F);
         this.menuPets.uploadStage(MAIN_MENU_SHADER_RENDERER);
         this.menuPets.upload(MAIN_MENU_SHADER_RENDERER);
         int k1 = Objects.hash(
-            mainmenushaderrenderer$biome, priv_vow(MainMenuScreen.Setting.TIME), j1, k, i, this.floatValue15, this.width, this.height
+            currentBiome, settingValue(MainMenuScreen.Setting.TIME), weatherIndex, k, i, this.floatValue72, this.width, this.height
         );
-        boolean flagx = k1 != intValue;
-        intValue = k1;
-        SkinTextures skintextures = this.supplier.get();
-        this.menuPetPhysics.upload(MAIN_MENU_SHADER_RENDERER, skintextures.model() == PlayerSkinType.SLIM);
-        identifier = skintextures.body().texturePath();
-        floatValue = FLOAT_VALUES_3[i] * this.floatValue16;
-        MAIN_MENU_SHADER_RENDERER.render(floatValue, flagx, this.flag5 ? 1.0F : easeOut(this.floatValue2 / 0.9F), priv_ioy(identifier));
+        boolean flagx = k1 != intValue8;
+        intValue8 = k1;
+        SkinTextures skinTextures = this.supplier.get();
+        this.menuPetPhysics.upload(MAIN_MENU_SHADER_RENDERER, skinTextures.model() == PlayerSkinType.SLIM);
+        identifier = skinTextures.body().texturePath();
+        floatValue66 = FLOAT_VALUES_3[i] * this.floatValue73;
+        MAIN_MENU_SHADER_RENDERER.render(floatValue66, flagx, this.flag16 ? 1.0F : easeOut(this.floatValue67 / 0.9F), textureView(identifier));
     }
 
-    private void priv_nox(double var1, double var3) {
-        Draw.rect(0.0F, 0.0F, (float)this.width, (float)this.height, fade(805306368, this.priv_box(0)));
-        MainMenuScreen.Mode_dg[] amainmenuscreen$mode_dg = MODE_DGS;
-        int i = this.priv_coy(var1, var3) ? -1 : this.priv_fow(var1, var3);
-        if (i >= 0 && i != this.intValue2) {
-            this.priv_aox(HitSounds.UI_HOVER, 0.35F, 0.96F + (float)i * 0.025F);
+    private void drawMenu(double x, double y) {
+        Draw.rect(0.0F, 0.0F, (float)this.width, (float)this.height, fade(805306368, this.entranceProgress(0)));
+        MainMenuScreen.Mode_dg[] modeDgs = MODE_DGS;
+        int i = this.isOverSettings(x, y) ? -1 : this.buttonAt(x, y);
+        if (i >= 0 && i != this.intValue9) {
+            this.playHitSound(HitSounds.UI_HOVER, 0.35F, 0.96F + (float)i * 0.025F);
         }
 
-        this.intValue2 = i;
-        int j = i >= 0 ? i : (this.modeDg != null ? priv_xow(this.modeDg) : (this.flag10 ? priv_xow(MainMenuScreen.Mode_dg.ACCOUNTS) : -1));
+        this.intValue9 = i;
+        int j = i >= 0 ? i : (this.multiplayer != null ? buttonIndex(this.multiplayer) : (this.flag21 ? buttonIndex(MainMenuScreen.Mode_dg.ACCOUNTS) : -1));
         if (j >= 0) {
-            float f = this.priv_dox(j).y();
-            float f1 = this.priv_aoy(amainmenuscreen$mode_dg[j], j == i);
-            boolean flagx = this.floatValue3 < 0.0F;
-            this.floatValue3 = flagx ? f : approach(this.floatValue3, f, this.frameDt, 18.0F);
-            this.floatValue21 = flagx ? f1 : approach(this.floatValue21, f1, this.frameDt, 16.0F);
+            float target = this.buttonBox(j).y();
+            float target2 = this.buttonWidth(modeDgs[j], j == i);
+            boolean flagx = this.floatValue68 < 0.0F;
+            this.floatValue68 = flagx ? target : approach(this.floatValue68, target, this.frameDt, 18.0F);
+            this.width9 = flagx ? target2 : approach(this.width9, target2, this.frameDt, 16.0F);
         }
 
-        this.floatValue4 = approach(this.floatValue4, j >= 0 ? 1.0F : 0.0F, this.frameDt, 14.0F);
-        if (this.floatValue4 > 0.01F && this.floatValue3 >= 0.0F) {
-            MainMenuScreen.Box mainmenuscreen$box1 = this.priv_dox(0);
-            float f6 = mainmenuscreen$box1.h() / 2.0F;
-            int i2 = j == priv_xow(MainMenuScreen.Mode_dg.QUIT) ? -38037 : ColorUtil.client();
+        this.alpha5 = approach(this.alpha5, j >= 0 ? 1.0F : 0.0F, this.frameDt, 14.0F);
+        if (this.alpha5 > 0.01F && this.floatValue68 >= 0.0F) {
+            MainMenuScreen.Box box = this.buttonBox(0);
+            float halfWidth = box.h() / 2.0F;
+            int client = j == buttonIndex(MainMenuScreen.Mode_dg.QUIT) ? -38037 : ColorUtil.client();
             GlassBlurRenderer.requestOverlayGlass(
-                mainmenuscreen$box1.x() * UiScale.get(),
-                this.floatValue3 * UiScale.get(),
-                this.floatValue21 * UiScale.get(),
-                mainmenuscreen$box1.h() * UiScale.get(),
-                f6 * UiScale.get(),
+                box.x() * UiScale.get(),
+                this.floatValue68 * UiScale.get(),
+                this.width9 * UiScale.get(),
+                box.h() * UiScale.get(),
+                halfWidth * UiScale.get(),
                 32.0F * UiScale.get(),
-                this.floatValue4,
+                this.alpha5,
                 26.0F * UiScale.get(),
                 0.1F,
                 0.11F,
                 0.15F,
-                0.32F * this.floatValue4
+                0.32F * this.alpha5
             );
             GlassBlurRenderer.flush();
-            Draw.glassOutline(mainmenuscreen$box1.x(), this.floatValue3, this.floatValue21, mainmenuscreen$box1.h(), 1.0F, f6, 0.75F * this.floatValue4, 0.7F);
+            Draw.glassOutline(box.x(), this.floatValue68, this.width9, box.h(), 1.0F, halfWidth, 0.75F * this.alpha5, 0.7F);
             Draw.glow(
-                mainmenuscreen$box1.x(),
-                this.floatValue3,
-                this.floatValue21,
-                mainmenuscreen$box1.h(),
-                fade(ColorUtil.replAlpha(i2, 0.12F), this.floatValue4),
-                f6,
+                box.x(),
+                this.floatValue68,
+                this.width9,
+                box.h(),
+                fade(ColorUtil.replAlpha(client, 0.12F), this.alpha5),
+                halfWidth,
                 10.0F,
                 0.8F
             );
-            Draw.rect(mainmenuscreen$box1.x() - 7.0F, this.floatValue3 + 7.0F, 3.0F, mainmenuscreen$box1.h() - 14.0F, fade(i2, this.floatValue4), 1.5F);
+            Draw.rect(box.x() - 7.0F, this.floatValue68 + 7.0F, 3.0F, box.h() - 14.0F, fade(client, this.alpha5), 1.5F);
         }
 
-        for (int k1 = 0; k1 < amainmenuscreen$mode_dg.length; k1++) {
-            MainMenuScreen.Mode_dg mainmenuscreen$mode_dg = amainmenuscreen$mode_dg[k1];
-            float f7 = this.priv_box(k1 + 1);
-            if (!(f7 <= 0.001F)) {
-                this.floatValues[k1] = approach(this.floatValues[k1], k1 != i && !this.priv_aaox(mainmenuscreen$mode_dg) ? 0.0F : 1.0F, this.frameDt, 14.0F);
-                float f2 = this.floatValues[k1];
-                MainMenuScreen.Box mainmenuscreen$box = this.priv_dox(k1);
-                float f3 = mainmenuscreen$box.x() + 12.0F - (1.0F - f7) * 30.0F;
-                float f4 = mainmenuscreen$box.y() + mainmenuscreen$box.h() / 2.0F;
-                boolean flag1 = mainmenuscreen$mode_dg == MainMenuScreen.Mode_dg.QUIT;
-                int k = ColorUtil.client();
-                int l = flag1 ? -38037 : ColorUtil.interpolateColor(-1, k, 0.85F);
-                int i1 = fade(ColorUtil.interpolateColor(-855638017, l, f2), f7);
-                Unnamed_Dcx.draw(mainmenuscreen$mode_dg.icon, f3 + 8.5F, f4, 17.0F, i1);
-                String s = this.priv_yox(mainmenuscreen$mode_dg);
-                float f5 = FONT_2.getWidth(s, 15.0F);
-                int j1 = fade(ColorUtil.interpolateColor(-637534209, l, f2 * 0.7F), f7);
-                FONT_2.draw(s, f3 + 27.0F, f4 - FONT_2.getHeight(15.0F) / 2.0F, 15.0F, j1);
-                String s1 = this.priv_bbox(mainmenuscreen$mode_dg, k1 == i);
-                if (s1 != null) {
-                    FONT_3.draw(s1, f3 + 27.0F + f5 + 10.0F, f4 - FONT_3.getHeight(10.5F) / 2.0F + 1.0F, 10.5F, fade(1728053247, f7 * f2));
+        for (int k1 = 0; k1 < modeDgs.length; k1++) {
+            MainMenuScreen.Mode_dg modeDg = modeDgs[k1];
+            float alpha = this.entranceProgress(k1 + 1);
+            if (!(alpha <= 0.001F)) {
+                this.floatValues7[k1] = approach(this.floatValues7[k1], k1 != i && !this.isButtonActive(modeDg) ? 0.0F : 1.0F, this.frameDt, 14.0F);
+                float progress = this.floatValues7[k1];
+                MainMenuScreen.Box box = this.buttonBox(k1);
+                float f3 = box.x() + 12.0F - (1.0F - alpha) * 30.0F;
+                float centerY = box.y() + box.h() / 2.0F;
+                boolean flag1 = modeDg == MainMenuScreen.Mode_dg.QUIT;
+                int client = ColorUtil.client();
+                int to = flag1 ? -38037 : ColorUtil.interpolateColor(-1, client, 0.85F);
+                int color = fade(ColorUtil.interpolateColor(-855638017, to, progress), alpha);
+                Unnamed_Dcx.draw(modeDg.icon, f3 + 8.5F, centerY, 17.0F, color);
+                String text = this.buttonLabel(modeDg);
+                float width = FONT_2.getWidth(text, 15.0F);
+                int color2 = fade(ColorUtil.interpolateColor(-637534209, to, progress * 0.7F), alpha);
+                FONT_2.draw(text, f3 + 27.0F, centerY - FONT_2.getHeight(15.0F) / 2.0F, 15.0F, color2);
+                String text2 = this.visibleSubtitle(modeDg, k1 == i);
+                if (text2 != null) {
+                    FONT_3.draw(text2, f3 + 27.0F + width + 10.0F, centerY - FONT_3.getHeight(10.5F) / 2.0F + 1.0F, 10.5F, fade(1728053247, alpha * progress));
                 }
 
-                if (flag1 && this.floatValue19 > 0.005F) {
-                    Draw.rect(f3 + 27.0F, f4 + 10.0F, f5 * this.floatValue19, 2.0F, fade(-38037, f7), 1.0F);
+                if (flag1 && this.current6 > 0.005F) {
+                    Draw.rect(f3 + 27.0F, centerY + 10.0F, width * this.current6, 2.0F, fade(-38037, alpha), 1.0F);
                 }
             }
         }
 
         String[] astring = new String[]{"Language", "Accessibility"};
         int l1 = -1;
-        float f8 = this.priv_box(amainmenuscreen$mode_dg.length + 2);
-        int j2 = ColorUtil.client();
+        float alpha = this.entranceProgress(modeDgs.length + 2);
+        int client = ColorUtil.client();
 
         for (int k2 = 0; k2 < astring.length; k2++) {
-            MainMenuScreen.Box mainmenuscreen$box2 = this.priv_qox(k2);
-            boolean flag2x = mainmenuscreen$box2.contains(var1, var3);
+            MainMenuScreen.Box box = this.footerLinkBox(k2);
+            boolean flag2x = box.contains(x, y);
             if (flag2x) {
                 l1 = k2;
             }
 
-            FONT_3.draw(astring[k2], mainmenuscreen$box2.x() + 3.0F, mainmenuscreen$box2.y() + 2.0F, 10.5F, fade(flag2x ? j2 : -1711276033, f8));
+            FONT_3.draw(astring[k2], box.x() + 3.0F, box.y() + 2.0F, 10.5F, fade(flag2x ? client : -1711276033, alpha));
             if (flag2x) {
-                Draw.rect(mainmenuscreen$box2.x() + 3.0F, mainmenuscreen$box2.y() + 14.0F, mainmenuscreen$box2.w() - 6.0F, 1.0F, fade(j2, f8));
+                Draw.rect(box.x() + 3.0F, box.y() + 14.0F, box.w() - 6.0F, 1.0F, fade(client, alpha));
             }
         }
 
-        if (l1 >= 0 && l1 != this.intValue3) {
-            this.priv_aox(HitSounds.UI_HOVER, 0.25F, 1.12F);
+        if (l1 >= 0 && l1 != this.intValue10) {
+            this.playHitSound(HitSounds.UI_HOVER, 0.25F, 1.12F);
         }
 
-        this.intValue3 = l1;
+        this.intValue10 = l1;
     }
 
-    private void priv_mox() {
-        if (this.priv_oox() == MainMenuShaderRenderer.Biome.DARK) {
+    private void applyDarkBiome() {
+        if (this.currentBiome() == MainMenuShaderRenderer.Biome.DARK) {
             MAIN_MENU_SHADER_RENDERER.set(3, 0.58F, 0.25F, -0.78F, 1.0F);
         } else {
-            switch (priv_vow(MainMenuScreen.Setting.TIME)) {
+            switch (settingValue(MainMenuScreen.Setting.TIME)) {
                 case 0:
                     MAIN_MENU_SHADER_RENDERER.set(3, 0.35F, 0.8F, -0.45F, 0.0F);
                     break;
@@ -744,42 +744,42 @@ public class MainMenuScreen extends Screen {
         }
     }
 
-    private static GpuTextureView priv_ioy(Identifier var0) {
-        if (var0 == null) {
+    private static GpuTextureView textureView(Identifier id) {
+        if (id == null) {
             return null;
         } else {
-            AbstractTexture abstracttexture = MinecraftClient.getInstance().getTextureManager().getTexture(var0);
-            if (abstracttexture == null) {
+            AbstractTexture texture = MinecraftClient.getInstance().getTextureManager().getTexture(id);
+            if (texture == null) {
                 return null;
             } else {
-                GpuTextureView gputextureview = abstracttexture.getGlTextureView();
-                return gputextureview != null && !gputextureview.isClosed() ? gputextureview : null;
+                GpuTextureView glTextureView = texture.getGlTextureView();
+                return glTextureView != null && !glTextureView.isClosed() ? glTextureView : null;
             }
         }
     }
 
-    private boolean priv_coy(double var1, double var3) {
-        return this.floatValue5 > 0.5F && this.priv_sox().contains(var1, var3);
+    private boolean isOverSettings(double x, double y) {
+        return this.alpha6 > 0.5F && this.settingsPanelBox().contains(x, y);
     }
 
-    private boolean priv_aaox(MainMenuScreen.Mode_dg var1) {
-        return var1 == this.modeDg || this.flag10 && var1 == MainMenuScreen.Mode_dg.ACCOUNTS;
+    private boolean isButtonActive(MainMenuScreen.Mode_dg modeDg) {
+        return modeDg == this.multiplayer || this.flag21 && modeDg == MainMenuScreen.Mode_dg.ACCOUNTS;
     }
 
-    private String priv_yox(MainMenuScreen.Mode_dg var1) {
-        return var1 == MainMenuScreen.Mode_dg.QUIT && this.longValue8 != 0L ? "Hold to quit..." : var1.label;
+    private String buttonLabel(MainMenuScreen.Mode_dg modeDg) {
+        return modeDg == MainMenuScreen.Mode_dg.QUIT && this.lastTime16 != 0L ? "Hold to quit..." : modeDg.label;
     }
 
-    private String priv_bbox(MainMenuScreen.Mode_dg var1, boolean var2) {
-        return var2 && !this.priv_aaox(var1) ? this.priv_joy(var1) : null;
+    private String visibleSubtitle(MainMenuScreen.Mode_dg modeDg, boolean var2) {
+        return var2 && !this.isButtonActive(modeDg) ? this.buttonSubtitle(modeDg) : null;
     }
 
-    private static int priv_pox() {
-        int i = priv_vow(MainMenuScreen.Setting.WEATHER);
+    private static int weatherIndex() {
+        int i = settingValue(MainMenuScreen.Setting.WEATHER);
         if (i > 0) {
             return i - 1;
         } else {
-            return switch (MainMenuShaderRenderer.Biome.values()[priv_vow(MainMenuScreen.Setting.BIOME)]) {
+            return switch (MainMenuShaderRenderer.Biome.values()[settingValue(MainMenuScreen.Setting.BIOME)]) {
                 case CHERRY_GROVE -> 4;
                 case SNOWY_TAIGA -> 3;
                 case DARK -> 5;
@@ -788,148 +788,148 @@ public class MainMenuScreen extends Screen {
         }
     }
 
-    private String priv_joy(MainMenuScreen.Mode_dg var1) {
-        return switch (var1) {
+    private String buttonSubtitle(MainMenuScreen.Mode_dg modeDg) {
+        return switch (modeDg) {
             case SINGLEPLAYER -> this.levelSummary == null ? null : timeAgo(this.levelSummary.getLastPlayed());
-            case MULTIPLAYER -> this.intValue4 == 0 ? null : this.intValue4 + (this.intValue4 == 1 ? " server" : " servers");
+            case MULTIPLAYER -> this.intValue11 == 0 ? null : this.intValue11 + (this.intValue11 == 1 ? " server" : " servers");
             case ACCOUNTS -> this.client.getSession().getUsername();
             default -> null;
         };
     }
 
-    private static void priv_toy(MainMenuScreen.Box var0, float var1) {
-        Render2D.glass(var0.x(), var0.y(), var0.w(), var0.h(), 16.0F, 32.0F, var1, 26.0F, 0.06F, 0.07F, 0.11F, 0.58F * var1);
+    private static void drawPageGlass(MainMenuScreen.Box pageBox, float alpha) {
+        Render2D.glass(pageBox.x(), pageBox.y(), pageBox.w(), pageBox.h(), 16.0F, 32.0F, alpha, 26.0F, 0.06F, 0.07F, 0.11F, 0.58F * alpha);
         GlassBlurRenderer.flush();
-        Draw.glassOutline(var0.x(), var0.y(), var0.w(), var0.h(), 1.0F, 16.0F, 0.5F * var1, 0.0F);
+        Draw.glassOutline(pageBox.x(), pageBox.y(), pageBox.w(), pageBox.h(), 1.0F, 16.0F, 0.5F * alpha, 0.0F);
     }
 
-    private void priv_boy(DrawContext var1, double var2, double var4) {
-        if (this.flag13) {
-            priv_toy(this.priv_low(), 1.0F);
+    private void drawPage(DrawContext context, double x, double y) {
+        if (this.flag24) {
+            drawPageGlass(this.pageBox(), 1.0F);
         } else {
-            this.floatValue20 = approach(this.floatValue20, this.modeDg != null ? 1.0F : 0.0F, this.frameDt, 12.0F);
-            if (!(this.floatValue20 < 0.01F) && this.menuPage != null) {
-                MainMenuScreen.Box mainmenuscreen$box = this.priv_low();
-                float f = this.floatValue20;
-                MainMenuScreen.Box mainmenuscreen$box1 = new MainMenuScreen.Box(
-                    mainmenuscreen$box.x() + (1.0F - f * f * (3.0F - 2.0F * f)) * 30.0F, mainmenuscreen$box.y(), mainmenuscreen$box.w(), mainmenuscreen$box.h()
+            this.current7 = approach(this.current7, this.multiplayer != null ? 1.0F : 0.0F, this.frameDt, 12.0F);
+            if (!(this.current7 < 0.01F) && this.menuPage != null) {
+                MainMenuScreen.Box pageBox = this.pageBox();
+                float current = this.current7;
+                MainMenuScreen.Box pageBox2 = new MainMenuScreen.Box(
+                    pageBox.x() + (1.0F - current * current * (3.0F - 2.0F * current)) * 30.0F, pageBox.y(), pageBox.w(), pageBox.h()
                 );
-                priv_toy(mainmenuscreen$box1, f);
-                if (this.modeDg != null) {
-                    boolean flagx = !this.priv_coy(var2, var4);
-                    this.menuPage.render(var1, mainmenuscreen$box1, flagx ? var2 : -1.0, flagx ? var4 : -1.0, f);
+                drawPageGlass(pageBox2, current);
+                if (this.multiplayer != null) {
+                    boolean flagx = !this.isOverSettings(x, y);
+                    this.menuPage.render(context, pageBox2, flagx ? x : -1.0, flagx ? y : -1.0, current);
                 }
             }
         }
     }
 
-    private void priv_qoy(double var1, double var3) {
-        this.floatValue12 = approach(this.floatValue12, this.menuPets.anyAway() && this.modeDg == null ? 1.0F : 0.0F, this.frameDt, 8.0F);
-        if (this.floatValue12 > 0.01F) {
-            MainMenuScreen.Box mainmenuscreen$box = this.priv_eox();
-            boolean flagx = mainmenuscreen$box.contains(var1, var3);
-            float f = mainmenuscreen$box.y() + (1.0F - this.floatValue12) * 10.0F;
-            Draw.rect(mainmenuscreen$box.x(), f, mainmenuscreen$box.w(), mainmenuscreen$box.h(), fade(flagx ? 1090519039 : 587202559, this.floatValue12), 10.0F);
-            Draw.outline(mainmenuscreen$box.x(), f, mainmenuscreen$box.w(), mainmenuscreen$box.h(), 1.0F, fade(1157627903, this.floatValue12), 10.0F);
+    private void drawRecallButton(double x, double y) {
+        this.alpha7 = approach(this.alpha7, this.menuPets.anyAway() && this.multiplayer == null ? 1.0F : 0.0F, this.frameDt, 8.0F);
+        if (this.alpha7 > 0.01F) {
+            MainMenuScreen.Box recallButtonBox = this.recallButtonBox();
+            boolean flagx = recallButtonBox.contains(x, y);
+            float y2 = recallButtonBox.y() + (1.0F - this.alpha7) * 10.0F;
+            Draw.rect(recallButtonBox.x(), y2, recallButtonBox.w(), recallButtonBox.h(), fade(flagx ? 1090519039 : 587202559, this.alpha7), 10.0F);
+            Draw.outline(recallButtonBox.x(), y2, recallButtonBox.w(), recallButtonBox.h(), 1.0F, fade(1157627903, this.alpha7), 10.0F);
             FONT_2.drawCentered(
                 "Recall letters",
-                mainmenuscreen$box.x() + mainmenuscreen$box.w() / 2.0F,
-                f + (20.0F - FONT_2.getHeight(10.5F)) / 2.0F,
+                recallButtonBox.x() + recallButtonBox.w() / 2.0F,
+                y2 + (20.0F - FONT_2.getHeight(10.5F)) / 2.0F,
                 10.5F,
-                fade(-1, this.floatValue12)
+                fade(-1, this.alpha7)
             );
         }
 
-        float f2 = !this.flag11 && this.modeDg == null
-            ? MathHelper.clamp((this.floatValue2 - 1.6F) * 2.0F, 0.0F, 1.0F) * MathHelper.clamp(9.0F - this.floatValue2, 0.0F, 1.0F)
+        float alpha = !this.flag22 && this.multiplayer == null
+            ? MathHelper.clamp((this.floatValue67 - 1.6F) * 2.0F, 0.0F, 1.0F) * MathHelper.clamp(9.0F - this.floatValue67, 0.0F, 1.0F)
             : 0.0F;
-        if (f2 > 0.01F) {
-            String s = "Grab a letter and throw it";
-            float f3 = FONT_3.getWidth(s, 10.0F);
-            float f1 = MathHelper.sin((double)(this.floatValue2 * 3.0F)) * 1.5F;
-            FONT_3.draw(s, (float)this.width - f3 - 20.0F, (float)this.height - 34.0F + f1, 10.0F, fade(-1711276033, f2));
+        if (alpha > 0.01F) {
+            String text = "Grab a letter and throw it";
+            float width = FONT_3.getWidth(text, 10.0F);
+            float f1 = MathHelper.sin((double)(this.floatValue67 * 3.0F)) * 1.5F;
+            FONT_3.draw(text, (float)this.width - width - 20.0F, (float)this.height - 34.0F + f1, 10.0F, fade(-1711276033, alpha));
         }
     }
 
-    private void priv_hoy() {
-        float f = this.priv_box(0);
-        float f1 = 18.0F - (1.0F - f) * 20.0F;
-        float f2 = 16.0F;
-        float f3 = 28.0F;
-        Identifier identifierx = this.supplier.get().body().texturePath();
-        Draw.rect(f1 - 1.5F, f2 - 1.5F, f3 + 3.0F, f3 + 3.0F, fade(1090519039, f), 8.5F);
-        Draw.texture(identifierx, f1, f2, f3, f3, 0.125F, 0.125F, 0.25F, 0.25F, fade(-1, f), 1.0F, 7.0F, FilterMode.NEAREST);
-        Draw.texture(identifierx, f1, f2, f3, f3, 0.625F, 0.125F, 0.75F, 0.25F, fade(-1, f), 1.0F, 7.0F, FilterMode.NEAREST);
-        String s = this.client.getSession().getUsername();
-        FONT.draw(s, f1 + f3 + 10.0F, f2 + 3.0F, 13.5F, fade(-1, f));
-        FONT_3.draw(this.text, f1 + f3 + 10.0F, f2 + 18.0F, 9.5F, fade(-1711276033, f));
+    private void drawProfile() {
+        float alpha = this.entranceProgress(0);
+        float x = 18.0F - (1.0F - alpha) * 20.0F;
+        float y = 16.0F;
+        float width = 28.0F;
+        Identifier playerSkin = this.supplier.get().body().texturePath();
+        Draw.rect(x - 1.5F, y - 1.5F, width + 3.0F, width + 3.0F, fade(1090519039, alpha), 8.5F);
+        Draw.texture(playerSkin, x, y, width, width, 0.125F, 0.125F, 0.25F, 0.25F, fade(-1, alpha), 1.0F, 7.0F, FilterMode.NEAREST);
+        Draw.texture(playerSkin, x, y, width, width, 0.625F, 0.125F, 0.75F, 0.25F, fade(-1, alpha), 1.0F, 7.0F, FilterMode.NEAREST);
+        String username = this.client.getSession().getUsername();
+        FONT.draw(username, x + width + 10.0F, y + 3.0F, 13.5F, fade(-1, alpha));
+        FONT_3.draw(this.text, x + width + 10.0F, y + 18.0F, 9.5F, fade(-1711276033, alpha));
     }
 
-    private void priv_doy() {
-        this.list.clear();
-        MainMenuScreen.Box mainmenuscreen$box = this.settingsOverlayBox();
-        if (mainmenuscreen$box != null) {
-            float f = this.floatValue5;
-            float f1 = mainmenuscreen$box.x();
-            Render2D.glass(f1, mainmenuscreen$box.y(), mainmenuscreen$box.w(), mainmenuscreen$box.h(), 16.0F, 32.0F, f, 26.0F, 0.06F, 0.07F, 0.11F, 0.62F * f);
+    private void drawSettingsPanel() {
+        this.list7.clear();
+        MainMenuScreen.Box settingsOverlayBox = this.settingsOverlayBox();
+        if (settingsOverlayBox != null) {
+            float alpha = this.alpha6;
+            float x = settingsOverlayBox.x();
+            Render2D.glass(x, settingsOverlayBox.y(), settingsOverlayBox.w(), settingsOverlayBox.h(), 16.0F, 32.0F, alpha, 26.0F, 0.06F, 0.07F, 0.11F, 0.62F * alpha);
             GlassBlurRenderer.flush();
-            Draw.glassOutline(f1, mainmenuscreen$box.y(), mainmenuscreen$box.w(), mainmenuscreen$box.h(), 1.0F, 16.0F, 0.5F * f, 0.0F);
-            float f2 = mainmenuscreen$box.w() - 24.0F;
-            this.floatValue7 = MathHelper.clamp(this.floatValue7, 0.0F, this.priv_xox());
-            this.floatValue6 = approach(this.floatValue6, this.floatValue7, this.frameDt, 16.0F);
-            float f3 = mainmenuscreen$box.y() + 10.0F - this.floatValue6;
-            RenderStateGuard.enable(f1, mainmenuscreen$box.y() + 1.0F, mainmenuscreen$box.w(), mainmenuscreen$box.h() - 2.0F);
+            Draw.glassOutline(x, settingsOverlayBox.y(), settingsOverlayBox.w(), settingsOverlayBox.h(), 1.0F, 16.0F, 0.5F * alpha, 0.0F);
+            float f2 = settingsOverlayBox.w() - 24.0F;
+            this.target2 = MathHelper.clamp(this.target2, 0.0F, this.maxSettingsScroll());
+            this.current3 = approach(this.current3, this.target2, this.frameDt, 16.0F);
+            float y = settingsOverlayBox.y() + 10.0F - this.current3;
+            RenderStateGuard.enable(x, settingsOverlayBox.y() + 1.0F, settingsOverlayBox.w(), settingsOverlayBox.h() - 2.0F);
 
-            for (MainMenuScreen.Setting mainmenuscreen$setting : MainMenuScreen.Setting.values()) {
-                if (priv_oow(mainmenuscreen$setting)) {
-                    FONT.draw(mainmenuscreen$setting.title.toUpperCase(Locale.ROOT), f1 + 12.0F, f3 + 2.0F, 8.5F, fade(1728053247, f));
-                    f3 += 16.0F;
+            for (MainMenuScreen.Setting setting : MainMenuScreen.Setting.values()) {
+                if (isSettingAvailable(setting)) {
+                    FONT.draw(setting.title.toUpperCase(Locale.ROOT), x + 12.0F, y + 2.0F, 8.5F, fade(1728053247, alpha));
+                    y += 16.0F;
                     float f4 = 0.0F;
 
-                    for (int i = 0; i < mainmenuscreen$setting.options.length; i++) {
-                        String s = mainmenuscreen$setting.options[i];
-                        float f5 = FONT_2.getWidth(s, 10.0F) + 16.0F;
-                        if (f4 > 0.0F && f4 + f5 > f2) {
+                    for (int index = 0; index < setting.options.length; index++) {
+                        String option = setting.options[index];
+                        float w = FONT_2.getWidth(option, 10.0F) + 16.0F;
+                        if (f4 > 0.0F && f4 + w > f2) {
                             f4 = 0.0F;
-                            f3 += 23.0F;
+                            y += 23.0F;
                         }
 
-                        MainMenuScreen.Box mainmenuscreen$box1 = new MainMenuScreen.Box(f1 + 12.0F + f4, f3, f5, 18.0F);
-                        float f6 = f3 + 9.0F;
-                        if (f6 > mainmenuscreen$box.y() && f6 < mainmenuscreen$box.y() + mainmenuscreen$box.h()) {
-                            this.list.add(new MainMenuScreen.Data_df(mainmenuscreen$setting, i, mainmenuscreen$box1));
+                        MainMenuScreen.Box box = new MainMenuScreen.Box(x + 12.0F + f4, y, w, 18.0F);
+                        float f6 = y + 9.0F;
+                        if (f6 > settingsOverlayBox.y() && f6 < settingsOverlayBox.y() + settingsOverlayBox.h()) {
+                            this.list7.add(new MainMenuScreen.Data_df(setting, index, box));
                         }
 
-                        boolean flagx = priv_vow(mainmenuscreen$setting) == i;
-                        int j = ColorUtil.client();
-                        int k = ThemeColors.getMode() == ThemeColors.Mode.TWO_COLORS
+                        boolean flagx = settingValue(setting) == index;
+                        int client = ColorUtil.client();
+                        int color = ThemeColors.getMode() == ThemeColors.Mode.TWO_COLORS
                             ? ColorUtil.interpolateColor(ThemeColors.getColor1(), ThemeColors.getColor2(), 0.5F)
-                            : j;
+                            : client;
                         Draw.rect(
-                            mainmenuscreen$box1.x(),
-                            mainmenuscreen$box1.y(),
-                            mainmenuscreen$box1.w(),
-                            mainmenuscreen$box1.h(),
-                            flagx ? fade(j, f) : fade(352321535, f),
+                            box.x(),
+                            box.y(),
+                            box.w(),
+                            box.h(),
+                            flagx ? fade(client, alpha) : fade(352321535, alpha),
                             9.0F
                         );
                         if (!flagx) {
                             Draw.outline(
-                                mainmenuscreen$box1.x(),
-                                mainmenuscreen$box1.y(),
-                                mainmenuscreen$box1.w(),
-                                mainmenuscreen$box1.h(),
+                                box.x(),
+                                box.y(),
+                                box.w(),
+                                box.h(),
                                 1.0F,
-                                fade(587202559, f),
+                                fade(587202559, alpha),
                                 9.0F
                             );
                         } else {
                             Draw.glow(
-                                mainmenuscreen$box1.x(),
-                                mainmenuscreen$box1.y(),
-                                mainmenuscreen$box1.w(),
-                                mainmenuscreen$box1.h(),
-                                fade(ColorUtil.replAlpha(j, 0.4F), f),
+                                box.x(),
+                                box.y(),
+                                box.w(),
+                                box.h(),
+                                fade(ColorUtil.replAlpha(client, 0.4F), alpha),
                                 9.0F,
                                 6.0F,
                                 0.8F
@@ -938,16 +938,16 @@ public class MainMenuScreen extends Screen {
 
                         Font font = flagx ? FONT : FONT_2;
                         font.drawCentered(
-                            s,
-                            mainmenuscreen$box1.x() + mainmenuscreen$box1.w() / 2.0F,
-                            mainmenuscreen$box1.y() + (18.0F - font.getHeight(10.0F)) / 2.0F,
+                            option,
+                            box.x() + box.w() / 2.0F,
+                            box.y() + (18.0F - font.getHeight(10.0F)) / 2.0F,
                             10.0F,
-                            fade(flagx ? priv_gow(k) : -570425345, f)
+                            fade(flagx ? contrastColor(color) : -570425345, alpha)
                         );
-                        f4 += f5 + 5.0F;
+                        f4 += w + 5.0F;
                     }
 
-                    f3 += 28.0F;
+                    y += 28.0F;
                 }
             }
 
@@ -955,7 +955,7 @@ public class MainMenuScreen extends Screen {
         }
     }
 
-    private void priv_uox() {
+    private void warmUpGlass() {
         Render2D.glass(0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 32.0F, 0.002F, 26.0F, 0.0F, 0.0F, 0.0F, 0.002F);
         GlassBlurRenderer.flush();
         Draw.glassOutline(0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.002F, 0.5F);
@@ -964,92 +964,92 @@ public class MainMenuScreen extends Screen {
         Draw.rect(0.0F, 0.0F, 1.0F, 1.0F, 16777216, 1.0F);
     }
 
-    private void priv_koy(double var1, double var3) {
-        float f = this.priv_box(1);
-        MainMenuScreen.Box mainmenuscreen$box = this.priv_zox();
-        boolean flagx = mainmenuscreen$box.contains(var1, var3);
-        if (flagx && !this.flag9) {
-            this.priv_aox(HitSounds.UI_HOVER, 0.3F, 1.08F);
+    private void drawSettingsButton(double x, double y) {
+        float alpha = this.entranceProgress(1);
+        MainMenuScreen.Box settingsButtonBox = this.settingsButtonBox();
+        boolean flagx = settingsButtonBox.contains(x, y);
+        if (flagx && !this.flag20) {
+            this.playHitSound(HitSounds.UI_HOVER, 0.3F, 1.08F);
         }
 
-        this.flag9 = flagx;
-        this.floatValue11 = approach(this.floatValue11, !flagx && !this.flag8 ? 0.0F : 1.0F, this.frameDt, 14.0F);
-        float f1 = mainmenuscreen$box.h() / 2.0F;
+        this.flag20 = flagx;
+        this.progress4 = approach(this.progress4, !flagx && !this.flag19 ? 0.0F : 1.0F, this.frameDt, 14.0F);
+        float halfWidth = settingsButtonBox.h() / 2.0F;
         Render2D.glass(
-            mainmenuscreen$box.x(), mainmenuscreen$box.y(), mainmenuscreen$box.w(), mainmenuscreen$box.h(), f1, 32.0F, f, 26.0F, 0.08F, 0.1F, 0.16F, 0.45F
+            settingsButtonBox.x(), settingsButtonBox.y(), settingsButtonBox.w(), settingsButtonBox.h(), halfWidth, 32.0F, alpha, 26.0F, 0.08F, 0.1F, 0.16F, 0.45F
         );
         GlassBlurRenderer.flush();
         Draw.glassOutline(
-            mainmenuscreen$box.x(),
-            mainmenuscreen$box.y(),
-            mainmenuscreen$box.w(),
-            mainmenuscreen$box.h(),
+            settingsButtonBox.x(),
+            settingsButtonBox.y(),
+            settingsButtonBox.w(),
+            settingsButtonBox.h(),
             1.0F,
-            f1,
-            (0.45F + 0.4F * this.floatValue11) * f,
-            this.floatValue11
+            halfWidth,
+            (0.45F + 0.4F * this.progress4) * alpha,
+            this.progress4
         );
-        float f2 = 16.0F;
-        int i = ColorUtil.interpolateColor(-1, ColorUtil.client(), this.floatValue11);
-        Unnamed_Dcx.draw("H", mainmenuscreen$box.x() + mainmenuscreen$box.w() / 2.0F, mainmenuscreen$box.y() + mainmenuscreen$box.h() / 2.0F, f2, fade(i, f));
-        LocalDateTime localdatetime = LocalDateTime.now();
-        String s = DATE_TIME_FORMATTER.format(localdatetime);
-        String s1 = DATE_TIME_FORMATTER_2.format(localdatetime);
-        float f3 = mainmenuscreen$box.x() - 12.0F;
-        float f4 = FONT.getHeight(15.0F);
-        float f5 = mainmenuscreen$box.y() + (mainmenuscreen$box.h() - f4 - 2.0F - FONT_3.getHeight(9.0F)) / 2.0F;
-        float f6 = f3 - FONT_3.getWidth(s1, 9.0F) / 2.0F;
-        FONT.drawCentered(s, f6, f5, 15.0F, fade(-1, f));
-        FONT_3.draw(s1, f3 - FONT_3.getWidth(s1, 9.0F), f5 + f4 + 2.0F, 9.0F, fade(-1711276033, f));
+        float size = 16.0F;
+        int color = ColorUtil.interpolateColor(-1, ColorUtil.client(), this.progress4);
+        Unnamed_Dcx.draw("H", settingsButtonBox.x() + settingsButtonBox.w() / 2.0F, settingsButtonBox.y() + settingsButtonBox.h() / 2.0F, size, fade(color, alpha));
+        LocalDateTime localDateTime = LocalDateTime.now();
+        String text = DATE_TIME_FORMATTER.format(localDateTime);
+        String text2 = DATE_TIME_FORMATTER_2.format(localDateTime);
+        float f3 = settingsButtonBox.x() - 12.0F;
+        float height = FONT.getHeight(15.0F);
+        float y2 = settingsButtonBox.y() + (settingsButtonBox.h() - height - 2.0F - FONT_3.getHeight(9.0F)) / 2.0F;
+        float centerX = f3 - FONT_3.getWidth(text2, 9.0F) / 2.0F;
+        FONT.drawCentered(text, centerX, y2, 15.0F, fade(-1, alpha));
+        FONT_3.draw(text2, f3 - FONT_3.getWidth(text2, 9.0F), y2 + height + 2.0F, 9.0F, fade(-1711276033, alpha));
     }
 
-    private void priv_roy(long var1) {
-        Iterator iterator = this.list2.iterator();
+    private void drawRipples(long now) {
+        Iterator iterator = this.list8.iterator();
 
         while (iterator.hasNext()) {
-            MainMenuScreen.Data_dx mainmenuscreen$data_dx = (MainMenuScreen.Data_dx)iterator.next();
-            float f = (float)(var1 - mainmenuscreen$data_dx.start()) / 520.0F;
-            if (f >= 1.0F) {
+            MainMenuScreen.Data_dx data = (MainMenuScreen.Data_dx)iterator.next();
+            float alpha = (float)(now - data.start()) / 520.0F;
+            if (alpha >= 1.0F) {
                 iterator.remove();
             } else {
-                float f1 = 4.0F + easeOut(f) * 22.0F;
-                Draw.outline(mainmenuscreen$data_dx.x() - f1, mainmenuscreen$data_dx.y() - f1, f1 * 2.0F, f1 * 2.0F, 1.5F, fade(-1426063361, 1.0F - f), f1);
+                float radius = 4.0F + easeOut(alpha) * 22.0F;
+                Draw.outline(data.x() - radius, data.y() - radius, radius * 2.0F, radius * 2.0F, 1.5F, fade(-1426063361, 1.0F - alpha), radius);
             }
         }
     }
 
-    private MainMenuShaderRenderer.Biome priv_oox() {
-        int i = Math.clamp((long)priv_vow(MainMenuScreen.Setting.BIOME), 0, MainMenuShaderRenderer.Biome.values().length - 1);
-        return MainMenuShaderRenderer.Biome.values()[i];
+    private MainMenuShaderRenderer.Biome currentBiome() {
+        int clamped = Math.clamp((long)settingValue(MainMenuScreen.Setting.BIOME), 0, MainMenuShaderRenderer.Biome.values().length - 1);
+        return MainMenuShaderRenderer.Biome.values()[clamped];
     }
 
-    private float priv_lox() {
-        return priv_vow(MainMenuScreen.Setting.TIME) == 1 && this.priv_oox() != MainMenuShaderRenderer.Biome.DARK ? 1.0F : 0.0F;
+    private float nightAmount() {
+        return settingValue(MainMenuScreen.Setting.TIME) == 1 && this.currentBiome() != MainMenuShaderRenderer.Biome.DARK ? 1.0F : 0.0F;
     }
 
-    private float priv_wox(int var1) {
-        if (var1 != 2) {
-            this.floatValue8 = this.floatValue2 + 2.0F;
+    private float lightningFlash(int weatherIndex) {
+        if (weatherIndex != 2) {
+            this.floatValue69 = this.floatValue67 + 2.0F;
             return 0.0F;
         } else {
-            ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-            if (this.floatValue2 >= this.floatValue8) {
-                this.floatValue9 = this.floatValue2;
-                this.floatValue8 = this.floatValue2 + 5.0F + threadlocalrandom.nextFloat() * 9.0F;
-                this.floatValue10 = this.floatValue2 + 0.3F + threadlocalrandom.nextFloat() * 1.2F;
+            ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+            if (this.floatValue67 >= this.floatValue69) {
+                this.floatValue70 = this.floatValue67;
+                this.floatValue69 = this.floatValue67 + 5.0F + threadLocalRandom.nextFloat() * 9.0F;
+                this.floatValue71 = this.floatValue67 + 0.3F + threadLocalRandom.nextFloat() * 1.2F;
             }
 
-            if (this.floatValue10 >= 0.0F && this.floatValue2 >= this.floatValue10) {
-                this.floatValue10 = -1.0F;
-                float f = priv_aaow();
-                if (f > 0.001F) {
+            if (this.floatValue71 >= 0.0F && this.floatValue67 >= this.floatValue71) {
+                this.floatValue71 = -1.0F;
+                float soundVolume = soundVolume();
+                if (soundVolume > 0.001F) {
                     this.client
                         .getSoundManager()
-                        .play(PositionedSoundInstance.ui(SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 0.75F + threadlocalrandom.nextFloat() * 0.2F, 0.45F * f));
+                        .play(PositionedSoundInstance.ui(SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 0.75F + threadLocalRandom.nextFloat() * 0.2F, 0.45F * soundVolume));
                 }
             }
 
-            float f2 = this.floatValue2 - this.floatValue9;
+            float f2 = this.floatValue67 - this.floatValue70;
             if (!(f2 < 0.0F) && !(f2 > 1.2F)) {
                 float f1 = f2 > 0.16F ? 0.75F * (float)Math.exp((double)(-(f2 - 0.16F) * 7.0F)) : 0.0F;
                 return Math.max((float)Math.exp((double)(-f2 * 11.0F)), f1);
@@ -1059,147 +1059,147 @@ public class MainMenuScreen extends Screen {
         }
     }
 
-    private void priv_vox() {
+    private void warmUpFonts() {
         FONT.getHeight(8.5F);
 
-        for (MainMenuScreen.Setting mainmenuscreen$setting : MainMenuScreen.Setting.values()) {
-            if (priv_oow(mainmenuscreen$setting)) {
-                FONT.getWidth(mainmenuscreen$setting.title.toUpperCase(Locale.ROOT), 8.5F);
+        for (MainMenuScreen.Setting setting : MainMenuScreen.Setting.values()) {
+            if (isSettingAvailable(setting)) {
+                FONT.getWidth(setting.title.toUpperCase(Locale.ROOT), 8.5F);
 
-                for (String s : mainmenuscreen$setting.options) {
-                    FONT_2.getWidth(s, 10.0F);
-                    FONT.getWidth(s, 10.0F);
+                for (String text : setting.options) {
+                    FONT_2.getWidth(text, 10.0F);
+                    FONT.getWidth(text, 10.0F);
                 }
             }
         }
     }
 
-    private void priv_eoy(MainMenuScreen.Mode_dg var1) {
-        this.priv_aox(HitSounds.UI_CLICK, 0.5F, 1.0F);
-        switch (var1) {
+    private void activateButton(MainMenuScreen.Mode_dg multiplayer) {
+        this.playHitSound(HitSounds.UI_CLICK, 0.5F, 1.0F);
+        switch (multiplayer) {
             case SINGLEPLAYER:
             case MULTIPLAYER:
             case OPTIONS:
-                this.priv_wow(var1);
+                this.togglePage(multiplayer);
                 break;
             case ACCOUNTS:
-                if (this.modeDg != null) {
-                    this.priv_wow(this.modeDg);
+                if (this.multiplayer != null) {
+                    this.togglePage(this.multiplayer);
                 }
 
                 this.client.setScreen(new AccountManagerScreen(this));
                 break;
             case MODS:
-                this.priv_xoy();
+                this.openModMenu();
                 break;
             case QUIT:
-                this.longValue8 = Util.getMeasuringTimeMs();
+                this.lastTime16 = Util.getMeasuringTimeMs();
         }
     }
 
-    private void priv_soy(MainMenuScreen.Data_df var1) {
-        if (priv_vow(var1.setting()) != var1.index()) {
-            INT_VALUES[var1.setting().ordinal()] = var1.index();
-            if (var1.setting() == MainMenuScreen.Setting.BIOME) {
-                this.priv_gox(false);
+    private void applySetting(MainMenuScreen.Data_df data) {
+        if (settingValue(data.setting()) != data.index()) {
+            SETTINGS[data.setting().ordinal()] = data.index();
+            if (data.setting() == MainMenuScreen.Setting.BIOME) {
+                this.layoutPets(false);
             }
 
-            priv_iow();
-            this.priv_aox(HitSounds.UI_SELECT, 0.45F, 1.05F + (float)var1.index() * 0.04F);
+            saveSettings();
+            this.playHitSound(HitSounds.UI_SELECT, 0.45F, 1.05F + (float)data.index() * 0.04F);
         }
     }
 
-    private void priv_zoy() {
-        this.flag8 = !this.flag8;
-        this.priv_aox(HitSounds.UI_CLICK, 0.45F, this.flag8 ? 1.15F : 0.95F);
+    private void toggleSettings() {
+        this.flag19 = !this.flag19;
+        this.playHitSound(HitSounds.UI_CLICK, 0.45F, this.flag19 ? 1.15F : 0.95F);
     }
 
-    private void priv_xoy() {
+    private void openModMenu() {
         try {
             this.client
                 .setScreen(
                     (Screen)Class.forName("com.terraformersmc.modmenu.api.ModMenuApi").getMethod("createModsScreen", Screen.class).invoke(null, this)
                 );
-        } catch (ReflectiveOperationException var2) {
-            ZelestaHud.LOGGER.warn("[zelesta] could not open Mod Menu", var2);
+        } catch (ReflectiveOperationException reflectiveOperationException) {
+            ZelestaHud.LOGGER.warn("[zelesta] could not open Mod Menu", reflectiveOperationException);
         }
     }
 
     public static boolean glassUi() {
-        return priv_vow(MainMenuScreen.Setting.GLASS_UI) == 0;
+        return settingValue(MainMenuScreen.Setting.GLASS_UI) == 0;
     }
 
     public static void finishVanillaTitleScreenOpen() {
-        flag2 = false;
-        flag3 = true;
+        flag13 = false;
+        flag14 = true;
     }
 
     public static boolean shouldAllowVanillaTitleScreen() {
-        return flag2 || flag3;
+        return flag13 || flag14;
     }
 
     public static void deactivateVanillaTitleScreen() {
-        flag2 = false;
-        flag3 = false;
+        flag13 = false;
+        flag14 = false;
     }
 
-    public static float approach(float var0, float var1, float var2, float var3) {
-        return var0 + (var1 - var0) * (1.0F - (float)Math.exp((double)(-var3 * 0.72F * var2)));
+    public static float approach(float current, float target, float delta, float speed) {
+        return current + (target - current) * (1.0F - (float)Math.exp((double)(-speed * 0.72F * delta)));
     }
 
     public static MainMenuScreen multiplayer() {
-        MainMenuScreen mainmenuscreen = new MainMenuScreen();
-        mainmenuscreen.modeDg = MainMenuScreen.Mode_dg.MULTIPLAYER;
-        mainmenuscreen.menuPage = mainmenuscreen.multiplayerPage;
-        return mainmenuscreen;
+        MainMenuScreen mainMenuScreen = new MainMenuScreen();
+        mainMenuScreen.multiplayer = MainMenuScreen.Mode_dg.MULTIPLAYER;
+        mainMenuScreen.menuPage = mainMenuScreen.multiplayerPage;
+        return mainMenuScreen;
     }
 
     public MainMenuScreen.Box settingsOverlayBox() {
-        if (this.floatValue5 < 0.01F) {
+        if (this.alpha6 < 0.01F) {
             return null;
         } else {
-            MainMenuScreen.Box mainmenuscreen$box = this.priv_sox();
-            float f = this.floatValue5;
+            MainMenuScreen.Box settingsPanelBox = this.settingsPanelBox();
+            float current = this.alpha6;
             return new MainMenuScreen.Box(
-                mainmenuscreen$box.x() + (1.0F - f * f * (3.0F - 2.0F * f)) * 40.0F, mainmenuscreen$box.y(), mainmenuscreen$box.w(), mainmenuscreen$box.h()
+                settingsPanelBox.x() + (1.0F - current * current * (3.0F - 2.0F * current)) * 40.0F, settingsPanelBox.y(), settingsPanelBox.w(), settingsPanelBox.h()
             );
         }
     }
 
-    public void renderFrame(DrawContext var1, float var2) {
-        this.flag13 = true;
-        this.render(var1, 0, 0, var2);
-        this.flag13 = false;
+    public void renderFrame(DrawContext context, float var2) {
+        this.flag24 = true;
+        this.render(context, 0, 0, var2);
+        this.flag24 = false;
     }
 
-    public void render(DrawContext var1, int var2, int var3, float var4) {
-        long i = Util.getMeasuringTimeMs();
-        long j = System.nanoTime();
+    public void render(DrawContext context, int var2, int var3, float var4) {
+        long now = Util.getMeasuringTimeMs();
+        long lastTime = System.nanoTime();
         UiScale.useWindowScale();
         boolean flagx = false;
 
         try {
-            if (this.longValue3 != 0L) {
-                long k = (j - this.longValue3) / 1000000L;
+            if (this.lastTime15 != 0L) {
+                long k = (lastTime - this.lastTime15) / 1000000L;
                 if (k >= 100L) {
-                    MainMenuScreen.Box mainmenuscreen$box = this.priv_zox();
-                    LOGGER.warn(
+                    MainMenuScreen.Box settingsButtonBox = this.settingsButtonBox();
+                    LOGGER_3.warn(
                         "[zelesta] menu frame {} ms (settings={}, chips={}, overlay={}, boot={}, w={}, h={}, scale={}, appear={}/{}, gear={},{},{},{}, stages world={} panel={} settings={} overlay={})",
                         new Object[]{
                             k,
-                            this.flag8,
-                            this.list.size(),
+                            this.flag19,
+                            this.list7.size(),
                             this.client.getOverlay() == null ? "none" : this.client.getOverlay().getClass().getSimpleName(),
-                            this.flag5,
+                            this.flag16,
                             this.width,
                             this.height,
                             this.client.getWindow().getScaleFactor(),
-                            this.priv_box(0),
-                            this.priv_box(1),
-                            mainmenuscreen$box.x(),
-                            mainmenuscreen$box.y(),
-                            mainmenuscreen$box.w(),
-                            mainmenuscreen$box.h(),
+                            this.entranceProgress(0),
+                            this.entranceProgress(1),
+                            settingsButtonBox.x(),
+                            settingsButtonBox.y(),
+                            settingsButtonBox.w(),
+                            settingsButtonBox.h(),
                             this.longValue4,
                             this.longValue5,
                             this.longValue6,
@@ -1209,90 +1209,90 @@ public class MainMenuScreen extends Screen {
                 }
             }
 
-            this.longValue3 = j;
-            this.frameDt = MathHelper.clamp((float)(j - this.longValue2) / 1.0E9F, 0.0F, 0.1F);
-            this.longValue2 = j;
-            BootIntroOverlay bootintrooverlay1 = this.client.getOverlay() instanceof BootIntroOverlay bootintrooverlay ? bootintrooverlay : null;
-            if (bootintrooverlay1 != null) {
-                this.flag5 = true;
+            this.lastTime15 = lastTime;
+            this.frameDt = MathHelper.clamp((float)(lastTime - this.lastTime14) / 1.0E9F, 0.0F, 0.1F);
+            this.lastTime14 = lastTime;
+            BootIntroOverlay bootIntroOverlay = this.client.getOverlay() instanceof BootIntroOverlay bootIntroOverlay2 ? bootIntroOverlay2 : null;
+            if (bootIntroOverlay != null) {
+                this.flag16 = true;
             }
 
-            boolean flag1 = this.client.getOverlay() != null && (bootintrooverlay1 == null || !bootintrooverlay1.revealing());
+            boolean flag1 = this.client.getOverlay() != null && (bootIntroOverlay == null || !bootIntroOverlay.revealing());
             if (flag1) {
-                this.longValue = i;
-            } else if (this.flag4) {
-                this.flag4 = false;
-                if (!this.flag5) {
-                    this.priv_aox(HitSounds.UI_OPEN, 0.55F, 1.0F);
+                this.lastTime13 = now;
+            } else if (this.flag15) {
+                this.flag15 = false;
+                if (!this.flag16) {
+                    this.playHitSound(HitSounds.UI_OPEN, 0.55F, 1.0F);
                 }
             }
 
-            if (!flag1 && !this.flag6) {
-                this.flag6 = true;
-                this.priv_vox();
+            if (!flag1 && !this.flag17) {
+                this.flag17 = true;
+                this.warmUpFonts();
             }
 
-            this.floatValue2 = (float)(i - this.longValue) / 1000.0F;
-            if (this.longValue8 != 0L && i - this.longValue8 >= 650L) {
-                this.longValue8 = 0L;
+            this.floatValue67 = (float)(now - this.lastTime13) / 1000.0F;
+            if (this.lastTime16 != 0L && now - this.lastTime16 >= 650L) {
+                this.lastTime16 = 0L;
                 this.client.scheduleStop();
             }
 
-            this.floatValue19 = this.longValue8 != 0L
-                ? MathHelper.clamp((float)(i - this.longValue8) / 650.0F, 0.0F, 1.0F)
-                : approach(this.floatValue19, 0.0F, this.frameDt, 10.0F);
-            double d1 = this.client.mouse.getX()
+            this.current6 = this.lastTime16 != 0L
+                ? MathHelper.clamp((float)(now - this.lastTime16) / 650.0F, 0.0F, 1.0F)
+                : approach(this.current6, 0.0F, this.frameDt, 10.0F);
+            double x = this.client.mouse.getX()
                 * (double)this.width
                 / (double)Math.max(1, this.client.getWindow().getWidth());
-            double d0 = this.client.mouse.getY()
+            double y = this.client.mouse.getY()
                 * (double)this.height
                 / (double)Math.max(1, this.client.getWindow().getHeight());
-            float f = MathHelper.clamp((float)(d1 / (double)Math.max(1, this.width) * 2.0 - 1.0), -1.0F, 1.0F);
-            float f1 = MathHelper.clamp((float)(1.0 - d0 / (double)Math.max(1, this.height) * 2.0), -1.0F, 1.0F);
-            this.floatValue13 = approach(this.floatValue13, f, this.frameDt, 2.5F);
-            this.floatValue14 = approach(this.floatValue14, f1, this.frameDt, 2.5F);
-            float f2 = FLOAT_VALUES_2[priv_vow(MainMenuScreen.Setting.PARALLAX)];
-            this.floatValue16 = 1.0F + 0.025F * f2;
-            this.floatValue17 = -this.floatValue13 * 0.02F * f2;
-            this.floatValue18 = -this.floatValue14 * 0.02F * f2;
-            float f3 = f / this.floatValue16 + this.floatValue17;
-            float f4 = f1 / this.floatValue16 + this.floatValue18;
-            float f5 = flag1 ? 0.0F : this.frameDt;
-            this.menuPets.update(f5, f3, f4);
+            float clamped = MathHelper.clamp((float)(x / (double)Math.max(1, this.width) * 2.0 - 1.0), -1.0F, 1.0F);
+            float clamped2 = MathHelper.clamp((float)(1.0 - y / (double)Math.max(1, this.height) * 2.0), -1.0F, 1.0F);
+            this.current4 = approach(this.current4, clamped, this.frameDt, 2.5F);
+            this.current5 = approach(this.current5, clamped2, this.frameDt, 2.5F);
+            float f2 = FLOAT_VALUES_2[settingValue(MainMenuScreen.Setting.PARALLAX)];
+            this.floatValue73 = 1.0F + 0.025F * f2;
+            this.floatValue74 = -this.current4 * 0.02F * f2;
+            this.floatValue75 = -this.current5 * 0.02F * f2;
+            float f3 = clamped / this.floatValue73 + this.floatValue74;
+            float f4 = clamped2 / this.floatValue73 + this.floatValue75;
+            float frameDt = flag1 ? 0.0F : this.frameDt;
+            this.menuPets.update(frameDt, f3, f4);
             if (this.menuPetPhysics.held()) {
                 this.menuPetPhysics.drag(this.menuPets.pointAt(f3, f4, this.menuPetPhysics.planeZ()));
             }
 
             this.menuPetPhysics
-                .update(f5, this.menuPets.pointAt(f3, f4, this.menuPetPhysics.feet().z + 7.0F), this.menuPets.settled() ? this.menuPets.perches() : VECTOR3FS);
-            float f6 = this.menuPetPhysics.takeImpact();
-            if (f6 > 1.0F) {
-                this.priv_aox(HitSounds.UI_CLOSE, MathHelper.clamp(f6 / 14.0F, 0.15F, 0.7F), 0.78F);
+                .update(frameDt, this.menuPets.pointAt(f3, f4, this.menuPetPhysics.feet().z + 7.0F), this.menuPets.settled() ? this.menuPets.perches() : VECTOR3FS);
+            float takeImpact = this.menuPetPhysics.takeImpact();
+            if (takeImpact > 1.0F) {
+                this.playHitSound(HitSounds.UI_CLOSE, MathHelper.clamp(takeImpact / 14.0F, 0.15F, 0.7F), 0.78F);
             }
 
-            this.priv_fox();
-            long l = System.nanoTime();
-            long i1 = (l - j) / 1000000L;
+            this.uploadUniforms();
+            long now2 = System.nanoTime();
+            long i1 = (now2 - lastTime) / 1000000L;
             SceneSnapshot.markNewFrame();
             Render2D.beginOverlay();
             flagx = true;
-            if (!this.flag7) {
-                this.flag7 = true;
-                this.priv_uox();
+            if (!this.flag18) {
+                this.flag18 = true;
+                this.warmUpGlass();
             }
 
-            this.priv_nox(d1, d0);
-            this.priv_hoy();
-            this.priv_koy(d1, d0);
-            this.floatValue5 = approach(this.floatValue5, this.flag8 ? 1.0F : 0.0F, this.frameDt, 13.0F);
-            this.priv_boy(var1, d1, d0);
-            long j1 = (System.nanoTime() - l) / 1000000L;
-            long k1 = System.nanoTime();
-            this.priv_doy();
-            long l1 = (System.nanoTime() - k1) / 1000000L;
-            this.priv_qoy(d1, d0);
-            this.priv_roy(i);
-            long i2 = (System.nanoTime() - k1) / 1000000L;
+            this.drawMenu(x, y);
+            this.drawProfile();
+            this.drawSettingsButton(x, y);
+            this.alpha6 = approach(this.alpha6, this.flag19 ? 1.0F : 0.0F, this.frameDt, 13.0F);
+            this.drawPage(context, x, y);
+            long j1 = (System.nanoTime() - now2) / 1000000L;
+            long now3 = System.nanoTime();
+            this.drawSettingsPanel();
+            long l1 = (System.nanoTime() - now3) / 1000000L;
+            this.drawRecallButton(x, y);
+            this.drawRipples(now);
+            long i2 = (System.nanoTime() - now3) / 1000000L;
             this.longValue4 = i1;
             this.longValue5 = j1;
             this.longValue6 = l1;
@@ -1306,102 +1306,102 @@ public class MainMenuScreen extends Screen {
         }
     }
 
-    public static int fade(int var0, float var1) {
-        return ColorUtil.multAlpha(var0, MathHelper.clamp(var1, 0.0F, 1.0F));
+    public static int fade(int color, float alpha) {
+        return ColorUtil.multAlpha(color, MathHelper.clamp(alpha, 0.0F, 1.0F));
     }
 
-    public void renderAccountsFrame(DrawContext var1, float var2) {
-        this.flag10 = true;
-        this.renderFrame(var1, var2);
-        this.flag10 = false;
+    public void renderAccountsFrame(DrawContext context, float var2) {
+        this.flag21 = true;
+        this.renderFrame(context, var2);
+        this.flag21 = false;
     }
 
     public static boolean renderSharedBackground() {
         if (identifier == null) {
             return false;
         } else {
-            MAIN_MENU_SHADER_RENDERER.set(139, (float)priv_pox(), 0.0F, 0.0F, 0.0F);
-            MAIN_MENU_SHADER_RENDERER.render(floatValue, false, 1.0F, priv_ioy(identifier));
+            MAIN_MENU_SHADER_RENDERER.set(139, (float)weatherIndex(), 0.0F, 0.0F, 0.0F);
+            MAIN_MENU_SHADER_RENDERER.render(floatValue66, false, 1.0F, textureView(identifier));
             return true;
         }
     }
 
-    public boolean keyPressed(KeyInput var1) {
-        if (var1.key() == 256 && this.flag8) {
-            this.priv_zoy();
+    public boolean keyPressed(KeyInput keyInput) {
+        if (keyInput.key() == 256 && this.flag19) {
+            this.toggleSettings();
             return true;
-        } else if (var1.key() == 256 && this.modeDg != null) {
-            this.priv_aox(HitSounds.UI_CLOSE, 0.45F, 0.95F);
-            this.priv_wow(this.modeDg);
+        } else if (keyInput.key() == 256 && this.multiplayer != null) {
+            this.playHitSound(HitSounds.UI_CLOSE, 0.45F, 0.95F);
+            this.togglePage(this.multiplayer);
             return true;
-        } else if (var1.key() == 82) {
+        } else if (keyInput.key() == 82) {
             this.menuPets.recallAll();
             return true;
         } else {
-            return super.keyPressed(var1);
+            return super.keyPressed(keyInput);
         }
     }
 
-    public boolean mouseDragged(Click var1, double var2, double var4) {
-        return this.modeDg != null && this.menuPage.drag(this.priv_low(), var1.x(), var1.y()) ? true : super.mouseDragged(var1, var2, var4);
+    public boolean mouseDragged(Click click, double var2, double var4) {
+        return this.multiplayer != null && this.menuPage.drag(this.pageBox(), click.x(), click.y()) ? true : super.mouseDragged(click, var2, var4);
     }
 
-    public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
-        if (this.priv_coy(var1, var3)) {
-            this.floatValue7 = MathHelper.clamp(this.floatValue7 - (float)var7 * 24.0F, 0.0F, this.priv_xox());
+    public boolean mouseScrolled(double x, double y, double var5, double var7) {
+        if (this.isOverSettings(x, y)) {
+            this.target2 = MathHelper.clamp(this.target2 - (float)var7 * 24.0F, 0.0F, this.maxSettingsScroll());
             return true;
-        } else if (this.priv_mow(var1, var3)) {
+        } else if (this.isOverPage(x, y)) {
             this.menuPage.scroll(var7);
             return true;
         } else {
-            return super.mouseScrolled(var1, var3, var5, var7);
+            return super.mouseScrolled(x, y, var5, var7);
         }
     }
 
-    public void renderBackground(DrawContext var1, int var2, int var3, float var4) {
+    public void renderBackground(DrawContext context, int var2, int var3, float var4) {
     }
 
-    public boolean mouseClicked(Click var1, boolean var2) {
-        if (var1.button() != 0) {
-            return super.mouseClicked(var1, var2);
+    public boolean mouseClicked(Click click, boolean var2) {
+        if (click.button() != 0) {
+            return super.mouseClicked(click, var2);
         } else {
-            double d0 = var1.x();
-            double d1 = var1.y();
-            this.list2.add(new MainMenuScreen.Data_dx((float)d0, (float)d1, Util.getMeasuringTimeMs()));
-            if (this.floatValue5 > 0.5F) {
-                for (MainMenuScreen.Data_df mainmenuscreen$data_df : this.list) {
-                    if (mainmenuscreen$data_df.box().contains(d0, d1)) {
-                        this.priv_soy(mainmenuscreen$data_df);
+            double x = click.x();
+            double y = click.y();
+            this.list8.add(new MainMenuScreen.Data_dx((float)x, (float)y, Util.getMeasuringTimeMs()));
+            if (this.alpha6 > 0.5F) {
+                for (MainMenuScreen.Data_df data : this.list7) {
+                    if (data.box().contains(x, y)) {
+                        this.applySetting(data);
                         return true;
                     }
                 }
             }
 
-            if (this.priv_zox().contains(d0, d1)) {
-                this.priv_zoy();
+            if (this.settingsButtonBox().contains(x, y)) {
+                this.toggleSettings();
                 return true;
-            } else if (this.flag8) {
-                if (!this.priv_sox().contains(d0, d1)) {
-                    this.priv_zoy();
+            } else if (this.flag19) {
+                if (!this.settingsPanelBox().contains(x, y)) {
+                    this.toggleSettings();
                 }
 
                 return true;
-            } else if (this.priv_mow(d0, d1)) {
-                this.menuPage.click(this.priv_low(), d0, d1, var2);
+            } else if (this.isOverPage(x, y)) {
+                this.menuPage.click(this.pageBox(), x, y, var2);
                 return true;
-            } else if (this.floatValue12 > 0.5F && this.priv_eox().contains(d0, d1)) {
-                this.priv_aox(HitSounds.UI_CLICK, 0.5F, 1.1F);
+            } else if (this.alpha7 > 0.5F && this.recallButtonBox().contains(x, y)) {
+                this.playHitSound(HitSounds.UI_CLICK, 0.5F, 1.1F);
                 this.menuPets.recallAll();
                 return true;
             } else {
-                int i = this.priv_fow(d0, d1);
+                int i = this.buttonAt(x, y);
                 if (i >= 0) {
-                    this.priv_eoy(MODE_DGS[i]);
+                    this.activateButton(MODE_DGS[i]);
                     return true;
                 } else {
                     for (int j = 0; j < 2; j++) {
-                        if (this.priv_qox(j).contains(d0, d1)) {
-                            this.priv_aox(HitSounds.UI_CLICK, 0.45F, 1.05F);
+                        if (this.footerLinkBox(j).contains(x, y)) {
+                            this.playHitSound(HitSounds.UI_CLICK, 0.45F, 1.05F);
                             this.client
                                 .setScreen(
                                     (Screen)(j == 0
@@ -1412,36 +1412,36 @@ public class MainMenuScreen extends Screen {
                         }
                     }
 
-                    float f3 = (float)(d0 / (double)this.width * 2.0 - 1.0);
-                    float f = (float)(1.0 - d1 / (double)this.height * 2.0);
-                    float f1 = f3 / this.floatValue16 + this.floatValue17;
-                    float f2 = f / this.floatValue16 + this.floatValue18;
+                    float f3 = (float)(x / (double)this.width * 2.0 - 1.0);
+                    float f = (float)(1.0 - y / (double)this.height * 2.0);
+                    float f1 = f3 / this.floatValue73 + this.floatValue74;
+                    float f2 = f / this.floatValue73 + this.floatValue75;
                     if (this.menuPetPhysics.grab(this.menuPets.pointAt(f1, f2, this.menuPetPhysics.planeZ()))) {
-                        this.flag11 = true;
-                        this.priv_aox(HitSounds.UI_CLICK, 0.4F, 1.3F);
+                        this.flag22 = true;
+                        this.playHitSound(HitSounds.UI_CLICK, 0.4F, 1.3F);
                         return true;
                     } else if (this.menuPets.press(f1, f2)) {
-                        this.flag11 = true;
+                        this.flag22 = true;
                         return true;
                     } else {
-                        return super.mouseClicked(var1, var2);
+                        return super.mouseClicked(click, var2);
                     }
                 }
             }
         }
     }
 
-    public boolean mouseReleased(Click var1) {
-        if (var1.button() == 0) {
-            this.longValue8 = 0L;
+    public boolean mouseReleased(Click click) {
+        if (click.button() == 0) {
+            this.lastTime16 = 0L;
             this.menuPets.release();
             this.menuPetPhysics.release();
-            if (this.modeDg != null) {
+            if (this.multiplayer != null) {
                 this.menuPage.release();
             }
         }
 
-        return super.mouseReleased(var1);
+        return super.mouseReleased(click);
     }
 
     public boolean shouldCloseOnEsc() {
@@ -1453,27 +1453,27 @@ public class MainMenuScreen extends Screen {
         UiScale.reset();
         frameHost = this;
         SoundPlayer.prerender(HitSounds.UI_OPEN, HitSounds.UI_HOVER, HitSounds.UI_CLICK, HitSounds.UI_CLOSE, HitSounds.UI_SELECT);
-        this.priv_now();
-        if (!this.flag12) {
-            this.flag12 = true;
-            this.priv_yow();
+        this.loadServers();
+        if (!this.flag23) {
+            this.flag23 = true;
+            this.loadWorlds();
         }
 
         this.supplier = this.client.getSkinProvider().supplySkinTextures(this.client.getGameProfile(), true);
-        this.priv_gox(!flag);
-        if (!flag) {
-            flag = true;
-            this.flag4 = true;
+        this.layoutPets(!flag12);
+        if (!flag12) {
+            flag12 = true;
+            this.flag15 = true;
         }
 
-        if (this.modeDg != null) {
-            this.priv_pow(this.modeDg).open();
+        if (this.multiplayer != null) {
+            this.pageFor(this.multiplayer).open();
         }
     }
 
     public void tick() {
-        if (this.modeDg != null) {
-            this.priv_pow(this.modeDg).tick();
+        if (this.multiplayer != null) {
+            this.pageFor(this.multiplayer).tick();
         }
     }
 
@@ -1482,8 +1482,8 @@ public class MainMenuScreen extends Screen {
     }
 
     public void removed() {
-        if (this.modeDg != null) {
-            this.priv_pow(this.modeDg).close();
+        if (this.multiplayer != null) {
+            this.pageFor(this.multiplayer).close();
         }
 
         super.removed();
@@ -1491,8 +1491,8 @@ public class MainMenuScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public static record Box(float x, float y, float w, float h) {
-        public boolean contains(double var1, double var3) {
-            return var1 >= (double)this.x && var1 <= (double)(this.x + this.w) && var3 >= (double)this.y && var3 <= (double)(this.y + this.h);
+        public boolean contains(double x, double y) {
+            return x >= (double)this.x && x <= (double)(this.x + this.w) && y >= (double)this.y && y <= (double)(this.y + this.h);
         }
     }
 
@@ -1511,27 +1511,27 @@ public class MainMenuScreen extends Screen {
     @Environment(EnvType.CLIENT)
     private final class Inner_gp implements MenuPets.Callback_dm {
         @Override
-        public void splashed(float var1) {
-            MainMenuScreen.this.priv_bbow(UiSound.WATER, MathHelper.clamp(var1 / 25.0F, 0.15F, 0.55F), 0.8F);
+        public void splashed(float velLength) {
+            MainMenuScreen.this.playUiSound(UiSound.WATER, MathHelper.clamp(velLength / 25.0F, 0.15F, 0.55F), 0.8F);
         }
 
         @Override
         public void returned() {
-            MainMenuScreen.this.priv_aox(HitSounds.UI_SELECT, 0.32F, 1.0F);
+            MainMenuScreen.this.playHitSound(HitSounds.UI_SELECT, 0.32F, 1.0F);
         }
 
         @Override
         public void landed(float var1) {
-            long i = Util.getMeasuringTimeMs();
-            if (i - MainMenuScreen.this.longValue9 >= 90L) {
-                MainMenuScreen.this.longValue9 = i;
-                MainMenuScreen.this.priv_aox(HitSounds.UI_CLOSE, MathHelper.clamp(var1 / 14.0F, 0.12F, 0.7F), 0.78F + Math.min(var1, 20.0F) * 0.008F);
+            long now = Util.getMeasuringTimeMs();
+            if (now - MainMenuScreen.this.lastTime17 >= 90L) {
+                MainMenuScreen.this.lastTime17 = now;
+                MainMenuScreen.this.playHitSound(HitSounds.UI_CLOSE, MathHelper.clamp(var1 / 14.0F, 0.12F, 0.7F), 0.78F + Math.min(var1, 20.0F) * 0.008F);
             }
         }
 
         @Override
         public void grabbed() {
-            MainMenuScreen.this.priv_aox(HitSounds.UI_CLICK, 0.5F, 0.85F);
+            MainMenuScreen.this.playHitSound(HitSounds.UI_CLICK, 0.5F, 0.85F);
         }
     }
 
@@ -1547,9 +1547,9 @@ public class MainMenuScreen extends Screen {
         public final String label;
         public final String icon;
 
-        private Mode_dg(String var3, String var4) {
-            this.label = var3;
-            this.icon = var4;
+        private Mode_dg(String label, String icon) {
+            this.label = label;
+            this.icon = icon;
         }
     }
 
@@ -1558,7 +1558,7 @@ public class MainMenuScreen extends Screen {
         BIOME(
             "Biome",
             MainMenuShaderRenderer.Biome.DARK.ordinal(),
-            Arrays.stream(MainMenuShaderRenderer.Biome.values()).map(var0 -> var0.label).toArray(String[]::new)
+            Arrays.stream(MainMenuShaderRenderer.Biome.values()).map(biome -> biome.label).toArray(String[]::new)
         ),
         TIME("Time", 2, "Day", "Sunset", "Night"),
         WEATHER("Weather", 0, "Auto", "Clear", "Rain", "Thunder", "Snowy", "Blossom"),
@@ -1573,10 +1573,10 @@ public class MainMenuScreen extends Screen {
         public final int fallback;
         public final String[] options;
 
-        private Setting(String var3, int var4, String... var5) {
-            this.title = var3;
-            this.fallback = var4;
-            this.options = var5;
+        private Setting(String title, int fallback, String... options) {
+            this.title = title;
+            this.fallback = fallback;
+            this.options = options;
         }
     }
 }

@@ -20,57 +20,57 @@ public final class CapePhysics {
         this.flag = false;
     }
 
-    public void tick(AbstractClientPlayerEntity var1, float var2) {
-        double d0 = var1.getX();
-        double d1 = var1.getY();
-        double d2 = var1.getZ();
+    public void tick(AbstractClientPlayerEntity player, float weight) {
+        double x = player.getX();
+        double y = player.getY();
+        double z = player.getZ();
         if (!this.simulation.init() && this.flag) {
-            ClientPlayerLikeState clientplayerlikestate = var1.getState();
-            double d3 = clientplayerlikestate.lerpX(1.0F);
-            double d4 = clientplayerlikestate.lerpZ(1.0F);
-            float f = var1.getBodyYaw();
-            double d5 = Math.sin(Math.toRadians((double)f));
-            double d6 = -Math.cos(Math.toRadians((double)f));
-            boolean flagx = var1.isSubmergedInWater();
-            float f1 = flagx ? 12.0F : 6.0F;
-            double d7 = Math.clamp((this.doubleValue2 - d1) * 10.0, 0.0, 1.0);
-            this.simulation.setGravity(flagx ? 2.5F : 25.0F);
-            double d8 = Math.toRadians((double)(-var1.getYaw()));
-            double d9 = d0 - this.doubleValue;
-            double d10 = d2 - this.doubleValue3;
-            double d11 = Math.cos(d8) * d9 - Math.sin(d8) * d10;
-            boolean flag1 = var1.isInSneakingPose();
-            boolean flag2 = flag1 && !this.simulation.isSneaking();
-            float f2 = (float)((d3 - d0) * d5 + (d4 - d2) * d6 + d7 + (flag2 ? 3.0 : 0.0));
-            float f3 = (float)((d1 - this.doubleValue2) * (double)f1 + (flag2 ? 1.0 : 0.0));
+            ClientPlayerLikeState state = player.getState();
+            double d3 = state.lerpX(1.0F);
+            double d4 = state.lerpZ(1.0F);
+            float bodyYaw = player.getBodyYaw();
+            double sin = Math.sin(Math.toRadians((double)bodyYaw));
+            double d6 = -Math.cos(Math.toRadians((double)bodyYaw));
+            boolean isSubmergedInWater = player.isSubmergedInWater();
+            float f1 = isSubmergedInWater ? 12.0F : 6.0F;
+            double clamped = Math.clamp((this.doubleValue2 - y) * 10.0, 0.0, 1.0);
+            this.simulation.setGravity(isSubmergedInWater ? 2.5F : 25.0F);
+            double d8 = Math.toRadians((double)(-player.getYaw()));
+            double deltaX = x - this.doubleValue;
+            double deltaZ = z - this.doubleValue3;
+            double d11 = Math.cos(d8) * deltaX - Math.sin(d8) * deltaZ;
+            boolean isInSneakingPose = player.isInSneakingPose();
+            boolean flag2 = isInSneakingPose && !this.simulation.isSneaking();
+            float f2 = (float)((d3 - x) * sin + (d4 - z) * d6 + clamped + (flag2 ? 3.0 : 0.0));
+            float f3 = (float)((y - this.doubleValue2) * (double)f1 + (flag2 ? 1.0 : 0.0));
             float f4 = (float)(-d11 * 2.0);
-            f2 /= var2;
-            f3 /= var2;
-            f4 /= var2;
-            this.simulation.setSneaking(flag1);
+            f2 /= weight;
+            f3 /= weight;
+            f4 /= weight;
+            this.simulation.setSneaking(isInSneakingPose);
             float f5 = 0.0F;
             float f6 = -1.0F;
-            if (var1.isInSwimmingPose()) {
-                float f7 = (float)Math.toRadians((double)(var1.getPitch() + 90.0F));
-                float f8 = (float)Math.cos((double)f7);
-                float f9 = (float)Math.sin((double)f7);
-                f5 = -f9 * f6;
-                f6 = f8 * f6;
-                float f10 = f8 * f2 - f9 * f3;
-                f3 = f9 * f2 + f8 * f3;
+            if (player.isInSwimmingPose()) {
+                float f7 = (float)Math.toRadians((double)(player.getPitch() + 90.0F));
+                float cos = (float)Math.cos((double)f7);
+                float sin2 = (float)Math.sin((double)f7);
+                f5 = -sin2 * f6;
+                f6 = cos * f6;
+                float f10 = cos * f2 - sin2 * f3;
+                f3 = sin2 * f2 + cos * f3;
                 f2 = f10;
             }
 
             this.simulation.setGravityDirection(f5, f6, 0.0F);
             this.simulation.applyMovement(f2, f3, f4);
             this.simulation.simulate();
-            this.doubleValue = d0;
-            this.doubleValue2 = d1;
-            this.doubleValue3 = d2;
+            this.doubleValue = x;
+            this.doubleValue2 = y;
+            this.doubleValue3 = z;
         } else {
-            this.doubleValue = d0;
-            this.doubleValue2 = d1;
-            this.doubleValue3 = d2;
+            this.doubleValue = x;
+            this.doubleValue2 = y;
+            this.doubleValue3 = z;
             this.flag = true;
 
             for (int i = 0; i < 8; i++) {

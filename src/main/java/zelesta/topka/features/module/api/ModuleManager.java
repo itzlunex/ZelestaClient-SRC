@@ -247,47 +247,47 @@ import zelesta.topka.other.manager.event_impl.KeyEvent;
 public class ModuleManager extends LinkedHashMap<Class<? extends Module>, Module> {
     private List<Module> list;
 
-    public Module remove(Object var1) {
+    public Module remove(Object object) {
         this.list = null;
-        return (Module)super.remove(var1);
+        return (Module)super.remove(object);
     }
 
-    public Module put(Class<? extends Module> var1, Module var2) {
+    public Module put(Class<? extends Module> type, Module module) {
         this.list = null;
-        return super.put(var1, var2);
+        return super.put(type, module);
     }
 
     @Override
     public Collection<Module> values() {
-        List listx = this.list;
-        if (listx == null) {
-            listx = super.values()
+        List list = this.list;
+        if (list == null) {
+            list = super.values()
                 .stream()
                 .sorted(Comparator.comparing(Module::getName, String.CASE_INSENSITIVE_ORDER))
                 .collect(Collectors.toUnmodifiableList());
-            this.list = listx;
+            this.list = list;
         }
 
-        return listx;
+        return list;
     }
 
-    public Module getModule(String var1) {
-        return this.values().stream().filter(var1xx -> var1xx.getName().equalsIgnoreCase(var1)).findFirst().orElse(null);
+    public Module getModule(String text) {
+        return this.values().stream().filter(module -> module.getName().equalsIgnoreCase(text)).findFirst().orElse(null);
     }
 
-    public <T extends Module> T get(String var1) {
-        return (T)this.values().stream().filter(var1xx -> var1xx.getName().equalsIgnoreCase(var1)).findFirst().orElse(null);
+    public <T extends Module> T get(String text) {
+        return (T)this.values().stream().filter(module -> module.getName().equalsIgnoreCase(text)).findFirst().orElse(null);
     }
 
-    public <T extends Module> T get(Class<T> var1) {
-        Module module = (Module)super.get(var1);
+    public <T extends Module> T get(Class<T> type) {
+        Module module = (Module)super.get(type);
         return module != null
-            ? var1.cast(module)
-            : this.values().stream().filter(var1xx -> var1.isAssignableFrom(var1xx.getClass())).map(var1::cast).findFirst().orElse(null);
+            ? type.cast(module)
+            : this.values().stream().filter(module2 -> type.isAssignableFrom(module2.getClass())).map(type::cast).findFirst().orElse(null);
     }
 
-    public List<Module> get(Category var1) {
-        return this.values().stream().filter(var1xx -> var1xx.getCategory() == var1).collect(Collectors.toList());
+    public List<Module> get(Category category) {
+        return this.values().stream().filter(module -> module.getCategory() == category).collect(Collectors.toList());
     }
 
     public void init() {
@@ -524,22 +524,22 @@ public class ModuleManager extends LinkedHashMap<Class<? extends Module>, Module
             new ClickGui(),
             new HUD()
         );
-        this.values().stream().filter(Module::isAutoEnabled).forEach(var0 -> var0.setEnabled(true, false));
+        this.values().stream().filter(Module::isAutoEnabled).forEach(module -> module.setEnabled(true, false));
         Client.eventHandler().subscribe(this);
     }
 
-    public void unregister(Module... var1) {
-        Arrays.stream(var1).forEach(var1x -> this.remove(var1x.getClass()));
+    public void unregister(Module... modules) {
+        Arrays.stream(modules).forEach(module -> this.remove(module.getClass()));
     }
 
     @Subscribe
-    public void onKeyboardPress(KeyEvent var1) {
+    public void onKeyboardPress(KeyEvent keyEvent) {
         Panic panic = this.get(Panic.class);
         boolean flag = panic != null && panic.isEnabled();
-        this.values().stream().filter(var1xx -> var1xx.getKey() == var1.getKey()).filter(var2x -> !flag || var2x == panic).forEach(Module::toggle);
+        this.values().stream().filter(module -> module.getKey() == keyEvent.getKey()).filter(module -> !flag || module == panic).forEach(Module::toggle);
     }
 
-    public void addSorted(Module... var1) {
-        Arrays.stream(var1).forEach(var1x -> this.put((Class<? extends Module>)var1x.getClass(), var1x));
+    public void addSorted(Module... modules) {
+        Arrays.stream(modules).forEach(module -> this.put((Class<? extends Module>)module.getClass(), module));
     }
 }

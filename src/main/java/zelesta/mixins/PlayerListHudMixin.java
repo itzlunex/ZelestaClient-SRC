@@ -21,11 +21,11 @@ public abstract class PlayerListHudMixin {
         at = {@At("HEAD")},
         require = 0
     )
-    private void zelesta$headRender(DrawContext var1, int var2, Scoreboard var3, ScoreboardObjective var4, CallbackInfo var5) {
+    private void zelesta$headRender(DrawContext context, int var2, Scoreboard scoreboard, ScoreboardObjective scoreboardObjective, CallbackInfo ci) {
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null && animations.isEnabled() && animations.tab.getValue()) {
-            var1.getMatrices().pushMatrix();
-            var1.getMatrices().translate(0.0F, -200.0F * (1.0F - animations.tab()));
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(0.0F, -200.0F * (1.0F - animations.tab()));
         }
     }
 
@@ -34,10 +34,10 @@ public abstract class PlayerListHudMixin {
         at = {@At("RETURN")},
         require = 0
     )
-    private void zelesta$returnRender(DrawContext var1, int var2, Scoreboard var3, ScoreboardObjective var4, CallbackInfo var5) {
+    private void zelesta$returnRender(DrawContext context, int var2, Scoreboard scoreboard, ScoreboardObjective scoreboardObjective, CallbackInfo ci) {
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
         if (animations != null && animations.isEnabled() && animations.tab.getValue()) {
-            var1.getMatrices().popMatrix();
+            context.getMatrices().popMatrix();
         }
     }
 }

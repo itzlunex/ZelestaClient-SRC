@@ -15,18 +15,18 @@ public enum CatColor {
     public final int pink;
     public final int tuft;
 
-    private CatColor(String var3, int var4, int var5, int var6, int var7) {
-        this.label = var3;
-        this.fur = var4;
-        this.furDark = var5;
-        this.pink = var6;
-        this.tuft = var7;
+    private CatColor(String label, int fur, int furDark, int pink, int tuft) {
+        this.label = label;
+        this.fur = fur;
+        this.furDark = furDark;
+        this.pink = pink;
+        this.tuft = tuft;
     }
 
-    public static CatColor byLabel(String var0) {
-        for (CatColor catcolor : values()) {
-            if (catcolor.label.equals(var0)) {
-                return catcolor;
+    public static CatColor byLabel(String catColor) {
+        for (CatColor catColor2 : values()) {
+            if (catColor2.label.equals(catColor)) {
+                return catColor2;
             }
         }
 

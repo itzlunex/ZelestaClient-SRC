@@ -13,22 +13,22 @@ import net.minecraft.client.MinecraftClient;
 @Environment(EnvType.CLIENT)
 public final class SceneSnapshot {
     private static GpuTexture texture;
-    private static GpuTextureView gpuTextureView;
-    private static int intValue;
-    private static int intValue2;
+    private static GpuTextureView textureView;
+    private static int textureWidth;
+    private static int textureHeight;
     private static long frameToken = 0L;
-    private static long longValue = -1L;
+    private static long frameToken2 = -1L;
 
     private SceneSnapshot() {
     }
 
     public static void close() {
-        if (gpuTextureView != null) {
-            if (!gpuTextureView.isClosed()) {
-                gpuTextureView.close();
+        if (textureView != null) {
+            if (!textureView.isClosed()) {
+                textureView.close();
             }
 
-            gpuTextureView = null;
+            textureView = null;
         }
 
         if (texture != null) {
@@ -39,43 +39,43 @@ public final class SceneSnapshot {
             texture = null;
         }
 
-        intValue = 0;
-        intValue2 = 0;
-        longValue = -1L;
+        textureWidth = 0;
+        textureHeight = 0;
+        frameToken2 = -1L;
     }
 
     public static long getFrameToken() {
         return frameToken;
     }
 
-    public static GpuTextureView ensureSnapshot(MinecraftClient var0) {
-        if (var0 == null) {
+    public static GpuTextureView ensureSnapshot(MinecraftClient client) {
+        if (client == null) {
             return null;
         } else {
-            Framebuffer framebuffer = var0.getFramebuffer();
+            Framebuffer framebuffer = client.getFramebuffer();
             if (framebuffer != null && framebuffer.getColorAttachment() != null) {
-                int i = framebuffer.textureWidth;
-                int j = framebuffer.textureHeight;
-                if (i <= 0 || j <= 0) {
+                int textureWidth2 = framebuffer.textureWidth;
+                int textureHeight2 = framebuffer.textureHeight;
+                if (textureWidth2 <= 0 || textureHeight2 <= 0) {
                     return null;
-                } else if (gpuTextureView != null && !gpuTextureView.isClosed() && i == intValue && j == intValue2 && longValue == frameToken) {
-                    return gpuTextureView;
+                } else if (textureView != null && !textureView.isClosed() && textureWidth2 == textureWidth && textureHeight2 == textureHeight && frameToken2 == frameToken) {
+                    return textureView;
                 } else {
-                    if (gpuTextureView != null && (i != intValue || j != intValue2)) {
+                    if (textureView != null && (textureWidth2 != textureWidth || textureHeight2 != textureHeight)) {
                         close();
                     }
 
                     if (texture == null) {
-                        texture = RenderSystem.getDevice().createTexture(() -> "client:global_scene_snapshot", 5, TextureFormat.RGBA8, i, j, 1, 1);
-                        gpuTextureView = RenderSystem.getDevice().createTextureView(texture);
-                        intValue = i;
-                        intValue2 = j;
+                        texture = RenderSystem.getDevice().createTexture(() -> "client:global_scene_snapshot", 5, TextureFormat.RGBA8, textureWidth2, textureHeight2, 1, 1);
+                        textureView = RenderSystem.getDevice().createTextureView(texture);
+                        textureWidth = textureWidth2;
+                        textureHeight = textureHeight2;
                     }
 
-                    CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-                    commandencoder.copyTextureToTexture(framebuffer.getColorAttachment(), texture, 0, 0, 0, 0, 0, i, j);
-                    longValue = frameToken;
-                    return gpuTextureView;
+                    CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                    commandEncoder.copyTextureToTexture(framebuffer.getColorAttachment(), texture, 0, 0, 0, 0, 0, textureWidth2, textureHeight2);
+                    frameToken2 = frameToken;
+                    return textureView;
                 }
             } else {
                 return null;

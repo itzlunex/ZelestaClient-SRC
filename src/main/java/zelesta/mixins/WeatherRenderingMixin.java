@@ -21,9 +21,9 @@ public class WeatherRenderingMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$hideWeather(CallbackInfo var1) {
+    private void zelesta$hideWeather(CallbackInfo ci) {
         if (Removals.hides("Weather")) {
-            var1.cancel();
+            ci.cancel();
         }
     }
 
@@ -36,7 +36,7 @@ public class WeatherRenderingMixin {
         require = 1
     )
     private boolean zelesta$showWeatherParticles(
-        ClientWorld var1, ParticleEffect var2, double var3, double var5, double var7, double var9, double var11, double var13
+        ClientWorld world, ParticleEffect particleEffect, double var3, double var5, double var7, double var9, double var11, double var13
     ) {
         return !Removals.hides("Weather particles");
     }

@@ -26,9 +26,9 @@ public abstract class ClickableWidgetMixin2 {
         cancellable = true,
         require = 1
     )
-    private void zelesta$boldFont(CallbackInfoReturnable<Text> var1) {
+    private void zelesta$boldFont(CallbackInfoReturnable<Text> cir) {
         if (!OptionScreens.active()) {
-            var1.setReturnValue(((Text)var1.getReturnValue()).copy().styled(var0 -> var0.withFont(ZELESTA_BOLD)));
+            cir.setReturnValue(((Text)cir.getReturnValue()).copy().styled(style -> style.withFont(ZELESTA_BOLD)));
         }
     }
 }

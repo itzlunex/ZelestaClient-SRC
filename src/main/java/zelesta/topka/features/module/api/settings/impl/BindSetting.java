@@ -11,67 +11,67 @@ import zelesta.topka.other.utils.animation.DecelerateAnimation;
 @Environment(EnvType.CLIENT)
 public class BindSetting extends Setting<Integer> {
     public final boolean allowMouse;
-    public Animation animation = new DecelerateAnimation(300, 1.0);
-    private Integer integer;
+    public Animation animation2 = new DecelerateAnimation(300, 1.0);
+    private Integer red;
 
-    public BindSetting(Module var1, String var2, Integer var3, boolean var4) {
-        super(var1, var2, var3);
-        this.allowMouse = var4;
-        this.integer = var3;
+    public BindSetting(Module parent, String name, Integer cachedValue, boolean allowMouse) {
+        super(parent, name, cachedValue);
+        this.allowMouse = allowMouse;
+        this.red = cachedValue;
     }
 
-    public BindSetting(Module var1, String var2, Integer var3) {
-        super(var1, var2, var3);
+    public BindSetting(Module parent, String name, Integer cachedValue) {
+        super(parent, name, cachedValue);
         this.allowMouse = true;
-        this.integer = var3;
+        this.red = cachedValue;
     }
 
-    public BindSetting(Module var1, String var2, boolean var3) {
-        super(var1, var2, -1);
-        this.allowMouse = var3;
-        this.integer = -1;
+    public BindSetting(Module parent, String name, boolean allowMouse) {
+        super(parent, name, -1);
+        this.allowMouse = allowMouse;
+        this.red = -1;
     }
 
-    public BindSetting(Module var1, String var2) {
-        super(var1, var2, -1);
+    public BindSetting(Module parent, String name) {
+        super(parent, name, -1);
         this.allowMouse = true;
-        this.integer = -1;
+        this.red = -1;
     }
 
     public Integer getValue() {
-        if (this.integer == null) {
-            this.integer = (Integer)super.getValue();
+        if (this.red == null) {
+            this.red = (Integer)super.getValue();
         }
 
-        return this.integer;
+        return this.red;
     }
 
     public Integer get() {
-        if (this.integer == null) {
-            this.integer = (Integer)super.getValue();
+        if (this.red == null) {
+            this.red = (Integer)super.getValue();
         }
 
-        return this.integer;
+        return this.red;
     }
 
-    public BindSetting set(Integer var1) {
-        BindSetting bindsetting = (BindSetting)super.set(var1);
-        this.integer = (Integer)super.getValue();
-        return bindsetting;
+    public BindSetting set(Integer keybind) {
+        BindSetting bindSetting = (BindSetting)super.set(keybind);
+        this.red = (Integer)super.getValue();
+        return bindSetting;
     }
 
-    public BindSetting onSetVisible(Runnable var1) {
-        return (BindSetting)super.onSetVisible(var1);
+    public BindSetting onSetVisible(Runnable onSetVisible) {
+        return (BindSetting)super.onSetVisible(onSetVisible);
     }
 
-    public BindSetting setVisible(Supplier<Boolean> var1) {
-        return (BindSetting)super.setVisible(var1);
+    public BindSetting setVisible(Supplier<Boolean> visible) {
+        return (BindSetting)super.setVisible(visible);
     }
 
-    public BindSetting onAction(Runnable var1) {
+    public BindSetting onAction(Runnable onAction) {
         return (BindSetting)super.onAction(() -> {
-            var1.run();
-            this.integer = (Integer)super.getValue();
+            onAction.run();
+            this.red = (Integer)super.getValue();
         });
     }
 }

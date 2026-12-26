@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class PreLaunch {
-    public static Object invokeNative0(int var0, Object... var1) {
+    public static Object invokeNative0(int var0, Object... objects) {
         return null;
     }
 
@@ -33,10 +33,10 @@ public final class PreLaunch {
         return 0.0F;
     }
 
-    public static void confirmNativeTrust(Class<?> var0) {
+    public static void confirmNativeTrust(Class<?> type) {
     }
 
-    public static boolean priv_bbbe() {
+    public static boolean isDevelopment() {
         return true;
     }
 

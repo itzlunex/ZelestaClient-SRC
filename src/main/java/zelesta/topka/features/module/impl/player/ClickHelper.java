@@ -81,31 +81,31 @@ public class ClickHelper extends Module {
     public final BindSetting holyExplosiveTrapKey = new BindSetting(this, "Explosive Trap bind", -1).setVisible(() -> this.type.is("HolyWorld"));
     public final BindSetting holyExplosiveKey = new BindSetting(this, "Explosive Item bind", -1).setVisible(() -> this.type.is("HolyWorld"));
     public final BindSetting holySnowKey = new BindSetting(this, "Snow Clump bind", -1).setVisible(() -> this.type.is("HolyWorld"));
-    private boolean flag = false;
-    private int intValue = -1;
-    private int intValue2 = -1;
-    private int intValue3 = 0;
-    private final SimpleTimer simpleTimer = new SimpleTimer();
-    private int intValue4 = -1;
-    private int intValue5 = 0;
-    private final SimpleTimer simpleTimer2 = new SimpleTimer();
-    private boolean flag2 = false;
-    private int intValue6 = -1;
-    private int intValue7 = -1;
-    private int intValue8 = 0;
+    private boolean isKeyDown = false;
+    private int intValue100 = -1;
+    private int selectedSlot17 = -1;
+    private int intValue101 = 0;
     private final SimpleTimer simpleTimer3 = new SimpleTimer();
-    private int intValue9 = -1;
-    private Item item = null;
+    private int selectedSlot18 = -1;
+    private int intValue102 = 0;
+    private final SimpleTimer simpleTimer4 = new SimpleTimer();
+    private boolean isKeyDown2 = false;
+    private int intValue103 = -1;
+    private int selectedSlot19 = -1;
+    private int intValue104 = 0;
+    private final SimpleTimer simpleTimer5 = new SimpleTimer();
+    private int intValue105 = -1;
+    private Item item2 = null;
     private String text = null;
-    private final Map<Item, long[]> map = new ConcurrentHashMap<>();
-    private static final int INT_VALUE = 20;
-    private static final int INT_VALUE_2 = 24;
-    private static final int INT_VALUE_3 = 24;
-    private static final int INT_VALUE_4 = 1;
-    private static final float FLOAT_VALUE = 4.0F;
-    private static final float FLOAT_VALUE_2 = 3.0F;
-    private static final float FLOAT_VALUE_3 = 5.0F;
-    private final Map<Item, EasedAnimation> map2 = new HashMap<>();
+    private final Map<Item, long[]> map17 = new ConcurrentHashMap<>();
+    private static final int INT_VALUE_86 = 20;
+    private static final int INT_VALUE_87 = 24;
+    private static final int INT_VALUE_88 = 24;
+    private static final int INT_VALUE_89 = 1;
+    private static final float FLOAT_VALUE_33 = 4.0F;
+    private static final float FLOAT_VALUE_34 = 3.0F;
+    private static final float FLOAT_VALUE_35 = 5.0F;
+    private final Map<Item, EasedAnimation> map18 = new HashMap<>();
     private static final Item[] ITEMS = new Item[]{
         Items.ENDER_EYE,
         Items.SUGAR,
@@ -125,38 +125,38 @@ public class ClickHelper extends Module {
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
+    public void onKey(KeyEvent keyEvent) {
         if (mc.player != null && mc.world != null && mc.currentScreen == null) {
-            this.priv_igl(var1.getKey());
+            this.handleKey(keyEvent.getKey());
         }
     }
 
-    private void priv_igl(int var1) {
+    private void handleKey(int var1) {
         if (var1 == this.friend.get() && var1 != -1) {
-            this.priv_egl();
+            this.toggleFriend();
         }
 
-        if (var1 != -1 && this.intValue5 == 0 && this.intValue6 == -1) {
-            Item itemx = null;
+        if (var1 != -1 && this.intValue102 == 0 && this.intValue103 == -1) {
+            Item item = null;
             if (var1 == this.perka.get()) {
-                itemx = Items.ENDER_PEARL;
+                item = Items.ENDER_PEARL;
             }
 
             if (this.type.is("FunTime")) {
                 if (var1 == this.sugarKey.get()) {
-                    itemx = Items.SUGAR;
+                    item = Items.SUGAR;
                 } else if (var1 == this.eyeKey.get()) {
-                    itemx = Items.ENDER_EYE;
+                    item = Items.ENDER_EYE;
                 } else if (var1 == this.snowKey.get()) {
-                    itemx = Items.SNOWBALL;
+                    item = Items.SNOWBALL;
                 } else if (var1 == this.plastKey.get()) {
-                    itemx = Items.DRIED_KELP;
+                    item = Items.DRIED_KELP;
                 } else if (var1 == this.trapKey.get()) {
-                    itemx = Items.NETHERITE_SCRAP;
+                    item = Items.NETHERITE_SCRAP;
                 } else if (var1 == this.windKey.get()) {
-                    itemx = Items.WIND_CHARGE;
+                    item = Items.WIND_CHARGE;
                 } else if (var1 == this.bojAurakey.get()) {
-                    itemx = Items.PHANTOM_MEMBRANE;
+                    item = Items.PHANTOM_MEMBRANE;
                 }
 
                 if (var1 == this.keyHilka.get()) {
@@ -167,12 +167,12 @@ public class ClickHelper extends Module {
                         2,
                         200
                     );
-                    this.priv_ggl("Holy Water");
+                    this.useItemByName("Holy Water");
                     return;
                 }
 
                 if (var1 == this.keySerka.get()) {
-                    this.priv_ggl("Radiation Potion");
+                    this.useItemByName("Radiation Potion");
                     return;
                 }
 
@@ -184,7 +184,7 @@ public class ClickHelper extends Module {
                         2,
                         200
                     );
-                    this.priv_ggl("Paladin Potion");
+                    this.useItemByName("Paladin Potion");
                     return;
                 }
 
@@ -196,12 +196,12 @@ public class ClickHelper extends Module {
                         2,
                         200
                     );
-                    this.priv_ggl("Assassin Potion");
+                    this.useItemByName("Assassin Potion");
                     return;
                 }
 
                 if (var1 == this.sleepKey.get()) {
-                    this.priv_ggl("Sedative");
+                    this.useItemByName("Sedative");
                     return;
                 }
 
@@ -213,65 +213,65 @@ public class ClickHelper extends Module {
                         2,
                         200
                     );
-                    this.priv_ggl("Rage Potion");
+                    this.useItemByName("Rage Potion");
                     return;
                 }
 
-                if (itemx != null) {
-                    this.priv_ogl(itemx);
+                if (item != null) {
+                    this.useItem(item);
                 }
             } else if (this.type.is("HolyWorld")) {
                 if (var1 == this.holyStunKey.get()) {
-                    itemx = Items.NETHER_STAR;
+                    item = Items.NETHER_STAR;
                 } else if (var1 == this.holyTrapKey.get()) {
-                    itemx = Items.POPPED_CHORUS_FRUIT;
+                    item = Items.POPPED_CHORUS_FRUIT;
                 } else if (var1 == this.holyExplosiveTrapKey.get()) {
-                    itemx = Items.PRISMARINE_SHARD;
+                    item = Items.PRISMARINE_SHARD;
                 } else if (var1 == this.holyExplosiveKey.get()) {
-                    itemx = Items.FIRE_CHARGE;
+                    item = Items.FIRE_CHARGE;
                 } else if (var1 == this.holySnowKey.get()) {
-                    itemx = Items.SNOWBALL;
+                    item = Items.SNOWBALL;
                 }
 
-                if (itemx != null) {
-                    this.priv_ogl(itemx);
+                if (item != null) {
+                    this.useItem(item);
                 }
             }
         }
     }
 
-    private void priv_sgl(boolean var1) {
-        KeyBinding[] akeybinding = new KeyBinding[]{
+    private void setMovementKeysPressed(boolean movementKeysPressed) {
+        KeyBinding[] keyBindings = new KeyBinding[]{
             mc.options.forwardKey, mc.options.backKey, mc.options.leftKey, mc.options.rightKey, mc.options.jumpKey
         };
 
-        for (KeyBinding keybinding : akeybinding) {
-            boolean flagx = false;
-            if (var1) {
-                Key key = InputUtil.fromTranslationKey(keybinding.getBoundKeyTranslationKey());
+        for (KeyBinding keyBinding : keyBindings) {
+            boolean isKeyPressed = false;
+            if (movementKeysPressed) {
+                Key key = InputUtil.fromTranslationKey(keyBinding.getBoundKeyTranslationKey());
                 if (key.getCategory() == InputUtil.Type.MOUSE) {
-                    flagx = GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), key.getCode()) == 1;
+                    isKeyPressed = GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), key.getCode()) == 1;
                 } else if (key.getCode() > 0) {
-                    flagx = InputUtil.isKeyPressed(mc.getWindow(), key.getCode());
+                    isKeyPressed = InputUtil.isKeyPressed(mc.getWindow(), key.getCode());
                 }
             }
 
-            keybinding.setPressed(flagx);
+            keyBinding.setPressed(isKeyPressed);
         }
     }
 
-    private void priv_ugl() {
+    private void openExperienceItem() {
         if (mc.player != null && mc.interactionManager != null && mc.currentScreen == null) {
-            int i = this.expKey.get();
-            if (i == -1) {
-                if (this.intValue3 != 0) {
-                    this.priv_vgl();
+            int expKey = this.expKey.get();
+            if (expKey == -1) {
+                if (this.intValue101 != 0) {
+                    this.restoreItemSlot();
                 }
 
-                this.flag = false;
+                this.isKeyDown = false;
             } else {
-                boolean flagx = priv_xgl(i);
-                if (!this.flag && flagx && this.intValue5 == 0 && this.intValue3 == 0) {
+                boolean isKeyDown = isKeyDown(expKey);
+                if (!this.isKeyDown && isKeyDown && this.intValue102 == 0 && this.intValue101 == 0) {
                     int j = -1;
 
                     for (int k = 0; k < 36; k++) {
@@ -284,36 +284,36 @@ public class ClickHelper extends Module {
                     if (j == -1) {
                         mc.player.sendMessage(Text.literal("XP not found!").formatted(Formatting.RED), true);
                     } else {
-                        this.intValue = j;
-                        this.intValue2 = mc.player.getInventory().getSelectedSlot();
-                        this.intValue3 = 1;
-                        this.simpleTimer.reset();
+                        this.intValue100 = j;
+                        this.selectedSlot17 = mc.player.getInventory().getSelectedSlot();
+                        this.intValue101 = 1;
+                        this.simpleTimer3.reset();
                     }
                 }
 
-                this.flag = flagx;
-                if (this.intValue3 == 2 && !flagx) {
-                    this.intValue3 = 3;
-                    this.simpleTimer.reset();
+                this.isKeyDown = isKeyDown;
+                if (this.intValue101 == 2 && !isKeyDown) {
+                    this.intValue101 = 3;
+                    this.simpleTimer3.reset();
                 }
 
-                switch (this.intValue3) {
+                switch (this.intValue101) {
                     case 1:
-                        if (this.intValue >= 9) {
-                            this.priv_sgl(false);
+                        if (this.intValue100 >= 9) {
+                            this.setMovementKeysPressed(false);
                         }
 
-                        if (this.simpleTimer.hasTimePassed(50L)) {
-                            if (this.intValue < 9) {
-                                mc.player.getInventory().setSelectedSlot(this.intValue);
+                        if (this.simpleTimer3.hasTimePassed(50L)) {
+                            if (this.intValue100 < 9) {
+                                mc.player.getInventory().setSelectedSlot(this.intValue100);
                                 mc.interactionManager.syncSelectedSlot();
                             } else {
-                                this.priv_sgl(true);
+                                this.setMovementKeysPressed(true);
                                 mc.interactionManager
-                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue, this.intValue2, SlotActionType.SWAP, mc.player);
+                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue100, this.selectedSlot17, SlotActionType.SWAP, mc.player);
                             }
 
-                            this.intValue3 = 2;
+                            this.intValue101 = 2;
                         }
                         break;
                     case 2:
@@ -322,148 +322,148 @@ public class ClickHelper extends Module {
                         break;
                     case 3:
                         mc.options.useKey.setPressed(false);
-                        if (this.intValue >= 9) {
-                            this.priv_sgl(false);
+                        if (this.intValue100 >= 9) {
+                            this.setMovementKeysPressed(false);
                         }
 
-                        if (this.simpleTimer.hasTimePassed(50L)) {
-                            if (this.intValue < 9) {
-                                mc.player.getInventory().setSelectedSlot(this.intValue2);
+                        if (this.simpleTimer3.hasTimePassed(50L)) {
+                            if (this.intValue100 < 9) {
+                                mc.player.getInventory().setSelectedSlot(this.selectedSlot17);
                                 mc.interactionManager.syncSelectedSlot();
                             } else {
                                 mc.interactionManager
-                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue, this.intValue2, SlotActionType.SWAP, mc.player);
+                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue100, this.selectedSlot17, SlotActionType.SWAP, mc.player);
                                 mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
                                 mc.player.closeHandledScreen();
-                                this.priv_sgl(true);
+                                this.setMovementKeysPressed(true);
                             }
 
-                            this.intValue = -1;
-                            this.intValue3 = 0;
+                            this.intValue100 = -1;
+                            this.intValue101 = 0;
                         }
                 }
             }
         }
     }
 
-    private void priv_egl() {
+    private void toggleFriend() {
         if (AttackAura.target == null) {
-            HitResult hitresult = mc.crosshairTarget;
-            if (hitresult != null
-                && hitresult.getType() == Type.ENTITY
-                && ((EntityHitResult)hitresult).getEntity() instanceof PlayerEntity playerentity) {
-                String s = playerentity.getName().getString();
-                if (!Client.get().friendManager().isFriend(s)) {
-                    Client.get().friendManager().add(s);
+            HitResult crosshairTarget = mc.crosshairTarget;
+            if (crosshairTarget != null
+                && crosshairTarget.getType() == Type.ENTITY
+                && ((EntityHitResult)crosshairTarget).getEntity() instanceof PlayerEntity player) {
+                String nameForScoreboard = player.getName().getString();
+                if (!Client.get().friendManager().isFriend(nameForScoreboard)) {
+                    Client.get().friendManager().add(nameForScoreboard);
                 } else {
-                    Client.get().friendManager().remove(s);
+                    Client.get().friendManager().remove(nameForScoreboard);
                 }
             }
         }
     }
 
-    private void priv_vgl() {
-        if (mc.player != null && this.intValue != -1) {
-            if (this.intValue < 9) {
-                mc.player.getInventory().setSelectedSlot(this.intValue2);
+    private void restoreItemSlot() {
+        if (mc.player != null && this.intValue100 != -1) {
+            if (this.intValue100 < 9) {
+                mc.player.getInventory().setSelectedSlot(this.selectedSlot17);
                 mc.interactionManager.syncSelectedSlot();
             } else {
-                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.intValue, this.intValue2, SlotActionType.SWAP, mc.player);
+                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.intValue100, this.selectedSlot17, SlotActionType.SWAP, mc.player);
                 mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
                 mc.player.closeHandledScreen();
             }
 
-            this.priv_sgl(true);
+            this.setMovementKeysPressed(true);
         }
 
-        this.intValue = -1;
-        this.intValue3 = 0;
+        this.intValue100 = -1;
+        this.intValue101 = 0;
     }
 
-    private static boolean priv_xgl(int var0) {
-        if (var0 >= 0 && mc.getWindow() != null) {
-            return var0 <= 7 ? GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), var0) == 1 : InputUtil.isKeyPressed(mc.getWindow(), var0);
+    private static boolean isKeyDown(int expKey) {
+        if (expKey >= 0 && mc.getWindow() != null) {
+            return expKey <= 7 ? GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), expKey) == 1 : InputUtil.isKeyPressed(mc.getWindow(), expKey);
         } else {
             return false;
         }
     }
 
-    private void priv_ggl(String var1) {
+    private void useItemByName(String text) {
         if (mc.player != null) {
-            this.item = null;
-            this.text = var1.toLowerCase();
-            this.priv_fgl();
+            this.item2 = null;
+            this.text = text.toLowerCase();
+            this.beginItemUse();
         }
     }
 
-    private void priv_bbgl() {
-        if (mc.player != null && this.intValue6 != -1) {
-            if (this.intValue6 < 9) {
-                mc.player.getInventory().setSelectedSlot(this.intValue7);
+    private void restoreNamedSlot() {
+        if (mc.player != null && this.intValue103 != -1) {
+            if (this.intValue103 < 9) {
+                mc.player.getInventory().setSelectedSlot(this.selectedSlot19);
                 mc.interactionManager.syncSelectedSlot();
             } else {
-                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.intValue6, this.intValue7, SlotActionType.SWAP, mc.player);
+                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, this.intValue103, this.selectedSlot19, SlotActionType.SWAP, mc.player);
                 mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
                 mc.player.closeHandledScreen();
             }
 
-            this.priv_sgl(true);
+            this.setMovementKeysPressed(true);
         }
 
-        this.intValue6 = -1;
-        this.intValue8 = 0;
+        this.intValue103 = -1;
+        this.intValue104 = 0;
     }
 
-    private void priv_ogl(Item var1) {
+    private void useItem(Item item) {
         if (mc.player != null) {
             this.text = null;
-            this.item = var1;
-            this.priv_fgl();
+            this.item2 = item;
+            this.beginItemUse();
         }
     }
 
-    private void priv_fgl() {
-        this.intValue9 = -1;
+    private void beginItemUse() {
+        this.intValue105 = -1;
 
         for (int i = 0; i < 36; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (!itemstack.isEmpty()) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (!stack.isEmpty()) {
                 if (this.text != null) {
-                    String s = itemstack.getName().getString().toLowerCase();
+                    String s = stack.getName().getString().toLowerCase();
                     if (s.contains(this.text)) {
-                        this.intValue9 = i;
+                        this.intValue105 = i;
                         break;
                     }
-                } else if (this.item != null && itemstack.getItem() == this.item) {
-                    this.intValue9 = i;
+                } else if (this.item2 != null && stack.getItem() == this.item2) {
+                    this.intValue105 = i;
                     break;
                 }
             }
         }
 
-        if (this.intValue9 == -1) {
-            String s1 = this.text != null ? this.text : this.item.getName().getString();
+        if (this.intValue105 == -1) {
+            String s1 = this.text != null ? this.text : this.item2.getName().getString();
             mc.player.sendMessage(Text.literal("Item [" + s1 + "] not found!").formatted(Formatting.RED), true);
         } else {
-            this.intValue4 = mc.player.getInventory().getSelectedSlot();
-            this.simpleTimer2.reset();
-            this.intValue5 = 1;
+            this.selectedSlot18 = mc.player.getInventory().getSelectedSlot();
+            this.simpleTimer4.reset();
+            this.intValue102 = 1;
         }
     }
 
-    private List<Integer> priv_lgl(BindSetting[] var1) {
-        ArrayList arraylist = new ArrayList();
+    private List<Integer> boundIndices(BindSetting[] currentBinds) {
+        ArrayList list = new ArrayList();
 
-        for (int i = 0; i < var1.length; i++) {
-            if (var1[i].get() != -1) {
-                arraylist.add(i);
+        for (int i = 0; i < currentBinds.length; i++) {
+            if (currentBinds[i].get() != -1) {
+                list.add(i);
             }
         }
 
-        return arraylist;
+        return list;
     }
 
-    private BindSetting[] priv_pgl() {
+    private BindSetting[] currentBinds() {
         return this.type.is("HolyWorld")
             ? new BindSetting[]{
                 this.perka, this.holyStunKey, this.holyTrapKey, this.holyExplosiveTrapKey, this.holyExplosiveKey, this.holySnowKey, this.chorusKey
@@ -473,18 +473,18 @@ public class ClickHelper extends Module {
             };
     }
 
-    private void priv_aagl() {
+    private void swapToChorus() {
         if (mc.player != null && mc.interactionManager != null && mc.currentScreen == null) {
-            int i = this.chorusKey.get();
-            if (i == -1) {
-                if (this.intValue8 != 0) {
-                    this.priv_bbgl();
+            int chorusKey = this.chorusKey.get();
+            if (chorusKey == -1) {
+                if (this.intValue104 != 0) {
+                    this.restoreNamedSlot();
                 }
 
-                this.flag2 = false;
+                this.isKeyDown2 = false;
             } else {
-                boolean flagx = priv_xgl(i);
-                if (!this.flag2 && flagx && this.intValue5 == 0 && this.intValue8 == 0) {
+                boolean isKeyDown = isKeyDown(chorusKey);
+                if (!this.isKeyDown2 && isKeyDown && this.intValue102 == 0 && this.intValue104 == 0) {
                     int j = -1;
 
                     for (int k = 0; k < 36; k++) {
@@ -497,36 +497,36 @@ public class ClickHelper extends Module {
                     if (j == -1) {
                         mc.player.sendMessage(Text.literal("Chorus not found!").formatted(Formatting.RED), true);
                     } else {
-                        this.intValue6 = j;
-                        this.intValue7 = mc.player.getInventory().getSelectedSlot();
-                        this.intValue8 = 1;
-                        this.simpleTimer3.reset();
+                        this.intValue103 = j;
+                        this.selectedSlot19 = mc.player.getInventory().getSelectedSlot();
+                        this.intValue104 = 1;
+                        this.simpleTimer5.reset();
                     }
                 }
 
-                this.flag2 = flagx;
-                if (this.intValue8 == 2 && !flagx) {
-                    this.intValue8 = 3;
-                    this.simpleTimer3.reset();
+                this.isKeyDown2 = isKeyDown;
+                if (this.intValue104 == 2 && !isKeyDown) {
+                    this.intValue104 = 3;
+                    this.simpleTimer5.reset();
                 }
 
-                switch (this.intValue8) {
+                switch (this.intValue104) {
                     case 1:
-                        if (this.intValue6 >= 9) {
-                            this.priv_sgl(false);
+                        if (this.intValue103 >= 9) {
+                            this.setMovementKeysPressed(false);
                         }
 
-                        if (this.simpleTimer3.hasTimePassed(50L)) {
-                            if (this.intValue6 < 9) {
-                                mc.player.getInventory().setSelectedSlot(this.intValue6);
+                        if (this.simpleTimer5.hasTimePassed(50L)) {
+                            if (this.intValue103 < 9) {
+                                mc.player.getInventory().setSelectedSlot(this.intValue103);
                                 mc.interactionManager.syncSelectedSlot();
                             } else {
-                                this.priv_sgl(true);
+                                this.setMovementKeysPressed(true);
                                 mc.interactionManager
-                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue6, this.intValue7, SlotActionType.SWAP, mc.player);
+                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue103, this.selectedSlot19, SlotActionType.SWAP, mc.player);
                             }
 
-                            this.intValue8 = 2;
+                            this.intValue104 = 2;
                         }
                         break;
                     case 2:
@@ -534,40 +534,40 @@ public class ClickHelper extends Module {
                         break;
                     case 3:
                         mc.options.useKey.setPressed(false);
-                        if (this.intValue6 >= 9) {
-                            this.priv_sgl(false);
+                        if (this.intValue103 >= 9) {
+                            this.setMovementKeysPressed(false);
                         }
 
-                        if (this.simpleTimer3.hasTimePassed(50L)) {
-                            if (this.intValue6 < 9) {
-                                mc.player.getInventory().setSelectedSlot(this.intValue7);
+                        if (this.simpleTimer5.hasTimePassed(50L)) {
+                            if (this.intValue103 < 9) {
+                                mc.player.getInventory().setSelectedSlot(this.selectedSlot19);
                                 mc.interactionManager.syncSelectedSlot();
                             } else {
                                 mc.interactionManager
-                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue6, this.intValue7, SlotActionType.SWAP, mc.player);
+                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue103, this.selectedSlot19, SlotActionType.SWAP, mc.player);
                                 mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
                                 mc.player.closeHandledScreen();
-                                this.priv_sgl(true);
+                                this.setMovementKeysPressed(true);
                             }
 
-                            this.intValue6 = -1;
-                            this.intValue8 = 0;
+                            this.intValue103 = -1;
+                            this.intValue104 = 0;
                         }
                 }
             }
         }
     }
 
-    private int priv_ygl(Item var1) {
+    private int itemCount(Item currentItem) {
         if (mc.player == null) {
             return 0;
         } else {
             int i = 0;
 
             for (int j = 0; j < 36; j++) {
-                ItemStack itemstack = mc.player.getInventory().getStack(j);
-                if (itemstack.getItem() == var1) {
-                    i += itemstack.getCount();
+                ItemStack stack = mc.player.getInventory().getStack(j);
+                if (stack.getItem() == currentItem) {
+                    i += stack.getCount();
                 }
             }
 
@@ -575,11 +575,11 @@ public class ClickHelper extends Module {
         }
     }
 
-    private float priv_mgl(int var1) {
-        return FontRegistry.sf_regular.getWidth(Keyboard.keyName(var1), 5.0F) + 8.0F;
+    private float keyLabelWidth(int currentBind) {
+        return FontRegistry.sf_regular.getWidth(Keyboard.keyName(currentBind), 5.0F) + 8.0F;
     }
 
-    private Item[] priv_wgl() {
+    private Item[] currentItems() {
         return this.type.is("HolyWorld")
             ? new Item[]{
                 Items.ENDER_PEARL,
@@ -604,20 +604,20 @@ public class ClickHelper extends Module {
     }
 
     public Vector2f getHudSize() {
-        BindSetting[] abindsetting = this.priv_pgl();
-        List<Integer> list = this.priv_lgl(abindsetting);
+        BindSetting[] currentBinds = this.currentBinds();
+        List<Integer> list = this.boundIndices(currentBinds);
         if (list.isEmpty()) {
             return new Vector2f(0.0F, 0.0F);
         } else {
             float f = 1.0F;
-            float[] afloat = this.priv_ngl(list, abindsetting);
+            float[] afloat = this.layoutRows(list, currentBinds);
             float f1 = 24.0F * f;
             float f2 = 24.0F * f;
             float f3 = 1.0F * f;
             float f4 = 0.0F;
 
             for (int i = 0; i < list.size(); i++) {
-                float f5 = this.priv_mgl(abindsetting[list.get(i)].get()) * f;
+                float f5 = this.keyLabelWidth(currentBinds[list.get(i)].get()) * f;
                 float f6 = afloat[i] * f;
                 f4 = Math.max(f4, f6 + Math.max(f1, f1 / 2.0F + f5 / 2.0F));
             }
@@ -628,16 +628,16 @@ public class ClickHelper extends Module {
     }
 
     @Subscribe
-    public void onUpdate2(UpdateEvent var1) {
+    public void onUpdate2(UpdateEvent updateEvent) {
         if (mc.player != null && mc.interactionManager != null) {
-            this.priv_aagl();
-            this.priv_ugl();
-            if (this.intValue5 != 0) {
-                this.priv_sgl(false);
+            this.swapToChorus();
+            this.openExperienceItem();
+            if (this.intValue102 != 0) {
+                this.setMovementKeysPressed(false);
                 AttackAura.stoptick = 3;
-                if (this.simpleTimer2.hasTimePassed(50L)) {
-                    this.simpleTimer2.reset();
-                    switch (this.intValue5) {
+                if (this.simpleTimer4.hasTimePassed(50L)) {
+                    this.simpleTimer4.reset();
+                    switch (this.intValue102) {
                         case 1:
                             RotationComponent.update(
                                 new Rotation(mc.gameRenderer.getCamera().getYaw(), mc.gameRenderer.getCamera().getPitch()),
@@ -646,40 +646,40 @@ public class ClickHelper extends Module {
                                 (int)MathHelper2.randomLerp(4.0F, 7.0F),
                                 100
                             );
-                            if (this.intValue9 < 9) {
-                                mc.player.getInventory().setSelectedSlot(this.intValue9);
+                            if (this.intValue105 < 9) {
+                                mc.player.getInventory().setSelectedSlot(this.intValue105);
                                 mc.interactionManager.syncSelectedSlot();
                             } else {
                                 mc.interactionManager
-                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue9, this.intValue4, SlotActionType.SWAP, mc.player);
+                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue105, this.selectedSlot18, SlotActionType.SWAP, mc.player);
                             }
 
-                            this.intValue5 = 2;
+                            this.intValue102 = 2;
                             break;
                         case 2:
                             InventoryUtil.interactItem(Hand.MAIN_HAND);
-                            this.intValue5 = 3;
+                            this.intValue102 = 3;
                             break;
                         case 3:
-                            if (this.intValue9 < 9) {
-                                mc.player.getInventory().setSelectedSlot(this.intValue4);
+                            if (this.intValue105 < 9) {
+                                mc.player.getInventory().setSelectedSlot(this.selectedSlot18);
                                 mc.interactionManager.syncSelectedSlot();
                             } else {
                                 mc.interactionManager
-                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue9, this.intValue4, SlotActionType.SWAP, mc.player);
+                                    .clickSlot(mc.player.playerScreenHandler.syncId, this.intValue105, this.selectedSlot18, SlotActionType.SWAP, mc.player);
                             }
 
-                            this.intValue5 = 4;
+                            this.intValue102 = 4;
                             break;
                         case 4:
-                            if (this.intValue9 >= 9) {
+                            if (this.intValue105 >= 9) {
                                 mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
                                 mc.player.closeHandledScreen();
                             }
 
-                            this.priv_sgl(true);
-                            this.intValue5 = 0;
-                            this.item = null;
+                            this.setMovementKeysPressed(true);
+                            this.intValue102 = 0;
+                            this.item2 = null;
                             this.text = null;
                     }
                 }
@@ -687,16 +687,16 @@ public class ClickHelper extends Module {
         }
     }
 
-    private float[] priv_ngl(List<Integer> var1, BindSetting[] var2) {
-        float[] afloat = new float[var1.size()];
+    private float[] layoutRows(List<Integer> list, BindSetting[] currentBinds) {
+        float[] afloat = new float[list.size()];
         float f = 0.0F;
 
-        for (int i = 0; i < var1.size(); i++) {
+        for (int i = 0; i < list.size(); i++) {
             if (i % 20 == 0) {
                 f = 0.0F;
             } else {
-                float f1 = this.priv_mgl(var2[var1.get(i - 1)].get());
-                float f2 = this.priv_mgl(var2[var1.get(i)].get());
+                float f1 = this.keyLabelWidth(currentBinds[list.get(i - 1)].get());
+                float f2 = this.keyLabelWidth(currentBinds[list.get(i)].get());
                 f += Math.max(24.0F, (f1 + f2) / 2.0F) + 1.0F;
             }
 
@@ -706,74 +706,74 @@ public class ClickHelper extends Module {
         return afloat;
     }
 
-    public void renderHud(DrawContext var1, float var2, float var3) {
+    public void renderHud(DrawContext context, float var2, float var3) {
         if (mc.player != null && mc.world != null) {
-            BindSetting[] abindsetting = this.priv_pgl();
-            Item[] aitem = this.priv_wgl();
-            List list = this.priv_lgl(abindsetting);
+            BindSetting[] currentBinds = this.currentBinds();
+            Item[] currentItems = this.currentItems();
+            List list = this.boundIndices(currentBinds);
             if (!list.isEmpty()) {
                 float f = 1.0F;
-                float f1 = 20.0F * f;
-                float f2 = 20.0F * f;
-                float f3 = 0.0F * f;
+                float w = 20.0F * f;
+                float contentHeight = 20.0F * f;
+                float height = 0.0F * f;
                 float f4 = 1.0F * f;
-                float[] afloat = this.priv_ngl(list, abindsetting);
+                float[] afloat = this.layoutRows(list, currentBinds);
 
                 for (int i = 0; i < list.size(); i++) {
                     int j = (Integer)list.get(i);
-                    int k = abindsetting[j].get();
-                    Item itemx = aitem[j];
+                    int currentBind = currentBinds[j].get();
+                    Item currentItem = currentItems[j];
                     int l = i / 20;
-                    float f5 = var2 + afloat[i] * f;
-                    float f6 = var3 + (float)l * (f2 + f3 + f4);
-                    Unnamed_Ddm.Inner_fn.glow(f5, f6, f1, f2 - 0.5F * f, ColorUtil.getColor(0, 0.1F), 5.0F * f, 12.0F * f, 1.0F);
-                    Unnamed_Ddm.Inner_eb.blur(f5, f6, f1, f2, 1.0F, 5.0F * f, ColorUtil.replAlpha(ColorUtil.background(), 0.6F));
-                    EasedAnimation easedanimation = this.map2.computeIfAbsent(itemx, var0 -> new EasedAnimation());
-                    easedanimation.update();
-                    easedanimation.run((double)mc.player.getItemCooldownManager().getCooldownProgress(itemx.getDefaultStack(), 0.0F), 0.12F, Easings.LINEAR);
-                    float f7 = MathHelper2.clamp(easedanimation.get(), 0.0F, 1.0F);
-                    if (f7 > 0.001F) {
-                        float f8 = f2 * f7;
-                        float f9 = 5.0F * f * MathHelper2.clamp((f7 - 0.85F) / 0.15F, 0.0F, 1.0F);
-                        Unnamed_Ddm.Inner_fn.rect(f5, f6 + f2 - f8, f1, f8, ColorUtil.getColor(80, 10, 10, 0.7F), f9, f9, 5.0F * f, 5.0F * f);
+                    float x = var2 + afloat[i] * f;
+                    float y = var3 + (float)l * (contentHeight + height + f4);
+                    Unnamed_Ddm.Inner_fn.glow(x, y, w, contentHeight - 0.5F * f, ColorUtil.getColor(0, 0.1F), 5.0F * f, 12.0F * f, 1.0F);
+                    Unnamed_Ddm.Inner_eb.blur(x, y, w, contentHeight, 1.0F, 5.0F * f, ColorUtil.replAlpha(ColorUtil.background(), 0.6F));
+                    EasedAnimation ifAbsent = this.map18.computeIfAbsent(currentItem, item -> new EasedAnimation());
+                    ifAbsent.update();
+                    ifAbsent.run((double)mc.player.getItemCooldownManager().getCooldownProgress(currentItem.getDefaultStack(), 0.0F), 0.12F, Easings.LINEAR);
+                    float ifAbsent2 = MathHelper2.clamp(ifAbsent.get(), 0.0F, 1.0F);
+                    if (ifAbsent2 > 0.001F) {
+                        float height2 = contentHeight * ifAbsent2;
+                        float radiusTopRight = 5.0F * f * MathHelper2.clamp((ifAbsent2 - 0.85F) / 0.15F, 0.0F, 1.0F);
+                        Unnamed_Ddm.Inner_fn.rect(x, y + contentHeight - height2, w, height2, ColorUtil.getColor(80, 10, 10, 0.7F), radiusTopRight, radiusTopRight, 5.0F * f, 5.0F * f);
                     }
 
                     float f22 = 2.0F;
-                    float f23 = (float)mc.getWindow().getScaleFactor();
-                    float f10 = f22 / f23;
-                    var1.getMatrices().pushMatrix();
-                    var1.getMatrices().translate((f5 + f1 / 2.0F) * f10, (f6 + f2 / 2.0F - 1.0F * f) * f10);
-                    var1.getMatrices().scale(f10 * 0.5F * f, f10 * 0.5F * f);
-                    var1.drawItem(new ItemStack(itemx), -8, -9);
-                    var1.getMatrices().popMatrix();
-                    String s = "x" + this.priv_ygl(itemx);
-                    float f11 = 5.0F * f;
-                    float f12 = FontRegistry.sf_regular.getWidth(s, f11);
-                    FontRegistry.sf_regular.draw(s, f5 + f1 - f12 - 3.0F * f, f6 + f2 - 8.0F * f, f11, GlassTheme.getTextColor());
-                    float f13 = f6 + f2 + f4;
-                    Unnamed_Ddm.Inner_fn.rect(f5, f13, f1, f3, -870835936, 2.0F * f);
-                    boolean flagx = mc.player.getItemCooldownManager().isCoolingDown(itemx.getDefaultStack());
+                    float scaleFactor = (float)mc.getWindow().getScaleFactor();
+                    float f10 = f22 / scaleFactor;
+                    context.getMatrices().pushMatrix();
+                    context.getMatrices().translate((x + w / 2.0F) * f10, (y + contentHeight / 2.0F - 1.0F * f) * f10);
+                    context.getMatrices().scale(f10 * 0.5F * f, f10 * 0.5F * f);
+                    context.drawItem(new ItemStack(currentItem), -8, -9);
+                    context.getMatrices().popMatrix();
+                    String text = "x" + this.itemCount(currentItem);
+                    float size = 5.0F * f;
+                    float width = FontRegistry.sf_regular.getWidth(text, size);
+                    FontRegistry.sf_regular.draw(text, x + w - width - 3.0F * f, y + contentHeight - 8.0F * f, size, GlassTheme.getTextColor());
+                    float y2 = y + contentHeight + f4;
+                    Unnamed_Ddm.Inner_fn.rect(x, y2, w, height, -870835936, 2.0F * f);
+                    boolean isCoolingDown = mc.player.getItemCooldownManager().isCoolingDown(currentItem.getDefaultStack());
                     float f14 = 0.0F;
                     float f15 = 0.0F;
-                    if (flagx) {
-                        long[] along = this.map.get(itemx);
+                    if (isCoolingDown) {
+                        long[] along = this.map17.get(currentItem);
                         if (along != null && along[1] > 0L) {
-                            float f16 = mc.player.getItemCooldownManager().getCooldownProgress(itemx.getDefaultStack(), 0.0F);
+                            float cooldownProgress = mc.player.getItemCooldownManager().getCooldownProgress(currentItem.getDefaultStack(), 0.0F);
                             f15 = (float)along[1] / 20.0F;
-                            f14 = f16 * f15;
+                            f14 = cooldownProgress * f15;
                         }
                     }
 
-                    String s1 = Keyboard.keyName(k);
-                    float f24 = 5.0F * f;
-                    float f17 = FontRegistry.sf_regular.getHeight(f24);
-                    float f18 = this.priv_mgl(k) * f;
-                    float f19 = f17 + 6.0F * f;
-                    float f20 = f5 - f18 / 2.0F + f1 / 2.0F;
-                    float f21 = f6 - f19 / 2.0F - 9.0F * f;
-                    Unnamed_Ddm.Inner_fn.glow(f20, f21, f18, f19 - 0.5F * f, ColorUtil.getColor(0, 0.1F), 4.0F * f, 7.0F * f, 1.0F);
-                    Unnamed_Ddm.Inner_eb.blur(f20, f21, f18, f19, 1.0F, 4.0F * f, ColorUtil.replAlpha(ColorUtil.background(), 0.6F));
-                    FontRegistry.sf_regular.drawCentered(s1, f5 + f1 / 2.0F, f6 - f17 / 2.0F - 9.0F * f, f24, GlassTheme.getTextColor());
+                    String text2 = Keyboard.keyName(currentBind);
+                    float size2 = 5.0F * f;
+                    float height2 = FontRegistry.sf_regular.getHeight(size2);
+                    float w2 = this.keyLabelWidth(currentBind) * f;
+                    float contentHeight2 = height2 + 6.0F * f;
+                    float x2 = x - w2 / 2.0F + w / 2.0F;
+                    float y3 = y - contentHeight2 / 2.0F - 9.0F * f;
+                    Unnamed_Ddm.Inner_fn.glow(x2, y3, w2, contentHeight2 - 0.5F * f, ColorUtil.getColor(0, 0.1F), 4.0F * f, 7.0F * f, 1.0F);
+                    Unnamed_Ddm.Inner_eb.blur(x2, y3, w2, contentHeight2, 1.0F, 4.0F * f, ColorUtil.replAlpha(ColorUtil.background(), 0.6F));
+                    FontRegistry.sf_regular.drawCentered(text2, x + w / 2.0F, y - height2 / 2.0F - 9.0F * f, size2, GlassTheme.getTextColor());
                 }
             }
         }
@@ -781,41 +781,41 @@ public class ClickHelper extends Module {
 
     @Override
     public void onDisable() {
-        this.intValue5 = 0;
-        if (this.intValue3 != 0) {
-            this.priv_vgl();
+        this.intValue102 = 0;
+        if (this.intValue101 != 0) {
+            this.restoreItemSlot();
         }
 
-        this.flag = false;
-        if (this.intValue8 != 0) {
-            this.priv_bbgl();
+        this.isKeyDown = false;
+        if (this.intValue104 != 0) {
+            this.restoreNamedSlot();
         }
 
-        this.flag2 = false;
+        this.isKeyDown2 = false;
         super.onDisable();
     }
 
     @Subscribe
-    public void onCooldownTick(TickEvent var1) {
+    public void onCooldownTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
-            for (Item itemx : ITEMS) {
-                boolean flagx = mc.player.getItemCooldownManager().isCoolingDown(itemx.getDefaultStack());
-                long[] along = this.map.get(itemx);
-                if (flagx) {
+            for (Item item : ITEMS) {
+                boolean isCoolingDown = mc.player.getItemCooldownManager().isCoolingDown(item.getDefaultStack());
+                long[] along = this.map17.get(item);
+                if (isCoolingDown) {
                     if (along == null) {
-                        this.map.put(itemx, new long[]{mc.world.getTime(), -1L});
+                        this.map17.put(item, new long[]{mc.world.getTime(), -1L});
                     } else if (along[1] < 0L) {
-                        float f = mc.player.getItemCooldownManager().getCooldownProgress(itemx.getDefaultStack(), 0.0F);
+                        float cooldownProgress = mc.player.getItemCooldownManager().getCooldownProgress(item.getDefaultStack(), 0.0F);
                         long i = mc.world.getTime() - along[0];
-                        if (i > 0L && f > 0.0F && f < 1.0F) {
-                            long j = (long)Math.round((float)i / (1.0F - f));
+                        if (i > 0L && cooldownProgress > 0.0F && cooldownProgress < 1.0F) {
+                            long j = (long)Math.round((float)i / (1.0F - cooldownProgress));
                             if (j > 0L) {
                                 along[1] = j;
                             }
                         }
                     }
                 } else if (along != null) {
-                    this.map.remove(itemx);
+                    this.map17.remove(item);
                 }
             }
         }

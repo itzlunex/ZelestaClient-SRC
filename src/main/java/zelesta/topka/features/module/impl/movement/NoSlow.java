@@ -39,9 +39,9 @@ import zelesta.topka.other.utils.player.InventoryUtil;
 )
 @Environment(EnvType.CLIENT)
 public class NoSlow extends Module {
-    private static final int INT_VALUE = 3;
-    private static final double DOUBLE_VALUE = 0.3;
-    private static final double DOUBLE_VALUE_2 = 1.0;
+    private static final int INT_VALUE_57 = 3;
+    private static final double DOUBLE_VALUE_77 = 0.3;
+    private static final double DOUBLE_VALUE_78 = 1.0;
     public ModeSetting type = new ModeSetting(this, "Mode", "Normal", "Grim", "Spooky", "FunTime", "RW")
         .alias("Vanilla", "Normal")
         .alias("Singleplayer", "Normal")
@@ -58,138 +58,138 @@ public class NoSlow extends Module {
     private final BooleanSetting sneak = new BooleanSetting(this, "Sneak", true);
     private final BooleanSetting soulsand = new BooleanSetting(this, "Soulsand", true);
     private final BooleanSetting honey = new BooleanSetting(this, "Honey", true);
-    private final LegacyTimer legacyTimer = new LegacyTimer();
-    private boolean flag;
-    private boolean flag2;
-    private boolean flag3;
-    private int intValue;
-    private int intValue2;
-    private int intValue3 = -1;
+    private final LegacyTimer legacyTimer5 = new LegacyTimer();
+    private boolean flag71;
+    private boolean isSprinting;
+    private boolean flag72;
+    private int intValue57;
+    private int intValue58;
+    private int selectedSlot11 = -1;
 
     public static NoSlow get() {
         return Modules.get(NoSlow.class);
     }
 
     @Subscribe
-    public void onSneakTick(TickEvent var1) {
+    public void onSneakTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
-            EntityAttributeInstance entityattributeinstance = mc.player.getAttributeInstance(EntityAttributes.SNEAKING_SPEED);
-            if (entityattributeinstance != null) {
+            EntityAttributeInstance attributeInstance = mc.player.getAttributeInstance(EntityAttributes.SNEAKING_SPEED);
+            if (attributeInstance != null) {
                 double d0 = this.sneak.getValue() && mc.player.isSneaking() ? 1.0 : 0.3;
-                if (entityattributeinstance.getBaseValue() != d0) {
-                    entityattributeinstance.setBaseValue(d0);
+                if (attributeInstance.getBaseValue() != d0) {
+                    attributeInstance.setBaseValue(d0);
                 }
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_zfn();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.restoreAll();
     }
 
-    public void sendSequencedPacket(SequencedPacketCreator var1) {
+    public void sendSequencedPacket(SequencedPacketCreator sequencedPacketCreator) {
         if (mc.interactionManager != null && mc.world != null) {
-            mc.interactionManager.sendSequencedPacket(mc.world, var1);
+            mc.interactionManager.sendSequencedPacket(mc.world, sequencedPacketCreator);
         }
     }
 
     @Subscribe
-    public void onUpdate(TickEvent var1) {
+    public void onUpdate(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
             if (mc.player.hurtTime == 10) {
-                this.legacyTimer.reset();
+                this.legacyTimer5.reset();
             }
 
             if (!mc.player.isUsingRiptide()) {
                 if (mc.player.isUsingItem()) {
-                    this.intValue++;
+                    this.intValue57++;
                 } else {
-                    this.priv_sfn();
+                    this.resetState();
                 }
             }
         }
     }
 
     @Subscribe
-    public void onMove(MoveEvent var1) {
+    public void onMove(MoveEvent moveEvent) {
         if (mc.player != null && mc.world != null && (this.soulsand.getValue() || this.honey.getValue())) {
-            BlockPos blockpos = mc.player.getBlockPos().down();
-            BlockState blockstate = mc.world.getBlockState(blockpos);
-            boolean flagx = this.soulsand.getValue() && blockstate.isOf(Blocks.SOUL_SAND)
+            BlockPos pos = mc.player.getBlockPos().down();
+            BlockState blockState = mc.world.getBlockState(pos);
+            boolean flagx = this.soulsand.getValue() && blockState.isOf(Blocks.SOUL_SAND)
                 || this.honey.getValue()
                     && (
-                        blockstate.isOf(Blocks.HONEY_BLOCK)
+                        blockState.isOf(Blocks.HONEY_BLOCK)
                             || mc.world.getBlockState(mc.player.getBlockPos()).isOf(Blocks.HONEY_BLOCK)
                     );
             if (flagx) {
-                Vec3d vec3d = var1.getMovement();
-                var1.setMovement(new Vec3d(vec3d.x * 2.5, vec3d.y, vec3d.z * 2.5));
+                Vec3d movement = moveEvent.getMovement();
+                moveEvent.setMovement(new Vec3d(movement.x * 2.5, movement.y, movement.z * 2.5));
             }
         }
     }
 
     @Subscribe
-    public void onSlow(UseItemEvent var1) {
-        if (var1.getType() == 1
+    public void onSlow(UseItemEvent useItemEvent) {
+        if (useItemEvent.getType() == 1
             && mc.player != null
             && mc.world != null
             && mc.player.isUsingItem()
             && !mc.player.isGliding()
             && !mc.player.hasVehicle()) {
-            String s = this.type.getValue();
-            switch (s) {
+            String type = this.type.getValue();
+            switch (type) {
                 case "Normal":
-                    var1.cancel();
+                    useItemEvent.cancel();
                     break;
                 case "Grim":
-                    this.priv_ifn(var1);
+                    this.tickGrim(useItemEvent);
                     break;
                 case "Spooky":
-                    this.priv_ufn(var1);
+                    this.tickSpooky(useItemEvent);
                     break;
                 case "FunTime":
-                    this.priv_ofn(var1);
+                    this.tickFunTime(useItemEvent);
                     break;
                 case "RW":
-                    this.priv_gfn(var1);
+                    this.tickRw(useItemEvent);
             }
         }
     }
 
-    private void priv_xfn() {
+    private void removeSlowdown() {
         if (mc.player != null) {
-            EntityAttributeInstance entityattributeinstance = mc.player.getAttributeInstance(EntityAttributes.SNEAKING_SPEED);
-            if (entityattributeinstance != null && entityattributeinstance.getBaseValue() != 0.3) {
-                entityattributeinstance.setBaseValue(0.3);
+            EntityAttributeInstance attributeInstance = mc.player.getAttributeInstance(EntityAttributes.SNEAKING_SPEED);
+            if (attributeInstance != null && attributeInstance.getBaseValue() != 0.3) {
+                attributeInstance.setBaseValue(0.3);
             }
         }
     }
 
-    private void priv_sfn() {
-        this.priv_efn();
-        this.intValue = 0;
-        this.intValue2 = 0;
-        this.flag = false;
-        this.flag2 = false;
-        this.flag3 = false;
+    private void resetState() {
+        this.restoreSlot();
+        this.intValue57 = 0;
+        this.intValue58 = 0;
+        this.flag71 = false;
+        this.isSprinting = false;
+        this.flag72 = false;
     }
 
-    private void priv_ofn(UseItemEvent var1) {
-        if (this.intValue > 0 && mc.player.getItemUseTime() > 1) {
+    private void tickFunTime(UseItemEvent useItemEvent) {
+        if (this.intValue57 > 0 && mc.player.getItemUseTime() > 1) {
             boolean flagx = mc.player.getMainHandStack().getItem() instanceof CrossbowItem || mc.player.getOffHandStack().getItem() instanceof CrossbowItem;
             if (flagx) {
-                var1.cancel();
+                useItemEvent.cancel();
             } else {
                 Block block = mc.world.getBlockState(mc.player.getBlockPos()).getBlock();
                 if (mc.player.isOnGround() && (block == Blocks.SNOW || block instanceof CarpetBlock)) {
-                    var1.cancel();
+                    useItemEvent.cancel();
                 }
             }
         }
     }
 
-    private boolean priv_pfn() {
+    private boolean canSprint() {
         return mc.player.input != null
             && mc.player.input.hasForwardMovement()
             && !mc.player.horizontalCollision
@@ -199,117 +199,117 @@ public class NoSlow extends Module {
             && (mc.player.getAbilities().allowFlying || mc.player.getHungerManager().getFoodLevel() > 6);
     }
 
-    private void priv_ifn(UseItemEvent var1) {
+    private void tickGrim(UseItemEvent useItemEvent) {
         if (!mc.options.sneakKey.isPressed() && !mc.player.isSneaking()) {
-            int i = mc.player.getItemUseTime();
-            if (i <= 1) {
-                this.flag2 = mc.player.isSprinting();
-                this.flag3 = true;
-                this.flag = false;
-                if (this.flag2) {
+            int itemUseTime = mc.player.getItemUseTime();
+            if (itemUseTime <= 1) {
+                this.isSprinting = mc.player.isSprinting();
+                this.flag72 = true;
+                this.flag71 = false;
+                if (this.isSprinting) {
                     mc.player.setSprinting(false);
                 }
-            } else if (i == 2) {
-                this.flag = false;
+            } else if (itemUseTime == 2) {
+                this.flag71 = false;
             } else {
-                if (i == 3 && this.flag3) {
-                    this.flag3 = false;
-                    if (this.flag2 && this.priv_pfn()) {
+                if (itemUseTime == 3 && this.flag72) {
+                    this.flag72 = false;
+                    if (this.isSprinting && this.canSprint()) {
                         mc.player.setSprinting(true);
                     }
                 }
 
-                if (i < 3 || !this.priv_ffn()) {
-                    this.flag = false;
-                } else if (this.flag) {
-                    this.flag = false;
+                if (itemUseTime < 3 || !this.isMoving()) {
+                    this.flag71 = false;
+                } else if (this.flag71) {
+                    this.flag71 = false;
                 } else {
-                    this.flag = true;
-                    var1.cancel();
+                    this.flag71 = true;
+                    useItemEvent.cancel();
                 }
             }
         } else {
-            this.flag = false;
+            this.flag71 = false;
         }
     }
 
-    private void priv_ufn(UseItemEvent var1) {
-        if (!this.priv_vfn()) {
-            this.intValue2++;
-            if (this.intValue2 >= 2) {
-                this.intValue2 = 0;
-                if (this.priv_pfn()) {
+    private void tickSpooky(UseItemEvent useItemEvent) {
+        if (!this.isOtherHandUsable()) {
+            this.intValue58++;
+            if (this.intValue58 >= 2) {
+                this.intValue58 = 0;
+                if (this.canSprint()) {
                     mc.player.setSprinting(true);
                 }
 
-                var1.cancel();
+                useItemEvent.cancel();
             }
         }
     }
 
-    private void priv_gfn(UseItemEvent var1) {
+    private void tickRw(UseItemEvent useItemEvent) {
         if (mc.player.getActiveHand() == Hand.OFF_HAND) {
-            int i = InventoryUtil.getItemInHotBar(Items.BOW);
-            if (i != -1) {
-                int j = mc.player.getInventory().getSelectedSlot();
-                if (i != j && this.intValue == 1 && mc.player.networkHandler != null) {
-                    this.intValue3 = j;
-                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
-                } else if (this.intValue > 1 && this.intValue < 5) {
+            int itemInHotBar = InventoryUtil.getItemInHotBar(Items.BOW);
+            if (itemInHotBar != -1) {
+                int selectedSlot = mc.player.getInventory().getSelectedSlot();
+                if (itemInHotBar != selectedSlot && this.intValue57 == 1 && mc.player.networkHandler != null) {
+                    this.selectedSlot11 = selectedSlot;
+                    mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(itemInHotBar));
+                } else if (this.intValue57 > 1 && this.intValue57 < 5) {
                     this.interactItem(Hand.MAIN_HAND);
-                } else if (this.intValue == 6) {
-                    this.priv_efn();
+                } else if (this.intValue57 == 6) {
+                    this.restoreSlot();
                 }
 
-                if (mc.player.isSwimming() || !this.legacyTimer.hasTimeElapsed(2000L) || this.intValue > 1) {
-                    if (this.priv_pfn()) {
+                if (mc.player.isSwimming() || !this.legacyTimer5.hasTimeElapsed(2000L) || this.intValue57 > 1) {
+                    if (this.canSprint()) {
                         mc.player.setSprinting(true);
                     }
 
-                    var1.cancel();
+                    useItemEvent.cancel();
                 }
             }
         }
     }
 
-    private boolean priv_ffn() {
+    private boolean isMoving() {
         return mc.player.input != null && mc.player.input.getMovementInput().lengthSquared() > 1.0E-4F;
     }
 
-    private boolean priv_vfn() {
+    private boolean isOtherHandUsable() {
         if (mc.player.getActiveHand() != Hand.MAIN_HAND) {
             return false;
         } else {
-            UseAction useaction = mc.player.getOffHandStack().getUseAction();
+            UseAction useAction = mc.player.getOffHandStack().getUseAction();
             return mc.player.getMainHandStack().getUseAction() == UseAction.BLOCK
-                || useaction == UseAction.EAT
-                || useaction == UseAction.DRINK;
+                || useAction == UseAction.EAT
+                || useAction == UseAction.DRINK;
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_zfn();
+        this.restoreAll();
     }
 
-    private void priv_zfn() {
-        this.priv_efn();
-        this.priv_xfn();
-        this.priv_sfn();
+    private void restoreAll() {
+        this.restoreSlot();
+        this.removeSlowdown();
+        this.resetState();
     }
 
-    private void priv_efn() {
-        if (this.intValue3 != -1) {
+    private void restoreSlot() {
+        if (this.selectedSlot11 != -1) {
             if (mc.player != null && mc.player.networkHandler != null) {
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.intValue3));
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.selectedSlot11));
             }
 
-            this.intValue3 = -1;
+            this.selectedSlot11 = -1;
         }
     }
 
-    public void interactItem(Hand var1) {
-        this.sendSequencedPacket(var1xx -> new PlayerInteractItemC2SPacket(var1, var1xx, mc.player.getYaw(), mc.player.getPitch()));
+    public void interactItem(Hand mainHand) {
+        this.sendSequencedPacket(var1xx -> new PlayerInteractItemC2SPacket(mainHand, var1xx, mc.player.getYaw(), mc.player.getPitch()));
     }
 }

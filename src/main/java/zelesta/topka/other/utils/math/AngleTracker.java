@@ -7,7 +7,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public final class AngleTracker {
     private final boolean flag;
-    private float floatValue;
+    private float yaw;
     private float get;
 
     public AngleTracker(boolean var1) {
@@ -15,13 +15,13 @@ public final class AngleTracker {
     }
 
     public void begin() {
-        this.floatValue = this.get;
+        this.yaw = this.get;
     }
 
-    public float get(float var1) {
+    public float get(float tickDelta) {
         return this.flag
-            ? this.floatValue + MathHelper.wrapDegrees(this.get - this.floatValue) * var1
-            : MathHelper.lerp(var1, this.floatValue, this.get);
+            ? this.yaw + MathHelper.wrapDegrees(this.get - this.yaw) * tickDelta
+            : MathHelper.lerp(tickDelta, this.yaw, this.get);
     }
 
     public float get() {
@@ -32,13 +32,13 @@ public final class AngleTracker {
         this.get = var1;
     }
 
-    public void approach(float var1, float var2) {
-        this.get = this.get + (var1 - this.get) * var2;
+    public void approach(float target, float factor) {
+        this.get = this.get + (target - this.get) * factor;
     }
 
-    public void snap(float var1) {
-        this.floatValue = var1;
-        this.get = var1;
+    public void snap(float yaw) {
+        this.yaw = yaw;
+        this.get = yaw;
     }
 
     public void approachAngle(float var1, float var2) {

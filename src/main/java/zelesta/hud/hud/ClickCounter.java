@@ -10,37 +10,37 @@ public final class ClickCounter {
     private static final long LONG_VALUE = 1000L;
     private static final Deque<Long> DEQUE = new ArrayDeque<>();
     private static final Deque<Long> DEQUE_2 = new ArrayDeque<>();
-    private static long longValue = -1L;
+    private static long lastTime = -1L;
 
     private ClickCounter() {
     }
 
     public static void sessionEnded() {
-        longValue = -1L;
+        lastTime = -1L;
     }
 
     public static long sessionMillis() {
-        return longValue < 0L ? 0L : System.currentTimeMillis() - longValue;
+        return lastTime < 0L ? 0L : System.currentTimeMillis() - lastTime;
     }
 
     public static void mousePressed(int var0) {
-        long i = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
         if (var0 == 0) {
-            DEQUE.addLast(i);
+            DEQUE.addLast(now);
         } else if (var0 == 1) {
-            DEQUE_2.addLast(i);
+            DEQUE_2.addLast(now);
         }
     }
 
     public static void sessionStarted() {
-        longValue = System.currentTimeMillis();
+        lastTime = System.currentTimeMillis();
     }
 
     public static int cps(boolean var0) {
         Deque<Long> deque = var0 ? DEQUE : DEQUE_2;
-        long i = System.currentTimeMillis() - 1000L;
+        long elapsed = System.currentTimeMillis() - 1000L;
 
-        while (!deque.isEmpty() && deque.peekFirst() < i) {
+        while (!deque.isEmpty() && deque.peekFirst() < elapsed) {
             deque.pollFirst();
         }
 

@@ -24,11 +24,11 @@ public class Script {
 
     public void update() {
         if ((!this.scriptSteps.isEmpty() || !this.scriptTickSteps.isEmpty()) && !this.interrupt) {
-            this.scriptSteps.forEach(var1 -> {
+            this.scriptSteps.forEach(scriptStep -> {
                 if (this.currentStepIndex < this.scriptSteps.size()) {
-                    Script.ScriptStep script$scriptstep = this.scriptSteps.get(this.currentStepIndex);
-                    if (script$scriptstep.condition().getAsBoolean() && this.time.finished((double)script$scriptstep.delay())) {
-                        script$scriptstep.action().perform();
+                    Script.ScriptStep scriptStep2 = this.scriptSteps.get(this.currentStepIndex);
+                    if (scriptStep2.condition().getAsBoolean() && this.time.finished((double)scriptStep2.delay())) {
+                        scriptStep2.action().perform();
                         this.currentStepIndex++;
                         this.resetTime();
                         if (this.loopStrategy.shouldLoop(this.currentStepIndex, this.scriptSteps.size())) {
@@ -38,11 +38,11 @@ public class Script {
                     }
                 }
             });
-            this.scriptTickSteps.forEach(var1 -> {
+            this.scriptTickSteps.forEach(scriptTickStep -> {
                 if (this.currentTickStepIndex < this.scriptTickSteps.size()) {
-                    Script.ScriptTickStep script$scripttickstep = this.scriptTickSteps.get(this.currentTickStepIndex);
-                    if (script$scripttickstep.condition().getAsBoolean() && script$scripttickstep.ticks() <= 0) {
-                        script$scripttickstep.action().perform();
+                    Script.ScriptTickStep scriptTickStep2 = this.scriptTickSteps.get(this.currentTickStepIndex);
+                    if (scriptTickStep2.condition().getAsBoolean() && scriptTickStep2.ticks() <= 0) {
+                        scriptTickStep2.action().perform();
                         this.currentTickStepIndex++;
                         this.resetTime();
                         if (this.loopStrategy.shouldLoop(this.currentTickStepIndex, this.scriptTickSteps.size())) {
@@ -51,7 +51,7 @@ public class Script {
                         }
                     }
 
-                    script$scripttickstep.decrementTicks();
+                    scriptTickStep2.decrementTicks();
                 }
             });
             this.currentStepIndex = Math.min(this.currentStepIndex, this.scriptSteps.size());
@@ -59,8 +59,8 @@ public class Script {
         }
     }
 
-    public void setInterrupt(boolean var1) {
-        this.interrupt = var1;
+    public void setInterrupt(boolean interrupt) {
+        this.interrupt = interrupt;
     }
 
     public Script cleanup() {
@@ -79,8 +79,8 @@ public class Script {
         return this.loopStrategy;
     }
 
-    public Script setLoopStrategy(Script.LoopStrategy var1) {
-        this.loopStrategy = var1;
+    public Script setLoopStrategy(Script.LoopStrategy loopStrategy) {
+        this.loopStrategy = loopStrategy;
         return this;
     }
 
@@ -96,22 +96,22 @@ public class Script {
         return this.scriptTickSteps;
     }
 
-    public Script addTickStep(int var1, UiAction var2, int var3) {
-        return this.addTickStep(var1, var2, () -> true, var3);
+    public Script addTickStep(int ticks, UiAction action, int priority) {
+        return this.addTickStep(ticks, action, () -> true, priority);
     }
 
-    public Script addTickStep(int var1, UiAction var2, BooleanSupplier var3) {
-        return this.addTickStep(var1, var2, var3, 0);
+    public Script addTickStep(int ticks, UiAction action, BooleanSupplier condition) {
+        return this.addTickStep(ticks, action, condition, 0);
     }
 
-    public Script addTickStep(int var1, UiAction var2, BooleanSupplier var3, int var4) {
-        this.scriptTickSteps.add(new Script.ScriptTickStep(var1, var2, var3, var4));
+    public Script addTickStep(int ticks, UiAction action, BooleanSupplier condition, int priority) {
+        this.scriptTickSteps.add(new Script.ScriptTickStep(ticks, action, condition, priority));
         Collections.sort(this.scriptTickSteps);
         return this;
     }
 
-    public Script addTickStep(int var1, UiAction var2) {
-        return this.addTickStep(var1, var2, () -> true, 0);
+    public Script addTickStep(int ticks, UiAction action) {
+        return this.addTickStep(ticks, action, () -> true, 0);
     }
 
     public void resetStepIndex() {
@@ -123,12 +123,12 @@ public class Script {
         return this.currentStepIndex;
     }
 
-    public void setCurrentStepIndex(int var1) {
-        this.currentStepIndex = var1;
+    public void setCurrentStepIndex(int currentStepIndex) {
+        this.currentStepIndex = currentStepIndex;
     }
 
-    public void setCurrentTickStepIndex(int var1) {
-        this.currentTickStepIndex = var1;
+    public void setCurrentTickStepIndex(int currentTickStepIndex) {
+        this.currentTickStepIndex = currentTickStepIndex;
     }
 
     public int getCurrentTickStepIndex() {
@@ -139,22 +139,22 @@ public class Script {
         this.time.reset();
     }
 
-    public Script addStep(int var1, UiAction var2, BooleanSupplier var3) {
-        return this.addStep(var1, var2, var3, 0);
+    public Script addStep(int delay, UiAction action, BooleanSupplier condition) {
+        return this.addStep(delay, action, condition, 0);
     }
 
-    public Script addStep(int var1, UiAction var2) {
-        return this.addStep(var1, var2, () -> true, 0);
+    public Script addStep(int delay, UiAction action) {
+        return this.addStep(delay, action, () -> true, 0);
     }
 
-    public Script addStep(int var1, UiAction var2, BooleanSupplier var3, int var4) {
-        this.scriptSteps.add(new Script.ScriptStep(var1, var2, var3, var4));
+    public Script addStep(int delay, UiAction action, BooleanSupplier condition, int priority) {
+        this.scriptSteps.add(new Script.ScriptStep(delay, action, condition, priority));
         Collections.sort(this.scriptSteps);
         return this;
     }
 
-    public Script addStep(int var1, UiAction var2, int var3) {
-        return this.addStep(var1, var2, () -> true, var3);
+    public Script addStep(int delay, UiAction action, int priority) {
+        return this.addStep(delay, action, () -> true, priority);
     }
 
     public boolean isFinished() {
@@ -179,8 +179,8 @@ public class Script {
         }
 
         @Override
-        public boolean shouldLoop(int var1, int var2) {
-            return var1 >= var2 && this.intValue2 < this.intValue;
+        public boolean shouldLoop(int currentTickStepIndex, int scriptTickStepCount) {
+            return currentTickStepIndex >= scriptTickStepCount && this.intValue2 < this.intValue;
         }
 
         @Override
@@ -196,8 +196,8 @@ public class Script {
         }
 
         @Override
-        public boolean shouldLoop(int var1, int var2) {
-            return var1 >= var2;
+        public boolean shouldLoop(int currentTickStepIndex, int scriptTickStepCount) {
+            return currentTickStepIndex >= scriptTickStepCount;
         }
 
         @Override
@@ -210,7 +210,7 @@ public class Script {
     public interface LoopStrategy {
         void onLoop();
 
-        boolean shouldLoop(int var1, int var2);
+        boolean shouldLoop(int currentTickStepIndex, int scriptTickStepCount);
 
         boolean isFinished();
     }
@@ -222,15 +222,15 @@ public class Script {
         private BooleanSupplier condition;
         private int priority;
 
-        public ScriptStep(int var1, UiAction var2, BooleanSupplier var3, int var4) {
-            this.delay = var1;
-            this.action = var2;
-            this.condition = var3;
-            this.priority = var4;
+        public ScriptStep(int delay, UiAction action, BooleanSupplier condition, int priority) {
+            this.delay = delay;
+            this.action = action;
+            this.condition = condition;
+            this.priority = priority;
         }
 
-        public Script.ScriptStep priority(int var1) {
-            this.priority = var1;
+        public Script.ScriptStep priority(int priority) {
+            this.priority = priority;
             return this;
         }
 
@@ -238,12 +238,12 @@ public class Script {
             return this.priority;
         }
 
-        public int compareTo(Script.ScriptStep var1) {
-            return Integer.compare(var1.priority(), this.priority());
+        public int compareTo(Script.ScriptStep scriptStep) {
+            return Integer.compare(scriptStep.priority(), this.priority());
         }
 
-        public Script.ScriptStep action(UiAction var1) {
-            this.action = var1;
+        public Script.ScriptStep action(UiAction action) {
+            this.action = action;
             return this;
         }
 
@@ -251,8 +251,8 @@ public class Script {
             return this.action;
         }
 
-        public Script.ScriptStep delay(int var1) {
-            this.delay = var1;
+        public Script.ScriptStep delay(int delay) {
+            this.delay = delay;
             return this;
         }
 
@@ -260,8 +260,8 @@ public class Script {
             return this.delay;
         }
 
-        public Script.ScriptStep condition(BooleanSupplier var1) {
-            this.condition = var1;
+        public Script.ScriptStep condition(BooleanSupplier condition) {
+            this.condition = condition;
             return this;
         }
 
@@ -277,28 +277,28 @@ public class Script {
         private BooleanSupplier condition;
         private int priority;
 
-        public ScriptTickStep(int var1, UiAction var2, BooleanSupplier var3, int var4) {
-            this.ticks = var1;
-            this.action = var2;
-            this.condition = var3;
-            this.priority = var4;
+        public ScriptTickStep(int ticks, UiAction action, BooleanSupplier condition, int priority) {
+            this.ticks = ticks;
+            this.action = action;
+            this.condition = condition;
+            this.priority = priority;
         }
 
         public int priority() {
             return this.priority;
         }
 
-        public Script.ScriptTickStep priority(int var1) {
-            this.priority = var1;
+        public Script.ScriptTickStep priority(int priority) {
+            this.priority = priority;
             return this;
         }
 
-        public int compareTo(Script.ScriptTickStep var1) {
-            return Integer.compare(var1.priority(), this.priority());
+        public int compareTo(Script.ScriptTickStep scriptTickStep) {
+            return Integer.compare(scriptTickStep.priority(), this.priority());
         }
 
-        public Script.ScriptTickStep action(UiAction var1) {
-            this.action = var1;
+        public Script.ScriptTickStep action(UiAction action) {
+            this.action = action;
             return this;
         }
 
@@ -306,8 +306,8 @@ public class Script {
             return this.action;
         }
 
-        public Script.ScriptTickStep condition(BooleanSupplier var1) {
-            this.condition = var1;
+        public Script.ScriptTickStep condition(BooleanSupplier condition) {
+            this.condition = condition;
             return this;
         }
 
@@ -323,8 +323,8 @@ public class Script {
             return this.ticks;
         }
 
-        public Script.ScriptTickStep ticks(int var1) {
-            this.ticks = var1;
+        public Script.ScriptTickStep ticks(int ticks) {
+            this.ticks = ticks;
             return this;
         }
     }

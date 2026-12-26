@@ -26,14 +26,14 @@ public final class FreezeWatchdog {
     public static synchronized void start() {
         if (!flag) {
             flag = true;
-            Thread thread = new Thread(FreezeWatchdog::priv_cob, "zelesta-freeze-watchdog");
+            Thread thread = new Thread(FreezeWatchdog::watchLoop, "zelesta-freeze-watchdog");
             thread.setDaemon(true);
             thread.setPriority(1);
             thread.start();
         }
     }
 
-    private static Thread priv_hob() {
+    private static Thread findRenderThread() {
         for (Entry entry : Thread.getAllStackTraces().entrySet()) {
             if (((Thread)entry.getKey()).getName().equals("Render thread")) {
                 return (Thread)entry.getKey();
@@ -43,41 +43,41 @@ public final class FreezeWatchdog {
         return null;
     }
 
-    private static void priv_cob() {
-        Thread thread = null;
+    private static void watchLoop() {
+        Thread renderThread = null;
         String s = null;
-        long i = 0L;
+        long now = 0L;
         boolean flagx = false;
-        HashMap<String, int[]> hashmap = new HashMap<>();
+        HashMap<String, int[]> map = new HashMap<>();
         int j = 0;
-        long k = System.currentTimeMillis();
+        long now2 = System.currentTimeMillis();
 
         while (true) {
             try {
                 Thread.sleep(25L);
-            } catch (InterruptedException var15) {
+            } catch (InterruptedException interruptedException) {
                 return;
             }
 
-            if (thread == null || !thread.isAlive()) {
-                thread = priv_hob();
+            if (renderThread == null || !renderThread.isAlive()) {
+                renderThread = findRenderThread();
             }
 
-            StackTraceElement[] astacktraceelement = thread == null ? null : thread.getStackTrace();
-            long l = System.currentTimeMillis();
-            if (astacktraceelement != null && astacktraceelement.length != 0 && !priv_kob(astacktraceelement)) {
+            StackTraceElement[] stackTrace = renderThread == null ? null : renderThread.getStackTrace();
+            long now3 = System.currentTimeMillis();
+            if (stackTrace != null && stackTrace.length != 0 && !isIdle(stackTrace)) {
                 j++;
-                hashmap.computeIfAbsent(priv_qob(astacktraceelement), var0x -> new int[1])[0]++;
-                String s1 = priv_dob(astacktraceelement);
+                map.computeIfAbsent(shortStack(stackTrace), text -> new int[1])[0]++;
+                String s1 = stackKey(stackTrace);
                 if (!s1.equals(s)) {
                     s = s1;
-                    i = l;
+                    now = now3;
                     flagx = false;
                 } else {
-                    long i1 = l - i;
-                    if (i1 >= 400L && !flagx) {
+                    long deltaNow = now3 - now;
+                    if (deltaNow >= 400L && !flagx) {
                         flagx = true;
-                        LOGGER.warn("[zelesta] render thread stuck {} ms at:{}", i1, priv_zob(astacktraceelement));
+                        LOGGER.warn("[zelesta] render thread stuck {} ms at:{}", deltaNow, formatStack(stackTrace));
                     }
                 }
             } else {
@@ -85,40 +85,40 @@ public final class FreezeWatchdog {
                 flagx = false;
             }
 
-            if (l - k >= 5000L) {
-                priv_job(hashmap, j);
-                hashmap.clear();
+            if (now3 - now2 >= 5000L) {
+                reportSamples(map, j);
+                map.clear();
                 j = 0;
-                k = l;
+                now2 = now3;
             }
         }
     }
 
-    private static String priv_rob(StackTraceElement var0) {
-        String s = var0.getClassName();
-        int i = s.lastIndexOf(46);
-        String s3 = i < 0 ? s : s.substring(i + 1);
-        String s2 = var0.getMethodName();
-        return s3 + "." + s2;
+    private static String simplifyFrame(StackTraceElement stackTraceElement) {
+        String className = stackTraceElement.getClassName();
+        int index = className.lastIndexOf(46);
+        String s3 = index < 0 ? className : className.substring(index + 1);
+        String methodName = stackTraceElement.getMethodName();
+        return s3 + "." + methodName;
     }
 
-    private static String priv_zob(StackTraceElement[] var0) {
-        int i = Math.min(var0.length, 25);
-        StringBuilder stringbuilder = new StringBuilder();
+    private static String formatStack(StackTraceElement[] stackTrace) {
+        int stackTraceLength = Math.min(stackTrace.length, 25);
+        StringBuilder builder = new StringBuilder();
 
-        for (int j = 0; j < i; j++) {
-            stringbuilder.append("\n    at ").append(var0[j]);
+        for (int j = 0; j < stackTraceLength; j++) {
+            builder.append("\n    at ").append(stackTrace[j]);
         }
 
-        return stringbuilder.toString();
+        return builder.toString();
     }
 
-    private static boolean priv_kob(StackTraceElement[] var0) {
-        int i = Math.min(var0.length, 3);
+    private static boolean isIdle(StackTraceElement[] stackTrace) {
+        int stackTraceLength = Math.min(stackTrace.length, 3);
 
-        for (int j = 0; j < i; j++) {
-            String s = var0[j].getMethodName();
-            if (s.startsWith("glfwWaitEvents") || s.startsWith("glfwPollEvents")) {
+        for (int j = 0; j < stackTraceLength; j++) {
+            String methodName = stackTrace[j].getMethodName();
+            if (methodName.startsWith("glfwWaitEvents") || methodName.startsWith("glfwPollEvents")) {
                 return true;
             }
         }
@@ -126,47 +126,47 @@ public final class FreezeWatchdog {
         return false;
     }
 
-    private static String priv_qob(StackTraceElement[] var0) {
-        int i = Math.min(var0.length, 7);
-        StringBuilder stringbuilder = new StringBuilder();
+    private static String shortStack(StackTraceElement[] stackTrace) {
+        int stackTraceLength = Math.min(stackTrace.length, 7);
+        StringBuilder builder = new StringBuilder();
 
-        for (int j = 0; j < i; j++) {
+        for (int j = 0; j < stackTraceLength; j++) {
             if (j > 0) {
-                stringbuilder.append(" < ");
+                builder.append(" < ");
             }
 
-            stringbuilder.append(priv_rob(var0[j]));
+            builder.append(simplifyFrame(stackTrace[j]));
         }
 
-        return stringbuilder.toString();
+        return builder.toString();
     }
 
-    private static String priv_dob(StackTraceElement[] var0) {
-        int i = Math.min(var0.length, 4);
-        StringBuilder stringbuilder = new StringBuilder();
+    private static String stackKey(StackTraceElement[] stackTrace) {
+        int stackTraceLength = Math.min(stackTrace.length, 4);
+        StringBuilder builder = new StringBuilder();
 
-        for (int j = 0; j < i; j++) {
-            stringbuilder.append(var0[j]).append('|');
+        for (int j = 0; j < stackTraceLength; j++) {
+            builder.append(stackTrace[j]).append('|');
         }
 
-        return stringbuilder.toString();
+        return builder.toString();
     }
 
-    private static void priv_job(Map<String, int[]> var0, int var1) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient != null && minecraftclient.world != null && var1 >= 20) {
-            int i = minecraftclient.getCurrentFps();
-            if (i > 0 && i < 30) {
-                ArrayList<Entry<String, int[]>> arraylist = new ArrayList<>(var0.entrySet());
-                arraylist.sort((var0x, var1x) -> Integer.compare(var1x.getValue()[0], var0x.getValue()[0]));
-                StringBuilder stringbuilder = new StringBuilder();
+    private static void reportSamples(Map<String, int[]> map, int var1) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null && client.world != null && var1 >= 20) {
+            int currentFps = client.getCurrentFps();
+            if (currentFps > 0 && currentFps < 30) {
+                ArrayList<Entry<String, int[]>> list = new ArrayList<>(map.entrySet());
+                list.sort((entry, entry2) -> Integer.compare(entry2.getValue()[0], entry.getValue()[0]));
+                StringBuilder builder = new StringBuilder();
 
-                for (int j = 0; j < Math.min(4, arraylist.size()); j++) {
-                    Entry entry = arraylist.get(j);
-                    stringbuilder.append("\n  ").append(((int[])entry.getValue())[0] * 100 / var1).append("% ").append((String)entry.getKey());
+                for (int j = 0; j < Math.min(4, list.size()); j++) {
+                    Entry entry = list.get(j);
+                    builder.append("\n  ").append(((int[])entry.getValue())[0] * 100 / var1).append("% ").append((String)entry.getKey());
                 }
 
-                LOGGER.warn("[zelesta] low fps {} over {} busy samples, hot render-thread paths:{}", new Object[]{i, var1, stringbuilder});
+                LOGGER.warn("[zelesta] low fps {} over {} busy samples, hot render-thread paths:{}", new Object[]{currentFps, var1, builder});
             }
         }
     }

@@ -15,12 +15,12 @@ public final class Unnamed_Ddy {
         this.longValues = new long[var1];
     }
 
-    public float get(int var1, float var2, boolean var3) {
-        long i = System.nanoTime();
+    public float get(int var1, float var2, boolean isEditing) {
+        long now = System.nanoTime();
         long j = this.longValues[var1];
-        this.longValues[var1] = i;
-        if (!var3 && j != 0L && i - j <= 250000000L) {
-            float f = (float)(i - j) / 1.0E9F;
+        this.longValues[var1] = now;
+        if (!isEditing && j != 0L && now - j <= 250000000L) {
+            float f = (float)(now - j) / 1.0E9F;
             float f1 = this.floatValues[var1];
             float f2 = f1 + (var2 - f1) * (1.0F - (float)Math.exp((double)(-22.0F * f)));
             if (Math.abs(var2 - f2) < 1.0E-4F) {

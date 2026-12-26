@@ -28,91 +28,91 @@ public final class ElytraTargetFlight {
     private static final double DOUBLE_VALUE_11 = 0.3;
     private static final double DOUBLE_VALUE_12 = 0.02;
     private static final int[] INT_VALUES = new int[]{30, 60, 90, 120};
-    private LivingEntity livingEntity;
-    private ElytraTargetFlight.Mode_nw modeNw = ElytraTargetFlight.Mode_nw.APPROACH;
+    private LivingEntity target;
+    private ElytraTargetFlight.Mode_nw approach = ElytraTargetFlight.Mode_nw.APPROACH;
     private boolean flag;
     private boolean flag2;
     private boolean flag3;
     private int intValue;
     private int intValue2;
-    private Vec3d vec3d = Vec3d.ZERO;
-    private Vec3d vec3d2 = Vec3d.ZERO;
-    private Vec3d vec3d3 = Vec3d.ZERO;
+    private Vec3d zero = Vec3d.ZERO;
+    private Vec3d zero2 = Vec3d.ZERO;
+    private Vec3d zero3 = Vec3d.ZERO;
     private double doubleValue;
     private double doubleValue2;
 
     public void reset() {
-        this.livingEntity = null;
+        this.target = null;
         this.pauseLeg();
-        this.modeNw = ElytraTargetFlight.Mode_nw.APPROACH;
+        this.approach = ElytraTargetFlight.Mode_nw.APPROACH;
         this.flag = false;
         this.flag3 = false;
         this.intValue = 0;
         this.intValue2 = 0;
-        this.vec3d2 = Vec3d.ZERO;
+        this.zero2 = Vec3d.ZERO;
         this.doubleValue = 0.0;
         this.doubleValue2 = 0.0;
     }
 
-    public void move(ClientPlayerEntity var1, MoveEvent var2, double var3, double var5) {
+    public void move(ClientPlayerEntity player, MoveEvent moveEvent, double var3, double tpAuraRetreat) {
         if (this.flag2) {
             double d0 = this.doubleValue;
             double d1;
-            if (this.livingEntity == null) {
+            if (this.target == null) {
                 d1 = d0 * var3;
             } else {
                 label76: {
                     double d2;
-                    if (this.modeNw != ElytraTargetFlight.Mode_nw.RETREAT) {
-                        if (this.modeNw != ElytraTargetFlight.Mode_nw.APPROACH) {
+                    if (this.approach != ElytraTargetFlight.Mode_nw.RETREAT) {
+                        if (this.approach != ElytraTargetFlight.Mode_nw.APPROACH) {
                             d1 = d0 * var3;
                             break label76;
                         }
 
                         d2 = Math.min(d0 * var3, this.doubleValue2);
                     } else {
-                        d2 = this.priv_xfx(var1.getBoundingBox(), this.livingEntity.getBoundingBox(), this.vec3d, d0 * var3, var5);
+                        d2 = this.travelTimeTo(player.getBoundingBox(), this.target.getBoundingBox(), this.zero, d0 * var3, tpAuraRetreat);
                     }
 
                     d1 = d2;
                 }
             }
 
-            Vec3d vec3d1;
-            Vec3d vec3dx = this.vec3d.multiply(d1);
-            vec3d1 = var2.getMovement();
+            Vec3d movement;
+            Vec3d approachMotion = this.zero.multiply(d1);
+            movement = moveEvent.getMovement();
             label58:
-            if (var1.hurtTime <= 0 && var1.isOnGround() && !(vec3d1.y > 0.0)) {
-                Vec3d vec3d2x;
-                if (this.livingEntity == null) {
-                    this.vec3d3 = this.priv_gfx(this.vec3d3, vec3dx, 0.17);
-                    double d3 = this.vec3d3.horizontalLength();
+            if (player.hurtTime <= 0 && player.isOnGround() && !(movement.y > 0.0)) {
+                Vec3d zero;
+                if (this.target == null) {
+                    this.zero3 = this.limitAcceleration(this.zero3, approachMotion, 0.17);
+                    double d3 = this.zero3.horizontalLength();
                     if (!(d3 > var3) || !(d3 > 1.0E-4)) {
                         break label58;
                     }
 
-                    vec3d2x = this.vec3d3.multiply(var3 / d3);
+                    zero = this.zero3.multiply(var3 / d3);
                 } else {
-                    vec3d2x = this.priv_efx(var1, vec3dx, d0 * var3, var5);
+                    zero = this.avoidObstacles(player, approachMotion, d0 * var3, tpAuraRetreat);
                 }
 
-                this.vec3d3 = vec3d2x;
+                this.zero3 = zero;
             } else {
-                Vec3d vec3d3x = new Vec3d(vec3d1.x, 0.0, vec3d1.z);
+                Vec3d zero = new Vec3d(movement.x, 0.0, movement.z);
                 double d4;
-                if (var1.hurtTime <= 0) {
+                if (player.hurtTime <= 0) {
                     d4 = 0.1;
                 } else {
                     d4 = 0.055;
                 }
 
-                this.vec3d3 = this.priv_gfx(vec3d3x, vec3dx, d4);
+                this.zero3 = this.limitAcceleration(zero, approachMotion, d4);
             }
 
-            if (this.modeNw == ElytraTargetFlight.Mode_nw.RETREAT && this.livingEntity != null) {
-                double d5 = priv_sfx(var1.getBoundingBox(), this.livingEntity.getBoundingBox(), this.vec3d3.x, this.vec3d3.z);
+            if (this.approach == ElytraTargetFlight.Mode_nw.RETREAT && this.target != null) {
+                double d5 = horizontalGap(player.getBoundingBox(), this.target.getBoundingBox(), this.zero3.x, this.zero3.z);
                 boolean flagx;
-                if (!(d5 > var5 - 0.002) && d5 != var5 - 0.002) {
+                if (!(d5 > tpAuraRetreat - 0.002) && d5 != tpAuraRetreat - 0.002) {
                     flagx = false;
                 } else {
                     flagx = true;
@@ -121,23 +121,23 @@ public final class ElytraTargetFlight {
                 this.flag3 = flagx;
             }
 
-            var1.setVelocity(this.vec3d3.x, var1.getVelocity().y, this.vec3d3.z);
-            var2.setMovement(new Vec3d(this.vec3d3.x, vec3d1.y, this.vec3d3.z));
+            player.setVelocity(this.zero3.x, player.getVelocity().y, this.zero3.z);
+            moveEvent.setMovement(new Vec3d(this.zero3.x, movement.y, this.zero3.z));
         }
     }
 
-    private static double priv_sfx(Box var0, Box var1, double var2, double var4) {
+    private static double horizontalGap(Box box, Box box1, double x, double z) {
         return Math.hypot(
-            Math.max(0.0, Math.max(var0.minX + var2 - var1.maxX, var1.minX - var0.maxX - var2)),
-            Math.max(0.0, Math.max(var0.minZ + var4 - var1.maxZ, var1.minZ - var0.maxZ - var4))
+            Math.max(0.0, Math.max(box.minX + x - box1.maxX, box1.minX - box.maxX - x)),
+            Math.max(0.0, Math.max(box.minZ + z - box1.maxZ, box1.minZ - box.maxZ - z))
         );
     }
 
-    public boolean canStrike(ClientPlayerEntity var1, LivingEntity var2) {
+    public boolean canStrike(ClientPlayerEntity player, LivingEntity target) {
         if (this.flag2
-            && this.livingEntity == var2
-            && (this.modeNw == ElytraTargetFlight.Mode_nw.APPROACH || this.modeNw == ElytraTargetFlight.Mode_nw.CONTACT)) {
-            double d0 = priv_sfx(var1.getBoundingBox(), var2.getBoundingBox(), 0.0, 0.0);
+            && this.target == target
+            && (this.approach == ElytraTargetFlight.Mode_nw.APPROACH || this.approach == ElytraTargetFlight.Mode_nw.CONTACT)) {
+            double d0 = horizontalGap(player.getBoundingBox(), target.getBoundingBox(), 0.0, 0.0);
             if (!(d0 > 0.11) && (d0 == 0.11 || 0.11 > d0)) {
                 return true;
             }
@@ -148,22 +148,22 @@ public final class ElytraTargetFlight {
 
     public void pauseLeg() {
         this.flag2 = false;
-        this.vec3d = Vec3d.ZERO;
-        this.vec3d3 = Vec3d.ZERO;
+        this.zero = Vec3d.ZERO;
+        this.zero3 = Vec3d.ZERO;
     }
 
-    private double priv_xfx(Box var1, Box var2, Vec3d var3, double var4, double var6) {
-        double d0 = priv_sfx(var1, var2, var3.x * var4, var3.z * var4);
+    private double travelTimeTo(Box box, Box box1, Vec3d zero, double var4, double tpAuraRetreat) {
+        double d0 = horizontalGap(box, box1, zero.x * var4, zero.z * var4);
         double d1;
-        if (d0 > var6 || d0 != var6 && !(var6 > d0)) {
+        if (d0 > tpAuraRetreat || d0 != tpAuraRetreat && !(tpAuraRetreat > d0)) {
             double d2 = var4;
             double d3 = 0.0;
 
             while (d2 - d3 > 5.0E-4) {
-                double d4 = priv_sfx(var1, var2, var3.x * (d3 + d2) * 0.5, var3.z * (d3 + d2) * 0.5);
+                double d4 = horizontalGap(box, box1, zero.x * (d3 + d2) * 0.5, zero.z * (d3 + d2) * 0.5);
                 double d5;
                 double d6;
-                if (!(d4 > var6) && (d4 == var6 || var6 > d4)) {
+                if (!(d4 > tpAuraRetreat) && (d4 == tpAuraRetreat || tpAuraRetreat > d4)) {
                     double d7 = (d3 + d2) * 0.5;
                     d5 = d2;
                     d6 = d7;
@@ -184,7 +184,7 @@ public final class ElytraTargetFlight {
         return d1;
     }
 
-    private static Vec3d priv_ufx(ClientPlayerEntity var0, Vec3d var1) {
+    private static Vec3d limitToFreeMotion(ClientPlayerEntity player, Vec3d approachMotion) {
         int i = 0;
         double d0 = 0.0;
         double d1 = 1.0;
@@ -192,7 +192,7 @@ public final class ElytraTargetFlight {
         while (i < 8) {
             double d2;
             double d3;
-            if (!priv_vfx(var0, var1.multiply((d0 + d1) * 0.5))) {
+            if (!canMoveBy(player, approachMotion.multiply((d0 + d1) * 0.5))) {
                 double d5 = (d0 + d1) * 0.5;
                 d2 = d0;
                 d3 = d5;
@@ -206,44 +206,44 @@ public final class ElytraTargetFlight {
             d1 = d3;
         }
 
-        double d4 = var1.horizontalLength();
-        Vec3d vec3dx;
+        double d4 = approachMotion.horizontalLength();
+        Vec3d zero;
         if (!(d0 * d4 > 0.02) && d0 * d4 != 0.02 && 0.02 > d0 * d4) {
-            vec3dx = Vec3d.ZERO;
+            zero = Vec3d.ZERO;
         } else {
-            vec3dx = var1.multiply(d0);
+            zero = approachMotion.multiply(d0);
         }
 
-        return vec3dx;
+        return zero;
     }
 
-    private static boolean priv_vfx(ClientPlayerEntity var0, Vec3d var1) {
-        Box box = var0.getBoundingBox();
-        World world = var0.getEntityWorld();
-        double d0 = box.minY;
-        double d1;
-        if (priv_ofx(var0, box, var1)) {
-            d1 = d0;
+    private static boolean canMoveBy(ClientPlayerEntity player, Vec3d zero) {
+        Box box = player.getBoundingBox();
+        World entityWorld = player.getEntityWorld();
+        double minY = box.minY;
+        double minY2;
+        if (canMoveWithoutCollision(player, box, zero)) {
+            minY2 = minY;
         } else {
-            double d2 = Math.min(0.125, (double)var0.getStepHeight());
-            Vec3d vec3dx = new Vec3d(0.0, d2, 0.0);
-            if (!(d2 > 0.0) && (d2 == 0.0 || 0.0 > d2) || !priv_ofx(var0, box, vec3dx) || !priv_ofx(var0, box.offset(vec3dx), var1)) {
+            double stepHeight = Math.min(0.125, (double)player.getStepHeight());
+            Vec3d zero2 = new Vec3d(0.0, stepHeight, 0.0);
+            if (!(stepHeight > 0.0) && (stepHeight == 0.0 || 0.0 > stepHeight) || !canMoveWithoutCollision(player, box, zero2) || !canMoveWithoutCollision(player, box.offset(zero2), zero)) {
                 return false;
             }
 
-            d1 = d0 + d2;
+            minY2 = minY + stepHeight;
         }
 
-        double d3 = box.minY;
-        double d4 = box.minX;
-        double d5 = box.minZ;
-        double d6 = box.maxX;
-        double d7 = box.maxZ;
-        Box box1 = new Box(d4 + 0.04, d3 - 0.125 - 0.005, d5 + 0.04, d6 + -0.04, d1, d7 + -0.04);
-        double d8 = Math.ceil(var1.horizontalLength() / 0.3);
+        double minY3 = box.minY;
+        double minX = box.minX;
+        double minZ = box.minZ;
+        double maxX = box.maxX;
+        double maxZ = box.maxZ;
+        Box box1 = new Box(minX + 0.04, minY3 - 0.125 - 0.005, minZ + 0.04, maxX + -0.04, minY2, maxZ + -0.04);
+        double d8 = Math.ceil(zero.horizontalLength() / 0.3);
 
         for (int i = 1; i <= (int)d8; i++) {
-            if (!world.getBlockCollisions(var0, box1.offset(var1.multiply((double)i / (double)((int)d8)))).iterator().hasNext()) {
+            if (!entityWorld.getBlockCollisions(player, box1.offset(zero.multiply((double)i / (double)((int)d8)))).iterator().hasNext()) {
                 return false;
             }
         }
@@ -251,10 +251,10 @@ public final class ElytraTargetFlight {
         return true;
     }
 
-    private static boolean priv_ofx(ClientPlayerEntity var0, Box var1, Vec3d var2) {
-        double d0 = Entity.adjustMovementForCollisions(var0, var2, var1, var0.getEntityWorld(), List.of()).squaredDistanceTo(var2);
+    private static boolean canMoveWithoutCollision(ClientPlayerEntity player, Box box, Vec3d zero) {
+        double squaredDistance = Entity.adjustMovementForCollisions(player, zero, box, player.getEntityWorld(), List.of()).squaredDistanceTo(zero);
         boolean flagx;
-        if (!(d0 > 1.0E-10) && (d0 == 1.0E-10 || 1.0E-10 > d0)) {
+        if (!(squaredDistance > 1.0E-10) && (squaredDistance == 1.0E-10 || 1.0E-10 > squaredDistance)) {
             flagx = true;
         } else {
             flagx = false;
@@ -263,75 +263,75 @@ public final class ElytraTargetFlight {
         return flagx;
     }
 
-    private static Vec3d priv_zfx(Vec3d var0, double var1) {
+    private static Vec3d rotateY(Vec3d zero, double var1) {
         double d0 = Math.toRadians(var1);
-        double d1 = Math.cos(d0);
-        double d2 = Math.sin(d0);
-        double d3 = var0.x;
-        double d4 = var0.z;
-        double d5 = var0.x;
-        double d6 = var0.z;
-        return new Vec3d(d3 * d1 - d2 * d4, 0.0, d6 * d1 + d2 * d5);
+        double cos = Math.cos(d0);
+        double sin = Math.sin(d0);
+        double x = zero.x;
+        double z = zero.z;
+        double x2 = zero.x;
+        double z2 = zero.z;
+        return new Vec3d(x * cos - sin * z, 0.0, z2 * cos + sin * x2);
     }
 
-    private Vec3d priv_gfx(Vec3d var1, Vec3d var2, double var3) {
-        Vec3d vec3dx = var2.subtract(var1);
-        double d0 = vec3dx.horizontalLength();
-        Vec3d vec3d1;
+    private Vec3d limitAcceleration(Vec3d zero, Vec3d approachMotion, double var3) {
+        Vec3d vec = approachMotion.subtract(zero);
+        double d0 = vec.horizontalLength();
+        Vec3d approachMotion2;
         if (!(d0 > var3)) {
-            vec3d1 = var2;
+            approachMotion2 = approachMotion;
         } else {
-            vec3d1 = var1.add(vec3dx.multiply(var3 / d0));
+            approachMotion2 = zero.add(vec.multiply(var3 / d0));
         }
 
-        return vec3d1;
+        return approachMotion2;
     }
 
-    private void priv_kfx(ClientPlayerEntity var1, LivingEntity var2, double var3) {
-        Vec3d vec3dx = new Vec3d(var2.getX() - var1.getX(), 0.0, var2.getZ() - var1.getZ());
-        double d0 = vec3dx.horizontalLength();
-        Vec3d vec3d1;
+    private void updateApproach(ClientPlayerEntity player, LivingEntity target, double tpAuraRetreat) {
+        Vec3d vec = new Vec3d(target.getX() - player.getX(), 0.0, target.getZ() - player.getZ());
+        double d0 = vec.horizontalLength();
+        Vec3d zero;
         if (!(d0 > 1.0E-4)) {
-            vec3d1 = new Vec3d(0.0, 0.0, 1.0);
+            zero = new Vec3d(0.0, 0.0, 1.0);
         } else {
-            vec3d1 = vec3dx.multiply(1.0 / d0);
+            zero = vec.multiply(1.0 / d0);
         }
 
-        if (this.livingEntity != var2) {
-            this.livingEntity = var2;
-            this.modeNw = ElytraTargetFlight.Mode_nw.APPROACH;
+        if (this.target != target) {
+            this.target = target;
+            this.approach = ElytraTargetFlight.Mode_nw.APPROACH;
             this.flag = true;
             this.intValue = 0;
             this.intValue2 = 0;
         }
 
-        if (this.modeNw == ElytraTargetFlight.Mode_nw.FAR_PAUSE) {
+        if (this.approach == ElytraTargetFlight.Mode_nw.FAR_PAUSE) {
             if (this.intValue > 0) {
                 this.intValue += -1;
-                this.vec3d = Vec3d.ZERO;
+                this.zero = Vec3d.ZERO;
                 return;
             }
 
-            this.modeNw = ElytraTargetFlight.Mode_nw.APPROACH;
+            this.approach = ElytraTargetFlight.Mode_nw.APPROACH;
         }
 
-        if (this.modeNw == ElytraTargetFlight.Mode_nw.CONTACT) {
-            this.modeNw = ElytraTargetFlight.Mode_nw.RETREAT;
+        if (this.approach == ElytraTargetFlight.Mode_nw.CONTACT) {
+            this.approach = ElytraTargetFlight.Mode_nw.RETREAT;
         }
 
-        Box box = var1.getBoundingBox();
-        Box box1 = var2.getBoundingBox();
-        if (this.modeNw != ElytraTargetFlight.Mode_nw.RETREAT) {
-            this.doubleValue2 = d0 - this.priv_dfx(box, box1, vec3d1) - 0.08;
+        Box box = player.getBoundingBox();
+        Box box1 = target.getBoundingBox();
+        if (this.approach != ElytraTargetFlight.Mode_nw.RETREAT) {
+            this.doubleValue2 = d0 - this.combinedRadius(box, box1, zero) - 0.08;
             double d1 = this.doubleValue2;
             if (!(d1 > 0.03) && (d1 == 0.03 || 0.03 > d1)) {
-                this.priv_qfx(vec3d1);
+                this.pickStrafeDirection(zero);
                 return;
             }
         } else {
-            double d2 = priv_sfx(box, box1, 0.0, 0.0);
-            if (this.flag3 || d2 > var3 - 0.002 || d2 == var3 - 0.002 || !this.flag && var1.horizontalCollision) {
-                this.priv_rfx();
+            double d2 = horizontalGap(box, box1, 0.0, 0.0);
+            if (this.flag3 || d2 > tpAuraRetreat - 0.002 || d2 == tpAuraRetreat - 0.002 || !this.flag && player.horizontalCollision) {
+                this.resetApproach();
                 return;
             }
         }
@@ -345,58 +345,58 @@ public final class ElytraTargetFlight {
 
         this.doubleValue = d3;
         this.flag = false;
-        Vec3d vec3d2x;
-        if (this.modeNw != ElytraTargetFlight.Mode_nw.RETREAT) {
-            vec3d2x = vec3d1;
+        Vec3d zero2;
+        if (this.approach != ElytraTargetFlight.Mode_nw.RETREAT) {
+            zero2 = zero;
         } else {
-            vec3d2x = this.vec3d2;
+            zero2 = this.zero2;
         }
 
-        this.vec3d = vec3d2x;
+        this.zero = zero2;
     }
 
-    private double priv_dfx(Box var1, Box var2, Vec3d var3) {
-        double d0 = var1.getLengthX();
-        double d1 = var2.getLengthX();
-        double d2 = var1.getLengthZ();
-        double d3 = var2.getLengthZ();
-        double d4 = Math.abs(var3.x);
-        double d5 = Math.abs(var3.z);
-        return Math.min((d1 + d0) * 0.5 / d4, (d3 + d2) * 0.5 / d5);
+    private double combinedRadius(Box box, Box box1, Vec3d zero) {
+        double lengthX = box.getLengthX();
+        double lengthX2 = box1.getLengthX();
+        double lengthZ = box.getLengthZ();
+        double lengthZ2 = box1.getLengthZ();
+        double x = Math.abs(zero.x);
+        double z = Math.abs(zero.z);
+        return Math.min((lengthX2 + lengthX) * 0.5 / x, (lengthZ2 + lengthZ) * 0.5 / z);
     }
 
-    private void priv_qfx(Vec3d var1) {
-        ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-        double d0 = threadlocalrandom.nextDouble(90.0, 130.0);
+    private void pickStrafeDirection(Vec3d zero) {
+        ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+        double d0 = threadLocalRandom.nextDouble(90.0, 130.0);
         float f;
-        if (!threadlocalrandom.nextBoolean()) {
+        if (!threadLocalRandom.nextBoolean()) {
             f = 0.0F;
         } else {
             f = 0.0F;
         }
 
-        this.vec3d2 = priv_zfx(var1, (double)f * d0);
-        this.modeNw = ElytraTargetFlight.Mode_nw.CONTACT;
+        this.zero2 = rotateY(zero, (double)f * d0);
+        this.approach = ElytraTargetFlight.Mode_nw.CONTACT;
         this.flag = true;
         this.flag3 = false;
         this.intValue2 = 0;
-        this.vec3d = Vec3d.ZERO;
+        this.zero = Vec3d.ZERO;
     }
 
-    private void priv_rfx() {
-        this.modeNw = ElytraTargetFlight.Mode_nw.FAR_PAUSE;
+    private void resetApproach() {
+        this.approach = ElytraTargetFlight.Mode_nw.FAR_PAUSE;
         this.intValue = ThreadLocalRandom.current().nextInt(2);
         this.flag = true;
         this.intValue2 = 0;
-        this.vec3d = Vec3d.ZERO;
+        this.zero = Vec3d.ZERO;
     }
 
-    private Vec3d priv_efx(ClientPlayerEntity var1, Vec3d var2, double var3, double var5) {
-        double d0 = var2.horizontalLengthSquared();
-        Vec3d vec3d4;
-        if ((d0 > 0.0 || d0 != 0.0) && !priv_vfx(var1, var2)) {
+    private Vec3d avoidObstacles(ClientPlayerEntity player, Vec3d approachMotion, double var3, double tpAuraRetreat) {
+        double d0 = approachMotion.horizontalLengthSquared();
+        Vec3d approachMotion2;
+        if ((d0 > 0.0 || d0 != 0.0) && !canMoveBy(player, approachMotion)) {
             boolean flagx;
-            if (this.modeNw != ElytraTargetFlight.Mode_nw.RETREAT) {
+            if (this.approach != ElytraTargetFlight.Mode_nw.RETREAT) {
                 flagx = false;
             } else {
                 flagx = true;
@@ -406,7 +406,7 @@ public final class ElytraTargetFlight {
             label54: {
                 if (!flagx) {
                     double d1 = this.doubleValue2;
-                    if (!(d1 > 0.65) && d1 != 0.65 && 0.65 > d1 && Math.abs(var1.getY() - this.livingEntity.getY()) > 0.6) {
+                    if (!(d1 > 0.65) && d1 != 0.65 && 0.65 > d1 && Math.abs(player.getY() - this.target.getY()) > 0.6) {
                         flag1 = true;
                         break label54;
                     }
@@ -415,7 +415,7 @@ public final class ElytraTargetFlight {
                 flag1 = false;
             }
 
-            Vec3d vec3d1;
+            Vec3d approachMotion3;
             label66: {
                 if (!flag1) {
                     int i;
@@ -425,83 +425,83 @@ public final class ElytraTargetFlight {
                         i = this.intValue2;
                     }
 
-                    Vec3d vec3dx = this.priv_ifx(var1, i, var3, var5, flagx);
-                    if (vec3dx != Vec3d.ZERO) {
-                        vec3d1 = vec3dx;
+                    Vec3d approachMotion4 = this.chooseApproachMotion(player, i, var3, tpAuraRetreat, flagx);
+                    if (approachMotion4 != Vec3d.ZERO) {
+                        approachMotion3 = approachMotion4;
                         break label66;
                     }
 
-                    Vec3d vec3d2x = this.priv_ifx(var1, 0 - i, var3, var5, flagx);
-                    if (vec3d2x != Vec3d.ZERO) {
-                        vec3d1 = vec3d2x;
+                    Vec3d approachMotion5 = this.chooseApproachMotion(player, 0 - i, var3, tpAuraRetreat, flagx);
+                    if (approachMotion5 != Vec3d.ZERO) {
+                        approachMotion3 = approachMotion5;
                         break label66;
                     }
                 }
 
-                Vec3d vec3d3x = priv_ufx(var1, var2);
-                if (vec3d3x == Vec3d.ZERO) {
+                Vec3d approachMotion4 = limitToFreeMotion(player, approachMotion);
+                if (approachMotion4 == Vec3d.ZERO) {
                     if (!flagx) {
-                        this.priv_qfx(this.vec3d);
+                        this.pickStrafeDirection(this.zero);
                     } else {
-                        this.priv_rfx();
+                        this.resetApproach();
                     }
 
                     return Vec3d.ZERO;
                 }
 
-                vec3d1 = vec3d3x;
+                approachMotion3 = approachMotion4;
             }
 
-            vec3d4 = vec3d1;
+            approachMotion2 = approachMotion3;
         } else {
-            vec3d4 = var2;
+            approachMotion2 = approachMotion;
         }
 
-        return vec3d4;
+        return approachMotion2;
     }
 
-    private Vec3d priv_ifx(ClientPlayerEntity var1, int var2, double var3, double var5, boolean var7) {
-        Box box = var1.getBoundingBox();
-        Box box1 = this.livingEntity.getBoundingBox();
-        double d0 = priv_sfx(box, box1, 0.0, 0.0);
+    private Vec3d chooseApproachMotion(ClientPlayerEntity player, int var2, double var3, double tpAuraRetreat, boolean var7) {
+        Box box = player.getBoundingBox();
+        Box box1 = this.target.getBoundingBox();
+        double d0 = horizontalGap(box, box1, 0.0, 0.0);
         int[] aint = INT_VALUES;
         int i = aint.length;
         int j = 0;
 
-        Vec3d vec3d3x;
+        Vec3d zero;
         while (true) {
             if (j >= i) {
-                vec3d3x = Vec3d.ZERO;
+                zero = Vec3d.ZERO;
                 break;
             }
 
             int k = aint[j];
-            Vec3d vec3d1 = this.vec3d;
-            Vec3d vec3dx = priv_zfx(vec3d1, (double)(var2 * k));
+            Vec3d zero2 = this.zero;
+            Vec3d zero3 = rotateY(zero2, (double)(var2 * k));
             double d1;
             if (!var7) {
                 d1 = var3;
             } else {
-                d1 = this.priv_xfx(box, box1, vec3dx, var3, var5);
+                d1 = this.travelTimeTo(box, box1, zero3, var3, tpAuraRetreat);
             }
 
-            Vec3d vec3d2x = vec3dx.multiply(d1);
+            Vec3d zero4 = zero3.multiply(d1);
             label38:
             if (d1 > 0.02 || d1 == 0.02 || !(0.02 > d1)) {
                 if (var7) {
-                    double d2 = priv_sfx(box, box1, vec3d2x.x, vec3d2x.z);
+                    double d2 = horizontalGap(box, box1, zero4.x, zero4.z);
                     if (!(d2 > d0) && d2 != d0 && d0 > d2) {
                         break label38;
                     }
                 }
 
-                if (priv_vfx(var1, vec3d2x)) {
+                if (canMoveBy(player, zero4)) {
                     this.intValue2 = var2;
                     if (var7) {
-                        this.vec3d2 = vec3dx;
+                        this.zero2 = zero3;
                     }
 
-                    vec3d3x = vec3d2x;
+                    zero = zero4;
                     break;
                 }
             }
@@ -509,43 +509,43 @@ public final class ElytraTargetFlight {
             j++;
         }
 
-        return vec3d3x;
+        return zero;
     }
 
-    public Vec2f steer(ClientPlayerEntity var1, LivingEntity var2, double var3, float var5, float var6) {
-        double d0 = Math.toRadians((double)var1.getYaw());
-        Vec3d vec3dx = new Vec3d(-Math.sin(d0), 0.0, Math.cos(d0));
-        Vec3d vec3d1 = new Vec3d(Math.cos(d0), 0.0, Math.sin(d0));
-        double d3;
-        double d4;
-        if (!((double)Math.abs(var5) > 1.0E-4) && !((double)Math.abs(var6) > 1.0E-4)) {
-            if (var2 == null) {
+    public Vec2f steer(ClientPlayerEntity player, LivingEntity target, double tpAuraRetreat, float forward, float strafe) {
+        double yaw = Math.toRadians((double)player.getYaw());
+        Vec3d vec = new Vec3d(-Math.sin(yaw), 0.0, Math.cos(yaw));
+        Vec3d vec2 = new Vec3d(Math.cos(yaw), 0.0, Math.sin(yaw));
+        double strafe2;
+        double forward2;
+        if (!((double)Math.abs(forward) > 1.0E-4) && !((double)Math.abs(strafe) > 1.0E-4)) {
+            if (target == null) {
                 this.reset();
                 return Vec2f.ZERO;
             }
 
-            this.priv_kfx(var1, var2, var3);
+            this.updateApproach(player, target, tpAuraRetreat);
             this.flag2 = true;
-            double d1 = this.vec3d.dotProduct(vec3d1);
-            double d2 = this.vec3d.dotProduct(vec3dx);
-            double d5 = (double)((float)d2);
-            d3 = (double)((float)d1);
-            d4 = d5;
+            double dot = this.zero.dotProduct(vec2);
+            double dot2 = this.zero.dotProduct(vec);
+            double dot3 = (double)((float)dot2);
+            strafe2 = (double)((float)dot);
+            forward2 = dot3;
         } else {
-            if (this.livingEntity != null) {
-                this.vec3d3 = Vec3d.ZERO;
+            if (this.target != null) {
+                this.zero3 = Vec3d.ZERO;
             }
 
-            this.livingEntity = null;
-            this.vec3d = vec3dx.multiply((double)var5).add(vec3d1.multiply((double)var6)).normalize();
+            this.target = null;
+            this.zero = vec.multiply((double)forward).add(vec2.multiply((double)strafe)).normalize();
             this.doubleValue = 0.86;
             this.flag2 = true;
-            double d6 = (double)var5;
-            d3 = (double)var6;
-            d4 = d6;
+            double forward3 = (double)forward;
+            strafe2 = (double)strafe;
+            forward2 = forward3;
         }
 
-        return new Vec2f((float)d3, (float)d4);
+        return new Vec2f((float)strafe2, (float)forward2);
     }
 
     @Environment(EnvType.CLIENT)

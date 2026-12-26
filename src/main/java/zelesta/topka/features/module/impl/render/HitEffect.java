@@ -40,71 +40,71 @@ import zelesta.topka.other.utils.render.shader.ScanWorldEffect;
 )
 @Environment(EnvType.CLIENT)
 public class HitEffect extends Module {
-    private static final int INT_VALUE = 8;
-    private static final int INT_VALUE_2 = 15267071;
-    private static final float FLOAT_VALUE = 0.12F;
-    private static final float FLOAT_VALUE_2 = 10.0F;
-    private static final float FLOAT_VALUE_3 = 0.25F;
-    private static final Identifier IDENTIFIER = Identifier.of("client", "textures/effects/bubble_1.png");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "textures/effects/bubble_2.png");
-    private static final Identifier IDENTIFIER_3 = Identifier.of("client", "textures/effects/hit_marker_x.png");
-    private static final Identifier IDENTIFIER_4 = Identifier.of("client", "textures/visuals/jumpcircle/bubble.png");
-    private static final Identifier IDENTIFIER_5 = Identifier.of("client", "textures/visuals/jumpcircle/bubble2.png");
-    private static final Identifier IDENTIFIER_6 = Identifier.of("client", "textures/visuals/jumpcircle/bubbl2e.png");
-    private static final Identifier IDENTIFIER_7 = Identifier.of("client", "textures/visuals/jumpcircle/type1.jpg");
-    private static final Identifier IDENTIFIER_8 = Identifier.of("client", "textures/visuals/jumpcircle/type2.jpg");
-    private static final Identifier IDENTIFIER_9 = Identifier.of("client", "textures/visuals/jumpcircle/type3.jpg");
+    private static final int INT_VALUE_128 = 8;
+    private static final int INT_VALUE_129 = 15267071;
+    private static final float FLOAT_VALUE_79 = 0.12F;
+    private static final float FLOAT_VALUE_80 = 10.0F;
+    private static final float FLOAT_VALUE_81 = 0.25F;
+    private static final Identifier BUBBLE1 = Identifier.of("client", "textures/effects/bubble_1.png");
+    private static final Identifier BUBBLE2 = Identifier.of("client", "textures/effects/bubble_2.png");
+    private static final Identifier HIT_MARKER_X = Identifier.of("client", "textures/effects/hit_marker_x.png");
+    private static final Identifier BUBBLE = Identifier.of("client", "textures/visuals/jumpcircle/bubble.png");
+    private static final Identifier BUBBLE_2 = Identifier.of("client", "textures/visuals/jumpcircle/bubble2.png");
+    private static final Identifier BUBBL2E = Identifier.of("client", "textures/visuals/jumpcircle/bubbl2e.png");
+    private static final Identifier TYPE1 = Identifier.of("client", "textures/visuals/jumpcircle/type1.jpg");
+    private static final Identifier TYPE2 = Identifier.of("client", "textures/visuals/jumpcircle/type2.jpg");
+    private static final Identifier TYPE3 = Identifier.of("client", "textures/visuals/jumpcircle/type3.jpg");
     public final ModeSetting mode = new ModeSetting(this, "Mode", "Bubble", "Scan", "Both", "Sprite", "X Marker");
     public final ModeSetting spriteType = new ModeSetting(this, "Sprite type", "Default", "Bubble", "Orb", "Donut", "Type 1", "Type 2", "Type 3")
         .setVisible(() -> this.mode.is("Sprite"));
-    public final NumberSetting spriteSize = new NumberSetting(this, "Sprite size", 0.35F, 0.1F, 2.0F, 0.05F).setVisible(this::priv_kio);
-    public final NumberSetting spriteTime = new NumberSetting(this, "Sprite time", 600.0F, 200.0F, 2000.0F, 50.0F).setVisible(this::priv_kio);
-    public final NumberSetting spinSpeed = new NumberSetting(this, "Spin speed", 1.0F, 0.0F, 3.0F, 0.05F).setVisible(this::priv_kio);
-    public final BooleanSetting shaderGlow = new BooleanSetting(this, "Shader glow", false).setVisible(this::priv_kio);
+    public final NumberSetting spriteSize = new NumberSetting(this, "Sprite size", 0.35F, 0.1F, 2.0F, 0.05F).setVisible(this::hasSprites);
+    public final NumberSetting spriteTime = new NumberSetting(this, "Sprite time", 600.0F, 200.0F, 2000.0F, 50.0F).setVisible(this::hasSprites);
+    public final NumberSetting spinSpeed = new NumberSetting(this, "Spin speed", 1.0F, 0.0F, 3.0F, 0.05F).setVisible(this::hasSprites);
+    public final BooleanSetting shaderGlow = new BooleanSetting(this, "Shader glow", false).setVisible(this::hasSprites);
     public final NumberSetting glowRadius = new NumberSetting(this, "Glow radius", 0.45F, 0.05F, 1.0F, 0.05F)
-        .setVisible(() -> this.priv_kio() && this.shaderGlow.getValue());
+        .setVisible(() -> this.hasSprites() && this.shaderGlow.getValue());
     public final NumberSetting glowStrength = new NumberSetting(this, "Glow strength", 1.8F, 0.0F, 4.0F, 0.05F)
-        .setVisible(() -> this.priv_kio() && this.shaderGlow.getValue());
-    public final ModeSetting bubbleAnimation = new ModeSetting(this, "Bubble animation", "Smooth", "Elastic", "Pulse", "Double").setVisible(this::priv_hio);
-    public final ModeSetting surface = new ModeSetting(this, "Surface", "Ripples", "Clean", "Hex").setVisible(this::priv_hio);
-    public final NumberSetting bubbleRadius = new NumberSetting(this, "Bubble radius", 7.0F, 2.0F, 24.0F, 0.5F).setVisible(this::priv_hio);
-    public final NumberSetting bubbleDuration = new NumberSetting(this, "Bubble duration", 1.8F, 0.5F, 5.0F, 0.1F).setVisible(this::priv_hio);
-    public final NumberSetting refraction = new NumberSetting(this, "Refraction", 1.0F, 0.0F, 3.0F, 0.05F).setVisible(this::priv_hio);
-    public final NumberSetting frost = new NumberSetting(this, "Frost", 0.6F, 0.0F, 3.0F, 0.1F).setVisible(this::priv_hio);
-    public final NumberSetting wallShift = new NumberSetting(this, "Wall shift", 1.0F, 0.0F, 3.0F, 0.05F).setVisible(this::priv_hio);
+        .setVisible(() -> this.hasSprites() && this.shaderGlow.getValue());
+    public final ModeSetting bubbleAnimation = new ModeSetting(this, "Bubble animation", "Smooth", "Elastic", "Pulse", "Double").setVisible(this::hasBubbles);
+    public final ModeSetting surface = new ModeSetting(this, "Surface", "Ripples", "Clean", "Hex").setVisible(this::hasBubbles);
+    public final NumberSetting bubbleRadius = new NumberSetting(this, "Bubble radius", 7.0F, 2.0F, 24.0F, 0.5F).setVisible(this::hasBubbles);
+    public final NumberSetting bubbleDuration = new NumberSetting(this, "Bubble duration", 1.8F, 0.5F, 5.0F, 0.1F).setVisible(this::hasBubbles);
+    public final NumberSetting refraction = new NumberSetting(this, "Refraction", 1.0F, 0.0F, 3.0F, 0.05F).setVisible(this::hasBubbles);
+    public final NumberSetting frost = new NumberSetting(this, "Frost", 0.6F, 0.0F, 3.0F, 0.1F).setVisible(this::hasBubbles);
+    public final NumberSetting wallShift = new NumberSetting(this, "Wall shift", 1.0F, 0.0F, 3.0F, 0.05F).setVisible(this::hasBubbles);
     public final NumberSetting shiftWidth = new NumberSetting(this, "Shift width", 1.6F, 0.3F, 5.0F, 0.1F)
-        .setVisible(() -> this.priv_hio() && this.wallShift.getValue() > 0.0F);
-    public final NumberSetting chromatic = new NumberSetting(this, "Chromatic", 0.6F, 0.0F, 2.0F, 0.05F).setVisible(this::priv_hio);
-    public final NumberSetting rimGlow = new NumberSetting(this, "Rim glow", 0.7F, 0.0F, 2.0F, 0.05F).setVisible(this::priv_hio);
-    public final ModeSetting tint = new ModeSetting(this, "Tint", "Normal", "Colored").setVisible(this::priv_hio);
+        .setVisible(() -> this.hasBubbles() && this.wallShift.getValue() > 0.0F);
+    public final NumberSetting chromatic = new NumberSetting(this, "Chromatic", 0.6F, 0.0F, 2.0F, 0.05F).setVisible(this::hasBubbles);
+    public final NumberSetting rimGlow = new NumberSetting(this, "Rim glow", 0.7F, 0.0F, 2.0F, 0.05F).setVisible(this::hasBubbles);
+    public final ModeSetting tint = new ModeSetting(this, "Tint", "Normal", "Colored").setVisible(this::hasBubbles);
     public final NumberSetting tintAmount = new NumberSetting(this, "Tint amount", 0.35F, 0.05F, 1.0F, 0.05F).setVisible(() -> this.tint.is("Colored"));
     public final ModeSetting colorMode = new ModeSetting(this, "Color", "Theme", "Rainbow", "Custom")
-        .setVisible(() -> this.priv_dio() || this.priv_kio() || this.priv_hio() && this.tint.is("Colored"));
+        .setVisible(() -> this.hasScan() || this.hasSprites() || this.hasBubbles() && this.tint.is("Colored"));
     public final NumberSetting rainbowSpeed = new NumberSetting(this, "Rainbow speed", 1.0F, 0.1F, 4.0F, 0.1F).setVisible(() -> this.colorMode.is("Rainbow"));
     public final ColorSetting customColor = new ColorSetting(this, "Custom color", -6862849).setVisible(() -> this.colorMode.is("Custom"));
-    public final NumberSetting scanDuration = new NumberSetting(this, "Scan duration", 2.5F, 0.5F, 8.0F, 0.1F).setVisible(this::priv_dio);
-    public final NumberSetting scanWidth = new NumberSetting(this, "Scan width", 10.0F, 1.0F, 32.0F, 1.0F).setVisible(this::priv_dio);
-    public final NumberSetting scanRadius = new NumberSetting(this, "Scan radius", 80.0F, 10.0F, 256.0F, 2.0F).setVisible(this::priv_dio);
-    private final List<HitEffect.Data_iq> list = new ArrayList<>();
-    private final List<HitEffect.Data_ir> list2 = new ArrayList<>();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(8192);
-    private int intValue;
+    public final NumberSetting scanDuration = new NumberSetting(this, "Scan duration", 2.5F, 0.5F, 8.0F, 0.1F).setVisible(this::hasScan);
+    public final NumberSetting scanWidth = new NumberSetting(this, "Scan width", 10.0F, 1.0F, 32.0F, 1.0F).setVisible(this::hasScan);
+    public final NumberSetting scanRadius = new NumberSetting(this, "Scan radius", 80.0F, 10.0F, 256.0F, 2.0F).setVisible(this::hasScan);
+    private final List<HitEffect.Data_iq> list22 = new ArrayList<>();
+    private final List<HitEffect.Data_ir> list23 = new ArrayList<>();
+    private final BufferAllocator bufferAllocator24 = new BufferAllocator(8192);
+    private int intValue112;
 
     public static HitEffect get() {
         return Modules.get(HitEffect.class);
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.list.clear();
-        this.list2.clear();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.list22.clear();
+        this.list23.clear();
         ScanWorldEffect.getInstance().stopScan();
     }
 
     public int getColor() {
-        String s = this.colorMode.getValue();
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
             default -> GlassTheme.getVisualColor();
@@ -112,39 +112,39 @@ public class HitEffect extends Module {
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
+    public void onRender3D(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null) {
-            if (this.priv_hio()) {
-                this.priv_sio(var1);
+            if (this.hasBubbles()) {
+                this.renderBubbles(renderEvent);
             }
 
-            if (this.priv_kio()) {
-                this.priv_zio(var1);
+            if (this.hasSprites()) {
+                this.renderSprites(renderEvent);
             }
 
-            if (this.priv_dio()) {
-                this.priv_uio(var1);
+            if (this.hasScan()) {
+                this.renderScan(renderEvent);
             }
         }
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
-        if (var1.getTarget() != null && mc.world != null) {
-            if (this.priv_hio()) {
-                if (this.list.size() >= 8) {
-                    this.list.remove(0);
+    public void onAttack(AttackEvent attackEvent) {
+        if (attackEvent.getTarget() != null && mc.world != null) {
+            if (this.hasBubbles()) {
+                if (this.list22.size() >= 8) {
+                    this.list22.remove(0);
                 }
 
-                this.list.add(new HitEffect.Data_iq(var1.getTarget().getBoundingBox().getCenter(), System.currentTimeMillis()));
+                this.list22.add(new HitEffect.Data_iq(attackEvent.getTarget().getBoundingBox().getCenter(), System.currentTimeMillis()));
             }
 
-            if (this.priv_kio()) {
-                this.list2.add(new HitEffect.Data_ir(this.priv_qio(var1.getTarget()), this.priv_rio(), System.currentTimeMillis()));
+            if (this.hasSprites()) {
+                this.list23.add(new HitEffect.Data_ir(this.hitPosition(attackEvent.getTarget()), this.spriteTexture(), System.currentTimeMillis()));
             }
 
-            if (this.priv_dio()) {
-                ScanWorldEffect.getInstance().startScan(var1.getTarget().getEntityPos());
+            if (this.hasScan()) {
+                ScanWorldEffect.getInstance().startScan(attackEvent.getTarget().getEntityPos());
             }
         }
     }
@@ -152,29 +152,29 @@ public class HitEffect extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.list.clear();
-        this.list2.clear();
+        this.list22.clear();
+        this.list23.clear();
         GlowScene.getInstance().invalidate();
         ScanWorldEffect.getInstance().stopScan();
     }
 
-    private boolean priv_kio() {
+    private boolean hasSprites() {
         return this.mode.is("Sprite") || this.mode.is("X Marker");
     }
 
-    private boolean priv_hio() {
+    private boolean hasBubbles() {
         return this.mode.is("Bubble") || this.mode.is("Both");
     }
 
-    private Vec3d priv_qio(Entity var1) {
-        if (mc.crosshairTarget instanceof EntityHitResult entityhitresult && entityhitresult.getEntity() == var1) {
-            return entityhitresult.getPos();
+    private Vec3d hitPosition(Entity target) {
+        if (mc.crosshairTarget instanceof EntityHitResult entityHit && entityHit.getEntity() == target) {
+            return entityHit.getPos();
         }
 
-        return var1.getBoundingBox().getCenter();
+        return target.getBoundingBox().getCenter();
     }
 
-    private static float priv_eio(float var0) {
+    private static float easeOutElastic(float var0) {
         if (var0 <= 0.0F) {
             return 0.0F;
         } else {
@@ -182,27 +182,27 @@ public class HitEffect extends Module {
         }
     }
 
-    private void priv_sio(RenderEvent var1) {
-        long i = System.currentTimeMillis();
+    private void renderBubbles(RenderEvent renderEvent) {
+        long now = System.currentTimeMillis();
         long j = (long)(this.bubbleDuration.getValue() * 1000.0F);
-        this.list.removeIf(var4x -> i - var4x.startMs() > j);
-        if (!this.list.isEmpty()) {
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-            float f = this.bubbleRadius.getValue();
-            ArrayList arraylist = new ArrayList(this.list.size() * 2);
+        this.list22.removeIf(data -> now - data.startMs() > j);
+        if (!this.list22.isEmpty()) {
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            float bubbleRadius = this.bubbleRadius.getValue();
+            ArrayList list = new ArrayList(this.list22.size() * 2);
 
-            for (HitEffect.Data_iq hiteffect$data_iq : this.list) {
-                float f1 = (float)(i - hiteffect$data_iq.startMs()) / 1000.0F;
-                float f2 = (float)(i - hiteffect$data_iq.startMs()) / (float)j;
-                arraylist.add(this.priv_xio(hiteffect$data_iq.center(), vec3d, f, f2, f1));
+            for (HitEffect.Data_iq data : this.list22) {
+                float ageSeconds = (float)(now - data.startMs()) / 1000.0F;
+                float f2 = (float)(now - data.startMs()) / (float)j;
+                list.add(this.createBubble(data.center(), cameraPos, bubbleRadius, f2, ageSeconds));
                 if (this.bubbleAnimation.is("Double") && f2 > 0.25F) {
                     float f3 = (f2 - 0.25F) / 0.75F;
-                    arraylist.add(this.priv_xio(hiteffect$data_iq.center(), vec3d, f * 0.7F, f3, f1));
+                    list.add(this.createBubble(data.center(), cameraPos, bubbleRadius * 0.7F, f3, ageSeconds));
                 }
             }
 
             boolean flag = this.tint.is("Colored");
-            JumpWavesRenderer.Data_ns jumpwavesrenderer$data_ns = new JumpWavesRenderer.Data_ns(
+            JumpWavesRenderer.Data_ns data = new JumpWavesRenderer.Data_ns(
                 this.surface.getIndex(),
                 this.refraction.getValue(),
                 this.frost.getValue() * 10.0F,
@@ -213,126 +213,126 @@ public class HitEffect extends Module {
                 this.rimGlow.getValue()
             );
             JumpWavesRenderer.renderBubbles(
-                arraylist, jumpwavesrenderer$data_ns, var1.getMatrixStack().peek().getPositionMatrix(), var1.getProjectionMatrix()
+                list, data, renderEvent.getMatrixStack().peek().getPositionMatrix(), renderEvent.getProjectionMatrix()
             );
         }
     }
 
-    private boolean priv_dio() {
+    private boolean hasScan() {
         return this.mode.is("Scan") || this.mode.is("Both");
     }
 
-    private JumpWavesRenderer.Bubble priv_xio(Vec3d var1, Vec3d var2, float var3, float var4, float var5) {
+    private JumpWavesRenderer.Bubble createBubble(Vec3d vec, Vec3d cameraPos, float maxRadius, float var4, float ageSeconds) {
         float f = 1.0F - var4;
-        String s = this.bubbleAnimation.getValue();
+        String bubbleAnimation = this.bubbleAnimation.getValue();
 
-        float f1 = switch (s) {
-            case "Elastic" -> priv_eio(var4);
+        float f1 = switch (bubbleAnimation) {
+            case "Elastic" -> easeOutElastic(var4);
             case "Pulse" -> (float)Math.pow((double)MathHelper.sin((double)((float) Math.PI * var4)), 0.7);
             default -> 1.0F - f * f * f;
         };
         float f2 = Math.min(1.0F, var4 * 10.0F);
-        float f3 = 1.0F - priv_iio(0.55F, 1.0F, var4);
-        return JumpWavesRenderer.bubble(var1, var2, var3, var3 * f1, f2 * f3, var5, this.shiftWidth.getValue());
+        float f3 = 1.0F - smoothStep(0.55F, 1.0F, var4);
+        return JumpWavesRenderer.bubble(vec, cameraPos, maxRadius, maxRadius * f1, f2 * f3, ageSeconds, this.shiftWidth.getValue());
     }
 
-    private void priv_uio(RenderEvent var1) {
-        int i = this.getColor();
-        int j = i >> 16 & 0xFF;
-        int k = i >> 8 & 0xFF;
-        int l = i & 0xFF;
-        ScanWorldEffect scanworldeffect = ScanWorldEffect.getInstance();
-        scanworldeffect.setDuration(this.scanDuration.getValue());
-        scanworldeffect.setWidth(this.scanWidth.getValue());
-        scanworldeffect.setMaxRadius(this.scanRadius.getValue());
-        scanworldeffect.setOuterColor(new Color(j, k, l, 90));
-        scanworldeffect.setMidColor(new Color(j, k, l, 90));
-        scanworldeffect.setInnerColor(new Color(j, k, l, 180));
-        scanworldeffect.setScanlineColor(new Color(j, k, l, 90));
-        scanworldeffect.render(var1.getMatrixStack().peek().getPositionMatrix(), var1.getProjectionMatrix());
+    private void renderScan(RenderEvent renderEvent) {
+        int color = this.getColor();
+        int j = color >> 16 & 0xFF;
+        int k = color >> 8 & 0xFF;
+        int l = color & 0xFF;
+        ScanWorldEffect scanWorldEffect = ScanWorldEffect.getInstance();
+        scanWorldEffect.setDuration(this.scanDuration.getValue());
+        scanWorldEffect.setWidth(this.scanWidth.getValue());
+        scanWorldEffect.setMaxRadius(this.scanRadius.getValue());
+        scanWorldEffect.setOuterColor(new Color(j, k, l, 90));
+        scanWorldEffect.setMidColor(new Color(j, k, l, 90));
+        scanWorldEffect.setInnerColor(new Color(j, k, l, 180));
+        scanWorldEffect.setScanlineColor(new Color(j, k, l, 90));
+        scanWorldEffect.render(renderEvent.getMatrixStack().peek().getPositionMatrix(), renderEvent.getProjectionMatrix());
     }
 
-    private static float priv_iio(float var0, float var1, float var2) {
-        float f = MathHelper.clamp((var2 - var0) / (var1 - var0), 0.0F, 1.0F);
-        return f * f * (3.0F - 2.0F * f);
+    private static float smoothStep(float var0, float var1, float var2) {
+        float clamped = MathHelper.clamp((var2 - var0) / (var1 - var0), 0.0F, 1.0F);
+        return clamped * clamped * (3.0F - 2.0F * clamped);
     }
 
-    private void priv_zio(RenderEvent var1) {
-        long i = System.currentTimeMillis();
+    private void renderSprites(RenderEvent renderEvent) {
+        long now = System.currentTimeMillis();
         boolean flag = this.mode.is("X Marker");
-        float f = (float)this.spriteTime.getValue().longValue();
-        this.list2.removeIf(var3 -> (float)(i - var3.born()) >= f);
-        if (!this.list2.isEmpty()) {
-            int j = this.getColor();
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-            Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            GlowScene glowscene = null;
+        float spriteTime = (float)this.spriteTime.getValue().longValue();
+        this.list23.removeIf(data -> (float)(now - data.born()) >= spriteTime);
+        if (!this.list23.isEmpty()) {
+            int color = this.getColor();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator24);
+            GlowScene glowScene = null;
             if (this.shaderGlow.getValue()) {
-                glowscene = GlowScene.getInstance();
-                glowscene.captureBefore();
+                glowScene = GlowScene.getInstance();
+                glowScene.captureBefore();
             }
 
-            for (HitEffect.Data_ir hiteffect$data_ir : this.list2) {
-                float f1 = (float)(i - hiteffect$data_ir.born()) / f;
-                float f2;
+            for (HitEffect.Data_ir data : this.list23) {
+                float f1 = (float)(now - data.born()) / spriteTime;
+                float clamped;
                 float f3;
-                float f4;
+                float angleDegrees;
                 if (flag) {
                     if (f1 < 0.15F) {
-                        f2 = f1 / 0.15F;
+                        clamped = f1 / 0.15F;
                     } else if (f1 < 0.55F) {
-                        f2 = 1.0F;
+                        clamped = 1.0F;
                     } else {
-                        f2 = 1.0F - (f1 - 0.55F) / 0.45F;
+                        clamped = 1.0F - (f1 - 0.55F) / 0.45F;
                     }
 
                     f3 = 0.65F + Math.min(f1 / 0.2F, 1.0F) * 0.35F;
-                    f4 = f1 * 30.0F;
+                    angleDegrees = f1 * 30.0F;
                 } else {
-                    f2 = f1 < 0.15F ? f1 / 0.15F : (1.0F - f1) / 0.3F;
+                    clamped = f1 < 0.15F ? f1 / 0.15F : (1.0F - f1) / 0.3F;
                     f3 = f1 < 0.2F ? 0.4F + f1 * 4.0F : 1.0F;
-                    f4 = f1 * 90.0F * this.spinSpeed.getValue();
+                    angleDegrees = f1 * 90.0F * this.spinSpeed.getValue();
                 }
 
-                f2 = MathHelper.clamp(f2, 0.0F, 1.0F);
-                if (!(f2 <= 0.02F)) {
-                    int k = j & 16777215 | (int)(f2 * 255.0F) << 24;
+                clamped = MathHelper.clamp(clamped, 0.0F, 1.0F);
+                if (!(clamped <= 0.02F)) {
+                    int color2 = color & 16777215 | (int)(clamped * 255.0F) << 24;
                     BillboardPipeline.draw(
-                        immediate,
-                        matrix4f,
-                        hiteffect$data_ir.texture(),
+                        consumers,
+                        positionMatrix,
+                        data.texture(),
                         mc.gameRenderer.getCamera(),
-                        vec3d,
-                        hiteffect$data_ir.position(),
+                        cameraPos,
+                        data.position(),
                         this.spriteSize.getValue() * f3,
-                        f4,
-                        k
+                        angleDegrees,
+                        color2
                     );
                 }
             }
 
-            immediate.draw();
-            if (glowscene != null) {
-                glowscene.finishSolid(j, this.glowRadius.getValue(), this.glowStrength.getValue(), 1.2F, 1.0F);
+            consumers.draw();
+            if (glowScene != null) {
+                glowScene.finishSolid(color, this.glowRadius.getValue(), this.glowStrength.getValue(), 1.2F, 1.0F);
             }
         }
     }
 
-    private Identifier priv_rio() {
+    private Identifier spriteTexture() {
         if (this.mode.is("X Marker")) {
-            return IDENTIFIER_3;
+            return HIT_MARKER_X;
         } else {
-            String s = this.spriteType.getValue();
+            String spriteType = this.spriteType.getValue();
 
-            return switch (s) {
-                case "Bubble" -> IDENTIFIER_4;
-                case "Orb" -> IDENTIFIER_5;
-                case "Donut" -> IDENTIFIER_6;
-                case "Type 1" -> IDENTIFIER_7;
-                case "Type 2" -> IDENTIFIER_8;
-                case "Type 3" -> IDENTIFIER_9;
-                default -> (this.intValue++ & 1) == 0 ? IDENTIFIER : IDENTIFIER_2;
+            return switch (spriteType) {
+                case "Bubble" -> BUBBLE;
+                case "Orb" -> BUBBLE_2;
+                case "Donut" -> BUBBL2E;
+                case "Type 1" -> TYPE1;
+                case "Type 2" -> TYPE2;
+                case "Type 3" -> TYPE3;
+                default -> (this.intValue112++ & 1) == 0 ? BUBBLE1 : BUBBLE2;
             };
         }
     }

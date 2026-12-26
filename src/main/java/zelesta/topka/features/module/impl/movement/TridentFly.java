@@ -46,113 +46,113 @@ public class TridentFly extends Module {
     public final BooleanSetting blink = new BooleanSetting(this, "Blink", false).setVisible(() -> !this.mode.is("Velocity"));
     public final NumberSetting blinkDelay = new NumberSetting(this, "Blink Delay", 5.0F, 0.0F, 10.0F, 1.0F).setVisible(() -> this.blink.getValue());
     public final NumberSetting blinkDuration = new NumberSetting(this, "Blink Duration", 400.0F, 1.0F, 1000.0F, 10.0F).setVisible(() -> this.blink.getValue());
-    private final Queue<Packet<?>> queue = new LinkedList<>();
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
-    private boolean flag = false;
-    private boolean flag2 = false;
-    private boolean flag3 = false;
-    private int intValue = Integer.MIN_VALUE;
+    private final Queue<Packet<?>> queue8 = new LinkedList<>();
+    private final CooldownTimer cooldownTimer18 = new CooldownTimer();
+    private boolean flag88 = false;
+    private boolean flag89 = false;
+    private boolean flag90 = false;
+    private int minValue2 = Integer.MIN_VALUE;
 
     public static TridentFly get() {
         return Modules.get(TridentFly.class);
     }
 
-    private void priv_hfy() {
+    private void tickGlide() {
         if (mc.player.isGliding()) {
-            Vec3d vec3d = mc.player.getVelocity();
-            if (Math.abs(vec3d.y) > 0.1) {
+            Vec3d velocity = mc.player.getVelocity();
+            if (Math.abs(velocity.y) > 0.1) {
                 double d0 = (double)this.velocityMultiplier.getValue().floatValue() + Math.random() * 0.01;
-                mc.player.setVelocity(vec3d.x * d0, vec3d.y, vec3d.z * d0);
+                mc.player.setVelocity(velocity.x * d0, velocity.y, velocity.z * d0);
                 if (mc.player.horizontalCollision) {
-                    mc.player.setVelocity(vec3d.x * 0.95, vec3d.y, vec3d.z * 0.95);
+                    mc.player.setVelocity(velocity.x * 0.95, velocity.y, velocity.z * 0.95);
                 }
             }
         }
     }
 
-    private void priv_kfy() {
-        this.queue.clear();
-        this.flag2 = false;
-        this.flag3 = false;
-        this.intValue = Integer.MIN_VALUE;
+    private void resetState() {
+        this.queue8.clear();
+        this.flag89 = false;
+        this.flag90 = false;
+        this.minValue2 = Integer.MIN_VALUE;
     }
 
-    private void priv_dfy() {
-        if (!this.flag && !this.queue.isEmpty() && mc.player != null && mc.player.networkHandler != null) {
-            this.flag = true;
+    private void flushQueue() {
+        if (!this.flag88 && !this.queue8.isEmpty() && mc.player != null && mc.player.networkHandler != null) {
+            this.flag88 = true;
 
             Packet packet;
             try {
-                while ((packet = this.queue.poll()) != null) {
+                while ((packet = this.queue8.poll()) != null) {
                     mc.player.networkHandler.sendPacket(packet);
                 }
             } finally {
-                this.flag = false;
+                this.flag88 = false;
             }
         }
     }
 
     @Subscribe
-    public void onUseItem(UseItemEvent var1) {
-        if (var1.getType() == -1
+    public void onUseItem(UseItemEvent useItemEvent) {
+        if (useItemEvent.getType() == -1
             && mc.player != null
             && mc.world != null
             && mc.player.getMainHandStack().getItem() instanceof TridentItem
-            && (this.intValue == Integer.MIN_VALUE || !((float)(mc.player.age - this.intValue) < this.cooldown.getValue()))) {
+            && (this.minValue2 == Integer.MIN_VALUE || !((float)(mc.player.age - this.minValue2) < this.cooldown.getValue()))) {
             var optional = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getEntry(Enchantments.RIPTIDE.getValue());
-            int i = optional.<Integer>map(var0 -> EnchantmentHelper.getLevel(var0, mc.player.getMainHandStack())).orElse(0);
+            int i = optional.<Integer>map(reference -> EnchantmentHelper.getLevel(reference, mc.player.getMainHandStack())).orElse(0);
             if (i > 0 && (this.anyWeather.getValue() || mc.player.isTouchingWaterOrRain())) {
-                float f = mc.player.getYaw();
-                float f1 = mc.player.getPitch();
-                float f2 = -MathHelper.sin((double)(f * (float) (Math.PI / 180.0)))
-                    * MathHelper.cos((double)(f1 * (float) (Math.PI / 180.0)));
-                float f3 = -MathHelper.sin((double)(f1 * (float) (Math.PI / 180.0)));
-                float f4 = MathHelper.cos((double)(f * (float) (Math.PI / 180.0))) * MathHelper.cos((double)(f1 * (float) (Math.PI / 180.0)));
-                float f5 = MathHelper.sqrt(f2 * f2 + f3 * f3 + f4 * f4);
+                float yaw = mc.player.getYaw();
+                float pitch = mc.player.getPitch();
+                float f2 = -MathHelper.sin((double)(yaw * (float) (Math.PI / 180.0)))
+                    * MathHelper.cos((double)(pitch * (float) (Math.PI / 180.0)));
+                float f3 = -MathHelper.sin((double)(pitch * (float) (Math.PI / 180.0)));
+                float f4 = MathHelper.cos((double)(yaw * (float) (Math.PI / 180.0))) * MathHelper.cos((double)(pitch * (float) (Math.PI / 180.0)));
+                float length = MathHelper.sqrt(f2 * f2 + f3 * f3 + f4 * f4);
                 float f6 = this.mode.is("Factor") ? this.factor.getValue() * 3.0F * ((1.0F + (float)i) / 4.0F) : this.factor.getValue();
-                mc.player.setVelocity((double)(f2 * f6 / f5), (double)(f3 * f6 / f5), (double)(f4 * f6 / f5));
-                this.intValue = mc.player.age;
+                mc.player.setVelocity((double)(f2 * f6 / length), (double)(f3 * f6 / length), (double)(f4 * f6 / length));
+                this.minValue2 = mc.player.age;
                 if (this.blink.getValue()) {
-                    this.flag3 = true;
-                    this.cooldownTimer.reset();
+                    this.flag90 = true;
+                    this.cooldownTimer18.reset();
                 }
 
-                var1.cancel();
+                useItemEvent.cancel();
             }
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (var1.isSend() && !this.flag && this.flag2 && mc.player != null) {
-            Packet packet = var1.getPacket();
+    public void onPacket(PacketEvent packetEvent) {
+        if (packetEvent.isSend() && !this.flag88 && this.flag89 && mc.player != null) {
+            Packet packet = packetEvent.getPacket();
             if (packet instanceof PlayerMoveC2SPacket || packet instanceof PlayerInteractEntityC2SPacket || packet instanceof PlayerInteractBlockC2SPacket || packet instanceof PlayerInteractItemC2SPacket) {
-                this.queue.add(packet);
-                var1.cancel();
+                this.queue8.add(packet);
+                packetEvent.cancel();
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_kfy();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null) {
             if (this.mode.is("Velocity")) {
-                this.priv_hfy();
+                this.tickGlide();
             } else {
-                if (this.flag3 && this.cooldownTimer.finished((double)(this.blinkDelay.getValue() * 1000.0F))) {
-                    this.flag3 = false;
-                    this.flag2 = true;
-                    this.cooldownTimer.reset();
+                if (this.flag90 && this.cooldownTimer18.finished((double)(this.blinkDelay.getValue() * 1000.0F))) {
+                    this.flag90 = false;
+                    this.flag89 = true;
+                    this.cooldownTimer18.reset();
                 }
 
-                if (this.flag2 && this.cooldownTimer.finished((double)this.blinkDuration.getValue().floatValue())) {
-                    this.flag2 = false;
-                    this.priv_dfy();
+                if (this.flag89 && this.cooldownTimer18.finished((double)this.blinkDuration.getValue().floatValue())) {
+                    this.flag89 = false;
+                    this.flushQueue();
                 }
             }
         }
@@ -161,14 +161,14 @@ public class TridentFly extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag2 = false;
-        this.flag3 = false;
-        this.priv_dfy();
+        this.flag89 = false;
+        this.flag90 = false;
+        this.flushQueue();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_kfy();
+        this.resetState();
     }
 }

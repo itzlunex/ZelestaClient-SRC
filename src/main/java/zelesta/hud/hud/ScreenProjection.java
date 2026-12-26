@@ -16,17 +16,17 @@ public final class ScreenProjection {
     private ScreenProjection() {
     }
 
-    public static void capture(Matrix4f var0, Matrix4f var1) {
-        var1.mul(var0, MATRIX4F);
+    public static void capture(Matrix4f matrix, Matrix4f matrix2) {
+        matrix2.mul(matrix, MATRIX4F);
         flag = true;
     }
 
-    public static boolean isInFront(Vec3d var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (flag && minecraftclient.gameRenderer != null) {
-            Vec3d vec3d = minecraftclient.gameRenderer.getCamera().getCameraPos();
+    public static boolean isInFront(Vec3d vec) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (flag && client.gameRenderer != null) {
+            Vec3d cameraPos = client.gameRenderer.getCamera().getCameraPos();
             Vector4f vector4f = new Vector4f(
-                (float)(var0.x - vec3d.x), (float)(var0.y - vec3d.y), (float)(var0.z - vec3d.z), 1.0F
+                (float)(vec.x - cameraPos.x), (float)(vec.y - cameraPos.y), (float)(vec.z - cameraPos.z), 1.0F
             );
             MATRIX4F.transform(vector4f);
             return vector4f.w > 0.0F;
@@ -35,12 +35,12 @@ public final class ScreenProjection {
         }
     }
 
-    public static float[] project(Vec3d var0, float var1, float var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (flag && minecraftclient.gameRenderer != null) {
-            Vec3d vec3d = minecraftclient.gameRenderer.getCamera().getCameraPos();
+    public static float[] project(Vec3d vec, float width, float scaledWindowHeight) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (flag && client.gameRenderer != null) {
+            Vec3d cameraPos = client.gameRenderer.getCamera().getCameraPos();
             VECTOR4F.set(
-                (float)(var0.x - vec3d.x), (float)(var0.y - vec3d.y), (float)(var0.z - vec3d.z), 1.0F
+                (float)(vec.x - cameraPos.x), (float)(vec.y - cameraPos.y), (float)(vec.z - cameraPos.z), 1.0F
             );
             MATRIX4F.transform(VECTOR4F);
             if (VECTOR4F.w <= 0.0F) {
@@ -48,7 +48,7 @@ public final class ScreenProjection {
             } else {
                 float f = VECTOR4F.x / VECTOR4F.w;
                 float f1 = VECTOR4F.y / VECTOR4F.w;
-                return new float[]{(f * 0.5F + 0.5F) * var1, (0.5F - f1 * 0.5F) * var2};
+                return new float[]{(f * 0.5F + 0.5F) * width, (0.5F - f1 * 0.5F) * scaledWindowHeight};
             }
         } else {
             return null;

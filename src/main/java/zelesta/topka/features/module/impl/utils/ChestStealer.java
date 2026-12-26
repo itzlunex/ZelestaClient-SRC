@@ -67,21 +67,21 @@ public class ChestStealer extends Module {
     public final ModeSetting lootOrder = new ModeSetting(this, "Loot order", "Top", "Bottom", "Center", "Random");
     public final BooleanSetting disableWhenEmpty = new BooleanSetting(this, "Disable when empty", false);
     public final BooleanSetting openEnderChests = new BooleanSetting(this, "Open ender chests", false);
-    private final Set<BlockPos> set = new HashSet<>();
-    private BlockPos blockPos = null;
-    private final Set<BlockPos> set2 = new HashSet<>();
-    private final SimpleTimer simpleTimer = new SimpleTimer();
-    private final SimpleTimer simpleTimer2 = new SimpleTimer();
-    private final SimpleTimer simpleTimer3 = new SimpleTimer();
-    private final SimpleTimer simpleTimer4 = new SimpleTimer();
-    private long longValue = 0L;
-    private BlockPos blockPos2 = null;
-    private boolean flag = false;
-    private ChestStealer.Mode_ls modeLs = ChestStealer.Mode_ls.IDLE;
+    private final Set<BlockPos> set18 = new HashSet<>();
+    private BlockPos blockPos12 = null;
+    private final Set<BlockPos> set19 = new HashSet<>();
+    private final SimpleTimer simpleTimer7 = new SimpleTimer();
+    private final SimpleTimer simpleTimer8 = new SimpleTimer();
+    private final SimpleTimer simpleTimer9 = new SimpleTimer();
+    private final SimpleTimer simpleTimer10 = new SimpleTimer();
+    private long longValue37 = 0L;
+    private BlockPos blockPos13 = null;
+    private boolean flag150 = false;
+    private ChestStealer.Mode_ls idle4 = ChestStealer.Mode_ls.IDLE;
 
-    public boolean isValuableItem(ItemStack var1) {
-        Item item = var1.getItem();
-        String s = var1.getName().getString();
+    public boolean isValuableItem(ItemStack stack) {
+        Item item = stack.getItem();
+        String s = stack.getName().getString();
         if (item == Items.ARROW || s.contains("Стрела")) {
             return false;
         } else if (s.contains("Хлопушка")) {
@@ -121,72 +121,72 @@ public class ChestStealer extends Module {
     }
 
     @Subscribe
-    public void onLoadWorld(WorldLoadEvent var1) {
-        this.set.clear();
-        this.blockPos = null;
-        this.set2.clear();
-        this.modeLs = ChestStealer.Mode_ls.IDLE;
-        this.simpleTimer3.reset();
-        this.simpleTimer2.reset();
-        this.simpleTimer.reset();
-        this.flag = false;
+    public void onLoadWorld(WorldLoadEvent worldLoadEvent) {
+        this.set18.clear();
+        this.blockPos12 = null;
+        this.set19.clear();
+        this.idle4 = ChestStealer.Mode_ls.IDLE;
+        this.simpleTimer9.reset();
+        this.simpleTimer8.reset();
+        this.simpleTimer7.reset();
+        this.flag150 = false;
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
             if ((this.mode.is("Warden") || this.mode.is("Danj")) && !this.autoOpen.getValue()) {
-                Screen screen = mc.currentScreen;
+                Screen currentScreen = mc.currentScreen;
                 if (mc.currentScreen instanceof GenericContainerScreen) {
-                    GenericContainerScreen genericcontainerscreen = (GenericContainerScreen)screen;
-                    if (this.simpleTimer4.hasTimePassed(500L)) {
-                        String s = genericcontainerscreen.getTitle().getString();
+                    GenericContainerScreen currentScreen2 = (GenericContainerScreen)currentScreen;
+                    if (this.simpleTimer10.hasTimePassed(500L)) {
+                        String s = currentScreen2.getTitle().getString();
                         boolean flagx = s.contains("0:00") || s.contains("0.00");
-                        boolean flag1 = this.priv_dmo(genericcontainerscreen);
-                        if (flagx || flag1 && this.flag) {
+                        boolean isContainerEmpty = this.isContainerEmpty(currentScreen2);
+                        if (flagx || isContainerEmpty && this.flag150) {
                             mc.player.closeHandledScreen();
-                            this.simpleTimer4.reset();
-                            this.flag = true;
+                            this.simpleTimer10.reset();
+                            this.flag150 = true;
                             return;
                         }
 
-                        if (!flag1) {
-                            this.flag = false;
+                        if (!isContainerEmpty) {
+                            this.flag150 = false;
                         }
                     }
                 }
             }
 
-            if (this.modeLs != ChestStealer.Mode_ls.IDLE) {
-                this.priv_hmo();
+            if (this.idle4 != ChestStealer.Mode_ls.IDLE) {
+                this.tickEnderChestSwap();
             } else {
-                Screen screen1 = mc.currentScreen;
-                if (screen1 instanceof GenericContainerScreen genericcontainerscreen1) {
+                Screen currentScreen = mc.currentScreen;
+                if (currentScreen instanceof GenericContainerScreen genericContainerScreen) {
                     if (this.mode.is("Warden") || this.mode.is("Danj")) {
-                        double d2 = mc.player.getX();
-                        double d0 = mc.player.getY();
-                        double d1 = mc.player.getZ();
-                        boolean flag2 = Math.abs(Math.abs(d2) - 2000.0) <= 150.0 && Math.abs(Math.abs(d1) - 2000.0) <= 150.0;
+                        double x = mc.player.getX();
+                        double y = mc.player.getY();
+                        double z = mc.player.getZ();
+                        boolean flag2 = Math.abs(Math.abs(x) - 2000.0) <= 150.0 && Math.abs(Math.abs(z) - 2000.0) <= 150.0;
                         if (!flag2) {
                             return;
                         }
 
-                        if (!this.priv_amo()) {
+                        if (!this.isExpectedContainer()) {
                             return;
                         }
 
-                        if (((GenericContainerScreenHandler)genericcontainerscreen1.getScreenHandler()).getRows() == 6) {
+                        if (((GenericContainerScreenHandler)genericContainerScreen.getScreenHandler()).getRows() == 6) {
                             return;
                         }
                     }
 
-                    if (this.simpleTimer.hasTimePassed(this.longValue)) {
-                        this.priv_bmo(genericcontainerscreen1);
+                    if (this.simpleTimer7.hasTimePassed(this.longValue37)) {
+                        this.stealItems(genericContainerScreen);
                     }
                 } else {
-                    this.longValue = 0L;
-                    if (screen1 == null) {
-                        this.priv_cmo();
+                    this.longValue37 = 0L;
+                    if (currentScreen == null) {
+                        this.tickOpenEnderChest();
                     }
                 }
             }
@@ -194,28 +194,28 @@ public class ChestStealer extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             boolean flag1 = this.mode.is("Warden") || this.mode.is("Danj");
             if ((flag1 || this.autoOpen.getValue()) && this.autoOpen.getValue() && !(mc.currentScreen instanceof GenericContainerScreen)) {
-                double d0 = mc.player.getX();
-                double d1 = mc.player.getZ();
-                boolean flagx = Math.abs(Math.abs(d0) - 2000.0) <= 150.0 && Math.abs(Math.abs(d1) - 2000.0) <= 150.0;
+                double x = mc.player.getX();
+                double z = mc.player.getZ();
+                boolean flagx = Math.abs(Math.abs(x) - 2000.0) <= 150.0 && Math.abs(Math.abs(z) - 2000.0) <= 150.0;
                 if (!flag1 || flagx) {
-                    BlockPos blockpos = this.priv_kmo();
-                    if (blockpos != null) {
-                        float[] afloat = this.priv_rmo(blockpos);
-                        float f = this.priv_zmo(mc.player.getYaw(), afloat[0], 15.0F);
-                        float f1 = this.priv_zmo(mc.player.getPitch(), afloat[1], 15.0F);
-                        RotationComponent.update(new Rotation(f, f1), 400.0F, 400.0F, 1, 1);
-                        if (this.simpleTimer2.hasTimePassed(200L)) {
+                    BlockPos container = this.findContainer();
+                    if (container != null) {
+                        float[] afloat = this.anglesTo(container);
+                        float yaw = this.limitTurn(mc.player.getYaw(), afloat[0], 15.0F);
+                        float pitch = this.limitTurn(mc.player.getPitch(), afloat[1], 15.0F);
+                        RotationComponent.update(new Rotation(yaw, pitch), 400.0F, 400.0F, 1, 1);
+                        if (this.simpleTimer8.hasTimePassed(200L)) {
                             double d2 = 16.0;
-                            if (mc.player.squaredDistanceTo(blockpos.toCenterPos()) < d2) {
-                                BlockHitResult blockhitresult = new BlockHitResult(blockpos.toCenterPos(), Direction.UP, blockpos, false);
-                                mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult);
+                            if (mc.player.squaredDistanceTo(container.toCenterPos()) < d2) {
+                                BlockHitResult hit = new BlockHitResult(container.toCenterPos(), Direction.UP, container, false);
+                                mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
                                 mc.player.swingHand(Hand.MAIN_HAND);
-                                this.set2.add(blockpos);
-                                this.simpleTimer2.reset();
+                                this.set19.add(container);
+                                this.simpleTimer8.reset();
                             }
                         }
                     }
@@ -224,81 +224,81 @@ public class ChestStealer extends Module {
         }
     }
 
-    private void priv_cmo() {
-        if (this.openEnderChests.getValue() && this.simpleTimer2.hasTimePassed(200L)) {
-            if (this.blockPos == null || !this.priv_jmo(this.blockPos)) {
-                this.blockPos = null;
-                BlockPos blockpos = mc.player.getBlockPos();
+    private void tickOpenEnderChest() {
+        if (this.openEnderChests.getValue() && this.simpleTimer8.hasTimePassed(200L)) {
+            if (this.blockPos12 == null || !this.isUsableEnderChest(this.blockPos12)) {
+                this.blockPos12 = null;
+                BlockPos blockPos = mc.player.getBlockPos();
 
-                for (BlockPos blockpos1 : BlockPos.iterate(blockpos.add(-4, -4, -4), blockpos.add(4, 4, 4))) {
-                    if (this.priv_jmo(blockpos1)) {
-                        this.blockPos = blockpos1.toImmutable();
+                for (BlockPos pos : BlockPos.iterate(blockPos.add(-4, -4, -4), blockPos.add(4, 4, 4))) {
+                    if (this.isUsableEnderChest(pos)) {
+                        this.blockPos12 = pos.toImmutable();
                         break;
                     }
                 }
             }
 
-            if (this.blockPos != null) {
-                Vec3d vec3d = Vec3d.ofCenter(this.blockPos);
-                CrystalUtil.aimAt(vec3d);
-                mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, new BlockHitResult(vec3d, Direction.UP, this.blockPos, false));
+            if (this.blockPos12 != null) {
+                Vec3d pos = Vec3d.ofCenter(this.blockPos12);
+                CrystalUtil.aimAt(pos);
+                mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, new BlockHitResult(pos, Direction.UP, this.blockPos12, false));
                 mc.player.swingHand(Hand.MAIN_HAND);
-                this.simpleTimer2.reset();
+                this.simpleTimer8.reset();
             }
         }
     }
 
-    private BlockPos priv_kmo() {
-        BlockPos blockpos = mc.player.getBlockPos();
-        BlockPos blockpos1 = null;
-        double d0 = 16.0;
+    private BlockPos findContainer() {
+        BlockPos blockPos = mc.player.getBlockPos();
+        BlockPos pos = null;
+        double squaredDistance = 16.0;
 
         for (int i = -4; i <= 4; i++) {
             for (int j = -4; j <= 4; j++) {
                 for (int k = -4; k <= 4; k++) {
-                    BlockPos blockpos2 = blockpos.add(i, j, k);
+                    BlockPos pos2 = blockPos.add(i, j, k);
                     boolean flagx = false;
                     if (this.mode.is("Warden")) {
-                        flagx = mc.world.getBlockState(blockpos2).getBlock() == Blocks.CHEST
-                            || mc.world.getBlockState(blockpos2).getBlock() == Blocks.TRAPPED_CHEST;
+                        flagx = mc.world.getBlockState(pos2).getBlock() == Blocks.CHEST
+                            || mc.world.getBlockState(pos2).getBlock() == Blocks.TRAPPED_CHEST;
                     } else if (this.mode.is("Danj")) {
-                        flagx = mc.world.getBlockState(blockpos2).getBlock() == Blocks.BARREL;
+                        flagx = mc.world.getBlockState(pos2).getBlock() == Blocks.BARREL;
                     } else {
-                        flagx = mc.world.getBlockState(blockpos2).getBlock() == Blocks.CHEST
-                            || mc.world.getBlockState(blockpos2).getBlock() == Blocks.TRAPPED_CHEST
-                            || mc.world.getBlockState(blockpos2).getBlock() == Blocks.BARREL;
+                        flagx = mc.world.getBlockState(pos2).getBlock() == Blocks.CHEST
+                            || mc.world.getBlockState(pos2).getBlock() == Blocks.TRAPPED_CHEST
+                            || mc.world.getBlockState(pos2).getBlock() == Blocks.BARREL;
                     }
 
-                    double d1;
+                    double squaredDistance2;
                     if (flagx
-                        && !((d1 = blockpos2.toCenterPos().squaredDistanceTo(mc.player.getEntityPos())) >= 16.0)
-                        && !this.set2.contains(blockpos2)
-                        && !this.priv_qmo(blockpos2)
-                        && d1 < d0) {
-                        d0 = d1;
-                        blockpos1 = blockpos2;
+                        && !((squaredDistance2 = pos2.toCenterPos().squaredDistanceTo(mc.player.getEntityPos())) >= 16.0)
+                        && !this.set19.contains(pos2)
+                        && !this.isUnlocked(pos2)
+                        && squaredDistance2 < squaredDistance) {
+                        squaredDistance = squaredDistance2;
+                        pos = pos2;
                     }
                 }
             }
         }
 
-        return blockpos1;
+        return pos;
     }
 
-    private float[] priv_rmo(BlockPos var1) {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = var1.toCenterPos();
-        double d0 = vec3d1.x - vec3d.x;
-        double d1 = vec3d1.y - vec3d.y;
-        double d2 = vec3d1.z - vec3d.z;
-        double d3 = Math.sqrt(d0 * d0 + d2 * d2);
-        float f = (float)(Math.atan2(d2, d0) * 180.0 / Math.PI) - 90.0F;
-        float f1 = (float)(-(Math.atan2(d1, d3) * 180.0 / Math.PI));
+    private float[] anglesTo(BlockPos container) {
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d vec = container.toCenterPos();
+        double deltaX = vec.x - eyePos.x;
+        double deltaY = vec.y - eyePos.y;
+        double deltaZ = vec.z - eyePos.z;
+        double length = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
+        float f = (float)(Math.atan2(deltaZ, deltaX) * 180.0 / Math.PI) - 90.0F;
+        float f1 = (float)(-(Math.atan2(deltaY, length) * 180.0 / Math.PI));
         return new float[]{f, f1};
     }
 
-    private float priv_zmo(float var1, float var2, float var3) {
-        float f = MathHelper.wrapDegrees(var2 - var1);
+    private float limitTurn(float yaw, float var2, float var3) {
+        float f = MathHelper.wrapDegrees(var2 - yaw);
         if (f > var3) {
             f = var3;
         }
@@ -307,46 +307,46 @@ public class ChestStealer extends Module {
             f = -var3;
         }
 
-        return var1 + f;
+        return yaw + f;
     }
 
-    private boolean priv_jmo(BlockPos var1) {
-        return mc.world.getBlockState(var1).isOf(Blocks.ENDER_CHEST)
-            && mc.player.squaredDistanceTo(var1.toCenterPos()) < 16.0
-            && !this.set.contains(var1);
+    private boolean isUsableEnderChest(BlockPos pos) {
+        return mc.world.getBlockState(pos).isOf(Blocks.ENDER_CHEST)
+            && mc.player.squaredDistanceTo(pos.toCenterPos()) < 16.0
+            && !this.set18.contains(pos);
     }
 
-    private void priv_bmo(GenericContainerScreen var1) {
-        int i = ((GenericContainerScreenHandler)var1.getScreenHandler()).getRows();
-        int j = i * 9;
+    private void stealItems(GenericContainerScreen genericContainerScreen) {
+        int rows = ((GenericContainerScreenHandler)genericContainerScreen.getScreenHandler()).getRows();
+        int j = rows * 9;
         boolean flagx = false;
         boolean flag1 = true;
         if (!this.mode.is("FunTime") || !mc.player.getItemCooldownManager().isCoolingDown(Items.GUNPOWDER.getDefaultStack())) {
-            for (int k : this.priv_tmo(j)) {
-                Slot slot = ((GenericContainerScreenHandler)var1.getScreenHandler()).getSlot(k);
+            for (int k : this.slotOrder(j)) {
+                Slot slot = ((GenericContainerScreenHandler)genericContainerScreen.getScreenHandler()).getSlot(k);
                 if (slot.hasStack()) {
                     flag1 = false;
-                    boolean flag2 = true;
+                    boolean isWhitelisted = true;
                     if (this.mode.is("Warden") || this.mode.is("Danj")) {
-                        flag2 = this.isValuableItem(slot.getStack());
+                        isWhitelisted = this.isValuableItem(slot.getStack());
                     } else if (this.mode.is("WhiteList")) {
-                        flag2 = this.priv_smo(slot.getStack());
+                        isWhitelisted = this.isWhitelisted(slot.getStack());
                     }
 
-                    if (flag2) {
+                    if (isWhitelisted) {
                         flagx = true;
-                        mc.interactionManager.clickSlot(((GenericContainerScreenHandler)var1.getScreenHandler()).syncId, k, 0, SlotActionType.QUICK_MOVE, mc.player);
-                        this.simpleTimer.reset();
-                        this.longValue = this.randomDelay.getValue() ? (long)MathHelper2.random(0.0, 100.0) : (long)this.delay.getValue().floatValue();
+                        mc.interactionManager.clickSlot(((GenericContainerScreenHandler)genericContainerScreen.getScreenHandler()).syncId, k, 0, SlotActionType.QUICK_MOVE, mc.player);
+                        this.simpleTimer7.reset();
+                        this.longValue37 = this.randomDelay.getValue() ? (long)MathHelper2.random(0.0, 100.0) : (long)this.delay.getValue().floatValue();
                         return;
                     }
                 }
             }
 
             if (flag1) {
-                if (this.blockPos != null) {
-                    this.set.add(this.blockPos);
-                    this.blockPos = null;
+                if (this.blockPos12 != null) {
+                    this.set18.add(this.blockPos12);
+                    this.blockPos12 = null;
                 }
 
                 if (this.disableWhenEmpty.getValue()) {
@@ -359,21 +359,21 @@ public class ChestStealer extends Module {
             if (!flagx && flag1 && this.closeEmpty.getValue()) {
                 mc.player.closeHandledScreen();
                 if (this.autoEc.getValue() && mc.player.networkHandler != null) {
-                    this.modeLs = ChestStealer.Mode_ls.WAITING_EC;
-                    this.simpleTimer3.reset();
+                    this.idle4 = ChestStealer.Mode_ls.WAITING_EC;
+                    this.simpleTimer9.reset();
                     mc.player.networkHandler.sendChatCommand("ec");
                 }
             }
         }
     }
 
-    private List<Integer> priv_tmo(int var1) {
-        ArrayList arraylist = new ArrayList(var1);
-        String s = this.lootOrder.getValue();
-        switch (s) {
+    private List<Integer> slotOrder(int var1) {
+        ArrayList list = new ArrayList(var1);
+        String lootOrder = this.lootOrder.getValue();
+        switch (lootOrder) {
             case "Bottom":
                 for (int l = var1 - 1; l >= 0; l--) {
-                    arraylist.add(l);
+                    list.add(l);
                 }
                 break;
             case "Center":
@@ -381,42 +381,42 @@ public class ChestStealer extends Module {
 
                 for (int j = 0; j <= k; j++) {
                     if (k - j >= 0) {
-                        arraylist.add(k - j);
+                        list.add(k - j);
                     }
 
                     if (j > 0 && k + j < var1) {
-                        arraylist.add(k + j);
+                        list.add(k + j);
                     }
                 }
                 break;
             default:
                 for (int i = 0; i < var1; i++) {
-                    arraylist.add(i);
+                    list.add(i);
                 }
 
                 if (this.lootOrder.is("Random")) {
-                    Collections.shuffle(arraylist);
+                    Collections.shuffle(list);
                 }
         }
 
-        return arraylist;
+        return list;
     }
 
-    private boolean priv_amo() {
-        String s = this.priv_bbmn();
+    private boolean isExpectedContainer() {
+        String screenTitle = this.screenTitle();
         if (this.mode.is("Warden")) {
-            return s.contains("Сундук");
+            return screenTitle.contains("Сундук");
         } else {
-            return this.mode.is("Danj") ? s.contains("Бочка") : true;
+            return this.mode.is("Danj") ? screenTitle.contains("Бочка") : true;
         }
     }
 
-    private boolean priv_dmo(GenericContainerScreen var1) {
-        int i = ((GenericContainerScreenHandler)var1.getScreenHandler()).getRows();
-        int j = i * 9;
+    private boolean isContainerEmpty(GenericContainerScreen currentScreen) {
+        int rows = ((GenericContainerScreenHandler)currentScreen.getScreenHandler()).getRows();
+        int j = rows * 9;
 
         for (int k = 0; k < j; k++) {
-            if (((GenericContainerScreenHandler)var1.getScreenHandler()).getSlot(k).hasStack()) {
+            if (((GenericContainerScreenHandler)currentScreen.getScreenHandler()).getSlot(k).hasStack()) {
                 return false;
             }
         }
@@ -424,45 +424,45 @@ public class ChestStealer extends Module {
         return true;
     }
 
-    private void priv_hmo() {
-        switch (this.modeLs) {
+    private void tickEnderChestSwap() {
+        switch (this.idle4) {
             case WAITING_EC:
                 if (mc.currentScreen instanceof GenericContainerScreen) {
-                    this.modeLs = ChestStealer.Mode_ls.MOVING_TO_EC;
-                    this.simpleTimer3.reset();
-                    this.longValue = (long)MathHelper2.random(120.0, 150.0);
-                } else if (this.simpleTimer3.hasTimePassed(5000L)) {
-                    this.modeLs = ChestStealer.Mode_ls.IDLE;
+                    this.idle4 = ChestStealer.Mode_ls.MOVING_TO_EC;
+                    this.simpleTimer9.reset();
+                    this.longValue37 = (long)MathHelper2.random(120.0, 150.0);
+                } else if (this.simpleTimer9.hasTimePassed(5000L)) {
+                    this.idle4 = ChestStealer.Mode_ls.IDLE;
                 }
                 break;
             case MOVING_TO_EC:
-                if (!(mc.currentScreen instanceof GenericContainerScreen genericcontainerscreen)) {
-                    this.modeLs = ChestStealer.Mode_ls.IDLE;
+                if (!(mc.currentScreen instanceof GenericContainerScreen genericContainerScreen)) {
+                    this.idle4 = ChestStealer.Mode_ls.IDLE;
                     return;
                 }
 
-                if (!this.simpleTimer3.hasTimePassed(this.longValue)) {
+                if (!this.simpleTimer9.hasTimePassed(this.longValue37)) {
                     return;
                 }
 
-                int i = ((GenericContainerScreenHandler)genericcontainerscreen.getScreenHandler()).getRows();
-                int j = i * 9;
-                int k = ((GenericContainerScreenHandler)genericcontainerscreen.getScreenHandler()).slots.size();
+                int rows = ((GenericContainerScreenHandler)genericContainerScreen.getScreenHandler()).getRows();
+                int j = rows * 9;
+                int slotCount = ((GenericContainerScreenHandler)genericContainerScreen.getScreenHandler()).slots.size();
                 boolean flagx = false;
 
-                for (int l = j; l < k; l++) {
-                    Slot slot = ((GenericContainerScreenHandler)genericcontainerscreen.getScreenHandler()).getSlot(l);
+                for (int l = j; l < slotCount; l++) {
+                    Slot slot = ((GenericContainerScreenHandler)genericContainerScreen.getScreenHandler()).getSlot(l);
                     if (slot.hasStack() && this.isValuableItem(slot.getStack())) {
-                        mc.interactionManager.clickSlot(((GenericContainerScreenHandler)genericcontainerscreen.getScreenHandler()).syncId, l, 0, SlotActionType.QUICK_MOVE, mc.player);
-                        this.longValue = (long)MathHelper2.random(120.0, 150.0);
-                        this.simpleTimer3.reset();
+                        mc.interactionManager.clickSlot(((GenericContainerScreenHandler)genericContainerScreen.getScreenHandler()).syncId, l, 0, SlotActionType.QUICK_MOVE, mc.player);
+                        this.longValue37 = (long)MathHelper2.random(120.0, 150.0);
+                        this.simpleTimer9.reset();
                         flagx = true;
                         return;
                     }
                 }
 
                 if (!flagx) {
-                    this.modeLs = ChestStealer.Mode_ls.CLOSING_EC;
+                    this.idle4 = ChestStealer.Mode_ls.CLOSING_EC;
                 }
                 break;
             case CLOSING_EC:
@@ -470,12 +470,12 @@ public class ChestStealer extends Module {
                     mc.player.closeHandledScreen();
                 }
 
-                this.modeLs = ChestStealer.Mode_ls.IDLE;
+                this.idle4 = ChestStealer.Mode_ls.IDLE;
         }
     }
 
-    private boolean priv_smo(ItemStack var1) {
-        Item item = var1.getItem();
+    private boolean isWhitelisted(ItemStack stack) {
+        Item item = stack.getItem();
         if (this.whitelist.getValue("Player Head") && item == Items.PLAYER_HEAD) {
             return true;
         } else if (this.whitelist.getValue("Totem") && item == Items.TOTEM_OF_UNDYING) {
@@ -493,16 +493,16 @@ public class ChestStealer extends Module {
         }
     }
 
-    private String priv_bbmn() {
-        return mc.currentScreen instanceof GenericContainerScreen genericcontainerscreen ? genericcontainerscreen.getTitle().getString() : "";
+    private String screenTitle() {
+        return mc.currentScreen instanceof GenericContainerScreen genericContainerScreen ? genericContainerScreen.getTitle().getString() : "";
     }
 
-    private boolean priv_qmo(BlockPos var1) {
-        Box box = new Box(var1).expand(0.0, 2.0, 0.0);
+    private boolean isUnlocked(BlockPos pos) {
+        Box box = new Box(pos).expand(0.0, 2.0, 0.0);
 
-        for (ArmorStandEntity armorstandentity : mc.world.getEntitiesByClass(ArmorStandEntity.class, box, var0 -> true)) {
+        for (ArmorStandEntity armorStandEntity : mc.world.getEntitiesByClass(ArmorStandEntity.class, box, armorStandEntity2 -> true)) {
             String s;
-            if (armorstandentity.hasCustomName() && ((s = armorstandentity.getCustomName().getString()).matches(".*\\d.*") || s.contains(":"))) {
+            if (armorStandEntity.hasCustomName() && ((s = armorStandEntity.getCustomName().getString()).matches(".*\\d.*") || s.contains(":"))) {
                 return true;
             }
         }
@@ -513,24 +513,24 @@ public class ChestStealer extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.set2.clear();
-        this.modeLs = ChestStealer.Mode_ls.IDLE;
-        this.blockPos2 = null;
-        this.flag = false;
-        this.set.clear();
-        this.blockPos = null;
+        this.set19.clear();
+        this.idle4 = ChestStealer.Mode_ls.IDLE;
+        this.blockPos13 = null;
+        this.flag150 = false;
+        this.set18.clear();
+        this.blockPos12 = null;
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.set2.clear();
-        this.simpleTimer.reset();
-        this.simpleTimer2.reset();
-        this.modeLs = ChestStealer.Mode_ls.IDLE;
-        this.simpleTimer4.reset();
-        this.blockPos2 = null;
-        this.flag = false;
+        this.set19.clear();
+        this.simpleTimer7.reset();
+        this.simpleTimer8.reset();
+        this.idle4 = ChestStealer.Mode_ls.IDLE;
+        this.simpleTimer10.reset();
+        this.blockPos13 = null;
+        this.flag150 = false;
     }
 
     @Environment(EnvType.CLIENT)

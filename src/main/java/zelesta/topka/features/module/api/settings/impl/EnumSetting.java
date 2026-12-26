@@ -13,11 +13,11 @@ public class EnumSetting<T> extends Setting<T> {
     private T asObject;
 
     @SafeVarargs
-    public EnumSetting(Module var1, String var2, T... var3) {
-        super(var1, var2, var3[0]);
-        this.values = List.of(var3);
-        this.set(var3[0]);
-        this.asObject = var3[0];
+    public EnumSetting(Module parent, String name, T... ts) {
+        super(parent, name, ts[0]);
+        this.values = List.of(ts);
+        this.set(ts[0]);
+        this.asObject = ts[0];
     }
 
     @Override
@@ -30,9 +30,9 @@ public class EnumSetting<T> extends Setting<T> {
     }
 
     public EnumSetting<T> set(T var1) {
-        EnumSetting<T> enumsetting = (EnumSetting<T>)super.set((T)var1);
+        EnumSetting<T> enumSetting = (EnumSetting<T>)super.set((T)var1);
         this.asObject = (T)super.getValue();
-        return enumsetting;
+        return enumSetting;
     }
 
     public boolean is(T var1) {
@@ -53,23 +53,23 @@ public class EnumSetting<T> extends Setting<T> {
         return 0;
     }
 
-    public EnumSetting<T> onSetVisible(Runnable var1) {
-        return (EnumSetting<T>)super.onSetVisible(var1);
+    public EnumSetting<T> onSetVisible(Runnable onSetVisible) {
+        return (EnumSetting<T>)super.onSetVisible(onSetVisible);
     }
 
-    public EnumSetting<T> setVisible(Supplier<Boolean> var1) {
-        return (EnumSetting<T>)super.setVisible(var1);
+    public EnumSetting<T> setVisible(Supplier<Boolean> visible) {
+        return (EnumSetting<T>)super.setVisible(visible);
     }
 
-    public EnumSetting<T> setAsObject(Object var1) {
-        EnumSetting<T> enumsetting = (EnumSetting<T>)super.set((T)var1);
+    public EnumSetting<T> setAsObject(Object asObject) {
+        EnumSetting<T> enumSetting = (EnumSetting<T>)super.set((T)asObject);
         this.asObject = (T)super.getValue();
-        return enumsetting;
+        return enumSetting;
     }
 
-    public EnumSetting<T> onAction(Runnable var1) {
+    public EnumSetting<T> onAction(Runnable onAction) {
         return (EnumSetting<T>)super.onAction(() -> {
-            var1.run();
+            onAction.run();
             this.asObject = (T)super.getValue();
         });
     }

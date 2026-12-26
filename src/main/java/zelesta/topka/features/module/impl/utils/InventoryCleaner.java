@@ -26,36 +26,36 @@ public class InventoryCleaner extends Module {
     public final NumberSetting delay = new NumberSetting(this, "Delay", 150.0F, 50.0F, 500.0F, 10.0F);
     public final BooleanSetting dropStack = new BooleanSetting(this, "Drop Stack", false);
     public final BooleanSetting includeHotbar = new BooleanSetting(this, "Include Hotbar", true);
-    private long longValue;
+    private long longValue42;
 
     public InventoryCleaner() {
-        for (String s : new String[]{
+        for (String id : new String[]{
             "minecraft:stone", "minecraft:cobblestone", "minecraft:granite", "minecraft:diorite", "minecraft:andesite", "minecraft:dirt"
         }) {
-            this.junkItems.addId(s);
+            this.junkItems.addId(id);
         }
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null
             && mc.world != null
             && mc.interactionManager != null
             && (mc.currentScreen == null || mc.player.currentScreenHandler == mc.player.playerScreenHandler)) {
-            long i = System.currentTimeMillis();
-            if (i >= this.longValue) {
-                Set set = this.junkItems.resolveItems();
-                if (!set.isEmpty()) {
+            long now = System.currentTimeMillis();
+            if (now >= this.longValue42) {
+                Set items = this.junkItems.resolveItems();
+                if (!items.isEmpty()) {
                     for (int j = 0; j < mc.player.playerScreenHandler.slots.size(); j++) {
                         Slot slot = (Slot)mc.player.playerScreenHandler.slots.get(j);
                         if (j >= 9 && j != 45 && (this.includeHotbar.getValue() || j < 36 || j > 44)) {
-                            ItemStack itemstack = slot.getStack();
-                            if (!itemstack.isEmpty() && set.contains(itemstack.getItem())) {
+                            ItemStack stack = slot.getStack();
+                            if (!stack.isEmpty() && items.contains(stack.getItem())) {
                                 mc.interactionManager
                                     .clickSlot(
                                         mc.player.playerScreenHandler.syncId, j, this.dropStack.getValue() ? 1 : 0, SlotActionType.THROW, mc.player
                                     );
-                                this.longValue = i + this.delay.getValue().longValue();
+                                this.longValue42 = now + this.delay.getValue().longValue();
                                 return;
                             }
                         }

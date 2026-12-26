@@ -12,14 +12,14 @@ public final class Unnamed_Dj {
     private Unnamed_Dj() {
     }
 
-    public static void render(DrawContext var0, ItemStack var1, int var2, int var3, float var4) {
-        float f = selection;
-        selection = Math.clamp(var4, 0.0F, 1.0F);
+    public static void render(DrawContext penalizedPathLength, ItemStack empty, int var2, int var3, float getAlpha) {
+        float selection2 = selection;
+        selection = Math.clamp(getAlpha, 0.0F, 1.0F);
 
         try {
-            var0.drawItem(var1, var2, var3);
+            penalizedPathLength.drawItem(empty, var2, var3);
         } finally {
-            selection = f;
+            selection = selection2;
         }
     }
 

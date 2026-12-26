@@ -23,18 +23,18 @@ public final class BlockBreaker {
         if (target == null) {
             return false;
         } else {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
+            MinecraftClient client = MinecraftClient.getInstance();
             label30:
-            if (minecraftclient.player != null
-                && minecraftclient.world != null
+            if (client.player != null
+                && client.world != null
                 && !target.isRemoved()
-                && target.getEntityWorld() == minecraftclient.world) {
-                if (target instanceof LivingEntity livingentity && !livingentity.isAlive()) {
+                && target.getEntityWorld() == client.world) {
+                if (target instanceof LivingEntity living && !living.isAlive()) {
                     break label30;
                 }
 
-                if (minecraftclient.getCameraEntity() != target) {
-                    minecraftclient.setCameraEntity(target);
+                if (client.getCameraEntity() != target) {
+                    client.setCameraEntity(target);
                 }
 
                 return false;
@@ -45,15 +45,15 @@ public final class BlockBreaker {
         }
     }
 
-    public static boolean start(Entity var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (var0 == null || minecraftclient.player == null || minecraftclient.world == null) {
+    public static boolean start(Entity target2) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (target2 == null || client.player == null || client.world == null) {
             return false;
-        } else if (var0 != minecraftclient.player && !var0.isRemoved()) {
-            target = var0;
-            minecraftclient.setCameraEntity(var0);
-            if (minecraftclient.worldRenderer != null) {
-                minecraftclient.worldRenderer.scheduleTerrainUpdate();
+        } else if (target2 != client.player && !target2.isRemoved()) {
+            target = target2;
+            client.setCameraEntity(target2);
+            if (client.worldRenderer != null) {
+                client.worldRenderer.scheduleTerrainUpdate();
             }
 
             return true;
@@ -63,10 +63,10 @@ public final class BlockBreaker {
     }
 
     public static void stop() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
+        MinecraftClient client = MinecraftClient.getInstance();
         target = null;
-        if (minecraftclient.player != null) {
-            minecraftclient.setCameraEntity(minecraftclient.player);
+        if (client.player != null) {
+            client.setCameraEntity(client.player);
         }
     }
 
@@ -78,15 +78,15 @@ public final class BlockBreaker {
         return target != null;
     }
 
-    public static int loadedChunksAround(Entity var0, int var1) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (var0 != null && minecraftclient.world != null) {
-            ChunkPos chunkpos = var0.getChunkPos();
+    public static int loadedChunksAround(Entity target, int var1) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (target != null && client.world != null) {
+            ChunkPos chunkPos = target.getChunkPos();
             int i = 0;
 
             for (int j = -var1; j <= var1; j++) {
                 for (int k = -var1; k <= var1; k++) {
-                    if (minecraftclient.world.getChunkManager().getChunk(chunkpos.x + j, chunkpos.z + k, ChunkStatus.FULL, false)
+                    if (client.world.getChunkManager().getChunk(chunkPos.x + j, chunkPos.z + k, ChunkStatus.FULL, false)
                         != null) {
                         i++;
                     }
@@ -104,11 +104,11 @@ public final class BlockBreaker {
         return i * i;
     }
 
-    public static boolean isTerrainLoaded(Entity var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (var0 != null && minecraftclient.world != null) {
-            ChunkPos chunkpos = var0.getChunkPos();
-            return minecraftclient.world.getChunkManager().getChunk(chunkpos.x, chunkpos.z, ChunkStatus.FULL, false) != null;
+    public static boolean isTerrainLoaded(Entity target) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (target != null && client.world != null) {
+            ChunkPos chunkPos = target.getChunkPos();
+            return client.world.getChunkManager().getChunk(chunkPos.x, chunkPos.z, ChunkStatus.FULL, false) != null;
         } else {
             return false;
         }

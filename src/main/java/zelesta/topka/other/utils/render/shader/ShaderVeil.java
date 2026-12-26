@@ -1,9 +1,9 @@
 package zelesta.topka.other.utils.render.shader;
 
 import com.mojang.blaze3d.shaders.ShaderType;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -17,7 +17,6 @@ import net.minecraft.resource.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public final class ShaderVeil {
-    private static final byte[] FIELDS = "Nightix//shader-veil//2026".getBytes(StandardCharsets.UTF_8);
     private static final String CLIENT = "client";
     private static final String SHADERS_INCLUDE = "shaders/include/";
     private static final Pattern PATTERN = Pattern.compile("[^\\x00-\\x7F]");
@@ -25,38 +24,41 @@ public final class ShaderVeil {
     private ShaderVeil() {
     }
 
-    public static String getSource(Identifier var0, ShaderType var1) {
-        if (var0 != null && "client".equals(var0.getNamespace())) {
-            String s = var1 == ShaderType.VERTEX ? "vsh" : "fsh";
-            String s1 = var0.getPath() + "|" + s;
-            String s2 = EmbeddedShaders.SOURCES.get(s1);
-            if (s2 == null) {
+    public static String getSource(Identifier id, ShaderType shaderType) {
+        if (id != null && "client".equals(id.getNamespace())) {
+            String s = shaderType == ShaderType.VERTEX ? "vsh" : "fsh";
+            String path = id.getPath() + "." + s;
+            if (!EmbeddedShaders.PATHS.contains(path)) {
                 return null;
             } else {
-                String s3 = priv_qsy(s2);
-                Identifier identifier = Identifier.of(var0.getNamespace(), "shaders/" + var0.getPath() + "." + s);
-                String s4 = priv_rsy(s3, identifier, new HashSet<>());
-                return PATTERN.matcher(priv_dsy(s4)).replaceAll("");
+                String bundledShader = readBundledShader(path);
+                if (bundledShader == null) {
+                    return null;
+                }
+
+                Identifier includePath = Identifier.of(id.getNamespace(), "shaders/" + id.getPath() + "." + s);
+                String includes = resolveIncludes(bundledShader, includePath, new HashSet<>());
+                return PATTERN.matcher(stripVersion(includes)).replaceAll("");
             }
         } else {
             return null;
         }
     }
 
-    private static String priv_rsy(String var0, Identifier var1, Set<String> var2) {
-        StringBuilder stringbuilder = new StringBuilder(var0.length() + 256);
+    private static String resolveIncludes(String resource, Identifier includePath, Set<String> set) {
+        StringBuilder builder = new StringBuilder(resource.length() + 256);
 
-        for (String s : var0.split("\n", -1)) {
+        for (String s : resource.split("\n", -1)) {
             String s1 = s.trim();
             if (s1.startsWith("#moj_import")) {
-                Identifier identifier = priv_zsy(s1, var1);
-                if (identifier != null) {
-                    if (var2.add(identifier.toString())) {
-                        String s2 = priv_ssy(identifier);
-                        if (s2 != null) {
-                            stringbuilder.append(priv_rsy(s2, identifier, var2));
-                            if (stringbuilder.length() > 0 && stringbuilder.charAt(stringbuilder.length() - 1) != '\n') {
-                                stringbuilder.append('\n');
+                Identifier includePath2 = parseIncludePath(s1, includePath);
+                if (includePath2 != null) {
+                    if (set.add(includePath2.toString())) {
+                        String resource2 = readResource(includePath2);
+                        if (resource2 != null) {
+                            builder.append(resolveIncludes(resource2, includePath2, set));
+                            if (builder.length() > 0 && builder.charAt(builder.length() - 1) != '\n') {
+                                builder.append('\n');
                             }
                         }
                     }
@@ -64,67 +66,67 @@ public final class ShaderVeil {
                 }
             }
 
-            stringbuilder.append(s).append('\n');
+            builder.append(s).append('\n');
         }
 
-        return stringbuilder.toString();
+        return builder.toString();
     }
 
-    private static String priv_ssy(Identifier var0) {
+    private static String readResource(Identifier includePath) {
         try {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (minecraftclient == null) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client == null) {
                 return null;
             } else {
-                ResourceManager resourcemanager = minecraftclient.getResourceManager();
-                if (resourcemanager == null) {
+                ResourceManager resourceManager = client.getResourceManager();
+                if (resourceManager == null) {
                     return null;
                 } else {
-                    Optional optional = resourcemanager.getResource(var0);
-                    if (optional.isEmpty()) {
+                    Optional resource = resourceManager.getResource(includePath);
+                    if (resource.isEmpty()) {
                         return null;
                     } else {
                         String s;
-                        try (InputStream inputstream = ((Resource)optional.get()).getInputStream()) {
-                            s = new String(inputstream.readAllBytes(), StandardCharsets.UTF_8);
+                        try (InputStream inputStream = ((Resource)resource.get()).getInputStream()) {
+                            s = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
                         }
 
                         return s;
                     }
                 }
             }
-        } catch (Exception var10) {
+        } catch (Exception exception) {
             return null;
         }
     }
 
-    private static Identifier priv_zsy(String var0, Identifier var1) {
-        int i = var0.indexOf(60);
-        int j = var0.indexOf(62);
-        if (i >= 0 && j > i) {
-            String s3 = var0.substring(i + 1, j).trim();
-            Identifier identifier = Identifier.of(s3);
-            return Identifier.of(identifier.getNamespace(), "shaders/include/" + identifier.getPath());
+    private static Identifier parseIncludePath(String text, Identifier includePath) {
+        int index = text.indexOf(60);
+        int index2 = text.indexOf(62);
+        if (index >= 0 && index2 > index) {
+            String s3 = text.substring(index + 1, index2).trim();
+            Identifier id = Identifier.of(s3);
+            return Identifier.of(id.getNamespace(), "shaders/include/" + id.getPath());
         } else {
-            int k = var0.indexOf(34);
-            int l = var0.lastIndexOf(34);
-            if (k >= 0 && l > k) {
-                String s = var0.substring(k + 1, l).trim();
-                String s1 = var1.getPath();
-                int i1 = s1.lastIndexOf(47);
-                String s2 = i1 >= 0 ? s1.substring(0, i1 + 1) : "";
-                return Identifier.of(var1.getNamespace(), s2 + s);
+            int index3 = text.indexOf(34);
+            int index4 = text.lastIndexOf(34);
+            if (index3 >= 0 && index4 > index3) {
+                String s = text.substring(index3 + 1, index4).trim();
+                String path = includePath.getPath();
+                int index5 = path.lastIndexOf(47);
+                String s2 = index5 >= 0 ? path.substring(0, index5 + 1) : "";
+                return Identifier.of(includePath.getNamespace(), s2 + s);
             } else {
                 return null;
             }
         }
     }
 
-    private static String priv_dsy(String var0) {
-        StringBuilder stringbuilder = new StringBuilder(var0.length());
+    private static String stripVersion(String includes) {
+        StringBuilder builder = new StringBuilder(includes.length());
         boolean flag = false;
 
-        for (String s : var0.split("\n", -1)) {
+        for (String s : includes.split("\n", -1)) {
             if (s.trim().startsWith("#version")) {
                 if (flag) {
                     continue;
@@ -133,20 +135,17 @@ public final class ShaderVeil {
                 flag = true;
             }
 
-            stringbuilder.append(s).append('\n');
+            builder.append(s).append('\n');
         }
 
-        return stringbuilder.toString();
+        return builder.toString();
     }
 
-    private static String priv_qsy(String var0) {
-        byte[] abyte = Base64.getDecoder().decode(var0);
-        byte[] abyte1 = new byte[abyte.length];
-
-        for (int i = 0; i < abyte.length; i++) {
-            abyte1[i] = (byte)(abyte[i] ^ FIELDS[i % FIELDS.length]);
+    private static String readBundledShader(String path) {
+        try (InputStream resourceAsStream = ShaderVeil.class.getResourceAsStream("/assets/client/shaders/" + path)) {
+            return resourceAsStream == null ? null : new String(resourceAsStream.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            return null;
         }
-
-        return new String(abyte1, StandardCharsets.UTF_8);
     }
 }

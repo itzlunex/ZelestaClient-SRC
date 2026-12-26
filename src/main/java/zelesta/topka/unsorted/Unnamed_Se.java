@@ -23,104 +23,104 @@ public final class Unnamed_Se {
     private Unnamed_Se() {
     }
 
-    private static boolean priv_bax(Style var0) {
-        return var0.isStrikethrough() || var0.isUnderlined() || var0.isObfuscated();
+    private static boolean hasDecoration(Style style) {
+        return style.isStrikethrough() || style.isUnderlined() || style.isObfuscated();
     }
 
-    private static List<Unnamed_Se.Data_ac> priv_aax(MsdfFont var0, Text var1) {
-        ArrayList arraylist = new ArrayList();
-        var1.asOrderedText().accept((var2x, var3, var4) -> {
+    private static List<Unnamed_Se.Data_ac> splitRuns(MsdfFont semibold, Text name) {
+        ArrayList list = new ArrayList();
+        name.asOrderedText().accept((var2x, style, var4) -> {
             if (var4 != 8205 && var4 != 65038 && var4 != 65039) {
-                boolean flag = priv_bax(var3) || !var3.getFont().equals(StyleSpriteSource.DEFAULT) || !var0.has(var4);
-                Unnamed_Se.Data_ac unnamed_se$data_ac = arraylist.isEmpty() ? null : (Unnamed_Se.Data_ac)arraylist.get(arraylist.size() - 1);
-                if (unnamed_se$data_ac == null || unnamed_se$data_ac.vanilla() != flag || !unnamed_se$data_ac.style().equals(var3)) {
-                    unnamed_se$data_ac = new Unnamed_Se.Data_ac(new StringBuilder(), var3, flag);
-                    arraylist.add(unnamed_se$data_ac);
+                boolean vanilla = hasDecoration(style) || !style.getFont().equals(StyleSpriteSource.DEFAULT) || !semibold.has(var4);
+                Unnamed_Se.Data_ac data = list.isEmpty() ? null : (Unnamed_Se.Data_ac)list.get(list.size() - 1);
+                if (data == null || data.vanilla() != vanilla || !data.style().equals(style)) {
+                    data = new Unnamed_Se.Data_ac(new StringBuilder(), style, vanilla);
+                    list.add(data);
                 }
 
-                unnamed_se$data_ac.text().appendCodePoint(var4);
+                data.text().appendCodePoint(var4);
                 return true;
             } else {
                 return true;
             }
         });
-        return arraylist;
+        return list;
     }
 
-    private static void priv_tax(List<Unnamed_Se.Data_ac> var0, boolean var1) {
+    private static void trimRuns(List<Unnamed_Se.Data_ac> list, boolean var1) {
         if (var1) {
-            for (Unnamed_Se.Data_ac unnamed_se$data_ac : var0) {
-                StringBuilder stringbuilder = unnamed_se$data_ac.text();
+            for (Unnamed_Se.Data_ac data : list) {
+                StringBuilder builder = data.text();
 
-                while (!priv_bax(unnamed_se$data_ac.style()) && !stringbuilder.isEmpty() && Character.isWhitespace(stringbuilder.charAt(0))) {
-                    stringbuilder.deleteCharAt(0);
+                while (!hasDecoration(data.style()) && !builder.isEmpty() && Character.isWhitespace(builder.charAt(0))) {
+                    builder.deleteCharAt(0);
                 }
 
-                if (!stringbuilder.isEmpty()) {
+                if (!builder.isEmpty()) {
                     break;
                 }
             }
         }
 
-        for (int i = var0.size() - 1; i >= 0; i--) {
-            Unnamed_Se.Data_ac unnamed_se$data_ac1 = var0.get(i);
-            StringBuilder stringbuilder1 = unnamed_se$data_ac1.text();
+        for (int i = list.size() - 1; i >= 0; i--) {
+            Unnamed_Se.Data_ac data = list.get(i);
+            StringBuilder builder = data.text();
 
             while (
-                !priv_bax(unnamed_se$data_ac1.style())
-                    && !stringbuilder1.isEmpty()
-                    && Character.isWhitespace(stringbuilder1.charAt(stringbuilder1.length() - 1))
+                !hasDecoration(data.style())
+                    && !builder.isEmpty()
+                    && Character.isWhitespace(builder.charAt(builder.length() - 1))
             ) {
-                stringbuilder1.setLength(stringbuilder1.length() - 1);
+                builder.setLength(builder.length() - 1);
             }
 
-            if (!stringbuilder1.isEmpty()) {
+            if (!builder.isEmpty()) {
                 break;
             }
         }
     }
 
     public static float draw(
-        DrawContext var0,
-        MsdfFont var1,
-        Text var2,
+        DrawContext penalizedPathLength,
+        MsdfFont semibold,
+        Text displayName,
         float var3,
         float var4,
-        float var5,
-        int var6,
-        float var7,
-        IntUnaryOperator var8,
+        float size,
+        int getName,
+        float alpha,
+        IntUnaryOperator intUnaryOperator,
         boolean var9,
-        Unnamed_Se.Callback_bc var10
+        Unnamed_Se.Callback_bc callback
     ) {
-        List<Unnamed_Se.Data_ac> list = priv_aax(var1, var2);
-        priv_tax(list, var9);
-        TextRenderer textrenderer = MinecraftClient.getInstance().textRenderer;
-        float f = var1.capHeight(var5) / 7.0F;
+        List<Unnamed_Se.Data_ac> list = splitRuns(semibold, displayName);
+        trimRuns(list, var9);
+        TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
+        float f = semibold.capHeight(size) / 7.0F;
         float f1 = var3;
 
-        for (Unnamed_Se.Data_ac unnamed_se$data_ac : list) {
-            String s = unnamed_se$data_ac.text().toString();
-            if (!s.isEmpty()) {
-                TextColor textcolor = unnamed_se$data_ac.style().getColor();
-                int i = textcolor == null ? var6 : var8.applyAsInt(0xFF000000 | textcolor.getRgb());
-                if (unnamed_se$data_ac.vanilla()) {
-                    MutableText mutabletext = Text.literal(s).setStyle(unnamed_se$data_ac.style().withColor(i & 16777215));
-                    if (var0 != null) {
-                        var0.getMatrices().pushMatrix();
-                        var0.getMatrices().translate(f1, var4 - 7.0F * f);
-                        var0.getMatrices().scale(f, f);
-                        var0.drawText(textrenderer, mutabletext, 0, 0, HudColors.fade(i, var7), false);
-                        var0.getMatrices().popMatrix();
+        for (Unnamed_Se.Data_ac data : list) {
+            String word = data.text().toString();
+            if (!word.isEmpty()) {
+                TextColor color = data.style().getColor();
+                int color2 = color == null ? getName : intUnaryOperator.applyAsInt(0xFF000000 | color.getRgb());
+                if (data.vanilla()) {
+                    MutableText text = Text.literal(word).setStyle(data.style().withColor(color2 & 16777215));
+                    if (penalizedPathLength != null) {
+                        penalizedPathLength.getMatrices().pushMatrix();
+                        penalizedPathLength.getMatrices().translate(f1, var4 - 7.0F * f);
+                        penalizedPathLength.getMatrices().scale(f, f);
+                        penalizedPathLength.drawText(textRenderer, text, 0, 0, HudColors.fade(color2, alpha), false);
+                        penalizedPathLength.getMatrices().popMatrix();
                     }
 
-                    f1 += (float)textrenderer.getWidth(mutabletext) * f;
+                    f1 += (float)textRenderer.getWidth(text) * f;
                 } else {
-                    if (var0 != null) {
-                        var10.paint(s, f1, i);
+                    if (penalizedPathLength != null) {
+                        callback.paint(word, f1, color2);
                     }
 
-                    f1 += var1.getWidth(s, var5);
+                    f1 += semibold.getWidth(word, size);
                 }
             }
         }
@@ -131,7 +131,7 @@ public final class Unnamed_Se {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Callback_bc {
-        void paint(String var1, float var2, int var3);
+        void paint(String text, float var2, int color);
     }
 
     @Environment(EnvType.CLIENT)

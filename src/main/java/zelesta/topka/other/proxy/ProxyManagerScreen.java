@@ -35,511 +35,511 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class ProxyManagerScreen extends Screen implements IMinecraft {
-    private static final float FLOAT_VALUE = 320.0F;
-    private static final float FLOAT_VALUE_2 = 18.0F;
-    private static final float FLOAT_VALUE_3 = 30.0F;
-    private static final float FLOAT_VALUE_4 = 3.0F;
-    private static final float FLOAT_VALUE_5 = 170.0F;
-    private static final float FLOAT_VALUE_6 = 3.5F;
-    private static final float FLOAT_VALUE_7 = 15.0F;
-    private static final float FLOAT_VALUE_8 = 2.5F;
-    private static final float FLOAT_VALUE_9 = 14.0F;
-    private static final float FLOAT_VALUE_10 = 2.0F;
-    private static final float FLOAT_VALUE_11 = 14.0F;
-    private static final float FLOAT_VALUE_12 = 26.0F;
-    private static final float FLOAT_VALUE_13 = 13.0F;
-    private static final float FLOAT_VALUE_14 = 6.5F;
-    private static final float FLOAT_VALUE_15 = 5.5F;
-    private static final float FLOAT_VALUE_16 = 260.0F;
-    private static final float FLOAT_VALUE_17 = 150.0F;
-    private static final float FLOAT_VALUE_18 = 74.0F;
-    private static final int INT_VALUE = 1700;
-    private static final int INT_VALUE_2 = 10000;
-    private static final int INT_VALUE_3 = ColorUtil.getColor(13, 13, 14, 1.0F);
-    private static final int INT_VALUE_4 = ColorUtil.getColor(26, 26, 27, 1.0F);
-    private static final int INT_VALUE_5 = ColorUtil.getColor(19, 19, 20, 1.0F);
-    private static final int INT_VALUE_6 = ColorUtil.getColor(42, 42, 44, 1.0F);
-    private static final int INT_VALUE_7 = ColorUtil.getColor(74, 74, 78, 1.0F);
-    private static final int INT_VALUE_8 = ColorUtil.getColor(221, 221, 221, 1.0F);
-    private static final int INT_VALUE_9 = ColorUtil.getColor(138, 138, 144, 1.0F);
-    private static final int INT_VALUE_10 = ColorUtil.getColor(92, 92, 98, 1.0F);
-    private static final int INT_VALUE_11 = ColorUtil.getColor(61, 220, 132, 1.0F);
-    private static final int INT_VALUE_12 = ColorUtil.getColor(255, 92, 92, 1.0F);
-    private static final int INT_VALUE_13 = ColorUtil.getColor(255, 200, 87, 1.0F);
-    private static final int INT_VALUE_14 = ColorUtil.getColor(233, 233, 236, 1.0F);
-    private static final int INT_VALUE_15 = ColorUtil.getColor(255, 255, 255, 1.0F);
-    private static final int INT_VALUE_16 = ColorUtil.getColor(17, 17, 17, 1.0F);
-    private final Screen screen;
-    private final Map<String, DecelerateAnimation> map = new HashMap<>();
-    private final List<ProxyManagerScreen.Data_ei> list = new ArrayList<>();
-    private final EasedAnimation easedAnimation = new EasedAnimation();
+    private static final float FLOAT_VALUE_47 = 320.0F;
+    private static final float FLOAT_VALUE_48 = 18.0F;
+    private static final float FLOAT_VALUE_49 = 30.0F;
+    private static final float FLOAT_VALUE_50 = 3.0F;
+    private static final float FLOAT_VALUE_51 = 170.0F;
+    private static final float FLOAT_VALUE_52 = 3.5F;
+    private static final float FLOAT_VALUE_53 = 15.0F;
+    private static final float FLOAT_VALUE_54 = 2.5F;
+    private static final float FLOAT_VALUE_55 = 14.0F;
+    private static final float FLOAT_VALUE_56 = 2.0F;
+    private static final float FLOAT_VALUE_57 = 14.0F;
+    private static final float FLOAT_VALUE_58 = 26.0F;
+    private static final float FLOAT_VALUE_59 = 13.0F;
+    private static final float FLOAT_VALUE_60 = 6.5F;
+    private static final float FLOAT_VALUE_61 = 5.5F;
+    private static final float FLOAT_VALUE_62 = 260.0F;
+    private static final float FLOAT_VALUE_63 = 150.0F;
+    private static final float FLOAT_VALUE_64 = 74.0F;
+    private static final int INT_VALUE_16 = 1700;
+    private static final int INT_VALUE_17 = 10000;
+    private static final int COLOR = ColorUtil.getColor(13, 13, 14, 1.0F);
+    private static final int COLOR_2 = ColorUtil.getColor(26, 26, 27, 1.0F);
+    private static final int COLOR_3 = ColorUtil.getColor(19, 19, 20, 1.0F);
+    private static final int COLOR_4 = ColorUtil.getColor(42, 42, 44, 1.0F);
+    private static final int COLOR_5 = ColorUtil.getColor(74, 74, 78, 1.0F);
+    private static final int COLOR_6 = ColorUtil.getColor(221, 221, 221, 1.0F);
+    private static final int COLOR_7 = ColorUtil.getColor(138, 138, 144, 1.0F);
+    private static final int COLOR_8 = ColorUtil.getColor(92, 92, 98, 1.0F);
+    private static final int COLOR_9 = ColorUtil.getColor(61, 220, 132, 1.0F);
+    private static final int COLOR_10 = ColorUtil.getColor(255, 92, 92, 1.0F);
+    private static final int COLOR_11 = ColorUtil.getColor(255, 200, 87, 1.0F);
+    private static final int FROM = ColorUtil.getColor(233, 233, 236, 1.0F);
+    private static final int TO = ColorUtil.getColor(255, 255, 255, 1.0F);
+    private static final int COLOR_12 = ColorUtil.getColor(17, 17, 17, 1.0F);
+    private final Screen screen3;
+    private final Map<String, DecelerateAnimation> map7 = new HashMap<>();
+    private final List<ProxyManagerScreen.Data_ei> list3 = new ArrayList<>();
+    private final EasedAnimation easedAnimation3 = new EasedAnimation();
     private final Random random = new Random();
     private String text = "";
-    private boolean flag;
-    private boolean flag2;
-    private String text2 = "";
-    private int intValue;
-    private float floatValue;
-    private float floatValue2;
-    private int intValue2;
-    private float floatValue3;
-    private float floatValue4;
-    private float floatValue5;
+    private boolean isHovered2;
+    private boolean flag10;
     private String text3 = "";
-    private long longValue;
-    private boolean flag3;
-    private boolean flag4;
-    private long longValue2;
-    private ProxyManagerScreen.Inner_eq[] innerEqs;
-    private float floatValue6 = -1.0F;
-    private float floatValue7;
-    private float floatValue8;
-    private float floatValue9;
-    private float floatValue10 = 1.0F;
-    private float floatValue11;
-    private float floatValue12;
-    private float floatValue13;
-    private float floatValue14;
-    private float floatValue15;
-    private float floatValue16;
-    private float floatValue17;
-    private float floatValue18;
-    private float floatValue19;
-    private float floatValue20;
-    private float floatValue21;
-    private float floatValue22;
-    private float floatValue23;
-    private float floatValue24;
-    private float floatValue25;
-    private float floatValue26;
-    private float floatValue27;
-    private float floatValue28;
-    private float floatValue29;
+    private int length;
+    private float floatValue33;
+    private float floatValue34;
+    private int intValue4;
+    private float floatValue39;
+    private float floatValue41;
+    private float floatValue42;
     private String text4 = "";
+    private long lastTime5;
+    private boolean isTesting;
+    private boolean flag11;
+    private long lastTime6;
+    private ProxyManagerScreen.Inner_eq[] innerEqs;
+    private float halfFramebufferWidth = -1.0F;
+    private float halfFramebufferHeight;
+    private float floatValue43;
+    private float floatValue44;
+    private float floatValue45 = 1.0F;
+    private float floatValue46;
+    private float floatValue47;
+    private float floatValue48;
+    private float floatValue49;
+    private float floatValue50;
+    private float floatValue51;
+    private float floatValue52;
+    private float floatValue53;
+    private float floatValue54;
+    private float floatValue55;
+    private float floatValue56;
+    private float floatValue57;
+    private float floatValue58;
+    private float floatValue59;
+    private float floatValue60;
+    private float floatValue61;
+    private float floatValue62;
+    private float floatValue63;
+    private float floatValue64;
     private String text5 = "";
-    private long longValue3;
+    private String text6 = "";
+    private long lastTime7;
 
-    public ProxyManagerScreen(Screen var1) {
+    public ProxyManagerScreen(Screen screen) {
         super(Text.literal("Proxy manager"));
-        this.screen = var1;
+        this.screen3 = screen;
     }
 
-    private void priv_dpu(float var1, float var2, float var3) {
-        Unnamed_Ddm.Inner_fn.rect(0.0F, 0.0F, var1, var2, ColorUtil.replAlpha(INT_VALUE_3, 0.97F * var3));
-        Unnamed_Ddm.Inner_fn.glow(var1 / 2.0F - 150.0F, -25.0F, 300.0F, 40.0F, ColorUtil.getColor(255, 0.05F * var3), 20.0F, 45.0F, 1.0F);
-        if (this.innerEqs == null || Math.abs(this.floatValue6 - var1) > 40.0F || Math.abs(this.floatValue7 - var2) > 40.0F) {
-            this.priv_qpu(var1, var2);
+    private void drawBackground(float halfFramebufferWidth, float halfFramebufferHeight, float alpha) {
+        Unnamed_Ddm.Inner_fn.rect(0.0F, 0.0F, halfFramebufferWidth, halfFramebufferHeight, ColorUtil.replAlpha(COLOR, 0.97F * alpha));
+        Unnamed_Ddm.Inner_fn.glow(halfFramebufferWidth / 2.0F - 150.0F, -25.0F, 300.0F, 40.0F, ColorUtil.getColor(255, 0.05F * alpha), 20.0F, 45.0F, 1.0F);
+        if (this.innerEqs == null || Math.abs(this.halfFramebufferWidth - halfFramebufferWidth) > 40.0F || Math.abs(this.halfFramebufferHeight - halfFramebufferHeight) > 40.0F) {
+            this.createParticles(halfFramebufferWidth, halfFramebufferHeight);
         }
 
-        float f = (this.floatValue11 / var1 - 0.5F) * 2.0F;
-        float f1 = (this.floatValue12 / var2 - 0.5F) * 2.0F;
-        this.floatValue8 = this.floatValue8 + (f - this.floatValue8) * 0.06F;
-        this.floatValue9 = this.floatValue9 + (f1 - this.floatValue9) * 0.06F;
+        float f = (this.floatValue46 / halfFramebufferWidth - 0.5F) * 2.0F;
+        float f1 = (this.floatValue47 / halfFramebufferHeight - 0.5F) * 2.0F;
+        this.floatValue43 = this.floatValue43 + (f - this.floatValue43) * 0.06F;
+        this.floatValue44 = this.floatValue44 + (f1 - this.floatValue44) * 0.06F;
 
-        for (ProxyManagerScreen.Inner_eq proxymanagerscreen$inner_eq : this.innerEqs) {
-            proxymanagerscreen$inner_eq.floatValue2 = proxymanagerscreen$inner_eq.floatValue2 + proxymanagerscreen$inner_eq.floatValue5;
-            proxymanagerscreen$inner_eq.floatValue = (float)(
-                (double)proxymanagerscreen$inner_eq.floatValue + Math.sin((double)(proxymanagerscreen$inner_eq.floatValue2 / 20.0F)) * 0.1F
+        for (ProxyManagerScreen.Inner_eq innerEq : this.innerEqs) {
+            innerEq.floatValue2 = innerEq.floatValue2 + innerEq.floatValue5;
+            innerEq.floatValue = (float)(
+                (double)innerEq.floatValue + Math.sin((double)(innerEq.floatValue2 / 20.0F)) * 0.1F
             );
-            float f2 = priv_tpv(proxymanagerscreen$inner_eq.floatValue - this.floatValue8 * proxymanagerscreen$inner_eq.floatValue3 * 30.0F, var1);
-            float f3 = priv_tpv(proxymanagerscreen$inner_eq.floatValue2 - this.floatValue9 * proxymanagerscreen$inner_eq.floatValue3 * 30.0F, var2);
+            float x = wrapCoordinate(innerEq.floatValue - this.floatValue43 * innerEq.floatValue3 * 30.0F, halfFramebufferWidth);
+            float y = wrapCoordinate(innerEq.floatValue2 - this.floatValue44 * innerEq.floatValue3 * 30.0F, halfFramebufferHeight);
             Unnamed_Ddm.Inner_fn.rect(
-                f2,
-                f3,
-                proxymanagerscreen$inner_eq.floatValue4,
-                proxymanagerscreen$inner_eq.floatValue4,
-                ColorUtil.getColor(255, proxymanagerscreen$inner_eq.floatValue6 * var3),
-                proxymanagerscreen$inner_eq.floatValue4 / 2.0F
+                x,
+                y,
+                innerEq.floatValue4,
+                innerEq.floatValue4,
+                ColorUtil.getColor(255, innerEq.floatValue6 * alpha),
+                innerEq.floatValue4 / 2.0F
             );
         }
     }
 
-    private void priv_epu(Font var1, String var2, float var3, float var4, float var5, boolean var6, boolean var7) {
-        boolean flagx = !var6 && MathHelper2.isHovered(this.floatValue11, this.floatValue12, var3, var4, this.floatValue23, 15.0F);
-        float f = this.priv_fpu("tool:" + var2, flagx);
-        Unnamed_Ddm.Inner_fn.rect(var3, var4, this.floatValue23, 15.0F, ColorUtil.replAlpha(ColorUtil.getColor(38, 38, 39, 1.0F), var5), 3.5F);
+    private void drawButton(Font font, String text, float x, float y, float alpha, boolean isTesting, boolean var7) {
+        boolean flagx = !isTesting && MathHelper2.isHovered(this.floatValue46, this.floatValue47, x, y, this.floatValue58, 15.0F);
+        float f = this.hoverProgress("tool:" + text, flagx);
+        Unnamed_Ddm.Inner_fn.rect(x, y, this.floatValue58, 15.0F, ColorUtil.replAlpha(ColorUtil.getColor(38, 38, 39, 1.0F), alpha), 3.5F);
         Unnamed_Ddm.Inner_fn.rect(
-            var3, var4, this.floatValue23, 15.0F, var7 ? ColorUtil.getColor(58, 32, 34, var5 * f) : ColorUtil.getColor(50, 50, 52, var5 * f), 3.5F
+            x, y, this.floatValue58, 15.0F, var7 ? ColorUtil.getColor(58, 32, 34, alpha * f) : ColorUtil.getColor(50, 50, 52, alpha * f), 3.5F
         );
-        int i = var7
+        int color = var7
             ? (
                 f > 0.5F
-                    ? ColorUtil.replAlpha(ColorUtil.getColor(255, 144, 144, 1.0F), var5)
-                    : ColorUtil.replAlpha(ColorUtil.getColor(255, 176, 176, 1.0F), var5)
+                    ? ColorUtil.replAlpha(ColorUtil.getColor(255, 144, 144, 1.0F), alpha)
+                    : ColorUtil.replAlpha(ColorUtil.getColor(255, 176, 176, 1.0F), alpha)
             )
-            : ColorUtil.replAlpha(INT_VALUE_8, var5 * (var6 ? 0.4F : 1.0F));
-        var1.drawCentered(var2, var3 + this.floatValue23 / 2.0F, var4 + (15.0F - var1.getHeight(5.5F)) / 2.0F, 5.5F, i);
+            : ColorUtil.replAlpha(COLOR_6, alpha * (isTesting ? 0.4F : 1.0F));
+        font.drawCentered(text, x + this.floatValue58 / 2.0F, y + (15.0F - font.getHeight(5.5F)) / 2.0F, 5.5F, color);
     }
 
-    private ProxyManager priv_kpu() {
+    private ProxyManager manager() {
         return Client.get().proxyManager();
     }
 
-    private void priv_upu(float var1, float var2, float var3) {
+    private void drawBulkModal(float halfFramebufferWidth, float halfFramebufferHeight, float alpha) {
         Font font = FontRegistry.sf_medium;
-        Font font1 = FontRegistry.sf_regular;
-        Unnamed_Ddm.Inner_fn.rect(0.0F, 0.0F, var1, var2, ColorUtil.getColor(6, 6, 7, 0.72F * var3));
-        this.floatValue28 = var1 / 2.0F - 130.0F;
-        this.floatValue29 = var2 / 2.0F - 75.0F + (1.0F - this.priv_gpu().getOutput()) * 5.0F;
-        float f = this.floatValue28;
-        float f1 = this.floatValue29;
-        Unnamed_Ddm.Inner_fn.rect(f, f1, 260.0F, 150.0F, ColorUtil.replAlpha(INT_VALUE_4, var3), 6.5F);
-        Unnamed_Ddm.Inner_fn.outline(f, f1, 260.0F, 150.0F, 0.5F, ColorUtil.replAlpha(INT_VALUE_6, var3), 6.5F);
-        font.draw("Bulk add", f + 8.0F, f1 + 6.5F, 7.5F, ColorUtil.getColor(255, 0.92F * var3));
-        font1.drawWrappedText(
+        Font font2 = FontRegistry.sf_regular;
+        Unnamed_Ddm.Inner_fn.rect(0.0F, 0.0F, halfFramebufferWidth, halfFramebufferHeight, ColorUtil.getColor(6, 6, 7, 0.72F * alpha));
+        this.floatValue63 = halfFramebufferWidth / 2.0F - 130.0F;
+        this.floatValue64 = halfFramebufferHeight / 2.0F - 75.0F + (1.0F - this.modalAnimation().getOutput()) * 5.0F;
+        float x = this.floatValue63;
+        float y = this.floatValue64;
+        Unnamed_Ddm.Inner_fn.rect(x, y, 260.0F, 150.0F, ColorUtil.replAlpha(COLOR_2, alpha), 6.5F);
+        Unnamed_Ddm.Inner_fn.outline(x, y, 260.0F, 150.0F, 0.5F, ColorUtil.replAlpha(COLOR_4, alpha), 6.5F);
+        font.draw("Bulk add", x + 8.0F, y + 6.5F, 7.5F, ColorUtil.getColor(255, 0.92F * alpha));
+        font2.drawWrappedText(
             "One per line. Formats: host:port • user:pass@host:port • socks5://user:pass@host:port • host:port:user:pass",
-            f + 8.0F,
-            f1 + 17.0F,
+            x + 8.0F,
+            y + 17.0F,
             244.0F,
-            ColorUtil.replAlpha(INT_VALUE_9, var3),
+            ColorUtil.replAlpha(COLOR_7, alpha),
             5.5F
         );
-        float f2 = f + 8.0F;
-        float f3 = f1 + 36.0F;
-        float f4 = 244.0F;
-        Unnamed_Ddm.Inner_fn.rect(f2, f3, f4, 74.0F, ColorUtil.replAlpha(INT_VALUE_5, var3), 4.5F);
-        Unnamed_Ddm.Inner_fn.outline(f2, f3, f4, 74.0F, 0.5F, ColorUtil.overCol(INT_VALUE_6, INT_VALUE_7, 1.0F), 4.5F);
-        String[] astring = this.text2.isEmpty() ? new String[]{""} : this.text2.split("\n", -1);
-        float f5 = font1.getHeight(5.5F) + 1.5F;
+        float x2 = x + 8.0F;
+        float y2 = y + 36.0F;
+        float w = 244.0F;
+        Unnamed_Ddm.Inner_fn.rect(x2, y2, w, 74.0F, ColorUtil.replAlpha(COLOR_3, alpha), 4.5F);
+        Unnamed_Ddm.Inner_fn.outline(x2, y2, w, 74.0F, 0.5F, ColorUtil.overCol(COLOR_4, COLOR_5, 1.0F), 4.5F);
+        String[] astring = this.text3.isEmpty() ? new String[]{""} : this.text3.split("\n", -1);
+        float f5 = font2.getHeight(5.5F) + 1.5F;
         int i = Math.max(1, (int)(68.0F / f5));
-        this.intValue2 = Math.max(0, astring.length - i);
-        this.floatValue2 = MathHelper2.clamp(this.floatValue2, 0.0F, (float)this.intValue2);
-        if (this.text2.length() != this.intValue) {
-            this.intValue = this.text2.length();
-            this.floatValue2 = (float)this.intValue2;
+        this.intValue4 = Math.max(0, astring.length - i);
+        this.floatValue34 = MathHelper2.clamp(this.floatValue34, 0.0F, (float)this.intValue4);
+        if (this.text3.length() != this.length) {
+            this.length = this.text3.length();
+            this.floatValue34 = (float)this.intValue4;
         }
 
-        RenderStateGuard.enable(f2, f3, f4, 74.0F, 2.0F);
-        float f6 = f3 + 3.0F - this.floatValue;
+        RenderStateGuard.enable(x2, y2, w, 74.0F, 2.0F);
+        float y3 = y2 + 3.0F - this.floatValue33;
 
-        for (String s : astring) {
-            if (!s.isEmpty()) {
-                font1.draw(s, f2 + 5.0F, f6, 5.5F, ColorUtil.getColor(255, 0.9F * var3));
+        for (String text : astring) {
+            if (!text.isEmpty()) {
+                font2.draw(text, x2 + 5.0F, y3, 5.5F, ColorUtil.getColor(255, 0.9F * alpha));
             }
 
-            f6 += f5;
+            y3 += f5;
         }
 
         if (System.currentTimeMillis() / 450L % 2L == 0L) {
-            String s1 = astring[astring.length - 1];
+            String text = astring[astring.length - 1];
             Unnamed_Ddm.Inner_fn.rect(
-                f2 + 5.0F + font1.getWidth(s1, 5.5F),
-                f3 + 3.0F + (float)(astring.length - 1) * f5 - this.floatValue,
+                x2 + 5.0F + font2.getWidth(text, 5.5F),
+                y2 + 3.0F + (float)(astring.length - 1) * f5 - this.floatValue33,
                 0.6F,
-                font1.getHeight(5.5F) - 0.5F,
-                ColorUtil.getColor(255, 0.8F * var3),
+                font2.getHeight(5.5F) - 0.5F,
+                ColorUtil.getColor(255, 0.8F * alpha),
                 0.3F
             );
         }
 
         RenderStateGuard.disable();
-        float f9 = f1 + 150.0F - 8.0F - 16.0F;
-        float f10 = f + 260.0F - 8.0F - 40.0F - 3.0F - 44.0F;
-        boolean flag1 = MathHelper2.isHovered(this.floatValue11, this.floatValue12, f10, f9, 40.0F, 16.0F);
-        float f11 = this.priv_fpu("btn:bulk-cancel", flag1);
+        float y4 = y + 150.0F - 8.0F - 16.0F;
+        float x3 = x + 260.0F - 8.0F - 40.0F - 3.0F - 44.0F;
+        boolean flag1 = MathHelper2.isHovered(this.floatValue46, this.floatValue47, x3, y4, 40.0F, 16.0F);
+        float progress = this.hoverProgress("btn:bulk-cancel", flag1);
         Unnamed_Ddm.Inner_fn.rect(
-            f10, f9, 40.0F, 16.0F, ColorUtil.overCol(ColorUtil.getColor(38, 38, 39, 1.0F), ColorUtil.getColor(50, 50, 52, 1.0F), f11), 4.0F
+            x3, y4, 40.0F, 16.0F, ColorUtil.overCol(ColorUtil.getColor(38, 38, 39, 1.0F), ColorUtil.getColor(50, 50, 52, 1.0F), progress), 4.0F
         );
-        font.drawCentered("Cancel", f10 + 20.0F, f9 + (16.0F - font.getHeight(5.5F)) / 2.0F, 5.5F, ColorUtil.replAlpha(INT_VALUE_8, var3));
-        float f7 = f + 260.0F - 8.0F - 44.0F;
-        boolean flagx = MathHelper2.isHovered(this.floatValue11, this.floatValue12, f7, f9, 44.0F, 16.0F);
-        float f8 = this.priv_fpu("btn:bulk-ok", flagx);
-        Unnamed_Ddm.Inner_fn.rect(f7, f9, 44.0F, 16.0F, ColorUtil.overCol(INT_VALUE_14, INT_VALUE_15, f8), 4.0F);
-        font.drawCentered("Add all", f7 + 22.0F, f9 + (16.0F - font.getHeight(5.5F)) / 2.0F, 5.5F, INT_VALUE_16);
+        font.drawCentered("Cancel", x3 + 20.0F, y4 + (16.0F - font.getHeight(5.5F)) / 2.0F, 5.5F, ColorUtil.replAlpha(COLOR_6, alpha));
+        float x4 = x + 260.0F - 8.0F - 44.0F;
+        boolean flagx = MathHelper2.isHovered(this.floatValue46, this.floatValue47, x4, y4, 44.0F, 16.0F);
+        float progress2 = this.hoverProgress("btn:bulk-ok", flagx);
+        Unnamed_Ddm.Inner_fn.rect(x4, y4, 44.0F, 16.0F, ColorUtil.overCol(FROM, TO, progress2), 4.0F);
+        font.drawCentered("Add all", x4 + 22.0F, y4 + (16.0F - font.getHeight(5.5F)) / 2.0F, 5.5F, COLOR_12);
     }
 
-    private static float priv_tpv(float var0, float var1) {
-        return (var0 % var1 + var1) % var1;
+    private static float wrapCoordinate(float var0, float halfFramebufferWidth) {
+        return (var0 % halfFramebufferWidth + halfFramebufferWidth) % halfFramebufferWidth;
     }
 
-    private void priv_rpu(float var1, float var2) {
+    private void drawHeader(float halfFramebufferWidth, float alpha) {
         Font font = FontRegistry.sf_bold;
-        Font font1 = FontRegistry.sf_medium;
-        font.draw("proxy", 8.0F, 6.0F, 11.0F, ColorUtil.getColor(255, 0.92F * var2));
-        font1.draw("manager", 8.0F + font.getWidth("proxy", 11.0F) + 1.0F, 6.0F, 11.0F, ColorUtil.replAlpha(INT_VALUE_9, var2));
-        font1.draw(this.text4, var1 - 8.0F - font1.getWidth(this.text4, 5.5F), 6.5F, 5.5F, ColorUtil.replAlpha(INT_VALUE_9, 0.7F * var2));
-        font.draw(this.text5, var1 - 8.0F - font.getWidth(this.text5, 13.0F), 11.5F, 13.0F, ColorUtil.getColor(255, 0.92F * var2));
+        Font font2 = FontRegistry.sf_medium;
+        font.draw("proxy", 8.0F, 6.0F, 11.0F, ColorUtil.getColor(255, 0.92F * alpha));
+        font2.draw("manager", 8.0F + font.getWidth("proxy", 11.0F) + 1.0F, 6.0F, 11.0F, ColorUtil.replAlpha(COLOR_7, alpha));
+        font2.draw(this.text5, halfFramebufferWidth - 8.0F - font2.getWidth(this.text5, 5.5F), 6.5F, 5.5F, ColorUtil.replAlpha(COLOR_7, 0.7F * alpha));
+        font.draw(this.text6, halfFramebufferWidth - 8.0F - font.getWidth(this.text6, 13.0F), 11.5F, 13.0F, ColorUtil.getColor(255, 0.92F * alpha));
     }
 
-    private void priv_ppu(String var1) {
-        this.text3 = var1;
-        this.longValue = System.currentTimeMillis();
+    private void showToast(String text) {
+        this.text4 = text;
+        this.lastTime5 = System.currentTimeMillis();
     }
 
-    private void priv_qpu(float var1, float var2) {
-        int i = Math.round(var1 * var2 / 1600.0F);
+    private void createParticles(float halfFramebufferWidth, float halfFramebufferHeight) {
+        int i = Math.round(halfFramebufferWidth * halfFramebufferHeight / 1600.0F);
         this.innerEqs = new ProxyManagerScreen.Inner_eq[Math.max(24, i)];
 
         for (int j = 0; j < this.innerEqs.length; j++) {
             float f = this.random.nextFloat();
             this.innerEqs[j] = new ProxyManagerScreen.Inner_eq(
-                this.random.nextFloat() * var1, this.random.nextFloat() * var2, f, f * 0.65F + 0.2F, f * 0.45F + 0.175F, f * 0.5F + 0.28F
+                this.random.nextFloat() * halfFramebufferWidth, this.random.nextFloat() * halfFramebufferHeight, f, f * 0.65F + 0.2F, f * 0.45F + 0.175F, f * 0.5F + 0.28F
             );
         }
 
-        this.floatValue6 = var1;
-        this.floatValue7 = var2;
+        this.halfFramebufferWidth = halfFramebufferWidth;
+        this.halfFramebufferHeight = halfFramebufferHeight;
     }
 
-    private void priv_zpu(float var1, float var2) {
+    private void drawControls(float halfFramebufferWidth, float alpha) {
         Font font = FontRegistry.sf_medium;
-        Font font1 = FontRegistry.sf_regular;
-        this.priv_ipu(font1, this.text, "host:port   •   $ = bulk", this.floatValue15, this.floatValue16, this.floatValue17, var2);
-        boolean flagx = MathHelper2.isHovered(this.floatValue11, this.floatValue12, this.floatValue18, this.floatValue19, 30.0F, 18.0F);
-        float f = this.priv_fpu("btn:add", flagx);
-        Unnamed_Ddm.Inner_fn.rect(this.floatValue18, this.floatValue19, 30.0F, 18.0F, ColorUtil.overCol(INT_VALUE_14, INT_VALUE_15, f), 4.0F);
-        font.drawCentered("Add", this.floatValue18 + 15.0F, this.floatValue19 + (18.0F - font.getHeight(6.5F)) / 2.0F, 6.5F, INT_VALUE_16);
-        Unnamed_Ddm.Inner_fn.glow(this.floatValue20, this.floatValue21, 320.0F, 170.0F, ColorUtil.getColor(0, 0.06F * var2), 6.0F, 12.0F, 1.0F);
-        Unnamed_Ddm.Inner_fn.rect(this.floatValue20, this.floatValue21, 320.0F, 170.0F, ColorUtil.replAlpha(INT_VALUE_4, var2), 6.0F);
-        Unnamed_Ddm.Inner_fn.outline(this.floatValue20, this.floatValue21, 320.0F, 170.0F, 0.5F, ColorUtil.replAlpha(INT_VALUE_6, var2), 6.0F);
-        boolean flag1 = this.priv_kpu().isTesting();
-        boolean flag2x = this.priv_kpu().proxies().isEmpty();
-        this.priv_epu(font, flag1 ? "Testing…" : "Test all", this.floatValue20 + 3.5F, this.floatValue22, var2, flag1, false);
-        this.priv_epu(font, "Remove offline", this.floatValue20 + 3.5F + this.floatValue23 + 2.5F, this.floatValue22, var2, false, true);
-        this.priv_epu(
-            font, this.flag4 ? "Sure?" : "Clear", this.floatValue20 + 3.5F + (this.floatValue23 + 2.5F) * 2.0F, this.floatValue22, var2, false, this.flag4
+        Font font2 = FontRegistry.sf_regular;
+        this.drawInput(font2, this.text, "host:port   •   $ = bulk", this.floatValue50, this.floatValue51, this.floatValue52, alpha);
+        boolean flagx = MathHelper2.isHovered(this.floatValue46, this.floatValue47, this.floatValue53, this.floatValue54, 30.0F, 18.0F);
+        float progress = this.hoverProgress("btn:add", flagx);
+        Unnamed_Ddm.Inner_fn.rect(this.floatValue53, this.floatValue54, 30.0F, 18.0F, ColorUtil.overCol(FROM, TO, progress), 4.0F);
+        font.drawCentered("Add", this.floatValue53 + 15.0F, this.floatValue54 + (18.0F - font.getHeight(6.5F)) / 2.0F, 6.5F, COLOR_12);
+        Unnamed_Ddm.Inner_fn.glow(this.floatValue55, this.floatValue56, 320.0F, 170.0F, ColorUtil.getColor(0, 0.06F * alpha), 6.0F, 12.0F, 1.0F);
+        Unnamed_Ddm.Inner_fn.rect(this.floatValue55, this.floatValue56, 320.0F, 170.0F, ColorUtil.replAlpha(COLOR_2, alpha), 6.0F);
+        Unnamed_Ddm.Inner_fn.outline(this.floatValue55, this.floatValue56, 320.0F, 170.0F, 0.5F, ColorUtil.replAlpha(COLOR_4, alpha), 6.0F);
+        boolean isTesting = this.manager().isTesting();
+        boolean isEmpty = this.manager().proxies().isEmpty();
+        this.drawButton(font, isTesting ? "Testing…" : "Test all", this.floatValue55 + 3.5F, this.floatValue57, alpha, isTesting, false);
+        this.drawButton(font, "Remove offline", this.floatValue55 + 3.5F + this.floatValue58 + 2.5F, this.floatValue57, alpha, false, true);
+        this.drawButton(
+            font, this.flag11 ? "Sure?" : "Clear", this.floatValue55 + 3.5F + (this.floatValue58 + 2.5F) * 2.0F, this.floatValue57, alpha, false, this.flag11
         );
-        this.floatValue5 = Math.max(0.0F, (float)this.priv_kpu().proxies().size() * 16.0F - this.floatValue27);
-        this.floatValue4 = MathHelper2.clamp(this.floatValue4, 0.0F, this.floatValue5);
-        RenderStateGuard.enable(this.floatValue24, this.floatValue25, this.floatValue26, this.floatValue27, 2.0F);
-        Proxy proxy = this.priv_kpu().getActive();
-        this.list.clear();
-        float f1 = this.floatValue25 - this.floatValue3;
+        this.floatValue42 = Math.max(0.0F, (float)this.manager().proxies().size() * 16.0F - this.floatValue62);
+        this.floatValue41 = MathHelper2.clamp(this.floatValue41, 0.0F, this.floatValue42);
+        RenderStateGuard.enable(this.floatValue59, this.floatValue60, this.floatValue61, this.floatValue62, 2.0F);
+        Proxy active = this.manager().getActive();
+        this.list3.clear();
+        float y = this.floatValue60 - this.floatValue39;
 
-        for (Proxy proxy1 : this.priv_kpu().proxies()) {
-            this.priv_spu(font1, proxy1, proxy1 == proxy, f1, var2);
-            f1 += 16.0F;
+        for (Proxy proxy : this.manager().proxies()) {
+            this.drawProxyRow(font2, proxy, proxy == active, y, alpha);
+            y += 16.0F;
         }
 
         RenderStateGuard.disable();
-        if (flag2x) {
-            font1.drawCentered(
+        if (isEmpty) {
+            font2.drawCentered(
                 "No proxies.",
-                this.floatValue24 + this.floatValue26 / 2.0F,
-                this.floatValue25 + this.floatValue27 / 2.0F - 3.0F,
+                this.floatValue59 + this.floatValue61 / 2.0F,
+                this.floatValue60 + this.floatValue62 / 2.0F - 3.0F,
                 5.5F,
-                ColorUtil.replAlpha(INT_VALUE_10, var2)
+                ColorUtil.replAlpha(COLOR_8, alpha)
             );
         }
     }
 
-    private void priv_vpu(float var1, float var2) {
-        long i = System.currentTimeMillis() - this.longValue;
-        if (i <= 1700L) {
-            float f = Math.min(1.0F, Math.min((float)i / 200.0F, (float)(1700L - i) / 200.0F));
+    private void drawToast(float halfFramebufferWidth, float alpha) {
+        long elapsed = System.currentTimeMillis() - this.lastTime5;
+        if (elapsed <= 1700L) {
+            float f = Math.min(1.0F, Math.min((float)elapsed / 200.0F, (float)(1700L - elapsed) / 200.0F));
             Font font = FontRegistry.sf_medium;
-            float f1 = font.getWidth(this.text3, 5.5F) + 14.0F;
-            float f2 = 13.0F;
-            float f3 = var1 / 2.0F - f1 / 2.0F;
-            float f4 = 5.0F;
-            Unnamed_Ddm.Inner_fn.rect(f3, f4, f1, f2, ColorUtil.replAlpha(ColorUtil.getColor(38, 38, 39, 1.0F), var2 * f), 4.5F);
-            Unnamed_Ddm.Inner_fn.outline(f3, f4, f1, f2, 0.5F, ColorUtil.replAlpha(INT_VALUE_6, var2 * f), 4.5F);
-            font.drawCentered(this.text3, var1 / 2.0F, f4 + (f2 - font.getHeight(5.5F)) / 2.0F, 5.5F, ColorUtil.getColor(255, 0.92F * var2 * f));
+            float w = font.getWidth(this.text4, 5.5F) + 14.0F;
+            float height = 13.0F;
+            float x = halfFramebufferWidth / 2.0F - w / 2.0F;
+            float y = 5.0F;
+            Unnamed_Ddm.Inner_fn.rect(x, y, w, height, ColorUtil.replAlpha(ColorUtil.getColor(38, 38, 39, 1.0F), alpha * f), 4.5F);
+            Unnamed_Ddm.Inner_fn.outline(x, y, w, height, 0.5F, ColorUtil.replAlpha(COLOR_4, alpha * f), 4.5F);
+            font.drawCentered(this.text4, halfFramebufferWidth / 2.0F, y + (height - font.getHeight(5.5F)) / 2.0F, 5.5F, ColorUtil.getColor(255, 0.92F * alpha * f));
         }
     }
 
-    private void priv_apv() {
-        long i = System.currentTimeMillis();
-        if (this.text4.isEmpty() || i - this.longValue3 >= 1000L) {
-            this.longValue3 = i;
-            LocalDate localdate = LocalDate.now();
-            String s2 = localdate.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-            String s3 = localdate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-            int j = localdate.getDayOfMonth();
-            this.text4 = s2 + ", " + s3 + " " + j;
-            this.text5 = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+    private void updateClock() {
+        long now = System.currentTimeMillis();
+        if (this.text5.isEmpty() || now - this.lastTime7 >= 1000L) {
+            this.lastTime7 = now;
+            LocalDate localDate = LocalDate.now();
+            String displayName = localDate.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+            String displayName2 = localDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+            int dayOfMonth = localDate.getDayOfMonth();
+            this.text5 = displayName + ", " + displayName2 + " " + dayOfMonth;
+            this.text6 = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
         }
     }
 
-    private void priv_ipu(Font var1, String var2, String var3, float var4, float var5, float var6, float var7) {
-        boolean flagx = MathHelper2.isHovered(this.floatValue11, this.floatValue12, var4, var5, var6, 18.0F);
-        float f = this.priv_fpu("field:address", flagx);
-        float f1 = this.flag ? 1.0F : f;
-        Unnamed_Ddm.Inner_fn.rect(var4, var5, var6, 18.0F, ColorUtil.replAlpha(INT_VALUE_5, var7), 4.0F);
-        Unnamed_Ddm.Inner_fn.outline(var4, var5, var6, 18.0F, 0.5F, ColorUtil.overCol(INT_VALUE_6, INT_VALUE_7, f1), 4.0F);
-        if (var2.isEmpty()) {
-            var1.draw(var3, var4 + 5.5F, var5 + (18.0F - var1.getHeight(6.5F)) / 2.0F, 6.5F, ColorUtil.replAlpha(INT_VALUE_10, var7));
+    private void drawInput(Font font, String text, String text2, float x, float y, float w, float alpha) {
+        boolean flagx = MathHelper2.isHovered(this.floatValue46, this.floatValue47, x, y, w, 18.0F);
+        float f = this.hoverProgress("field:address", flagx);
+        float progress = this.isHovered2 ? 1.0F : f;
+        Unnamed_Ddm.Inner_fn.rect(x, y, w, 18.0F, ColorUtil.replAlpha(COLOR_3, alpha), 4.0F);
+        Unnamed_Ddm.Inner_fn.outline(x, y, w, 18.0F, 0.5F, ColorUtil.overCol(COLOR_4, COLOR_5, progress), 4.0F);
+        if (text.isEmpty()) {
+            font.draw(text2, x + 5.5F, y + (18.0F - font.getHeight(6.5F)) / 2.0F, 6.5F, ColorUtil.replAlpha(COLOR_8, alpha));
         } else {
-            var1.drawFadingTextReverse(
-                var2, var4 + 5.5F, var5 + (18.0F - var1.getHeight(6.5F)) / 2.0F, var6 - 11.0F, ColorUtil.getColor(255, 0.9F * var7), 6.5F
+            font.drawFadingTextReverse(
+                text, x + 5.5F, y + (18.0F - font.getHeight(6.5F)) / 2.0F, w - 11.0F, ColorUtil.getColor(255, 0.9F * alpha), 6.5F
             );
         }
 
-        if (this.flag && System.currentTimeMillis() / 450L % 2L == 0L) {
+        if (this.isHovered2 && System.currentTimeMillis() / 450L % 2L == 0L) {
             Unnamed_Ddm.Inner_fn.rect(
-                var4 + 5.5F + var1.getWidth(var2, 6.5F),
-                var5 + (18.0F - var1.getHeight(6.5F)) / 2.0F,
+                x + 5.5F + font.getWidth(text, 6.5F),
+                y + (18.0F - font.getHeight(6.5F)) / 2.0F,
                 0.6F,
-                var1.getHeight(6.5F) - 1.0F,
-                ColorUtil.getColor(255, 0.8F * var7),
+                font.getHeight(6.5F) - 1.0F,
+                ColorUtil.getColor(255, 0.8F * alpha),
                 0.3F
             );
         }
     }
 
-    private void priv_xpu(Proxy var1, float var2, float var3, float var4) {
-        Proxy.Status proxy$status = var1.getStatus();
-        if (proxy$status == Proxy.Status.CHECKING) {
+    private void drawStatusDot(Proxy proxy, float x, float y, float alpha) {
+        Proxy.Status status = proxy.getStatus();
+        if (status == Proxy.Status.CHECKING) {
             float f = 0.45F + 0.55F * (0.5F + 0.5F * (float)Math.sin((double)(System.currentTimeMillis() % 1000L) / 1000.0 * Math.PI * 2.0));
-            Unnamed_Ddm.Inner_fn.rect(var2, var3, 4.0F, 4.0F, ColorUtil.replAlpha(INT_VALUE_13, var4 * f), 2.0F);
-        } else if (proxy$status != Proxy.Status.OK && proxy$status != Proxy.Status.FAIL) {
-            Unnamed_Ddm.Inner_fn.rect(var2, var3, 4.0F, 4.0F, ColorUtil.replAlpha(INT_VALUE_7, var4), 2.0F);
+            Unnamed_Ddm.Inner_fn.rect(x, y, 4.0F, 4.0F, ColorUtil.replAlpha(COLOR_11, alpha * f), 2.0F);
+        } else if (status != Proxy.Status.OK && status != Proxy.Status.FAIL) {
+            Unnamed_Ddm.Inner_fn.rect(x, y, 4.0F, 4.0F, ColorUtil.replAlpha(COLOR_5, alpha), 2.0F);
         } else {
-            int i = proxy$status == Proxy.Status.OK ? INT_VALUE_11 : INT_VALUE_12;
-            Unnamed_Ddm.Inner_fn.glow(var2 - 2.5F, var3 - 2.5F, 9.0F, 9.0F, ColorUtil.replAlpha(i, 0.55F * var4), 2.0F, 4.5F, 1.0F);
-            Unnamed_Ddm.Inner_fn.rect(var2, var3, 4.0F, 4.0F, ColorUtil.replAlpha(i, var4), 2.0F);
+            int color = status == Proxy.Status.OK ? COLOR_9 : COLOR_10;
+            Unnamed_Ddm.Inner_fn.glow(x - 2.5F, y - 2.5F, 9.0F, 9.0F, ColorUtil.replAlpha(color, 0.55F * alpha), 2.0F, 4.5F, 1.0F);
+            Unnamed_Ddm.Inner_fn.rect(x, y, 4.0F, 4.0F, ColorUtil.replAlpha(color, alpha), 2.0F);
         }
     }
 
-    private float priv_fpu(String var1, boolean var2) {
-        DecelerateAnimation decelerateanimation = this.map.computeIfAbsent(var1, var0 -> new DecelerateAnimation(150, 1.0));
-        decelerateanimation.setDirection(var2 ? Direction.FORWARDS : Direction.BACKWARDS);
-        return decelerateanimation.getOutput();
+    private float hoverProgress(String text, boolean var2) {
+        DecelerateAnimation ifAbsent = this.map7.computeIfAbsent(text, text2 -> new DecelerateAnimation(150, 1.0));
+        ifAbsent.setDirection(var2 ? Direction.FORWARDS : Direction.BACKWARDS);
+        return ifAbsent.getOutput();
     }
 
-    private DecelerateAnimation priv_gpu() {
-        DecelerateAnimation decelerateanimation = this.map.computeIfAbsent("modal", var0 -> new DecelerateAnimation(220, 1.0));
-        decelerateanimation.setDirection(this.flag2 ? Direction.FORWARDS : Direction.BACKWARDS);
-        return decelerateanimation;
+    private DecelerateAnimation modalAnimation() {
+        DecelerateAnimation ifAbsent = this.map7.computeIfAbsent("modal", text -> new DecelerateAnimation(220, 1.0));
+        ifAbsent.setDirection(this.flag10 ? Direction.FORWARDS : Direction.BACKWARDS);
+        return ifAbsent;
     }
 
-    private void priv_spu(Font var1, Proxy var2, boolean var3, float var4, float var5) {
-        boolean flagx = MathHelper2.isHovered(this.floatValue11, this.floatValue12, this.floatValue24, var4, this.floatValue26, 14.0F);
-        String s1 = var2.key();
-        float f = this.priv_fpu("row:" + s1, flagx);
+    private void drawProxyRow(Font font, Proxy proxy, boolean var3, float y, float alpha) {
+        boolean flagx = MathHelper2.isHovered(this.floatValue46, this.floatValue47, this.floatValue59, y, this.floatValue61, 14.0F);
+        String s1 = proxy.key();
+        float f = this.hoverProgress("row:" + s1, flagx);
         if (f > 0.01F) {
-            Unnamed_Ddm.Inner_fn.rect(this.floatValue24, var4, this.floatValue26, 14.0F, ColorUtil.getColor(32, 32, 33, var5 * f), 3.5F);
+            Unnamed_Ddm.Inner_fn.rect(this.floatValue59, y, this.floatValue61, 14.0F, ColorUtil.getColor(32, 32, 33, alpha * f), 3.5F);
         }
 
         if (var3) {
-            Unnamed_Ddm.Inner_fn.outline(this.floatValue24, var4, this.floatValue26, 14.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), 0.55F * var5), 3.5F);
+            Unnamed_Ddm.Inner_fn.outline(this.floatValue59, y, this.floatValue61, 14.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), 0.55F * alpha), 3.5F);
         }
 
-        float f1 = this.floatValue24 + 4.0F;
-        float f2 = var4 + 5.0F;
-        this.priv_xpu(var2, f1, f2, var5);
-        float f3 = var4 + (14.0F - var1.getHeight(6.5F)) / 2.0F;
-        int i = var3 ? ColorUtil.getColor(255, 0.9F * var5) : ColorUtil.replAlpha(INT_VALUE_8, 0.75F * var5);
-        var1.drawFadingText(var2.label(), this.floatValue24 + 12.0F, f3, this.floatValue26 - 14.0F - 26.0F - 13.0F - 20.0F, i, 6.5F);
-        String s = this.priv_opu(var2);
-        if (!s.isEmpty()) {
-            float f4 = this.floatValue24 + this.floatValue26 - 14.0F - 26.0F - 13.0F - 4.0F;
-            float f5 = f4 - var1.getWidth(s, 5.5F);
-            int j = var2.getStatus() == Proxy.Status.FAIL ? ColorUtil.replAlpha(INT_VALUE_12, 0.6F * var5) : ColorUtil.replAlpha(INT_VALUE_9, var5);
-            var1.draw(s, f5, var4 + (14.0F - var1.getHeight(5.5F)) / 2.0F, 5.5F, j);
+        float x = this.floatValue59 + 4.0F;
+        float y2 = y + 5.0F;
+        this.drawStatusDot(proxy, x, y2, alpha);
+        float y3 = y + (14.0F - font.getHeight(6.5F)) / 2.0F;
+        int color = var3 ? ColorUtil.getColor(255, 0.9F * alpha) : ColorUtil.replAlpha(COLOR_6, 0.75F * alpha);
+        font.drawFadingText(proxy.label(), this.floatValue59 + 12.0F, y3, this.floatValue61 - 14.0F - 26.0F - 13.0F - 20.0F, color, 6.5F);
+        String text = this.statusText(proxy);
+        if (!text.isEmpty()) {
+            float f4 = this.floatValue59 + this.floatValue61 - 14.0F - 26.0F - 13.0F - 4.0F;
+            float x2 = f4 - font.getWidth(text, 5.5F);
+            int color2 = proxy.getStatus() == Proxy.Status.FAIL ? ColorUtil.replAlpha(COLOR_10, 0.6F * alpha) : ColorUtil.replAlpha(COLOR_7, alpha);
+            font.draw(text, x2, y + (14.0F - font.getHeight(5.5F)) / 2.0F, 5.5F, color2);
         }
 
-        float f9 = this.floatValue24 + this.floatValue26 - 14.0F - 26.0F - 6.5F;
-        float f10 = var4 + 4.0F;
-        int i1 = var2.isFavorite() ? ColorUtil.replAlpha(INT_VALUE_13, var5) : ColorUtil.replAlpha(INT_VALUE_10, 0.8F * var5);
-        FontRegistry.sf_regular.drawCentered("★", f9, f3, 6.5F, i1);
-        float f6 = this.floatValue24 + this.floatValue26 - 14.0F - 26.0F;
-        boolean flag1 = MathHelper2.isHovered(this.floatValue11, this.floatValue12, f6, var4, 26.0F, 14.0F);
-        String s2 = var2.key();
-        float f7 = this.priv_fpu("test:" + s2, flag1);
+        float centerX = this.floatValue59 + this.floatValue61 - 14.0F - 26.0F - 6.5F;
+        float f10 = y + 4.0F;
+        int color2 = proxy.isFavorite() ? ColorUtil.replAlpha(COLOR_11, alpha) : ColorUtil.replAlpha(COLOR_8, 0.8F * alpha);
+        FontRegistry.sf_regular.drawCentered("★", centerX, y3, 6.5F, color2);
+        float f6 = this.floatValue59 + this.floatValue61 - 14.0F - 26.0F;
+        boolean flag1 = MathHelper2.isHovered(this.floatValue46, this.floatValue47, f6, y, 26.0F, 14.0F);
+        String s2 = proxy.key();
+        float f7 = this.hoverProgress("test:" + s2, flag1);
         if (f7 > 0.01F) {
-            Unnamed_Ddm.Inner_fn.rect(f6 + 1.0F, var4 + 2.0F, 24.0F, 10.0F, ColorUtil.getColor(38, 38, 39, var5 * f7), 3.0F);
+            Unnamed_Ddm.Inner_fn.rect(f6 + 1.0F, y + 2.0F, 24.0F, 10.0F, ColorUtil.getColor(38, 38, 39, alpha * f7), 3.0F);
         }
 
-        int k = ColorUtil.replAlpha(INT_VALUE_8, var5 * (0.6F + 0.4F * f7));
-        Font font = FontRegistry.sf_medium;
-        font.drawCentered("Test", f6 + 13.0F, var4 + (14.0F - font.getHeight(5.5F)) / 2.0F, 5.5F, k);
-        boolean flag2x = MathHelper2.isHovered(this.floatValue11, this.floatValue12, this.floatValue24 + this.floatValue26 - 14.0F, var4, 14.0F, 14.0F);
-        String s3 = var2.key();
-        float f8 = this.priv_fpu("del:" + s3, flag2x);
-        int l = f8 > 0.5F ? ColorUtil.getColor(235, 70, 70, var5) : ColorUtil.getColor(255, var5 * 0.35F);
-        FontRegistry.icon.drawCentered("Q", this.floatValue24 + this.floatValue26 - 7.0F, var4 + 7.0F - 2.0F, 4.0F, l);
-        this.list.add(new ProxyManagerScreen.Data_ei(var2, this.floatValue24, var4, this.floatValue26, 14.0F));
+        int color3 = ColorUtil.replAlpha(COLOR_6, alpha * (0.6F + 0.4F * f7));
+        Font font2 = FontRegistry.sf_medium;
+        font2.drawCentered("Test", f6 + 13.0F, y + (14.0F - font2.getHeight(5.5F)) / 2.0F, 5.5F, color3);
+        boolean flag2x = MathHelper2.isHovered(this.floatValue46, this.floatValue47, this.floatValue59 + this.floatValue61 - 14.0F, y, 14.0F, 14.0F);
+        String s3 = proxy.key();
+        float f8 = this.hoverProgress("del:" + s3, flag2x);
+        int color4 = f8 > 0.5F ? ColorUtil.getColor(235, 70, 70, alpha) : ColorUtil.getColor(255, alpha * 0.35F);
+        FontRegistry.icon.drawCentered("Q", this.floatValue59 + this.floatValue61 - 7.0F, y + 7.0F - 2.0F, 4.0F, color4);
+        this.list3.add(new ProxyManagerScreen.Data_ei(proxy, this.floatValue59, y, this.floatValue61, 14.0F));
     }
 
-    private String priv_opu(Proxy var1) {
-        return switch (var1.getStatus()) {
+    private String statusText(Proxy proxy) {
+        return switch (proxy.getStatus()) {
             case CHECKING -> "…";
             case OK -> {
-                int i = var1.getPing();
-                yield i + " ms";
+                int ping = proxy.getPing();
+                yield ping + " ms";
             }
             case FAIL -> "offline";
             case UNKNOWN -> "";
         };
     }
 
-    private void priv_aapu() {
-        int i = this.priv_kpu().removeFailed();
-        this.priv_ppu(i > 0 ? "Removed " + i : "Nothing to remove");
+    private void removeOffline() {
+        int removeFailed = this.manager().removeFailed();
+        this.showToast(removeFailed > 0 ? "Removed " + removeFailed : "Nothing to remove");
     }
 
-    private void priv_lpu() {
-        ArrayList arraylist = new ArrayList();
+    private void importBulk() {
+        ArrayList list = new ArrayList();
         int i = 0;
 
-        for (String s : this.text2.split("\n", -1)) {
+        for (String s : this.text3.split("\n", -1)) {
             String s1 = s.trim();
             if (!s1.isEmpty() && !s1.startsWith("#")) {
                 Proxy proxy = ProxyParser.parse(s1);
                 if (proxy == null) {
                     i++;
                 } else {
-                    arraylist.add(proxy);
+                    list.add(proxy);
                 }
             }
         }
 
-        int[] aint = this.priv_kpu().addAll(arraylist);
+        int[] aint = this.manager().addAll(list);
         int j = aint[0];
         int k = aint[1];
-        this.text2 = "";
-        this.intValue = 0;
-        this.priv_npu();
+        this.text3 = "";
+        this.length = 0;
+        this.closeBulkModal();
         if (j > 0) {
             String s4 = k > 0 ? " · skipped " + k : "";
             String s3 = i > 0 ? " · invalid " + i : "";
-            this.priv_ppu("Added " + j + s4 + s3);
+            this.showToast("Added " + j + s4 + s3);
         } else if (k > 0) {
-            this.priv_ppu("All duplicates (" + k + ")");
+            this.showToast("All duplicates (" + k + ")");
         } else {
-            this.priv_ppu("Nothing added");
+            this.showToast("Nothing added");
         }
     }
 
-    private void priv_mpu() {
-        this.flag2 = true;
+    private void openBulkModal() {
+        this.flag10 = true;
     }
 
-    private void priv_jpv(String var1) {
-        if (!var1.isEmpty()) {
-            this.text2 = priv_cpv(this.text2 + var1, 10000);
+    private void appendBulkText(String text) {
+        if (!text.isEmpty()) {
+            this.text3 = truncate(this.text3 + text, 10000);
         }
     }
 
-    private void priv_ypu() {
-        if (this.priv_kpu().proxies().isEmpty()) {
-            this.priv_ppu("List empty");
+    private void testAll() {
+        if (this.manager().proxies().isEmpty()) {
+            this.showToast("List empty");
         } else {
-            this.priv_kpu().testAll();
+            this.manager().testAll();
         }
     }
 
-    private static String priv_cpv(String var0, int var1) {
-        return var0.length() > var1 ? var0.substring(0, var1) : var0;
+    private static String truncate(String text, int var1) {
+        return text.length() > var1 ? text.substring(0, var1) : text;
     }
 
-    private boolean priv_bpv() {
+    private boolean isControlDown() {
         return InputUtil.isKeyPressed(mc.getWindow(), 341) || InputUtil.isKeyPressed(mc.getWindow(), 345);
     }
 
-    private void priv_wpu() {
-        String s = this.text.trim();
-        if (!s.isEmpty()) {
+    private void addProxies() {
+        String text = this.text.trim();
+        if (!text.isEmpty()) {
             int i = 0;
             int j = 0;
             int k = 0;
 
-            for (String s1 : s.split("[\\s,;]+")) {
+            for (String s1 : text.split("[\\s,;]+")) {
                 Proxy proxy = ProxyParser.parse(s1);
                 if (proxy == null) {
                     k++;
-                } else if (this.priv_kpu().add(proxy)) {
+                } else if (this.manager().add(proxy)) {
                     i++;
                 } else {
                     j++;
@@ -547,245 +547,245 @@ public final class ProxyManagerScreen extends Screen implements IMinecraft {
             }
 
             if (i == 0) {
-                this.priv_ppu(j > 0 ? "Already exists" : "Invalid format");
+                this.showToast(j > 0 ? "Already exists" : "Invalid format");
             } else {
                 this.text = "";
-                this.flag = false;
+                this.isHovered2 = false;
                 String s4 = j > 0 ? " · skipped " + j : "";
                 String s3 = k > 0 ? " · invalid " + k : "";
-                this.priv_ppu("Added " + i + s4 + s3);
+                this.showToast("Added " + i + s4 + s3);
             }
         }
     }
 
-    private void priv_npu() {
-        this.flag2 = false;
+    private void closeBulkModal() {
+        this.flag10 = false;
     }
 
-    private boolean priv_hpv(float var1, float var2, float var3, float var4, float var5, float var6) {
-        return MathHelper2.isHovered(var1, var2, var3, var4, var5, var6);
+    private boolean isHovered(float var1, float var2, float x, float y, float w, float h) {
+        return MathHelper2.isHovered(var1, var2, x, y, w, h);
     }
 
-    private void priv_bbpu() {
-        if (!this.flag4) {
-            if (this.priv_kpu().proxies().isEmpty()) {
-                this.priv_ppu("List empty");
+    private void clearAll() {
+        if (!this.flag11) {
+            if (this.manager().proxies().isEmpty()) {
+                this.showToast("List empty");
             } else {
-                this.flag4 = true;
-                this.longValue2 = System.currentTimeMillis();
-                this.priv_ppu("Click again to confirm");
+                this.flag11 = true;
+                this.lastTime6 = System.currentTimeMillis();
+                this.showToast("Click again to confirm");
             }
         } else {
-            this.flag4 = false;
-            this.priv_ppu(this.priv_kpu().clear() ? "Cleared" : "List empty");
+            this.flag11 = false;
+            this.showToast(this.manager().clear() ? "Cleared" : "List empty");
         }
     }
 
-    public void render(DrawContext var1, int var2, int var3, float var4) {
+    public void render(DrawContext context, int var2, int var3, float var4) {
         float f = 2.0F;
-        float f1 = (float)mc.getWindow().getScaleFactor();
-        this.floatValue10 = f / f1;
-        float f2 = (float)mc.getWindow().getScaledWidth() / this.floatValue10;
-        float f3 = (float)mc.getWindow().getScaledHeight() / this.floatValue10;
-        this.floatValue11 = (float)var2 / this.floatValue10;
-        this.floatValue12 = (float)var3 / this.floatValue10;
-        this.easedAnimation.update();
-        float f4 = this.easedAnimation.get();
-        this.floatValue3 = this.floatValue3 + (this.floatValue4 - this.floatValue3) * 0.2F;
-        this.floatValue = this.floatValue + (this.floatValue2 - this.floatValue) * 0.2F;
-        this.floatValue13 = f2 / 2.0F - 160.0F;
+        float scaleFactor = (float)mc.getWindow().getScaleFactor();
+        this.floatValue45 = f / scaleFactor;
+        float halfFramebufferWidth = (float)mc.getWindow().getScaledWidth() / this.floatValue45;
+        float halfFramebufferHeight = (float)mc.getWindow().getScaledHeight() / this.floatValue45;
+        this.floatValue46 = (float)var2 / this.floatValue45;
+        this.floatValue47 = (float)var3 / this.floatValue45;
+        this.easedAnimation3.update();
+        float alpha = this.easedAnimation3.get();
+        this.floatValue39 = this.floatValue39 + (this.floatValue41 - this.floatValue39) * 0.2F;
+        this.floatValue33 = this.floatValue33 + (this.floatValue34 - this.floatValue33) * 0.2F;
+        this.floatValue48 = halfFramebufferWidth / 2.0F - 160.0F;
         float f5 = 191.0F;
-        this.floatValue14 = f3 / 2.0F - f5 / 2.0F + (1.0F - f4) * 10.0F;
-        this.floatValue15 = this.floatValue13;
-        this.floatValue16 = this.floatValue14;
-        this.floatValue17 = 287.0F;
-        this.floatValue18 = this.floatValue13 + this.floatValue17 + 3.0F;
-        this.floatValue19 = this.floatValue14;
-        this.floatValue20 = this.floatValue13;
-        this.floatValue21 = this.floatValue14 + 18.0F + 3.0F;
-        this.floatValue22 = this.floatValue21 + 3.5F;
-        this.floatValue23 = 102.666664F;
-        this.floatValue24 = this.floatValue20 + 3.5F;
-        this.floatValue25 = this.floatValue22 + 15.0F + 3.5F;
-        this.floatValue26 = 313.0F;
-        this.floatValue27 = this.floatValue21 + 170.0F - 3.5F - this.floatValue25;
-        this.priv_apv();
+        this.floatValue49 = halfFramebufferHeight / 2.0F - f5 / 2.0F + (1.0F - alpha) * 10.0F;
+        this.floatValue50 = this.floatValue48;
+        this.floatValue51 = this.floatValue49;
+        this.floatValue52 = 287.0F;
+        this.floatValue53 = this.floatValue48 + this.floatValue52 + 3.0F;
+        this.floatValue54 = this.floatValue49;
+        this.floatValue55 = this.floatValue48;
+        this.floatValue56 = this.floatValue49 + 18.0F + 3.0F;
+        this.floatValue57 = this.floatValue56 + 3.5F;
+        this.floatValue58 = 102.666664F;
+        this.floatValue59 = this.floatValue55 + 3.5F;
+        this.floatValue60 = this.floatValue57 + 15.0F + 3.5F;
+        this.floatValue61 = 313.0F;
+        this.floatValue62 = this.floatValue56 + 170.0F - 3.5F - this.floatValue60;
+        this.updateClock();
         Render2D.beginOverlay();
-        this.priv_dpu(f2, f3, f4);
-        this.priv_rpu(f2, f4);
-        this.priv_zpu(f2, f4);
-        this.priv_vpu(f2, f4);
-        float f6 = this.priv_gpu().getOutput();
-        if (f6 > 0.01F) {
-            this.priv_upu(f2, f3, f4 * f6);
+        this.drawBackground(halfFramebufferWidth, halfFramebufferHeight, alpha);
+        this.drawHeader(halfFramebufferWidth, alpha);
+        this.drawControls(halfFramebufferWidth, alpha);
+        this.drawToast(halfFramebufferWidth, alpha);
+        float output = this.modalAnimation().getOutput();
+        if (output > 0.01F) {
+            this.drawBulkModal(halfFramebufferWidth, halfFramebufferHeight, alpha * output);
         }
 
-        boolean flagx = this.priv_kpu().isTesting();
-        if (this.flag3 && !flagx) {
-            this.priv_ppu(this.priv_kpu().countOnline() + "/" + this.priv_kpu().proxies().size() + " online");
+        boolean isTesting = this.manager().isTesting();
+        if (this.isTesting && !isTesting) {
+            this.showToast(this.manager().countOnline() + "/" + this.manager().proxies().size() + " online");
         }
 
-        this.flag3 = flagx;
-        if (this.flag4 && System.currentTimeMillis() - this.longValue2 > 3000L) {
-            this.flag4 = false;
+        this.isTesting = isTesting;
+        if (this.flag11 && System.currentTimeMillis() - this.lastTime6 > 3000L) {
+            this.flag11 = false;
         }
 
         Render2D.endOverlay();
     }
 
-    public boolean keyPressed(KeyInput var1) {
-        if (this.flag2) {
-            if (var1.key() == 256) {
-                this.priv_npu();
+    public boolean keyPressed(KeyInput keyInput) {
+        if (this.flag10) {
+            if (keyInput.key() == 256) {
+                this.closeBulkModal();
                 return true;
-            } else if (var1.key() == 257) {
-                if (this.priv_bpv()) {
-                    this.priv_lpu();
+            } else if (keyInput.key() == 257) {
+                if (this.isControlDown()) {
+                    this.importBulk();
                 } else {
-                    this.priv_jpv("\n");
+                    this.appendBulkText("\n");
                 }
 
                 return true;
-            } else if (var1.key() == 259 && !this.text2.isEmpty()) {
-                this.text2 = this.text2.substring(0, this.text2.length() - 1);
+            } else if (keyInput.key() == 259 && !this.text3.isEmpty()) {
+                this.text3 = this.text3.substring(0, this.text3.length() - 1);
                 return true;
-            } else if (var1.key() == 86 && this.priv_bpv()) {
-                this.priv_jpv(mc.keyboard.getClipboard().replace("\r\n", "\n").replace('\r', '\n'));
+            } else if (keyInput.key() == 86 && this.isControlDown()) {
+                this.appendBulkText(mc.keyboard.getClipboard().replace("\r\n", "\n").replace('\r', '\n'));
                 return true;
             } else {
                 return true;
             }
-        } else if (this.flag) {
-            if (var1.key() == 257) {
-                this.priv_wpu();
+        } else if (this.isHovered2) {
+            if (keyInput.key() == 257) {
+                this.addProxies();
                 return true;
-            } else if (var1.key() == 259 && !this.text.isEmpty()) {
+            } else if (keyInput.key() == 259 && !this.text.isEmpty()) {
                 this.text = this.text.substring(0, this.text.length() - 1);
                 return true;
-            } else if (var1.key() == 256) {
-                this.flag = false;
+            } else if (keyInput.key() == 256) {
+                this.isHovered2 = false;
                 return true;
             } else {
                 return true;
             }
-        } else if (var1.key() == 256) {
-            this.client.setScreen(this.screen);
+        } else if (keyInput.key() == 256) {
+            this.client.setScreen(this.screen3);
             return true;
         } else {
-            return super.keyPressed(var1);
+            return super.keyPressed(keyInput);
         }
     }
 
-    public boolean charTyped(CharInput var1) {
-        if (!var1.isValidChar()) {
-            return super.charTyped(var1);
-        } else if (this.flag2) {
-            this.priv_jpv(var1.asString());
+    public boolean charTyped(CharInput charInput) {
+        if (!charInput.isValidChar()) {
+            return super.charTyped(charInput);
+        } else if (this.flag10) {
+            this.appendBulkText(charInput.asString());
             return true;
-        } else if (this.flag) {
-            if (var1.asString().equals("$")) {
+        } else if (this.isHovered2) {
+            if (charInput.asString().equals("$")) {
                 this.text = "";
-                this.priv_mpu();
+                this.openBulkModal();
                 return true;
             } else {
                 if (this.text.length() < 256) {
-                    this.text = this.text + var1.asString();
+                    this.text = this.text + charInput.asString();
                 }
 
                 return true;
             }
         } else {
-            return super.charTyped(var1);
+            return super.charTyped(charInput);
         }
     }
 
     public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
-        if (this.flag2) {
+        if (this.flag10) {
             float f = FontRegistry.sf_regular.getHeight(5.5F) + 1.5F;
-            this.floatValue2 = MathHelper2.clamp((float)((double)this.floatValue2 - var7 * (double)f), 0.0F, (float)this.intValue2);
+            this.floatValue34 = MathHelper2.clamp((float)((double)this.floatValue34 - var7 * (double)f), 0.0F, (float)this.intValue4);
             return true;
         } else {
-            this.floatValue4 = MathHelper2.clamp((float)((double)this.floatValue4 - var7 * 24.0), 0.0F, this.floatValue5);
+            this.floatValue41 = MathHelper2.clamp((float)((double)this.floatValue41 - var7 * 24.0), 0.0F, this.floatValue42);
             return true;
         }
     }
 
-    public void renderBackground(DrawContext var1, int var2, int var3, float var4) {
+    public void renderBackground(DrawContext context, int var2, int var3, float var4) {
     }
 
-    public boolean mouseClicked(Click var1, boolean var2) {
-        if (var1.button() != 0) {
-            return super.mouseClicked(var1, var2);
+    public boolean mouseClicked(Click click, boolean var2) {
+        if (click.button() != 0) {
+            return super.mouseClicked(click, var2);
         } else {
-            float f = (float)(var1.x() / (double)this.floatValue10);
-            float f1 = (float)(var1.y() / (double)this.floatValue10);
-            if (this.priv_gpu().getOutput() > 0.5F) {
-                float f5 = this.floatValue28;
-                float f6 = this.floatValue29;
-                float f2 = f6 + 150.0F - 8.0F - 16.0F;
-                float f3 = f5 + 260.0F - 8.0F - 40.0F - 3.0F - 44.0F;
-                float f4 = f5 + 260.0F - 8.0F - 44.0F;
-                if (this.priv_hpv(f, f1, f4, f2, 44.0F, 16.0F)) {
-                    this.priv_lpu();
+            float f = (float)(click.x() / (double)this.floatValue45);
+            float f1 = (float)(click.y() / (double)this.floatValue45);
+            if (this.modalAnimation().getOutput() > 0.5F) {
+                float x = this.floatValue63;
+                float y = this.floatValue64;
+                float y2 = y + 150.0F - 8.0F - 16.0F;
+                float x2 = x + 260.0F - 8.0F - 40.0F - 3.0F - 44.0F;
+                float x3 = x + 260.0F - 8.0F - 44.0F;
+                if (this.isHovered(f, f1, x3, y2, 44.0F, 16.0F)) {
+                    this.importBulk();
                     return true;
-                } else if (this.priv_hpv(f, f1, f3, f2, 40.0F, 16.0F)) {
-                    this.priv_npu();
+                } else if (this.isHovered(f, f1, x2, y2, 40.0F, 16.0F)) {
+                    this.closeBulkModal();
                     return true;
                 } else {
-                    if (!this.priv_hpv(f, f1, f5, f6, 260.0F, 150.0F)) {
-                        this.priv_npu();
+                    if (!this.isHovered(f, f1, x, y, 260.0F, 150.0F)) {
+                        this.closeBulkModal();
                     }
 
                     return true;
                 }
             } else {
-                this.flag = this.priv_hpv(f, f1, this.floatValue15, this.floatValue16, this.floatValue17, 18.0F);
-                if (this.flag) {
+                this.isHovered2 = this.isHovered(f, f1, this.floatValue50, this.floatValue51, this.floatValue52, 18.0F);
+                if (this.isHovered2) {
                     return true;
-                } else if (this.priv_hpv(f, f1, this.floatValue18, this.floatValue19, 30.0F, 18.0F)) {
-                    this.priv_wpu();
+                } else if (this.isHovered(f, f1, this.floatValue53, this.floatValue54, 30.0F, 18.0F)) {
+                    this.addProxies();
                     return true;
-                } else if (this.priv_hpv(f, f1, this.floatValue20 + 3.5F, this.floatValue22, this.floatValue23, 15.0F)) {
-                    this.priv_ypu();
+                } else if (this.isHovered(f, f1, this.floatValue55 + 3.5F, this.floatValue57, this.floatValue58, 15.0F)) {
+                    this.testAll();
                     return true;
-                } else if (this.priv_hpv(f, f1, this.floatValue20 + 3.5F + this.floatValue23 + 2.5F, this.floatValue22, this.floatValue23, 15.0F)) {
-                    this.priv_aapu();
+                } else if (this.isHovered(f, f1, this.floatValue55 + 3.5F + this.floatValue58 + 2.5F, this.floatValue57, this.floatValue58, 15.0F)) {
+                    this.removeOffline();
                     return true;
-                } else if (this.priv_hpv(f, f1, this.floatValue20 + 3.5F + (this.floatValue23 + 2.5F) * 2.0F, this.floatValue22, this.floatValue23, 15.0F)) {
-                    this.priv_bbpu();
+                } else if (this.isHovered(f, f1, this.floatValue55 + 3.5F + (this.floatValue58 + 2.5F) * 2.0F, this.floatValue57, this.floatValue58, 15.0F)) {
+                    this.clearAll();
                     return true;
                 } else {
-                    for (ProxyManagerScreen.Data_ei proxymanagerscreen$data_ei : this.list) {
-                        if (this.priv_hpv(
-                            f, f1, proxymanagerscreen$data_ei.x, proxymanagerscreen$data_ei.y, proxymanagerscreen$data_ei.w, proxymanagerscreen$data_ei.h
+                    for (ProxyManagerScreen.Data_ei data : this.list3) {
+                        if (this.isHovered(
+                            f, f1, data.x, data.y, data.w, data.h
                         )) {
-                            if (this.priv_hpv(
-                                f, f1, proxymanagerscreen$data_ei.x + proxymanagerscreen$data_ei.w - 14.0F, proxymanagerscreen$data_ei.y, 14.0F, 14.0F
+                            if (this.isHovered(
+                                f, f1, data.x + data.w - 14.0F, data.y, 14.0F, 14.0F
                             )) {
-                                this.priv_kpu().remove(proxymanagerscreen$data_ei.proxy);
+                                this.manager().remove(data.proxy);
                                 return true;
                             }
 
-                            if (this.priv_hpv(
-                                f, f1, proxymanagerscreen$data_ei.x + proxymanagerscreen$data_ei.w - 14.0F - 26.0F, proxymanagerscreen$data_ei.y, 26.0F, 14.0F
+                            if (this.isHovered(
+                                f, f1, data.x + data.w - 14.0F - 26.0F, data.y, 26.0F, 14.0F
                             )) {
-                                this.priv_kpu().test(proxymanagerscreen$data_ei.proxy);
+                                this.manager().test(data.proxy);
                                 return true;
                             }
 
-                            if (this.priv_hpv(
+                            if (this.isHovered(
                                 f,
                                 f1,
-                                proxymanagerscreen$data_ei.x + proxymanagerscreen$data_ei.w - 14.0F - 26.0F - 13.0F,
-                                proxymanagerscreen$data_ei.y,
+                                data.x + data.w - 14.0F - 26.0F - 13.0F,
+                                data.y,
                                 13.0F,
                                 14.0F
                             )) {
-                                this.priv_kpu().toggleFavorite(proxymanagerscreen$data_ei.proxy);
+                                this.manager().toggleFavorite(data.proxy);
                                 return true;
                             }
 
-                            this.priv_kpu().toggleActive(proxymanagerscreen$data_ei.proxy);
+                            this.manager().toggleActive(data.proxy);
                             return true;
                         }
                     }
@@ -797,12 +797,12 @@ public final class ProxyManagerScreen extends Screen implements IMinecraft {
     }
 
     public void close() {
-        this.client.setScreen(this.screen);
+        this.client.setScreen(this.screen3);
     }
 
     public void init() {
-        this.easedAnimation.set(0.0);
-        this.easedAnimation.run(1.0, 0.45F, Easings.IOS);
+        this.easedAnimation3.set(0.0);
+        this.easedAnimation3.run(1.0, 0.45F, Easings.IOS);
     }
 
     public boolean shouldPause() {
@@ -822,11 +822,11 @@ public final class ProxyManagerScreen extends Screen implements IMinecraft {
         private final float floatValue5;
         private final float floatValue6;
 
-        private Inner_eq(float var1, float var2, float var3, float var4, float var5, float var6) {
+        private Inner_eq(float var1, float var2, float var3, float w, float var5, float var6) {
             this.floatValue = var1;
             this.floatValue2 = var2;
             this.floatValue3 = var3;
-            this.floatValue4 = var4;
+            this.floatValue4 = w;
             this.floatValue5 = var5;
             this.floatValue6 = var6;
         }

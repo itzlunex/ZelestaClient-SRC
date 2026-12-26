@@ -32,7 +32,7 @@ import zelesta.topka.features.module.impl.render.Chams;
 
 @Environment(EnvType.CLIENT)
 public final class ShaderEspArmorRenderer {
-    private static final Identifier IDENTIFIER = Identifier.of("client", "core/shader_esp_model");
+    private static final Identifier SHADER_ESP_MODEL = Identifier.of("client", "core/shader_esp_model");
     private static final String SAMPLER0 = "Sampler0";
     private static final String TEXTURES_ATLAS = "textures/atlas/";
     private static final String EQUIPMENT = "/equipment/";
@@ -42,8 +42,8 @@ public final class ShaderEspArmorRenderer {
     private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/shader_esp_model"))
-            .withVertexShader(IDENTIFIER)
-            .withFragmentShader(IDENTIFIER)
+            .withVertexShader(SHADER_ESP_MODEL)
+            .withFragmentShader(SHADER_ESP_MODEL)
             .withSampler("Sampler0")
             .withUniform("Globals", UniformType.UNIFORM_BUFFER)
             .withVertexFormat(VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL, DrawMode.QUADS)
@@ -67,14 +67,14 @@ public final class ShaderEspArmorRenderer {
     private static int intValue3;
     private static int intValue4;
 
-    public static RenderLayer armorLayer(Identifier var0) {
+    public static RenderLayer armorLayer(Identifier id) {
         flag2 = true;
         return MAP_2.computeIfAbsent(
-            var0,
-            var0x -> RenderLayer.of(
-                    "client:liquid_armor/" + var0x,
+            id,
+            id2 -> RenderLayer.of(
+                    "client:liquid_armor/" + id2,
                     RenderSetup.builder(RENDER_PIPELINE)
-                        .texture("Sampler0", var0x)
+                        .texture("Sampler0", id2)
                         .layeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                         .outputTarget(LIQUID_ARMOR)
                         .build()
@@ -82,13 +82,13 @@ public final class ShaderEspArmorRenderer {
         );
     }
 
-    private static RenderLayer priv_usg(Identifier var0) {
-        RenderSetup rendersetup = RenderSetup.builder(RENDER_PIPELINE).texture("Sampler0", var0).outputTarget(ESP_MODEL).build();
-        return RenderLayer.of("client:esp_model/" + var0, rendersetup);
+    private static RenderLayer createLayer(Identifier id) {
+        RenderSetup renderSetup = RenderSetup.builder(RENDER_PIPELINE).texture("Sampler0", id).outputTarget(ESP_MODEL).build();
+        return RenderLayer.of("client:esp_model/" + id, renderSetup);
     }
 
-    private static boolean priv_vsg(int var0) {
-        return (float)(var0 >> 8 & 0xFF) > (float)(var0 >> 16 & 0xFF) * 1.5F;
+    private static boolean isGreenish(int outlineColor) {
+        return (float)(outlineColor >> 8 & 0xFF) > (float)(outlineColor >> 16 & 0xFF) * 1.5F;
     }
 
     public static void beginFrame() {
@@ -124,17 +124,17 @@ public final class ShaderEspArmorRenderer {
         return flag && lambdaStatic0 != null ? lambdaStatic0.getColorAttachmentView() : null;
     }
 
-    public static VertexConsumer consumerFor(RenderLayer var0, int var1) {
+    public static VertexConsumer consumerFor(RenderLayer renderLayer, int outlineColor) {
         if (!flag) {
             return null;
         } else {
-            Identifier identifier = textureOf(var0);
-            if (identifier != null && !identifier.getPath().startsWith("textures/atlas/")) {
-                RenderLayer renderlayer = MAP.computeIfAbsent(identifier, ShaderEspArmorRenderer::priv_usg);
+            Identifier id = textureOf(renderLayer);
+            if (id != null && !id.getPath().startsWith("textures/atlas/")) {
+                RenderLayer ifAbsent = MAP.computeIfAbsent(id, ShaderEspArmorRenderer::createLayer);
                 Chams chams = Chams.getInstance();
-                boolean flagx = chams.friendColor.getValue() && priv_vsg(var1);
-                boolean flag1 = !chams.onArmor.getValue() && identifier.getPath().contains("/equipment/");
-                return new Unnamed_Ddj(IMMEDIATE.getBuffer(renderlayer), flag1 ? 16777216 : (flagx ? intValue2 : intValue), flagx ? intValue4 : intValue3);
+                boolean flagx = chams.friendColor.getValue() && isGreenish(outlineColor);
+                boolean flag1 = !chams.onArmor.getValue() && id.getPath().contains("/equipment/");
+                return new Unnamed_Ddj(IMMEDIATE.getBuffer(ifAbsent), flag1 ? 16777216 : (flagx ? intValue2 : intValue), flagx ? intValue4 : intValue3);
             } else {
                 return null;
             }
@@ -159,11 +159,11 @@ public final class ShaderEspArmorRenderer {
         }
     }
 
-    public static Identifier textureOf(RenderLayer var0) {
+    public static Identifier textureOf(RenderLayer renderLayer) {
         if (MAP_3.size() > 4096) {
             MAP_3.clear();
         }
 
-        return MAP_3.computeIfAbsent(var0, var0x -> var0x.renderSetup.textures.values().stream().findFirst().map(TextureSpec::location)).orElse(null);
+        return MAP_3.computeIfAbsent(renderLayer, renderLayer2 -> renderLayer2.renderSetup.textures.values().stream().findFirst().map(TextureSpec::location)).orElse(null);
     }
 }

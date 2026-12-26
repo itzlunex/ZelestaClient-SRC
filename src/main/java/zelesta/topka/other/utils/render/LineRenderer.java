@@ -52,24 +52,24 @@ public final class LineRenderer {
             .build()
     );
 
-    public static void drawLines(BuiltBuffer var0) {
-        priv_ysc(var0, RENDER_PIPELINE);
+    public static void drawLines(BuiltBuffer builtBuffer) {
+        drawBuffer(builtBuffer, RENDER_PIPELINE);
     }
 
-    private static void priv_ysc(BuiltBuffer var0, RenderPipeline var1) {
-        BuiltBuffer builtbuffer = var0;
+    private static void drawBuffer(BuiltBuffer builtBuffer, RenderPipeline renderPipeline) {
+        BuiltBuffer builtBuffer2 = builtBuffer;
 
         label70: {
             try {
-                DrawParameters drawparameters = var0.getDrawParameters();
+                DrawParameters drawParameters = builtBuffer.getDrawParameters();
                 Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
-                if (drawparameters.indexCount() != 0 && framebuffer != null) {
-                    GpuBufferSlice gpubufferslice = RenderSystem.getDynamicUniforms()
+                if (drawParameters.indexCount() != 0 && framebuffer != null) {
+                    GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
                         .write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
-                    GpuBuffer gpubuffer = drawparameters.format().uploadImmediateVertexBuffer(var0.getBuffer());
-                    ShapeIndexBuffer shapeindexbuffer = RenderSystem.getSequentialBuffer(drawparameters.mode());
-                    GpuBuffer gpubuffer1 = shapeindexbuffer.getIndexBuffer(drawparameters.indexCount());
-                    RenderPass renderpass = RenderSystem.getDevice()
+                    GpuBuffer gpuBuffer = drawParameters.format().uploadImmediateVertexBuffer(builtBuffer.getBuffer());
+                    ShapeIndexBuffer sequentialBuffer = RenderSystem.getSequentialBuffer(drawParameters.mode());
+                    GpuBuffer indexBuffer = sequentialBuffer.getIndexBuffer(drawParameters.indexCount());
+                    RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
                         .createRenderPass(
                             () -> "client:lightning_esp",
@@ -80,51 +80,51 @@ public final class LineRenderer {
                         );
 
                     try {
-                        renderpass.setPipeline(var1);
-                        renderpass.disableScissor();
-                        RenderSystem.bindDefaultUniforms(renderpass);
-                        renderpass.setUniform("DynamicTransforms", gpubufferslice);
-                        renderpass.setVertexBuffer(0, gpubuffer);
-                        renderpass.setIndexBuffer(gpubuffer1, shapeindexbuffer.getIndexType());
-                        renderpass.drawIndexed(0, 0, drawparameters.indexCount(), 1);
-                    } catch (Throwable var14) {
-                        if (renderpass != null) {
+                        renderPass.setPipeline(renderPipeline);
+                        renderPass.disableScissor();
+                        RenderSystem.bindDefaultUniforms(renderPass);
+                        renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+                        renderPass.setVertexBuffer(0, gpuBuffer);
+                        renderPass.setIndexBuffer(indexBuffer, sequentialBuffer.getIndexType());
+                        renderPass.drawIndexed(0, 0, drawParameters.indexCount(), 1);
+                    } catch (Throwable throwable) {
+                        if (renderPass != null) {
                             try {
-                                renderpass.close();
-                            } catch (Throwable var13) {
-                                var14.addSuppressed(var13);
+                                renderPass.close();
+                            } catch (Throwable throwable2) {
+                                throwable.addSuppressed(throwable2);
                             }
                         }
 
-                        throw var14;
+                        throw throwable;
                     }
 
-                    if (renderpass != null) {
-                        renderpass.close();
+                    if (renderPass != null) {
+                        renderPass.close();
                     }
                     break label70;
                 }
-            } catch (Throwable var15) {
-                if (var0 != null) {
+            } catch (Throwable throwable) {
+                if (builtBuffer != null) {
                     try {
-                        builtbuffer.close();
-                    } catch (Throwable var12) {
-                        var15.addSuppressed(var12);
+                        builtBuffer2.close();
+                    } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                     }
                 }
 
-                throw var15;
+                throw throwable;
             }
 
-            if (var0 != null) {
-                var0.close();
+            if (builtBuffer != null) {
+                builtBuffer.close();
             }
 
             return;
         }
 
-        if (var0 != null) {
-            var0.close();
+        if (builtBuffer != null) {
+            builtBuffer.close();
         }
     }
 
@@ -135,7 +135,7 @@ public final class LineRenderer {
     private LineRenderer() {
     }
 
-    public static void drawXrayLines(BuiltBuffer var0) {
-        priv_ysc(var0, RENDER_PIPELINE_2);
+    public static void drawXrayLines(BuiltBuffer builtBuffer) {
+        drawBuffer(builtBuffer, RENDER_PIPELINE_2);
     }
 }

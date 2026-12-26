@@ -20,43 +20,43 @@ public class FreeLookComponent extends Component {
     public static boolean forced;
     public static float freeYaw;
     public static float freePitch;
-    private static boolean flag;
+    private static boolean active2;
 
-    public static void lock(float var0, float var1) {
-        freeYaw = var0;
-        freePitch = var1;
+    public static void lock(float freeYaw2, float freePitch2) {
+        freeYaw = freeYaw2;
+        freePitch = freePitch2;
         active = true;
-        flag = true;
+        active2 = true;
     }
 
-    public static void setActive(boolean var0) {
-        if (!var0 && forced) {
-            FreeLook freelook = Client.get() != null && Client.get().moduleManager() != null ? Client.get().moduleManager().get(FreeLook.class) : null;
-            if (freelook != null && freelook.isEnabled()) {
+    public static void setActive(boolean active2) {
+        if (!active2 && forced) {
+            FreeLook freeLook = Client.get() != null && Client.get().moduleManager() != null ? Client.get().moduleManager().get(FreeLook.class) : null;
+            if (freeLook != null && freeLook.isEnabled()) {
                 return;
             }
 
             forced = false;
         }
 
-        active = var0;
+        active = active2;
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        ServerUtil.packet(var1);
+    public void onPacket(PacketEvent packetEvent) {
+        ServerUtil.packet(packetEvent);
     }
 
-    private void priv_roi(double var1, double var3) {
-        freePitch = MathHelper.clamp((float)((double)freePitch + var3 * 0.15), -90.0F, 90.0F);
-        freeYaw = (float)((double)freeYaw + var1 * 0.15);
+    private void applyLookDelta(double yaw, double pitch) {
+        freePitch = MathHelper.clamp((float)((double)freePitch + pitch * 0.15), -90.0F, 90.0F);
+        freeYaw = (float)((double)freeYaw + yaw * 0.15);
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         forced = false;
         active = false;
-        flag = false;
+        active2 = false;
         freeYaw = 0.0F;
         freePitch = 0.0F;
         TimerSpeedImpl.resetSpeed();
@@ -64,35 +64,35 @@ public class FreeLookComponent extends Component {
     }
 
     @Subscribe
-    public void onEvent(RotationEvent var1) {
-        boolean flagx = active;
-        if (flagx && !flag) {
-            freeYaw = var1.getYaw();
-            freePitch = var1.getPitch();
+    public void onEvent(RotationEvent rotationEvent) {
+        boolean active3 = active;
+        if (active3 && !active2) {
+            freeYaw = rotationEvent.getYaw();
+            freePitch = rotationEvent.getPitch();
         }
 
-        flag = flagx;
-        if (flagx) {
-            var1.setYaw(freeYaw);
-            var1.setPitch(freePitch);
+        active2 = active3;
+        if (active3) {
+            rotationEvent.setYaw(freeYaw);
+            rotationEvent.setPitch(freePitch);
         } else {
-            freeYaw = var1.getYaw();
-            freePitch = var1.getPitch();
+            freeYaw = rotationEvent.getYaw();
+            freePitch = rotationEvent.getPitch();
         }
     }
 
     @Subscribe
-    public void onEvent(TickEvent var1) {
+    public void onEvent(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
             ServerUtil.tick();
         }
     }
 
     @Subscribe
-    public void onEvent(LookEvent var1) {
+    public void onEvent(LookEvent lookEvent) {
         if (active) {
-            this.priv_roi(var1.getYaw(), var1.getPitch());
-            var1.cancel();
+            this.applyLookDelta(lookEvent.getYaw(), lookEvent.getPitch());
+            lookEvent.cancel();
         }
     }
 }

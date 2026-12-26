@@ -12,12 +12,12 @@ public final class GeoQuad {
     public final float normalY;
     public final float normalZ;
 
-    public GeoQuad(float[] var1, float[] var2, float[] var3, float var4, float var5, float var6) {
-        this.positions = var1;
-        this.u = var2;
-        this.v = var3;
-        this.normalX = var4;
-        this.normalY = var5;
-        this.normalZ = var6;
+    public GeoQuad(float[] positions, float[] u, float[] v, float normalX, float normalY, float normalZ) {
+        this.positions = positions;
+        this.u = u;
+        this.v = v;
+        this.normalX = normalX;
+        this.normalY = normalY;
+        this.normalZ = normalZ;
     }
 }

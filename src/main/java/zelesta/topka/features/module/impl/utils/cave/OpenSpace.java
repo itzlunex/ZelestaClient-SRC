@@ -29,9 +29,9 @@ public final class OpenSpace {
         return (var2 * this.wide + var1) * 2;
     }
 
-    public OpenSpace(int var1) {
-        this.radius = var1;
-        this.wide = 2 * var1 + 1 << 4;
+    public OpenSpace(int radius) {
+        this.radius = radius;
+        this.wide = 2 * radius + 1 << 4;
         int i = this.wide * this.wide * 2;
         this.open = new long[i];
         this.solid = new long[i];
@@ -44,38 +44,38 @@ public final class OpenSpace {
         this.intValues2 = new int[this.intValue * this.intValue];
     }
 
-    public void load(OpenSpace.Callback_rl var1, int var2, int var3, boolean var4) {
-        this.originX = var2 - this.radius << 4;
-        this.originZ = var3 - this.radius << 4;
-        this.compared = var4;
+    public void load(OpenSpace.Callback_rl callback, int cx, int cz, boolean compared) {
+        this.originX = cx - this.radius << 4;
+        this.originZ = cz - this.radius << 4;
+        this.compared = compared;
         this.dugBlocks = 0;
-        boolean flag = false;
+        boolean veiled = false;
 
         for (int i = 0; i <= 2 * this.radius; i++) {
             for (int j = 0; j <= 2 * this.radius; j++) {
-                CaveLabels cavelabels = var1.server(var2 - this.radius + j, var3 - this.radius + i);
-                CaveLabels cavelabels1 = var4 && cavelabels != null ? var1.seed(cavelabels.cx, cavelabels.cz) : null;
-                if (cavelabels != null) {
-                    this.base = cavelabels.base;
+                CaveLabels caveLabels = callback.server(cx - this.radius + j, cz - this.radius + i);
+                CaveLabels caveLabels2 = compared && caveLabels != null ? callback.seed(caveLabels.cx, caveLabels.cz) : null;
+                if (caveLabels != null) {
+                    this.base = caveLabels.base;
                 }
 
-                flag |= this.priv_hnb(cavelabels, cavelabels1, j << 2, i << 2);
+                veiled |= this.matchesSky(caveLabels, caveLabels2, j << 2, i << 2);
 
                 for (int k = 0; k < 256; k++) {
-                    int l = cavelabels == null ? 0 : (cavelabels1 == null ? cavelabels.cover[k] : Math.min(cavelabels.cover[k], cavelabels1.cover[k]));
+                    int l = caveLabels == null ? 0 : (caveLabels2 == null ? caveLabels.cover[k] : Math.min(caveLabels.cover[k], caveLabels2.cover[k]));
                     int i1 = (((i << 4) + (k >> 4)) * this.wide + (j << 4) + (k & 15)) * 2;
 
                     for (int j1 = 0; j1 < 2; i1++) {
-                        if (cavelabels != null && (!var4 || cavelabels1 != null)) {
+                        if (caveLabels != null && (!compared || caveLabels2 != null)) {
                             int k1 = (k << 1) + j1;
-                            long l1 = ~cavelabels.hiddenMask(j1);
+                            long l1 = ~caveLabels.hiddenMask(j1);
                             long i2 = CaveLabels.under(l, j1) & l1;
-                            this.open[i1] = (cavelabels.air[k1] | cavelabels.water[k1]) & i2;
-                            this.solid[i1] = ~cavelabels.any(k, j1) & l1;
-                            this.lava[i1] = cavelabels.lava[k1];
-                            this.shaft[i1] = cavelabels.shaft[k1];
-                            this.hall[i1] = cavelabels.hall[k1];
-                            long j2 = cavelabels1 == null ? 0L : cavelabels.air[k1] & i2 & ~cavelabels1.any(k, j1) & ~cavelabels.hall[k1];
+                            this.open[i1] = (caveLabels.air[k1] | caveLabels.water[k1]) & i2;
+                            this.solid[i1] = ~caveLabels.any(k, j1) & l1;
+                            this.lava[i1] = caveLabels.lava[k1];
+                            this.shaft[i1] = caveLabels.shaft[k1];
+                            this.hall[i1] = caveLabels.hall[k1];
+                            long j2 = caveLabels2 == null ? 0L : caveLabels.air[k1] & i2 & ~caveLabels2.any(k, j1) & ~caveLabels.hall[k1];
                             this.dug[i1] = j2;
                             this.dugBlocks = this.dugBlocks + Long.bitCount(j2);
                         } else {
@@ -88,43 +88,43 @@ public final class OpenSpace {
             }
         }
 
-        this.veiled = flag;
-        if (flag) {
-            this.priv_qnb();
+        this.veiled = veiled;
+        if (veiled) {
+            this.propagateReachable();
         }
     }
 
-    public boolean is(long[] var1, int var2, int var3, int var4) {
-        return var2 >= 0 && var4 >= 0 && var2 < this.wide && var4 < this.wide && bit(var1, this.index(var2, var4), var3);
+    public boolean is(long[] solid, int var2, int var3, int var4) {
+        return var2 >= 0 && var4 >= 0 && var2 < this.wide && var4 < this.wide && bit(solid, this.index(var2, var4), var3);
     }
 
-    public static boolean bit(long[] var0, int var1, int var2) {
-        return var2 >= 0 && var2 < 128 && (var0[var1 + (var2 >> 6)] >>> var2 & 1L) != 0L;
+    public static boolean bit(long[] solid, int var1, int var2) {
+        return var2 >= 0 && var2 < 128 && (solid[var1 + (var2 >> 6)] >>> var2 & 1L) != 0L;
     }
 
-    private static boolean priv_knb(CaveLabels var0, int var1) {
+    private static boolean isMostlyOpen(CaveLabels caveLabels, int var1) {
         long i = 65535L << ((var1 & 3) << 4);
         int j = 0;
 
         for (int b0 = 0; b0 < 256; b0 = (byte)(b0 + 5)) {
-            j += 16 - Long.bitCount(var0.any(b0, var1 >> 2) & i);
+            j += 16 - Long.bitCount(caveLabels.any(b0, var1 >> 2) & i);
         }
 
         return j > 80;
     }
 
-    private void priv_qnb() {
+    private void propagateReachable() {
         boolean flag = true;
 
         while (flag) {
             flag = false;
 
             for (int i = 0; i < this.intValues2.length; i++) {
-                flag |= this.priv_rnb(i);
+                flag |= this.spreadCell(i);
             }
 
             for (int i1 = this.intValues2.length - 1; i1 >= 0; i1--) {
-                flag |= this.priv_rnb(i1);
+                flag |= this.spreadCell(i1);
             }
         }
 
@@ -132,8 +132,8 @@ public final class OpenSpace {
 
         for (int j1 = 0; j1 < this.wide * this.wide; j1++) {
             int j = this.intValues2[(j1 / this.wide >> 2) * this.intValue + (j1 % this.wide >> 2)];
-            long k = ~priv_znb(j & 65535);
-            long l = ~priv_znb(j >>> 16);
+            long k = ~expandMask(j & 65535);
+            long l = ~expandMask(j >>> 16);
             this.open[j1 * 2] = this.open[j1 * 2] & k;
             this.open[j1 * 2 + 1] = this.open[j1 * 2 + 1] & l;
             this.dug[j1 * 2] = this.dug[j1 * 2] & k;
@@ -142,11 +142,11 @@ public final class OpenSpace {
         }
     }
 
-    private boolean priv_hnb(CaveLabels var1, CaveLabels var2, int var3, int var4) {
+    private boolean matchesSky(CaveLabels caveLabels, CaveLabels caveLabels2, int var3, int var4) {
         int i = 0;
 
-        for (int j = 0; var1 != null && j < 8; j++) {
-            if ((var1.hidden >> j & 1) != 0 && (var2 == null || priv_knb(var2, j))) {
+        for (int j = 0; caveLabels != null && j < 8; j++) {
+            if ((caveLabels.hidden >> j & 1) != 0 && (caveLabels2 == null || isMostlyOpen(caveLabels2, j))) {
                 i |= 15 << (j << 2);
             }
         }
@@ -156,14 +156,14 @@ public final class OpenSpace {
                 long l = 0L;
                 long i1 = 0L;
 
-                for (int j1 = 0; var1 != null && j1 < 16; j1++) {
+                for (int j1 = 0; caveLabels != null && j1 < 16; j1++) {
                     int k1 = ((l1 << 2) + (j1 >> 2) << 4 | (k << 2) + (j1 & 3)) << 1;
-                    l |= ~var1.air[k1] | var1.hall[k1] | var1.shaft[k1];
-                    i1 |= ~var1.air[k1 + 1] | var1.hall[k1 + 1] | var1.shaft[k1 + 1];
+                    l |= ~caveLabels.air[k1] | caveLabels.hall[k1] | caveLabels.shaft[k1];
+                    i1 |= ~caveLabels.air[k1 + 1] | caveLabels.hall[k1 + 1] | caveLabels.shaft[k1 + 1];
                 }
 
                 int i2 = (var4 + l1) * this.intValue + var3 + k;
-                this.intValues[i2] = var1 == null ? 0 : priv_dnb(l) | priv_dnb(i1) << 16;
+                this.intValues[i2] = caveLabels == null ? 0 : compressMask(l) | compressMask(i1) << 16;
                 this.intValues2[i2] = i;
             }
         }
@@ -171,7 +171,7 @@ public final class OpenSpace {
         return i != 0;
     }
 
-    private static long priv_znb(int var0) {
+    private static long expandMask(int var0) {
         long i = 0L;
 
         for (int j = 0; j < 16; j++) {
@@ -181,7 +181,7 @@ public final class OpenSpace {
         return i;
     }
 
-    private static int priv_dnb(long var0) {
+    private static int compressMask(long var0) {
         int i = 0;
 
         for (int j = 0; j < 16; j++) {
@@ -193,7 +193,7 @@ public final class OpenSpace {
         return i;
     }
 
-    private void priv_snb(long[] var1, int var2, boolean var3) {
+    private void copySolid(long[] var1, int var2, boolean var3) {
         int i = var1.length;
         if (var3) {
             System.arraycopy(this.solid, var2, var1, 0, i - var2);
@@ -215,7 +215,7 @@ public final class OpenSpace {
         }
     }
 
-    private boolean priv_rnb(int var1) {
+    private boolean spreadCell(int var1) {
         int i = this.intValues2[var1];
         int j = var1 % this.intValue;
         int k = this.intValues[var1];
@@ -246,11 +246,11 @@ public final class OpenSpace {
         return l != i;
     }
 
-    public long[] closedIn(long[] var1) {
-        int i = this.open.length;
-        long[][] along = new long[6][i];
+    public long[] closedIn(long[] dug) {
+        int openLength = this.open.length;
+        long[][] along = new long[6][openLength];
 
-        for (int b0 = 0; b0 < i; b0 = (byte)(b0 + 2)) {
+        for (int b0 = 0; b0 < openLength; b0 = (byte)(b0 + 2)) {
             long j = this.solid[b0];
             long l = this.solid[b0 + 1];
             long j1 = j >>> 1 | l << 63;
@@ -271,14 +271,14 @@ public final class OpenSpace {
             along[1][b0 + 1] = l2;
         }
 
-        this.priv_snb(along[2], 2, true);
-        this.priv_snb(along[3], 2, false);
-        this.priv_snb(along[4], 2 * this.wide, true);
-        this.priv_snb(along[5], 2 * this.wide, false);
-        long[] along1 = new long[i];
+        this.copySolid(along[2], 2, true);
+        this.copySolid(along[3], 2, false);
+        this.copySolid(along[4], 2 * this.wide, true);
+        this.copySolid(along[5], 2 * this.wide, false);
+        long[] along1 = new long[openLength];
 
-        for (int k4 = 0; k4 < i; k4++) {
-            if (var1[k4] != 0L) {
+        for (int k4 = 0; k4 < openLength; k4++) {
+            if (dug[k4] != 0L) {
                 long k = along[0][k4];
                 long i1 = along[1][k4];
                 long k1 = along[2][k4];
@@ -290,7 +290,7 @@ public final class OpenSpace {
                 long l3 = i2 ^ k2 ^ i3;
                 long i4 = i2 & k2 | i3 & (i2 ^ k2);
                 long j4 = j3 & l3;
-                along1[k4] = var1[k4] & (k3 & i4 | j4 & (k3 ^ i4));
+                along1[k4] = dug[k4] & (k3 & i4 | j4 & (k3 ^ i4));
             }
         }
 
@@ -313,7 +313,7 @@ public final class OpenSpace {
 
     @Environment(EnvType.CLIENT)
     public interface Callback_rl {
-        CaveLabels seed(int var1, int var2);
+        CaveLabels seed(int cx, int cz);
 
         CaveLabels server(int var1, int var2);
     }

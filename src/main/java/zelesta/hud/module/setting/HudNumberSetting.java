@@ -16,12 +16,12 @@ public class HudNumberSetting extends HudSetting<Double> {
     private final double unitVector;
     private final String text;
 
-    public HudNumberSetting(String var1, double var2, double var4, double var6, double var8, String var10) {
-        super(var1, var2);
-        this.min = var4;
-        this.max = var6;
-        this.unitVector = var8;
-        this.text = var10;
+    public HudNumberSetting(String name, double defaultValue, double min, double max, double step, String unit) {
+        super(name, defaultValue);
+        this.min = min;
+        this.max = max;
+        this.unitVector = step;
+        this.text = unit;
     }
 
     public int intValue() {
@@ -33,8 +33,8 @@ public class HudNumberSetting extends HudSetting<Double> {
     }
 
     public String format() {
-        int i = this.priv_abd();
-        String s = i == 0 ? Long.toString(Math.round(this.get())) : String.format(Locale.ROOT, "%." + i + "f", this.get());
+        int decimalPlaces = this.decimalPlaces();
+        String s = decimalPlaces == 0 ? Long.toString(Math.round(this.get())) : String.format(Locale.ROOT, "%." + decimalPlaces + "f", this.get());
         return this.text.isEmpty() ? s : s + Language.getInstance().get(this.text);
     }
 
@@ -42,8 +42,8 @@ public class HudNumberSetting extends HudSetting<Double> {
         return this.max > this.min ? (this.get() - this.min) / (this.max - this.min) : 0.0;
     }
 
-    public void setNormalized(double var1) {
-        this.setter(Double.valueOf(this.min + (this.max - this.min) * var1));
+    public void setNormalized(double normalized) {
+        this.setter(Double.valueOf(this.min + (this.max - this.min) * normalized));
     }
 
     public double getMin() {
@@ -56,14 +56,14 @@ public class HudNumberSetting extends HudSetting<Double> {
 
     public Double sanitize(Double var1) {
         if (var1 != null && !var1.isNaN()) {
-            double d0 = Math.clamp(var1, this.min, this.max);
+            double clamped = Math.clamp(var1, this.min, this.max);
             if (this.unitVector > 0.0) {
-                d0 = this.min + (double)Math.round((d0 - this.min) / this.unitVector) * this.unitVector;
-                d0 = BigDecimal.valueOf(d0).setScale(this.priv_abd(), RoundingMode.HALF_UP).doubleValue();
-                d0 = Math.clamp(d0, this.min, this.max);
+                clamped = this.min + (double)Math.round((clamped - this.min) / this.unitVector) * this.unitVector;
+                clamped = BigDecimal.valueOf(clamped).setScale(this.decimalPlaces(), RoundingMode.HALF_UP).doubleValue();
+                clamped = Math.clamp(clamped, this.min, this.max);
             }
 
-            return d0;
+            return clamped;
         } else {
             return this.getDefaultValue();
         }
@@ -74,9 +74,9 @@ public class HudNumberSetting extends HudSetting<Double> {
     }
 
     @Override
-    public void fromJson(JsonElement var1) {
-        if (var1.isJsonPrimitive() && var1.getAsJsonPrimitive().isNumber()) {
-            this.setter(Double.valueOf(var1.getAsDouble()));
+    public void fromJson(JsonElement jsonElement) {
+        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
+            this.setter(Double.valueOf(jsonElement.getAsDouble()));
         }
     }
 
@@ -85,7 +85,7 @@ public class HudNumberSetting extends HudSetting<Double> {
         return new JsonPrimitive(this.get());
     }
 
-    private int priv_abd() {
+    private int decimalPlaces() {
         return this.unitVector <= 0.0 ? 2 : Math.max(0, BigDecimal.valueOf(this.unitVector).stripTrailingZeros().scale());
     }
 }

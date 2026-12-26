@@ -32,29 +32,29 @@ public class KeyboardMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onKey(long var1, int var3, KeyInput var4, CallbackInfo var5) {
-        Screen screen = this.client.currentScreen;
-        int i = var4.key();
+    private void onKey(long var1, int var3, KeyInput keyInput, CallbackInfo ci) {
+        Screen currentScreen = this.client.currentScreen;
+        int i = keyInput.key();
         if (i != -1 && i != 0 && (i < 0 || i > 7) && var3 == 1) {
-            if (screen != null) {
-                if (screen instanceof HandledScreen) {
+            if (currentScreen != null) {
+                if (currentScreen instanceof HandledScreen) {
                     InventoryTweaks.handleContainerKey(i);
                     AntiKostka.handleContainerKey(i);
                 }
             } else {
-                ClickGui clickgui = Client.get() != null && Client.get().moduleManager() != null ? Client.get().moduleManager().get(ClickGui.class) : null;
-                int j = clickgui != null ? clickgui.getKey() : 344;
+                ClickGui clickGui = Client.get() != null && Client.get().moduleManager() != null ? Client.get().moduleManager().get(ClickGui.class) : null;
+                int j = clickGui != null ? clickGui.getKey() : 344;
                 if (i == j || i == 344) {
                     if (Client.get != null) {
                         this.client.setScreen(Client.get.clickGuiScreen());
                     }
 
-                    var5.cancel();
+                    ci.cancel();
                     return;
                 }
 
-                KeyEvent keyevent = new KeyEvent(i);
-                keyevent.hook();
+                KeyEvent keyEvent = new KeyEvent(i);
+                keyEvent.hook();
                 HudModules.onKeyPressed(i);
             }
         }

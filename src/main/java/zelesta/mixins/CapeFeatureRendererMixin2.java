@@ -34,19 +34,19 @@ public abstract class CapeFeatureRendererMixin2 {
         )}
     )
     private void zelesta$cars_cape(
-        OrderedRenderCommandQueue var1,
-        Model<?> var2,
-        Object var3,
-        MatrixStack var4,
-        RenderLayer var5,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        Model<?> model,
+        Object object,
+        MatrixStack matrices,
+        RenderLayer renderLayer,
         int var6,
         int var7,
         int var8,
-        @Nullable CrumblingOverlayCommand var9,
-        Operation<Void> var10
+        @Nullable CrumblingOverlayCommand crumblingOverlayCommand,
+        Operation<Void> operation
     ) {
-        if (!(var3 instanceof PlayerEntityRenderState playerentityrenderstate) || !CarRenderer.inClosedCabin(playerentityrenderstate)) {
-            var10.call(new Object[]{var1, var2, var3, var4, var5, var6, var7, var8, var9});
+        if (!(object instanceof PlayerEntityRenderState playerEntityRenderState) || !CarRenderer.inClosedCabin(playerEntityRenderState)) {
+            operation.call(new Object[]{orderedRenderCommandQueue, model, object, matrices, renderLayer, var6, var7, var8, crumblingOverlayCommand});
         }
     }
 }

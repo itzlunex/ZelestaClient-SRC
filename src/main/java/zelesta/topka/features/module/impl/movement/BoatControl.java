@@ -29,13 +29,13 @@ public class BoatControl extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             this.boatEntity = null;
-            Iterator iterator = mc.world.getEntitiesByClass(BoatEntity.class, mc.player.getBoundingBox().expand(3.0), var0 -> true).iterator();
+            Iterator iterator = mc.world.getEntitiesByClass(BoatEntity.class, mc.player.getBoundingBox().expand(3.0), boatEntity -> true).iterator();
             if (iterator.hasNext()) {
-                BoatEntity boatentity = (BoatEntity)iterator.next();
-                this.boatEntity = boatentity;
+                BoatEntity boatEntity = (BoatEntity)iterator.next();
+                this.boatEntity = boatEntity;
             }
 
             if (this.boatEntity != null) {
@@ -47,28 +47,28 @@ public class BoatControl extends Module {
     }
 
     @Subscribe
-    public void onMove(MoveEvent var1) {
+    public void onMove(MoveEvent moveEvent) {
         if (mc.player != null && this.boatEntity != null && !((double)mc.player.distanceTo(this.boatEntity) <= 2.5)) {
-            Vec3d vec3d = var1.getMovement();
-            Vec3d vec3d1 = mc.player.getEntityPos().add(vec3d);
-            if (vec3d1.distanceTo(this.boatEntity.getEntityPos()) > (double)mc.player.distanceTo(this.boatEntity)) {
-                var1.setMovement(Vec3d.ZERO);
+            Vec3d movement = moveEvent.getMovement();
+            Vec3d vec = mc.player.getEntityPos().add(movement);
+            if (vec.distanceTo(this.boatEntity.getEntityPos()) > (double)mc.player.distanceTo(this.boatEntity)) {
+                moveEvent.setMovement(Vec3d.ZERO);
             }
         }
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
+    public void onAttack(AttackEvent attackEvent) {
         if (mc.player != null && this.boatEntity != null) {
-            double d0 = mc.player.getX();
-            double d1 = mc.player.getY();
-            double d2 = mc.player.getZ();
+            double x = mc.player.getX();
+            double y = mc.player.getY();
+            double z = mc.player.getZ();
             mc.player
                 .networkHandler
-                .sendPacket(new Full(d0, d1 + 0.1, d2, mc.player.getYaw(), mc.player.getPitch(), false, mc.player.horizontalCollision));
+                .sendPacket(new Full(x, y + 0.1, z, mc.player.getYaw(), mc.player.getPitch(), false, mc.player.horizontalCollision));
             mc.player
                 .networkHandler
-                .sendPacket(new Full(d0, d1, d2, mc.player.getYaw(), mc.player.getPitch(), false, mc.player.horizontalCollision));
+                .sendPacket(new Full(x, y, z, mc.player.getYaw(), mc.player.getPitch(), false, mc.player.horizontalCollision));
         }
     }
 

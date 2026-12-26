@@ -34,44 +34,44 @@ public class EquipmentRendererMixin {
         require = 1
     )
     private void zelesta$glassArmor(
-        RenderCommandQueue var1,
-        Model<?> var2,
-        Object var3,
-        MatrixStack var4,
-        RenderLayer var5,
+        RenderCommandQueue renderCommandQueue,
+        Model<?> model,
+        Object object,
+        MatrixStack matrices,
+        RenderLayer renderLayer,
         int var6,
         int var7,
         int var8,
-        Sprite var9,
+        Sprite sprite,
         int var10,
-        CrumblingOverlayCommand var11,
-        Operation<Void> var12,
-        @Local(argsOnly = true) LayerType var13,
-        @Local(argsOnly = true) ItemStack var14,
-        @Local(ordinal = 1) Identifier var15
+        CrumblingOverlayCommand crumblingOverlayCommand,
+        Operation<Void> operation,
+        @Local(argsOnly = true) LayerType layerType,
+        @Local(argsOnly = true) ItemStack stack,
+        @Local(ordinal = 1) Identifier id
     ) {
-        LiquidArmor liquidarmor = LiquidArmor.getInstance();
-        if (liquidarmor == null || !ArmorGlassPipeline.isWorldPass() || !liquidarmor.applies(var3, var14, var13)) {
-            var12.call(new Object[]{var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11});
-        } else if (liquidarmor.glassStyle()) {
-            var12.call(
+        LiquidArmor liquidArmor = LiquidArmor.getInstance();
+        if (liquidArmor == null || !ArmorGlassPipeline.isWorldPass() || !liquidArmor.applies(object, stack, layerType)) {
+            operation.call(new Object[]{renderCommandQueue, model, object, matrices, renderLayer, var6, var7, var8, sprite, var10, crumblingOverlayCommand});
+        } else if (liquidArmor.glassStyle()) {
+            operation.call(
                 new Object[]{
-                    var1, var2, var3, var4, ArmorGlassPipeline.layer(var15), liquidarmor.glassMaterial(), var7, liquidarmor.glassColor(), var9, var10, var11
+                    renderCommandQueue, model, object, matrices, ArmorGlassPipeline.layer(id), liquidArmor.glassMaterial(), var7, liquidArmor.glassColor(), sprite, var10, crumblingOverlayCommand
                 }
             );
         } else {
-            var12.call(new Object[]{var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11});
-            var12.call(
+            operation.call(new Object[]{renderCommandQueue, model, object, matrices, renderLayer, var6, var7, var8, sprite, var10, crumblingOverlayCommand});
+            operation.call(
                 new Object[]{
-                    var1,
-                    var2,
-                    var3,
-                    var4,
-                    ShaderEspArmorRenderer.armorLayer(var15),
+                    renderCommandQueue,
+                    model,
+                    object,
+                    matrices,
+                    ShaderEspArmorRenderer.armorLayer(id),
                     ShaderEspArmorRenderer.ARMOR_PATTERN,
                     Integer.MIN_VALUE,
-                    liquidarmor.tint.getValue() | 0xFF000000,
-                    var9,
+                    liquidArmor.tint.getValue() | 0xFF000000,
+                    sprite,
                     0,
                     null
                 }

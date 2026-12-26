@@ -51,17 +51,17 @@ import zelesta.topka.other.utils.player.MovementUtil;
 )
 @Environment(EnvType.CLIENT)
 public class TargetPearl extends Module {
-    private static final long LONG_VALUE = 300L;
-    private static final long LONG_VALUE_2 = 2000L;
-    private static final long LONG_VALUE_3 = 250L;
-    private static final long LONG_VALUE_4 = 50L;
-    private static final int INT_VALUE = 160;
-    private static final double DOUBLE_VALUE = 1.5;
-    private static final double DOUBLE_VALUE_2 = 120.0;
-    private static final double DOUBLE_VALUE_3 = 2.25;
-    private static final double DOUBLE_VALUE_4 = 6.25;
-    private static final double DOUBLE_VALUE_5 = 0.5;
-    private static final double DOUBLE_VALUE_6 = 16.0;
+    private static final long LONG_VALUE_17 = 300L;
+    private static final long LONG_VALUE_18 = 2000L;
+    private static final long LONG_VALUE_19 = 250L;
+    private static final long LONG_VALUE_20 = 50L;
+    private static final int INT_VALUE_46 = 160;
+    private static final double DOUBLE_VALUE_50 = 1.5;
+    private static final double DOUBLE_VALUE_51 = 120.0;
+    private static final double DOUBLE_VALUE_52 = 2.25;
+    private static final double DOUBLE_VALUE_53 = 6.25;
+    private static final double DOUBLE_VALUE_54 = 0.5;
+    private static final double DOUBLE_VALUE_55 = 16.0;
     private final NumberSetting minDistance = new NumberSetting(this, "Min distance", 10.0F, 8.0F, 20.0F, 1.0F);
     private final NumberSetting minHealth = new NumberSetting(this, "Min health", 0.0F, 0.0F, 20.0F, 0.5F);
     private final BooleanSetting ignoreFriends = new BooleanSetting(this, "Ignore friends", true);
@@ -69,130 +69,130 @@ public class TargetPearl extends Module {
     private final BooleanSetting stopMotion = new BooleanSetting(this, "Stop motion", false);
     private final BooleanSetting pauseAura = new BooleanSetting(this, "Pause aura", false);
     private final BooleanSetting throwInWeb = new BooleanSetting(this, "Throw in web", true);
-    private final Map<Integer, TargetPearl.Inner_md> map = new HashMap<>();
-    private final CooldownTimer cooldownTimer = new CooldownTimer();
-    private Vec3d vec3d;
-    private Vec3d vec3d2 = Vec3d.ZERO;
-    private long longValue;
-    private long longValue2;
-    private boolean flag;
-    private float floatValue;
+    private final Map<Integer, TargetPearl.Inner_md> map11 = new HashMap<>();
+    private final CooldownTimer cooldownTimer9 = new CooldownTimer();
+    private Vec3d entityPos2;
+    private Vec3d zero5 = Vec3d.ZERO;
+    private long lastTime11;
+    private long longValue11;
+    private boolean flag41;
+    private float yaw6;
 
     public static TargetPearl get() {
         return Modules.get(TargetPearl.class);
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
-        if (this.flag && mc.player != null && mc.world != null) {
-            MovementUtil.fixMovement(var1, mc.player.getYaw(), this.floatValue);
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
+        if (this.flag41 && mc.player != null && mc.world != null) {
+            MovementUtil.fixMovement(moveInputEvent, mc.player.getYaw(), this.yaw6);
         }
     }
 
-    private TargetPearl.Data_pj priv_ldy(Vec3d var1, Vec3d var2, TargetPearl.Data_pi var3) {
-        Vec3d vec3dx = var3.face() == null
-            ? var3.pos()
-            : var3.pos()
+    private TargetPearl.Data_pj findThrow(Vec3d entityPos, Vec3d vec, TargetPearl.Data_pi data) {
+        Vec3d vec2 = data.face() == null
+            ? data.pos()
+            : data.pos()
                 .add(
-                    (double)(-var3.face().getOffsetX()) * 0.04, (double)(-var3.face().getOffsetY()) * 0.04, (double)(-var3.face().getOffsetZ()) * 0.04
+                    (double)(-data.face().getOffsetX()) * 0.04, (double)(-data.face().getOffsetY()) * 0.04, (double)(-data.face().getOffsetZ()) * 0.04
                 );
-        float f = (float)MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(vec3dx.z - var1.z, vec3dx.x - var1.x)) - 90.0);
-        TargetPearl.Data_pj targetpearl$data_pj = null;
+        float yaw = (float)MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(vec2.z - entityPos.z, vec2.x - entityPos.x)) - 90.0);
+        TargetPearl.Data_pj data2 = null;
 
-        for (float f1 = -89.0F; f1 <= 89.0F; f1 += 2.0F) {
-            TargetPearl.Data_pj targetpearl$data_pj1 = this.priv_ndy(var1, var2, new Rotation(f, f1), var3);
-            if (targetpearl$data_pj1 != null && priv_ydy(targetpearl$data_pj1, targetpearl$data_pj)) {
-                targetpearl$data_pj = targetpearl$data_pj1;
+        for (float pitch = -89.0F; pitch <= 89.0F; pitch += 2.0F) {
+            TargetPearl.Data_pj data3 = this.evaluateThrow(entityPos, vec, new Rotation(yaw, pitch), data);
+            if (data3 != null && isBetterThrow(data3, data2)) {
+                data2 = data3;
             }
         }
 
-        if (targetpearl$data_pj == null) {
+        if (data2 == null) {
             return null;
         } else {
-            TargetPearl.Data_pj targetpearl$data_pj2 = this.priv_mdy(var1, var2, var3, targetpearl$data_pj);
-            double d0 = mc.player.getEntityPos().distanceTo(var3.pos()) * 0.5;
-            return targetpearl$data_pj2.errorSq() <= Math.max(6.25, d0 * d0) ? targetpearl$data_pj2 : null;
+            TargetPearl.Data_pj data3 = this.refineThrow(entityPos, vec, data, data2);
+            double halfDistance = mc.player.getEntityPos().distanceTo(data.pos()) * 0.5;
+            return data3.errorSq() <= Math.max(6.25, halfDistance * halfDistance) ? data3 : null;
         }
     }
 
-    private void priv_gdy(long var1) {
-        if (var1 - this.longValue >= 300L && this.priv_tdz() && !mc.player.isUsingItem()) {
-            TargetPearl.Inner_md targetpearl$inner_md = this.priv_fdy(var1);
-            if (targetpearl$inner_md != null) {
-                Vec3d vec3dx = mc.player.getEyePos().add(0.0, -0.1, 0.0);
-                Vec3d vec3d1 = new Vec3d(this.vec3d2.x, mc.player.isOnGround() ? 0.0 : this.vec3d2.y, this.vec3d2.z);
-                TargetPearl.Data_pj targetpearl$data_pj = this.priv_ldy(vec3dx, vec3d1, targetpearl$inner_md.dataPi);
-                if (targetpearl$data_pj == null) {
-                    targetpearl$inner_md.longValue2 = var1 + 250L;
+    private void tryThrow(long lastTime) {
+        if (lastTime - this.lastTime11 >= 300L && this.hasReadyPearl() && !mc.player.isUsingItem()) {
+            TargetPearl.Inner_md inner = this.closestPearl(lastTime);
+            if (inner != null) {
+                Vec3d entityPos = mc.player.getEyePos().add(0.0, -0.1, 0.0);
+                Vec3d vec = new Vec3d(this.zero5.x, mc.player.isOnGround() ? 0.0 : this.zero5.y, this.zero5.z);
+                TargetPearl.Data_pj data = this.findThrow(entityPos, vec, inner.dataPi);
+                if (data == null) {
+                    inner.longValue2 = lastTime + 250L;
                 } else {
-                    this.flag = true;
-                    this.floatValue = targetpearl$data_pj.rotation().yaw;
-                    if (this.priv_jdz(targetpearl$data_pj.rotation())) {
-                        targetpearl$inner_md.flag = true;
-                        this.longValue = var1;
-                        this.longValue2 = var1 + 50L;
+                    this.flag41 = true;
+                    this.yaw6 = data.rotation().yaw;
+                    if (this.throwPearl(data.rotation())) {
+                        inner.flag = true;
+                        this.lastTime11 = lastTime;
+                        this.longValue11 = lastTime + 50L;
                     } else {
-                        this.flag = false;
-                        this.longValue2 = 0L;
+                        this.flag41 = false;
+                        this.longValue11 = 0L;
                     }
                 }
             }
         }
     }
 
-    private boolean priv_jdz(Rotation var1) {
-        if (this.priv_cdz(mc.player.getMainHandStack())) {
-            return this.priv_hdz(Hand.MAIN_HAND, var1);
-        } else if (this.priv_cdz(mc.player.getOffHandStack())) {
-            return this.priv_hdz(Hand.OFF_HAND, var1);
+    private boolean throwPearl(Rotation wallRotation) {
+        if (this.isReadyPearl(mc.player.getMainHandStack())) {
+            return this.usePearlFrom(Hand.MAIN_HAND, wallRotation);
+        } else if (this.isReadyPearl(mc.player.getOffHandStack())) {
+            return this.usePearlFrom(Hand.OFF_HAND, wallRotation);
         } else {
-            PlayerInventory playerinventory = mc.player.getInventory();
-            int i = playerinventory.getSelectedSlot();
+            PlayerInventory inventory = mc.player.getInventory();
+            int selectedSlot = inventory.getSelectedSlot();
 
             for (int j = 0; j < 36; j++) {
-                if (this.priv_cdz(playerinventory.getStack(j))) {
+                if (this.isReadyPearl(inventory.getStack(j))) {
                     if (j < 9) {
-                        playerinventory.setSelectedSlot(j);
+                        inventory.setSelectedSlot(j);
 
                         boolean flag1;
                         try {
-                            flag1 = this.priv_hdz(Hand.MAIN_HAND, var1);
+                            flag1 = this.usePearlFrom(Hand.MAIN_HAND, wallRotation);
                         } finally {
-                            playerinventory.setSelectedSlot(i);
-                            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
+                            inventory.setSelectedSlot(selectedSlot);
+                            mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
                         }
 
                         return flag1;
                     }
 
                     if (mc.player.currentScreenHandler == mc.player.playerScreenHandler) {
-                        int k = mc.player.playerScreenHandler.syncId;
-                        mc.interactionManager.clickSlot(k, j, i, SlotActionType.SWAP, mc.player);
+                        int syncId = mc.player.playerScreenHandler.syncId;
+                        mc.interactionManager.clickSlot(syncId, j, selectedSlot, SlotActionType.SWAP, mc.player);
                         boolean flagx = false;
 
                         label143: {
                             boolean flag2;
                             try {
                                 flagx = true;
-                                if (!this.priv_cdz(mc.player.getMainHandStack())) {
+                                if (!this.isReadyPearl(mc.player.getMainHandStack())) {
                                     flagx = false;
                                     break label143;
                                 }
 
-                                flag2 = this.priv_hdz(Hand.MAIN_HAND, var1);
+                                flag2 = this.usePearlFrom(Hand.MAIN_HAND, wallRotation);
                                 flagx = false;
                             } finally {
                                 if (flagx) {
-                                    mc.interactionManager.clickSlot(k, j, i, SlotActionType.SWAP, mc.player);
+                                    mc.interactionManager.clickSlot(syncId, j, selectedSlot, SlotActionType.SWAP, mc.player);
                                 }
                             }
 
-                            mc.interactionManager.clickSlot(k, j, i, SlotActionType.SWAP, mc.player);
+                            mc.interactionManager.clickSlot(syncId, j, selectedSlot, SlotActionType.SWAP, mc.player);
                             return flag2;
                         }
 
                         boolean flag2 = false;
-                        mc.interactionManager.clickSlot(k, j, i, SlotActionType.SWAP, mc.player);
+                        mc.interactionManager.clickSlot(syncId, j, selectedSlot, SlotActionType.SWAP, mc.player);
                         return flag2;
                     }
 
@@ -204,57 +204,57 @@ public class TargetPearl extends Module {
         }
     }
 
-    private TargetPearl.Inner_md priv_fdy(long var1) {
-        TargetPearl.Inner_md targetpearl$inner_md = null;
-        double d0 = Double.MAX_VALUE;
-        double d1 = (double)this.minDistance.getValue().floatValue();
+    private TargetPearl.Inner_md closestPearl(long lastTime) {
+        TargetPearl.Inner_md inner = null;
+        double maxValue = Double.MAX_VALUE;
+        double minDistance = (double)this.minDistance.getValue().floatValue();
 
-        for (TargetPearl.Inner_md targetpearl$inner_md1 : this.map.values()) {
-            if (!targetpearl$inner_md1.flag
-                && targetpearl$inner_md1.dataPi != null
-                && var1 >= targetpearl$inner_md1.longValue2
-                && var1 < targetpearl$inner_md1.longValue
-                && !this.priv_pdy(targetpearl$inner_md1.entity)) {
-                double d2 = mc.player.getEntityPos().distanceTo(targetpearl$inner_md1.dataPi.pos());
-                if (d2 >= d1 && d2 <= 120.0 && d2 < d0) {
-                    targetpearl$inner_md = targetpearl$inner_md1;
-                    d0 = d2;
+        for (TargetPearl.Inner_md inner2 : this.map11.values()) {
+            if (!inner2.flag
+                && inner2.dataPi != null
+                && lastTime >= inner2.longValue2
+                && lastTime < inner2.longValue
+                && !this.isValidOwner(inner2.owner)) {
+                double distance = mc.player.getEntityPos().distanceTo(inner2.dataPi.pos());
+                if (distance >= minDistance && distance <= 120.0 && distance < maxValue) {
+                    inner = inner2;
+                    maxValue = distance;
                 }
             }
         }
 
-        return targetpearl$inner_md;
+        return inner;
     }
 
-    private static boolean priv_bdz(Vec3d var0) {
-        return Double.isFinite(var0.x) && Double.isFinite(var0.y) && Double.isFinite(var0.z);
+    private static boolean isFinite(Vec3d velocity) {
+        return Double.isFinite(velocity.x) && Double.isFinite(velocity.y) && Double.isFinite(velocity.z);
     }
 
-    private TargetPearl.Data_pi priv_aady(Vec3d var1, Vec3d var2, Entity var3, boolean var4) {
-        if (priv_bdz(var1) && priv_bdz(var2)) {
-            Vec3d vec3dx = var1;
-            Vec3d vec3d1 = var2;
+    private TargetPearl.Data_pi predictLanding(Vec3d entityPos, Vec3d velocity, Entity player, boolean hasNoGravity) {
+        if (isFinite(entityPos) && isFinite(velocity)) {
+            Vec3d entityPos2 = entityPos;
+            Vec3d velocity2 = velocity;
             double d0 = (double)mc.world.getBottomY() - 16.0;
 
-            for (int i = 1; i <= 160; i++) {
-                BlockPos blockpos = BlockPos.ofFloored(vec3dx);
-                if (!mc.world.isChunkLoaded(blockpos.getX() >> 4, blockpos.getZ() >> 4) || vec3dx.y < d0) {
+            for (int ticks = 1; ticks <= 160; ticks++) {
+                BlockPos pos = BlockPos.ofFloored(entityPos2);
+                if (!mc.world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4) || entityPos2.y < d0) {
                     return null;
                 }
 
-                if (mc.world.getBlockState(blockpos).isOf(Blocks.BUBBLE_COLUMN)) {
+                if (mc.world.getBlockState(pos).isOf(Blocks.BUBBLE_COLUMN)) {
                     return null;
                 }
 
-                double d1 = this.priv_bbdy(vec3dx) ? 0.8 : 0.99;
-                vec3d1 = vec3d1.add(0.0, var4 ? 0.0 : -0.03, 0.0).multiply(d1);
-                Vec3d vec3d2x = vec3dx.add(vec3d1);
-                BlockHitResult blockhitresult = mc.world.raycast(new RaycastContext(vec3dx, vec3d2x, ShapeType.COLLIDER, FluidHandling.NONE, var3));
-                if (blockhitresult != null && blockhitresult.getType() == Type.BLOCK) {
-                    return new TargetPearl.Data_pi(blockhitresult.getPos(), blockhitresult.getSide(), i);
+                double d1 = this.isInWater(entityPos2) ? 0.8 : 0.99;
+                velocity2 = velocity2.add(0.0, hasNoGravity ? 0.0 : -0.03, 0.0).multiply(d1);
+                Vec3d entityPos3 = entityPos2.add(velocity2);
+                BlockHitResult hit = mc.world.raycast(new RaycastContext(entityPos2, entityPos3, ShapeType.COLLIDER, FluidHandling.NONE, player));
+                if (hit != null && hit.getType() == Type.BLOCK) {
+                    return new TargetPearl.Data_pi(hit.getPos(), hit.getSide(), ticks);
                 }
 
-                vec3dx = vec3d2x;
+                entityPos2 = entityPos3;
             }
 
             return null;
@@ -263,48 +263,48 @@ public class TargetPearl extends Module {
         }
     }
 
-    private void priv_vdy() {
-        this.map.clear();
-        this.vec3d = null;
-        this.vec3d2 = Vec3d.ZERO;
-        this.longValue = 0L;
-        this.flag = false;
-        this.longValue2 = 0L;
+    private void resetState() {
+        this.map11.clear();
+        this.entityPos2 = null;
+        this.zero5 = Vec3d.ZERO;
+        this.lastTime11 = 0L;
+        this.flag41 = false;
+        this.longValue11 = 0L;
     }
 
-    private boolean priv_pdy(Entity var1) {
-        if (var1 != null && var1 != mc.player) {
+    private boolean isValidOwner(Entity owner) {
+        if (owner != null && owner != mc.player) {
             if (this.onlyAuraTarget.getValue()) {
-                LivingEntity livingentity = AttackAura.target;
-                if (livingentity == null || var1 != livingentity) {
+                LivingEntity target = AttackAura.target;
+                if (target == null || owner != target) {
                     return true;
                 }
             }
 
-            return this.ignoreFriends.getValue() && var1 instanceof PlayerEntity playerentity
-                ? Client.get().friendManager().isFriend(playerentity.getName().getString())
+            return this.ignoreFriends.getValue() && owner instanceof PlayerEntity player
+                ? Client.get().friendManager().isFriend(player.getName().getString())
                 : false;
         } else {
             return true;
         }
     }
 
-    private static boolean priv_ydy(TargetPearl.Data_pj var0, TargetPearl.Data_pj var1) {
-        if (var1 == null) {
+    private static boolean isBetterThrow(TargetPearl.Data_pj data, TargetPearl.Data_pj data2) {
+        if (data2 == null) {
             return true;
         } else {
-            boolean flagx = var0.errorSq() <= 2.25;
-            boolean flag1 = var1.errorSq() <= 2.25;
+            boolean flagx = data.errorSq() <= 2.25;
+            boolean flag1 = data2.errorSq() <= 2.25;
             if (flagx != flag1) {
                 return flagx;
             } else {
-                return flagx ? var0.errorSq() + (double)var0.ticks() * 0.002 < var1.errorSq() + (double)var1.ticks() * 0.002 : var0.errorSq() < var1.errorSq();
+                return flagx ? data.errorSq() + (double)data.ticks() * 0.002 < data2.errorSq() + (double)data2.ticks() * 0.002 : data.errorSq() < data2.errorSq();
             }
         }
     }
 
-    private TargetPearl.Data_pj priv_mdy(Vec3d var1, Vec3d var2, TargetPearl.Data_pi var3, TargetPearl.Data_pj var4) {
-        TargetPearl.Data_pj targetpearl$data_pj = var4;
+    private TargetPearl.Data_pj refineThrow(Vec3d entityPos, Vec3d vec, TargetPearl.Data_pi data, TargetPearl.Data_pj data2) {
+        TargetPearl.Data_pj data3 = data2;
         float[] afloat = new float[]{1.0F, 0.25F, 0.0625F};
 
         for (float f : afloat) {
@@ -312,15 +312,15 @@ public class TargetPearl extends Module {
 
             while (flagx) {
                 flagx = false;
-                Rotation rotation = targetpearl$data_pj.rotation();
+                Rotation rotation = data3.rotation();
 
                 for (int i = 0; i < 2; i++) {
                     for (int j : new int[]{-1, 1}) {
-                        float f1 = rotation.yaw + (i == 0 ? (float)j * f : 0.0F);
-                        float f2 = MathHelper.clamp(rotation.pitch + (i == 1 ? (float)j * f : 0.0F), -89.5F, 89.5F);
-                        TargetPearl.Data_pj targetpearl$data_pj1 = this.priv_ndy(var1, var2, new Rotation(f1, f2), var3);
-                        if (targetpearl$data_pj1 != null && priv_ydy(targetpearl$data_pj1, targetpearl$data_pj)) {
-                            targetpearl$data_pj = targetpearl$data_pj1;
+                        float yaw = rotation.yaw + (i == 0 ? (float)j * f : 0.0F);
+                        float clamped = MathHelper.clamp(rotation.pitch + (i == 1 ? (float)j * f : 0.0F), -89.5F, 89.5F);
+                        TargetPearl.Data_pj data4 = this.evaluateThrow(entityPos, vec, new Rotation(yaw, clamped), data);
+                        if (data4 != null && isBetterThrow(data4, data3)) {
+                            data3 = data4;
                             flagx = true;
                         }
                     }
@@ -328,29 +328,29 @@ public class TargetPearl extends Module {
             }
         }
 
-        return targetpearl$data_pj;
+        return data3;
     }
 
-    private static Vec3d priv_adz(float var0, float var1) {
-        float f = var1 * (float) (Math.PI / 180.0);
-        float f1 = -var0 * (float) (Math.PI / 180.0);
-        float f2 = MathHelper.cos((double)f1);
-        float f3 = MathHelper.sin((double)f1);
-        float f4 = MathHelper.cos((double)f);
-        float f5 = MathHelper.sin((double)f);
-        return new Vec3d((double)(f3 * f4), (double)(-f5), (double)(f2 * f4));
+    private static Vec3d directionFrom(float yaw, float pitch) {
+        float f = pitch * (float) (Math.PI / 180.0);
+        float f1 = -yaw * (float) (Math.PI / 180.0);
+        float cos = MathHelper.cos((double)f1);
+        float sin = MathHelper.sin((double)f1);
+        float cos2 = MathHelper.cos((double)f);
+        float sin2 = MathHelper.sin((double)f);
+        return new Vec3d((double)(sin * cos2), (double)(-sin2), (double)(cos * cos2));
     }
 
-    private boolean priv_cdz(ItemStack var1) {
-        return var1.isOf(Items.ENDER_PEARL) && !mc.player.getItemCooldownManager().isCoolingDown(var1);
+    private boolean isReadyPearl(ItemStack mainHandStack) {
+        return mainHandStack.isOf(Items.ENDER_PEARL) && !mc.player.getItemCooldownManager().isCoolingDown(mainHandStack);
     }
 
-    private boolean priv_tdz() {
-        if (!this.priv_cdz(mc.player.getMainHandStack()) && !this.priv_cdz(mc.player.getOffHandStack())) {
-            PlayerInventory playerinventory = mc.player.getInventory();
+    private boolean hasReadyPearl() {
+        if (!this.isReadyPearl(mc.player.getMainHandStack()) && !this.isReadyPearl(mc.player.getOffHandStack())) {
+            PlayerInventory inventory = mc.player.getInventory();
 
             for (int i = 0; i < 36; i++) {
-                if (this.priv_cdz(playerinventory.getStack(i))) {
+                if (this.isReadyPearl(inventory.getStack(i))) {
                     return true;
                 }
             }
@@ -361,26 +361,26 @@ public class TargetPearl extends Module {
         }
     }
 
-    private void priv_ody(long var1) {
-        this.map.entrySet().removeIf(var2 -> var1 >= var2.getValue().longValue && mc.world.getEntityById(var2.getKey()) == null);
+    private void updatePearls(long now) {
+        this.map11.entrySet().removeIf(entry -> now >= entry.getValue().longValue && mc.world.getEntityById(entry.getKey()) == null);
 
         for (Entity entity : mc.world.getEntities()) {
             if (entity instanceof EnderPearlEntity) {
-                EnderPearlEntity enderpearlentity = (EnderPearlEntity)entity;
-                if (enderpearlentity.isAlive()) {
-                    TargetPearl.Inner_md targetpearl$inner_md = this.map
-                        .computeIfAbsent(enderpearlentity.getId(), var4x -> new TargetPearl.Inner_md(this.priv_wdy(enderpearlentity), var1 + 2000L));
-                    if (!targetpearl$inner_md.flag) {
-                        if (targetpearl$inner_md.entity == null) {
-                            targetpearl$inner_md.entity = enderpearlentity.getOwner();
+                EnderPearlEntity entity2 = (EnderPearlEntity)entity;
+                if (entity2.isAlive()) {
+                    TargetPearl.Inner_md ifAbsent = this.map11
+                        .computeIfAbsent(entity2.getId(), var4x -> new TargetPearl.Inner_md(this.ownerOf(entity2), now + 2000L));
+                    if (!ifAbsent.flag) {
+                        if (ifAbsent.owner == null) {
+                            ifAbsent.owner = entity2.getOwner();
                         }
 
-                        TargetPearl.Data_pi targetpearl$data_pi = this.priv_aady(
-                            enderpearlentity.getEntityPos(), enderpearlentity.getVelocity(), enderpearlentity, enderpearlentity.hasNoGravity()
+                        TargetPearl.Data_pi data = this.predictLanding(
+                            entity2.getEntityPos(), entity2.getVelocity(), entity2, entity2.hasNoGravity()
                         );
-                        if (targetpearl$data_pi != null) {
-                            targetpearl$inner_md.dataPi = targetpearl$data_pi;
-                            targetpearl$inner_md.longValue = var1 + (long)targetpearl$data_pi.ticks() * 50L + 2000L;
+                        if (data != null) {
+                            ifAbsent.dataPi = data;
+                            ifAbsent.longValue = now + (long)data.ticks() * 50L + 2000L;
                         }
                     }
                 }
@@ -388,45 +388,45 @@ public class TargetPearl extends Module {
         }
     }
 
-    private Entity priv_wdy(EnderPearlEntity var1) {
-        Entity entity = var1.getOwner();
-        if (entity != null) {
-            return entity;
+    private Entity ownerOf(EnderPearlEntity entity) {
+        Entity owner = entity.getOwner();
+        if (owner != null) {
+            return owner;
         } else {
-            PlayerEntity playerentity = null;
-            double d0 = 16.0;
+            PlayerEntity player = null;
+            double squaredDistance = 16.0;
 
-            for (PlayerEntity playerentity1 : mc.world.getPlayers()) {
-                double d1 = playerentity1.squaredDistanceTo(var1);
-                if (d1 < d0) {
-                    d0 = d1;
-                    playerentity = playerentity1;
+            for (PlayerEntity player2 : mc.world.getPlayers()) {
+                double squaredDistance2 = player2.squaredDistanceTo(entity);
+                if (squaredDistance2 < squaredDistance) {
+                    squaredDistance = squaredDistance2;
+                    player = player2;
                 }
             }
 
-            return playerentity;
+            return player;
         }
     }
 
-    private TargetPearl.Data_pj priv_ndy(Vec3d var1, Vec3d var2, Rotation var3, TargetPearl.Data_pi var4) {
-        Vec3d vec3dx = priv_adz(var3.yaw, var3.pitch);
-        Vec3d vec3d1 = vec3dx.multiply(1.5).add(var2);
-        TargetPearl.Data_pi targetpearl$data_pi = this.priv_aady(var1, vec3d1, mc.player, false);
-        if (targetpearl$data_pi == null) {
+    private TargetPearl.Data_pj evaluateThrow(Vec3d entityPos, Vec3d vec, Rotation rotation, TargetPearl.Data_pi data) {
+        Vec3d vec2 = directionFrom(rotation.yaw, rotation.pitch);
+        Vec3d velocity = vec2.multiply(1.5).add(vec);
+        TargetPearl.Data_pi data2 = this.predictLanding(entityPos, velocity, mc.player, false);
+        if (data2 == null) {
             return null;
         } else {
-            double d0 = targetpearl$data_pi.pos().squaredDistanceTo(var4.pos());
-            return new TargetPearl.Data_pj(var3, d0, targetpearl$data_pi.ticks());
+            double squaredDistance = data2.pos().squaredDistanceTo(data.pos());
+            return new TargetPearl.Data_pj(rotation, squaredDistance, data2.ticks());
         }
     }
 
-    private boolean priv_bbdy(Vec3d var1) {
+    private boolean isInWater(Vec3d entityPos) {
         Box box = new Box(
-                var1.x - 0.125, var1.y, var1.z - 0.125, var1.x + 0.125, var1.y + 0.25, var1.z + 0.125
+                entityPos.x - 0.125, entityPos.y, entityPos.z - 0.125, entityPos.x + 0.125, entityPos.y + 0.25, entityPos.z + 0.125
             )
             .contract(0.001);
 
-        for (BlockPos blockpos : BlockPos.iterate(
+        for (BlockPos pos : BlockPos.iterate(
             MathHelper.floor(box.minX),
             MathHelper.floor(box.minY),
             MathHelper.floor(box.minZ),
@@ -434,9 +434,9 @@ public class TargetPearl extends Module {
             MathHelper.floor(box.maxY),
             MathHelper.floor(box.maxZ)
         )) {
-            FluidState fluidstate = mc.world.getFluidState(blockpos);
-            if (fluidstate.isIn(FluidTags.WATER)
-                && (double)((float)blockpos.getY() + fluidstate.getHeight(mc.world, blockpos)) >= box.minY) {
+            FluidState fluidState = mc.world.getFluidState(pos);
+            if (fluidState.isIn(FluidTags.WATER)
+                && (double)((float)pos.getY() + fluidState.getHeight(mc.world, pos)) >= box.minY) {
                 return true;
             }
         }
@@ -444,12 +444,12 @@ public class TargetPearl extends Module {
         return false;
     }
 
-    private boolean priv_hdz(Hand var1, Rotation var2) {
-        ActionResult actionresult = ((InteractItemAccess)mc.interactionManager).zelesta$interactItemWithRotation(mc.player, var1, var2);
-        if (!actionresult.isAccepted()) {
+    private boolean usePearlFrom(Hand mainHand, Rotation wallRotation) {
+        ActionResult actionResult = ((InteractItemAccess)mc.interactionManager).zelesta$interactItemWithRotation(mc.player, mainHand, wallRotation);
+        if (!actionResult.isAccepted()) {
             return false;
         } else {
-            mc.player.swingHand(var1);
+            mc.player.swingHand(mainHand);
             if (this.stopMotion.getValue()) {
                 mc.player.setVelocity(0.0, 0.0, 0.0);
             }
@@ -463,48 +463,48 @@ public class TargetPearl extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_vdy();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
-            long i = System.currentTimeMillis();
-            Vec3d vec3dx = mc.player.getEntityPos();
-            this.vec3d2 = this.vec3d == null ? Vec3d.ZERO : vec3dx.subtract(this.vec3d);
-            this.vec3d = vec3dx;
-            this.priv_ody(i);
+            long now = System.currentTimeMillis();
+            Vec3d entityPos = mc.player.getEntityPos();
+            this.zero5 = this.entityPos2 == null ? Vec3d.ZERO : entityPos.subtract(this.entityPos2);
+            this.entityPos2 = entityPos;
+            this.updatePearls(now);
             if (mc.currentScreen == null
                 && !mc.player.isSpectator()
                 && !mc.player.isGliding()
                 && (!(this.minHealth.getValue() > 0.0F) || !(mc.player.getHealth() + mc.player.getAbsorptionAmount() < this.minHealth.getValue()))) {
-                if (this.longValue2 > 0L && i >= this.longValue2) {
-                    this.flag = false;
-                    this.longValue2 = 0L;
+                if (this.longValue11 > 0L && now >= this.longValue11) {
+                    this.flag41 = false;
+                    this.longValue11 = 0L;
                 }
 
                 if (this.throwInWeb.getValue()) {
-                    BlockPos blockpos = mc.player.getBlockPos();
-                    boolean flagx = mc.world.getBlockState(blockpos).isOf(Blocks.COBWEB)
-                        || mc.world.getBlockState(blockpos.up()).isOf(Blocks.COBWEB);
-                    if (flagx && this.cooldownTimer.finished(1500.0) && this.priv_jdz(new Rotation(mc.player.getYaw(), mc.player.getPitch()))
+                    BlockPos blockPos = mc.player.getBlockPos();
+                    boolean flagx = mc.world.getBlockState(blockPos).isOf(Blocks.COBWEB)
+                        || mc.world.getBlockState(blockPos.up()).isOf(Blocks.COBWEB);
+                    if (flagx && this.cooldownTimer9.finished(1500.0) && this.throwPearl(new Rotation(mc.player.getYaw(), mc.player.getPitch()))
                         )
                      {
-                        this.longValue = i;
-                        this.cooldownTimer.reset();
+                        this.lastTime11 = now;
+                        this.cooldownTimer9.reset();
                         return;
                     }
                 }
 
-                this.priv_gdy(i);
+                this.tryThrow(now);
             }
         }
     }
 
     @Override
     public void onDisable() {
-        this.priv_vdy();
+        this.resetState();
         super.onDisable();
     }
 
@@ -518,14 +518,14 @@ public class TargetPearl extends Module {
 
     @Environment(EnvType.CLIENT)
     private static final class Inner_md {
-        private Entity entity;
+        private Entity owner;
         private TargetPearl.Data_pi dataPi;
         private long longValue;
         private long longValue2;
         private boolean flag;
 
-        private Inner_md(Entity var1, long var2) {
-            this.entity = var1;
+        private Inner_md(Entity owner, long var2) {
+            this.owner = owner;
             this.longValue = var2;
         }
     }

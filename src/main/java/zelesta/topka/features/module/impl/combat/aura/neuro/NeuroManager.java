@@ -29,9 +29,9 @@ import zelesta.topka.other.utils.other.ChatUtil;
 @Environment(EnvType.CLIENT)
 public final class NeuroManager implements IMinecraft {
     public static final int TICKS_PER_MINUTE = 1200;
-    private static final Path PATH = ConfigPaths.NEURO;
-    private static final Path PATH_2 = PATH.resolve("records");
-    private static final Path PATH_3 = PATH.resolve("brain.bin");
+    private static final Path NEURO = ConfigPaths.NEURO;
+    private static final Path PATH_2 = NEURO.resolve("records");
+    private static final Path LIST_RECORD_FILE = NEURO.resolve("brain.bin");
     private static final String NREC = ".nrec";
     private static final int INT_VALUE = 1314014531;
     private static final int INT_VALUE_2 = 2;
@@ -42,59 +42,59 @@ public final class NeuroManager implements IMinecraft {
     private static volatile Fqwa fqwa;
     private static volatile boolean flag;
     private static volatile boolean training;
-    private static volatile int intValue = -1;
+    private static volatile int cached2 = -1;
     private static volatile boolean lambdaTrain3;
-    private static long longValue;
+    private static long lastTime;
 
     private NeuroManager() {
     }
 
-    private static DataInputStream priv_oeo(Path var0, int var1) throws IOException {
-        byte[] abyte = Files.readAllBytes(var0);
-        DataInputStream datainputstream;
-        if (abyte.length >= 4 && ByteBuffer.wrap(abyte).getInt() == var1) {
-            datainputstream = new DataInputStream(new ByteArrayInputStream(abyte));
+    private static DataInputStream openEncrypted(Path listRecordFile, int var1) throws IOException {
+        byte[] allBytes = Files.readAllBytes(listRecordFile);
+        DataInputStream dataInputStream;
+        if (allBytes.length >= 4 && ByteBuffer.wrap(allBytes).getInt() == var1) {
+            dataInputStream = new DataInputStream(new ByteArrayInputStream(allBytes));
         } else {
             byte[] abyte1;
             try {
-                abyte1 = ConfigManager.decrypt(abyte);
-            } catch (GeneralSecurityException var7) {
-                IOException ioexception = new IOException(var0.getFileName() + " is damaged", var7);
-                throw ioexception;
+                abyte1 = ConfigManager.decrypt(allBytes);
+            } catch (GeneralSecurityException generalSecurityException) {
+                IOException ioException = new IOException(listRecordFile.getFileName() + " is damaged", generalSecurityException);
+                throw ioException;
             }
 
-            datainputstream = new DataInputStream(new ByteArrayInputStream(abyte1));
+            dataInputStream = new DataInputStream(new ByteArrayInputStream(abyte1));
         }
 
-        return datainputstream;
+        return dataInputStream;
     }
 
-    public static void trainAsync(NeuroTrainer.Data_sf var0) {
+    public static void trainAsync(NeuroTrainer.Data_sf data) {
         training = true;
         lambdaTrain3 = false;
-        priv_bep("starting", "loading records", "", 0.0F);
-        Thread thread = new Thread(null, () -> priv_aep(var0), "zelesta-neuro-train", 16777216L);
+        showProgress("starting", "loading records", "", 0.0F);
+        Thread thread = new Thread(null, () -> runTraining(data), "zelesta-neuro-train", 16777216L);
         thread.setDaemon(true);
         thread.setPriority(1);
         thread.start();
     }
 
-    private static void priv_yeo(Fqwa var0) throws IOException {
-        if (var0 != null) {
+    private static void writeModel(Fqwa trained) throws IOException {
+        if (trained != null) {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
             try (DataOutputStream out = new DataOutputStream(baos)) {
                 out.writeInt(1312969294);
                 out.writeInt(6);
-                Lkbt.Wdn shape = var0.shape();
+                Lkbt.Wdn shape = trained.shape();
                 out.writeInt(shape.features());
                 out.writeInt(shape.embed());
                 out.writeInt(shape.hidden());
                 out.writeInt(shape.heads());
                 out.writeInt(shape.window());
-                priv_bbeo(out, var0.scaler().mean());
-                priv_bbeo(out, var0.scaler().std());
-                Fqwa.Vzc style = var0.style();
+                writeFloats(out, trained.scaler().mean());
+                writeFloats(out, trained.scaler().std());
+                Fqwa.Vzc style = trained.style();
                 out.writeFloat(style.yawPeak());
                 out.writeFloat(style.pitchPeak());
                 out.writeFloat(style.yawAccel());
@@ -103,7 +103,7 @@ public final class NeuroManager implements IMinecraft {
                 out.writeFloat(style.pitchGain());
                 out.writeFloat(style.noiseCorrelation());
                 out.writeInt(style.maxAttackDelay());
-                Fqwa.Xrm meta = var0.meta();
+                Fqwa.Xrm meta = trained.meta();
                 out.writeInt(meta.generation());
                 out.writeLong(meta.epochs());
                 out.writeLong(meta.steps());
@@ -118,21 +118,21 @@ public final class NeuroManager implements IMinecraft {
                 out.writeFloat(meta.timingAccuracy());
                 out.writeFloat(meta.onTarget());
                 out.writeFloat(meta.humanOnTarget());
-                float[][] params = var0.parameters();
+                float[][] params = trained.parameters();
                 out.writeInt(params.length);
 
                 for (float[] layer : params) {
-                    priv_bbeo(out, layer);
+                    writeFloats(out, layer);
                 }
             }
 
-            priv_geo(PATH_3, baos.toByteArray());
+            writeAtomically(LIST_RECORD_FILE, baos.toByteArray());
         }
     }
 
-    private static Fqwa priv_neo(Path var0) throws IOException {
-        Fqwa var19;
-        try (DataInputStream in = priv_oeo(var0, 1312969294)) {
+    private static Fqwa readModel(Path listRecordFile) throws IOException {
+        Fqwa fqwa;
+        try (DataInputStream in = openEncrypted(listRecordFile, 1312969294)) {
             int magic = in.readInt();
             if (magic != 1312969294) {
                 return null;
@@ -144,8 +144,8 @@ public final class NeuroManager implements IMinecraft {
             }
 
             Lkbt.Wdn shape = new Lkbt.Wdn(in.readInt(), in.readInt(), in.readInt(), in.readInt(), in.readInt());
-            float[] mean = priv_aaeo(in, shape.features());
-            float[] std = priv_aaeo(in, shape.features());
+            float[] mean = readFloats(in, shape.features());
+            float[] std = readFloats(in, shape.features());
             Zhq scaler = new Zhq(mean, std);
             Fqwa.Vzc style = new Fqwa.Vzc(
                 in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat(), in.readInt()
@@ -175,28 +175,28 @@ public final class NeuroManager implements IMinecraft {
             float[][] params = new float[paramCount][];
 
             for (int i = 0; i < paramCount; i++) {
-                params[i] = priv_aaeo(in, dims[i][0] * dims[i][1]);
+                params[i] = readFloats(in, dims[i][0] * dims[i][1]);
             }
 
-            var19 = new Fqwa(version, shape, scaler, params, style, meta);
+            fqwa = new Fqwa(version, shape, scaler, params, style, meta);
         }
 
-        return var19;
+        return fqwa;
     }
 
-    private static void priv_tep(boolean var0, String var1) {
+    private static void notifyResult(boolean var0, String text) {
         mc.execute(() -> {
-            ChatUtil.addChatMessage(var1);
-            ModuleToast.show(var0 ? ModuleToast.Kind.SUCCESS : ModuleToast.Kind.ERROR, var1.replaceAll("§.", ""), null);
+            ChatUtil.addChatMessage(text);
+            ModuleToast.show(var0 ? ModuleToast.Kind.SUCCESS : ModuleToast.Kind.ERROR, text.replaceAll("§.", ""), null);
         });
     }
 
-    private static List<NeuroRecord> priv_weo() throws IOException {
+    private static List<NeuroRecord> loadRecords() throws IOException {
         List<NeuroRecord> records = new ArrayList<>();
 
-        for (Path path : priv_feo()) {
-            try (DataInputStream in = priv_oeo(path, 1314014531)) {
-                int version = priv_peo(in, path);
+        for (Path listRecordFile : listRecordFiles()) {
+            try (DataInputStream in = openEncrypted(listRecordFile, 1314014531)) {
+                int version = readVersion(in, listRecordFile);
                 boolean hasTargetYaw = version >= 3;
                 float sensitivity = in.readFloat();
                 int count = in.readInt();
@@ -206,7 +206,7 @@ public final class NeuroManager implements IMinecraft {
                     frames.add(NeuroFrame.read(in, hasTargetYaw));
                 }
 
-                records.add(new NeuroRecord(path.getFileName().toString(), sensitivity, frames));
+                records.add(new NeuroRecord(listRecordFile.getFileName().toString(), sensitivity, frames));
             }
         }
 
@@ -217,8 +217,8 @@ public final class NeuroManager implements IMinecraft {
         if (!flag) {
             flag = true;
             if (!NeuroNative.isBrainAttached()) {
-                fqwa = priv_meo();
-                priv_leo(fqwa);
+                fqwa = loadBrain();
+                attachBrain(fqwa);
             } else {
                 fqwa = NeuroNative.getEmbeddedBrain();
             }
@@ -231,9 +231,9 @@ public final class NeuroManager implements IMinecraft {
         return training;
     }
 
-    private static void priv_aep(NeuroTrainer.Data_sf var0) {
+    private static void runTraining(NeuroTrainer.Data_sf data) {
         try {
-            List<NeuroRecord> records = priv_weo();
+            List<NeuroRecord> records = loadRecords();
             int totalFrames = 0;
 
             for (NeuroRecord rec : records) {
@@ -241,31 +241,31 @@ public final class NeuroManager implements IMinecraft {
             }
 
             if (totalFrames < 1200) {
-                priv_bep("failed", "not enough recorded frames", "", 1.0F);
-                priv_tep(false, "§cNeuro: need at least 1200 frames (have " + totalFrames + ").");
+                showProgress("failed", "not enough recorded frames", "", 1.0F);
+                notifyResult(false, "§cNeuro: need at least 1200 frames (have " + totalFrames + ").");
                 return;
             }
 
-            Fqwa existing = priv_meo();
-            Fqwa trained = NeuroTrainer.train(records, existing, var0, NeuroManager::priv_bep, () -> lambdaTrain3);
+            Fqwa existing = loadBrain();
+            Fqwa trained = NeuroTrainer.train(records, existing, data, NeuroManager::showProgress, () -> lambdaTrain3);
             if (!lambdaTrain3) {
-                priv_yeo(trained);
+                writeModel(trained);
                 fqwa = trained;
                 flag = true;
-                priv_bep("done", "saved brain.bin", "", 1.0F);
-                priv_tep(true, String.format(Locale.ROOT, "§aNeuro: training complete (%.1f%% fit, %d frames).", trained.meta().fit() * 100.0F, totalFrames));
+                showProgress("done", "saved brain.bin", "", 1.0F);
+                notifyResult(true, String.format(Locale.ROOT, "§aNeuro: training complete (%.1f%% fit, %d frames).", trained.meta().fit() * 100.0F, totalFrames));
                 return;
             }
 
-            priv_bep("cancelled", "training cancelled", "", 1.0F);
-            priv_tep(false, "§eNeuro: training cancelled.");
-        } catch (CancellationException var9) {
-            priv_bep("cancelled", "training cancelled", "", 1.0F);
-            priv_tep(false, "§eNeuro: training cancelled.");
+            showProgress("cancelled", "training cancelled", "", 1.0F);
+            notifyResult(false, "§eNeuro: training cancelled.");
+        } catch (CancellationException cancellationException) {
+            showProgress("cancelled", "training cancelled", "", 1.0F);
+            notifyResult(false, "§eNeuro: training cancelled.");
             return;
-        } catch (Throwable var10) {
-            priv_bep("failed", "training failed", "", 1.0F);
-            priv_tep(false, "§cNeuro: training failed: " + var10.getMessage());
+        } catch (Throwable throwable) {
+            showProgress("failed", "training failed", "", 1.0F);
+            notifyResult(false, "§cNeuro: training failed: " + throwable.getMessage());
             return;
         } finally {
             training = false;
@@ -273,38 +273,38 @@ public final class NeuroManager implements IMinecraft {
         }
     }
 
-    private static void priv_leo(Fqwa var0) {
-        if (var0 != null) {
-            Lkbt.Wdn lkbt$wdn = var0.shape();
-            int[] aint = new int[]{lkbt$wdn.features(), lkbt$wdn.embed(), lkbt$wdn.hidden(), lkbt$wdn.heads(), lkbt$wdn.window()};
-            NeuroNative.attachBrain(aint, var0.parameters());
+    private static void attachBrain(Fqwa fqwa) {
+        if (fqwa != null) {
+            Lkbt.Wdn wdn = fqwa.shape();
+            int[] aint = new int[]{wdn.features(), wdn.embed(), wdn.hidden(), wdn.heads(), wdn.window()};
+            NeuroNative.attachBrain(aint, fqwa.parameters());
         }
     }
 
-    private static int priv_peo(DataInputStream var0, Path var1) throws IOException {
+    private static int readVersion(DataInputStream in, Path listRecordFile) throws IOException {
         int i;
-        if (var0.readInt() != 1314014531) {
+        if (in.readInt() != 1314014531) {
             i = -1;
         } else {
-            i = var0.readInt();
+            i = in.readInt();
         }
 
         if (i != 2 && i != 3) {
-            throw new IOException(var1.getFileName() + " is not a supported neuro record");
+            throw new IOException(listRecordFile.getFileName() + " is not a supported neuro record");
         } else {
             return i;
         }
     }
 
-    private static float[] priv_aaeo(DataInputStream var0, int var1) throws IOException {
-        int i = var0.readInt();
+    private static float[] readFloats(DataInputStream in, int var1) throws IOException {
+        int i = in.readInt();
         if (i == var1) {
-            int j = var0.available();
+            int j = in.available();
             if (i <= j + (j >> 31 & 3) >> 2) {
                 float[] afloat = new float[i];
 
                 for (int k = 0; k < afloat.length; k++) {
-                    afloat[k] = var0.readFloat();
+                    afloat[k] = in.readFloat();
                 }
 
                 return afloat;
@@ -314,131 +314,131 @@ public final class NeuroManager implements IMinecraft {
         throw new IOException("neuro data is damaged");
     }
 
-    private static void priv_geo(Path var0, byte[] var1) throws IOException {
-        Path parent = var0.toAbsolutePath().getParent();
+    private static void writeAtomically(Path listRecordFile, byte[] var1) throws IOException {
+        Path parent = listRecordFile.toAbsolutePath().getParent();
         if (parent != null) {
             Files.createDirectories(parent);
         }
 
-        Path tmp = var0.resolveSibling(var0.getFileName().toString() + ".tmp");
+        Path tmp = listRecordFile.resolveSibling(listRecordFile.getFileName().toString() + ".tmp");
 
         try {
             Files.write(tmp, var1);
 
             try {
-                Files.move(tmp, var0, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException var8) {
-                Files.move(tmp, var0, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(tmp, listRecordFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException ioException) {
+                Files.move(tmp, listRecordFile, StandardCopyOption.REPLACE_EXISTING);
             }
         } finally {
             Files.deleteIfExists(tmp);
         }
     }
 
-    private static List<Path> priv_feo() throws IOException {
-        List list1;
+    private static List<Path> listRecordFiles() throws IOException {
+        List list;
         if (Files.isDirectory(PATH_2)) {
             Stream stream = Files.list(PATH_2);
 
             Predicate predicate;
             try {
-                predicate = var0x -> var0x.toString().endsWith(".nrec");
-            } catch (Throwable var4) {
+                predicate = object -> object.toString().endsWith(".nrec");
+            } catch (Throwable throwable) {
                 if (stream != null) {
                     stream.close();
                 }
 
-                throw var4;
+                throw throwable;
             }
 
-            List list = stream.filter(predicate).sorted().toList();
+            List list2 = stream.filter(predicate).sorted().toList();
             if (stream != null) {
                 stream.close();
             }
 
-            list1 = list;
+            list = list2;
         } else {
-            list1 = List.of();
+            list = List.of();
         }
 
-        return list1;
+        return list;
     }
 
-    private static void priv_bep(String var0, String var1, String var2, float var3) {
-        long i = System.currentTimeMillis();
-        if (!(var3 > 1.0F) && var3 != 1.0F && 1.0F > var3) {
-            long j = longValue;
-            if (i - j != 120L && i - j <= 120L) {
+    private static void showProgress(String text, String detail, String extra, float fraction) {
+        long now = System.currentTimeMillis();
+        if (!(fraction > 1.0F) && fraction != 1.0F && 1.0F > fraction) {
+            long lastTime2 = lastTime;
+            if (now - lastTime2 != 120L && now - lastTime2 <= 120L) {
                 return;
             }
         }
 
-        longValue = i;
-        String s = "Neuro training | " + var0;
-        String s1;
-        if (!var2.isEmpty()) {
-            s1 = var2;
+        lastTime = now;
+        String title = "Neuro training | " + text;
+        String extra2;
+        if (!extra.isEmpty()) {
+            extra2 = extra;
         } else {
-            s1 = null;
+            extra2 = null;
         }
 
-        NotificationsHudModule.setProgress(new NotificationsHudModule.Progress(s, var1, var3, s1));
+        NotificationsHudModule.setProgress(new NotificationsHudModule.Progress(title, detail, fraction, extra2));
     }
 
-    public static Path saveRecord(List<NeuroFrame> var0) throws IOException {
+    public static Path saveRecord(List<NeuroFrame> list) throws IOException {
         Files.createDirectories(PATH_2);
-        Path path = PATH_2.resolve("record-" + System.currentTimeMillis() + ".nrec");
-        ByteArrayOutputStream bytearrayoutputstream = new ByteArrayOutputStream();
-        DataOutputStream dataoutputstream = new DataOutputStream(bytearrayoutputstream);
-        dataoutputstream.writeInt(1314014531);
-        dataoutputstream.writeInt(3);
+        Path listRecordFile = PATH_2.resolve("record-" + System.currentTimeMillis() + ".nrec");
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream);
+        dataOutputStream.writeInt(1314014531);
+        dataOutputStream.writeInt(3);
 
-        float f;
+        float sensitivity;
         try {
-            f = NeuroCalibration.sensitivity();
-        } catch (Throwable var6) {
-            dataoutputstream.close();
-            throw var6;
+            sensitivity = NeuroCalibration.sensitivity();
+        } catch (Throwable throwable) {
+            dataOutputStream.close();
+            throw throwable;
         }
 
-        dataoutputstream.writeFloat(f);
-        dataoutputstream.writeInt(var0.size());
-        Iterator iterator = var0.iterator();
+        dataOutputStream.writeFloat(sensitivity);
+        dataOutputStream.writeInt(list.size());
+        Iterator iterator = list.iterator();
 
         while (iterator.hasNext()) {
-            ((NeuroFrame)iterator.next()).write(dataoutputstream);
+            ((NeuroFrame)iterator.next()).write(dataOutputStream);
         }
 
-        dataoutputstream.close();
-        priv_geo(path, bytearrayoutputstream.toByteArray());
-        if (intValue >= 0) {
-            intValue = intValue + var0.size();
+        dataOutputStream.close();
+        writeAtomically(listRecordFile, byteArrayOutputStream.toByteArray());
+        if (cached2 >= 0) {
+            cached2 = cached2 + list.size();
         }
 
-        return path;
+        return listRecordFile;
     }
 
-    private static void priv_bbeo(DataOutputStream var0, float[] var1) throws IOException {
-        var0.writeInt(var1.length);
-        int i = var1.length;
+    private static void writeFloats(DataOutputStream out, float[] layer) throws IOException {
+        out.writeInt(layer.length);
+        int layerLength = layer.length;
 
-        for (int j = 0; j < i; j++) {
-            var0.writeFloat(var1[j]);
+        for (int j = 0; j < layerLength; j++) {
+            out.writeFloat(layer[j]);
         }
     }
 
-    private static Fqwa priv_meo() {
-        if (Files.isRegularFile(PATH_3)) {
+    private static Fqwa loadBrain() {
+        if (Files.isRegularFile(LIST_RECORD_FILE)) {
             try {
-                Path path = PATH_3;
-                Fqwa fqwax = priv_neo(path);
-                if (fqwax == null) {
+                Path listRecordFile = LIST_RECORD_FILE;
+                Fqwa model = readModel(listRecordFile);
+                if (model == null) {
                     ChatUtil.addChatMessage("§cNeuro: saved brain is from an older version and was ignored, run §f.neuro train§c to build a new one");
                 }
 
-                return fqwax;
-            } catch (IOException var2) {
-                ChatUtil.addChatMessage("§cNeuro brain could not be read: " + var2.getMessage());
+                return model;
+            } catch (IOException ioException) {
+                ChatUtil.addChatMessage("§cNeuro brain could not be read: " + ioException.getMessage());
                 return null;
             }
         } else {
@@ -447,15 +447,15 @@ public final class NeuroManager implements IMinecraft {
     }
 
     public static int recordedFrames() {
-        int cached = intValue;
+        int cached = cached2;
         if (cached >= 0) {
             return cached;
         } else {
             try {
                 int count = datasetInfo().frames();
-                intValue = count;
+                cached2 = count;
                 return count;
-            } catch (IOException var2) {
+            } catch (IOException ioException) {
                 return 0;
             }
         }
@@ -466,36 +466,36 @@ public final class NeuroManager implements IMinecraft {
     }
 
     public static NeuroManager.DatasetInfo datasetInfo() throws IOException {
-        Iterator iterator = priv_feo().iterator();
-        int i = 0;
-        int j = 0;
+        Iterator iterator = listRecordFiles().iterator();
+        int records = 0;
+        int frames = 0;
 
         while (iterator.hasNext()) {
-            Object object = iterator.next();
-            DataInputStream datainputstream = priv_oeo((Path)object, 1314014531);
+            Object listRecordFile = iterator.next();
+            DataInputStream in = openEncrypted((Path)listRecordFile, 1314014531);
 
             try {
-                priv_peo(datainputstream, (Path)object);
-            } catch (Throwable var7) {
-                if (datainputstream != null) {
-                    datainputstream.close();
+                readVersion(in, (Path)listRecordFile);
+            } catch (Throwable throwable) {
+                if (in != null) {
+                    in.close();
                 }
 
-                throw var7;
+                throw throwable;
             }
 
-            datainputstream.readFloat();
-            int k = datainputstream.readInt();
-            if (datainputstream != null) {
-                datainputstream.close();
+            in.readFloat();
+            int k = in.readInt();
+            if (in != null) {
+                in.close();
             }
 
-            int l = j + k;
-            i++;
-            j = l;
+            int frames2 = frames + k;
+            records++;
+            frames = frames2;
         }
 
-        return new NeuroManager.DatasetInfo(i, j);
+        return new NeuroManager.DatasetInfo(records, frames);
     }
 
     @Environment(EnvType.CLIENT)

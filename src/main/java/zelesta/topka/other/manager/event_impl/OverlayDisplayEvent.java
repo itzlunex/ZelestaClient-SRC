@@ -6,7 +6,7 @@ import net.minecraft.client.gui.DrawContext;
 
 @Environment(EnvType.CLIENT)
 public class OverlayDisplayEvent extends DisplayEvent {
-    public OverlayDisplayEvent(DrawContext var1, float var2) {
-        super(var1, var2);
+    public OverlayDisplayEvent(DrawContext drawContext, float partialTicks) {
+        super(drawContext, partialTicks);
     }
 }

@@ -24,8 +24,8 @@ public abstract class GameMenuScreenMixin extends Screen {
     @Shadow
     public abstract boolean shouldShowMenu();
 
-    protected GameMenuScreenMixin(Text var1) {
-        super(var1);
+    protected GameMenuScreenMixin(Text text) {
+        super(text);
     }
 
     @Inject(
@@ -33,7 +33,7 @@ public abstract class GameMenuScreenMixin extends Screen {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$layoutPauseMenu(CallbackInfo var1) {
+    private void zelesta$layoutPauseMenu(CallbackInfo ci) {
         this.zelesta$pauseMenu = GlassWidgets.enabled() && this.shouldShowMenu() ? PauseMenuLayout.of(this) : null;
     }
 
@@ -43,10 +43,10 @@ public abstract class GameMenuScreenMixin extends Screen {
         cancellable = true,
         require = 1
     )
-    private void zelesta$renderPauseMenu(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$renderPauseMenu(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if (this.zelesta$pauseMenu != null) {
-            this.zelesta$pauseMenu.render(this, var1, var2, var3);
-            var5.cancel();
+            this.zelesta$pauseMenu.render(this, context, var2, var3);
+            ci.cancel();
         }
     }
 
@@ -56,9 +56,9 @@ public abstract class GameMenuScreenMixin extends Screen {
         cancellable = true,
         require = 1
     )
-    private void zelesta$skipPauseBackground(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$skipPauseBackground(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if (this.zelesta$pauseMenu != null) {
-            var5.cancel();
+            ci.cancel();
         }
     }
 }

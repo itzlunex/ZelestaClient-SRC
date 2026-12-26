@@ -57,16 +57,16 @@ public final class ColorUtil {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
-    public static String hex(int var0) {
-        return var0 >>> 24 == 255 ? String.format("#%06X", var0 & 16777215) : String.format("#%08X", var0);
+    public static String hex(int color2) {
+        return color2 >>> 24 == 255 ? String.format("#%06X", color2 & 16777215) : String.format("#%08X", color2);
     }
 
-    public static int red(int var0) {
-        return var0 >> 16 & 0xFF;
+    public static int red(int color) {
+        return color >> 16 & 0xFF;
     }
 
-    public static float[] normalize(Color var0) {
-        return new float[]{(float)var0.getRed() / 255.0F, (float)var0.getGreen() / 255.0F, (float)var0.getBlue() / 255.0F, (float)var0.getAlpha() / 255.0F};
+    public static float[] normalize(Color color) {
+        return new float[]{(float)color.getRed() / 255.0F, (float)color.getGreen() / 255.0F, (float)color.getBlue() / 255.0F, (float)color.getAlpha() / 255.0F};
     }
 
     public static float[] normalize(int var0) {
@@ -82,119 +82,119 @@ public final class ColorUtil {
         return ThemeColors.visualAccentAt(var0);
     }
 
-    public static int alpha(int var0) {
-        return var0 >> 24 & 0xFF;
+    public static int alpha(int color) {
+        return color >> 24 & 0xFF;
     }
 
     public static void shutdownCacheCleaner() {
         SCHEDULED_EXECUTOR_SERVICE.shutdown();
     }
 
-    public static int interpolate(int var0, int var1, double var2) {
-        var2 = (double)((float)MathHelper.clamp(var2, 0.0, 1.0));
+    public static int interpolate(int color, int color2, double inverseOutput) {
+        inverseOutput = (double)((float)MathHelper.clamp(inverseOutput, 0.0, 1.0));
         return getColorRaw(
-            Interpolator.lerp(red(var0), red(var1), var2),
-            Interpolator.lerp(green(var0), green(var1), var2),
-            Interpolator.lerp(blue(var0), blue(var1), var2),
-            Interpolator.lerp(alpha(var0), alpha(var1), var2)
+            Interpolator.lerp(red(color), red(color2), inverseOutput),
+            Interpolator.lerp(green(color), green(color2), inverseOutput),
+            Interpolator.lerp(blue(color), blue(color2), inverseOutput),
+            Interpolator.lerp(alpha(color), alpha(color2), inverseOutput)
         );
     }
 
-    public static int green(int var0) {
-        return var0 >> 8 & 0xFF;
+    public static int green(int color) {
+        return color >> 8 & 0xFF;
     }
 
-    public static int blue(int var0) {
-        return var0 & 0xFF;
+    public static int blue(int color) {
+        return color & 0xFF;
     }
 
     public static int[] unpack(int var0) {
         return new int[]{var0 >> 16 & 0xFF, var0 >> 8 & 0xFF, var0 & 0xFF, var0 >> 24 & 0xFF};
     }
 
-    public static int interpolateColorsBackAndForth(int var0, int var1, int var2, int var3, boolean var4) {
+    public static int interpolateColorsBackAndForth(int var0, int var1, int color1, int color2, boolean var4) {
         int i = (int)((System.currentTimeMillis() / (long)var0 + (long)var1) % 360L);
         i = (i >= 180 ? 360 - i : i) * 2;
-        return interpolateColor(var2, var3, (float)i / 360.0F, var4);
+        return interpolateColor(color1, color2, (float)i / 360.0F, var4);
     }
 
-    public static String removeFormatting(String var0) {
-        return var0 != null && !var0.isEmpty() ? FORMATTING_CODE_PATTERN.matcher(var0).replaceAll("") : null;
+    public static String removeFormatting(String text) {
+        return text != null && !text.isEmpty() ? FORMATTING_CODE_PATTERN.matcher(text).replaceAll("") : null;
     }
 
-    public static int getGlobalRainbow(float var0, long var1) {
-        float f = (float)Math.floorMod(System.currentTimeMillis() + var1, 20000L) / 20000.0F * 4.0F * var0 % 1.0F;
+    public static int getGlobalRainbow(float rainbowSpeed, long var1) {
+        float f = (float)Math.floorMod(System.currentTimeMillis() + var1, 20000L) / 20000.0F * 4.0F * rainbowSpeed % 1.0F;
         return Color.HSBtoRGB(f, 1.0F, 1.0F);
     }
 
-    public static int getGlobalRainbow(float var0) {
-        return getGlobalRainbow(var0, 0L);
+    public static int getGlobalRainbow(float rainbowSpeed) {
+        return getGlobalRainbow(rainbowSpeed, 0L);
     }
 
     public static int getHealthColor(float var0, float var1) {
-        float f = MathHelper.clamp(var0 / var1, 0.0F, 1.0F);
-        return f <= 0.5F
-            ? interpolateColor2(new Color(255, 0, 0).getRGB(), new Color(255, 255, 0).getRGB(), f / 0.5F)
-            : interpolateColor2(new Color(255, 255, 0).getRGB(), new Color(0, 255, 0).getRGB(), (f - 0.5F) / 0.5F);
+        float clamped = MathHelper.clamp(var0 / var1, 0.0F, 1.0F);
+        return clamped <= 0.5F
+            ? interpolateColor2(new Color(255, 0, 0).getRGB(), new Color(255, 255, 0).getRGB(), clamped / 0.5F)
+            : interpolateColor2(new Color(255, 255, 0).getRGB(), new Color(0, 255, 0).getRGB(), (clamped - 0.5F) / 0.5F);
     }
 
-    public static int interpolateColor(int var0, int var1, float var2) {
-        var2 = Math.min(1.0F, Math.max(0.0F, var2));
-        int i = var0 >> 24 & 0xFF;
-        int j = var0 >> 16 & 0xFF;
-        int k = var0 >> 8 & 0xFF;
-        int l = var0 & 0xFF;
-        int i1 = var1 >> 24 & 0xFF;
-        int j1 = var1 >> 16 & 0xFF;
-        int k1 = var1 >> 8 & 0xFF;
-        int l1 = var1 & 0xFF;
-        int i2 = (int)((float)i + (float)(i1 - i) * var2);
-        int j2 = (int)((float)j + (float)(j1 - j) * var2);
-        int k2 = (int)((float)k + (float)(k1 - k) * var2);
-        int l2 = (int)((float)l + (float)(l1 - l) * var2);
+    public static int interpolateColor(int from, int to, float progress) {
+        progress = Math.min(1.0F, Math.max(0.0F, progress));
+        int i = from >> 24 & 0xFF;
+        int j = from >> 16 & 0xFF;
+        int k = from >> 8 & 0xFF;
+        int l = from & 0xFF;
+        int i1 = to >> 24 & 0xFF;
+        int j1 = to >> 16 & 0xFF;
+        int k1 = to >> 8 & 0xFF;
+        int l1 = to & 0xFF;
+        int i2 = (int)((float)i + (float)(i1 - i) * progress);
+        int j2 = (int)((float)j + (float)(j1 - j) * progress);
+        int k2 = (int)((float)k + (float)(k1 - k) * progress);
+        int l2 = (int)((float)l + (float)(l1 - l) * progress);
         return i2 << 24 | j2 << 16 | k2 << 8 | l2;
     }
 
-    public static int interpolateColor(int var0, int var1, float var2, boolean var3) {
+    public static int interpolateColor(int color1, int color2, float var2, boolean var3) {
         var2 = Math.min(1.0F, Math.max(0.0F, var2));
-        Color color = new Color(var0, true);
-        Color color1 = new Color(var1, true);
+        Color color = new Color(color1, true);
+        Color color3 = new Color(color2, true);
         return new Color(
-                (int)((float)color.getRed() + (float)(color1.getRed() - color.getRed()) * var2),
-                (int)((float)color.getGreen() + (float)(color1.getGreen() - color.getGreen()) * var2),
-                (int)((float)color.getBlue() + (float)(color1.getBlue() - color.getBlue()) * var2),
-                (int)((float)color.getAlpha() + (float)(color1.getAlpha() - color.getAlpha()) * var2)
+                (int)((float)color.getRed() + (float)(color3.getRed() - color.getRed()) * var2),
+                (int)((float)color.getGreen() + (float)(color3.getGreen() - color.getGreen()) * var2),
+                (int)((float)color.getBlue() + (float)(color3.getBlue() - color.getBlue()) * var2),
+                (int)((float)color.getAlpha() + (float)(color3.getAlpha() - color.getAlpha()) * var2)
             )
             .getRGB();
     }
 
-    public static int[] genGradientForText(int var0, int var1, int var2) {
+    public static int[] genGradientForText(int from, int to, int var2) {
         int[] aint = new int[var2];
 
         for (int i = 0; i < var2; i++) {
-            float f = (float)i / (float)(var2 - 1);
-            aint[i] = overCol(var0, var1, f);
+            float progress = (float)i / (float)(var2 - 1);
+            aint[i] = overCol(from, to, progress);
         }
 
         return aint;
     }
 
-    public static int getClientColor1(int var0) {
+    public static int getClientColor1(int colorIndex) {
         return GlassTheme.getVisualColor();
     }
 
-    public static int getRectColor(float var0) {
-        return replAlpha(GlassTheme.getBackgroundColor(), var0);
+    public static int getRectColor(float alpha) {
+        return replAlpha(GlassTheme.getBackgroundColor(), alpha);
     }
 
-    public static int interpolateColor2(int var0, int var1, float var2) {
+    public static int interpolateColor2(int rgb, int rgb2, float var2) {
         var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
-        Color color = new Color(var0, true);
-        Color color1 = new Color(var1, true);
-        int i = (int)((float)color.getRed() + (float)(color1.getRed() - color.getRed()) * var2);
-        int j = (int)((float)color.getGreen() + (float)(color1.getGreen() - color.getGreen()) * var2);
-        int k = (int)((float)color.getBlue() + (float)(color1.getBlue() - color.getBlue()) * var2);
-        int l = (int)((float)color.getAlpha() + (float)(color1.getAlpha() - color.getAlpha()) * var2);
+        Color color = new Color(rgb, true);
+        Color color2 = new Color(rgb2, true);
+        int i = (int)((float)color.getRed() + (float)(color2.getRed() - color.getRed()) * var2);
+        int j = (int)((float)color.getGreen() + (float)(color2.getGreen() - color.getGreen()) * var2);
+        int k = (int)((float)color.getBlue() + (float)(color2.getBlue() - color.getBlue()) * var2);
+        int l = (int)((float)color.getAlpha() + (float)(color2.getAlpha() - color.getAlpha()) * var2);
         return new Color(i, j, k, l).getRGB();
     }
 
@@ -205,27 +205,27 @@ public final class ColorUtil {
         return var0 & 16777215 | j << 24;
     }
 
-    public static int getColorRaw(float var0, float var1, float var2, float var3) {
-        return MathHelper.clamp(Math.round(var3), 0, 255) << 24
-            | MathHelper.clamp(Math.round(var0), 0, 255) << 16
-            | MathHelper.clamp(Math.round(var1), 0, 255) << 8
-            | MathHelper.clamp(Math.round(var2), 0, 255);
+    public static int getColorRaw(float red, float green, float blue, float alpha) {
+        return MathHelper.clamp(Math.round(alpha), 0, 255) << 24
+            | MathHelper.clamp(Math.round(red), 0, 255) << 16
+            | MathHelper.clamp(Math.round(green), 0, 255) << 8
+            | MathHelper.clamp(Math.round(blue), 0, 255);
     }
 
-    public static int getColorRaw(int var0, int var1, int var2, int var3) {
-        return MathHelper.clamp(var3, 0, 255) << 24
-            | MathHelper.clamp(var0, 0, 255) << 16
-            | MathHelper.clamp(var1, 0, 255) << 8
-            | MathHelper.clamp(var2, 0, 255);
+    public static int getColorRaw(int red, int green, int blue, int alpha) {
+        return MathHelper.clamp(alpha, 0, 255) << 24
+            | MathHelper.clamp(red, 0, 255) << 16
+            | MathHelper.clamp(green, 0, 255) << 8
+            | MathHelper.clamp(blue, 0, 255);
     }
 
-    public static Color TwoColoreffect(Color var0, Color var1, double var2) {
-        float f = MathHelper.clamp((float)Math.sin((Math.PI * 6) * (var2 / 4.0 % 1.0)) / 2.0F + 0.5F, 0.0F, 1.0F);
+    public static Color TwoColoreffect(Color color, Color color2, double var2) {
+        float clamped = MathHelper.clamp((float)Math.sin((Math.PI * 6) * (var2 / 4.0 % 1.0)) / 2.0F + 0.5F, 0.0F, 1.0F);
         return new Color(
-            MathHelper.lerp((float)var0.getRed() / 255.0F, (float)var1.getRed() / 255.0F, f),
-            MathHelper.lerp((float)var0.getGreen() / 255.0F, (float)var1.getGreen() / 255.0F, f),
-            MathHelper.lerp((float)var0.getBlue() / 255.0F, (float)var1.getBlue() / 255.0F, f),
-            MathHelper.lerp((float)var0.getAlpha() / 255.0F, (float)var1.getAlpha() / 255.0F, f)
+            MathHelper.lerp((float)color.getRed() / 255.0F, (float)color2.getRed() / 255.0F, clamped),
+            MathHelper.lerp((float)color.getGreen() / 255.0F, (float)color2.getGreen() / 255.0F, clamped),
+            MathHelper.lerp((float)color.getBlue() / 255.0F, (float)color2.getBlue() / 255.0F, clamped),
+            MathHelper.lerp((float)color.getAlpha() / 255.0F, (float)color2.getAlpha() / 255.0F, clamped)
         );
     }
 
@@ -238,7 +238,7 @@ public final class ColorUtil {
     }
 
     public static int fadeBetween(int var0, int var1, float var2) {
-        var2 = priv_nqz(var2);
+        var2 = clamp01(var2);
         int i = var0 >> 24 & 0xFF;
         int j = var0 >> 16 & 0xFF;
         int k = var0 >> 8 & 0xFF;
@@ -273,53 +273,53 @@ public final class ColorUtil {
         return GlassTheme.getHudColor();
     }
 
-    public static int getColorRectMain(float var0) {
-        return replAlpha(getClientColor(1), var0);
+    public static int getColorRectMain(float alpha) {
+        return replAlpha(getClientColor(1), alpha);
     }
 
-    private static int priv_yqz(int var0, int var1, float var2) {
+    private static int interpolateHue(int var0, int var1, float var2) {
         float[] afloat = Color.RGBtoHSB(var0 >> 16 & 0xFF, var0 >> 8 & 0xFF, var0 & 0xFF, null);
         float[] afloat1 = Color.RGBtoHSB(var1 >> 16 & 0xFF, var1 >> 8 & 0xFF, var1 & 0xFF, null);
-        float f = (float)(1.0 - Math.cos((double)var2 * Math.PI)) / 2.0F;
-        float f1 = priv_aaqz(afloat[0], afloat1[0], f);
-        float f2 = priv_aaqz(afloat[1], afloat1[1], f);
-        float f3 = priv_aaqz(afloat[2], afloat1[2], f);
+        float halfInverseCos = (float)(1.0 - Math.cos((double)var2 * Math.PI)) / 2.0F;
+        float f1 = interpolateHueValue(afloat[0], afloat1[0], halfInverseCos);
+        float f2 = interpolateHueValue(afloat[1], afloat1[1], halfInverseCos);
+        float f3 = interpolateHueValue(afloat[2], afloat1[2], halfInverseCos);
         return Color.HSBtoRGB(f1, f2, f3);
     }
 
-    public static int replAlpha(int var0, float var1) {
-        return getColorRaw(red(var0), green(var0), blue(var0), Math.round(var1 * 255.0F));
+    public static int replAlpha(int color, float alpha) {
+        return getColorRaw(red(color), green(color), blue(color), Math.round(alpha * 255.0F));
     }
 
-    public static int replAlpha(int var0, int var1) {
-        return getColorRaw(red(var0), green(var0), blue(var0), var1);
+    public static int replAlpha(int color, int alpha) {
+        return getColorRaw(red(color), green(color), blue(color), alpha);
     }
 
-    public static int fade(int var0, int var1, int var2, int var3) {
-        int i = (int)((System.currentTimeMillis() / (long)var0 + (long)var1) % 360L);
+    public static int fade(int var0, int colorIndex, int clientColor1, int to) {
+        int i = (int)((System.currentTimeMillis() / (long)var0 + (long)colorIndex) % 360L);
         i = i >= 180 ? 360 - i : i;
-        return overCol(var2, var3, (float)i / 180.0F);
+        return overCol(clientColor1, to, (float)i / 180.0F);
     }
 
-    public static int fade(int var0) {
-        return fade(10, var0, getClientColor1(var0), multBright(getClientColor1(var0), 0.75F));
+    public static int fade(int colorIndex) {
+        return fade(10, colorIndex, getClientColor1(colorIndex), multBright(getClientColor1(colorIndex), 0.75F));
     }
 
-    private static Theme priv_lqz() {
+    private static Theme selectedTheme() {
         return ClickGuiScreen.selectedTheme != null ? ClickGuiScreen.selectedTheme : Theme.NIGHT;
     }
 
-    public static int overCol(int var0, int var1) {
-        return overCol(var0, var1, 0.5F);
+    public static int overCol(int from, int to) {
+        return overCol(from, to, 0.5F);
     }
 
-    public static int overCol(int var0, int var1, float var2) {
-        float f = MathHelper.clamp(var2, 0.0F, 1.0F);
+    public static int overCol(int from, int to, float progress) {
+        float progress2 = MathHelper.clamp(progress, 0.0F, 1.0F);
         return getColorRaw(
-            Interpolator.lerp(red(var0), red(var1), (double)f),
-            Interpolator.lerp(green(var0), green(var1), (double)f),
-            Interpolator.lerp(blue(var0), blue(var1), (double)f),
-            Interpolator.lerp(alpha(var0), alpha(var1), (double)f)
+            Interpolator.lerp(red(from), red(to), (double)progress2),
+            Interpolator.lerp(green(from), green(to), (double)progress2),
+            Interpolator.lerp(blue(from), blue(to), (double)progress2),
+            Interpolator.lerp(alpha(from), alpha(to), (double)progress2)
         );
     }
 
@@ -351,13 +351,13 @@ public final class ColorUtil {
             f1 = (f - 0.8F) / 0.2F;
         }
 
-        return priv_yqz(i, j, f1);
+        return interpolateHue(i, j, f1);
     }
 
-    public static int gradient(int var0, int var1, int var2, int var3) {
+    public static int gradient(int green, int green2, int var2, int var3) {
         int i = (int)((System.currentTimeMillis() / (long)var3 + (long)var2) % 360L);
         i = (i > 180 ? 360 - i : i) + 180;
-        int j = interpolate(var0, var1, (double)MathHelper.clamp((float)i / 180.0F - 1.0F, 0.0F, 1.0F));
+        int j = interpolate(green, green2, (double)MathHelper.clamp((float)i / 180.0F - 1.0F, 0.0F, 1.0F));
         float[] afloat = rgba(j);
         float[] afloat1 = Color.RGBtoHSB((int)(afloat[0] * 255.0F), (int)(afloat[1] * 255.0F), (int)(afloat[2] * 255.0F), null);
         afloat1[1] *= 1.5F;
@@ -365,13 +365,13 @@ public final class ColorUtil {
         return Color.HSBtoRGB(afloat1[0], afloat1[1], afloat1[2]);
     }
 
-    public static int gradient(int var0, int var1, int var2, int var3, int var4) {
+    public static int gradient(int color, int color2, int color3, int var3, int var4) {
         float f = ((float)System.currentTimeMillis() / (float)var4 + (float)var3) % 360.0F / 360.0F;
         int i;
         if (f < 0.5F) {
-            i = interpolate(var0, var1, (double)(f * 2.0F));
+            i = interpolate(color, color2, (double)(f * 2.0F));
         } else {
-            i = interpolate(var1, var2, (double)((f - 0.5F) * 2.0F));
+            i = interpolate(color2, color3, (double)((f - 0.5F) * 2.0F));
         }
 
         float[] afloat = rgba(i);
@@ -402,11 +402,11 @@ public final class ColorUtil {
         };
     }
 
-    public static float greenf(int var0) {
-        return (float)green(var0) / 255.0F;
+    public static float greenf(int color) {
+        return (float)green(color) / 255.0F;
     }
 
-    private static float priv_nqz(float var0) {
+    private static float clamp01(float var0) {
         if (var0 < 0.0F) {
             return 0.0F;
         } else {
@@ -414,16 +414,16 @@ public final class ColorUtil {
         }
     }
 
-    public static float redf(int var0) {
-        return (float)red(var0) / 255.0F;
+    public static float redf(int color) {
+        return (float)red(color) / 255.0F;
     }
 
-    public static float[] getRGBAf(int var0) {
-        return new float[]{redf(var0), greenf(var0), bluef(var0), alphaf(var0)};
+    public static float[] getRGBAf(int color) {
+        return new float[]{redf(color), greenf(color), bluef(color), alphaf(color)};
     }
 
-    public static int multAlpha(int var0, float var1) {
-        return getColorRaw(red(var0), green(var0), blue(var0), Math.round((float)alpha(var0) * var1));
+    public static int multAlpha(int color, float factor) {
+        return getColorRaw(red(color), green(color), blue(color), Math.round((float)alpha(color) * factor));
     }
 
     public static int swapAlpha(int var0, float var1) {
@@ -433,54 +433,54 @@ public final class ColorUtil {
         return getColor2(i, j, k, (int)var1);
     }
 
-    public static int reAlphaInt(int var0, int var1) {
-        return MathHelper.clamp(var1, 0, 255) << 24 | var0 & 16777215;
+    public static int reAlphaInt(int color, int alpha) {
+        return MathHelper.clamp(alpha, 0, 255) << 24 | color & 16777215;
     }
 
-    public static int[] getRGB(int var0) {
-        return new int[]{red(var0), green(var0), blue(var0)};
+    public static int[] getRGB(int color) {
+        return new int[]{red(color), green(color), blue(color)};
     }
 
-    public static int getColor(int var0, int var1, int var2) {
-        return getColor(var0, var1, var2, 255);
+    public static int getColor(int red, int green, int blue) {
+        return getColor(red, green, blue, 255);
     }
 
-    public static int getColor(int var0, int var1, int var2, int var3) {
-        ColorUtil.Key colorutil$key = new ColorUtil.Key(var0, var1, var2, var3);
-        ColorUtil.Inner_gh colorutil$inner_gh = CONCURRENT_HASH_MAP.computeIfAbsent(colorutil$key, var4x -> {
-            ColorUtil.Inner_gh colorutil$inner_ghx = new ColorUtil.Inner_gh(var4x, priv_bbqz(var0, var1, var2, var3), 60000L);
-            DELAY_QUEUE.offer(colorutil$inner_ghx);
-            return colorutil$inner_ghx;
+    public static int getColor(int red, int green, int blue, int alpha) {
+        ColorUtil.Key key = new ColorUtil.Key(red, green, blue, alpha);
+        ColorUtil.Inner_gh ifAbsent = CONCURRENT_HASH_MAP.computeIfAbsent(key, key2 -> {
+            ColorUtil.Inner_gh inner = new ColorUtil.Inner_gh(key2, packColor(red, green, blue, alpha), 60000L);
+            DELAY_QUEUE.offer(inner);
+            return inner;
         });
-        return colorutil$inner_gh.getColor();
+        return ifAbsent.getColor();
     }
 
-    public static int getColor(int var0, float var1) {
-        return getColor(var0, Math.round(var1 * 255.0F));
+    public static int getColor(int gray, float alpha) {
+        return getColor(gray, Math.round(alpha * 255.0F));
     }
 
     public static int getColor(int var0) {
         return getColor(var0, var0, var0);
     }
 
-    public static int getColor(int var0, int var1) {
-        return getColor(var0, var0, var0, var1);
+    public static int getColor(int gray, int alpha) {
+        return getColor(gray, gray, gray, alpha);
     }
 
-    public static int getColor(float var0, float var1, float var2) {
-        return getColor(var0, var1, var2, 1.0F);
+    public static int getColor(float red, float green, float blue) {
+        return getColor(red, green, blue, 1.0F);
     }
 
-    public static int getColor(int var0, int var1, int var2, float var3) {
-        return getColor(var0, var1, var2, Math.round(var3 * 255.0F));
+    public static int getColor(int red, int green, int blue, float alpha) {
+        return getColor(red, green, blue, Math.round(alpha * 255.0F));
     }
 
-    public static int getColor(float var0, float var1, float var2, float var3) {
-        return getColor(Math.round(var0 * 255.0F), Math.round(var1 * 255.0F), Math.round(var2 * 255.0F), Math.round(var3 * 255.0F));
+    public static int getColor(float red, float green, float blue, float alpha) {
+        return getColor(Math.round(red * 255.0F), Math.round(green * 255.0F), Math.round(blue * 255.0F), Math.round(alpha * 255.0F));
     }
 
-    public static int multRed(int var0, float var1) {
-        return getColorRaw(red(var0), Math.min(255, Math.round((float)green(var0) / var1)), Math.min(255, Math.round((float)blue(var0) / var1)), alpha(var0));
+    public static int multRed(int color, float var1) {
+        return getColorRaw(red(color), Math.min(255, Math.round((float)green(color) / var1)), Math.min(255, Math.round((float)blue(color) / var1)), alpha(color));
     }
 
     public static int[] rgbas(int var0) {
@@ -492,96 +492,96 @@ public final class ColorUtil {
         };
     }
 
-    public static float bluef(int var0) {
-        return (float)blue(var0) / 255.0F;
+    public static float bluef(int color) {
+        return (float)blue(color) / 255.0F;
     }
 
     public static int[] solid8(int var0) {
         return new int[]{var0, var0, var0, var0, var0, var0, var0, var0};
     }
 
-    public static float alphaf(int var0) {
-        return (float)alpha(var0) / 255.0F;
+    public static float alphaf(int color) {
+        return (float)alpha(color) / 255.0F;
     }
 
-    public static int parseColor(JsonElement var0) {
-        if (var0.isJsonPrimitive() && var0.getAsJsonPrimitive().isString()) {
-            String s = var0.getAsString().trim();
+    public static int parseColor(JsonElement jsonElement) {
+        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isString()) {
+            String s = jsonElement.getAsString().trim();
             if (s.startsWith("#")) {
                 long i = Long.parseLong(s.substring(1), 16);
                 return s.length() <= 7 ? (int)(i | 4278190080L) : (int)i;
             }
         }
 
-        return var0.getAsInt();
+        return jsonElement.getAsInt();
     }
 
-    public static int[] getRGBA(int var0) {
-        return new int[]{red(var0), green(var0), blue(var0), alpha(var0)};
+    public static int[] getRGBA(int color) {
+        return new int[]{red(color), green(color), blue(color), alpha(color)};
     }
 
-    public static float[] getRGBf(int var0) {
-        return new float[]{redf(var0), greenf(var0), bluef(var0)};
+    public static float[] getRGBf(int color) {
+        return new float[]{redf(color), greenf(color), bluef(color)};
     }
 
-    public static int[] solid(int var0) {
-        return new int[]{var0, var0, var0, var0, var0, var0, var0, var0, var0};
+    public static int[] solid(int color) {
+        return new int[]{color, color, color, color, color, color, color, color, color};
     }
 
-    private static Theme priv_mqz() {
+    private static Theme previousTheme() {
         return ClickGuiScreen.preSelectedTheme != null ? ClickGuiScreen.preSelectedTheme : Theme.NIGHT;
     }
 
     public static int background() {
-        Theme theme = priv_lqz();
-        Theme theme1 = priv_mqz();
-        return interpolate(theme.getRect(), theme1.getRect(), (double)(1.0F - ClickGuiScreen.animation14.getOutput()));
+        Theme selectedTheme = selectedTheme();
+        Theme previousTheme = previousTheme();
+        return interpolate(selectedTheme.getRect(), previousTheme.getRect(), (double)(1.0F - ClickGuiScreen.animation14.getOutput()));
     }
 
-    public static int multDark(int var0, float var1) {
-        return getColorRaw(Math.round((float)red(var0) * var1), Math.round((float)green(var0) * var1), Math.round((float)blue(var0) * var1), alpha(var0));
+    public static int multDark(int color, float factor) {
+        return getColorRaw(Math.round((float)red(color) * factor), Math.round((float)green(color) * factor), Math.round((float)blue(color) * factor), alpha(color));
     }
 
-    public static int multBright(int var0, float var1) {
+    public static int multBright(int color, float var1) {
         return getColorRaw(
-            Math.min(255, Math.round((float)red(var0) / var1)),
-            Math.min(255, Math.round((float)green(var0) / var1)),
-            Math.min(255, Math.round((float)blue(var0) / var1)),
-            alpha(var0)
+            Math.min(255, Math.round((float)red(color) / var1)),
+            Math.min(255, Math.round((float)green(color) / var1)),
+            Math.min(255, Math.round((float)blue(color) / var1)),
+            alpha(color)
         );
     }
 
-    public static int toGray(int var0, float var1) {
-        int i = red(var0);
-        int j = green(var0);
-        int k = blue(var0);
-        int l = alpha(var0);
+    public static int toGray(int color, float var1) {
+        int red = red(color);
+        int green = green(color);
+        int blue = blue(color);
+        int alpha = alpha(color);
         short short1 = 128;
-        i = Math.round((float)i + (float)(short1 - i) * var1);
-        j = Math.round((float)j + (float)(short1 - j) * var1);
-        k = Math.round((float)k + (float)(short1 - k) * var1);
+        red = Math.round((float)red + (float)(short1 - red) * var1);
+        green = Math.round((float)green + (float)(short1 - green) * var1);
+        blue = Math.round((float)blue + (float)(short1 - blue) * var1);
         float f = var1 / 2.0F;
-        i = Math.round((float)i * f);
-        j = Math.round((float)j * f);
-        k = Math.round((float)k * f);
-        return getColorRaw(i, j, k, l);
+        red = Math.round((float)red * f);
+        green = Math.round((float)green * f);
+        blue = Math.round((float)blue * f);
+        return getColorRaw(red, green, blue, alpha);
     }
 
     public static int rainbow(int var0, int var1, float var2, float var3, float var4) {
         int i = (int)((System.currentTimeMillis() / (long)var0 + (long)var1) % 360L);
         float f = (float)i / 360.0F;
-        int j = Color.HSBtoRGB(f, var2, var3);
-        return getColor(red(j), green(j), blue(j), Math.round(var4 * 255.0F));
+        int color = Color.HSBtoRGB(f, var2, var3);
+        return getColor(red(color), green(color), blue(color), Math.round(var4 * 255.0F));
     }
 
-    private static int priv_bbqz(int var0, int var1, int var2, int var3) {
-        return MathHelper.clamp(var3, 0, 255) << 24
-            | MathHelper.clamp(var0, 0, 255) << 16
-            | MathHelper.clamp(var1, 0, 255) << 8
-            | MathHelper.clamp(var2, 0, 255);
+    private static int packColor(int red, int green, int blue, int alpha) {
+        return MathHelper.clamp(alpha, 0, 255) << 24
+            | MathHelper.clamp(red, 0, 255) << 16
+            | MathHelper.clamp(green, 0, 255) << 8
+            | MathHelper.clamp(blue, 0, 255);
     }
 
-    private static float priv_aaqz(float var0, float var1, float var2) {
+    private static float interpolateHueValue(float var0, float var1, float halfInverseCos) {
         if ((double)Math.abs(var1 - var0) > 0.5) {
             if (var1 > var0) {
                 var0++;
@@ -590,15 +590,15 @@ public final class ColorUtil {
             }
         }
 
-        float f = var0 + (var1 - var0) * var2;
+        float f = var0 + (var1 - var0) * halfInverseCos;
         return f > 1.0F ? f - 1.0F : f;
     }
 
     static {
         SCHEDULED_EXECUTOR_SERVICE.scheduleWithFixedDelay(() -> {
-            for (ColorUtil.Inner_gh colorutil$inner_gh = DELAY_QUEUE.poll(); colorutil$inner_gh != null; colorutil$inner_gh = DELAY_QUEUE.poll()) {
-                if (colorutil$inner_gh.isExpired()) {
-                    CONCURRENT_HASH_MAP.remove(colorutil$inner_gh.getKey());
+            for (ColorUtil.Inner_gh inner = DELAY_QUEUE.poll(); inner != null; inner = DELAY_QUEUE.poll()) {
+                if (inner.isExpired()) {
+                    CONCURRENT_HASH_MAP.remove(inner.getKey());
                 }
             }
         }, 0L, 1L, TimeUnit.SECONDS);
@@ -614,14 +614,14 @@ public final class ColorUtil {
             return this.expirationTime;
         }
 
-        public Inner_gh(ColorUtil.Key var1, int var2, long var3) {
-            this.key = var1;
-            this.color = var2;
+        public Inner_gh(ColorUtil.Key key, int color, long var3) {
+            this.key = key;
+            this.color = color;
             this.expirationTime = System.currentTimeMillis() + var3;
         }
 
-        public int compareTo(Delayed var1) {
-            return var1 instanceof ColorUtil.Inner_gh ? Long.compare(this.expirationTime, ((ColorUtil.Inner_gh)var1).expirationTime) : 0;
+        public int compareTo(Delayed delayed) {
+            return delayed instanceof ColorUtil.Inner_gh ? Long.compare(this.expirationTime, ((ColorUtil.Inner_gh)delayed).expirationTime) : 0;
         }
 
         public ColorUtil.Key getKey() {
@@ -629,9 +629,9 @@ public final class ColorUtil {
         }
 
         @Override
-        public long getDelay(TimeUnit var1) {
+        public long getDelay(TimeUnit timeUnit) {
             long i = this.expirationTime - System.currentTimeMillis();
-            return var1.convert(i, TimeUnit.MILLISECONDS);
+            return timeUnit.convert(i, TimeUnit.MILLISECONDS);
         }
 
         public int getColor() {
@@ -650,26 +650,26 @@ public final class ColorUtil {
         public final int blue;
         public final int alpha;
 
-        public Key(int var1, int var2, int var3, int var4) {
-            this.red = var1;
-            this.green = var2;
-            this.blue = var3;
-            this.alpha = var4;
+        public Key(int red, int green, int blue, int alpha) {
+            this.red = red;
+            this.green = green;
+            this.blue = blue;
+            this.alpha = alpha;
         }
 
         @Override
-        public boolean equals(Object var1) {
-            if (var1 == this) {
+        public boolean equals(Object object) {
+            if (object == this) {
                 return true;
-            } else if (var1 instanceof ColorUtil.Key colorutil$key) {
-                if (!colorutil$key.canEqual(this)) {
+            } else if (object instanceof ColorUtil.Key key) {
+                if (!key.canEqual(this)) {
                     return false;
-                } else if (this.getRed() != colorutil$key.getRed()) {
+                } else if (this.getRed() != key.getRed()) {
                     return false;
-                } else if (this.getGreen() != colorutil$key.getGreen()) {
+                } else if (this.getGreen() != key.getGreen()) {
                     return false;
                 } else {
-                    return this.getBlue() != colorutil$key.getBlue() ? false : this.getAlpha() == colorutil$key.getAlpha();
+                    return this.getBlue() != key.getBlue() ? false : this.getAlpha() == key.getAlpha();
                 }
             } else {
                 return false;
@@ -686,8 +686,8 @@ public final class ColorUtil {
             return i * 59 + this.getAlpha();
         }
 
-        public boolean canEqual(Object var1) {
-            return var1 instanceof ColorUtil.Key;
+        public boolean canEqual(Object object) {
+            return object instanceof ColorUtil.Key;
         }
 
         public int getBlue() {

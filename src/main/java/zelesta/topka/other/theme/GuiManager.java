@@ -15,47 +15,47 @@ public class GuiManager {
     public static final File file = ConfigPaths.MODULES.resolve("theme/theme.json").toFile();
     private Theme currentTheme = Theme.NIGHT;
 
-    private void priv_cof() {
-        try (FileReader filereader = new FileReader(file)) {
+    private void load() {
+        try (FileReader fileReader = new FileReader(file)) {
             Properties properties = new Properties();
-            properties.load(filereader);
+            properties.load(fileReader);
             this.currentTheme = Theme.valueOf(properties.getProperty("theme", Theme.NIGHT.name()));
-        } catch (IOException | IllegalArgumentException var6) {
-            var6.printStackTrace();
+        } catch (IOException | IllegalArgumentException exception) {
+            exception.printStackTrace();
         }
     }
 
     public void init() {
         try {
-            File file1 = file.getParentFile();
-            if (file1 != null && !file1.exists()) {
-                file1.mkdirs();
+            File parentFile = file.getParentFile();
+            if (parentFile != null && !parentFile.exists()) {
+                parentFile.mkdirs();
             }
 
             if (!file.exists()) {
                 file.createNewFile();
-                this.priv_tof();
+                this.save();
             } else {
-                this.priv_cof();
+                this.load();
             }
-        } catch (Exception var2) {
-            var2.printStackTrace();
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
     }
 
-    private void priv_tof() {
-        try (FileWriter filewriter = new FileWriter(file)) {
+    private void save() {
+        try (FileWriter fileWriter = new FileWriter(file)) {
             Properties properties = new Properties();
             properties.setProperty("theme", this.currentTheme.name());
-            properties.store(filewriter, "GUI Settings");
-        } catch (IOException var6) {
-            var6.printStackTrace();
+            properties.store(fileWriter, "GUI Settings");
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
         }
     }
 
-    public void setGuiTheme(Theme var1) {
-        this.currentTheme = var1;
-        this.priv_tof();
+    public void setGuiTheme(Theme guiTheme) {
+        this.currentTheme = guiTheme;
+        this.save();
     }
 
     public Theme getCurrentTheme() {

@@ -47,8 +47,8 @@ public abstract class ChatScreenMixin extends Screen {
     @Unique
     private static final int ZELESTA_LINE_H = 12;
 
-    protected ChatScreenMixin(Text var1) {
-        super(var1);
+    protected ChatScreenMixin(Text text) {
+        super(text);
     }
 
     @Inject(
@@ -56,12 +56,12 @@ public abstract class ChatScreenMixin extends Screen {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void interceptMessage(String var1, boolean var2, CallbackInfo var3) {
-        if (!var1.isEmpty()) {
-            char c0 = Client.get().commandManager().getPrefix();
-            if (var1.charAt(0) == c0) {
-                var3.cancel();
-                Client.get().commandManager().handleMessage(var1);
+    private void interceptMessage(String text, boolean var2, CallbackInfo ci) {
+        if (!text.isEmpty()) {
+            char prefix = Client.get().commandManager().getPrefix();
+            if (text.charAt(0) == prefix) {
+                ci.cancel();
+                Client.get().commandManager().handleMessage(text);
             }
         }
     }
@@ -70,7 +70,7 @@ public abstract class ChatScreenMixin extends Screen {
         method = {"init"},
         at = {@At("TAIL")}
     )
-    private void zelesta$attachHud(CallbackInfo var1) {
+    private void zelesta$attachHud(CallbackInfo ci) {
         HudEditorScreen.attachChat(this.width, this.height);
     }
 
@@ -78,7 +78,7 @@ public abstract class ChatScreenMixin extends Screen {
         method = {"removed"},
         at = {@At("TAIL")}
     )
-    private void zelesta$detachHud(CallbackInfo var1) {
+    private void zelesta$detachHud(CallbackInfo ci) {
         HudDragManager.getInstance().finishDrag();
         HudEditorScreen.detachChat();
     }
@@ -87,10 +87,10 @@ public abstract class ChatScreenMixin extends Screen {
         method = {"render"},
         at = {@At("TAIL")}
     )
-    private void zelesta$renderHud(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
-        HudEditorScreen hudeditorscreen = HudEditorScreen.chat();
-        if (hudeditorscreen != null) {
-            hudeditorscreen.render(var1, var2, var3, var4);
+    private void zelesta$renderHud(DrawContext context, int width, int width2, float tickProgress, CallbackInfo ci) {
+        HudEditorScreen chat = HudEditorScreen.chat();
+        if (chat != null) {
+            chat.render(context, width, width2, tickProgress);
         }
     }
 
@@ -99,49 +99,49 @@ public abstract class ChatScreenMixin extends Screen {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$hudScrolled(double var1, double var3, double var5, double var7, CallbackInfoReturnable<Boolean> var9) {
-        HudEditorScreen hudeditorscreen = HudEditorScreen.chat();
-        if (hudeditorscreen != null && hudeditorscreen.mouseScrolled(var1, var3, var5, var7)) {
-            var9.setReturnValue(true);
+    private void zelesta$hudScrolled(double width, double width2, double var5, double var7, CallbackInfoReturnable<Boolean> cir) {
+        HudEditorScreen chat = HudEditorScreen.chat();
+        if (chat != null && chat.mouseScrolled(width, width2, var5, var7)) {
+            cir.setReturnValue(true);
         }
     }
 
-    public boolean mouseDragged(Click var1, double var2, double var4) {
-        HudEditorScreen hudeditorscreen = HudEditorScreen.chat();
-        return hudeditorscreen != null && hudeditorscreen.mouseDragged(var1, var2, var4) ? true : super.mouseDragged(var1, var2, var4);
+    public boolean mouseDragged(Click click, double var2, double var4) {
+        HudEditorScreen chat = HudEditorScreen.chat();
+        return chat != null && chat.mouseDragged(click, var2, var4) ? true : super.mouseDragged(click, var2, var4);
     }
 
-    public boolean mouseReleased(Click var1) {
-        HudEditorScreen hudeditorscreen = HudEditorScreen.chat();
-        return hudeditorscreen != null && hudeditorscreen.mouseReleased(var1) ? true : super.mouseReleased(var1);
+    public boolean mouseReleased(Click click) {
+        HudEditorScreen chat = HudEditorScreen.chat();
+        return chat != null && chat.mouseReleased(click) ? true : super.mouseReleased(click);
     }
 
-    public boolean charTyped(CharInput var1) {
-        HudEditorScreen hudeditorscreen = HudEditorScreen.chat();
-        return hudeditorscreen != null && hudeditorscreen.charTyped(var1) ? true : super.charTyped(var1);
+    public boolean charTyped(CharInput charInput) {
+        HudEditorScreen chat = HudEditorScreen.chat();
+        return chat != null && chat.charTyped(charInput) ? true : super.charTyped(charInput);
     }
 
     @Inject(
         method = {"render"},
         at = {@At("TAIL")}
     )
-    private void zelesta$renderSuggestions(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$renderSuggestions(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         this.zelesta$boxCount = 0;
-        String s = this.chatField.getText();
-        char c0 = Client.get().commandManager().getPrefix();
-        if (!s.isEmpty() && s.charAt(0) == c0) {
-            this.zelesta$suggestions = Client.get().commandManager().getSuggestions(s);
+        String text = this.chatField.getText();
+        char prefix = Client.get().commandManager().getPrefix();
+        if (!text.isEmpty() && text.charAt(0) == prefix) {
+            this.zelesta$suggestions = Client.get().commandManager().getSuggestions(text);
             if (!this.zelesta$suggestions.isEmpty()) {
                 if (this.zelesta$selected >= this.zelesta$suggestions.size()) {
                     this.zelesta$selected = 0;
                 }
 
-                TextRenderer textrenderer = MinecraftClient.getInstance().textRenderer;
+                TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
                 int i = Math.min(this.zelesta$suggestions.size(), 10);
                 int j = 0;
 
                 for (int k = 0; k < i; k++) {
-                    j = Math.max(j, textrenderer.getWidth(this.zelesta$suggestions.get(k)));
+                    j = Math.max(j, textRenderer.getWidth(this.zelesta$suggestions.get(k)));
                 }
 
                 j += 6;
@@ -152,17 +152,17 @@ public abstract class ChatScreenMixin extends Screen {
                 this.zelesta$boxY = i1;
                 this.zelesta$boxW = j;
                 this.zelesta$boxCount = i;
-                var1.fill(l, i1, l + j, i1 + l1, -436207616);
-                var1.fill(l, i1, l + j, i1 + 1, 1090519039);
+                context.fill(l, i1, l + j, i1 + l1, -436207616);
+                context.fill(l, i1, l + j, i1 + 1, 1090519039);
 
                 for (int j1 = 0; j1 < i; j1++) {
                     int k1 = i1 + j1 * 12;
                     boolean flag = j1 == this.zelesta$selected;
                     if (flag) {
-                        var1.fill(l, k1, l + j, k1 + 12, 1442840575);
+                        context.fill(l, k1, l + j, k1 + 12, 1442840575);
                     }
 
-                    var1.drawText(textrenderer, this.zelesta$suggestions.get(j1), l + 3, k1 + 2, flag ? -171 : -4473925, false);
+                    context.drawText(textRenderer, this.zelesta$suggestions.get(j1), l + 3, k1 + 2, flag ? -171 : -4473925, false);
                 }
             }
         } else {
@@ -175,31 +175,31 @@ public abstract class ChatScreenMixin extends Screen {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$keyPressed(KeyInput var1, CallbackInfoReturnable<Boolean> var2) {
+    private void zelesta$keyPressed(KeyInput keyInput, CallbackInfoReturnable<Boolean> cir) {
         if (InputOverlay.isActive()) {
-            if (var1.getKeycode() == 256) {
+            if (keyInput.getKeycode() == 256) {
                 InputOverlay.onEsc();
             }
 
-            var2.setReturnValue(true);
+            cir.setReturnValue(true);
         } else {
-            HudEditorScreen hudeditorscreen = HudEditorScreen.chat();
-            if (hudeditorscreen != null && hudeditorscreen.keyPressed(var1)) {
-                var2.setReturnValue(true);
+            HudEditorScreen chat = HudEditorScreen.chat();
+            if (chat != null && chat.keyPressed(keyInput)) {
+                cir.setReturnValue(true);
             } else if (!this.zelesta$suggestions.isEmpty()) {
                 int i = this.zelesta$suggestions.size();
-                switch (var1.getKeycode()) {
+                switch (keyInput.getKeycode()) {
                     case 258:
                         this.zelesta$apply(this.zelesta$suggestions.get(Math.min(this.zelesta$selected, i - 1)));
-                        var2.setReturnValue(true);
+                        cir.setReturnValue(true);
                         break;
                     case 264:
                         this.zelesta$selected = (this.zelesta$selected + 1) % i;
-                        var2.setReturnValue(true);
+                        cir.setReturnValue(true);
                         break;
                     case 265:
                         this.zelesta$selected = (this.zelesta$selected - 1 + i) % i;
-                        var2.setReturnValue(true);
+                        cir.setReturnValue(true);
                 }
             }
         }
@@ -210,38 +210,38 @@ public abstract class ChatScreenMixin extends Screen {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$mouseClicked(Click var1, boolean var2, CallbackInfoReturnable<Boolean> var3) {
-        int i = var1.button();
-        double d0 = var1.x();
-        double d1 = var1.y();
-        if (MusicModule.handleClick(d0, d1, i)) {
-            var3.setReturnValue(true);
+    private void zelesta$mouseClicked(Click click, boolean var2, CallbackInfoReturnable<Boolean> cir) {
+        int i = click.button();
+        double width = click.x();
+        double width2 = click.y();
+        if (MusicModule.handleClick(width, width2, i)) {
+            cir.setReturnValue(true);
         } else {
             if (!this.zelesta$suggestions.isEmpty()
                 && this.zelesta$boxCount > 0
                 && i == 0
-                && d0 >= (double)this.zelesta$boxX
-                && d0 <= (double)(this.zelesta$boxX + this.zelesta$boxW)
-                && d1 >= (double)this.zelesta$boxY
-                && d1 <= (double)(this.zelesta$boxY + this.zelesta$boxCount * 12)) {
-                int j = (int)((d1 - (double)this.zelesta$boxY) / 12.0);
+                && width >= (double)this.zelesta$boxX
+                && width <= (double)(this.zelesta$boxX + this.zelesta$boxW)
+                && width2 >= (double)this.zelesta$boxY
+                && width2 <= (double)(this.zelesta$boxY + this.zelesta$boxCount * 12)) {
+                int j = (int)((width2 - (double)this.zelesta$boxY) / 12.0);
                 if (j >= 0 && j < this.zelesta$boxCount && j < this.zelesta$suggestions.size()) {
                     this.zelesta$apply(this.zelesta$suggestions.get(j));
-                    var3.setReturnValue(true);
+                    cir.setReturnValue(true);
                     return;
                 }
             }
 
-            HudEditorScreen hudeditorscreen = HudEditorScreen.chat();
-            if (hudeditorscreen != null && (i == 1 || hudeditorscreen.captures(d0, d1)) && hudeditorscreen.mouseClicked(var1, var2)) {
-                var3.setReturnValue(true);
+            HudEditorScreen chat = HudEditorScreen.chat();
+            if (chat != null && (i == 1 || chat.captures(width, width2)) && chat.mouseClicked(click, var2)) {
+                cir.setReturnValue(true);
             }
         }
     }
 
     @Unique
-    private void zelesta$apply(String var1) {
-        this.chatField.setText(var1);
+    private void zelesta$apply(String text) {
+        this.chatField.setText(text);
         this.chatField.setCursorToEnd(false);
         this.zelesta$selected = 0;
     }

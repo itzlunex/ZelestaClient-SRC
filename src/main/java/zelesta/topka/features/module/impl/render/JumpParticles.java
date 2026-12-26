@@ -45,180 +45,180 @@ public class JumpParticles extends Module {
     public final NumberSetting speed = new NumberSetting(this, "Speed", 3.0F, 1.0F, 10.0F, 0.5F);
     public final NumberSetting lifetime = new NumberSetting(this, "Lifetime", 3.0F, 0.5F, 5.0F, 0.25F);
     public final NumberSetting size = new NumberSetting(this, "Size", 1.0F, 0.2F, 3.0F, 0.05F);
-    private static final Identifier IDENTIFIER = Identifier.of("client", "textures/particles/star.png");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "textures/particles/glow.png");
-    private static final Identifier IDENTIFIER_3 = Identifier.of("client", "textures/particles/heart.png");
-    private static final Identifier IDENTIFIER_4 = Identifier.of("client", "textures/particles/dollar.png");
-    private static final Identifier IDENTIFIER_5 = Identifier.of("client", "textures/particles/snowflake.png");
-    private static final Identifier IDENTIFIER_6 = Identifier.of("client", "textures/particles/sparkle.png");
-    private static final Identifier IDENTIFIER_7 = Identifier.of("client", "textures/particles/circle.png");
-    private static final Identifier IDENTIFIER_8 = Identifier.of("client", "textures/particles/client.png");
-    private static final Identifier IDENTIFIER_9 = Identifier.of("client", "textures/particles/pumpkin.png");
+    private static final Identifier STAR_2 = Identifier.of("client", "textures/particles/star.png");
+    private static final Identifier GLOW_3 = Identifier.of("client", "textures/particles/glow.png");
+    private static final Identifier HEART_2 = Identifier.of("client", "textures/particles/heart.png");
+    private static final Identifier DOLLAR_2 = Identifier.of("client", "textures/particles/dollar.png");
+    private static final Identifier SNOWFLAKE_2 = Identifier.of("client", "textures/particles/snowflake.png");
+    private static final Identifier SPARKLE_4 = Identifier.of("client", "textures/particles/sparkle.png");
+    private static final Identifier CIRCLE_2 = Identifier.of("client", "textures/particles/circle.png");
+    private static final Identifier CLIENT = Identifier.of("client", "textures/particles/client.png");
+    private static final Identifier PUMPKIN_2 = Identifier.of("client", "textures/particles/pumpkin.png");
     private static final Identifier[] IDENTIFIERS = new Identifier[]{
-        IDENTIFIER, IDENTIFIER_2, IDENTIFIER_3, IDENTIFIER_4, IDENTIFIER_5, IDENTIFIER_6, IDENTIFIER_7, IDENTIFIER_8, IDENTIFIER_9
+        STAR_2, GLOW_3, HEART_2, DOLLAR_2, SNOWFLAKE_2, SPARKLE_4, CIRCLE_2, CLIENT, PUMPKIN_2
     };
-    private static final int INT_VALUE = 500;
-    private final List<JumpParticles.Inner_oc> list = new ArrayList<>();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(32768);
-    private final Random random = new Random();
-    private long longValue = System.nanoTime();
+    private static final int INT_VALUE_133 = 500;
+    private final List<JumpParticles.Inner_oc> list28 = new ArrayList<>();
+    private final BufferAllocator bufferAllocator28 = new BufferAllocator(32768);
+    private final Random random8 = new Random();
+    private long lastTime37 = System.nanoTime();
 
     public static JumpParticles get() {
         return Modules.get(JumpParticles.class);
     }
 
-    private void priv_aait() {
-        Vec3d vec3d = mc.player.getEntityPos().add(0.0, 0.08, 0.0);
-        int i = this.amount.getValue().intValue();
+    private void spawnParticles() {
+        Vec3d vec = mc.player.getEntityPos().add(0.0, 0.08, 0.0);
+        int amount = this.amount.getValue().intValue();
 
-        while (this.list.size() + i > 500 && !this.list.isEmpty()) {
-            this.list.remove(0);
+        while (this.list28.size() + amount > 500 && !this.list28.isEmpty()) {
+            this.list28.remove(0);
         }
 
-        long j = (long)(this.lifetime.getValue() * 1000.0F);
+        long life = (long)(this.lifetime.getValue() * 1000.0F);
         float f = 0.22F * this.size.getValue();
 
-        for (int k = 0; k < i; k++) {
-            double d0 = this.random.nextDouble() * Math.PI * 2.0;
-            double d1 = (0.018 + this.random.nextDouble() * 0.035) * (double)this.speed.getValue().floatValue();
-            Vec3d vec3d1 = vec3d.add(
-                (this.random.nextDouble() - 0.5) * 0.5, this.random.nextDouble() * 0.18, (this.random.nextDouble() - 0.5) * 0.5
+        for (int k = 0; k < amount; k++) {
+            double d0 = this.random8.nextDouble() * Math.PI * 2.0;
+            double d1 = (0.018 + this.random8.nextDouble() * 0.035) * (double)this.speed.getValue().floatValue();
+            Vec3d pos = vec.add(
+                (this.random8.nextDouble() - 0.5) * 0.5, this.random8.nextDouble() * 0.18, (this.random8.nextDouble() - 0.5) * 0.5
             );
-            this.list
+            this.list28
                 .add(
                     new JumpParticles.Inner_oc(
-                        vec3d1,
+                        pos,
                         Math.cos(d0) * d1,
-                        0.035 + this.random.nextDouble() * 0.055,
+                        0.035 + this.random8.nextDouble() * 0.055,
                         Math.sin(d0) * d1,
                         System.currentTimeMillis(),
-                        j,
-                        f * (0.8F + this.random.nextFloat() * 0.4F),
-                        vec3d.y,
-                        this.priv_yit()
+                        life,
+                        f * (0.8F + this.random8.nextFloat() * 0.4F),
+                        vec.y,
+                        this.particleTexture()
                     )
                 );
         }
     }
 
-    private Identifier priv_yit() {
-        String s = this.texture.getValue();
+    private Identifier particleTexture() {
+        String texture = this.texture.getValue();
 
-        return switch (s) {
-            case "Glow" -> IDENTIFIER_2;
-            case "Heart" -> IDENTIFIER_3;
-            case "Dollar" -> IDENTIFIER_4;
-            case "Snowflake" -> IDENTIFIER_5;
-            case "Sparkle" -> IDENTIFIER_6;
-            case "Circle" -> IDENTIFIER_7;
-            case "Client" -> IDENTIFIER_8;
-            case "Pumpkin" -> IDENTIFIER_9;
-            case "Random" -> IDENTIFIERS[this.random.nextInt(IDENTIFIERS.length)];
-            default -> IDENTIFIER;
+        return switch (texture) {
+            case "Glow" -> GLOW_3;
+            case "Heart" -> HEART_2;
+            case "Dollar" -> DOLLAR_2;
+            case "Snowflake" -> SNOWFLAKE_2;
+            case "Sparkle" -> SPARKLE_4;
+            case "Circle" -> CIRCLE_2;
+            case "Client" -> CLIENT;
+            case "Pumpkin" -> PUMPKIN_2;
+            case "Random" -> IDENTIFIERS[this.random8.nextInt(IDENTIFIERS.length)];
+            default -> STAR_2;
         };
     }
 
     @Subscribe
-    public void onJump(JumpEvent var1) {
+    public void onJump(JumpEvent jumpEvent) {
         if (mc.player != null && mc.world != null) {
-            this.priv_aait();
+            this.spawnParticles();
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.list.clear();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.list28.clear();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null) {
-            long i = System.nanoTime();
-            float f = Math.min((float)(i - this.longValue) / 1.0E9F, 0.05F);
-            this.longValue = i;
+            long now = System.nanoTime();
+            float f = Math.min((float)(now - this.lastTime37) / 1.0E9F, 0.05F);
+            this.lastTime37 = now;
             boolean flag = this.physics.is("Bounce");
-            long j = System.currentTimeMillis();
+            long now2 = System.currentTimeMillis();
             double d0 = Math.pow(0.985, (double)f * 60.0);
             double d1 = (double)f * 20.0;
-            Iterator iterator = this.list.iterator();
+            Iterator iterator = this.list28.iterator();
 
             while (iterator.hasNext()) {
-                JumpParticles.Inner_oc jumpparticles$inner_oc = (JumpParticles.Inner_oc)iterator.next();
-                if (j - jumpparticles$inner_oc.born >= jumpparticles$inner_oc.life) {
+                JumpParticles.Inner_oc inner = (JumpParticles.Inner_oc)iterator.next();
+                if (now2 - inner.born >= inner.life) {
                     iterator.remove();
                 } else {
                     if (flag) {
-                        jumpparticles$inner_oc.vy -= 0.18 * (double)f;
+                        inner.vy -= 0.18 * (double)f;
                     } else {
-                        jumpparticles$inner_oc.vx *= d0;
-                        jumpparticles$inner_oc.vy *= d0;
-                        jumpparticles$inner_oc.vz *= d0;
+                        inner.vx *= d0;
+                        inner.vy *= d0;
+                        inner.vz *= d0;
                     }
 
-                    double d2 = jumpparticles$inner_oc.pos.x + jumpparticles$inner_oc.vx * d1;
-                    double d3 = jumpparticles$inner_oc.pos.y + jumpparticles$inner_oc.vy * d1;
-                    double d4 = jumpparticles$inner_oc.pos.z + jumpparticles$inner_oc.vz * d1;
-                    if (flag && d3 < jumpparticles$inner_oc.floorY) {
-                        jumpparticles$inner_oc.pos = new Vec3d(d2, jumpparticles$inner_oc.floorY, d4);
-                        jumpparticles$inner_oc.vx *= 0.72;
-                        jumpparticles$inner_oc.vy = Math.abs(jumpparticles$inner_oc.vy) * 0.55;
-                        jumpparticles$inner_oc.vz *= 0.72;
+                    double d2 = inner.pos.x + inner.vx * d1;
+                    double d3 = inner.pos.y + inner.vy * d1;
+                    double d4 = inner.pos.z + inner.vz * d1;
+                    if (flag && d3 < inner.floorY) {
+                        inner.pos = new Vec3d(d2, inner.floorY, d4);
+                        inner.vx *= 0.72;
+                        inner.vy = Math.abs(inner.vy) * 0.55;
+                        inner.vz *= 0.72;
                     } else {
-                        jumpparticles$inner_oc.pos = new Vec3d(d2, d3, d4);
+                        inner.pos = new Vec3d(d2, d3, d4);
                     }
                 }
             }
 
-            if (!this.list.isEmpty()) {
-                int l = this.color.getValue();
-                String s = this.colorMode.getValue();
+            if (!this.list28.isEmpty()) {
+                int color = this.color.getValue();
+                String colorMode = this.colorMode.getValue();
 
-                int i1 = switch (s) {
+                int i1 = switch (colorMode) {
                     case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
-                    case "Custom" -> l;
+                    case "Custom" -> color;
                     default -> GlassTheme.getVisualColor();
                 };
-                Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-                Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
-                Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
+                Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator28);
 
-                for (JumpParticles.Inner_oc jumpparticles$inner_oc1 : this.list) {
-                    float f1 = Math.min(1.0F, (float)(j - jumpparticles$inner_oc1.born) / (float)jumpparticles$inner_oc1.life);
+                for (JumpParticles.Inner_oc inner : this.list28) {
+                    float f1 = Math.min(1.0F, (float)(now2 - inner.born) / (float)inner.life);
                     float f2 = 1.0F - f1;
                     if (!(f2 <= 0.02F)) {
-                        int k = i1 & 16777215 | (int)(f2 * 255.0F) << 24;
+                        int color2 = i1 & 16777215 | (int)(f2 * 255.0F) << 24;
                         BillboardPipeline.draw(
-                            immediate,
-                            matrix4f,
-                            jumpparticles$inner_oc1.texture,
+                            consumers,
+                            positionMatrix,
+                            inner.texture,
                             mc.gameRenderer.getCamera(),
-                            vec3d,
-                            jumpparticles$inner_oc1.pos,
-                            jumpparticles$inner_oc1.size,
+                            cameraPos,
+                            inner.pos,
+                            inner.size,
                             f1 * 180.0F,
-                            k
+                            color2
                         );
                     }
                 }
 
-                immediate.draw();
+                consumers.draw();
             }
         } else {
-            this.list.clear();
+            this.list28.clear();
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.list.clear();
+        this.list28.clear();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.list.clear();
-        this.longValue = System.nanoTime();
+        this.list28.clear();
+        this.lastTime37 = System.nanoTime();
     }
 
     @Environment(EnvType.CLIENT)
@@ -233,16 +233,16 @@ public class JumpParticles extends Module {
         public final double floorY;
         public final Identifier texture;
 
-        public Inner_oc(Vec3d var1, double var2, double var4, double var6, long var8, long var10, float var12, double var13, Identifier var15) {
-            this.pos = var1;
-            this.vx = var2;
-            this.vy = var4;
-            this.vz = var6;
-            this.born = var8;
-            this.life = var10;
-            this.size = var12;
-            this.floorY = var13;
-            this.texture = var15;
+        public Inner_oc(Vec3d pos, double vx, double vy, double vz, long born, long life, float size, double floorY, Identifier texture) {
+            this.pos = pos;
+            this.vx = vx;
+            this.vy = vy;
+            this.vz = vz;
+            this.born = born;
+            this.life = life;
+            this.size = size;
+            this.floorY = floorY;
+            this.texture = texture;
         }
     }
 }

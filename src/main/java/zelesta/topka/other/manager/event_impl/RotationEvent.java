@@ -10,33 +10,33 @@ public class RotationEvent extends Event {
     public float pitch;
     public float partialTicks;
 
-    public RotationEvent(float var1, float var2, float var3) {
-        this.yaw = var1;
-        this.pitch = var2;
-        this.partialTicks = var3;
+    public RotationEvent(float yaw, float pitch, float partialTicks) {
+        this.yaw = yaw;
+        this.pitch = pitch;
+        this.partialTicks = partialTicks;
     }
 
     public float getYaw() {
         return this.yaw;
     }
 
-    public void setYaw(float var1) {
-        this.yaw = var1;
+    public void setYaw(float yaw) {
+        this.yaw = yaw;
     }
 
     public float getPitch() {
         return this.pitch;
     }
 
-    public void setPitch(float var1) {
-        this.pitch = var1;
+    public void setPitch(float pitch) {
+        this.pitch = pitch;
     }
 
     public float getPartialTicks() {
         return this.partialTicks;
     }
 
-    public void setPartialTicks(float var1) {
-        this.partialTicks = var1;
+    public void setPartialTicks(float partialTicks) {
+        this.partialTicks = partialTicks;
     }
 }

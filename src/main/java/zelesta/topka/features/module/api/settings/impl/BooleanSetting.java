@@ -10,58 +10,58 @@ import zelesta.topka.other.utils.animation.DecelerateAnimation;
 
 @Environment(EnvType.CLIENT)
 public class BooleanSetting extends Setting<Boolean> {
-    private Boolean booleanValue;
-    public Animation animation = new DecelerateAnimation(300, 1.0);
-    public Animation animation2 = new DecelerateAnimation(300, 1.0);
+    private Boolean red2;
     public Animation animation3 = new DecelerateAnimation(300, 1.0);
+    public Animation animation4 = new DecelerateAnimation(300, 1.0);
+    public Animation animation5 = new DecelerateAnimation(300, 1.0);
 
-    public BooleanSetting(String var1, Boolean var2) {
-        super(var1, var2);
-        this.booleanValue = var2;
+    public BooleanSetting(String label, Boolean glint) {
+        super(label, glint);
+        this.red2 = glint;
     }
 
-    public BooleanSetting(Module var1, String var2, Boolean var3) {
-        super(var1, var2, var3);
-        this.booleanValue = var3;
+    public BooleanSetting(Module module, String name, Boolean glint) {
+        super(module, name, glint);
+        this.red2 = glint;
     }
 
     public Boolean getValue() {
-        if (this.booleanValue == null) {
-            this.booleanValue = (Boolean)super.getValue();
+        if (this.red2 == null) {
+            this.red2 = (Boolean)super.getValue();
         }
 
-        return this.booleanValue && this.getVisible().get();
+        return this.red2 && this.getVisible().get();
     }
 
-    public static BooleanSetting of(String var0, Boolean var1) {
-        return new BooleanSetting(var0, var1);
+    public static BooleanSetting of(String label, Boolean red) {
+        return new BooleanSetting(label, red);
     }
 
-    public BooleanSetting set(Boolean var1) {
-        this.booleanValue = var1;
-        return (BooleanSetting)super.set(var1);
+    public BooleanSetting set(Boolean glint) {
+        this.red2 = glint;
+        return (BooleanSetting)super.set(glint);
     }
 
     public boolean rawValue() {
-        if (this.booleanValue == null) {
-            this.booleanValue = (Boolean)super.getValue();
+        if (this.red2 == null) {
+            this.red2 = (Boolean)super.getValue();
         }
 
-        return this.booleanValue;
+        return this.red2;
     }
 
-    public BooleanSetting onSetVisible(Runnable var1) {
-        return (BooleanSetting)super.onSetVisible(var1);
+    public BooleanSetting onSetVisible(Runnable onSetVisible) {
+        return (BooleanSetting)super.onSetVisible(onSetVisible);
     }
 
-    public BooleanSetting setVisible(Supplier<Boolean> var1) {
-        return (BooleanSetting)super.setVisible(var1);
+    public BooleanSetting setVisible(Supplier<Boolean> visible) {
+        return (BooleanSetting)super.setVisible(visible);
     }
 
-    public BooleanSetting onAction(Runnable var1) {
+    public BooleanSetting onAction(Runnable onAction) {
         return (BooleanSetting)super.onAction(() -> {
-            var1.run();
-            this.booleanValue = (Boolean)super.getValue();
+            onAction.run();
+            this.red2 = (Boolean)super.getValue();
         });
     }
 }

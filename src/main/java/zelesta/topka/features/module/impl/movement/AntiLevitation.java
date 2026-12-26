@@ -29,14 +29,14 @@ public class AntiLevitation extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.player.hasStatusEffect(StatusEffects.LEVITATION) && !mc.player.hasVehicle()) {
             if (this.mode.is("Cancel")) {
                 mc.player.setVelocity(mc.player.getVelocity().x, 0.0, mc.player.getVelocity().z);
                 mc.player.fallDistance = 0.0;
             } else {
-                StatusEffectInstance statuseffectinstance = mc.player.getStatusEffect(StatusEffects.LEVITATION);
-                int i = statuseffectinstance == null ? 0 : statuseffectinstance.getAmplifier() + 1;
+                StatusEffectInstance statusEffect = mc.player.getStatusEffect(StatusEffects.LEVITATION);
+                int i = statusEffect == null ? 0 : statusEffect.getAmplifier() + 1;
                 double d0 = 0.05 * (double)(i + 1);
                 if (mc.options.jumpKey.isPressed()) {
                     mc.player

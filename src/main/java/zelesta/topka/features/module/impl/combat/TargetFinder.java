@@ -12,42 +12,42 @@ import zelesta.topka.other.utils.IMinecraft;
 public final class TargetFinder implements IMinecraft {
     private final ModeSetting targetPriority;
 
-    public TargetFinder(Module var1) {
-        this.targetPriority = new ModeSetting(var1, "Target priority", "Nearest", "Low health", "Crosshair");
+    public TargetFinder(Module parent) {
+        this.targetPriority = new ModeSetting(parent, "Target priority", "Nearest", "Low health", "Crosshair");
     }
 
-    public PlayerEntity find(float var1) {
-        PlayerEntity playerentity = null;
-        double d0 = Double.MAX_VALUE;
-        double d1 = Double.MAX_VALUE;
+    public PlayerEntity find(float targetRange) {
+        PlayerEntity player = null;
+        double maxValue = Double.MAX_VALUE;
+        double maxValue2 = Double.MAX_VALUE;
 
-        for (PlayerEntity playerentity1 : mc.world.getPlayers()) {
-            double d2 = playerentity1.squaredDistanceTo(mc.player);
-            if (playerentity1 != mc.player
-                && !(d2 > (double)(var1 * var1))
-                && playerentity1.isAlive()
-                && !playerentity1.isCreative()
-                && !playerentity1.isSpectator()
-                && !Client.get().friendManager().isFriend(playerentity1.getName().getString())) {
-                double d3 = d2;
+        for (PlayerEntity player2 : mc.world.getPlayers()) {
+            double squaredDistance = player2.squaredDistanceTo(mc.player);
+            if (player2 != mc.player
+                && !(squaredDistance > (double)(targetRange * targetRange))
+                && player2.isAlive()
+                && !player2.isCreative()
+                && !player2.isSpectator()
+                && !Client.get().friendManager().isFriend(player2.getName().getString())) {
+                double squaredDistance2 = squaredDistance;
                 if (this.targetPriority.is("Low health")) {
-                    d3 = (double)SafetySettings.health(playerentity1);
+                    squaredDistance2 = (double)SafetySettings.health(player2);
                 }
 
                 if (this.targetPriority.is("Crosshair")) {
-                    d3 = -mc.player
+                    squaredDistance2 = -mc.player
                         .getRotationVec(1.0F)
-                        .dotProduct(playerentity1.getBoundingBox().getCenter().subtract(mc.player.getEyePos()).normalize());
+                        .dotProduct(player2.getBoundingBox().getCenter().subtract(mc.player.getEyePos()).normalize());
                 }
 
-                if (d3 < d0 || d3 == d0 && d2 < d1) {
-                    playerentity = playerentity1;
-                    d0 = d3;
-                    d1 = d2;
+                if (squaredDistance2 < maxValue || squaredDistance2 == maxValue && squaredDistance < maxValue2) {
+                    player = player2;
+                    maxValue = squaredDistance2;
+                    maxValue2 = squaredDistance;
                 }
             }
         }
 
-        return playerentity;
+        return player;
     }
 }

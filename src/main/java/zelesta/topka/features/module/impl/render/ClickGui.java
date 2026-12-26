@@ -46,15 +46,15 @@ public class ClickGui extends Module {
     }
 
     @Subscribe
-    public void onDisplay(OverlayDisplayEvent var1) {
+    public void onDisplay(OverlayDisplayEvent overlayDisplayEvent) {
         if (!(mc.currentScreen instanceof ClickGuiScreen) && !mc.options.hudHidden && this.isEnabled()) {
             Decorations.render((float)mc.getWindow().getFramebufferWidth() / 2.0F, (float)mc.getWindow().getFramebufferHeight() / 2.0F, 1.0F, Decorations.hovered());
         }
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
-        if (var1.getKey() == this.getKey() && mc.currentScreen == null) {
+    public void onKey(KeyEvent keyEvent) {
+        if (keyEvent.getKey() == this.getKey() && mc.currentScreen == null) {
             this.toggle();
         }
     }

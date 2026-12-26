@@ -106,21 +106,21 @@ public class TargetEsp extends Module {
         .setVisible(() -> this.type.is("Ghosts"));
     public NumberSetting orbitSpeed = new NumberSetting(this, "Ghost speed", 1.0F, 0.2F, 3.0F, 0.1F).setVisible(() -> this.type.is("Ghosts"));
     public NumberSetting ghostCount = new NumberSetting(this, "Ghost count", 3.0F, 2.0F, 6.0F, 1.0F)
-        .setVisible(() -> this.priv_aajv() && !this.ghostType.is("Weave"));
-    public NumberSetting ghostTrail = new NumberSetting(this, "Ghost trail", 1.0F, 0.3F, 2.5F, 0.05F).setVisible(this::priv_aajv);
-    public NumberSetting fireflyCount = new NumberSetting(this, "Fireflies", 12.0F, 3.0F, 40.0F, 1.0F).setVisible(this::priv_yjv);
-    public NumberSetting fireflyRadius = new NumberSetting(this, "Firefly radius", 0.8F, 0.2F, 2.5F, 0.05F).setVisible(this::priv_yjv);
-    public NumberSetting fireflySize = new NumberSetting(this, "Firefly size", 0.08F, 0.02F, 0.3F, 0.01F).setVisible(this::priv_yjv);
-    public NumberSetting fireflyTrail = new NumberSetting(this, "Firefly trail", 18.0F, 0.0F, 40.0F, 1.0F).setVisible(this::priv_yjv);
-    public NumberSetting fireflySpeed = new NumberSetting(this, "Firefly speed", 1.0F, 0.1F, 3.0F, 0.1F).setVisible(this::priv_yjv);
+        .setVisible(() -> this.isOrbitGhostType() && !this.ghostType.is("Weave"));
+    public NumberSetting ghostTrail = new NumberSetting(this, "Ghost trail", 1.0F, 0.3F, 2.5F, 0.05F).setVisible(this::isOrbitGhostType);
+    public NumberSetting fireflyCount = new NumberSetting(this, "Fireflies", 12.0F, 3.0F, 40.0F, 1.0F).setVisible(this::isFireflies);
+    public NumberSetting fireflyRadius = new NumberSetting(this, "Firefly radius", 0.8F, 0.2F, 2.5F, 0.05F).setVisible(this::isFireflies);
+    public NumberSetting fireflySize = new NumberSetting(this, "Firefly size", 0.08F, 0.02F, 0.3F, 0.01F).setVisible(this::isFireflies);
+    public NumberSetting fireflyTrail = new NumberSetting(this, "Firefly trail", 18.0F, 0.0F, 40.0F, 1.0F).setVisible(this::isFireflies);
+    public NumberSetting fireflySpeed = new NumberSetting(this, "Firefly speed", 1.0F, 0.1F, 3.0F, 0.1F).setVisible(this::isFireflies);
     public ModeSetting typeImages = new ModeSetting(this, "Emblem type", "Crosshair", "Brackets", "Corners").setVisible(() -> this.type.is("Emblem"));
-    public NumberSetting sizeGlow = new NumberSetting(this, "Ghost glow", 1.0F, 0.0F, 2.0F, 0.05F).setVisible(this::priv_aajv);
-    public NumberSetting sizeGlowOFF = new NumberSetting(this, "Ghost size", 1.0F, 0.4F, 2.5F, 0.05F).setVisible(this::priv_aajv);
+    public NumberSetting sizeGlow = new NumberSetting(this, "Ghost glow", 1.0F, 0.0F, 2.0F, 0.05F).setVisible(this::isOrbitGhostType);
+    public NumberSetting sizeGlowOFF = new NumberSetting(this, "Ghost size", 1.0F, 0.4F, 2.5F, 0.05F).setVisible(this::isOrbitGhostType);
     public BooleanSetting glowThroughWalls = new BooleanSetting(this, "Glow through walls", false)
-        .setVisible(() -> this.priv_aajv() || this.type.is("Orbit Ring") || this.type.is("Ghost Ring"));
+        .setVisible(() -> this.isOrbitGhostType() || this.type.is("Orbit Ring") || this.type.is("Ghost Ring"));
     public BooleanSetting trackAttacked = new BooleanSetting(this, "Track attacked", true);
-    private float floatValue;
-    private long longValue;
+    private float distance;
+    private long lastTime48;
     public ModeSetting emblemMotion = new ModeSetting(this, "Emblem motion", "Steady", "Spin").setVisible(() -> this.type.is("Emblem"));
     public NumberSetting speed_2 = new NumberSetting(this, "Emblem speed", 1000.0F, 500.0F, 3000.0F, 100.0F)
         .setVisible(() -> this.type.is("Emblem") && this.emblemMotion.is("Spin"));
@@ -170,74 +170,74 @@ public class TargetEsp extends Module {
     public BooleanSetting shaderGlow = new BooleanSetting(this, "Shader glow", false);
     public NumberSetting glowRadius = new NumberSetting(this, "Glow radius", 0.5F, 0.05F, 1.0F, 0.05F).setVisible(() -> this.shaderGlow.getValue());
     public NumberSetting glowStrength = new NumberSetting(this, "Glow strength", 1.8F, 0.0F, 4.0F, 0.05F).setVisible(() -> this.shaderGlow.getValue());
-    private static final Identifier IDENTIFIER = Identifier.of("client", "textures/visuals/particles_1.png");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "textures/visuals/particles_2.png");
-    private static final Identifier IDENTIFIER_3 = Identifier.of("client", "textures/visuals/target.png");
-    private static final Identifier IDENTIFIER_4 = Identifier.of("client", "textures/visuals/marker.png");
-    private static final Identifier IDENTIFIER_5 = Identifier.of("client", "textures/visuals/targets.png");
-    private static final Identifier IDENTIFIER_6 = Identifier.of("client", "textures/visuals/target1.png");
-    private static final Identifier IDENTIFIER_7 = Identifier.of("client", "textures/visuals/sword.png");
-    private static final Identifier IDENTIFIER_8 = Identifier.of("client", "textures/visuals/sword_glow.png");
-    private static final Identifier IDENTIFIER_9 = Identifier.of("client", "textures/particles/glow.png");
-    private static final Identifier IDENTIFIER_10 = Identifier.of("client", "textures/visuals/masks/chain.png");
-    private static final Identifier IDENTIFIER_11 = Identifier.of("client", "textures/visuals/jumpcircle/bubble.png");
-    private static final Identifier IDENTIFIER_12 = Identifier.of("client", "textures/visuals/jumpcircle/bubble2.png");
-    private static final Identifier IDENTIFIER_13 = Identifier.of("client", "textures/visuals/masks/freetargetesp/sword.png");
-    private static final Identifier IDENTIFIER_14 = Identifier.of("client", "textures/visuals/masks/freetargetesp/shieldright.png");
-    private static final Identifier IDENTIFIER_15 = Identifier.of("client", "textures/visuals/masks/freetargetesp/shielddown.png");
-    private static final Identifier IDENTIFIER_16 = Identifier.of("client", "textures/visuals/masks/freetargetesp/shieldleft.png");
-    private static final Identifier IDENTIFIER_17 = Identifier.of("client", "textures/visuals/pentagram_circle1.png");
-    private static final Identifier IDENTIFIER_18 = Identifier.of("client", "textures/visuals/pentagram_circle2.png");
-    private static final Identifier IDENTIFIER_19 = Identifier.of("client", "textures/visuals/targetesps/targetesp1.jpg");
-    private static final Identifier IDENTIFIER_20 = Identifier.of("client", "textures/visuals/targetesps/targetesp2.jpg");
-    private static final Identifier IDENTIFIER_21 = Identifier.of("client", "textures/visuals/targetesps/targetesp3.png");
-    private static final Identifier IDENTIFIER_22 = Identifier.of("client", "textures/visuals/targetesps/davidstar.png");
-    private static final Identifier IDENTIFIER_23 = Identifier.of("client", "textures/visuals/targetesps/israel.png");
-    private static final float[] FLOAT_VALUES = new float[361];
-    private static final float[] FLOAT_VALUES_2 = new float[361];
-    private final BufferAllocator bufferAllocator = new BufferAllocator(262144);
-    private final Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-    private static final long LONG_VALUE;
-    private static final long LONG_VALUE_2 = 1200L;
-    private static final long LONG_VALUE_3 = 160L;
-    private static final long LONG_VALUE_4 = 350L;
-    private static final long LONG_VALUE_5 = 600L;
-    private static final int INT_VALUE = 40;
-    private static final int INT_VALUE_2 = 40;
-    private static final int INT_VALUE_3 = 4;
-    private static final int INT_VALUE_4 = 3;
-    private static final int INT_VALUE_5 = 4;
-    private static final float FLOAT_VALUE = 6.0F;
-    private static final int INT_VALUE_6 = -7713281;
-    private float floatValue2;
-    private float floatValue3;
+    private static final Identifier PARTICLES1 = Identifier.of("client", "textures/visuals/particles_1.png");
+    private static final Identifier PARTICLES2 = Identifier.of("client", "textures/visuals/particles_2.png");
+    private static final Identifier TARGET = Identifier.of("client", "textures/visuals/target.png");
+    private static final Identifier MARKER = Identifier.of("client", "textures/visuals/marker.png");
+    private static final Identifier TARGETS = Identifier.of("client", "textures/visuals/targets.png");
+    private static final Identifier TARGET1 = Identifier.of("client", "textures/visuals/target1.png");
+    private static final Identifier SWORD = Identifier.of("client", "textures/visuals/sword.png");
+    private static final Identifier SWORD_GLOW = Identifier.of("client", "textures/visuals/sword_glow.png");
+    private static final Identifier GLOW_6 = Identifier.of("client", "textures/particles/glow.png");
+    private static final Identifier CHAIN = Identifier.of("client", "textures/visuals/masks/chain.png");
+    private static final Identifier BUBBLE_3 = Identifier.of("client", "textures/visuals/jumpcircle/bubble.png");
+    private static final Identifier BUBBLE_4 = Identifier.of("client", "textures/visuals/jumpcircle/bubble2.png");
+    private static final Identifier SWORD_2 = Identifier.of("client", "textures/visuals/masks/freetargetesp/sword.png");
+    private static final Identifier SHIELDRIGHT = Identifier.of("client", "textures/visuals/masks/freetargetesp/shieldright.png");
+    private static final Identifier SHIELDDOWN = Identifier.of("client", "textures/visuals/masks/freetargetesp/shielddown.png");
+    private static final Identifier SHIELDLEFT = Identifier.of("client", "textures/visuals/masks/freetargetesp/shieldleft.png");
+    private static final Identifier PENTAGRAM_CIRCLE1 = Identifier.of("client", "textures/visuals/pentagram_circle1.png");
+    private static final Identifier PENTAGRAM_CIRCLE2 = Identifier.of("client", "textures/visuals/pentagram_circle2.png");
+    private static final Identifier TARGETESP1 = Identifier.of("client", "textures/visuals/targetesps/targetesp1.jpg");
+    private static final Identifier TARGETESP2 = Identifier.of("client", "textures/visuals/targetesps/targetesp2.jpg");
+    private static final Identifier TARGETESP3 = Identifier.of("client", "textures/visuals/targetesps/targetesp3.png");
+    private static final Identifier DAVIDSTAR = Identifier.of("client", "textures/visuals/targetesps/davidstar.png");
+    private static final Identifier ISRAEL = Identifier.of("client", "textures/visuals/targetesps/israel.png");
+    private static final float[] FLOAT_VALUES_10 = new float[361];
+    private static final float[] FLOAT_VALUES_11 = new float[361];
+    private final BufferAllocator bufferAllocator42 = new BufferAllocator(262144);
+    private final Immediate immediate4 = VertexConsumerProvider.immediate(this.bufferAllocator42);
+    private static final long LAST_TIME_3;
+    private static final long LONG_VALUE_49 = 1200L;
+    private static final long LONG_VALUE_50 = 160L;
+    private static final long LONG_VALUE_51 = 350L;
+    private static final long LONG_VALUE_52 = 600L;
+    private static final int INT_VALUE_167 = 40;
+    private static final int INT_VALUE_168 = 40;
+    private static final int INT_VALUE_169 = 4;
+    private static final int INT_VALUE_170 = 3;
+    private static final int INT_VALUE_171 = 4;
+    private static final float FLOAT_VALUE_126 = 6.0F;
+    private static final int INT_VALUE_172 = -7713281;
+    private float progress2;
+    private float tickDelta;
     private LivingEntity livingEntity = null;
-    private long longValue2 = 0L;
+    private long lastTime49 = 0L;
     private final TargetEsp.Inner_jo[] innerJos = new TargetEsp.Inner_jo[40];
-    private Vec3d vec3d;
-    private Vec3d vec3d2;
-    private float floatValue4;
-    private float floatValue5;
-    private long longValue3;
-    private static final int INT_VALUE_7 = 8;
-    private static final int INT_VALUE_8 = 3;
-    private static final int INT_VALUE_9 = 8;
-    private final Matrix4f matrix4f = new Matrix4f();
-    private final Matrix4f matrix4f2 = new Matrix4f();
-    private static final int INT_VALUE_10 = 64;
-    private static final float FLOAT_VALUE_2 = 0.16F;
-    private static final float FLOAT_VALUE_3 = 4.6F;
-    private static final float FLOAT_VALUE_4 = 0.39F;
-    private static final float FLOAT_VALUE_5 = 0.61F;
-    private final Quaternionf quaternionf = new Quaternionf();
-    private final Vector3f vector3f = new Vector3f();
+    private Vec3d vec3d6;
+    private Vec3d vec3d7;
+    private float floatValue44;
+    private float alpha2;
+    private long lastTime50;
+    private static final int INT_VALUE_173 = 8;
+    private static final int INT_VALUE_174 = 3;
+    private static final int INT_VALUE_175 = 8;
+    private final Matrix4f matrix4f6 = new Matrix4f();
+    private final Matrix4f matrix4f7 = new Matrix4f();
+    private static final int INT_VALUE_176 = 64;
+    private static final float FLOAT_VALUE_127 = 0.16F;
+    private static final float FLOAT_VALUE_128 = 4.6F;
+    private static final float FLOAT_VALUE_129 = 0.39F;
+    private static final float FLOAT_VALUE_130 = 0.61F;
+    private final Quaternionf quaternionf3 = new Quaternionf();
+    private final Vector3f vector3f6 = new Vector3f();
     private final TargetEsp.Inner_mn[] innerMns = new TargetEsp.Inner_mn[8];
-    private LivingEntity livingEntity2 = null;
-    private int intValue = 0;
-    private long longValue4 = 0L;
+    private LivingEntity target7 = null;
+    private int hurtTime2 = 0;
+    private long lastTime51 = 0L;
     private final TargetEsp.Inner_nj innerNj;
-    private float floatValue6;
-    private long longValue5;
+    private float floatValue45;
+    private long lastTime52;
     private static final DoubleUnaryOperator DOUBLE_UNARY_OPERATOR;
     private static final DoubleUnaryOperator DOUBLE_UNARY_OPERATOR_2;
     private static final DoubleUnaryOperator DOUBLE_UNARY_OPERATOR_3;
@@ -255,14 +255,14 @@ public class TargetEsp extends Module {
     private final TargetEsp.Inner_nj innerNj12;
     private final TargetEsp.Inner_nj innerNj13;
     private final TargetEsp.Inner_nj innerNj14;
-    private float floatValue7;
-    private LivingEntity livingEntity3;
-    private boolean flag;
+    private float floatValue46;
+    private LivingEntity target8;
+    private boolean forward2;
     private TridentEntity tridentEntity;
-    private LivingEntity livingEntity4;
-    private long longValue6;
-    private float floatValue8;
-    private float floatValue9;
+    private LivingEntity target9;
+    private long lastTime53;
+    private float floatValue47;
+    private float floatValue48;
     private final WarheadsRenderer warheadsRenderer;
     private final OrbitRingRenderer orbitRingRenderer;
     private final GhostsRenderer ghostsRenderer;
@@ -272,36 +272,36 @@ public class TargetEsp extends Module {
     public EasedAnimation alpha;
     public EasedAnimation alpha_2;
     private final EasedAnimation easedAnimation;
-    private final long longValue7;
-    private final Quaternionf quaternionf2;
-    private final Vector3f vector3f2;
-    private float[] floatValues;
-    private float[] floatValues2;
-    private float[] floatValues3;
+    private final long lastTime54;
+    private final Quaternionf quaternionf4;
+    private final Vector3f vector3f7;
+    private float[] floatValues25;
+    private float[] floatValues26;
+    private float[] floatValues27;
     private static final Vector3f VECTOR3F;
-    private static final RenderPipeline RENDER_PIPELINE;
-    private static final RenderPipeline RENDER_PIPELINE_2;
-    private static final RenderLayer RENDER_LAYER;
-    private static final RenderLayer RENDER_LAYER_2;
+    private static final RenderPipeline RENDER_PIPELINE_29;
+    private static final RenderPipeline RENDER_PIPELINE_30;
+    private static final RenderLayer RENDER_LAYER_25;
+    private static final RenderLayer RENDER_LAYER_26;
     public static final RenderPipeline ROMB_ESP_PIPELINE;
     public static final Function<Identifier, RenderLayer> ROMB_ESP;
-    private static final RenderPipeline RENDER_PIPELINE_3;
-    private static final RenderPipeline RENDER_PIPELINE_4;
-    private static final Function<Identifier, RenderLayer> FUNCTION;
-    private static final Function<Identifier, RenderLayer> FUNCTION_2;
-    private static final RenderPipeline RENDER_PIPELINE_5;
-    private static final RenderPipeline RENDER_PIPELINE_6;
+    private static final RenderPipeline RENDER_PIPELINE_31;
+    private static final RenderPipeline RENDER_PIPELINE_32;
     private static final Function<Identifier, RenderLayer> FUNCTION_3;
     private static final Function<Identifier, RenderLayer> FUNCTION_4;
-    private static final RenderPipeline RENDER_PIPELINE_7;
-    private static final RenderPipeline RENDER_PIPELINE_8;
-    private static final RenderLayer RENDER_LAYER_3;
-    private static final RenderLayer RENDER_LAYER_4;
+    private static final RenderPipeline RENDER_PIPELINE_33;
+    private static final RenderPipeline RENDER_PIPELINE_34;
+    private static final Function<Identifier, RenderLayer> FUNCTION_5;
+    private static final Function<Identifier, RenderLayer> FUNCTION_6;
+    private static final RenderPipeline RENDER_PIPELINE_35;
+    private static final RenderPipeline RENDER_PIPELINE_36;
+    private static final RenderLayer RENDER_LAYER_27;
+    private static final RenderLayer RENDER_LAYER_28;
 
     public TargetEsp() {
         this.innerNj = new TargetEsp.Inner_nj(350, DOUBLE_UNARY_OPERATOR_4);
-        this.floatValue6 = 0.0F;
-        this.longValue5 = 0L;
+        this.floatValue45 = 0.0F;
+        this.lastTime52 = 0L;
         this.innerNj2 = new TargetEsp.Inner_nj(400, DOUBLE_UNARY_OPERATOR);
         this.innerNj3 = new TargetEsp.Inner_nj(400, DOUBLE_UNARY_OPERATOR);
         this.innerNj4 = new TargetEsp.Inner_nj(300, DOUBLE_UNARY_OPERATOR);
@@ -315,14 +315,14 @@ public class TargetEsp extends Module {
         this.innerNj12 = new TargetEsp.Inner_nj(350, DOUBLE_UNARY_OPERATOR_4);
         this.innerNj13 = new TargetEsp.Inner_nj(350, DOUBLE_UNARY_OPERATOR_4);
         this.innerNj14 = new TargetEsp.Inner_nj(250, DOUBLE_UNARY_OPERATOR_2);
-        this.floatValue7 = 0.0F;
-        this.livingEntity3 = null;
-        this.flag = false;
+        this.floatValue46 = 0.0F;
+        this.target8 = null;
+        this.forward2 = false;
         this.tridentEntity = null;
-        this.livingEntity4 = null;
-        this.longValue6 = 0L;
-        this.floatValue8 = 0.0F;
-        this.floatValue9 = 0.0F;
+        this.target9 = null;
+        this.lastTime53 = 0L;
+        this.floatValue47 = 0.0F;
+        this.floatValue48 = 0.0F;
         this.warheadsRenderer = new WarheadsRenderer();
         this.orbitRingRenderer = new OrbitRingRenderer();
         this.ghostsRenderer = new GhostsRenderer();
@@ -341,42 +341,42 @@ public class TargetEsp extends Module {
         this.alpha = new EasedAnimation();
         this.alpha_2 = new EasedAnimation();
         this.easedAnimation = new EasedAnimation();
-        this.longValue7 = Util.getMeasuringTimeMs();
-        this.quaternionf2 = new Quaternionf();
-        this.vector3f2 = new Vector3f();
-        this.floatValues = new float[30];
-        this.floatValues2 = new float[30];
-        this.floatValues3 = new float[30];
+        this.lastTime54 = Util.getMeasuringTimeMs();
+        this.quaternionf4 = new Quaternionf();
+        this.vector3f7 = new Vector3f();
+        this.floatValues25 = new float[30];
+        this.floatValues26 = new float[30];
+        this.floatValues27 = new float[30];
     }
 
-    private boolean priv_aajv() {
+    private boolean isOrbitGhostType() {
         return this.type.is("Ghosts") && (this.ghostType.is("Orbit") || this.ghostType.is("Spiral") || this.ghostType.is("Weave"));
     }
 
-    private boolean priv_yjv() {
+    private boolean isFireflies() {
         return this.type.is("Ghosts") && this.ghostType.is("Fireflies");
     }
 
-    private int priv_rjv() {
-        return this.priv_sjv(0);
+    private int primaryColor() {
+        return this.resolveColor(0);
     }
 
-    private int priv_xjv(int var1) {
-        return this.floatValue2 > 0.0F ? ColorUtil.replAlpha(ColorUtil.overCol(var1, this.hitColor.getValue(), this.floatValue2), ColorUtil.alpha(var1)) : var1;
+    private int applyHitColor(int from) {
+        return this.progress2 > 0.0F ? ColorUtil.replAlpha(ColorUtil.overCol(from, this.hitColor.getValue(), this.progress2), ColorUtil.alpha(from)) : from;
     }
 
-    private int priv_ejv(int var1) {
-        return ColorUtil.replAlpha(this.hitColor.getValue(), var1);
+    private int hitColorWithAlpha(int alpha) {
+        return ColorUtil.replAlpha(this.hitColor.getValue(), alpha);
     }
 
-    private float priv_ijv(LivingEntity var1) {
-        return this.colorOnHit.getValue() ? Math.max(0.0F, (float)var1.hurtTime - this.floatValue3) : 0.0F;
+    private float hurtTime(LivingEntity target) {
+        return this.colorOnHit.getValue() ? Math.max(0.0F, (float)target.hurtTime - this.tickDelta) : 0.0F;
     }
 
-    private boolean priv_ujv() {
+    private boolean usesOwnHitAnimation() {
         if (!this.isNewMode()) {
-            String s = this.type.getValue();
-            switch (s) {
+            String type = this.type.getValue();
+            switch (type) {
                 case "Ghosts":
                 case "Emblem":
                 case "Halo":
@@ -392,30 +392,30 @@ public class TargetEsp extends Module {
         return true;
     }
 
-    private float priv_vjv(LivingEntity var1) {
-        return var1 != null && !this.priv_ujv() ? (float)Math.sin((double)this.priv_ijv(var1) * (Math.PI / 10)) : 0.0F;
+    private float hurtPulse(LivingEntity target) {
+        return target != null && !this.usesOwnHitAnimation() ? (float)Math.sin((double)this.hurtTime(target) * (Math.PI / 10)) : 0.0F;
     }
 
-    private int priv_sjv(int var1) {
-        return this.priv_xjv(this.priv_zjv(var1));
+    private int resolveColor(int colorIndex) {
+        return this.applyHitColor(this.baseColor(colorIndex));
     }
 
-    private int priv_zjv(int var1) {
-        String s = this.typeColor.getValue();
+    private int baseColor(int colorIndex) {
+        String typeColor = this.typeColor.getValue();
 
-        return switch (s) {
-            case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue(), (long)var1 * 4L);
+        return switch (typeColor) {
+            case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue(), (long)colorIndex * 4L);
             case "Custom" -> this.customColor.getValue();
-            default -> ColorUtil.fade(var1);
+            default -> ColorUtil.fade(colorIndex);
         };
     }
 
-    private void priv_fjv() {
+    private void resetTarget() {
         this.target = null;
-        this.livingEntity3 = null;
-        this.flag = false;
-        this.vec3d = null;
-        this.vec3d2 = null;
+        this.target8 = null;
+        this.forward2 = false;
+        this.vec3d6 = null;
+        this.vec3d7 = null;
         this.alpha.set(0.0);
         this.innerNj6.reset();
         this.innerNj7.reset();
@@ -423,26 +423,26 @@ public class TargetEsp extends Module {
         this.innerNj3.reset();
         this.innerNj4.reset();
         this.innerNj5.reset();
-        this.priv_pjv();
+        this.resetAnimations();
         this.warheadsRenderer.clear();
         this.glowTargetRenderer.clear();
     }
 
-    private void priv_fjx(Identifier var1, float var2, float var3, float var4, float var5, int var6) {
+    private void drawRotatedSprite(Identifier id, float var2, float var3, float var4, float var5, int var6) {
         double d0 = Math.toRadians((double)var5);
-        double d1 = Math.cos(d0);
-        double d2 = Math.sin(d0);
-        float f = this.espSize.getValue();
-        double d3 = ((double)var2 + (double)var4 / 2.0) * (double)f;
-        double d4 = ((double)var3 + (double)var4 / 2.0) * (double)f;
-        var4 *= f;
-        float f1 = this.floatValue8 + (float)(d3 * d1 - d4 * d2);
-        float f2 = this.floatValue9 + (float)(d3 * d2 + d4 * d1);
+        double cos = Math.cos(d0);
+        double sin = Math.sin(d0);
+        float espSize = this.espSize.getValue();
+        double d3 = ((double)var2 + (double)var4 / 2.0) * (double)espSize;
+        double d4 = ((double)var3 + (double)var4 / 2.0) * (double)espSize;
+        var4 *= espSize;
+        float f1 = this.floatValue47 + (float)(d3 * cos - d4 * sin);
+        float f2 = this.floatValue48 + (float)(d3 * sin + d4 * cos);
         Client.get()
             .render2D()
             .getTexturePipeline()
             .drawTexture(
-                var1,
+                id,
                 f1 - var4 / 2.0F,
                 f2 - var4 / 2.0F,
                 var4,
@@ -462,56 +462,56 @@ public class TargetEsp extends Module {
         return this.type.is("Spotlight");
     }
 
-    private void priv_ojv() {
-        this.livingEntity2 = null;
-        this.intValue = 0;
-        this.longValue4 = 0L;
+    private void resetParticles() {
+        this.target7 = null;
+        this.hurtTime2 = 0;
+        this.lastTime51 = 0L;
 
-        for (TargetEsp.Inner_mn targetesp$inner_mn : this.innerMns) {
-            targetesp$inner_mn.initialized = false;
-            targetesp$inner_mn.vx = targetesp$inner_mn.vy = targetesp$inner_mn.vz = 0.0;
-            targetesp$inner_mn.roll = 0.0F;
-            targetesp$inner_mn.pitch = 0.0F;
+        for (TargetEsp.Inner_mn innerMn : this.innerMns) {
+            innerMn.initialized = false;
+            innerMn.vx = innerMn.vy = innerMn.vz = 0.0;
+            innerMn.roll = 0.0F;
+            innerMn.pitch = 0.0F;
         }
     }
 
-    private boolean priv_gjx(LivingEntity var1) {
-        long i = System.currentTimeMillis();
-        return AttackAura.lastShieldBreakTarget == var1 && i - AttackAura.lastShieldBreakTime <= 600L
-            || TriggerBot.lastShieldBreakTarget == var1 && i - TriggerBot.lastShieldBreakTime <= 600L;
+    private boolean recentlyBrokeShield(LivingEntity target) {
+        long now = System.currentTimeMillis();
+        return AttackAura.lastShieldBreakTarget == target && now - AttackAura.lastShieldBreakTime <= 600L
+            || TriggerBot.lastShieldBreakTarget == target && now - TriggerBot.lastShieldBreakTime <= 600L;
     }
 
-    private LivingEntity priv_gjv() {
+    private LivingEntity findTarget() {
         if (AttackAura.target != null && AttackAura.target.isAlive() && !AttackAura.target.isRemoved()) {
             return AttackAura.target;
         } else if (this.trackAttacked.getValue()
             && this.livingEntity != null
             && this.livingEntity.isAlive()
             && !this.livingEntity.isRemoved()
-            && System.currentTimeMillis() - this.longValue2 < 1200L) {
+            && System.currentTimeMillis() - this.lastTime49 < 1200L) {
             return this.livingEntity;
         } else {
             return this.attachToProjectiles.getValue()
-                    && this.livingEntity4 != null
-                    && this.livingEntity4.isAlive()
-                    && !this.livingEntity4.isRemoved()
-                    && System.currentTimeMillis() - this.longValue6 < 1500L
-                ? this.livingEntity4
+                    && this.target9 != null
+                    && this.target9.isAlive()
+                    && !this.target9.isRemoved()
+                    && System.currentTimeMillis() - this.lastTime53 < 1500L
+                ? this.target9
                 : null;
         }
     }
 
-    private boolean priv_wjw(LivingEntity var1) {
-        if (mc.crosshairTarget instanceof EntityHitResult entityhitresult && entityhitresult.getEntity() == var1) {
+    private boolean isUnderCrosshair(LivingEntity target) {
+        if (mc.crosshairTarget instanceof EntityHitResult entityHit && entityHit.getEntity() == target) {
             return true;
         }
 
         return false;
     }
 
-    private void priv_pjv() {
-        this.longValue = 0L;
-        this.floatValue2 = 0.0F;
+    private void resetAnimations() {
+        this.lastTime48 = 0L;
+        this.progress2 = 0.0F;
         this.alpha_2.set(0.0);
         this.easedAnimation.set(0.0);
         this.innerNj14.reset();
@@ -519,30 +519,30 @@ public class TargetEsp extends Module {
         this.innerNj9.reset();
         this.innerNj10.reset();
         this.innerNj8.reset();
-        this.priv_ojv();
+        this.resetParticles();
         this.ghostsRenderer.reset();
         this.ghostsRenderer2.reset();
 
-        for (TargetEsp.Inner_jo targetesp$inner_jo : this.innerJos) {
-            targetesp$inner_jo.trailCount = 0;
+        for (TargetEsp.Inner_jo innerJo : this.innerJos) {
+            innerJo.trailCount = 0;
         }
     }
 
-    private boolean priv_ejw(LivingEntity var1) {
-        if (var1.isTouchingWater()) {
+    private boolean isTargetVisible(LivingEntity target) {
+        if (target.isTouchingWater()) {
             return true;
         } else {
             Camera camera = mc.gameRenderer.getCamera();
             return mc.world
-                    .raycast(new RaycastContext(camera.getCameraPos(), var1.getEyePos(), ShapeType.COLLIDER, FluidHandling.NONE, mc.player))
+                    .raycast(new RaycastContext(camera.getCameraPos(), target.getEyePos(), ShapeType.COLLIDER, FluidHandling.NONE, mc.player))
                     .getType()
                 != Type.MISS;
         }
     }
 
-    private static void priv_ujw(
-        Matrix4f var0,
-        BufferBuilder var1,
+    private static void drawJitteredBolt(
+        Matrix4f positionMatrix,
+        BufferBuilder beginLines,
         float var2,
         float var3,
         float var4,
@@ -557,141 +557,141 @@ public class TargetEsp extends Module {
         int var13,
         float var14,
         float var15,
-        float var16
+        float factor
     ) {
-        float f = var8 * var15 * var16;
+        float f = var8 * var15 * factor;
         float f1 = Math.min(1.0F, var15 * var9) * var11;
-        priv_vjw(var0, var1, var2, var3, var4, var5, var6, var7, 4, f, var10, f1, f1, var12, 0, var13, var14);
+        subdivideBolt(positionMatrix, beginLines, var2, var3, var4, var5, var6, var7, 4, f, var10, f1, f1, var12, 0, var13, var14);
     }
 
-    private static boolean priv_ajw(int var0) {
-        int i = var0 >> 16 & 0xFF;
-        int j = var0 >> 8 & 0xFF;
-        int k = var0 & 0xFF;
+    private static boolean isNearlyGray(int from) {
+        int i = from >> 16 & 0xFF;
+        int j = from >> 8 & 0xFF;
+        int k = from & 0xFF;
         int l = Math.max(i, Math.max(j, k));
         return (float)(l - Math.min(i, Math.min(j, k))) <= (float)l * 0.12F;
     }
 
-    private static void priv_zjw(VertexConsumer var0, Matrix4f var1, float var2, int var3, int var4) {
-        if (var4 > 0) {
+    private static void drawColorRing(VertexConsumer buffer, Matrix4f positionMatrix, float var2, int color, int alpha) {
+        if (alpha > 0) {
             byte b0 = 48;
 
             for (int i = 0; i < b0; i++) {
                 int j = (int)((float)i / (float)b0 * 360.0F) % 360;
                 int k = (int)((float)(i + 1) / (float)b0 * 360.0F) % 360;
-                var0.vertex(var1, 0.0F, 0.0F, 0.0F).color(ColorUtil.replAlpha(var3, var4));
-                var0.vertex(var1, FLOAT_VALUES[j] * var2, 0.0F, FLOAT_VALUES_2[j] * var2).color(ColorUtil.replAlpha(var3, 0));
-                var0.vertex(var1, FLOAT_VALUES[k] * var2, 0.0F, FLOAT_VALUES_2[k] * var2).color(ColorUtil.replAlpha(var3, 0));
-                var0.vertex(var1, 0.0F, 0.0F, 0.0F).color(ColorUtil.replAlpha(var3, var4));
+                buffer.vertex(positionMatrix, 0.0F, 0.0F, 0.0F).color(ColorUtil.replAlpha(color, alpha));
+                buffer.vertex(positionMatrix, FLOAT_VALUES_10[j] * var2, 0.0F, FLOAT_VALUES_11[j] * var2).color(ColorUtil.replAlpha(color, 0));
+                buffer.vertex(positionMatrix, FLOAT_VALUES_10[k] * var2, 0.0F, FLOAT_VALUES_11[k] * var2).color(ColorUtil.replAlpha(color, 0));
+                buffer.vertex(positionMatrix, 0.0F, 0.0F, 0.0F).color(ColorUtil.replAlpha(color, alpha));
             }
         }
     }
 
-    private Function<Identifier, RenderLayer> priv_jjx() {
-        return this.classicThroughWalls.getValue() ? ROMB_ESP : FUNCTION_3;
+    private Function<Identifier, RenderLayer> classicRenderLayer() {
+        return this.classicThroughWalls.getValue() ? ROMB_ESP : FUNCTION_5;
     }
 
-    private void priv_cjw(TargetEsp.Inner_jo var1, double var2, double var4, double var6, long var8, int var10) {
-        if (var10 <= 1) {
-            var1.trailCount = 0;
-        } else if (var1.trailCount > 0 && var8 - var1.lastSample < 14L) {
-            int j = var1.trailCount - 1;
-            var1.trailX[j] = var2;
-            var1.trailY[j] = var4;
-            var1.trailZ[j] = var6;
+    private void recordTrail(TargetEsp.Inner_jo innerJo, double var2, double var4, double var6, long lastSample, int fireflyTrail) {
+        if (fireflyTrail <= 1) {
+            innerJo.trailCount = 0;
+        } else if (innerJo.trailCount > 0 && lastSample - innerJo.lastSample < 14L) {
+            int j = innerJo.trailCount - 1;
+            innerJo.trailX[j] = var2;
+            innerJo.trailY[j] = var4;
+            innerJo.trailZ[j] = var6;
         } else {
-            var1.lastSample = var8;
-            if (var1.trailCount < var10) {
-                var1.trailX[var1.trailCount] = var2;
-                var1.trailY[var1.trailCount] = var4;
-                var1.trailZ[var1.trailCount] = var6;
-                var1.trailCount++;
+            innerJo.lastSample = lastSample;
+            if (innerJo.trailCount < fireflyTrail) {
+                innerJo.trailX[innerJo.trailCount] = var2;
+                innerJo.trailY[innerJo.trailCount] = var4;
+                innerJo.trailZ[innerJo.trailCount] = var6;
+                innerJo.trailCount++;
             } else {
-                int i = var1.trailCount - 1;
-                System.arraycopy(var1.trailX, 1, var1.trailX, 0, i);
-                System.arraycopy(var1.trailY, 1, var1.trailY, 0, i);
-                System.arraycopy(var1.trailZ, 1, var1.trailZ, 0, i);
-                var1.trailX[i] = var2;
-                var1.trailY[i] = var4;
-                var1.trailZ[i] = var6;
+                int i = innerJo.trailCount - 1;
+                System.arraycopy(innerJo.trailX, 1, innerJo.trailX, 0, i);
+                System.arraycopy(innerJo.trailY, 1, innerJo.trailY, 0, i);
+                System.arraycopy(innerJo.trailZ, 1, innerJo.trailZ, 0, i);
+                innerJo.trailX[i] = var2;
+                innerJo.trailY[i] = var4;
+                innerJo.trailZ[i] = var6;
             }
         }
     }
 
-    private float priv_wjv(long var1, float var3) {
+    private float distanceScale(long lastTime, float tickDelta) {
         if (this.target == null) {
             return 1.0F;
         } else {
-            float f = (float)mc.player.getLerpedPos(var3).distanceTo(this.target.getLerpedPos(var3));
-            if (this.longValue == 0L) {
-                this.floatValue = f;
+            float distance = (float)mc.player.getLerpedPos(tickDelta).distanceTo(this.target.getLerpedPos(tickDelta));
+            if (this.lastTime48 == 0L) {
+                this.distance = distance;
             }
 
-            float f1 = Math.clamp((float)(var1 - this.longValue) / 1000.0F, 0.0F, 0.1F);
-            this.longValue = var1;
-            this.floatValue = this.floatValue + (f - this.floatValue) * (1.0F - (float)Math.exp((double)(-5.0F * f1)));
-            return 1.0F + Math.clamp((f - this.floatValue) * 0.08F, -0.25F, 0.25F);
+            float clamped = Math.clamp((float)(lastTime - this.lastTime48) / 1000.0F, 0.0F, 0.1F);
+            this.lastTime48 = lastTime;
+            this.distance = this.distance + (distance - this.distance) * (1.0F - (float)Math.exp((double)(-5.0F * clamped)));
+            return 1.0F + Math.clamp((distance - this.distance) * 0.08F, -0.25F, 0.25F);
         }
     }
 
-    private int priv_bbjv(int var1) {
-        int i = this.priv_zjv(var1);
-        if (this.typeColor.is("Theme") && priv_ajw(i)) {
-            i = -7713281;
+    private int lightningColor(int colorIndex) {
+        int from = this.baseColor(colorIndex);
+        if (this.typeColor.is("Theme") && isNearlyGray(from)) {
+            from = -7713281;
         }
 
-        float f = (float)Math.sin((double)this.priv_ijv(this.target) * (Math.PI / 10));
-        return f > 0.0F ? ColorUtil.overCol(i, this.hitColor.getValue(), f) : i;
+        float sin = (float)Math.sin((double)this.hurtTime(this.target) * (Math.PI / 10));
+        return sin > 0.0F ? ColorUtil.overCol(from, this.hitColor.getValue(), sin) : from;
     }
 
-    private void priv_bjw(RenderEvent var1, Immediate var2, float var3, String var4) {
-        GhostsRenderer.Mode_sn ghostsrenderer$mode_sn = switch (var4) {
+    private void renderGhosts(RenderEvent renderEvent, Immediate consumers, float factor, String ghostType) {
+        GhostsRenderer.Mode_sn loop = switch (ghostType) {
             case "Spiral" -> GhostsRenderer.Mode_sn.SPIRAL;
             case "Weave" -> GhostsRenderer.Mode_sn.WEAVE;
             default -> GhostsRenderer.Mode_sn.LOOP;
         };
         this.ghostsRenderer2
             .render(
-                var1.getMatrixStack(),
-                var2,
+                renderEvent.getMatrixStack(),
+                consumers,
                 this.target,
                 false,
-                ghostsrenderer$mode_sn,
+                loop,
                 Math.round(this.ghostCount.getValue()),
                 1.0F,
                 this.orbitSpeed.getValue(),
                 this.ghostTrail.getValue(),
                 this.sizeGlowOFF.getValue(),
                 this.sizeGlow.getValue(),
-                this.priv_bbjv(0),
-                this.priv_bbjv(180),
-                var3,
-                var1.getTickDelta(),
+                this.lightningColor(0),
+                this.lightningColor(180),
+                factor,
+                renderEvent.getTickDelta(),
                 this.glowThroughWalls.getValue()
             );
     }
 
-    private void priv_ljw(
-        RenderEvent var1,
-        Immediate var2,
-        MatrixStack var3,
-        Vec3d var4,
-        Vec3d var5,
-        int var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        long var11
+    private void renderSpotlightBeam(
+        RenderEvent renderEvent,
+        Immediate consumers,
+        MatrixStack matrixStack,
+        Vec3d lerpedPos,
+        Vec3d cameraPos,
+        int color,
+        float width,
+        float height,
+        float factor,
+        float newSpeed,
+        long now
     ) {
-        var3.push();
-        var3.translate(var4.x - var5.x, var4.y - var5.y, var4.z - var5.z);
-        Matrix4f matrix4fx = var3.peek().getPositionMatrix();
-        float f = var8 + 1.6F;
-        float f1 = var7 * 0.85F + 0.3F;
-        float f2 = 0.85F + 0.15F * MathHelper.sin((double)((float)var11 / 700.0F * var10));
-        VertexConsumer vertexconsumer = var2.getBuffer(RENDER_LAYER);
-        int i = (int)(70.0F * var9 * f2);
+        matrixStack.push();
+        matrixStack.translate(lerpedPos.x - cameraPos.x, lerpedPos.y - cameraPos.y, lerpedPos.z - cameraPos.z);
+        Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+        float f = height + 1.6F;
+        float f1 = width * 0.85F + 0.3F;
+        float f2 = 0.85F + 0.15F * MathHelper.sin((double)((float)now / 700.0F * newSpeed));
+        VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER_25);
+        int alpha = (int)(70.0F * factor * f2);
         byte b0 = 48;
 
         for (int j = 0; j < b0; j++) {
@@ -699,268 +699,268 @@ public class TargetEsp extends Module {
             float f4 = (float)(j + 1) / (float)b0 * 360.0F;
             int k = (int)f3 % 360;
             int l = (int)f4 % 360;
-            int i1 = ColorUtil.replAlpha(var6, i);
-            vertexconsumer.vertex(matrix4fx, 0.0F, f, 0.0F).color(i1);
-            vertexconsumer.vertex(matrix4fx, FLOAT_VALUES[k] * f1, 0.0F, FLOAT_VALUES_2[k] * f1).color(ColorUtil.replAlpha(var6, 0));
-            vertexconsumer.vertex(matrix4fx, FLOAT_VALUES[l] * f1, 0.0F, FLOAT_VALUES_2[l] * f1).color(ColorUtil.replAlpha(var6, 0));
-            vertexconsumer.vertex(matrix4fx, 0.0F, f, 0.0F).color(i1);
+            int i1 = ColorUtil.replAlpha(color, alpha);
+            buffer.vertex(positionMatrix, 0.0F, f, 0.0F).color(i1);
+            buffer.vertex(positionMatrix, FLOAT_VALUES_10[k] * f1, 0.0F, FLOAT_VALUES_11[k] * f1).color(ColorUtil.replAlpha(color, 0));
+            buffer.vertex(positionMatrix, FLOAT_VALUES_10[l] * f1, 0.0F, FLOAT_VALUES_11[l] * f1).color(ColorUtil.replAlpha(color, 0));
+            buffer.vertex(positionMatrix, 0.0F, f, 0.0F).color(i1);
         }
 
-        priv_zjw(vertexconsumer, matrix4fx, f1, var6, (int)(60.0F * var9 * f2));
-        var3.pop();
+        drawColorRing(buffer, positionMatrix, f1, color, (int)(60.0F * factor * f2));
+        matrixStack.pop();
     }
 
-    private static void priv_ljx(VertexConsumer var0, Matrix4f var1, float var2, int var3) {
-        var0.vertex(var1, -var2, -var2, -var2).color(var3);
-        var0.vertex(var1, var2, -var2, -var2).color(var3);
-        var0.vertex(var1, var2, -var2, -var2).color(var3);
-        var0.vertex(var1, var2, -var2, var2).color(var3);
-        var0.vertex(var1, var2, -var2, var2).color(var3);
-        var0.vertex(var1, -var2, -var2, var2).color(var3);
-        var0.vertex(var1, -var2, -var2, var2).color(var3);
-        var0.vertex(var1, -var2, -var2, -var2).color(var3);
-        var0.vertex(var1, -var2, var2, -var2).color(var3);
-        var0.vertex(var1, var2, var2, -var2).color(var3);
-        var0.vertex(var1, var2, var2, -var2).color(var3);
-        var0.vertex(var1, var2, var2, var2).color(var3);
-        var0.vertex(var1, var2, var2, var2).color(var3);
-        var0.vertex(var1, -var2, var2, var2).color(var3);
-        var0.vertex(var1, -var2, var2, var2).color(var3);
-        var0.vertex(var1, -var2, var2, -var2).color(var3);
-        var0.vertex(var1, -var2, -var2, -var2).color(var3);
-        var0.vertex(var1, -var2, var2, -var2).color(var3);
-        var0.vertex(var1, var2, -var2, -var2).color(var3);
-        var0.vertex(var1, var2, var2, -var2).color(var3);
-        var0.vertex(var1, var2, -var2, var2).color(var3);
-        var0.vertex(var1, var2, var2, var2).color(var3);
-        var0.vertex(var1, -var2, -var2, var2).color(var3);
-        var0.vertex(var1, -var2, var2, var2).color(var3);
+    private static void drawCubeEdges(VertexConsumer buffer, Matrix4f positionMatrix, float var2, int var3) {
+        buffer.vertex(positionMatrix, -var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, var2).color(var3);
     }
 
-    private void priv_ajx(MatrixStack var1, Immediate var2, RenderLayer var3, double var4, double var6, double var8, float var10, float var11, float var12) {
+    private void renderPentagramGlow(MatrixStack matrixStack, Immediate consumers, RenderLayer renderLayer, double deltaX, double var6, double deltaZ, float var10, float var11, float var12) {
         if (!(var12 <= 0.01F) && !(var11 <= 0.01F)) {
-            var1.push();
-            var1.translate(var4, var6, var8);
-            var1.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-            var1.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(var10));
-            VertexConsumer vertexconsumer = var2.getBuffer(var3);
-            Matrix4f matrix4fx = var1.peek().getPositionMatrix();
+            matrixStack.push();
+            matrixStack.translate(deltaX, var6, deltaZ);
+            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
+            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(var10));
+            VertexConsumer buffer = consumers.getBuffer(renderLayer);
+            Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
             byte b0 = 70;
             float f = var11 * 0.1F;
             float f1 = var11 * 0.28F;
 
             for (int i = 0; i < b0; i++) {
                 float f2 = (float)i / (float)b0;
-                float f3 = var12 * (1.0F - f2) * (1.0F - f2) * 0.14F;
-                if (!(f3 <= 0.01F)) {
+                float factor = var12 * (1.0F - f2) * (1.0F - f2) * 0.14F;
+                if (!(factor <= 0.01F)) {
                     float f4 = var11 + f1 * f2;
                     float f5 = f4 / 2.0F;
                     float f6 = -f * f2;
-                    int j = (int)(f2 * 180.0F);
-                    this.priv_bjx(vertexconsumer, matrix4fx, -f5, f5, f6, 0.0F, 1.0F, this.priv_tjx(270 + j, f3));
-                    this.priv_bjx(vertexconsumer, matrix4fx, f5, f5, f6, 1.0F, 1.0F, this.priv_tjx(j, f3));
-                    this.priv_bjx(vertexconsumer, matrix4fx, f5, -f5, f6, 1.0F, 0.0F, this.priv_tjx(180 + j, f3));
-                    this.priv_bjx(vertexconsumer, matrix4fx, -f5, -f5, f6, 0.0F, 0.0F, this.priv_tjx(90 + j, f3));
+                    int colorIndex = (int)(f2 * 180.0F);
+                    this.putTexturedVertex(buffer, positionMatrix, -f5, f5, f6, 0.0F, 1.0F, this.colorWithAlpha(270 + colorIndex, factor));
+                    this.putTexturedVertex(buffer, positionMatrix, f5, f5, f6, 1.0F, 1.0F, this.colorWithAlpha(colorIndex, factor));
+                    this.putTexturedVertex(buffer, positionMatrix, f5, -f5, f6, 1.0F, 0.0F, this.colorWithAlpha(180 + colorIndex, factor));
+                    this.putTexturedVertex(buffer, positionMatrix, -f5, -f5, f6, 0.0F, 0.0F, this.colorWithAlpha(90 + colorIndex, factor));
                 }
             }
 
-            var1.pop();
+            matrixStack.pop();
         }
     }
 
-    private void priv_ljv(MatrixStack var1, Immediate var2, Vec3d var3, long var4) {
-        if (this.vec3d2 != null) {
-            float f = (float)(var4 - this.longValue3) / 160.0F;
+    private void renderFadingRing(MatrixStack matrixStack, Immediate consumers, Vec3d cameraPos, long now) {
+        if (this.vec3d7 != null) {
+            float f = (float)(now - this.lastTime50) / 160.0F;
             if (!(f >= 1.0F) && !this.onlyOnAim.getValue()) {
-                Vec3d vec3dx = this.vec3d2.subtract(var3);
-                float f1 = this.floatValue4 * (1.0F + 0.15F * f);
+                Vec3d vec = this.vec3d7.subtract(cameraPos);
+                float f1 = this.floatValue44 * (1.0F + 0.15F * f);
                 float f2 = f1 * 0.92F;
                 float f3 = 1.0F - f;
-                int i = ColorUtil.multAlpha(this.priv_zjv(0), 0.55F * this.floatValue5 * f3 * f3);
-                VertexConsumer vertexconsumer = var2.getBuffer(RENDER_LAYER_3);
-                Matrix4f matrix4fx = var1.peek().getPositionMatrix();
+                int i = ColorUtil.multAlpha(this.baseColor(0), 0.55F * this.alpha2 * f3 * f3);
+                VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER_27);
+                Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
 
                 for (int b0 = 0; b0 < 360; b0 += 10) {
                     int j = b0 + 10;
-                    vertexconsumer.vertex(
-                            matrix4fx,
-                            (float)vec3dx.x + FLOAT_VALUES[b0] * f2,
-                            (float)vec3dx.y,
-                            (float)vec3dx.z + FLOAT_VALUES_2[b0] * f2
+                    buffer.vertex(
+                            positionMatrix,
+                            (float)vec.x + FLOAT_VALUES_10[b0] * f2,
+                            (float)vec.y,
+                            (float)vec.z + FLOAT_VALUES_11[b0] * f2
                         )
                         .color(i);
-                    vertexconsumer.vertex(
-                            matrix4fx,
-                            (float)vec3dx.x + FLOAT_VALUES[b0] * f1,
-                            (float)vec3dx.y,
-                            (float)vec3dx.z + FLOAT_VALUES_2[b0] * f1
+                    buffer.vertex(
+                            positionMatrix,
+                            (float)vec.x + FLOAT_VALUES_10[b0] * f1,
+                            (float)vec.y,
+                            (float)vec.z + FLOAT_VALUES_11[b0] * f1
                         )
                         .color(i);
-                    vertexconsumer.vertex(
-                            matrix4fx,
-                            (float)vec3dx.x + FLOAT_VALUES[j] * f1,
-                            (float)vec3dx.y,
-                            (float)vec3dx.z + FLOAT_VALUES_2[j] * f1
+                    buffer.vertex(
+                            positionMatrix,
+                            (float)vec.x + FLOAT_VALUES_10[j] * f1,
+                            (float)vec.y,
+                            (float)vec.z + FLOAT_VALUES_11[j] * f1
                         )
                         .color(i);
-                    vertexconsumer.vertex(
-                            matrix4fx,
-                            (float)vec3dx.x + FLOAT_VALUES[j] * f2,
-                            (float)vec3dx.y,
-                            (float)vec3dx.z + FLOAT_VALUES_2[j] * f2
+                    buffer.vertex(
+                            positionMatrix,
+                            (float)vec.x + FLOAT_VALUES_10[j] * f2,
+                            (float)vec.y,
+                            (float)vec.z + FLOAT_VALUES_11[j] * f2
                         )
                         .color(i);
                 }
             } else {
-                this.vec3d2 = null;
+                this.vec3d7 = null;
             }
         }
     }
 
-    private void priv_xjw(RenderEvent var1, LivingEntity var2, float var3, float var4, float var5, boolean var6) {
-        BufferBuilder bufferbuilder = LineRenderer.beginLines();
-        this.priv_ijw(var1, bufferbuilder, var2, var3, var4, var5);
-        BuiltBuffer builtbuffer = bufferbuilder.endNullable();
-        if (builtbuffer != null) {
+    private void drawLightningPass(RenderEvent renderEvent, LivingEntity target, float factor, float sin, float var5, boolean var6) {
+        BufferBuilder beginLines = LineRenderer.beginLines();
+        this.drawLightningArcs(renderEvent, beginLines, target, factor, sin, var5);
+        BuiltBuffer builtBuffer = beginLines.endNullable();
+        if (builtBuffer != null) {
             if (var6) {
-                LineRenderer.drawXrayLines(builtbuffer);
+                LineRenderer.drawXrayLines(builtBuffer);
             } else {
-                LineRenderer.drawLines(builtbuffer);
+                LineRenderer.drawLines(builtBuffer);
             }
         }
     }
 
-    private void priv_kjw(RenderEvent var1, Immediate var2, float var3) {
-        Vec3d vec3dx = this.target.getLerpedPos(var1.getTickDelta());
-        Vec3d vec3d1 = mc.gameRenderer.getCamera().getCameraPos();
-        float f = this.target.getHeight();
-        long i = System.currentTimeMillis();
-        float f1 = (float)Math.sin((double)this.priv_ijv(this.target) * (Math.PI / 10));
-        int j = this.priv_ejv((int)(255.0F * var3));
-        double d0 = Math.toRadians((double)this.target.getBodyYaw());
-        double d1 = Math.sin((double)(i - LONG_VALUE) / 1000.0 * (double)this.orbitSpeed.getValue().floatValue() * 3.0);
+    private void renderWings(RenderEvent renderEvent, Immediate consumers, float factor) {
+        Vec3d lerpedPos = this.target.getLerpedPos(renderEvent.getTickDelta());
+        Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+        float height = this.target.getHeight();
+        long now = System.currentTimeMillis();
+        float sin = (float)Math.sin((double)this.hurtTime(this.target) * (Math.PI / 10));
+        int to = this.hitColorWithAlpha((int)(255.0F * factor));
+        double bodyYaw = Math.toRadians((double)this.target.getBodyYaw());
+        double sin2 = Math.sin((double)(now - LAST_TIME_3) / 1000.0 * (double)this.orbitSpeed.getValue().floatValue() * 3.0);
         Camera camera = mc.gameRenderer.getCamera();
-        Quaternionf quaternionfx = RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw());
-        Quaternionf quaternionf1 = RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch());
-        VertexConsumer vertexconsumer = var2.getBuffer(ROMB_ESP.apply(IDENTIFIER));
-        MatrixStack matrixstack = var1.getMatrixStack();
+        Quaternionf quaternionf = RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw());
+        Quaternionf quaternionf2 = RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch());
+        VertexConsumer buffer = consumers.getBuffer(ROMB_ESP.apply(PARTICLES1));
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
         byte b0 = 8;
 
         for (int b1 = -1; b1 <= 1; b1 += 2) {
             for (int k = 0; k < b0; k++) {
                 float f2 = 0.3F + (float)k * 0.15F;
-                double d2 = d0 + (double)((float)b1 * (0.45F + (float)k * 0.2F));
-                double d3 = vec3dx.x - vec3d1.x + Math.sin(d2) * (double)f2;
-                double d4 = vec3dx.z - vec3d1.z - Math.cos(d2) * (double)f2;
-                double d5 = vec3dx.y
-                    - vec3d1.y
-                    + (double)(f * 0.8F)
+                double d2 = bodyYaw + (double)((float)b1 * (0.45F + (float)k * 0.2F));
+                double d3 = lerpedPos.x - cameraPos.x + Math.sin(d2) * (double)f2;
+                double d4 = lerpedPos.z - cameraPos.z - Math.cos(d2) * (double)f2;
+                double d5 = lerpedPos.y
+                    - cameraPos.y
+                    + (double)(height * 0.8F)
                     + (double)((float)k * 0.035F)
-                    + d1 * 0.1F * (double)((float)k / (float)b0)
+                    + sin2 * 0.1F * (double)((float)k / (float)b0)
                     - (double)((float)(k * k) * 0.004F);
                 float f3 = 0.09F * (1.0F - (float)k / 10.0F);
-                int l = this.priv_sjv(b1 > 0 ? k * 24 : 180 + k * 24);
-                int i1 = ColorUtil.overCol(ColorUtil.multAlpha(l, var3 * (1.0F - (float)k / 11.0F)), j, f1);
-                matrixstack.push();
-                matrixstack.translate(d3, d5, d4);
-                matrixstack.multiply(quaternionfx);
-                matrixstack.multiply(quaternionf1);
-                matrixstack.scale(f3, f3, f3);
-                priv_pjx(vertexconsumer, matrixstack.peek().getPositionMatrix(), i1, i1, i1, i1, i1 >>> 24 & 0xFF);
-                matrixstack.pop();
+                int color = this.resolveColor(b1 > 0 ? k * 24 : 180 + k * 24);
+                int color2 = ColorUtil.overCol(ColorUtil.multAlpha(color, factor * (1.0F - (float)k / 11.0F)), to, sin);
+                matrixStack.push();
+                matrixStack.translate(d3, d5, d4);
+                matrixStack.multiply(quaternionf);
+                matrixStack.multiply(quaternionf2);
+                matrixStack.scale(f3, f3, f3);
+                drawColoredQuad(buffer, matrixStack.peek().getPositionMatrix(), color2, color2, color2, color2, color2 >>> 24 & 0xFF);
+                matrixStack.pop();
             }
         }
     }
 
-    private void priv_qjw(RenderEvent var1, Immediate var2, float var3) {
-        float f = this.priv_ijv(this.target);
-        float f1 = (float)Math.sin((double)f * (Math.PI / 10));
-        int i = this.priv_ejv((int)(255.0F * var3));
-        double d0 = this.ringSpeed.getValue().doubleValue();
-        double d1 = (double)System.currentTimeMillis() % d0;
-        boolean flagx = d1 > d0 / 2.0;
-        double d2 = d1 / (d0 / 2.0);
+    private void renderHalo(RenderEvent renderEvent, Immediate consumers, float factor) {
+        float f = this.hurtTime(this.target);
+        float sin = (float)Math.sin((double)f * (Math.PI / 10));
+        int to = this.hitColorWithAlpha((int)(255.0F * factor));
+        double ringSpeed = this.ringSpeed.getValue().doubleValue();
+        double d1 = (double)System.currentTimeMillis() % ringSpeed;
+        boolean flagx = d1 > ringSpeed / 2.0;
+        double d2 = d1 / (ringSpeed / 2.0);
         d2 = flagx ? d2 - 1.0 : 1.0 - d2;
         double d3 = d2 < 0.5 ? 2.0 * d2 * d2 : 1.0 - Math.pow(-2.0 * d2 + 2.0, 2.0) / 2.0;
-        float f2 = this.target.getHeight();
-        double d4 = (double)f2 / 1.7 * (d3 > 0.5 ? 1.0 - d3 : d3) * (double)(flagx ? -1 : 1) / 0.7;
-        MatrixStack matrixstack = var1.getMatrixStack();
-        Vec3d vec3dx = this.target.getLerpedPos(var1.getTickDelta());
-        Vec3d vec3d1 = mc.gameRenderer.getCamera().getCameraPos();
-        matrixstack.push();
-        matrixstack.translate(vec3dx.x - vec3d1.x, vec3dx.y - vec3d1.y, vec3dx.z - vec3d1.z);
-        Matrix4f matrix4fx = matrixstack.peek().getPositionMatrix();
-        float f3 = this.target.getWidth() - 0.1F + 0.35F - 0.35F * var3;
-        float f4 = (float)((double)f2 * d3);
-        float f5 = (float)((double)f2 * d3 + d4);
-        VertexConsumer vertexconsumer = var2.getBuffer(RENDER_LAYER);
-        int j = (int)(120.0F * var3);
+        float height = this.target.getHeight();
+        double d4 = (double)height / 1.7 * (d3 > 0.5 ? 1.0 - d3 : d3) * (double)(flagx ? -1 : 1) / 0.7;
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
+        Vec3d lerpedPos = this.target.getLerpedPos(renderEvent.getTickDelta());
+        Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+        matrixStack.push();
+        matrixStack.translate(lerpedPos.x - cameraPos.x, lerpedPos.y - cameraPos.y, lerpedPos.z - cameraPos.z);
+        Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+        float f3 = this.target.getWidth() - 0.1F + 0.35F - 0.35F * factor;
+        float f4 = (float)((double)height * d3);
+        float f5 = (float)((double)height * d3 + d4);
+        VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER_25);
+        int alpha = (int)(120.0F * factor);
 
-        for (int k = 0; k < 360; k++) {
-            int l = ColorUtil.overCol(ColorUtil.multAlpha(this.priv_sjv(k), var3), i, f1);
-            float f6 = FLOAT_VALUES[k] * f3;
-            float f7 = FLOAT_VALUES_2[k] * f3;
-            float f8 = FLOAT_VALUES[k + 1] * f3;
-            float f9 = FLOAT_VALUES_2[k + 1] * f3;
-            int i1 = ColorUtil.replAlpha(l, j);
-            int j1 = ColorUtil.replAlpha(l, j);
-            vertexconsumer.vertex(matrix4fx, f6, f4, f7).color(i1);
-            vertexconsumer.vertex(matrix4fx, f8, f4, f9).color(j1);
-            vertexconsumer.vertex(matrix4fx, f8, f5, f9).color(ColorUtil.replAlpha(l, 0));
-            vertexconsumer.vertex(matrix4fx, f6, f5, f7).color(ColorUtil.replAlpha(l, 0));
+        for (int colorIndex = 0; colorIndex < 360; colorIndex++) {
+            int color = ColorUtil.overCol(ColorUtil.multAlpha(this.resolveColor(colorIndex), factor), to, sin);
+            float f6 = FLOAT_VALUES_10[colorIndex] * f3;
+            float f7 = FLOAT_VALUES_11[colorIndex] * f3;
+            float f8 = FLOAT_VALUES_10[colorIndex + 1] * f3;
+            float f9 = FLOAT_VALUES_11[colorIndex + 1] * f3;
+            int i1 = ColorUtil.replAlpha(color, alpha);
+            int j1 = ColorUtil.replAlpha(color, alpha);
+            buffer.vertex(positionMatrix, f6, f4, f7).color(i1);
+            buffer.vertex(positionMatrix, f8, f4, f9).color(j1);
+            buffer.vertex(positionMatrix, f8, f5, f9).color(ColorUtil.replAlpha(color, 0));
+            buffer.vertex(positionMatrix, f6, f5, f7).color(ColorUtil.replAlpha(color, 0));
         }
 
-        VertexConsumer vertexconsumer1 = var2.getBuffer(RENDER_LAYER_2);
-        int k1 = ColorUtil.replAlpha(ColorUtil.overCol(ColorUtil.multBright(this.priv_rjv(), 0.7F), i, f1), (int)(150.0F * var3));
+        VertexConsumer buffer2 = consumers.getBuffer(RENDER_LAYER_26);
+        int k1 = ColorUtil.replAlpha(ColorUtil.overCol(ColorUtil.multBright(this.primaryColor(), 0.7F), to, sin), (int)(150.0F * factor));
 
         for (int l1 = 0; l1 < 360; l1++) {
-            float f10 = FLOAT_VALUES[l1] * f3;
-            float f11 = FLOAT_VALUES_2[l1] * f3;
-            float f12 = FLOAT_VALUES[l1 + 1] * f3;
-            float f13 = FLOAT_VALUES_2[l1 + 1] * f3;
-            vertexconsumer1.vertex(matrix4fx, f10, f4, f11).color(k1);
-            vertexconsumer1.vertex(matrix4fx, f12, f4, f13).color(k1);
+            float f10 = FLOAT_VALUES_10[l1] * f3;
+            float f11 = FLOAT_VALUES_11[l1] * f3;
+            float f12 = FLOAT_VALUES_10[l1 + 1] * f3;
+            float f13 = FLOAT_VALUES_11[l1 + 1] * f3;
+            buffer2.vertex(positionMatrix, f10, f4, f11).color(k1);
+            buffer2.vertex(positionMatrix, f12, f4, f13).color(k1);
         }
 
-        matrixstack.pop();
+        matrixStack.pop();
     }
 
-    private void priv_njv(RenderEvent var1, Immediate var2, float var3) {
-        String s = this.ghostType.getValue();
-        switch (s) {
+    private void renderGhostType(RenderEvent renderEvent, Immediate consumers, float factor) {
+        String ghostType = this.ghostType.getValue();
+        switch (ghostType) {
             case "Fireflies":
-                this.priv_tjw(var1, var2, var3);
+                this.renderFireflies(renderEvent, consumers, factor);
                 break;
             case "Scanner":
-                this.priv_hjw(var1, var2, var3);
+                this.renderScanner(renderEvent, consumers, factor);
                 break;
             case "Wings":
-                this.priv_kjw(var1, var2, var3);
+                this.renderWings(renderEvent, consumers, factor);
                 break;
             default:
-                this.priv_bjw(var1, var2, var3, this.ghostType.getValue());
+                this.renderGhosts(renderEvent, consumers, factor, this.ghostType.getValue());
         }
     }
 
-    private void priv_rjw(RenderEvent var1, Immediate var2, float var3) {
-        float f = this.priv_ijv(this.target);
-        float f1 = (float)Math.sin((double)f * (Math.PI / 10));
+    private void renderCubes(RenderEvent renderEvent, Immediate consumers, float factor) {
+        float f = this.hurtTime(this.target);
+        float sin = (float)Math.sin((double)f * (Math.PI / 10));
         this.alpha_2.update();
-        this.alpha_2.run((double)f1, 0.1F, Easings.SINE_OUT);
-        int i = this.priv_ejv((int)(255.0F * var3));
-        int j = ColorUtil.overCol(ColorUtil.multAlpha(this.priv_rjv(), var3), i, this.alpha_2.get());
-        MatrixStack matrixstack = var1.getMatrixStack();
-        Vec3d vec3dx = mc.gameRenderer.getCamera().getCameraPos();
-        Vec3d vec3d1 = this.target.getLerpedPos(var1.getTickDelta());
+        this.alpha_2.run((double)sin, 0.1F, Easings.SINE_OUT);
+        int to = this.hitColorWithAlpha((int)(255.0F * factor));
+        int color = ColorUtil.overCol(ColorUtil.multAlpha(this.primaryColor(), factor), to, this.alpha_2.get());
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
+        Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+        Vec3d lerpedPos = this.target.getLerpedPos(renderEvent.getTickDelta());
         float f2 = (float)Math.cos((double)System.currentTimeMillis() / 2000.0) * 360.0F + this.alpha_2.get() * 20.0F;
         byte b0 = 12;
         float f3 = this.target.getWidth() * 1.5F;
-        float f4 = (1.0F - 0.3F * this.alpha_2.get()) * var3;
+        float f4 = (1.0F - 0.3F * this.alpha_2.get()) * factor;
         int k = 360 / b0;
-        if (this.floatValues.length < k) {
-            this.floatValues = new float[k];
-            this.floatValues2 = new float[k];
-            this.floatValues3 = new float[k];
+        if (this.floatValues25.length < k) {
+            this.floatValues25 = new float[k];
+            this.floatValues26 = new float[k];
+            this.floatValues27 = new float[k];
         }
 
         float f5 = 0.70000005F;
@@ -969,166 +969,166 @@ public class TargetEsp extends Module {
             int i1 = l * b0;
             float f6 = (float)(Math.sin((double)((float)Math.toRadians((double)((float)i1 + f2)))) * (double)f3 * (double)f5);
             float f7 = (float)(Math.cos((double)((float)Math.toRadians((double)((float)i1 + f2)))) * (double)f3 * (double)f5);
-            this.floatValues[l] = (float)(vec3d1.x + (double)f6);
-            this.floatValues2[l] = (float)(vec3d1.y + (double)this.target.getHeight() * Math.abs(MathHelper2.sin((double)i1)));
-            this.floatValues3[l] = (float)(vec3d1.z + (double)f7);
+            this.floatValues25[l] = (float)(lerpedPos.x + (double)f6);
+            this.floatValues26[l] = (float)(lerpedPos.y + (double)this.target.getHeight() * Math.abs(MathHelper2.sin((double)i1)));
+            this.floatValues27[l] = (float)(lerpedPos.z + (double)f7);
         }
 
         Camera camera = mc.gameRenderer.getCamera();
-        Quaternionf quaternionfx = camera.getRotation();
-        int i2 = ColorUtil.multAlpha(j, 0.3F);
-        int j2 = (int)(var3 * 0.35F * 255.0F);
-        VertexConsumer vertexconsumer = var2.getBuffer(ROMB_ESP.apply(IDENTIFIER));
+        Quaternionf rotation = camera.getRotation();
+        int color2 = ColorUtil.multAlpha(color, 0.3F);
+        int alpha = (int)(factor * 0.35F * 255.0F);
+        VertexConsumer buffer = consumers.getBuffer(ROMB_ESP.apply(PARTICLES1));
 
         for (int j1 = 0; j1 < k; j1++) {
-            matrixstack.push();
-            matrixstack.translate(
-                (double)this.floatValues[j1] - vec3dx.x,
-                (double)this.floatValues2[j1] - vec3dx.y,
-                (double)this.floatValues3[j1] - vec3dx.z
+            matrixStack.push();
+            matrixStack.translate(
+                (double)this.floatValues25[j1] - cameraPos.x,
+                (double)this.floatValues26[j1] - cameraPos.y,
+                (double)this.floatValues27[j1] - cameraPos.z
             );
-            matrixstack.multiply(quaternionfx);
+            matrixStack.multiply(rotation);
             float f8 = 0.6F * f4;
-            matrixstack.scale(f8, f8, f8);
-            priv_pjx(vertexconsumer, matrixstack.peek().getPositionMatrix(), i2, i2, i2, i2, j2);
-            matrixstack.pop();
+            matrixStack.scale(f8, f8, f8);
+            drawColoredQuad(buffer, matrixStack.peek().getPositionMatrix(), color2, color2, color2, color2, alpha);
+            matrixStack.pop();
         }
 
-        int k2 = ColorUtil.replAlpha(j, (int)(var3 * 0.2F * 255.0F));
+        int k2 = ColorUtil.replAlpha(color, (int)(factor * 0.2F * 255.0F));
         float f9 = 0.06F * f4;
-        VertexConsumer vertexconsumer1 = var2.getBuffer(RENDER_LAYER);
+        VertexConsumer buffer2 = consumers.getBuffer(RENDER_LAYER_25);
 
         for (int k1 = 0; k1 < k; k1++) {
-            this.vector3f2
+            this.vector3f7
                 .set(
-                    (float)(vec3d1.x - (double)this.floatValues[k1]),
-                    (float)(vec3d1.y - (double)this.floatValues2[k1]),
-                    (float)(vec3d1.z - (double)this.floatValues3[k1])
+                    (float)(lerpedPos.x - (double)this.floatValues25[k1]),
+                    (float)(lerpedPos.y - (double)this.floatValues26[k1]),
+                    (float)(lerpedPos.z - (double)this.floatValues27[k1])
                 )
                 .normalize();
-            matrixstack.push();
-            matrixstack.translate(
-                (double)this.floatValues[k1] - vec3dx.x,
-                (double)this.floatValues2[k1] - vec3dx.y,
-                (double)this.floatValues3[k1] - vec3dx.z
+            matrixStack.push();
+            matrixStack.translate(
+                (double)this.floatValues25[k1] - cameraPos.x,
+                (double)this.floatValues26[k1] - cameraPos.y,
+                (double)this.floatValues27[k1] - cameraPos.z
             );
-            matrixstack.multiply(this.quaternionf2.rotationTo(VECTOR3F, this.vector3f2));
-            priv_wjx(vertexconsumer1, matrixstack.peek().getPositionMatrix(), f9, k2);
-            matrixstack.pop();
+            matrixStack.multiply(this.quaternionf4.rotationTo(VECTOR3F, this.vector3f7));
+            drawCubeFaces(buffer2, matrixStack.peek().getPositionMatrix(), f9, k2);
+            matrixStack.pop();
         }
 
-        int l2 = ColorUtil.replAlpha(j, (int)(var3 * 255.0F));
-        VertexConsumer vertexconsumer2 = var2.getBuffer(RENDER_LAYER_2);
+        int l2 = ColorUtil.replAlpha(color, (int)(factor * 255.0F));
+        VertexConsumer buffer3 = consumers.getBuffer(RENDER_LAYER_26);
 
         for (int l1 = 0; l1 < k; l1++) {
-            this.vector3f2
+            this.vector3f7
                 .set(
-                    (float)(vec3d1.x - (double)this.floatValues[l1]),
-                    (float)(vec3d1.y - (double)this.floatValues2[l1]),
-                    (float)(vec3d1.z - (double)this.floatValues3[l1])
+                    (float)(lerpedPos.x - (double)this.floatValues25[l1]),
+                    (float)(lerpedPos.y - (double)this.floatValues26[l1]),
+                    (float)(lerpedPos.z - (double)this.floatValues27[l1])
                 )
                 .normalize();
-            matrixstack.push();
-            matrixstack.translate(
-                (double)this.floatValues[l1] - vec3dx.x,
-                (double)this.floatValues2[l1] - vec3dx.y,
-                (double)this.floatValues3[l1] - vec3dx.z
+            matrixStack.push();
+            matrixStack.translate(
+                (double)this.floatValues25[l1] - cameraPos.x,
+                (double)this.floatValues26[l1] - cameraPos.y,
+                (double)this.floatValues27[l1] - cameraPos.z
             );
-            matrixstack.multiply(this.quaternionf2.rotationTo(VECTOR3F, this.vector3f2));
-            priv_ljx(vertexconsumer2, matrixstack.peek().getPositionMatrix(), f9, l2);
-            matrixstack.pop();
+            matrixStack.multiply(this.quaternionf4.rotationTo(VECTOR3F, this.vector3f7));
+            drawCubeEdges(buffer3, matrixStack.peek().getPositionMatrix(), f9, l2);
+            matrixStack.pop();
         }
     }
 
-    private void priv_bbjw(MatrixStack var1, Immediate var2, RenderLayer var3, double var4, double var6, double var8, float var10, float var11, float var12) {
-        if (!(var11 <= 0.01F) && !(var12 <= 0.01F)) {
-            var1.push();
-            var1.translate(var4, var6, var8);
-            var1.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-            var1.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(var10));
-            var1.scale(var11, var11, var11);
-            VertexConsumer vertexconsumer = var2.getBuffer(var3);
-            Matrix4f matrix4fx = var1.peek().getPositionMatrix();
-            this.priv_bjx(vertexconsumer, matrix4fx, -1.0F, 1.0F, 0.0F, 0.0F, 1.0F, this.priv_tjx(270, var12));
-            this.priv_bjx(vertexconsumer, matrix4fx, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, this.priv_tjx(0, var12));
-            this.priv_bjx(vertexconsumer, matrix4fx, 1.0F, -1.0F, 0.0F, 1.0F, 0.0F, this.priv_tjx(180, var12));
-            this.priv_bjx(vertexconsumer, matrix4fx, -1.0F, -1.0F, 0.0F, 0.0F, 0.0F, this.priv_tjx(90, var12));
-            var1.pop();
+    private void renderPentagramLayer(MatrixStack matrixStack, Immediate consumers, RenderLayer renderLayer, double deltaX, double var6, double deltaZ, float var10, float var11, float factor) {
+        if (!(var11 <= 0.01F) && !(factor <= 0.01F)) {
+            matrixStack.push();
+            matrixStack.translate(deltaX, var6, deltaZ);
+            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
+            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(var10));
+            matrixStack.scale(var11, var11, var11);
+            VertexConsumer buffer = consumers.getBuffer(renderLayer);
+            Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+            this.putTexturedVertex(buffer, positionMatrix, -1.0F, 1.0F, 0.0F, 0.0F, 1.0F, this.colorWithAlpha(270, factor));
+            this.putTexturedVertex(buffer, positionMatrix, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, this.colorWithAlpha(0, factor));
+            this.putTexturedVertex(buffer, positionMatrix, 1.0F, -1.0F, 0.0F, 1.0F, 0.0F, this.colorWithAlpha(180, factor));
+            this.putTexturedVertex(buffer, positionMatrix, -1.0F, -1.0F, 0.0F, 0.0F, 0.0F, this.colorWithAlpha(90, factor));
+            matrixStack.pop();
         }
     }
 
-    private static float priv_fjw(int var0, int var1, int var2, float var3) {
+    private static float smoothNoise(int var0, int var1, int var2, float var3) {
         float f = lightningNoise(var0, var1, var2 * 4);
         float f1 = lightningNoise(var0, var1, (var2 + 1) * 4);
         float f2 = var3 * var3 * (3.0F - 2.0F * var3);
         return f + (f1 - f) * f2;
     }
 
-    private void priv_qjx(RenderEvent var1, Immediate var2, Matrix4f var3, Vec3d var4) {
-        Vec3d vec3dx = mc.gameRenderer.getCamera().getCameraPos();
-        Vec3d vec3d1 = mc.player.getLerpedPos(var1.getTickDelta());
-        Vec3d vec3d2x = vec3d1.subtract(vec3dx);
-        Vec3d vec3d3 = var4.subtract(vec3dx);
-        Vec3d vec3d4 = vec3d3.subtract(vec3d2x);
-        double d0 = vec3d1.distanceTo(var4);
-        Vec3d vec3d5 = vec3d4.lengthSquared() < 1.0E-6 ? Vec3d.ZERO : new Vec3d(-vec3d4.z, 0.0, vec3d4.x).normalize();
-        int i = this.priv_rjv();
-        int j = i >> 16 & 0xFF;
-        int k = i >> 8 & 0xFF;
-        int l = i & 0xFF;
-        VertexConsumer vertexconsumer = var2.getBuffer(FUNCTION_3.apply(IDENTIFIER_10));
+    private void renderChain(RenderEvent renderEvent, Immediate consumers, Matrix4f positionMatrix, Vec3d lerpedPos) {
+        Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+        Vec3d lerpedPos2 = mc.player.getLerpedPos(renderEvent.getTickDelta());
+        Vec3d vec = lerpedPos2.subtract(cameraPos);
+        Vec3d vec2 = lerpedPos.subtract(cameraPos);
+        Vec3d vec3 = vec2.subtract(vec);
+        double distance = lerpedPos2.distanceTo(lerpedPos);
+        Vec3d vec4 = vec3.lengthSquared() < 1.0E-6 ? Vec3d.ZERO : new Vec3d(-vec3.z, 0.0, vec3.x).normalize();
+        int primaryColor = this.primaryColor();
+        int j = primaryColor >> 16 & 0xFF;
+        int k = primaryColor >> 8 & 0xFF;
+        int l = primaryColor & 0xFF;
+        VertexConsumer buffer = consumers.getBuffer(FUNCTION_5.apply(CHAIN));
 
         for (int i1 = 0; i1 < 2; i1++) {
-            vertexconsumer.vertex(
-                    var3, (float)(vec3d3.x - vec3d5.x), (float)vec3d3.y, (float)(vec3d3.z - vec3d5.z)
+            buffer.vertex(
+                    positionMatrix, (float)(vec2.x - vec4.x), (float)vec2.y, (float)(vec2.z - vec4.z)
                 )
                 .color(j, k, l, 255)
                 .texture(0.0F, 0.99F);
-            vertexconsumer.vertex(
-                    var3, (float)(vec3d2x.x - vec3d5.x), (float)vec3d2x.y, (float)(vec3d2x.z - vec3d5.z)
+            buffer.vertex(
+                    positionMatrix, (float)(vec.x - vec4.x), (float)vec.y, (float)(vec.z - vec4.z)
                 )
                 .color(j, k, l, 255)
-                .texture((float)(d0 / 2.0), 0.99F);
-            vertexconsumer.vertex(
-                    var3, (float)(vec3d2x.x + vec3d5.x), (float)vec3d2x.y, (float)(vec3d2x.z + vec3d5.z)
+                .texture((float)(distance / 2.0), 0.99F);
+            buffer.vertex(
+                    positionMatrix, (float)(vec.x + vec4.x), (float)vec.y, (float)(vec.z + vec4.z)
                 )
                 .color(j, k, l, 255)
-                .texture((float)(d0 / 2.0), 0.0F);
-            vertexconsumer.vertex(
-                    var3, (float)(vec3d3.x + vec3d5.x), (float)vec3d3.y, (float)(vec3d3.z + vec3d5.z)
+                .texture((float)(distance / 2.0), 0.0F);
+            buffer.vertex(
+                    positionMatrix, (float)(vec2.x + vec4.x), (float)vec2.y, (float)(vec2.z + vec4.z)
                 )
                 .color(j, k, l, 255)
                 .texture(0.0F, 0.0F);
         }
     }
 
-    private int priv_ojx(double var1, float var3, double var4, float var6) {
+    private int waterColor(double var1, float var3, double var4, float var6) {
         double d0 = 0.55 + 0.45 * (double)var3 * (0.5 + 0.5 * Math.sin(var1 * 3.0 + var4 * 4.0));
-        int i = (int)(255.0F * var6 * (float)(0.35 * d0));
-        return ColorUtil.replAlpha(ColorUtil.overCol(-1, this.priv_sjv((int)Math.toDegrees(var1)), 0.55F), i);
+        int alpha = (int)(255.0F * var6 * (float)(0.35 * d0));
+        return ColorUtil.replAlpha(ColorUtil.overCol(-1, this.resolveColor((int)Math.toDegrees(var1)), 0.55F), alpha);
     }
 
-    private float priv_vjx(double var1, float var3, float var4, double var5) {
-        return (float)((double)var3 * Math.sin(var1) + Math.sin(var1 * 2.0 + var5 * 2.0) * 0.02 * (double)var4);
+    private float waterHeight(double var1, float var3, float waterNoise, double var5) {
+        return (float)((double)var3 * Math.sin(var1) + Math.sin(var1 * 2.0 + var5 * 2.0) * 0.02 * (double)waterNoise);
     }
 
-    private void priv_hjw(RenderEvent var1, Immediate var2, float var3) {
-        Vec3d vec3dx = this.target.getLerpedPos(var1.getTickDelta());
-        Vec3d vec3d1 = mc.gameRenderer.getCamera().getCameraPos();
-        float f = this.target.getHeight();
+    private void renderScanner(RenderEvent renderEvent, Immediate consumers, float factor) {
+        Vec3d lerpedPos = this.target.getLerpedPos(renderEvent.getTickDelta());
+        Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+        float height = this.target.getHeight();
         float f1 = this.target.getWidth() * 0.95F + 0.55F;
-        long i = System.currentTimeMillis();
-        float f2 = (float)Math.sin((double)this.priv_ijv(this.target) * (Math.PI / 10));
-        int j = this.priv_ejv((int)(255.0F * var3));
-        int k = this.priv_rjv();
-        float f3 = this.orbitSpeed.getValue();
-        MatrixStack matrixstack = var1.getMatrixStack();
-        matrixstack.push();
-        matrixstack.translate(vec3dx.x - vec3d1.x, vec3dx.y - vec3d1.y, vec3dx.z - vec3d1.z);
-        Matrix4f matrix4fx = matrixstack.peek().getPositionMatrix();
-        VertexConsumer vertexconsumer = var2.getBuffer(RENDER_LAYER);
+        long now = System.currentTimeMillis();
+        float sin = (float)Math.sin((double)this.hurtTime(this.target) * (Math.PI / 10));
+        int to = this.hitColorWithAlpha((int)(255.0F * factor));
+        int primaryColor = this.primaryColor();
+        float orbitSpeed = this.orbitSpeed.getValue();
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
+        matrixStack.push();
+        matrixStack.translate(lerpedPos.x - cameraPos.x, lerpedPos.y - cameraPos.y, lerpedPos.z - cameraPos.z);
+        Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+        VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER_25);
         byte b0 = 64;
-        double d0 = (double)(i - LONG_VALUE) / 1000.0 * (double)f3 * 2.5;
+        double d0 = (double)(now - LAST_TIME_3) / 1000.0 * (double)orbitSpeed * 2.5;
 
         for (int l = 0; l < b0; l++) {
             double d1 = (Math.PI * 2) * (double)l / (double)b0;
@@ -1137,17 +1137,17 @@ public class TargetEsp extends Module {
             float f5 = (float)(Math.sin(d1) * (double)f1);
             float f6 = (float)(Math.cos(d2) * (double)f1);
             float f7 = (float)(Math.sin(d2) * (double)f1);
-            double d3 = Math.max(0.0, Math.cos(d1 - d0));
-            float f9 = (0.2F + 0.8F * (float)(d3 * d3 * d3)) * var3;
-            int j1 = ColorUtil.overCol(ColorUtil.multAlpha(ColorUtil.multBright(k, 1.0F + (float)d3 * 1.5F), f9), j, f2);
-            vertexconsumer.vertex(matrix4fx, f4, 0.02F, f5).color(j1);
-            vertexconsumer.vertex(matrix4fx, f6, 0.02F, f7).color(j1);
-            vertexconsumer.vertex(matrix4fx, f6, 0.075F, f7).color(ColorUtil.replAlpha(j1, 0.35F));
-            vertexconsumer.vertex(matrix4fx, f4, 0.075F, f5).color(ColorUtil.replAlpha(j1, 0.35F));
+            double cos = Math.max(0.0, Math.cos(d1 - d0));
+            float factor2 = (0.2F + 0.8F * (float)(cos * cos * cos)) * factor;
+            int color = ColorUtil.overCol(ColorUtil.multAlpha(ColorUtil.multBright(primaryColor, 1.0F + (float)cos * 1.5F), factor2), to, sin);
+            buffer.vertex(positionMatrix, f4, 0.02F, f5).color(color);
+            buffer.vertex(positionMatrix, f6, 0.02F, f7).color(color);
+            buffer.vertex(positionMatrix, f6, 0.075F, f7).color(ColorUtil.replAlpha(color, 0.35F));
+            buffer.vertex(positionMatrix, f4, 0.075F, f5).color(ColorUtil.replAlpha(color, 0.35F));
         }
 
         byte b1 = 48;
-        double d4 = (Math.sin((double)(i - LONG_VALUE) / 1000.0 * (double)f3 * 1.6) * 0.5 + 0.5) * (double)f;
+        double d4 = (Math.sin((double)(now - LAST_TIME_3) / 1000.0 * (double)orbitSpeed * 1.6) * 0.5 + 0.5) * (double)height;
         float f10 = f1 * 0.85F;
 
         for (int i1 = 0; i1 < b1; i1++) {
@@ -1157,24 +1157,24 @@ public class TargetEsp extends Module {
             float f8 = (float)(Math.sin(d5) * (double)f10);
             float f12 = (float)(Math.cos(d6) * (double)f10);
             float f13 = (float)(Math.sin(d6) * (double)f10);
-            int k1 = ColorUtil.overCol(ColorUtil.multAlpha(ColorUtil.multBright(k, 0.8F), (float)((int)(112.0F * var3))), j, f2);
-            vertexconsumer.vertex(matrix4fx, f11, (float)d4, f8).color(k1);
-            vertexconsumer.vertex(matrix4fx, f12, (float)d4, f13).color(k1);
-            vertexconsumer.vertex(matrix4fx, f12, (float)d4 + 0.045F, f13).color(ColorUtil.replAlpha(k1, 0.3F));
-            vertexconsumer.vertex(matrix4fx, f11, (float)d4 + 0.045F, f8).color(ColorUtil.replAlpha(k1, 0.3F));
+            int color = ColorUtil.overCol(ColorUtil.multAlpha(ColorUtil.multBright(primaryColor, 0.8F), (float)((int)(112.0F * factor))), to, sin);
+            buffer.vertex(positionMatrix, f11, (float)d4, f8).color(color);
+            buffer.vertex(positionMatrix, f12, (float)d4, f13).color(color);
+            buffer.vertex(positionMatrix, f12, (float)d4 + 0.045F, f13).color(ColorUtil.replAlpha(color, 0.3F));
+            buffer.vertex(positionMatrix, f11, (float)d4 + 0.045F, f8).color(ColorUtil.replAlpha(color, 0.3F));
         }
 
-        matrixstack.pop();
+        matrixStack.pop();
     }
 
-    private void priv_njw(VertexConsumer var1, MatrixStack var2, Camera var3, Vec3d var4, TargetEsp.Inner_mn var5, float var6, float var7, int var8) {
-        this.matrix4f
-            .translation((float)(var5.x - var4.x), (float)(var5.y - var4.y), (float)(var5.z - var4.z))
-            .rotateY(-var3.getYaw() * (float) (Math.PI / 180.0))
-            .rotateX(var3.getPitch() * (float) (Math.PI / 180.0))
-            .rotateZ(var5.roll * (float) (Math.PI / 180.0))
-            .rotateX(var5.pitch * (float) (Math.PI / 180.0));
-        Matrix4f matrix4fx = this.matrix4f2.set(var2.peek().getPositionMatrix()).mul(this.matrix4f);
+    private void drawParticle(VertexConsumer buffer, MatrixStack matrixStack, Camera camera, Vec3d cameraPos, TargetEsp.Inner_mn innerMn, float var6, float var7, int var8) {
+        this.matrix4f6
+            .translation((float)(innerMn.x - cameraPos.x), (float)(innerMn.y - cameraPos.y), (float)(innerMn.z - cameraPos.z))
+            .rotateY(-camera.getYaw() * (float) (Math.PI / 180.0))
+            .rotateX(camera.getPitch() * (float) (Math.PI / 180.0))
+            .rotateZ(innerMn.roll * (float) (Math.PI / 180.0))
+            .rotateX(innerMn.pitch * (float) (Math.PI / 180.0));
+        Matrix4f matrix = this.matrix4f7.set(matrixStack.peek().getPositionMatrix()).mul(this.matrix4f6);
 
         for (int i = 0; i < 3; i++) {
             float f = (float)i / 3.0F;
@@ -1183,88 +1183,88 @@ public class TargetEsp extends Module {
             for (int j = 0; j < 8; j++) {
                 float f2 = (float)j / 8.0F;
                 float f3 = (float)(j + 1) / 8.0F;
-                this.priv_yjw(var1, matrix4fx, var6, var7, f, f3, var8);
-                this.priv_yjw(var1, matrix4fx, var6, var7, f1, f3, var8);
-                this.priv_yjw(var1, matrix4fx, var6, var7, f1, f2, var8);
-                this.priv_yjw(var1, matrix4fx, var6, var7, f, f2, var8);
+                this.putSpriteVertex(buffer, matrix, var6, var7, f, f3, var8);
+                this.putSpriteVertex(buffer, matrix, var6, var7, f1, f3, var8);
+                this.putSpriteVertex(buffer, matrix, var6, var7, f1, f2, var8);
+                this.putSpriteVertex(buffer, matrix, var6, var7, f, f2, var8);
             }
         }
     }
 
-    private static int priv_gjw(int var0, float var1) {
-        int i = Math.round(MathHelper.clamp(var1, 0.0F, 255.0F));
-        return i << 24 | var0 & 16777215;
+    private static int withAlpha(int var0, float var1) {
+        int clamped = Math.round(MathHelper.clamp(var1, 0.0F, 255.0F));
+        return clamped << 24 | var0 & 16777215;
     }
 
-    private void priv_rjx(RenderEvent var1, Immediate var2) {
-        LivingEntity livingentity = this.livingEntity3;
-        if (livingentity != null) {
-            this.innerNj4.setForward(this.flag);
+    private void renderDiscs(RenderEvent renderEvent, Immediate consumers) {
+        LivingEntity target = this.target8;
+        if (target != null) {
+            this.innerNj4.setForward(this.forward2);
             if (!this.innerNj4.finished(false)) {
-                MatrixStack matrixstack = var1.getMatrixStack();
-                Vec3d vec3dx = livingentity.getLerpedPos(var1.getTickDelta());
-                Vec3d vec3d1 = mc.gameRenderer.getCamera().getCameraPos();
-                float f = this.innerNj4.get();
-                Identifier identifier = this.classicDisc.is("Bubble 2") ? IDENTIFIER_12 : IDENTIFIER_11;
-                VertexConsumer vertexconsumer = var2.getBuffer(this.priv_jjx().apply(identifier));
-                int i = this.priv_sjv(90);
-                int j = this.priv_sjv(180);
-                int k = this.priv_sjv(240);
-                int l = this.priv_sjv(360);
-                int i1 = (int)(255.0F * f);
-                int j1 = ColorUtil.replAlpha(this.priv_rjv(), f);
+                MatrixStack matrixStack = renderEvent.getMatrixStack();
+                Vec3d lerpedPos = target.getLerpedPos(renderEvent.getTickDelta());
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                float alpha = this.innerNj4.get();
+                Identifier id = this.classicDisc.is("Bubble 2") ? BUBBLE_4 : BUBBLE_3;
+                VertexConsumer buffer = consumers.getBuffer(this.classicRenderLayer().apply(id));
+                int color = this.resolveColor(90);
+                int color2 = this.resolveColor(180);
+                int color3 = this.resolveColor(240);
+                int color4 = this.resolveColor(360);
+                int alpha2 = (int)(255.0F * alpha);
+                int color5 = ColorUtil.replAlpha(this.primaryColor(), alpha);
 
                 for (int k1 = 0; k1 < 2; k1++) {
-                    matrixstack.push();
-                    this.priv_zjx(matrixstack, livingentity, vec3dx, vec3d1, k1, this.floatValue7 * 2.0F);
-                    matrixstack.scale(1.5F, 1.5F, 1.5F);
+                    matrixStack.push();
+                    this.translateToTarget(matrixStack, target, lerpedPos, cameraPos, k1, this.floatValue46 * 2.0F);
+                    matrixStack.scale(1.5F, 1.5F, 1.5F);
 
                     for (int l1 = 0; l1 < 4; l1++) {
-                        priv_pjx(vertexconsumer, matrixstack.peek().getPositionMatrix(), i, j, k, l, i1);
+                        drawColoredQuad(buffer, matrixStack.peek().getPositionMatrix(), color, color2, color3, color4, alpha2);
                     }
 
-                    matrixstack.pop();
+                    matrixStack.pop();
                 }
 
                 if (this.classicDiscGlow.getValue()) {
-                    VertexConsumer vertexconsumer1 = var2.getBuffer(this.priv_jjx().apply(IDENTIFIER_9));
+                    VertexConsumer buffer2 = consumers.getBuffer(this.classicRenderLayer().apply(GLOW_6));
 
                     for (int i2 = 0; i2 < 2; i2++) {
-                        matrixstack.push();
-                        this.priv_zjx(matrixstack, livingentity, vec3dx, vec3d1, i2, this.floatValue7 * 2.0F);
-                        matrixstack.scale(0.9F, 0.9F, 0.9F);
-                        priv_pjx(vertexconsumer1, matrixstack.peek().getPositionMatrix(), j1, j1, j1, j1, i1);
-                        matrixstack.pop();
+                        matrixStack.push();
+                        this.translateToTarget(matrixStack, target, lerpedPos, cameraPos, i2, this.floatValue46 * 2.0F);
+                        matrixStack.scale(0.9F, 0.9F, 0.9F);
+                        drawColoredQuad(buffer2, matrixStack.peek().getPositionMatrix(), color5, color5, color5, color5, alpha2);
+                        matrixStack.pop();
                     }
                 }
             }
         }
     }
 
-    private void priv_sjx(RenderEvent var1, Immediate var2) {
-        LivingEntity livingentity = this.livingEntity3;
-        if (livingentity != null) {
-            this.innerNj5.setForward(this.flag);
+    private void renderWaterRing(RenderEvent renderEvent, Immediate consumers) {
+        LivingEntity target = this.target8;
+        if (target != null) {
+            this.innerNj5.setForward(this.forward2);
             if (!this.innerNj5.finished(false)) {
-                MatrixStack matrixstack = var1.getMatrixStack();
-                Vec3d vec3dx = livingentity.getLerpedPos(var1.getTickDelta());
-                Vec3d vec3d1 = mc.gameRenderer.getCamera().getCameraPos();
+                MatrixStack matrixStack = renderEvent.getMatrixStack();
+                Vec3d lerpedPos = target.getLerpedPos(renderEvent.getTickDelta());
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
                 float f = this.innerNj5.get();
-                float f1 = livingentity.getWidth();
+                float width = target.getWidth();
                 float f2 = Math.max(0.0F, 0.1F * f);
-                float f3 = this.waterNoise.getValue();
+                float waterNoise = this.waterNoise.getValue();
                 float f4 = this.waterReflect.getValue() / 100.0F;
-                double d0 = (double)(System.currentTimeMillis() - LONG_VALUE) / 1000.0;
-                int i = 2 + (int)f3;
-                RenderLayer renderlayer = this.classicThroughWalls.getValue() ? RENDER_LAYER_4 : RENDER_LAYER_3;
-                VertexConsumer vertexconsumer = var2.getBuffer(renderlayer);
-                matrixstack.push();
-                double d1 = vec3dx.y
-                    - vec3d1.y
-                    + (double)(livingentity.getHeight() / 2.0F)
-                    + (double)(livingentity.getHeight() / 2.0F) * Math.sin(Math.toRadians((double)this.floatValue7));
-                matrixstack.translate(vec3dx.x - vec3d1.x, d1, vec3dx.z - vec3d1.z);
-                Matrix4f matrix4fx = matrixstack.peek().getPositionMatrix();
+                double d0 = (double)(System.currentTimeMillis() - LAST_TIME_3) / 1000.0;
+                int i = 2 + (int)waterNoise;
+                RenderLayer renderLayer = this.classicThroughWalls.getValue() ? RENDER_LAYER_28 : RENDER_LAYER_27;
+                VertexConsumer buffer = consumers.getBuffer(renderLayer);
+                matrixStack.push();
+                double d1 = lerpedPos.y
+                    - cameraPos.y
+                    + (double)(target.getHeight() / 2.0F)
+                    + (double)(target.getHeight() / 2.0F) * Math.sin(Math.toRadians((double)this.floatValue46));
+                matrixStack.translate(lerpedPos.x - cameraPos.x, d1, lerpedPos.z - cameraPos.z);
+                Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
                 byte b0 = 30;
 
                 for (int j = 0; j < b0; j++) {
@@ -1274,18 +1274,18 @@ public class TargetEsp extends Module {
                     for (int k = 0; k < b0; k++) {
                         double d4 = (Math.PI * 2) * (double)k / (double)b0;
                         double d5 = (Math.PI * 2) * (double)(k + 1) / (double)b0;
-                        this.priv_xjx(vertexconsumer, matrix4fx, d2, d3, d4, d5, f1, f2, f3, f4, i, d0, f);
+                        this.drawWaterSegment(buffer, positionMatrix, d2, d3, d4, d5, width, f2, waterNoise, f4, i, d0, f);
                     }
                 }
 
-                matrixstack.pop();
+                matrixStack.pop();
             }
         }
     }
 
-    private static void priv_vjw(
-        Matrix4f var0,
-        BufferBuilder var1,
+    private static void subdivideBolt(
+        Matrix4f positionMatrix,
+        BufferBuilder beginLines,
         float var2,
         float var3,
         float var4,
@@ -1305,55 +1305,55 @@ public class TargetEsp extends Module {
         float f = var5 - var2;
         float f1 = var6 - var3;
         float f2 = var7 - var4;
-        float f3 = (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2));
-        if (var8 > 0 && !(f3 < 1.0E-4F)) {
-            float f4 = f / f3;
-            float f5 = f1 / f3;
-            float f6 = f2 / f3;
+        float length = (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2));
+        if (var8 > 0 && !(length < 1.0E-4F)) {
+            float f4 = f / length;
+            float f5 = f1 / length;
+            float f6 = f2 / length;
             boolean flagx = Math.abs(f5) >= 0.9F;
             float f7 = flagx ? 1.0F : 0.0F;
             float f8 = flagx ? 0.0F : 1.0F;
             float f9 = -f6 * f8;
             float f10 = f6 * f7;
             float f11 = f4 * f8 - f5 * f7;
-            float f12 = (float)Math.sqrt((double)(f9 * f9 + f10 * f10 + f11 * f11));
-            if (f12 < 1.0E-5F) {
-                f12 = 1.0F;
+            float length2 = (float)Math.sqrt((double)(f9 * f9 + f10 * f10 + f11 * f11));
+            if (length2 < 1.0E-5F) {
+                length2 = 1.0F;
             }
 
-            f9 /= f12;
-            f10 /= f12;
-            f11 /= f12;
+            f9 /= length2;
+            f10 /= length2;
+            f11 /= length2;
             float f13 = f5 * f11 - f6 * f10;
             float f14 = f6 * f9 - f4 * f11;
             float f15 = f4 * f10 - f5 * f9;
-            float f16 = priv_fjw(var13, 0, var15, var16);
-            float f17 = priv_fjw(var13, 1, var15, var16);
-            float f18 = f3 * 0.3F;
+            float f16 = smoothNoise(var13, 0, var15, var16);
+            float f17 = smoothNoise(var13, 1, var15, var16);
+            float f18 = length * 0.3F;
             float f19 = (var2 + var5) * 0.5F + (f9 * f16 + f13 * f17) * f18;
             float f20 = (var3 + var6) * 0.5F + (f10 * f16 + f14 * f17) * f18;
             float f21 = (var4 + var7) * 0.5F + (f11 * f16 + f15 * f17) * f18;
             float f22 = (var11 + var12) * 0.5F;
-            priv_vjw(var0, var1, var2, var3, var4, f19, f20, f21, var8 - 1, var9, var10, var11, f22, var13 * 2 + 7, var14, var15, var16);
-            priv_vjw(var0, var1, f19, f20, f21, var5, var6, var7, var8 - 1, var9, var10, f22, var12, var13 * 2 + 9, var14, var15, var16);
-            if (var14 < 2 && var8 >= 2 && priv_fjw(var13, 2, var15, var16) > 0.45F) {
-                float f23 = priv_fjw(var13, 3, var15, var16);
-                float f24 = priv_fjw(var13, 4, var15, var16);
+            subdivideBolt(positionMatrix, beginLines, var2, var3, var4, f19, f20, f21, var8 - 1, var9, var10, var11, f22, var13 * 2 + 7, var14, var15, var16);
+            subdivideBolt(positionMatrix, beginLines, f19, f20, f21, var5, var6, var7, var8 - 1, var9, var10, f22, var12, var13 * 2 + 9, var14, var15, var16);
+            if (var14 < 2 && var8 >= 2 && smoothNoise(var13, 2, var15, var16) > 0.45F) {
+                float f23 = smoothNoise(var13, 3, var15, var16);
+                float f24 = smoothNoise(var13, 4, var15, var16);
                 float f25 = f4 * 0.4F + f9 * f23 + f13 * f24;
                 float f26 = f5 * 0.4F + f10 * f23 + f14 * f24;
                 float f27 = f6 * 0.4F + f11 * f23 + f15 * f24;
-                float f28 = (float)Math.sqrt((double)(f25 * f25 + f26 * f26 + f27 * f27));
-                if (f28 < 1.0E-5F) {
-                    f28 = 1.0F;
+                float length3 = (float)Math.sqrt((double)(f25 * f25 + f26 * f26 + f27 * f27));
+                if (length3 < 1.0E-5F) {
+                    length3 = 1.0F;
                 }
 
-                float f29 = f3 * 0.75F;
-                float f30 = f19 + f25 / f28 * f29;
-                float f31 = f20 + f26 / f28 * f29;
-                float f32 = f21 + f27 / f28 * f29;
-                priv_vjw(
-                    var0,
-                    var1,
+                float f29 = length * 0.75F;
+                float f30 = f19 + f25 / length3 * f29;
+                float f31 = f20 + f26 / length3 * f29;
+                float f32 = f21 + f27 / length3 * f29;
+                subdivideBolt(
+                    positionMatrix,
+                    beginLines,
                     f19,
                     f20,
                     f21,
@@ -1372,287 +1372,287 @@ public class TargetEsp extends Module {
                 );
             }
         } else {
-            priv_ojw(var0, var1, var2, var3, var4, var5, var6, var7, var9, var10, var11, var12);
+            drawBoltSegment(positionMatrix, beginLines, var2, var3, var4, var5, var6, var7, var9, var10, var11, var12);
         }
     }
 
-    private void priv_djx(RenderEvent var1, Immediate var2, Matrix4f var3) {
+    private void renderTridentChains(RenderEvent renderEvent, Immediate consumers, Matrix4f positionMatrix) {
         if (this.tridentEntity != null && (this.tridentEntity.isRemoved() || this.tridentEntity.isInGround())) {
             this.tridentEntity = null;
         }
 
         if (this.tridentEntity == null) {
             for (Entity entity : mc.world.getEntities()) {
-                if (entity instanceof TridentEntity tridententity && mc.player.distanceTo(tridententity) <= 2.0F) {
-                    this.tridentEntity = tridententity;
+                if (entity instanceof TridentEntity tridentEntity && mc.player.distanceTo(tridentEntity) <= 2.0F) {
+                    this.tridentEntity = tridentEntity;
                     break;
                 }
             }
         }
 
-        if (this.livingEntity4 != null) {
-            this.priv_qjx(
-                var1, var2, var3, this.livingEntity4.getLerpedPos(var1.getTickDelta()).add(0.0, (double)this.livingEntity4.getHeight() / 2.0, 0.0)
+        if (this.target9 != null) {
+            this.renderChain(
+                renderEvent, consumers, positionMatrix, this.target9.getLerpedPos(renderEvent.getTickDelta()).add(0.0, (double)this.target9.getHeight() / 2.0, 0.0)
             );
-            if (System.currentTimeMillis() - this.longValue6 > 1000L) {
-                this.livingEntity4 = null;
+            if (System.currentTimeMillis() - this.lastTime53 > 1000L) {
+                this.target9 = null;
             }
         }
 
         if (this.tridentEntity != null) {
-            this.priv_qjx(var1, var2, var3, this.tridentEntity.getLerpedPos(var1.getTickDelta()));
+            this.renderChain(renderEvent, consumers, positionMatrix, this.tridentEntity.getLerpedPos(renderEvent.getTickDelta()));
         }
     }
 
-    private void priv_ejx(VertexConsumer var1, Matrix4f var2, float var3, float var4, float var5, int var6) {
-        var1.vertex(var2, var3, var4, var5).color(var6);
+    private void putVertex(VertexConsumer buffer, Matrix4f positionMatrix, float var3, float var4, float var5, int var6) {
+        buffer.vertex(positionMatrix, var3, var4, var5).color(var6);
     }
 
-    private static void priv_wjx(VertexConsumer var0, Matrix4f var1, float var2, int var3) {
-        var0.vertex(var1, -var2, var2, -var2).color(var3);
-        var0.vertex(var1, var2, var2, -var2).color(var3);
-        var0.vertex(var1, var2, var2, var2).color(var3);
-        var0.vertex(var1, -var2, var2, var2).color(var3);
-        var0.vertex(var1, -var2, -var2, var2).color(var3);
-        var0.vertex(var1, var2, -var2, var2).color(var3);
-        var0.vertex(var1, var2, -var2, -var2).color(var3);
-        var0.vertex(var1, -var2, -var2, -var2).color(var3);
-        var0.vertex(var1, -var2, -var2, var2).color(var3);
-        var0.vertex(var1, var2, -var2, var2).color(var3);
-        var0.vertex(var1, var2, var2, var2).color(var3);
-        var0.vertex(var1, var2, var2, -var2).color(var3);
-        var0.vertex(var1, -var2, -var2, var2).color(var3);
-        var0.vertex(var1, -var2, -var2, -var2).color(var3);
-        var0.vertex(var1, -var2, var2, -var2).color(var3);
-        var0.vertex(var1, -var2, var2, var2).color(var3);
-        var0.vertex(var1, -var2, -var2, var2).color(var3);
-        var0.vertex(var1, var2, -var2, var2).color(var3);
-        var0.vertex(var1, var2, var2, var2).color(var3);
-        var0.vertex(var1, -var2, var2, var2).color(var3);
-        var0.vertex(var1, var2, -var2, -var2).color(var3);
-        var0.vertex(var1, -var2, -var2, -var2).color(var3);
-        var0.vertex(var1, -var2, var2, -var2).color(var3);
-        var0.vertex(var1, var2, var2, -var2).color(var3);
+    private static void drawCubeFaces(VertexConsumer buffer, Matrix4f positionMatrix, float var2, int var3) {
+        buffer.vertex(positionMatrix, -var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, var2).color(var3);
+        buffer.vertex(positionMatrix, var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, -var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, -var2, var2, -var2).color(var3);
+        buffer.vertex(positionMatrix, var2, var2, -var2).color(var3);
     }
 
-    private int priv_tjx(int var1, float var2) {
-        String s = this.typeColor.getValue();
+    private int colorWithAlpha(int colorIndex, float alpha) {
+        String typeColor = this.typeColor.getValue();
 
-        int i = this.priv_xjv(switch (s) {
+        int color = this.applyHitColor(switch (typeColor) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
-            default -> ColorUtil.fade(var1);
+            default -> ColorUtil.fade(colorIndex);
         });
-        return ColorUtil.replAlpha(i, (int)(MathHelper.clamp(var2, 0.0F, 1.0F) * 255.0F));
+        return ColorUtil.replAlpha(color, (int)(MathHelper.clamp(alpha, 0.0F, 1.0F) * 255.0F));
     }
 
-    private void priv_bjx(VertexConsumer var1, Matrix4f var2, float var3, float var4, float var5, float var6, float var7, int var8) {
-        var1.vertex(var2, var3, var4, var5).color(var8).texture(var6, var7);
+    private void putTexturedVertex(VertexConsumer buffer, Matrix4f positionMatrix, float var3, float var4, float var5, float var6, float var7, int var8) {
+        buffer.vertex(positionMatrix, var3, var4, var5).color(var8).texture(var6, var7);
     }
 
-    private void priv_aajw(RenderEvent var1, Immediate var2, LivingEntity var3, float var4) {
-        Vec3d vec3dx = mc.gameRenderer.getCamera().getCameraPos();
-        Vec3d vec3d1 = var3.getLerpedPos(var1.getTickDelta());
-        double d0 = vec3d1.x - vec3dx.x;
-        double d1 = vec3d1.y - vec3dx.y + 0.01;
-        double d2 = vec3d1.z - vec3dx.z;
-        float f = Math.max(0.1F, this.pentagramSpeed.getValue());
-        float f1 = mc.player != null ? (float)mc.player.age + var1.getTickDelta() : var1.getTickDelta();
-        float f2 = f1 * 18.0F * f;
-        float f3 = -f1 * 18.0F * f;
+    private void renderPentagram(RenderEvent renderEvent, Immediate consumers, LivingEntity target, float alpha) {
+        Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+        Vec3d lerpedPos = target.getLerpedPos(renderEvent.getTickDelta());
+        double deltaX = lerpedPos.x - cameraPos.x;
+        double d1 = lerpedPos.y - cameraPos.y + 0.01;
+        double deltaZ = lerpedPos.z - cameraPos.z;
+        float pentagramSpeed = Math.max(0.1F, this.pentagramSpeed.getValue());
+        float f1 = mc.player != null ? (float)mc.player.age + renderEvent.getTickDelta() : renderEvent.getTickDelta();
+        float f2 = f1 * 18.0F * pentagramSpeed;
+        float f3 = -f1 * 18.0F * pentagramSpeed;
         float f4 = 1.0F + 0.06F * MathHelper.sin((double)(f1 * 0.12F));
-        float f5 = (0.82F + var3.getWidth() * 0.55F) * var4 * f4;
-        Identifier identifier = IDENTIFIER_17;
-        Identifier identifier1 = IDENTIFIER_18;
-        Function function = this.pentagramThroughWalls.getValue() ? FUNCTION_4 : FUNCTION_3;
-        MatrixStack matrixstack = var1.getMatrixStack();
-        this.priv_ajx(matrixstack, var2, (RenderLayer)function.apply(identifier), d0, d1, d2, f2, f5 * 1.6F, var4 * 1.05F);
-        this.priv_ajx(matrixstack, var2, (RenderLayer)function.apply(identifier1), d0, d1, d2, f3, f5 * 1.98F, var4 * 0.95F);
-        this.priv_bbjw(matrixstack, var2, (RenderLayer)function.apply(identifier), d0, d1, d2, f2, f5 * 0.8F, var4);
-        this.priv_bbjw(matrixstack, var2, (RenderLayer)function.apply(identifier1), d0, d1, d2, f3, f5 * 0.99F, var4);
+        float f5 = (0.82F + target.getWidth() * 0.55F) * alpha * f4;
+        Identifier pentagramCircle1 = PENTAGRAM_CIRCLE1;
+        Identifier pentagramCircle2 = PENTAGRAM_CIRCLE2;
+        Function function = this.pentagramThroughWalls.getValue() ? FUNCTION_6 : FUNCTION_5;
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
+        this.renderPentagramGlow(matrixStack, consumers, (RenderLayer)function.apply(pentagramCircle1), deltaX, d1, deltaZ, f2, f5 * 1.6F, alpha * 1.05F);
+        this.renderPentagramGlow(matrixStack, consumers, (RenderLayer)function.apply(pentagramCircle2), deltaX, d1, deltaZ, f3, f5 * 1.98F, alpha * 0.95F);
+        this.renderPentagramLayer(matrixStack, consumers, (RenderLayer)function.apply(pentagramCircle1), deltaX, d1, deltaZ, f2, f5 * 0.8F, alpha);
+        this.renderPentagramLayer(matrixStack, consumers, (RenderLayer)function.apply(pentagramCircle2), deltaX, d1, deltaZ, f3, f5 * 0.99F, alpha);
     }
 
-    private void priv_jjw(MatrixStack var1, VertexConsumer var2, Quaternionf var3, Quaternionf var4, double var5, double var7, double var9, float var11, int var12) {
-        var1.push();
-        var1.translate(var5, var7, var9);
-        var1.multiply(var3);
-        var1.multiply(var4);
-        var1.scale(var11, var11, var11);
-        int i = var12 >>> 24 & 0xFF;
-        priv_pjx(var2, var1.peek().getPositionMatrix(), var12, var12, var12, var12, i);
-        var1.pop();
+    private void drawBillboard(MatrixStack matrixStack, VertexConsumer buffer, Quaternionf quaternionf, Quaternionf quaternionf2, double var5, double var7, double var9, float var11, int color) {
+        matrixStack.push();
+        matrixStack.translate(var5, var7, var9);
+        matrixStack.multiply(quaternionf);
+        matrixStack.multiply(quaternionf2);
+        matrixStack.scale(var11, var11, var11);
+        int alpha = color >>> 24 & 0xFF;
+        drawColoredQuad(buffer, matrixStack.peek().getPositionMatrix(), color, color, color, color, alpha);
+        matrixStack.pop();
     }
 
-    private void priv_hjx(RenderEvent var1, Immediate var2) {
-        LivingEntity livingentity = this.livingEntity3;
-        if (livingentity != null) {
-            this.innerNj2.setForward(this.flag);
+    private void renderChains(RenderEvent renderEvent, Immediate consumers) {
+        LivingEntity target = this.target8;
+        if (target != null) {
+            this.innerNj2.setForward(this.forward2);
             this.innerNj3.setForward(this.innerNj2.get() >= 0.6F);
             if (!this.innerNj2.finished(false)) {
-                Vec3d vec3dx = livingentity.getLerpedPos(var1.getTickDelta());
-                Vec3d vec3d1 = mc.gameRenderer.getCamera().getCameraPos();
-                float f = (float)(vec3dx.x - vec3d1.x);
-                float f1 = (float)(vec3dx.y - vec3d1.y + (double)(livingentity.getHeight() * 0.5F));
-                float f2 = (float)(vec3dx.z - vec3d1.z);
-                float f3 = Math.max(0.55F, livingentity.getWidth() * 1.1F);
-                float f4 = (float)Math.sin(Math.toRadians((double)(this.floatValue7 * 0.7F))) * 8.0F;
-                VertexConsumer vertexconsumer = var2.getBuffer(this.priv_jjx().apply(IDENTIFIER_10));
-                Matrix4f matrix4fx = var1.getMatrixStack().peek().getPositionMatrix();
+                Vec3d lerpedPos = target.getLerpedPos(renderEvent.getTickDelta());
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                float deltaX = (float)(lerpedPos.x - cameraPos.x);
+                float f1 = (float)(lerpedPos.y - cameraPos.y + (double)(target.getHeight() * 0.5F));
+                float deltaZ = (float)(lerpedPos.z - cameraPos.z);
+                float f3 = Math.max(0.55F, target.getWidth() * 1.1F);
+                float f4 = (float)Math.sin(Math.toRadians((double)(this.floatValue46 * 0.7F))) * 8.0F;
+                VertexConsumer buffer = consumers.getBuffer(this.classicRenderLayer().apply(CHAIN));
+                Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
 
                 for (int i = 0; i < 2; i++) {
-                    float f5 = i == 0 ? this.innerNj2.get() : this.innerNj3.get();
-                    if (!(f5 <= 0.004F)) {
-                        float f6 = f3 * (1.35F - 0.35F * f5);
+                    float factor = i == 0 ? this.innerNj2.get() : this.innerNj3.get();
+                    if (!(factor <= 0.004F)) {
+                        float f6 = f3 * (1.35F - 0.35F * factor);
                         float f7 = (i == 0 ? 26.0F : -26.0F) + f4;
-                        this.quaternionf
-                            .rotationY((float)Math.toRadians((double)(this.floatValue7 * 0.5F + (float)i * 90.0F)))
+                        this.quaternionf3
+                            .rotationY((float)Math.toRadians((double)(this.floatValue46 * 0.5F + (float)i * 90.0F)))
                             .rotateX((float)Math.toRadians((double)f7));
                         int j = Math.max(4, Math.round((float) (Math.PI * 2) * f6 / 0.73599994F));
-                        float f8 = this.floatValue7 * 0.004F * (i == 0 ? 1.0F : -1.0F);
+                        float f8 = this.floatValue46 * 0.004F * (i == 0 ? 1.0F : -1.0F);
 
                         for (int k = 0; k < 64; k++) {
                             float f9 = (float)k / 64.0F;
                             float f10 = (float)(k + 1) / 64.0F;
-                            int l = ColorUtil.multAlpha(this.priv_sjv(k * 360 / 64), f5);
+                            int l = ColorUtil.multAlpha(this.resolveColor(k * 360 / 64), factor);
                             float f11 = f9 * (float)j + f8;
                             float f12 = f10 * (float)j + f8;
-                            this.priv_kjx(vertexconsumer, matrix4fx, f, f1, f2, f6, f9, -0.08F, f11, 0.61F, l);
-                            this.priv_kjx(vertexconsumer, matrix4fx, f, f1, f2, f6, f10, -0.08F, f12, 0.61F, l);
-                            this.priv_kjx(vertexconsumer, matrix4fx, f, f1, f2, f6, f10, 0.08F, f12, 0.39F, l);
-                            this.priv_kjx(vertexconsumer, matrix4fx, f, f1, f2, f6, f9, 0.08F, f11, 0.39F, l);
+                            this.putChainVertex(buffer, positionMatrix, deltaX, f1, deltaZ, f6, f9, -0.08F, f11, 0.61F, l);
+                            this.putChainVertex(buffer, positionMatrix, deltaX, f1, deltaZ, f6, f10, -0.08F, f12, 0.61F, l);
+                            this.putChainVertex(buffer, positionMatrix, deltaX, f1, deltaZ, f6, f10, 0.08F, f12, 0.39F, l);
+                            this.putChainVertex(buffer, positionMatrix, deltaX, f1, deltaZ, f6, f9, 0.08F, f11, 0.39F, l);
                         }
                     }
                 }
 
                 if (this.chainsTrident.getValue()) {
-                    this.priv_djx(var1, var2, matrix4fx);
+                    this.renderTridentChains(renderEvent, consumers, positionMatrix);
                 }
             }
         }
     }
 
-    private void priv_pjw(RenderEvent var1, Immediate var2, LivingEntity var3, float var4) {
-        long i = System.currentTimeMillis();
-        float f = this.newSpeed.getValue();
-        float f1 = (float)Math.sin((double)this.priv_ijv(var3) * (Math.PI / 10));
-        int j = ColorUtil.multAlpha(this.priv_rjv(), var4);
-        int k = this.priv_ejv((int)(255.0F * var4));
-        int l = ColorUtil.overCol(j, k, f1);
-        MatrixStack matrixstack = var1.getMatrixStack();
-        Vec3d vec3dx = var3.getLerpedPos(var1.getTickDelta());
-        Vec3d vec3d1 = mc.gameRenderer.getCamera().getCameraPos();
-        float f2 = var3.getWidth();
-        float f3 = var3.getHeight();
-        this.priv_ljw(var1, var2, matrixstack, vec3dx, vec3d1, l, f2, f3, var4, f, i);
+    private void renderSpotlight(RenderEvent renderEvent, Immediate consumers, LivingEntity target, float factor) {
+        long now = System.currentTimeMillis();
+        float newSpeed = this.newSpeed.getValue();
+        float sin = (float)Math.sin((double)this.hurtTime(target) * (Math.PI / 10));
+        int from = ColorUtil.multAlpha(this.primaryColor(), factor);
+        int to = this.hitColorWithAlpha((int)(255.0F * factor));
+        int color = ColorUtil.overCol(from, to, sin);
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
+        Vec3d lerpedPos = target.getLerpedPos(renderEvent.getTickDelta());
+        Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+        float width = target.getWidth();
+        float height = target.getHeight();
+        this.renderSpotlightBeam(renderEvent, consumers, matrixStack, lerpedPos, cameraPos, color, width, height, factor, newSpeed, now);
     }
 
-    private void priv_xjx(
-        VertexConsumer var1,
-        Matrix4f var2,
+    private void drawWaterSegment(
+        VertexConsumer buffer,
+        Matrix4f positionMatrix,
         double var3,
         double var5,
         double var7,
         double var9,
-        float var11,
+        float width,
         float var12,
-        float var13,
+        float waterNoise,
         float var14,
         int var15,
         double var16,
         float var18
     ) {
-        int i = this.priv_ojx(var3, var14, var16, var18);
-        int j = this.priv_ojx(var5, var14, var16, var18);
-        this.priv_ejx(
-            var1,
-            var2,
-            this.priv_ijx(var3, var7, var11, var12, var13, var15, var16),
-            this.priv_vjx(var7, var12, var13, var16),
-            this.priv_ujx(var3, var7, var11, var12, var13, var15, var16),
+        int i = this.waterColor(var3, var14, var16, var18);
+        int j = this.waterColor(var5, var14, var16, var18);
+        this.putVertex(
+            buffer,
+            positionMatrix,
+            this.waterX(var3, var7, width, var12, waterNoise, var15, var16),
+            this.waterHeight(var7, var12, waterNoise, var16),
+            this.waterZ(var3, var7, width, var12, waterNoise, var15, var16),
             i
         );
-        this.priv_ejx(
-            var1,
-            var2,
-            this.priv_ijx(var3, var9, var11, var12, var13, var15, var16),
-            this.priv_vjx(var9, var12, var13, var16),
-            this.priv_ujx(var3, var9, var11, var12, var13, var15, var16),
+        this.putVertex(
+            buffer,
+            positionMatrix,
+            this.waterX(var3, var9, width, var12, waterNoise, var15, var16),
+            this.waterHeight(var9, var12, waterNoise, var16),
+            this.waterZ(var3, var9, width, var12, waterNoise, var15, var16),
             i
         );
-        this.priv_ejx(
-            var1,
-            var2,
-            this.priv_ijx(var5, var9, var11, var12, var13, var15, var16),
-            this.priv_vjx(var9, var12, var13, var16),
-            this.priv_ujx(var5, var9, var11, var12, var13, var15, var16),
+        this.putVertex(
+            buffer,
+            positionMatrix,
+            this.waterX(var5, var9, width, var12, waterNoise, var15, var16),
+            this.waterHeight(var9, var12, waterNoise, var16),
+            this.waterZ(var5, var9, width, var12, waterNoise, var15, var16),
             j
         );
-        this.priv_ejx(
-            var1,
-            var2,
-            this.priv_ijx(var5, var7, var11, var12, var13, var15, var16),
-            this.priv_vjx(var7, var12, var13, var16),
-            this.priv_ujx(var5, var7, var11, var12, var13, var15, var16),
+        this.putVertex(
+            buffer,
+            positionMatrix,
+            this.waterX(var5, var7, width, var12, waterNoise, var15, var16),
+            this.waterHeight(var7, var12, waterNoise, var16),
+            this.waterZ(var5, var7, width, var12, waterNoise, var15, var16),
             j
         );
     }
 
-    private static void priv_ojw(
-        Matrix4f var0, BufferBuilder var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9, float var10, float var11
+    private static void drawBoltSegment(
+        Matrix4f positionMatrix, BufferBuilder beginLines, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9, float var10, float var11
     ) {
         float f = var5 - var2;
         float f1 = var6 - var3;
         float f2 = var7 - var4;
-        float f3 = (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2));
-        if (!(f3 < 1.0E-5F)) {
-            float f4 = f / f3;
-            float f5 = f1 / f3;
-            float f6 = f2 / f3;
-            var1.vertex(var0, var2, var3, var4).color(priv_gjw(var9, var10)).normal(f4, f5, f6).lineWidth(var8);
-            var1.vertex(var0, var5, var6, var7).color(priv_gjw(var9, var11)).normal(f4, f5, f6).lineWidth(var8);
+        float length = (float)Math.sqrt((double)(f * f + f1 * f1 + f2 * f2));
+        if (!(length < 1.0E-5F)) {
+            float f4 = f / length;
+            float f5 = f1 / length;
+            float f6 = f2 / length;
+            beginLines.vertex(positionMatrix, var2, var3, var4).color(withAlpha(var9, var10)).normal(f4, f5, f6).lineWidth(var8);
+            beginLines.vertex(positionMatrix, var5, var6, var7).color(withAlpha(var9, var11)).normal(f4, f5, f6).lineWidth(var8);
         }
     }
 
-    private static void priv_pjx(VertexConsumer var0, Matrix4f var1, int var2, int var3, int var4, int var5, int var6) {
-        var0.vertex(var1, -0.5F, -0.5F, 0.0F)
-            .color(ColorUtil.replAlpha(var2, var6))
+    private static void drawColoredQuad(VertexConsumer buffer, Matrix4f positionMatrix, int color, int color2, int color3, int color4, int alpha) {
+        buffer.vertex(positionMatrix, -0.5F, -0.5F, 0.0F)
+            .color(ColorUtil.replAlpha(color, alpha))
             .texture(0.0F, 1.0F)
             .overlay(OverlayTexture.DEFAULT_UV)
             .light(15728880)
             .normal(0.0F, 0.0F, 1.0F);
-        var0.vertex(var1, 0.5F, -0.5F, 0.0F)
-            .color(ColorUtil.replAlpha(var3, var6))
+        buffer.vertex(positionMatrix, 0.5F, -0.5F, 0.0F)
+            .color(ColorUtil.replAlpha(color2, alpha))
             .texture(1.0F, 1.0F)
             .overlay(OverlayTexture.DEFAULT_UV)
             .light(15728880)
             .normal(0.0F, 0.0F, 1.0F);
-        var0.vertex(var1, 0.5F, 0.5F, 0.0F)
-            .color(ColorUtil.replAlpha(var4, var6))
+        buffer.vertex(positionMatrix, 0.5F, 0.5F, 0.0F)
+            .color(ColorUtil.replAlpha(color3, alpha))
             .texture(1.0F, 0.0F)
             .overlay(OverlayTexture.DEFAULT_UV)
             .light(15728880)
             .normal(0.0F, 0.0F, 1.0F);
-        var0.vertex(var1, -0.5F, 0.5F, 0.0F)
-            .color(ColorUtil.replAlpha(var5, var6))
+        buffer.vertex(positionMatrix, -0.5F, 0.5F, 0.0F)
+            .color(ColorUtil.replAlpha(color4, alpha))
             .texture(0.0F, 0.0F)
             .overlay(OverlayTexture.DEFAULT_UV)
             .light(15728880)
             .normal(0.0F, 0.0F, 1.0F);
     }
 
-    private void priv_ijw(RenderEvent var1, BufferBuilder var2, LivingEntity var3, float var4, float var5, float var6) {
-        int i = this.priv_rjv();
-        float f = (float)(i >>> 24 & 0xFF);
-        int j = ColorUtil.overCol(i, this.hitColor.getValue(), var5) & 16777215;
-        float f1 = f * var4 * var6;
-        float f2 = var3.getWidth() * 0.75F + 0.16F;
-        float f3 = var3.getHeight();
-        Vec3d vec3dx = var3.getLerpedPos(var1.getTickDelta()).subtract(mc.gameRenderer.getCamera().getCameraPos());
-        MatrixStack matrixstack = var1.getMatrixStack();
-        matrixstack.push();
-        matrixstack.translate(vec3dx.x, vec3dx.y, vec3dx.z);
-        Matrix4f matrix4fx = matrixstack.peek().getPositionMatrix();
-        float f4 = this.floatValue6;
+    private void drawLightningArcs(RenderEvent renderEvent, BufferBuilder beginLines, LivingEntity target, float alpha, float progress, float var6) {
+        int primaryColor = this.primaryColor();
+        float f = (float)(primaryColor >>> 24 & 0xFF);
+        int j = ColorUtil.overCol(primaryColor, this.hitColor.getValue(), progress) & 16777215;
+        float f1 = f * alpha * var6;
+        float f2 = target.getWidth() * 0.75F + 0.16F;
+        float height = target.getHeight();
+        Vec3d vec = target.getLerpedPos(renderEvent.getTickDelta()).subtract(mc.gameRenderer.getCamera().getCameraPos());
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
+        matrixStack.push();
+        matrixStack.translate(vec.x, vec.y, vec.z);
+        Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+        float f4 = this.floatValue45;
         int k = (int)(f4 * 6.0F);
         float f5 = f4 * 6.0F - (float)k;
 
@@ -1660,16 +1660,16 @@ public class TargetEsp extends Module {
             float f6 = f4 * 1.3F + (float)l / 3.0F;
             int i1 = (int)Math.floor((double)f6);
             float f7 = f6 - (float)i1;
-            float f8 = MathHelper.clamp(f7 / 0.08F, 0.0F, 1.0F);
-            float f9 = 1.0F - MathHelper.clamp((f7 - 0.42F) / 0.3F, 0.0F, 1.0F);
-            float f10 = f8 * f9 * MathHelper.clamp(0.55F + 0.45F * lightningNoise(l, 900, k * 4), 0.0F, 1.0F);
+            float clamped = MathHelper.clamp(f7 / 0.08F, 0.0F, 1.0F);
+            float inverseClamped = 1.0F - MathHelper.clamp((f7 - 0.42F) / 0.3F, 0.0F, 1.0F);
+            float f10 = clamped * inverseClamped * MathHelper.clamp(0.55F + 0.45F * lightningNoise(l, 900, k * 4), 0.0F, 1.0F);
             if (!(f10 <= 0.01F)) {
-                float f11 = f3 * 0.16F * (float)Math.sin((double)(f4 * 1.7F + (float)l * 2.1F));
+                float f11 = height * 0.16F * (float)Math.sin((double)(f4 * 1.7F + (float)l * 2.1F));
                 float f12 = lightningNoise(l, 11, i1) * (float) Math.PI;
                 float f13 = 0.6F + 0.5F * Math.abs(lightningNoise(l, 12, i1));
                 float f14 = lightningNoise(l, 13, i1) >= 0.0F ? 1.0F : -1.0F;
-                float f15 = f3 * (0.85F + 0.05F * lightningNoise(l, 14, i1));
-                float f16 = f3 * 0.67F;
+                float f15 = height * (0.85F + 0.05F * lightningNoise(l, 14, i1));
+                float f16 = height * 0.67F;
                 float f17 = f2 * (1.0F + 0.12F * lightningNoise(l, 15, i1));
                 float f18 = f4 * 0.9F;
                 float f19 = 0.0F;
@@ -1684,9 +1684,9 @@ public class TargetEsp extends Module {
                     float f26 = f15 - f16 * f22 + f11;
                     if (j1 > 0) {
                         int k1 = (l * 131 + j1) * 17 + i1 * 101 | 1;
-                        priv_ujw(matrix4fx, var2, f19, f20, f21, f24, f26, f25, 22.0F, 0.4F, j, f1, k1, k, f5, f10, var4);
-                        priv_ujw(matrix4fx, var2, f19, f20, f21, f24, f26, f25, 10.0F, 1.0F, j, f1, k1, k, f5, f10, var4);
-                        priv_ujw(matrix4fx, var2, f19, f20, f21, f24, f26, f25, 9.0F, 1.0F, j, f1, k1, k, f5, f10, var4);
+                        drawJitteredBolt(positionMatrix, beginLines, f19, f20, f21, f24, f26, f25, 22.0F, 0.4F, j, f1, k1, k, f5, f10, alpha);
+                        drawJitteredBolt(positionMatrix, beginLines, f19, f20, f21, f24, f26, f25, 10.0F, 1.0F, j, f1, k1, k, f5, f10, alpha);
+                        drawJitteredBolt(positionMatrix, beginLines, f19, f20, f21, f24, f26, f25, 9.0F, 1.0F, j, f1, k1, k, f5, f10, alpha);
                     }
 
                     f19 = f24;
@@ -1696,204 +1696,204 @@ public class TargetEsp extends Module {
             }
         }
 
-        matrixstack.pop();
+        matrixStack.pop();
     }
 
-    private void priv_yjw(VertexConsumer var1, Matrix4f var2, float var3, float var4, float var5, float var6, int var7) {
+    private void putSpriteVertex(VertexConsumer buffer, Matrix4f matrix, float var3, float var4, float var5, float var6, int var7) {
         float f = (var5 * 2.0F - 1.0F) * var3;
         float f1 = (1.0F - var6 * 2.0F) * var4;
-        var1.vertex(var2, f, f1, 0.0F).color(var7).texture(var5, var6);
+        buffer.vertex(matrix, f, f1, 0.0F).color(var7).texture(var5, var6);
     }
 
-    private float priv_ijx(double var1, double var3, float var5, float var6, float var7, int var8, double var9) {
-        double d0 = (double)var5 + (double)var6 * Math.cos(var3) + Math.sin(var1 * (double)var8 + var9 * 3.0) * 0.03 * (double)var7;
+    private float waterX(double var1, double var3, float width, float var6, float waterNoise, int var8, double var9) {
+        double d0 = (double)width + (double)var6 * Math.cos(var3) + Math.sin(var1 * (double)var8 + var9 * 3.0) * 0.03 * (double)waterNoise;
         return (float)(Math.cos(var1) * d0);
     }
 
-    private float priv_ujx(double var1, double var3, float var5, float var6, float var7, int var8, double var9) {
-        double d0 = (double)var5 + (double)var6 * Math.cos(var3) + Math.sin(var1 * (double)var8 + var9 * 3.0) * 0.03 * (double)var7;
+    private float waterZ(double var1, double var3, float width, float var6, float waterNoise, int var8, double var9) {
+        double d0 = (double)width + (double)var6 * Math.cos(var3) + Math.sin(var1 * (double)var8 + var9 * 3.0) * 0.03 * (double)waterNoise;
         return (float)(Math.sin(var1) * d0);
     }
 
-    private void priv_zjx(MatrixStack var1, LivingEntity var2, Vec3d var3, Vec3d var4, int var5, float var6) {
-        var1.translate(
-            var3.x - var4.x, var3.y - var4.y + (double)(var2.getHeight() / 2.0F), var3.z - var4.z
+    private void translateToTarget(MatrixStack matrixStack, LivingEntity target, Vec3d lerpedPos, Vec3d cameraPos, int var5, float var6) {
+        matrixStack.translate(
+            lerpedPos.x - cameraPos.x, lerpedPos.y - cameraPos.y + (double)(target.getHeight() / 2.0F), lerpedPos.z - cameraPos.z
         );
-        var1.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-mc.gameRenderer.getCamera().getYaw()));
-        var1.multiply(RotationAxis.POSITIVE_X.rotationDegrees(mc.gameRenderer.getCamera().getPitch()));
-        var1.translate(0.0F, 0.0F, -var2.getWidth());
-        var1.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(var6 + 180.0F * (float)var5));
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-mc.gameRenderer.getCamera().getYaw()));
+        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(mc.gameRenderer.getCamera().getPitch()));
+        matrixStack.translate(0.0F, 0.0F, -target.getWidth());
+        matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(var6 + 180.0F * (float)var5));
     }
 
-    private void priv_kjx(
-        VertexConsumer var1, Matrix4f var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, float var10, int var11
+    private void putChainVertex(
+        VertexConsumer buffer, Matrix4f positionMatrix, float deltaX, float var4, float deltaZ, float var6, float var7, float var8, float var9, float var10, int var11
     ) {
         float f = var7 * (float) (Math.PI * 2);
-        this.quaternionf.transform(MathHelper.cos((double)f) * var6, var8, MathHelper.sin((double)f) * var6, this.vector3f);
-        float f1 = var3 + this.vector3f.x;
-        float f2 = var4 + this.vector3f.y;
-        float f3 = var5 + this.vector3f.z;
-        var1.vertex(var2, f1, f2, f3).color(var11).texture(var9, var10);
+        this.quaternionf3.transform(MathHelper.cos((double)f) * var6, var8, MathHelper.sin((double)f) * var6, this.vector3f6);
+        float f1 = deltaX + this.vector3f6.x;
+        float f2 = var4 + this.vector3f6.y;
+        float f3 = deltaZ + this.vector3f6.z;
+        buffer.vertex(positionMatrix, f1, f2, f3).color(var11).texture(var9, var10);
     }
 
-    private void priv_mjw(RenderEvent var1, Immediate var2, LivingEntity var3, float var4) {
+    private void renderSwords(RenderEvent renderEvent, Immediate consumers, LivingEntity target, float factor) {
         Camera camera = mc.gameRenderer.getCamera();
-        Vec3d vec3dx = camera.getCameraPos();
-        Vec3d vec3d1 = var3.getLerpedPos(var1.getTickDelta());
-        double d0 = vec3d1.y + (double)var3.getHeight() * 0.45;
-        double d1 = ((double)var3.getWidth() + 0.35) * (double)this.swordRadius.getValue().floatValue();
-        long i = System.currentTimeMillis();
-        if (this.longValue4 == 0L) {
-            this.longValue4 = i;
+        Vec3d cameraPos = camera.getCameraPos();
+        Vec3d lerpedPos = target.getLerpedPos(renderEvent.getTickDelta());
+        double y = lerpedPos.y + (double)target.getHeight() * 0.45;
+        double d1 = ((double)target.getWidth() + 0.35) * (double)this.swordRadius.getValue().floatValue();
+        long lastTime = System.currentTimeMillis();
+        if (this.lastTime51 == 0L) {
+            this.lastTime51 = lastTime;
         }
 
-        float f = (float)(i - this.longValue4) / 1000.0F;
-        this.longValue4 = i;
+        float f = (float)(lastTime - this.lastTime51) / 1000.0F;
+        this.lastTime51 = lastTime;
         if (f > 0.1F) {
             f = 0.1F;
         }
 
         float f1 = Math.min(2.0F, Math.max(0.2F, f * 60.0F));
-        long j = Math.max(200L, this.swordSpeed.getValue().longValue());
-        if (this.livingEntity2 != var3) {
-            this.livingEntity2 = var3;
-            this.intValue = var3.hurtTime;
-            double d2 = (double)(i % j) / (double)j * (float) (Math.PI * 2);
+        long swordSpeed = Math.max(200L, this.swordSpeed.getValue().longValue());
+        if (this.target7 != target) {
+            this.target7 = target;
+            this.hurtTime2 = target.hurtTime;
+            double d2 = (double)(lastTime % swordSpeed) / (double)swordSpeed * (float) (Math.PI * 2);
 
             for (int k = 0; k < 8; k++) {
-                TargetEsp.Inner_mn targetesp$inner_mn = this.innerMns[k];
+                TargetEsp.Inner_mn innerMn = this.innerMns[k];
                 double d3 = d2 + (double)((float)k * (float) (Math.PI / 4));
-                targetesp$inner_mn.x = vec3d1.x + Math.cos(d3) * d1;
-                targetesp$inner_mn.y = d0;
-                targetesp$inner_mn.z = vec3d1.z + Math.sin(d3) * d1;
-                targetesp$inner_mn.vx = targetesp$inner_mn.vy = targetesp$inner_mn.vz = 0.0;
-                targetesp$inner_mn.roll = 0.0F;
-                targetesp$inner_mn.pitch = 0.0F;
-                targetesp$inner_mn.initialized = true;
+                innerMn.x = lerpedPos.x + Math.cos(d3) * d1;
+                innerMn.y = y;
+                innerMn.z = lerpedPos.z + Math.sin(d3) * d1;
+                innerMn.vx = innerMn.vy = innerMn.vz = 0.0;
+                innerMn.roll = 0.0F;
+                innerMn.pitch = 0.0F;
+                innerMn.initialized = true;
             }
         }
 
-        double d14 = (double)(i % j) / (double)j * (float) (Math.PI * 2);
-        int i1 = var3.hurtTime;
-        boolean flag1 = i1 > this.intValue && i1 >= 9;
-        this.intValue = i1;
-        float f6 = (float)Math.sin((double)this.priv_ijv(var3) * (Math.PI / 10));
-        float f2 = this.swordBobbing.getValue();
-        boolean flagx = this.swordPhysics.getValue();
+        double d14 = (double)(lastTime % swordSpeed) / (double)swordSpeed * (float) (Math.PI * 2);
+        int hurtTime = target.hurtTime;
+        boolean flag1 = hurtTime > this.hurtTime2 && hurtTime >= 9;
+        this.hurtTime2 = hurtTime;
+        float sin = (float)Math.sin((double)this.hurtTime(target) * (Math.PI / 10));
+        float swordBobbing = this.swordBobbing.getValue();
+        boolean swordPhysics = this.swordPhysics.getValue();
 
         for (int l = 0; l < 8; l++) {
-            TargetEsp.Inner_mn targetesp$inner_mn1 = this.innerMns[l];
+            TargetEsp.Inner_mn innerMn = this.innerMns[l];
             double d4 = d14 + (double)((float)l * (float) (Math.PI / 4));
-            double d5 = Math.sin((double)i * 0.0035 + (double)l * (Math.PI / 4)) * (double)f2;
-            double d6 = vec3d1.x + Math.cos(d4) * d1;
-            double d7 = d0 + d5;
-            double d8 = vec3d1.z + Math.sin(d4) * d1;
+            double d5 = Math.sin((double)lastTime * 0.0035 + (double)l * (Math.PI / 4)) * (double)swordBobbing;
+            double x = lerpedPos.x + Math.cos(d4) * d1;
+            double y2 = y + d5;
+            double z = lerpedPos.z + Math.sin(d4) * d1;
             if (flag1) {
-                double d9 = targetesp$inner_mn1.x - vec3d1.x;
-                double d10 = targetesp$inner_mn1.z - vec3d1.z;
-                double d11 = Math.hypot(d9, d10);
-                if (d11 > 0.001) {
+                double deltaX = innerMn.x - lerpedPos.x;
+                double deltaZ = innerMn.z - lerpedPos.z;
+                double length = Math.hypot(deltaX, deltaZ);
+                if (length > 0.001) {
                     double d13 = 0.16 + Math.random() * 0.06;
-                    targetesp$inner_mn1.vx += d9 / d11 * d13;
-                    targetesp$inner_mn1.vz += d10 / d11 * d13;
-                    targetesp$inner_mn1.vy += 0.07;
+                    innerMn.vx += deltaX / length * d13;
+                    innerMn.vz += deltaZ / length * d13;
+                    innerMn.vy += 0.07;
                 }
 
-                targetesp$inner_mn1.roll = targetesp$inner_mn1.roll + (float)((Math.random() - 0.5) * 28.0);
+                innerMn.roll = innerMn.roll + (float)((Math.random() - 0.5) * 28.0);
             }
 
-            if (flagx) {
+            if (swordPhysics) {
                 double d15 = 0.22 * (double)f1;
                 double d16 = Math.pow(0.78, (double)f1);
-                targetesp$inner_mn1.vx = (targetesp$inner_mn1.vx + (d6 - targetesp$inner_mn1.x) * d15) * d16;
-                targetesp$inner_mn1.vy = (targetesp$inner_mn1.vy + (d7 - targetesp$inner_mn1.y) * d15) * d16;
-                targetesp$inner_mn1.vz = (targetesp$inner_mn1.vz + (d8 - targetesp$inner_mn1.z) * d15) * d16;
-                targetesp$inner_mn1.x = targetesp$inner_mn1.x + targetesp$inner_mn1.vx * (double)f1;
-                targetesp$inner_mn1.y = targetesp$inner_mn1.y + targetesp$inner_mn1.vy * (double)f1;
-                targetesp$inner_mn1.z = targetesp$inner_mn1.z + targetesp$inner_mn1.vz * (double)f1;
-                float f8 = (float)Math.toRadians((double)camera.getYaw());
-                double d12 = -targetesp$inner_mn1.vx * Math.cos((double)f8) - targetesp$inner_mn1.vz * Math.sin((double)f8);
-                float f4 = (float)MathHelper.clamp(d12 * 130.0, -42.0, 42.0);
-                float f5 = (float)MathHelper.clamp(-targetesp$inner_mn1.vy * 85.0, -32.0, 32.0);
-                targetesp$inner_mn1.roll = MathHelper.lerp(0.25F * f1, targetesp$inner_mn1.roll, f4);
-                targetesp$inner_mn1.pitch = MathHelper.lerp(0.25F * f1, targetesp$inner_mn1.pitch, f5);
+                innerMn.vx = (innerMn.vx + (x - innerMn.x) * d15) * d16;
+                innerMn.vy = (innerMn.vy + (y2 - innerMn.y) * d15) * d16;
+                innerMn.vz = (innerMn.vz + (z - innerMn.z) * d15) * d16;
+                innerMn.x = innerMn.x + innerMn.vx * (double)f1;
+                innerMn.y = innerMn.y + innerMn.vy * (double)f1;
+                innerMn.z = innerMn.z + innerMn.vz * (double)f1;
+                float yaw = (float)Math.toRadians((double)camera.getYaw());
+                double d12 = -innerMn.vx * Math.cos((double)yaw) - innerMn.vz * Math.sin((double)yaw);
+                float clamped = (float)MathHelper.clamp(d12 * 130.0, -42.0, 42.0);
+                float clamped2 = (float)MathHelper.clamp(-innerMn.vy * 85.0, -32.0, 32.0);
+                innerMn.roll = MathHelper.lerp(0.25F * f1, innerMn.roll, clamped);
+                innerMn.pitch = MathHelper.lerp(0.25F * f1, innerMn.pitch, clamped2);
             } else {
-                targetesp$inner_mn1.x = d6;
-                targetesp$inner_mn1.y = d7;
-                targetesp$inner_mn1.z = d8;
-                targetesp$inner_mn1.vx = targetesp$inner_mn1.vy = targetesp$inner_mn1.vz = 0.0;
-                targetesp$inner_mn1.roll = 0.0F;
-                targetesp$inner_mn1.pitch = 0.0F;
+                innerMn.x = x;
+                innerMn.y = y2;
+                innerMn.z = z;
+                innerMn.vx = innerMn.vy = innerMn.vz = 0.0;
+                innerMn.roll = 0.0F;
+                innerMn.pitch = 0.0F;
             }
         }
 
-        MatrixStack matrixstack = var1.getMatrixStack();
-        int j1 = this.priv_ejv(255);
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
+        int to = this.hitColorWithAlpha(255);
         float f7 = 0.2F * this.swordSize.getValue();
         float f3 = 0.4F * this.swordSize.getValue();
-        int k1 = ColorUtil.overCol(ColorUtil.multAlpha(this.priv_rjv(), var4), j1, f6);
+        int color = ColorUtil.overCol(ColorUtil.multAlpha(this.primaryColor(), factor), to, sin);
         if (this.swordGlow.getValue()) {
-            VertexConsumer vertexconsumer = var2.getBuffer(FUNCTION_2.apply(IDENTIFIER_8));
-            int l1 = ColorUtil.replAlpha(k1, (int)(115.0F * var4 * (1.0F + f6 * 0.65F)));
+            VertexConsumer buffer = consumers.getBuffer(FUNCTION_4.apply(SWORD_GLOW));
+            int l1 = ColorUtil.replAlpha(color, (int)(115.0F * factor * (1.0F + sin * 0.65F)));
 
-            for (TargetEsp.Inner_mn targetesp$inner_mn2 : this.innerMns) {
-                this.priv_njw(vertexconsumer, matrixstack, camera, vec3dx, targetesp$inner_mn2, f7 * 1.35F, f3 * 1.35F, l1);
+            for (TargetEsp.Inner_mn innerMn : this.innerMns) {
+                this.drawParticle(buffer, matrixStack, camera, cameraPos, innerMn, f7 * 1.35F, f3 * 1.35F, l1);
             }
 
-            var2.draw(FUNCTION_2.apply(IDENTIFIER_8));
+            consumers.draw(FUNCTION_4.apply(SWORD_GLOW));
         }
 
-        VertexConsumer vertexconsumer1 = var2.getBuffer(FUNCTION.apply(IDENTIFIER_7));
-        int i2 = ColorUtil.replAlpha(k1, (int)(255.0F * var4));
+        VertexConsumer buffer = consumers.getBuffer(FUNCTION_3.apply(SWORD));
+        int i2 = ColorUtil.replAlpha(color, (int)(255.0F * factor));
 
-        for (TargetEsp.Inner_mn targetesp$inner_mn3 : this.innerMns) {
-            this.priv_njw(vertexconsumer1, matrixstack, camera, vec3dx, targetesp$inner_mn3, f7, f3, i2);
+        for (TargetEsp.Inner_mn innerMn : this.innerMns) {
+            this.drawParticle(buffer, matrixStack, camera, cameraPos, innerMn, f7, f3, i2);
         }
 
-        var2.draw(FUNCTION.apply(IDENTIFIER_7));
+        consumers.draw(FUNCTION_3.apply(SWORD));
     }
 
-    private void priv_mjv(RenderEvent var1, Immediate var2, float var3, float var4, Vec3d var5) {
+    private void renderType(RenderEvent renderEvent, Immediate consumers, float factor, float var4, Vec3d cameraPos) {
         if (this.isClassicMode()) {
-            this.priv_cjx(var1, var2, var4, var5);
-        } else if (var3 > 0.001F && this.target != null) {
-            Vec3d vec3dx = this.target.getLerpedPos(var1.getTickDelta());
-            double d0 = vec3dx.x - var5.x;
-            double d1 = vec3dx.y - var5.y + (double)this.target.getHeight() / 2.0;
-            double d2 = vec3dx.z - var5.z;
-            MatrixStack matrixstack = var1.getMatrixStack();
-            matrixstack.push();
-            matrixstack.translate(d0, d1, d2);
-            matrixstack.scale(var4, var4, var4);
-            matrixstack.translate(-d0, -d1, -d2);
-            String s = this.type.getValue();
-            switch (s) {
+            this.renderClassic(renderEvent, consumers, var4, cameraPos);
+        } else if (factor > 0.001F && this.target != null) {
+            Vec3d lerpedPos = this.target.getLerpedPos(renderEvent.getTickDelta());
+            double deltaX = lerpedPos.x - cameraPos.x;
+            double d1 = lerpedPos.y - cameraPos.y + (double)this.target.getHeight() / 2.0;
+            double deltaZ = lerpedPos.z - cameraPos.z;
+            MatrixStack matrixStack = renderEvent.getMatrixStack();
+            matrixStack.push();
+            matrixStack.translate(deltaX, d1, deltaZ);
+            matrixStack.scale(var4, var4, var4);
+            matrixStack.translate(-deltaX, -d1, -deltaZ);
+            String type = this.type.getValue();
+            switch (type) {
                 case "Ghosts":
-                    this.priv_njv(var1, var2, var3);
+                    this.renderGhostType(renderEvent, consumers, factor);
                     break;
                 case "Emblem":
-                    this.priv_djw(var1, var2, var3);
+                    this.renderEmblem(renderEvent, consumers, factor);
                     break;
                 case "Halo":
-                    this.priv_qjw(var1, var2, var3);
+                    this.renderHalo(renderEvent, consumers, factor);
                     break;
                 case "Cubes":
-                    this.priv_rjw(var1, var2, var3);
+                    this.renderCubes(renderEvent, consumers, factor);
                     break;
                 case "Swords":
-                    this.priv_mjw(var1, var2, this.target, var3);
+                    this.renderSwords(renderEvent, consumers, this.target, factor);
                     break;
                 case "Pentagram":
-                    this.priv_aajw(var1, var2, this.target, var3);
+                    this.renderPentagram(renderEvent, consumers, this.target, factor);
                     break;
                 case "Lightning":
-                    this.priv_sjw(var1, this.target, var3);
+                    this.renderLightning(renderEvent, this.target, factor);
                     break;
                 case "Missiles":
                     this.warheadsRenderer
                         .render(
-                            matrixstack,
-                            var2,
+                            matrixStack,
+                            consumers,
                             this.target,
                             this.warheadCount.getValue(),
                             this.warheadDistance.getValue(),
@@ -1902,34 +1902,34 @@ public class TargetEsp extends Module {
                             this.warheadSpeed.getValue(),
                             this.warheadShards.getValue(),
                             this.warheadTint.getValue(),
-                            this.priv_rjv(),
-                            this.priv_sjv(180),
-                            var3,
-                            var1.getTickDelta()
+                            this.primaryColor(),
+                            this.resolveColor(180),
+                            factor,
+                            renderEvent.getTickDelta()
                         );
                     break;
                 case "Orbit Ring":
                     this.orbitRingRenderer
                         .renderOrbitRing(
-                            matrixstack,
-                            var2,
+                            matrixStack,
+                            consumers,
                             this.target,
                             this.donutRadius.getValue(),
                             this.donutSpeed.getValue(),
                             this.donutThickness.getValue(),
                             this.donutTilt.getValue(),
-                            this.priv_rjv(),
-                            this.priv_sjv(180),
-                            var3,
-                            var1.getTickDelta(),
+                            this.primaryColor(),
+                            this.resolveColor(180),
+                            factor,
+                            renderEvent.getTickDelta(),
                             this.glowThroughWalls.getValue()
                         );
                     break;
                 case "Ghost Ring":
                     this.ghostsRenderer
                         .render(
-                            matrixstack,
-                            var2,
+                            matrixStack,
+                            consumers,
                             this.target,
                             true,
                             GhostsRenderer.Mode_sn.LOOP,
@@ -1939,171 +1939,171 @@ public class TargetEsp extends Module {
                             1.0F,
                             this.ghostRingThickness.getValue(),
                             this.ghostRingGlow.getValue(),
-                            this.priv_bbjv(0),
-                            this.priv_bbjv(180),
-                            var3,
-                            var1.getTickDelta(),
+                            this.lightningColor(0),
+                            this.lightningColor(180),
+                            factor,
+                            renderEvent.getTickDelta(),
                             this.glowThroughWalls.getValue()
                         );
                     break;
                 case "Crystals":
                     this.glowTargetRenderer
                         .render(
-                            matrixstack,
-                            var2,
+                            matrixStack,
+                            consumers,
                             this.target,
                             Math.round(this.crystalCount.getValue()),
                             this.crystalSize.getValue(),
                             this.crystalSpeed.getValue(),
                             this.crystalSpread.getValue(),
                             this.crystalThroughWalls.getValue(),
-                            this.priv_rjv(),
-                            this.priv_sjv(180),
-                            var3,
-                            var1.getTickDelta()
+                            this.primaryColor(),
+                            this.resolveColor(180),
+                            factor,
+                            renderEvent.getTickDelta()
                         );
                     break;
                 case "Spotlight":
-                    this.priv_pjw(var1, var2, this.target, var3);
+                    this.renderSpotlight(renderEvent, consumers, this.target, factor);
             }
 
-            matrixstack.pop();
+            matrixStack.pop();
         }
     }
 
-    private void priv_sjw(RenderEvent var1, LivingEntity var2, float var3) {
-        long i = System.nanoTime();
-        float f = this.longValue5 == 0L ? 0.016666668F : Math.min((float)(i - this.longValue5) / 1.0E9F, 0.05F);
-        this.longValue5 = i;
-        this.floatValue6 += f;
-        this.innerNj.setForward(this.priv_ejw(var2));
+    private void renderLightning(RenderEvent renderEvent, LivingEntity target, float alpha) {
+        long now = System.nanoTime();
+        float f = this.lastTime52 == 0L ? 0.016666668F : Math.min((float)(now - this.lastTime52) / 1.0E9F, 0.05F);
+        this.lastTime52 = now;
+        this.floatValue45 += f;
+        this.innerNj.setForward(this.isTargetVisible(target));
         float f1 = this.lightningThroughWalls.getValue() ? this.innerNj.get() : 0.0F;
-        float f2 = this.priv_ijv(var2);
-        float f3 = (float)Math.sin((double)(f2 * (float) (Math.PI / 10)));
-        this.priv_xjw(var1, var2, var3, f3, 1.0F, false);
+        float f2 = this.hurtTime(target);
+        float sin = (float)Math.sin((double)(f2 * (float) (Math.PI / 10)));
+        this.drawLightningPass(renderEvent, target, alpha, sin, 1.0F, false);
         if (f1 > 0.01F) {
-            this.priv_xjw(var1, var2, var3, f3, f1, true);
+            this.drawLightningPass(renderEvent, target, alpha, sin, f1, true);
         }
     }
 
-    private void priv_djw(RenderEvent var1, Immediate var2, float var3) {
-        float f = this.priv_ijv(this.target);
-        float f1 = (float)Math.sin((double)f * (Math.PI / 10));
+    private void renderEmblem(RenderEvent renderEvent, Immediate consumers, float factor) {
+        float f = this.hurtTime(this.target);
+        float sin = (float)Math.sin((double)f * (Math.PI / 10));
         this.easedAnimation.update();
-        if ((double)f1 != this.easedAnimation.getToValue()) {
-            this.easedAnimation.run((double)f1, 0.09F, Easings.SINE_OUT);
+        if ((double)sin != this.easedAnimation.getToValue()) {
+            this.easedAnimation.run((double)sin, 0.09F, Easings.SINE_OUT);
         }
 
-        float f2 = this.easedAnimation.get();
-        int i = this.priv_ejv((int)(255.0F * var3));
-        int j = ColorUtil.overCol(ColorUtil.multAlpha(this.priv_sjv(0), var3), i, f2);
-        int k = ColorUtil.overCol(ColorUtil.multAlpha(this.priv_sjv(90), var3), i, f2);
-        int l = ColorUtil.overCol(ColorUtil.multAlpha(this.priv_sjv(180), var3), i, f2);
-        int i1 = ColorUtil.overCol(ColorUtil.multAlpha(this.priv_sjv(360), var3), i, f2);
-        MatrixStack matrixstack = var1.getMatrixStack();
-        String s = this.typeImages.getValue();
+        float progress = this.easedAnimation.get();
+        int to = this.hitColorWithAlpha((int)(255.0F * factor));
+        int color = ColorUtil.overCol(ColorUtil.multAlpha(this.resolveColor(0), factor), to, progress);
+        int color2 = ColorUtil.overCol(ColorUtil.multAlpha(this.resolveColor(90), factor), to, progress);
+        int color3 = ColorUtil.overCol(ColorUtil.multAlpha(this.resolveColor(180), factor), to, progress);
+        int color4 = ColorUtil.overCol(ColorUtil.multAlpha(this.resolveColor(360), factor), to, progress);
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
+        String typeImages = this.typeImages.getValue();
 
-        Identifier identifier = switch (s) {
-            case "Brackets" -> IDENTIFIER_4;
-            case "Rings" -> IDENTIFIER_5;
-            case "Corners" -> IDENTIFIER_6;
-            case "Ring Arrows" -> IDENTIFIER_19;
-            case "Frame" -> IDENTIFIER_20;
-            case "Chevron Ring" -> IDENTIFIER_21;
-            case "Star" -> IDENTIFIER_22;
-            case "Flag" -> IDENTIFIER_23;
-            default -> IDENTIFIER_3;
+        Identifier id = switch (typeImages) {
+            case "Brackets" -> MARKER;
+            case "Rings" -> TARGETS;
+            case "Corners" -> TARGET1;
+            case "Ring Arrows" -> TARGETESP1;
+            case "Frame" -> TARGETESP2;
+            case "Chevron Ring" -> TARGETESP3;
+            case "Star" -> DAVIDSTAR;
+            case "Flag" -> ISRAEL;
+            default -> TARGET;
         };
-        VertexConsumer vertexconsumer = var2.getBuffer(ROMB_ESP.apply(identifier));
-        Vec3d vec3d1 = this.target.getLerpedPos(var1.getTickDelta());
-        double d0 = vec3d1.x;
-        double d1 = vec3d1.y;
-        double d2 = vec3d1.z;
-        Vec3d vec3dx = mc.gameRenderer.getCamera().getCameraPos();
-        matrixstack.push();
-        matrixstack.translate(d0 - vec3dx.x, d1 - vec3dx.y + (double)(this.target.getHeight() / 1.75F), d2 - vec3dx.z);
-        matrixstack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-mc.gameRenderer.getCamera().getYaw()));
-        matrixstack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(mc.gameRenderer.getCamera().getPitch()));
+        VertexConsumer buffer = consumers.getBuffer(ROMB_ESP.apply(id));
+        Vec3d lerpedPos = this.target.getLerpedPos(renderEvent.getTickDelta());
+        double x = lerpedPos.x;
+        double y = lerpedPos.y;
+        double z = lerpedPos.z;
+        Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+        matrixStack.push();
+        matrixStack.translate(x - cameraPos.x, y - cameraPos.y + (double)(this.target.getHeight() / 1.75F), z - cameraPos.z);
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-mc.gameRenderer.getCamera().getYaw()));
+        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(mc.gameRenderer.getCamera().getPitch()));
         if (this.emblemMotion.is("Spin")) {
-            float f3 = (float)((double)(Util.getMeasuringTimeMs() - this.longValue7) / this.speed_2.getValue().doubleValue() * 180.0 % 360.0);
-            matrixstack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f3));
+            float f3 = (float)((double)(Util.getMeasuringTimeMs() - this.lastTime54) / this.speed_2.getValue().doubleValue() * 180.0 % 360.0);
+            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f3));
         }
 
-        float f4 = this.size_2.getValue() * (0.92F + 0.08F * var3 + 0.12F * f2);
-        matrixstack.scale(f4, f4, 1.0F);
-        Matrix4f matrix4fx = matrixstack.peek().getPositionMatrix();
-        priv_pjx(vertexconsumer, matrix4fx, j, k, l, i1, (int)(255.0F * var3));
-        matrixstack.pop();
+        float f4 = this.size_2.getValue() * (0.92F + 0.08F * factor + 0.12F * progress);
+        matrixStack.scale(f4, f4, 1.0F);
+        Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+        drawColoredQuad(buffer, positionMatrix, color, color2, color3, color4, (int)(255.0F * factor));
+        matrixStack.pop();
     }
 
-    private void priv_tjw(RenderEvent var1, Immediate var2, float var3) {
-        int i = this.fireflyCount.getValue().intValue();
-        if (i > 0) {
-            double d0 = (double)(System.currentTimeMillis() - LONG_VALUE) / 1000.0 * (double)this.fireflySpeed.getValue().floatValue();
-            Vec3d vec3dx = this.target.getLerpedPos(var1.getTickDelta());
-            Vec3d vec3d1 = mc.gameRenderer.getCamera().getCameraPos();
-            float f = this.target.getHeight();
-            double d1 = vec3dx.y + (double)f * 0.5;
+    private void renderFireflies(RenderEvent renderEvent, Immediate consumers, float factor) {
+        int fireflyCount = this.fireflyCount.getValue().intValue();
+        if (fireflyCount > 0) {
+            double d0 = (double)(System.currentTimeMillis() - LAST_TIME_3) / 1000.0 * (double)this.fireflySpeed.getValue().floatValue();
+            Vec3d lerpedPos = this.target.getLerpedPos(renderEvent.getTickDelta());
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            float height = this.target.getHeight();
+            double d1 = lerpedPos.y + (double)height * 0.5;
             double d2 = (double)this.fireflyRadius.getValue().floatValue() + (double)this.target.getWidth() * 0.5;
-            float f1 = this.fireflySize.getValue();
-            int j = this.fireflyTrail.getValue().intValue();
-            long k = System.currentTimeMillis();
+            float fireflySize = this.fireflySize.getValue();
+            int fireflyTrail = this.fireflyTrail.getValue().intValue();
+            long now = System.currentTimeMillis();
             Camera camera = mc.gameRenderer.getCamera();
-            Quaternionf quaternionfx = RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw());
-            Quaternionf quaternionf1 = RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch());
-            VertexConsumer vertexconsumer = var2.getBuffer(ROMB_ESP.apply(IDENTIFIER_2));
-            MatrixStack matrixstack = var1.getMatrixStack();
-            float f2 = (float)Math.sin((double)this.priv_ijv(this.target) * (Math.PI / 10));
-            int l = this.priv_ejv((int)(255.0F * var3));
+            Quaternionf quaternionf = RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw());
+            Quaternionf quaternionf2 = RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch());
+            VertexConsumer buffer = consumers.getBuffer(ROMB_ESP.apply(PARTICLES2));
+            MatrixStack matrixStack = renderEvent.getMatrixStack();
+            float sin = (float)Math.sin((double)this.hurtTime(this.target) * (Math.PI / 10));
+            int to = this.hitColorWithAlpha((int)(255.0F * factor));
 
-            for (int i1 = 0; i1 < i; i1++) {
-                TargetEsp.Inner_jo targetesp$inner_jo = this.innerJos[i1];
-                double d3 = d0 * targetesp$inner_jo.speedMultiplier + targetesp$inner_jo.phase;
-                double d4 = d2 * (0.7 + 0.3 * Math.sin(d3 * 0.55 + targetesp$inner_jo.radiusPhase));
-                double d5 = vec3dx.x + Math.cos(d3) * d4;
-                double d6 = vec3dx.z + Math.sin(d3) * d4;
-                double d7 = d1 + Math.sin(d3 * 0.8 + targetesp$inner_jo.heightPhase) * (double)f * 0.45 + Math.cos(d3) * d4 * targetesp$inner_jo.tilt;
-                this.priv_cjw(targetesp$inner_jo, d5, d7, d6, k, j);
-                float f3 = 0.7F + 0.3F * (float)Math.sin(d0 * 5.0 + targetesp$inner_jo.phase * 4.0);
-                int j1 = this.priv_sjv(i1 * 360 / i);
-                int k1 = ColorUtil.overCol(ColorUtil.multAlpha(j1, var3), l, f2);
-                if (j > 1 && targetesp$inner_jo.trailCount > 1) {
-                    for (int l1 = 0; l1 < targetesp$inner_jo.trailCount; l1++) {
-                        float f4 = (float)(l1 + 1) / (float)targetesp$inner_jo.trailCount;
-                        int i2 = ColorUtil.replAlpha(k1, (int)(140.0F * f4 * f4 * var3));
-                        this.priv_jjw(
-                            matrixstack,
-                            vertexconsumer,
-                            quaternionfx,
-                            quaternionf1,
-                            targetesp$inner_jo.trailX[l1] - vec3d1.x,
-                            targetesp$inner_jo.trailY[l1] - vec3d1.y,
-                            targetesp$inner_jo.trailZ[l1] - vec3d1.z,
-                            f1 * 1.6F * (0.35F + 0.65F * f4),
-                            i2
+            for (int i1 = 0; i1 < fireflyCount; i1++) {
+                TargetEsp.Inner_jo innerJo = this.innerJos[i1];
+                double d3 = d0 * innerJo.speedMultiplier + innerJo.phase;
+                double d4 = d2 * (0.7 + 0.3 * Math.sin(d3 * 0.55 + innerJo.radiusPhase));
+                double d5 = lerpedPos.x + Math.cos(d3) * d4;
+                double d6 = lerpedPos.z + Math.sin(d3) * d4;
+                double d7 = d1 + Math.sin(d3 * 0.8 + innerJo.heightPhase) * (double)height * 0.45 + Math.cos(d3) * d4 * innerJo.tilt;
+                this.recordTrail(innerJo, d5, d7, d6, now, fireflyTrail);
+                float f3 = 0.7F + 0.3F * (float)Math.sin(d0 * 5.0 + innerJo.phase * 4.0);
+                int color = this.resolveColor(i1 * 360 / fireflyCount);
+                int color2 = ColorUtil.overCol(ColorUtil.multAlpha(color, factor), to, sin);
+                if (fireflyTrail > 1 && innerJo.trailCount > 1) {
+                    for (int l1 = 0; l1 < innerJo.trailCount; l1++) {
+                        float f4 = (float)(l1 + 1) / (float)innerJo.trailCount;
+                        int color3 = ColorUtil.replAlpha(color2, (int)(140.0F * f4 * f4 * factor));
+                        this.drawBillboard(
+                            matrixStack,
+                            buffer,
+                            quaternionf,
+                            quaternionf2,
+                            innerJo.trailX[l1] - cameraPos.x,
+                            innerJo.trailY[l1] - cameraPos.y,
+                            innerJo.trailZ[l1] - cameraPos.z,
+                            fireflySize * 1.6F * (0.35F + 0.65F * f4),
+                            color3
                         );
                     }
                 }
 
-                this.priv_jjw(
-                    matrixstack,
-                    vertexconsumer,
-                    quaternionfx,
-                    quaternionf1,
-                    d5 - vec3d1.x,
-                    d7 - vec3d1.y,
-                    d6 - vec3d1.z,
-                    f1 * 2.2F,
-                    ColorUtil.replAlpha(k1, (int)(255.0F * var3 * f3))
+                this.drawBillboard(
+                    matrixStack,
+                    buffer,
+                    quaternionf,
+                    quaternionf2,
+                    d5 - cameraPos.x,
+                    d7 - cameraPos.y,
+                    d6 - cameraPos.z,
+                    fireflySize * 2.2F,
+                    ColorUtil.replAlpha(color2, (int)(255.0F * factor * f3))
                 );
             }
         }
     }
 
     public boolean isClassicMode() {
-        String s = this.type.getValue();
+        String type = this.type.getValue();
 
-        return switch (s) {
+        return switch (type) {
             case "Chains", "Discs", "Water Ring", "Crossed Blades" -> true;
             default -> false;
         };
@@ -2114,12 +2114,12 @@ public class TargetEsp extends Module {
     }
 
     @Subscribe
-    public void onTridentHit(TridentHitEvent var1) {
+    public void onTridentHit(TridentHitEvent tridentHitEvent) {
         if (this.attachToProjectiles.getValue()) {
-            LivingEntity livingentity = var1.getTarget();
-            if (livingentity instanceof LivingEntity) {
-                this.livingEntity4 = livingentity;
-                this.longValue6 = System.currentTimeMillis();
+            LivingEntity target = tridentHitEvent.getTarget();
+            if (target instanceof LivingEntity) {
+                this.target9 = target;
+                this.lastTime53 = System.currentTimeMillis();
                 this.tridentEntity = null;
             }
         }
@@ -2133,161 +2133,161 @@ public class TargetEsp extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.bufferAllocator.clear();
-        this.priv_fjv();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.bufferAllocator42.clear();
+        this.resetTarget();
         this.livingEntity = null;
         this.tridentEntity = null;
-        this.livingEntity4 = null;
-        this.longValue6 = 0L;
+        this.target9 = null;
+        this.lastTime53 = 0L;
         this.innerNj.setForward(false);
-        this.longValue5 = 0L;
+        this.lastTime52 = 0L;
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (mc.world != null && mc.player != null) {
             this.alpha.update();
-            LivingEntity livingentity = this.priv_gjv();
-            if (livingentity != null && this.onlyOnAim.getValue() && !this.priv_wjw(livingentity)) {
-                livingentity = null;
+            LivingEntity target = this.findTarget();
+            if (target != null && this.onlyOnAim.getValue() && !this.isUnderCrosshair(target)) {
+                target = null;
             }
 
-            long i = Util.getMeasuringTimeMs();
-            float f = var1.getTickDelta();
-            Vec3d vec3dx = mc.gameRenderer.getCamera().getCameraPos();
-            List<String> list = this.type.pickedValues();
-            if (livingentity != null) {
-                if (livingentity != this.target) {
+            long now = Util.getMeasuringTimeMs();
+            float tickDelta = renderEvent.getTickDelta();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            List<String> pickedValues = this.type.pickedValues();
+            if (target != null) {
+                if (target != this.target) {
                     if (this.target != null
-                        && this.vec3d != null
+                        && this.vec3d6 != null
                         && this.alpha.get() > 0.01F
                         && !this.onlyOnAim.getValue()
-                        && (list.size() != 1 || !this.type.is("Crossed Blades"))) {
-                        this.vec3d2 = this.vec3d;
-                        this.floatValue4 = (this.target.getWidth() * 0.5F + 0.2F) * this.espSize.getValue();
-                        this.floatValue5 = this.alpha.get();
-                        this.longValue3 = i;
+                        && (pickedValues.size() != 1 || !this.type.is("Crossed Blades"))) {
+                        this.vec3d7 = this.vec3d6;
+                        this.floatValue44 = (this.target.getWidth() * 0.5F + 0.2F) * this.espSize.getValue();
+                        this.alpha2 = this.alpha.get();
+                        this.lastTime50 = now;
                     }
 
                     this.alpha.set((double)Math.min(this.alpha.get(), 0.45F));
-                    this.priv_pjv();
-                    this.target = livingentity;
+                    this.resetAnimations();
+                    this.target = target;
                 }
 
-                this.vec3d = this.target.getLerpedPos(f).add(0.0, (double)this.target.getHeight() * 0.5, 0.0);
+                this.vec3d6 = this.target.getLerpedPos(tickDelta).add(0.0, (double)this.target.getHeight() * 0.5, 0.0);
             }
 
-            this.flag = livingentity != null;
-            if (livingentity != null) {
-                this.livingEntity3 = livingentity;
+            this.forward2 = target != null;
+            if (target != null) {
+                this.target8 = target;
             }
 
-            int j = this.flag ? 1 : 0;
-            if (this.alpha.getToValue() != (double)j) {
-                this.alpha.run((double)j, 0.15F, Easings.SINE_OUT);
+            int target2 = this.forward2 ? 1 : 0;
+            if (this.alpha.getToValue() != (double)target2) {
+                this.alpha.run((double)target2, 0.15F, Easings.SINE_OUT);
             }
 
-            float f1 = this.alpha.get();
-            if (j == 0 && f1 <= 0.001F && this.target != null) {
+            float alpha = this.alpha.get();
+            if (target2 == 0 && alpha <= 0.001F && this.target != null) {
                 this.target = null;
-                this.vec3d = null;
-                this.priv_pjv();
+                this.vec3d6 = null;
+                this.resetAnimations();
                 this.warheadsRenderer.clear();
             }
 
-            GlowScene glowscene = null;
-            if (this.shaderGlow.getValue() && f1 > 0.001F && this.target != null) {
-                glowscene = GlowScene.getInstance();
-                glowscene.captureBefore();
+            GlowScene glowScene = null;
+            if (this.shaderGlow.getValue() && alpha > 0.001F && this.target != null) {
+                glowScene = GlowScene.getInstance();
+                glowScene.captureBefore();
             }
 
-            this.floatValue3 = f;
-            Immediate immediatex = this.immediate;
-            float f2 = this.priv_wjv(i, f) * this.espSize.getValue();
-            if (!list.contains("Ghosts") && !list.contains("Ghost Ring")) {
-                this.priv_ljv(var1.getMatrixStack(), immediatex, vec3dx, i);
+            this.tickDelta = tickDelta;
+            Immediate consumers = this.immediate4;
+            float f2 = this.distanceScale(now, tickDelta) * this.espSize.getValue();
+            if (!pickedValues.contains("Ghosts") && !pickedValues.contains("Ghost Ring")) {
+                this.renderFadingRing(renderEvent.getMatrixStack(), consumers, cameraPos, now);
             } else {
-                this.vec3d2 = null;
+                this.vec3d7 = null;
             }
 
             try {
-                for (String s : list) {
-                    if (list.size() > 1) {
-                        this.type.pretend(s);
+                for (String pickedValue : pickedValues) {
+                    if (pickedValues.size() > 1) {
+                        this.type.pretend(pickedValue);
                     }
 
-                    this.floatValue2 = this.priv_vjv(this.target);
-                    this.priv_mjv(var1, immediatex, f1, f2, vec3dx);
+                    this.progress2 = this.hurtPulse(this.target);
+                    this.renderType(renderEvent, consumers, alpha, f2, cameraPos);
                 }
             } finally {
-                this.floatValue2 = 0.0F;
+                this.progress2 = 0.0F;
                 this.type.pretend(null);
             }
 
-            immediatex.draw();
-            if (glowscene != null) {
-                glowscene.finish(this.priv_rjv(), this.glowRadius.getValue(), this.glowStrength.getValue(), 1.2F, 1.0F);
+            consumers.draw();
+            if (glowScene != null) {
+                glowScene.finish(this.primaryColor(), this.glowRadius.getValue(), this.glowStrength.getValue(), 1.2F, 1.0F);
             }
         }
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
+    public void onDisplay(DisplayEvent displayEvent) {
         if (this.type.is("Crossed Blades")) {
-            LivingEntity livingentity = this.livingEntity3;
-            if (livingentity != null && mc.world != null && mc.player != null) {
-                Vec3d vec3dx = livingentity.getLerpedPos(var1.getPartialTicks()).add(0.0, (double)livingentity.getHeight() / 2.0 + 0.2, 0.0);
-                boolean flagx = this.priv_gjx(livingentity);
-                this.innerNj6.setForward(this.flag);
+            LivingEntity target = this.target8;
+            if (target != null && mc.world != null && mc.player != null) {
+                Vec3d pos = target.getLerpedPos(displayEvent.getPartialTicks()).add(0.0, (double)target.getHeight() / 2.0 + 0.2, 0.0);
+                boolean flagx = this.recentlyBrokeShield(target);
+                this.innerNj6.setForward(this.forward2);
                 if (!this.innerNj6.finished(false)) {
-                    this.innerNj7.setForward(this.innerNj6.finished() && this.innerNj6.isForward() && this.flag);
+                    this.innerNj7.setForward(this.innerNj6.finished() && this.innerNj6.isForward() && this.forward2);
                     if (this.innerNj12.finished()) {
                         this.innerNj12.setForward(!this.innerNj12.isForward());
                     }
 
                     this.innerNj13.setForward(this.innerNj12.isForward());
-                    this.innerNj14.setForward(this.flag && livingentity.hurtTime >= 5);
-                    this.innerNj11.setForward(this.flag && flagx);
+                    this.innerNj14.setForward(this.forward2 && target.hurtTime >= 5);
+                    this.innerNj11.setForward(this.forward2 && flagx);
                     this.innerNj9.setForward(this.innerNj11.finished() && this.innerNj11.isForward());
                     this.innerNj10.setForward(this.innerNj9.finished() && this.innerNj9.isForward());
-                    this.innerNj8.setForward(this.innerNj10.finished() && this.innerNj10.isForward() || this.flag && !flagx);
-                    if (MathUtil.isInFrontOfCamera(vec3dx)) {
-                        Vec3d vec3d1 = MathUtil.worldSpaceToScreenSpace(vec3dx);
-                        if (vec3d1.z > 0.0 && vec3d1.z < 1.0 && Double.isFinite(vec3d1.x) && Double.isFinite(vec3d1.y)) {
-                            this.floatValue8 = (float)vec3d1.x;
-                            this.floatValue9 = (float)vec3d1.y;
-                            float f = this.innerNj6.get();
+                    this.innerNj8.setForward(this.innerNj10.finished() && this.innerNj10.isForward() || this.forward2 && !flagx);
+                    if (MathUtil.isInFrontOfCamera(pos)) {
+                        Vec3d vec = MathUtil.worldSpaceToScreenSpace(pos);
+                        if (vec.z > 0.0 && vec.z < 1.0 && Double.isFinite(vec.x) && Double.isFinite(vec.y)) {
+                            this.floatValue47 = (float)vec.x;
+                            this.floatValue48 = (float)vec.y;
+                            float alpha = this.innerNj6.get();
                             float f1 = this.innerNj7.get();
                             float f2 = this.innerNj14.get();
                             float f3 = this.innerNj11.get();
                             float f4 = this.innerNj10.get();
                             float f5 = this.innerNj12.get();
                             float f6 = this.innerNj8.get();
-                            float f7 = (float)Math.sin((double)this.priv_ijv(livingentity) * (Math.PI / 10));
-                            int i = ColorUtil.overCol(this.priv_zjv(0), this.hitColor.getValue(), f7);
-                            int j = ColorUtil.overCol(this.priv_zjv(180), this.hitColor.getValue(), f7);
-                            int k = ColorUtil.replAlpha(i, f);
-                            int l = ColorUtil.replAlpha(j, f);
+                            float sin = (float)Math.sin((double)this.hurtTime(target) * (Math.PI / 10));
+                            int color = ColorUtil.overCol(this.baseColor(0), this.hitColor.getValue(), sin);
+                            int color2 = ColorUtil.overCol(this.baseColor(180), this.hitColor.getValue(), sin);
+                            int k = ColorUtil.replAlpha(color, alpha);
+                            int l = ColorUtil.replAlpha(color2, alpha);
                             float f8 = 50.0F;
                             float f9 = -45.0F + 45.0F * f1 - 2.5F + 5.0F * f5 + 15.0F * f2 - 25.0F * f3;
                             float f10 = -f8 + f8 / 2.0F * f1 + 5.0F * f2 - 35.0F * f3 + 35.0F * f4;
-                            this.priv_fjx(IDENTIFIER_13, f10, f10, f8, f9, k);
+                            this.drawRotatedSprite(SWORD_2, f10, f10, f8, f9, k);
                             float f11 = 315.0F - 45.0F * f1 + 2.5F - 5.0F * f5 - 15.0F * f2 + 25.0F * f3;
                             float f12 = -f8 / 2.0F * f1 - 5.0F * f2 + 35.0F * f3 - 35.0F * f4;
-                            this.priv_fjx(IDENTIFIER_13, f12, f12, f8, f11, l);
+                            this.drawRotatedSprite(SWORD_2, f12, f12, f8, f11, l);
                             if (this.innerNj11.isForward()) {
-                                int i1 = ColorUtil.replAlpha(j, f * (1.0F - f6));
+                                int i1 = ColorUtil.replAlpha(color2, alpha * (1.0F - f6));
                                 float f13 = -f8 / 2.0F + f8 / 2.0F * f6;
-                                this.priv_fjx(IDENTIFIER_14, f13, -f8 / 2.0F, f8, 0.0F, i1);
+                                this.drawRotatedSprite(SHIELDRIGHT, f13, -f8 / 2.0F, f8, 0.0F, i1);
                                 float f14 = -f8 / 2.0F + f8 / 2.0F * f6;
-                                this.priv_fjx(IDENTIFIER_15, -f8 / 2.0F, f14, f8, 0.0F, i1);
+                                this.drawRotatedSprite(SHIELDDOWN, -f8 / 2.0F, f14, f8, 0.0F, i1);
                                 float f15 = -f8 / 2.0F - f8 / 2.0F * f6;
-                                this.priv_fjx(IDENTIFIER_16, f15, -f8 / 2.0F, f8, 0.0F, i1);
+                                this.drawRotatedSprite(SHIELDLEFT, f15, -f8 / 2.0F, f8, 0.0F, i1);
                             }
 
-                            int j1 = ColorUtil.replAlpha(i, f1 * f * 0.5F);
-                            this.priv_fjx(IDENTIFIER_9, -f8 * 1.5F, -f8 * 1.5F, f8 * 3.0F, 0.0F, j1);
+                            int j1 = ColorUtil.replAlpha(color, f1 * alpha * 0.5F);
+                            this.drawRotatedSprite(GLOW_6, -f8 * 1.5F, -f8 * 1.5F, f8 * 3.0F, 0.0F, j1);
                         }
                     }
                 }
@@ -2296,15 +2296,15 @@ public class TargetEsp extends Module {
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
-        if (var1.getTarget() instanceof LivingEntity livingentity) {
+    public void onAttack(AttackEvent attackEvent) {
+        if (attackEvent.getTarget() instanceof LivingEntity living) {
             if (this.trackAttacked.getValue()) {
-                this.livingEntity = livingentity;
-                this.longValue2 = System.currentTimeMillis();
+                this.livingEntity = living;
+                this.lastTime49 = System.currentTimeMillis();
             }
 
             if (this.type.is("Missiles")) {
-                this.warheadsRenderer.requestLaunch(livingentity);
+                this.warheadsRenderer.requestLaunch(living);
             }
         }
     }
@@ -2313,59 +2313,59 @@ public class TargetEsp extends Module {
     public void onDisable() {
         super.onDisable();
         GlowScene.getInstance().invalidate();
-        this.priv_fjv();
+        this.resetTarget();
         this.livingEntity = null;
         this.tridentEntity = null;
-        this.livingEntity4 = null;
+        this.target9 = null;
         this.innerNj.setForward(false);
-        this.longValue5 = 0L;
+        this.lastTime52 = 0L;
     }
 
-    private void priv_cjx(RenderEvent var1, Immediate var2, float var3, Vec3d var4) {
-        float f = this.classicSpeed.getValue();
-        this.floatValue7 = (float)((double)(System.currentTimeMillis() - LONG_VALUE) / 1000.0 * 80.0 * (double)(f / 10.0F));
-        LivingEntity livingentity = this.livingEntity3;
-        MatrixStack matrixstack = var1.getMatrixStack();
-        matrixstack.push();
-        if (livingentity != null) {
-            Vec3d vec3dx = livingentity.getLerpedPos(var1.getTickDelta());
-            double d0 = vec3dx.x - var4.x;
-            double d1 = vec3dx.y - var4.y + (double)livingentity.getHeight() / 2.0;
-            double d2 = vec3dx.z - var4.z;
-            matrixstack.translate(d0, d1, d2);
-            matrixstack.scale(var3, var3, var3);
-            matrixstack.translate(-d0, -d1, -d2);
+    private void renderClassic(RenderEvent renderEvent, Immediate consumers, float var3, Vec3d cameraPos) {
+        float classicSpeed = this.classicSpeed.getValue();
+        this.floatValue46 = (float)((double)(System.currentTimeMillis() - LAST_TIME_3) / 1000.0 * 80.0 * (double)(classicSpeed / 10.0F));
+        LivingEntity target = this.target8;
+        MatrixStack matrixStack = renderEvent.getMatrixStack();
+        matrixStack.push();
+        if (target != null) {
+            Vec3d lerpedPos = target.getLerpedPos(renderEvent.getTickDelta());
+            double deltaX = lerpedPos.x - cameraPos.x;
+            double d1 = lerpedPos.y - cameraPos.y + (double)target.getHeight() / 2.0;
+            double deltaZ = lerpedPos.z - cameraPos.z;
+            matrixStack.translate(deltaX, d1, deltaZ);
+            matrixStack.scale(var3, var3, var3);
+            matrixStack.translate(-deltaX, -d1, -deltaZ);
         }
 
-        String s = this.type.getValue();
-        switch (s) {
+        String type = this.type.getValue();
+        switch (type) {
             case "Chains":
-                this.priv_hjx(var1, var2);
+                this.renderChains(renderEvent, consumers);
                 break;
             case "Discs":
-                this.priv_rjx(var1, var2);
+                this.renderDiscs(renderEvent, consumers);
                 break;
             case "Water Ring":
-                this.priv_sjx(var1, var2);
+                this.renderWaterRing(renderEvent, consumers);
         }
 
-        matrixstack.pop();
+        matrixStack.pop();
     }
 
     static {
         for (int i = 0; i <= 360; i++) {
             double d0 = Math.toRadians((double)i);
-            FLOAT_VALUES[i] = (float)Math.cos(d0);
-            FLOAT_VALUES_2[i] = (float)Math.sin(d0);
+            FLOAT_VALUES_10[i] = (float)Math.cos(d0);
+            FLOAT_VALUES_11[i] = (float)Math.sin(d0);
         }
 
-        LONG_VALUE = System.currentTimeMillis();
+        LAST_TIME_3 = System.currentTimeMillis();
         DOUBLE_UNARY_OPERATOR = var0x -> 1.0 + 3.70158 * Math.pow(var0x - 1.0, 3.0) + 2.70158 * Math.pow(var0x - 1.0, 2.0);
         DOUBLE_UNARY_OPERATOR_2 = var0x -> 1.0 + 2.70158 * Math.pow(var0x - 1.0, 3.0) + 1.70158 * Math.pow(var0x - 1.0, 2.0);
         DOUBLE_UNARY_OPERATOR_3 = var0x -> -(Math.cos(Math.PI * var0x) - 1.0) / 2.0;
         DOUBLE_UNARY_OPERATOR_4 = var0x -> var0x < 0.5 ? 4.0 * var0x * var0x * var0x : 1.0 - Math.pow(-2.0 * var0x + 2.0, 3.0) / 2.0;
         VECTOR3F = new Vector3f(0.0F, 1.0F, 0.0F);
-        RENDER_PIPELINE = RenderPipelines.register(
+        RENDER_PIPELINE_29 = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
                 .withLocation(Identifier.of("client", "ring_esp_fill"))
                 .withVertexFormat(VertexFormats.POSITION_COLOR, DrawMode.QUADS)
@@ -2375,7 +2375,7 @@ public class TargetEsp extends Module {
                 .withBlend(BlendFunction.LIGHTNING)
                 .build()
         );
-        RENDER_PIPELINE_2 = RenderPipelines.register(
+        RENDER_PIPELINE_30 = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
                 .withLocation(Identifier.of("client", "ring_esp_line"))
                 .withVertexFormat(VertexFormats.POSITION_COLOR, DrawMode.DEBUG_LINES)
@@ -2385,8 +2385,8 @@ public class TargetEsp extends Module {
                 .withBlend(BlendFunction.LIGHTNING)
                 .build()
         );
-        RENDER_LAYER = RenderLayer.of("ring_esp_fill", RenderSetup.builder(RENDER_PIPELINE).expectedBufferSize(65536).build());
-        RENDER_LAYER_2 = RenderLayer.of("ring_esp_line", RenderSetup.builder(RENDER_PIPELINE_2).expectedBufferSize(16384).build());
+        RENDER_LAYER_25 = RenderLayer.of("ring_esp_fill", RenderSetup.builder(RENDER_PIPELINE_29).expectedBufferSize(65536).build());
+        RENDER_LAYER_26 = RenderLayer.of("ring_esp_line", RenderSetup.builder(RENDER_PIPELINE_30).expectedBufferSize(16384).build());
         ROMB_ESP_PIPELINE = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
                 .withLocation("pipeline/wtex")
@@ -2400,16 +2400,16 @@ public class TargetEsp extends Module {
                 .build()
         );
         ROMB_ESP = Util.memoize(
-            var0x -> {
-                RenderSetup rendersetup = RenderSetup.builder(ROMB_ESP_PIPELINE)
-                    .texture("Sampler0", var0x)
+            id -> {
+                RenderSetup renderSetup = RenderSetup.builder(ROMB_ESP_PIPELINE)
+                    .texture("Sampler0", id)
                     .translucent()
                     .expectedBufferSize(1536)
                     .build();
-                return RenderLayer.of("wtex", rendersetup);
+                return RenderLayer.of("wtex", renderSetup);
             }
         );
-        RENDER_PIPELINE_3 = RenderPipelines.register(
+        RENDER_PIPELINE_31 = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
                 .withLocation("pipeline/sword_esp")
                 .withVertexShader("core/position_tex_color")
@@ -2422,7 +2422,7 @@ public class TargetEsp extends Module {
                 .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, DrawMode.QUADS)
                 .build()
         );
-        RENDER_PIPELINE_4 = RenderPipelines.register(
+        RENDER_PIPELINE_32 = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
                 .withLocation("pipeline/sword_esp_glow")
                 .withVertexShader("core/position_tex_color")
@@ -2435,19 +2435,19 @@ public class TargetEsp extends Module {
                 .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, DrawMode.QUADS)
                 .build()
         );
-        FUNCTION = Util.memoize(
-            var0x -> RenderLayer.of(
+        FUNCTION_3 = Util.memoize(
+            id -> RenderLayer.of(
                     "sword_esp_translucent",
-                    RenderSetup.builder(RENDER_PIPELINE_3).texture("Sampler0", var0x).translucent().expectedBufferSize(2048).build()
+                    RenderSetup.builder(RENDER_PIPELINE_31).texture("Sampler0", id).translucent().expectedBufferSize(2048).build()
                 )
         );
-        FUNCTION_2 = Util.memoize(
-            var0x -> RenderLayer.of(
+        FUNCTION_4 = Util.memoize(
+            id -> RenderLayer.of(
                     "sword_esp_glow",
-                    RenderSetup.builder(RENDER_PIPELINE_4).texture("Sampler0", var0x).translucent().expectedBufferSize(2048).build()
+                    RenderSetup.builder(RENDER_PIPELINE_32).texture("Sampler0", id).translucent().expectedBufferSize(2048).build()
                 )
         );
-        RENDER_PIPELINE_5 = RenderPipelines.register(
+        RENDER_PIPELINE_33 = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
                 .withLocation("pipeline/pentagram_esp")
                 .withVertexShader("core/position_tex_color")
@@ -2460,7 +2460,7 @@ public class TargetEsp extends Module {
                 .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, DrawMode.QUADS)
                 .build()
         );
-        RENDER_PIPELINE_6 = RenderPipelines.register(
+        RENDER_PIPELINE_34 = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
                 .withLocation("pipeline/pentagram_esp_through")
                 .withVertexShader("core/position_tex_color")
@@ -2473,17 +2473,17 @@ public class TargetEsp extends Module {
                 .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, DrawMode.QUADS)
                 .build()
         );
-        FUNCTION_3 = Util.memoize(
-            var0x -> RenderLayer.of(
-                    "pentagram_esp", RenderSetup.builder(RENDER_PIPELINE_5).texture("Sampler0", var0x).expectedBufferSize(32768).build()
+        FUNCTION_5 = Util.memoize(
+            id -> RenderLayer.of(
+                    "pentagram_esp", RenderSetup.builder(RENDER_PIPELINE_33).texture("Sampler0", id).expectedBufferSize(32768).build()
                 )
         );
-        FUNCTION_4 = Util.memoize(
-            var0x -> RenderLayer.of(
-                    "pentagram_esp_through", RenderSetup.builder(RENDER_PIPELINE_6).texture("Sampler0", var0x).expectedBufferSize(32768).build()
+        FUNCTION_6 = Util.memoize(
+            id -> RenderLayer.of(
+                    "pentagram_esp_through", RenderSetup.builder(RENDER_PIPELINE_34).texture("Sampler0", id).expectedBufferSize(32768).build()
                 )
         );
-        RENDER_PIPELINE_7 = RenderPipelines.register(
+        RENDER_PIPELINE_35 = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
                 .withLocation(Identifier.of("client", "classic_torus_occluded"))
                 .withVertexFormat(VertexFormats.POSITION_COLOR, DrawMode.QUADS)
@@ -2493,7 +2493,7 @@ public class TargetEsp extends Module {
                 .withBlend(BlendFunction.TRANSLUCENT)
                 .build()
         );
-        RENDER_PIPELINE_8 = RenderPipelines.register(
+        RENDER_PIPELINE_36 = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
                 .withLocation(Identifier.of("client", "classic_torus_through"))
                 .withVertexFormat(VertexFormats.POSITION_COLOR, DrawMode.QUADS)
@@ -2503,8 +2503,8 @@ public class TargetEsp extends Module {
                 .withBlend(BlendFunction.TRANSLUCENT)
                 .build()
         );
-        RENDER_LAYER_3 = RenderLayer.of("classic_torus_occluded", RenderSetup.builder(RENDER_PIPELINE_7).expectedBufferSize(65536).build());
-        RENDER_LAYER_4 = RenderLayer.of("classic_torus_through", RenderSetup.builder(RENDER_PIPELINE_8).expectedBufferSize(65536).build());
+        RENDER_LAYER_27 = RenderLayer.of("classic_torus_occluded", RenderSetup.builder(RENDER_PIPELINE_35).expectedBufferSize(65536).build());
+        RENDER_LAYER_28 = RenderLayer.of("classic_torus_through", RenderSetup.builder(RENDER_PIPELINE_36).expectedBufferSize(65536).build());
     }
 
     @Environment(EnvType.CLIENT)
@@ -2551,9 +2551,9 @@ public class TargetEsp extends Module {
         private boolean forward;
         private long longValue;
 
-        public Inner_nj(int var1, DoubleUnaryOperator var2) {
+        public Inner_nj(int var1, DoubleUnaryOperator doubleUnaryOperator) {
             this.intValue = var1;
-            this.doubleUnaryOperator = var2;
+            this.doubleUnaryOperator = doubleUnaryOperator;
             this.reset();
         }
 
@@ -2563,8 +2563,8 @@ public class TargetEsp extends Module {
         }
 
         public float get() {
-            long i = System.currentTimeMillis() - this.longValue;
-            double d0 = Math.min(1.0, Math.max(0.0, (double)i / (double)this.intValue));
+            long elapsed = System.currentTimeMillis() - this.longValue;
+            double d0 = Math.min(1.0, Math.max(0.0, (double)elapsed / (double)this.intValue));
             double d1 = this.doubleUnaryOperator.applyAsDouble(d0);
             return (float)(this.forward ? d1 : 1.0 - d1);
         }
@@ -2573,20 +2573,20 @@ public class TargetEsp extends Module {
             return this.finished(this.forward);
         }
 
-        public boolean finished(boolean var1) {
-            return System.currentTimeMillis() - this.longValue >= (long)this.intValue && this.forward == var1;
+        public boolean finished(boolean forward) {
+            return System.currentTimeMillis() - this.longValue >= (long)this.intValue && this.forward == forward;
         }
 
         public boolean isForward() {
             return this.forward;
         }
 
-        public void setForward(boolean var1) {
-            if (var1 != this.forward) {
-                long i = System.currentTimeMillis();
-                long j = i - this.longValue;
-                this.longValue = i - ((long)this.intValue - Math.min((long)this.intValue, j));
-                this.forward = var1;
+        public void setForward(boolean forward) {
+            if (forward != this.forward) {
+                long now = System.currentTimeMillis();
+                long elapsed = now - this.longValue;
+                this.longValue = now - ((long)this.intValue - Math.min((long)this.intValue, elapsed));
+                this.forward = forward;
             }
         }
     }

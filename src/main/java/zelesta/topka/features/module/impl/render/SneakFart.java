@@ -30,84 +30,84 @@ public class SneakFart extends Module {
     private final NumberSetting volume = new NumberSetting(this, "Volume", 1.0F, 0.0F, 1.0F, 0.05F);
     private final NumberSetting pitch = new NumberSetting(this, "Pitch", 1.0F, 0.5F, 2.0F, 0.05F);
     private static final String PIERD = "pierd";
-    private boolean flag;
-    private int intValue;
+    private boolean flag141;
+    private int intValue119;
 
     public static SneakFart get() {
         return Modules.get(SneakFart.class);
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
-            boolean flagx = mc.player.isSneaking();
-            if (!flagx) {
-                this.flag = false;
-                this.intValue = 0;
+            boolean isSneaking = mc.player.isSneaking();
+            if (!isSneaking) {
+                this.flag141 = false;
+                this.intValue119 = 0;
             } else {
-                boolean flag1 = this.trigger.is("Sneak start") ? !this.flag : ++this.intValue >= this.priv_dhn();
+                boolean flag1 = this.trigger.is("Sneak start") ? !this.flag141 : ++this.intValue119 >= this.intervalTicks();
                 if (flag1) {
-                    this.intValue = 0;
-                    this.priv_qhn();
+                    this.intValue119 = 0;
+                    this.emitFart();
                 }
 
-                this.flag = true;
+                this.flag141 = true;
             }
         } else {
-            this.flag = false;
-            this.intValue = 0;
+            this.flag141 = false;
+            this.intValue119 = 0;
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.flag = false;
-        this.intValue = 0;
+        this.flag141 = false;
+        this.intValue119 = 0;
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.flag = mc.player != null && mc.player.isSneaking();
-        this.intValue = 0;
+        this.flag141 = mc.player != null && mc.player.isSneaking();
+        this.intValue119 = 0;
     }
 
-    private void priv_qhn() {
+    private void emitFart() {
         HitSoundPlayer.playSound_wav("pierd", this.volume.getValue(), this.pitch.getValue());
         float f = mc.player.getYaw() * (float) (Math.PI / 180.0);
-        double d0 = Math.sin((double)f);
+        double sin = Math.sin((double)f);
         double d1 = -Math.cos((double)f);
-        Vec3d vec3d = mc.player.getEntityPos();
-        double d2 = (double)this.offset.getValue().floatValue();
-        double d3 = vec3d.x + d0 * d2;
-        double d4 = vec3d.y + (double)mc.player.getHeight() * 0.35;
-        double d5 = vec3d.z + d1 * d2;
-        String s = this.particle.getValue();
+        Vec3d entityPos = mc.player.getEntityPos();
+        double offset = (double)this.offset.getValue().floatValue();
+        double d3 = entityPos.x + sin * offset;
+        double d4 = entityPos.y + (double)mc.player.getHeight() * 0.35;
+        double d5 = entityPos.z + d1 * offset;
+        String particle = this.particle.getValue();
 
-        SimpleParticleType simpleparticletype = switch (s) {
+        SimpleParticleType simpleParticleType = switch (particle) {
             case "Poof" -> ParticleTypes.POOF;
             case "Smoke" -> ParticleTypes.SMOKE;
             case "Sneeze" -> ParticleTypes.SNEEZE;
             default -> ParticleTypes.CLOUD;
         };
-        int i = this.amount.getValue().intValue();
+        int amount = this.amount.getValue().intValue();
 
-        for (int j = 0; j < i; j++) {
+        for (int j = 0; j < amount; j++) {
             mc.particleManager
                 .addParticle(
-                    simpleparticletype,
+                    simpleParticleType,
                     d3 + (mc.world.random.nextDouble() - 0.5) * 0.2,
                     d4 + (mc.world.random.nextDouble() - 0.5) * 0.2,
                     d5 + (mc.world.random.nextDouble() - 0.5) * 0.2,
-                    d0 * 0.05,
+                    sin * 0.05,
                     0.01,
                     d1 * 0.05
                 );
         }
     }
 
-    private int priv_dhn() {
+    private int intervalTicks() {
         return Math.max(1, (int)(this.interval.getValue() * 20.0F));
     }
 }

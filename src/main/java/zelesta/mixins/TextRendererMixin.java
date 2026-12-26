@@ -24,7 +24,7 @@ public abstract class TextRendererMixin {
         argsOnly = true,
         require = 1
     )
-    private StyleSpriteSource zelesta$menuFont(StyleSpriteSource var1) {
-        return StyleSpriteSource.DEFAULT.equals(var1) && MenuFrame.menuText() ? MENU_FONT : var1;
+    private StyleSpriteSource zelesta$menuFont(StyleSpriteSource styleSpriteSource) {
+        return StyleSpriteSource.DEFAULT.equals(styleSpriteSource) && MenuFrame.menuText() ? MENU_FONT : styleSpriteSource;
     }
 }

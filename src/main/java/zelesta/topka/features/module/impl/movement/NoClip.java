@@ -28,12 +28,12 @@ public class NoClip extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
-            boolean flag = mc.world.getBlockCollisions(mc.player, mc.player.getBoundingBox()).iterator().hasNext();
-            boolean flag1 = !this.onlyInBlocks.getValue() || flag;
-            mc.player.noClip = flag1;
-            if (flag1 && this.customSpeed.getValue() && flag && MovementUtil.isMoving()) {
+            boolean hasNext = mc.world.getBlockCollisions(mc.player, mc.player.getBoundingBox()).iterator().hasNext();
+            boolean noClip = !this.onlyInBlocks.getValue() || hasNext;
+            mc.player.noClip = noClip;
+            if (noClip && this.customSpeed.getValue() && hasNext && MovementUtil.isMoving()) {
                 MovementUtil.setSpeed((double)this.speed.getValue().floatValue() / 10.0);
             }
         }

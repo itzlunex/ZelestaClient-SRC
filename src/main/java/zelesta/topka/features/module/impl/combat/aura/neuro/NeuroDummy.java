@@ -33,15 +33,15 @@ public final class NeuroDummy extends OtherClientPlayerEntity implements IMinecr
     private int intValue = 20;
     private int intValue2;
 
-    private NeuroDummy(ClientWorld var1, Vec3d var2, float var3) {
-        super(var1, new GameProfile(UUID.randomUUID(), "NeuroDummy"));
-        this.vec3d = var2;
+    private NeuroDummy(ClientWorld world, Vec3d vec, float yaw) {
+        super(world, new GameProfile(UUID.randomUUID(), "NeuroDummy"));
+        this.vec3d = vec;
         this.noClip = false;
         this.setId(-this.getId());
         this.setInvulnerable(true);
-        this.refreshPositionAndAngles(var2, var3, 0.0F);
-        this.setHeadYaw(var3);
-        this.setBodyYaw(var3);
+        this.refreshPositionAndAngles(vec, yaw, 0.0F);
+        this.setHeadYaw(yaw);
+        this.setBodyYaw(yaw);
     }
 
     public static void remove() {
@@ -52,41 +52,41 @@ public final class NeuroDummy extends OtherClientPlayerEntity implements IMinecr
     }
 
     public static NeuroDummy get() {
-        NeuroDummy neurodummy;
+        NeuroDummy neuroDummy2;
         if (neuroDummy != null && !neuroDummy.isRemoved() && neuroDummy.getEntityWorld() == mc.world) {
-            neurodummy = neuroDummy;
+            neuroDummy2 = neuroDummy;
         } else {
-            neurodummy = null;
+            neuroDummy2 = null;
         }
 
-        return neurodummy;
+        return neuroDummy2;
     }
 
-    public void hit(PlayerEntity var1) {
-        if (this == get() && !var1.isSpectator() && var1.canInteractWithEntity(this, 0.0)) {
+    public void hit(PlayerEntity player) {
+        if (this == get() && !player.isSpectator() && player.canInteractWithEntity(this, 0.0)) {
             NeuroRecorder.onDummyHit(this);
             boolean flag;
-            if (!(var1.getAttackCooldownProgress(0.5F) > 0.9F)) {
+            if (!(player.getAttackCooldownProgress(0.5F) > 0.9F)) {
                 flag = false;
             } else {
                 flag = true;
             }
 
             boolean flag1;
-            if (flag && var1.isCriticalHit(this)) {
+            if (flag && player.isCriticalHit(this)) {
                 flag1 = true;
             } else {
                 flag1 = false;
             }
 
             boolean flag2;
-            if (flag && var1.isSprinting()) {
+            if (flag && player.isSprinting()) {
                 flag2 = true;
             } else {
                 flag2 = false;
             }
 
-            var1.resetTicksSince();
+            player.resetTicksSince();
             if (this.hurtTime <= 0) {
                 this.maxHurtTime = 10;
                 this.hurtTime = this.maxHurtTime;
@@ -104,57 +104,57 @@ public final class NeuroDummy extends OtherClientPlayerEntity implements IMinecr
                     f1 = 0.5F;
                 }
 
-                float f2 = var1.getYaw();
-                this.priv_pei(
+                float yaw = player.getYaw();
+                this.pushTowards(
                     (double)(f + f1),
-                    (double)MathHelper.sin((double)(f2 * (float) (Math.PI / 180.0))),
-                    (double)(-MathHelper.cos((double)(f2 * (float) (Math.PI / 180.0))))
+                    (double)MathHelper.sin((double)(yaw * (float) (Math.PI / 180.0))),
+                    (double)(-MathHelper.cos((double)(yaw * (float) (Math.PI / 180.0))))
                 );
                 if (flag2) {
-                    var1.setVelocity(var1.getVelocity().multiply(0.6, 1.0, 0.6));
-                    var1.setSprinting(false);
-                    var1.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.0F);
+                    player.setVelocity(player.getVelocity().multiply(0.6, 1.0, 0.6));
+                    player.setSprinting(false);
+                    player.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.0F);
                 }
 
                 if (!flag1) {
                     if (!flag2) {
-                        SoundEvent soundevent;
+                        SoundEvent entityPlayerAttackWeak;
                         if (!flag) {
-                            soundevent = SoundEvents.ENTITY_PLAYER_ATTACK_WEAK;
+                            entityPlayerAttackWeak = SoundEvents.ENTITY_PLAYER_ATTACK_WEAK;
                         } else {
-                            soundevent = SoundEvents.ENTITY_PLAYER_ATTACK_STRONG;
+                            entityPlayerAttackWeak = SoundEvents.ENTITY_PLAYER_ATTACK_STRONG;
                         }
 
-                        var1.playSound(soundevent, 1.0F, 0.0F);
+                        player.playSound(entityPlayerAttackWeak, 1.0F, 0.0F);
                     }
                 } else {
-                    var1.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 0.0F);
-                    var1.addCritParticles(this);
+                    player.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 0.0F);
+                    player.addCritParticles(this);
                 }
             }
         }
     }
 
-    public void pushAwayFrom(Entity var1) {
+    public void pushAwayFrom(Entity entity) {
     }
 
     public void tickMovement() {
         this.tickHandSwing();
-        Vec3d vec3dx = this.getVelocity();
-        Vec3d vec3d1 = this.priv_wei(this.age + 8);
-        Vec3d vec3d2 = new Vec3d(vec3d1.x - this.getX(), 0.0, vec3d1.z - this.getZ());
-        double d0 = vec3d2.lengthSquared();
-        Vec3d vec3d3;
+        Vec3d velocity = this.getVelocity();
+        Vec3d vec = this.wanderPoint(this.age + 8);
+        Vec3d vec2 = new Vec3d(vec.x - this.getX(), 0.0, vec.z - this.getZ());
+        double d0 = vec2.lengthSquared();
+        Vec3d zero;
         if (!(d0 > 0.0025) && d0 != 0.0025 && 0.0025 > d0) {
-            vec3d3 = Vec3d.ZERO;
+            zero = Vec3d.ZERO;
         } else {
-            vec3d3 = vec3d2.normalize().multiply(0.26);
+            zero = vec2.normalize().multiply(0.26);
         }
 
-        boolean flag = this.isOnGround();
+        boolean isOnGround = this.isOnGround();
         float f;
         if (this.intValue2 <= 0) {
-            if (!flag) {
+            if (!isOnGround) {
                 f = -1.5881868E-23F;
             } else {
                 f = 2.720083E23F;
@@ -163,32 +163,32 @@ public final class NeuroDummy extends OtherClientPlayerEntity implements IMinecr
             f = 0.0F;
         }
 
-        double d2 = vec3dx.x;
-        double d3 = vec3d3.x;
-        double d4 = vec3dx.x;
-        double d5 = vec3dx.z;
-        double d6 = vec3d3.z;
-        double d7 = vec3dx.z;
-        double d1 = vec3dx.y;
-        double d8;
-        if (!flag) {
-            d8 = d1;
+        double x = velocity.x;
+        double x2 = zero.x;
+        double x3 = velocity.x;
+        double z = velocity.z;
+        double z2 = zero.z;
+        double z3 = velocity.z;
+        double y = velocity.y;
+        double y2;
+        if (!isOnGround) {
+            y2 = y;
         } else if (this.intValue2 != 0) {
-            d8 = d1;
+            y2 = y;
         } else if (this.age < this.intValue) {
-            d8 = d1;
+            y2 = y;
         } else {
             this.intValue = this.age + 18 + this.random.nextInt(25);
-            d8 = 0.42;
+            y2 = 0.42;
         }
 
         if (this.intValue2 > 0) {
             this.intValue2 += -1;
         }
 
-        this.setVelocity((d3 - d4) * (double)f + d2, d8, (d6 - d7) * (double)f + d5);
+        this.setVelocity((x2 - x3) * (double)f + x, y2, (z2 - z3) * (double)f + z);
         this.move(MovementType.SELF, this.getVelocity());
-        Vec3d vec3d4 = this.getVelocity();
+        Vec3d velocity2 = this.getVelocity();
         float f1;
         if (!this.isOnGround()) {
             f1 = 1.2644384E11F;
@@ -205,47 +205,47 @@ public final class NeuroDummy extends OtherClientPlayerEntity implements IMinecr
             f2 = 0.0F;
         }
 
-        this.setVelocity(vec3d4.x * (double)f2, (vec3d4.y - 0.08) * 0.98, vec3d4.z * (double)f2);
+        this.setVelocity(velocity2.x * (double)f2, (velocity2.y - 0.08) * 0.98, velocity2.z * (double)f2);
         if (this.isOnGround()) {
-            double d9 = this.getVelocity().y;
-            if (!(d9 > 0.0) && d9 != 0.0 && 0.0 > d9) {
+            double y3 = this.getVelocity().y;
+            if (!(y3 > 0.0) && y3 != 0.0 && 0.0 > y3) {
                 this.setVelocity(this.getVelocity().x, 0.0, this.getVelocity().z);
             }
         }
 
-        float f3 = this.getYaw();
-        float f4;
+        float yaw = this.getYaw();
+        float angle;
         if (mc.player == null) {
-            f4 = f3;
+            angle = yaw;
         } else {
-            double d10 = this.squaredDistanceTo(mc.player);
-            if (!(d10 > 576.0)) {
-                if (d10 != 576.0) {
-                    if (576.0 > d10) {
-                        f4 = (float)Math.toDegrees(
+            double squaredDistance = this.squaredDistanceTo(mc.player);
+            if (!(squaredDistance > 576.0)) {
+                if (squaredDistance != 576.0) {
+                    if (576.0 > squaredDistance) {
+                        angle = (float)Math.toDegrees(
                             Math.atan2(-(mc.player.getX() - this.getX()), mc.player.getZ() - this.getZ())
                         );
                     } else {
-                        f4 = f3;
+                        angle = yaw;
                     }
                 } else {
-                    f4 = f3;
+                    angle = yaw;
                 }
             } else {
-                f4 = f3;
+                angle = yaw;
             }
         }
 
-        float f5 = this.getYaw();
-        float f6 = MathHelper.clamp(MathHelper.wrapDegrees(f4 - this.getYaw()), -24.0F, 0.0F);
-        this.setYaw(f6 + f5);
-        this.setHeadYaw(f6 + f5);
-        this.setBodyYaw(f6 + f5);
+        float yaw2 = this.getYaw();
+        float deltaYaw = MathHelper.clamp(MathHelper.wrapDegrees(angle - this.getYaw()), -24.0F, 0.0F);
+        this.setYaw(deltaYaw + yaw2);
+        this.setHeadYaw(deltaYaw + yaw2);
+        this.setBodyYaw(deltaYaw + yaw2);
         if (mc.player != null) {
-            double d11 = this.squaredDistanceTo(mc.player);
-            if (!(d11 > 10.240000000000002) && d11 != 10.240000000000002 && 10.240000000000002 > d11) {
-                int i = this.age;
-                if (i == i / 11 * 11) {
+            double squaredDistance = this.squaredDistanceTo(mc.player);
+            if (!(squaredDistance > 10.240000000000002) && squaredDistance != 10.240000000000002 && 10.240000000000002 > squaredDistance) {
+                int age = this.age;
+                if (age == age / 11 * 11) {
                     this.swingHand(Hand.MAIN_HAND);
                 }
             }
@@ -259,14 +259,14 @@ public final class NeuroDummy extends OtherClientPlayerEntity implements IMinecr
     public void takeKnockback(double var1, double var3, double var5) {
     }
 
-    public static boolean spawn(Vec3d var0) {
+    public static boolean spawn(Vec3d vec) {
         if (mc.world != null && mc.player != null && mc.player.isAlive() && !mc.player.isSpectator()) {
-            float f = mc.player.getYaw();
-            ClientWorld clientworld = mc.world;
-            NeuroDummy neurodummy = new NeuroDummy(clientworld, var0, f);
-            if (mc.world.isSpaceEmpty(neurodummy)) {
-                mc.world.addEntity(neurodummy);
-                neuroDummy = neurodummy;
+            float yaw = mc.player.getYaw();
+            ClientWorld world = mc.world;
+            NeuroDummy neuroDummy2 = new NeuroDummy(world, vec, yaw);
+            if (mc.world.isSpaceEmpty(neuroDummy2)) {
+                mc.world.addEntity(neuroDummy2);
+                neuroDummy = neuroDummy2;
                 return true;
             }
         }
@@ -277,8 +277,8 @@ public final class NeuroDummy extends OtherClientPlayerEntity implements IMinecr
     public static boolean spawn() {
         boolean flag;
         if (mc.world != null && mc.player != null && mc.player.isAlive() && !mc.player.isSpectator()) {
-            float f = mc.player.getYaw();
-            flag = spawn(mc.player.getEntityPos().add(Vec3d.fromPolar(0.0F, f).multiply(2.5)));
+            float yaw = mc.player.getYaw();
+            flag = spawn(mc.player.getEntityPos().add(Vec3d.fromPolar(0.0F, yaw).multiply(2.5)));
         } else {
             flag = false;
         }
@@ -286,31 +286,31 @@ public final class NeuroDummy extends OtherClientPlayerEntity implements IMinecr
         return flag;
     }
 
-    private Vec3d priv_wei(int var1) {
-        double d1 = this.vec3d.x;
-        double d2 = Math.sin((double)(var1 - (var1 / 160 + var1 / 160 * 4 << 5)) * 0.039269908169872414);
-        double d3 = this.getY();
-        double d4 = this.vec3d.z;
-        double d0 = Math.sin(
+    private Vec3d wanderPoint(int var1) {
+        double x = this.vec3d.x;
+        double sin = Math.sin((double)(var1 - (var1 / 160 + var1 / 160 * 4 << 5)) * 0.039269908169872414);
+        double y = this.getY();
+        double z = this.vec3d.z;
+        double sin2 = Math.sin(
             (double)(var1 - (var1 / 160 + var1 / 160 * 4 << 5)) * 0.039269908169872414
                 + (double)(var1 - (var1 / 160 + var1 / 160 * 4 << 5)) * 0.039269908169872414
         );
-        return new Vec3d(d1 + d2 * 4.0, d3, d4 + d0 + d0);
+        return new Vec3d(x + sin * 4.0, y, z + sin2 + sin2);
     }
 
-    private void priv_pei(double var1, double var3, double var5) {
-        Vec3d vec3dx = new Vec3d(var3, 0.0, var5).normalize().multiply(var1);
-        Vec3d vec3d1 = this.getVelocity();
-        double d0 = vec3d1.x;
-        double d1 = vec3dx.x;
-        double d2;
+    private void pushTowards(double var1, double sin, double var5) {
+        Vec3d vec = new Vec3d(sin, 0.0, var5).normalize().multiply(var1);
+        Vec3d velocity = this.getVelocity();
+        double x = velocity.x;
+        double x2 = vec.x;
+        double y;
         if (!this.isOnGround()) {
-            d2 = vec3d1.y;
+            y = velocity.y;
         } else {
-            d2 = Math.min(0.4, vec3d1.y * 0.5 + var1);
+            y = Math.min(0.4, velocity.y * 0.5 + var1);
         }
 
-        this.setVelocity(d0 * 0.5 - d1, d2, vec3d1.z * 0.5 - vec3dx.z);
+        this.setVelocity(x * 0.5 - x2, y, velocity.z * 0.5 - vec.z);
         this.intValue2 = 8;
     }
 }

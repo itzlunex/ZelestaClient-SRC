@@ -16,14 +16,14 @@ import net.minecraft.client.MinecraftClient;
 
 @Environment(EnvType.CLIENT)
 public class RectPipeline extends BatchedPipeline {
-    private static final Identifier IDENTIFIER = Identifier.of("client", "pipeline/rect");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "core/rect");
-    private static final Identifier IDENTIFIER_3 = Identifier.of("client", "core/rect");
-    private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
+    private static final Identifier RECT = Identifier.of("client", "pipeline/rect");
+    private static final Identifier RECT_2 = Identifier.of("client", "core/rect");
+    private static final Identifier RECT_3 = Identifier.of("client", "core/rect");
+    private static final RenderPipeline RENDER_PIPELINE_3 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
-            .withLocation(IDENTIFIER)
-            .withVertexShader(IDENTIFIER_2)
-            .withFragmentShader(IDENTIFIER_3)
+            .withLocation(RECT)
+            .withVertexShader(RECT_2)
+            .withFragmentShader(RECT_3)
             .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
             .withUniform("RectData", UniformType.UNIFORM_BUFFER)
             .withBlend(BlendFunction.TRANSLUCENT)
@@ -32,34 +32,34 @@ public class RectPipeline extends BatchedPipeline {
             .withCull(false)
             .build()
     );
-    private static final int INT_VALUE = 64;
-    private static final int INT_VALUE_2 = 224;
-    private static final int INT_VALUE_3 = 96;
+    private static final int INT_VALUE_8 = 64;
+    private static final int INT_VALUE_9 = 224;
+    private static final int INT_VALUE_10 = 96;
     private final int[] intValues = new int[9];
 
-    public void drawRect(float var1, float var2, float var3, float var4, int[] var5, float[] var6, float var7) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.getFramebuffer() != null) {
-            this.priv_bbsh(var5);
-            this.priv_bsi(var1, var2, var3, var4, var1, var2, var3, var4, var7, var6[0], var6[1], var6[2], var6[3], 0.0F, 0.0F, 1.0F, 0);
+    public void drawRect(float var1, float var2, float var3, float var4, int[] colors, float[] var6, float var7) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.getFramebuffer() != null) {
+            this.spreadColors(colors);
+            this.addRect(var1, var2, var3, var4, var1, var2, var3, var4, var7, var6[0], var6[1], var6[2], var6[3], 0.0F, 0.0F, 1.0F, 0);
             this.endItem();
         }
     }
 
-    public void drawRect(float var1, float var2, float var3, float var4, int var5, float var6) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.getFramebuffer() != null) {
+    public void drawRect(float var1, float var2, float var3, float var4, int color, float var6) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.getFramebuffer() != null) {
             for (int i = 0; i < 9; i++) {
-                this.intValues[i] = var5;
+                this.intValues[i] = color;
             }
 
-            this.priv_bsi(var1, var2, var3, var4, var1, var2, var3, var4, 0.0F, var6, var6, var6, var6, 0.0F, 0.0F, 1.0F, 0);
+            this.addRect(var1, var2, var3, var4, var1, var2, var3, var4, 0.0F, var6, var6, var6, var6, 0.0F, 0.0F, 1.0F, 0);
             this.endItem();
         }
     }
 
-    public void drawRect(float var1, float var2, float var3, float var4, int[] var5, float[] var6) {
-        this.drawRect(var1, var2, var3, var4, var5, var6, 0.0F);
+    public void drawRect(float var1, float var2, float var3, float var4, int[] colors, float[] var6) {
+        this.drawRect(var1, var2, var3, var4, colors, var6, 0.0F);
     }
 
     @Override
@@ -69,14 +69,14 @@ public class RectPipeline extends BatchedPipeline {
 
     public void drawGlow(float var1, float var2, float var3, float var4, int var5, float var6, float var7, float var8, float var9) {
         if (!(var3 <= 0.0F) && !(var4 <= 0.0F) && !(var7 <= 0.0F) && !(var8 <= 0.0F)) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (minecraftclient.getFramebuffer() != null) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.getFramebuffer() != null) {
                 for (int i = 0; i < 9; i++) {
                     this.intValues[i] = var5;
                 }
 
                 float f = Math.max(0.5F, var7);
-                this.priv_bsi(
+                this.addRect(
                     var1 - f, var2 - f, var3 + f * 2.0F, var4 + f * 2.0F, var1, var2, var3, var4, 0.0F, var6, var6, var6, var6, var7, var8, var9, var5
                 );
                 this.endItem();
@@ -86,14 +86,14 @@ public class RectPipeline extends BatchedPipeline {
 
     public void drawGlow(float var1, float var2, float var3, float var4, int var5, float[] var6, float var7, float var8, float var9) {
         if (!(var3 <= 0.0F) && !(var4 <= 0.0F) && !(var7 <= 0.0F) && !(var8 <= 0.0F)) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (minecraftclient.getFramebuffer() != null) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.getFramebuffer() != null) {
                 for (int i = 0; i < 9; i++) {
                     this.intValues[i] = var5;
                 }
 
                 float f = Math.max(0.5F, var7);
-                this.priv_bsi(
+                this.addRect(
                     var1 - f,
                     var2 - f,
                     var3 + f * 2.0F,
@@ -122,34 +122,34 @@ public class RectPipeline extends BatchedPipeline {
     }
 
     public RectPipeline() {
-        super("rect", RENDER_PIPELINE, "RectData", 64, 224, 96);
+        super("rect", RENDER_PIPELINE_3, "RectData", 64, 224, 96);
     }
 
-    private void priv_bbsh(int[] var1) {
-        if (var1.length == 1) {
+    private void spreadColors(int[] colors) {
+        if (colors.length == 1) {
             for (int i = 0; i < 9; i++) {
-                this.intValues[i] = var1[0];
+                this.intValues[i] = colors[0];
             }
-        } else if (var1.length == 4) {
-            this.intValues[0] = var1[0];
-            this.intValues[1] = this.priv_asi(var1[0], var1[1]);
-            this.intValues[2] = var1[1];
-            this.intValues[3] = this.priv_asi(var1[0], var1[3]);
-            this.intValues[4] = this.priv_asi(var1[0], var1[1], var1[2], var1[3]);
-            this.intValues[5] = this.priv_asi(var1[1], var1[2]);
-            this.intValues[6] = var1[3];
-            this.intValues[7] = this.priv_asi(var1[3], var1[2]);
-            this.intValues[8] = var1[2];
-        } else if (var1.length >= 9) {
-            System.arraycopy(var1, 0, this.intValues, 0, 9);
+        } else if (colors.length == 4) {
+            this.intValues[0] = colors[0];
+            this.intValues[1] = this.averageColor(colors[0], colors[1]);
+            this.intValues[2] = colors[1];
+            this.intValues[3] = this.averageColor(colors[0], colors[3]);
+            this.intValues[4] = this.averageColor(colors[0], colors[1], colors[2], colors[3]);
+            this.intValues[5] = this.averageColor(colors[1], colors[2]);
+            this.intValues[6] = colors[3];
+            this.intValues[7] = this.averageColor(colors[3], colors[2]);
+            this.intValues[8] = colors[2];
+        } else if (colors.length >= 9) {
+            System.arraycopy(colors, 0, this.intValues, 0, 9);
         } else {
             for (int j = 0; j < 9; j++) {
-                this.intValues[j] = var1[j % var1.length];
+                this.intValues[j] = colors[j % colors.length];
             }
         }
     }
 
-    private int priv_asi(int... var1) {
+    private int averageColor(int... var1) {
         int i = 0;
         int j = 0;
         int k = 0;
@@ -166,7 +166,7 @@ public class RectPipeline extends BatchedPipeline {
         return l / j1 << 24 | i / j1 << 16 | j / j1 << 8 | k / j1;
     }
 
-    private void priv_bsi(
+    private void addRect(
         float var1,
         float var2,
         float var3,
@@ -185,15 +185,15 @@ public class RectPipeline extends BatchedPipeline {
         float var16,
         int var17
     ) {
-        ByteBuffer bytebuffer = this.beginItem();
-        bytebuffer.putFloat(var1);
-        bytebuffer.putFloat(var2);
-        bytebuffer.putFloat(var3);
-        bytebuffer.putFloat(var4);
-        bytebuffer.putFloat(var10);
-        bytebuffer.putFloat(var11);
-        bytebuffer.putFloat(var12);
-        bytebuffer.putFloat(var13);
+        ByteBuffer beginItem = this.beginItem();
+        beginItem.putFloat(var1);
+        beginItem.putFloat(var2);
+        beginItem.putFloat(var3);
+        beginItem.putFloat(var4);
+        beginItem.putFloat(var10);
+        beginItem.putFloat(var11);
+        beginItem.putFloat(var12);
+        beginItem.putFloat(var13);
 
         for (int i = 0; i < 9; i++) {
             int j = this.intValues[i];
@@ -201,23 +201,23 @@ public class RectPipeline extends BatchedPipeline {
             float f1 = (float)(j >> 16 & 0xFF) / 255.0F;
             float f2 = (float)(j >> 8 & 0xFF) / 255.0F;
             float f3 = (float)(j & 0xFF) / 255.0F;
-            bytebuffer.putFloat(f1);
-            bytebuffer.putFloat(f2);
-            bytebuffer.putFloat(f3);
-            bytebuffer.putFloat(f);
+            beginItem.putFloat(f1);
+            beginItem.putFloat(f2);
+            beginItem.putFloat(f3);
+            beginItem.putFloat(f);
         }
 
-        bytebuffer.putFloat(var5);
-        bytebuffer.putFloat(var6);
-        bytebuffer.putFloat(var7);
-        bytebuffer.putFloat(var8);
-        bytebuffer.putFloat(var14);
-        bytebuffer.putFloat(var15);
-        bytebuffer.putFloat(Math.max(0.05F, var16));
-        bytebuffer.putFloat(var9);
-        bytebuffer.putFloat((float)(var17 >> 16 & 0xFF) / 255.0F);
-        bytebuffer.putFloat((float)(var17 >> 8 & 0xFF) / 255.0F);
-        bytebuffer.putFloat((float)(var17 & 0xFF) / 255.0F);
-        bytebuffer.putFloat((float)(var17 >> 24 & 0xFF) / 255.0F);
+        beginItem.putFloat(var5);
+        beginItem.putFloat(var6);
+        beginItem.putFloat(var7);
+        beginItem.putFloat(var8);
+        beginItem.putFloat(var14);
+        beginItem.putFloat(var15);
+        beginItem.putFloat(Math.max(0.05F, var16));
+        beginItem.putFloat(var9);
+        beginItem.putFloat((float)(var17 >> 16 & 0xFF) / 255.0F);
+        beginItem.putFloat((float)(var17 >> 8 & 0xFF) / 255.0F);
+        beginItem.putFloat((float)(var17 & 0xFF) / 255.0F);
+        beginItem.putFloat((float)(var17 >> 24 & 0xFF) / 255.0F);
     }
 }

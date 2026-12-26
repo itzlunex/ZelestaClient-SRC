@@ -34,46 +34,46 @@ public class ClickPearl extends Module {
     public void throwPearl() {
         if (mc.player != null && mc.world != null) {
             if (this.mode.is("Legit")) {
-                this.priv_mdf();
+                this.throwPearlLegit();
             } else {
                 InventoryUtil.inventorySwapClick(Items.ENDER_PEARL, true);
             }
         }
     }
 
-    private void priv_mdf() {
-        int i = InventoryUtil.getItemInHotBar(Items.ENDER_PEARL);
-        if (i == -1) {
-            int l = InventoryUtil.getItemIndex(Items.ENDER_PEARL);
-            if (l != -1) {
-                int i1 = mc.player.getInventory().getSelectedSlot();
-                int k = l < 9 ? l + 36 : l;
-                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, k, i1, SlotActionType.SWAP, mc.player);
+    private void throwPearlLegit() {
+        int itemInHotBar = InventoryUtil.getItemInHotBar(Items.ENDER_PEARL);
+        if (itemInHotBar == -1) {
+            int itemIndex = InventoryUtil.getItemIndex(Items.ENDER_PEARL);
+            if (itemIndex != -1) {
+                int selectedSlot = mc.player.getInventory().getSelectedSlot();
+                int k = itemIndex < 9 ? itemIndex + 36 : itemIndex;
+                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, k, selectedSlot, SlotActionType.SWAP, mc.player);
                 mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
                 mc.player.swingHand(Hand.MAIN_HAND);
-                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, k, i1, SlotActionType.SWAP, mc.player);
+                mc.interactionManager.clickSlot(mc.player.playerScreenHandler.syncId, k, selectedSlot, SlotActionType.SWAP, mc.player);
                 mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(mc.player.playerScreenHandler.syncId));
             }
         } else {
-            int j = mc.player.getInventory().getSelectedSlot();
-            boolean flag = j != i;
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            boolean flag = selectedSlot != itemInHotBar;
             if (flag) {
-                mc.player.getInventory().setSelectedSlot(i);
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
+                mc.player.getInventory().setSelectedSlot(itemInHotBar);
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(itemInHotBar));
             }
 
             mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
             mc.player.swingHand(Hand.MAIN_HAND);
             if (flag) {
-                mc.player.getInventory().setSelectedSlot(j);
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(j));
+                mc.player.getInventory().setSelectedSlot(selectedSlot);
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
             }
         }
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
-        if (mc.player != null && mc.world != null && mc.currentScreen == null && this.throwBind.get() > 0 && var1.getKey() == this.throwBind.get()) {
+    public void onKey(KeyEvent keyEvent) {
+        if (mc.player != null && mc.world != null && mc.currentScreen == null && this.throwBind.get() > 0 && keyEvent.getKey() == this.throwBind.get()) {
             this.throwPearl();
         }
     }

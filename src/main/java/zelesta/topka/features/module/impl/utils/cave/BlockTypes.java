@@ -45,47 +45,47 @@ public final class BlockTypes {
     public final byte[] evidence;
 
     private BlockTypes() {
-        int i = Block.STATE_IDS.size();
-        this.space = new byte[i];
-        this.evidence = new byte[i];
+        int stateIdCount = Block.STATE_IDS.size();
+        this.space = new byte[stateIdCount];
+        this.evidence = new byte[stateIdCount];
 
-        for (int j = 0; j < i; j++) {
-            BlockState blockstate = (BlockState)Block.STATE_IDS.get(j);
-            if (blockstate != null) {
-                boolean flag = blockstate.isOf(Blocks.DEEPSLATE) && blockstate.get(PillarBlock.AXIS) != Axis.Y;
-                String s = Registries.BLOCK.getId(blockstate.getBlock()).getPath();
-                BaseKind basekind = flag ? BaseKind.BUILT : BaseKind.of(s);
-                byte b0 = priv_wgt(blockstate);
-                this.evidence[j] = (byte)basekind.ordinal();
-                this.space[j] = solid(b0) && b0 != 5 && BaseKind.keep(basekind, s) ? 7 : b0;
+        for (int j = 0; j < stateIdCount; j++) {
+            BlockState state = (BlockState)Block.STATE_IDS.get(j);
+            if (state != null) {
+                boolean flag = state.isOf(Blocks.DEEPSLATE) && state.get(PillarBlock.AXIS) != Axis.Y;
+                String path = Registries.BLOCK.getId(state.getBlock()).getPath();
+                BaseKind baseKind = flag ? BaseKind.BUILT : BaseKind.of(path);
+                byte b0 = classify(state);
+                this.evidence[j] = (byte)baseKind.ordinal();
+                this.space[j] = solid(b0) && b0 != 5 && BaseKind.keep(baseKind, path) ? 7 : b0;
             }
         }
     }
 
     public static BlockTypes get() {
-        BlockTypes blocktypes = blockTypes;
-        if (blocktypes == null) {
-            blocktypes = blockTypes = new BlockTypes();
+        BlockTypes blockTypes2 = blockTypes;
+        if (blockTypes2 == null) {
+            blockTypes2 = blockTypes = new BlockTypes();
         }
 
-        return blocktypes;
+        return blockTypes2;
     }
 
-    public static byte of(BlockState var0) {
-        return get().space[Block.getRawIdFromState(var0)];
+    public static byte of(BlockState blockState) {
+        return get().space[Block.getRawIdFromState(blockState)];
     }
 
     public static boolean solid(byte var0) {
         return var0 == 1 || var0 == 2 || var0 == 3 || var0 == 5 || var0 == 6 || var0 == 7;
     }
 
-    private static byte priv_wgt(BlockState var0) {
-        if (var0.isAir()) {
+    private static byte classify(BlockState state) {
+        if (state.isAir()) {
             return 0;
-        } else if (var0.getFluidState().isIn(FluidTags.LAVA)) {
+        } else if (state.getFluidState().isIn(FluidTags.LAVA)) {
             return 9;
         } else {
-            Block block = var0.getBlock();
+            Block block = state.getBlock();
             if (block == Blocks.COBWEB) {
                 return 10;
             } else if (!SET.contains(block) && !(block instanceof AbstractFireBlock) && !(block instanceof CampfireBlock)) {
@@ -93,11 +93,11 @@ public final class BlockTypes {
                 boolean flag1 = false;
 
                 try {
-                    VoxelShape voxelshape = var0.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN);
-                    flag = !voxelshape.isEmpty();
-                    double d0 = flag ? voxelshape.getMax(Axis.Y) : 0.0;
-                    flag1 = d0 > 1.01;
-                    if (flag && d0 < 0.24) {
+                    VoxelShape collisionShape = state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN);
+                    flag = !collisionShape.isEmpty();
+                    double max = flag ? collisionShape.getMax(Axis.Y) : 0.0;
+                    flag1 = max > 1.01;
+                    if (flag && max < 0.24) {
                         return (byte)(
                             !(block instanceof CarpetBlock)
                                     && !(block instanceof PaleMossCarpetBlock)
@@ -107,18 +107,18 @@ public final class BlockTypes {
                                 : 0
                         );
                     }
-                } catch (RuntimeException var7) {
+                } catch (RuntimeException runtimeException) {
                     flag = true;
                 }
 
                 if (!flag) {
-                    return (byte)(var0.getFluidState().isEmpty() ? 0 : 8);
-                } else if (var0.isOf(Blocks.POINTED_DRIPSTONE)) {
+                    return (byte)(state.getFluidState().isEmpty() ? 0 : 8);
+                } else if (state.isOf(Blocks.POINTED_DRIPSTONE)) {
                     return 5;
                 } else {
-                    float f = block.getHardness();
-                    return !(f < 0.0F) && !(f >= 40.0F)
-                        ? (byte)(flag1 ? 5 : (block instanceof FallingBlock ? 3 : (f >= 1.5F && !var0.isIn(BlockTags.PICKAXE_MINEABLE) ? 2 : 1)))
+                    float hardness = block.getHardness();
+                    return !(hardness < 0.0F) && !(hardness >= 40.0F)
+                        ? (byte)(flag1 ? 5 : (block instanceof FallingBlock ? 3 : (hardness >= 1.5F && !state.isIn(BlockTags.PICKAXE_MINEABLE) ? 2 : 1)))
                         : 6;
                 }
             } else {

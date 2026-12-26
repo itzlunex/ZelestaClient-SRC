@@ -45,7 +45,7 @@ public class SplashOverlayMixin {
         ),
         require = 1
     )
-    private void zelesta$skipFill(DrawContext var1, int var2, int var3, int var4, int var5, int var6) {
+    private void zelesta$skipFill(DrawContext context, int var2, int var3, int var4, int var5, int var6) {
     }
 
     @Redirect(
@@ -57,9 +57,9 @@ public class SplashOverlayMixin {
         require = 1
     )
     private void zelesta$skipLogo(
-        DrawContext var1,
-        RenderPipeline var2,
-        Identifier var3,
+        DrawContext context,
+        RenderPipeline renderPipeline,
+        Identifier id,
         int var4,
         int var5,
         float var6,
@@ -82,7 +82,7 @@ public class SplashOverlayMixin {
         ),
         require = 1
     )
-    private void zelesta$skipBar(SplashOverlay var1, DrawContext var2, int var3, int var4, int var5, int var6, float var7) {
+    private void zelesta$skipBar(SplashOverlay splashOverlay, DrawContext context, int var3, int var4, int var5, int var6, float var7) {
     }
 
     @Inject(
@@ -90,17 +90,17 @@ public class SplashOverlayMixin {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$bootScreen(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
-        long i = Util.getMeasuringTimeMs();
-        float f = 1.0F;
+    private void zelesta$bootScreen(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
+        long now = Util.getMeasuringTimeMs();
+        float progress = 1.0F;
         if (!BootManager.greeted()) {
             this.zelesta$coldStart = true;
         }
 
         if (this.zelesta$coldStart && !BootManager.waitingForOnboarding(this.client)) {
             if (!this.client.getWindow().isMinimized()) {
-                var1.createNewRootLayer();
-                BootBackground.loading(var1, f, this.progress, true);
+                context.createNewRootLayer();
+                BootBackground.loading(context, progress, this.progress, true);
                 BootManager.playWelcome(this.client);
                 if (this.reloadCompleteTime >= 0L && BootManager.introOn() && this.client.getOverlay() == (Object)this && BootManager.canBeginIntro(this.client)) {
                     this.client.setOverlay(BootManager.beginIntro(this.client));
@@ -108,12 +108,12 @@ public class SplashOverlayMixin {
             }
         } else {
             if (this.reloadCompleteTime > -1L) {
-                f = 1.0F - Math.min(1.0F, (float)(i - this.reloadCompleteTime) / 1000.0F);
+                progress = 1.0F - Math.min(1.0F, (float)(now - this.reloadCompleteTime) / 1000.0F);
             } else if (this.reloading && this.reloadStartTime > -1L) {
-                f = Math.min(1.0F, (float)(i - this.reloadStartTime) / 500.0F);
+                progress = Math.min(1.0F, (float)(now - this.reloadStartTime) / 500.0F);
             }
 
-            BootBackground.loading(var1, f, this.reloadCompleteTime < 0L ? this.progress : 1.0F, false);
+            BootBackground.loading(context, progress, this.reloadCompleteTime < 0L ? this.progress : 1.0F, false);
         }
     }
 }

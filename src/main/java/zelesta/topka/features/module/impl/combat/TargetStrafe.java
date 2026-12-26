@@ -56,14 +56,14 @@ public class TargetStrafe extends Module {
     );
     public final ModeSetting directionMode = new ModeSetting(this, "Direction", "Clockwise", "Counter Clockwise", "Random")
         .setVisible(() -> this.options.getValue("Direction mode"));
-    private int intValue = 1;
-    private int intValue2;
-    private boolean flag;
-    private long longValue;
-    private int intValue3;
-    private double doubleValue = Double.NaN;
-    private int intValue4;
-    private final BufferAllocator bufferAllocator = new BufferAllocator(16384);
+    private int strafe = 1;
+    private int intValue31;
+    private boolean flag42;
+    private long lastTime12;
+    private int intValue32;
+    private double angle = Double.NaN;
+    private int hitCount;
+    private final BufferAllocator bufferAllocator5 = new BufferAllocator(16384);
 
     public static TargetStrafe get() {
         return Modules.get(TargetStrafe.class);
@@ -72,112 +72,112 @@ public class TargetStrafe extends Module {
     @Subscribe(
         priority = 250
     )
-    public void onMoveInput(MoveInputEvent var1) {
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
         if (mc.player == null || mc.world == null || !this.ownsMovement()) {
-            this.intValue2 = 0;
-            this.doubleValue = Double.NaN;
-        } else if (!var1.isFixed()) {
-            if (this.priv_udz()) {
+            this.intValue31 = 0;
+            this.angle = Double.NaN;
+        } else if (!moveInputEvent.isFixed()) {
+            if (this.usesStrafeInput()) {
                 if (this.holdsForwardAndJump()) {
-                    var1.setForward(1.0F);
+                    moveInputEvent.setForward(1.0F);
                     if (this.style.is("HvH")) {
-                        var1.setStrafe(0.0F);
+                        moveInputEvent.setStrafe(0.0F);
                     }
 
-                    PlayerInput playerinput = var1.getInput();
-                    var1.setInput(
+                    PlayerInput input = moveInputEvent.getInput();
+                    moveInputEvent.setInput(
                         new PlayerInput(
-                            playerinput.forward(),
-                            playerinput.backward(),
-                            playerinput.left(),
-                            playerinput.right(),
+                            input.forward(),
+                            input.backward(),
+                            input.left(),
+                            input.right(),
                             true,
-                            playerinput.sneak(),
+                            input.sneak(),
                             !AttackAura.get().isSprintPaused()
                         )
                     );
-                    var1.setJumpManaged(true);
-                    this.priv_fdz(var1);
-                    var1.setFixed(true);
+                    moveInputEvent.setJumpManaged(true);
+                    this.remapForGrim(moveInputEvent);
+                    moveInputEvent.setFixed(true);
                 }
             } else if (this.style.is("Circle")) {
-                this.priv_ldz(var1);
+                this.tickBasicStrafe(moveInputEvent);
             } else {
-                var1.setFixed(true);
+                moveInputEvent.setFixed(true);
                 if (this.style.is("Grim")) {
-                    this.priv_gdz(var1);
+                    this.tickPositionStrafe(moveInputEvent);
                 } else if (this.style.is("Matrix")) {
-                    if (mc.player.isOnGround() && (this.options.getValue("Auto jump") || this.priv_ndz())) {
-                        this.priv_ydz(var1);
+                    if (mc.player.isOnGround() && (this.options.getValue("Auto jump") || this.shouldJumpNow())) {
+                        this.forceJump(moveInputEvent);
                     }
                 } else {
-                    int i = AttackAura.get().hitCount;
-                    if (var1.getStrafe() != 0.0F) {
-                        this.intValue = var1.getStrafe() > 0.0F ? 1 : -1;
-                        this.intValue2 = 0;
+                    int hitCount = AttackAura.get().hitCount;
+                    if (moveInputEvent.getStrafe() != 0.0F) {
+                        this.strafe = moveInputEvent.getStrafe() > 0.0F ? 1 : -1;
+                        this.intValue31 = 0;
                     } else if (mc.player.horizontalCollision
-                        || ++this.intValue2 >= this.flipDelay.getValue().intValue() * 20
-                        || this.flipOnHit.getValue() && i != this.intValue4) {
-                        this.intValue = -this.intValue;
-                        this.intValue2 = 0;
+                        || ++this.intValue31 >= this.flipDelay.getValue().intValue() * 20
+                        || this.flipOnHit.getValue() && hitCount != this.hitCount) {
+                        this.strafe = -this.strafe;
+                        this.intValue31 = 0;
                     }
 
-                    this.intValue4 = i;
-                    var1.setForward(1.0F);
-                    var1.setStrafe((float)this.intValue);
-                    this.priv_fdz(var1);
-                    if (this.priv_ndz()) {
-                        this.priv_ydz(var1);
+                    this.hitCount = hitCount;
+                    moveInputEvent.setForward(1.0F);
+                    moveInputEvent.setStrafe((float)this.strafe);
+                    this.remapForGrim(moveInputEvent);
+                    if (this.shouldJumpNow()) {
+                        this.forceJump(moveInputEvent);
                     }
                 }
             }
         }
     }
 
-    private void priv_fdz(MoveInputEvent var1) {
-        AttackAura attackaura = AttackAura.get();
-        if (attackaura.usesGrimSilent()) {
-            MovementUtil.remapMovement(var1, mc.player.getYaw(), attackaura.centerYaw());
+    private void remapForGrim(MoveInputEvent moveInputEvent) {
+        AttackAura attackAura = AttackAura.get();
+        if (attackAura.usesGrimSilent()) {
+            MovementUtil.remapMovement(moveInputEvent, mc.player.getYaw(), attackAura.centerYaw());
         }
     }
 
-    private void priv_wdz(Vec3d var1, double var2, double var4) {
-        double d0 = var2 - var1.x;
-        double d1 = var4 - var1.z;
-        double d2 = Math.hypot(d0, d1);
-        if (!(d2 < 0.01)) {
-            float f = (float)Math.toDegrees(Math.atan2(d1, d0)) - 90.0F;
-            double d3 = (double)this.matrixSpeed.getValue().floatValue();
+    private void boostTowards(Vec3d entityPos, double x, double z) {
+        double deltaX = x - entityPos.x;
+        double deltaZ = z - entityPos.z;
+        double length = Math.hypot(deltaX, deltaZ);
+        if (!(length < 0.01)) {
+            float f = (float)Math.toDegrees(Math.atan2(deltaZ, deltaX)) - 90.0F;
+            double matrixSpeed = (double)this.matrixSpeed.getValue().floatValue();
             mc.player
-                .setVelocity(-Math.sin(Math.toRadians((double)f)) * d3, mc.player.getVelocity().y, Math.cos(Math.toRadians((double)f)) * d3);
+                .setVelocity(-Math.sin(Math.toRadians((double)f)) * matrixSpeed, mc.player.getVelocity().y, Math.cos(Math.toRadians((double)f)) * matrixSpeed);
         }
     }
 
-    private void priv_pdz(MoveInputEvent var1, double var2, double var4) {
-        float f = (float)Math.toDegrees(Math.atan2(var4, var2)) - 90.0F;
-        MovementUtil.setMovementYaw(var1, mc.player.getYaw(), f);
+    private void moveTowards(MoveInputEvent moveInputEvent, double x, double z) {
+        float f = (float)Math.toDegrees(Math.atan2(z, x)) - 90.0F;
+        MovementUtil.setMovementYaw(moveInputEvent, mc.player.getYaw(), f);
     }
 
-    private void priv_ydz(MoveInputEvent var1) {
-        PlayerInput playerinput = var1.getInput();
-        if (!playerinput.jump()) {
-            var1.setInput(
+    private void forceJump(MoveInputEvent moveInputEvent) {
+        PlayerInput input = moveInputEvent.getInput();
+        if (!input.jump()) {
+            moveInputEvent.setInput(
                 new PlayerInput(
-                    playerinput.forward(),
-                    playerinput.backward(),
-                    playerinput.left(),
-                    playerinput.right(),
+                    input.forward(),
+                    input.backward(),
+                    input.left(),
+                    input.right(),
                     true,
-                    playerinput.sneak(),
-                    playerinput.sprint()
+                    input.sneak(),
+                    input.sprint()
                 )
             );
         }
 
-        var1.setJumpManaged(true);
+        moveInputEvent.setJumpManaged(true);
     }
 
-    private boolean priv_vdz() {
+    private boolean isMovementAllowed() {
         return !this.options.getValue("Only while pressing")
             ? true
             : mc.options.forwardKey.isPressed()
@@ -186,107 +186,107 @@ public class TargetStrafe extends Module {
                 || mc.options.rightKey.isPressed();
     }
 
-    private void priv_ldz(MoveInputEvent var1) {
-        LivingEntity livingentity = AttackAura.target;
+    private void tickBasicStrafe(MoveInputEvent moveInputEvent) {
+        LivingEntity target = AttackAura.target;
         if (mc.player.horizontalCollision) {
-            this.priv_mdz();
-        } else if (System.currentTimeMillis() - this.longValue > 2600L && Math.random() < 0.01) {
-            this.priv_mdz();
+            this.toggleDirection();
+        } else if (System.currentTimeMillis() - this.lastTime12 > 2600L && Math.random() < 0.01) {
+            this.toggleDirection();
         }
 
-        float f = this.radius.getValue();
-        if (!(f <= 0.0F) && (var1.getForward() != 0.0F || var1.getStrafe() != 0.0F)) {
-            Vec3d vec3d = mc.player.getEyePos().subtract(livingentity.getEyePos());
-            double d0 = Math.hypot(vec3d.x, vec3d.z);
-            if (!(d0 < 0.001)) {
-                float f1 = (float)Math.toDegrees(Math.atan2(-vec3d.x, vec3d.z));
-                double d1 = MathHelper.clamp((d0 - (double)f) * 12.0, -35.0, 35.0);
-                float f2 = f1 + (this.flag ? 1.0F : -1.0F) * (90.0F + (float)d1);
-                MovementUtil.setMovementYaw(var1, mc.player.getYaw(), f2);
-                var1.setFixed(true);
+        float radius = this.radius.getValue();
+        if (!(radius <= 0.0F) && (moveInputEvent.getForward() != 0.0F || moveInputEvent.getStrafe() != 0.0F)) {
+            Vec3d vec = mc.player.getEyePos().subtract(target.getEyePos());
+            double length = Math.hypot(vec.x, vec.z);
+            if (!(length < 0.001)) {
+                float angle = (float)Math.toDegrees(Math.atan2(-vec.x, vec.z));
+                double clamped = MathHelper.clamp((length - (double)radius) * 12.0, -35.0, 35.0);
+                float f2 = angle + (this.flag42 ? 1.0F : -1.0F) * (90.0F + (float)clamped);
+                MovementUtil.setMovementYaw(moveInputEvent, mc.player.getYaw(), f2);
+                moveInputEvent.setFixed(true);
                 if (this.circleJump.getValue() && mc.player.isOnGround()) {
-                    this.priv_ydz(var1);
+                    this.forceJump(moveInputEvent);
                 }
             }
         }
     }
 
-    private void priv_idz() {
-        this.intValue = 1;
-        this.intValue2 = 0;
-        this.flag = false;
-        this.intValue3 = 0;
-        this.doubleValue = Double.NaN;
-        this.intValue4 = 0;
+    private void resetState() {
+        this.strafe = 1;
+        this.intValue31 = 0;
+        this.flag42 = false;
+        this.intValue32 = 0;
+        this.angle = Double.NaN;
+        this.hitCount = 0;
     }
 
-    private boolean priv_udz() {
+    private boolean usesStrafeInput() {
         return this.style.is("Basic") || this.style.is("HvH");
     }
 
-    private void priv_gdz(MoveInputEvent var1) {
-        LivingEntity livingentity = AttackAura.target;
-        Vec3d vec3d = mc.player.getEntityPos();
-        Vec3d vec3d1 = livingentity.getEntityPos().add(AttackAura.get().targetMotion);
-        float f = this.grimRadius.getValue();
-        if (mc.player.horizontalCollision && System.currentTimeMillis() - this.longValue > 500L) {
-            this.priv_mdz();
+    private void tickPositionStrafe(MoveInputEvent moveInputEvent) {
+        LivingEntity target = AttackAura.target;
+        Vec3d entityPos = mc.player.getEntityPos();
+        Vec3d vec = target.getEntityPos().add(AttackAura.get().targetMotion);
+        float grimRadius = this.grimRadius.getValue();
+        if (mc.player.horizontalCollision && System.currentTimeMillis() - this.lastTime12 > 500L) {
+            this.toggleDirection();
         }
 
-        int i = this.priv_odz();
-        Vec3d vec3d2;
+        int strafeDirection = this.strafeDirection();
+        Vec3d vec2;
         if (this.options.getValue("Front")) {
-            float f1 = livingentity.getHeadYaw();
-            vec3d2 = new Vec3d(
-                vec3d1.x - Math.sin(Math.toRadians((double)f1)) * (double)f * (double)i,
-                vec3d.y,
-                vec3d1.z + Math.cos(Math.toRadians((double)f1)) * (double)f * (double)i
+            float headYaw = target.getHeadYaw();
+            vec2 = new Vec3d(
+                vec.x - Math.sin(Math.toRadians((double)headYaw)) * (double)grimRadius * (double)strafeDirection,
+                entityPos.y,
+                vec.z + Math.cos(Math.toRadians((double)headYaw)) * (double)grimRadius * (double)strafeDirection
             );
         } else if (this.walkPoint.is("Cube")) {
-            double d0 = (double)f;
-            Vec3d[] avec3d = new Vec3d[]{
-                new Vec3d(vec3d1.x + d0, vec3d.y, vec3d1.z + d0),
-                new Vec3d(vec3d1.x - d0, vec3d.y, vec3d1.z + d0),
-                new Vec3d(vec3d1.x - d0, vec3d.y, vec3d1.z - d0),
-                new Vec3d(vec3d1.x + d0, vec3d.y, vec3d1.z - d0)
+            double grimRadius2 = (double)grimRadius;
+            Vec3d[] vecs = new Vec3d[]{
+                new Vec3d(vec.x + grimRadius2, entityPos.y, vec.z + grimRadius2),
+                new Vec3d(vec.x - grimRadius2, entityPos.y, vec.z + grimRadius2),
+                new Vec3d(vec.x - grimRadius2, entityPos.y, vec.z - grimRadius2),
+                new Vec3d(vec.x + grimRadius2, entityPos.y, vec.z - grimRadius2)
             };
-            if (vec3d.squaredDistanceTo(avec3d[this.intValue3]) < 0.25) {
-                this.intValue3 = (this.intValue3 + (i > 0 ? 1 : 3)) % 4;
+            if (entityPos.squaredDistanceTo(vecs[this.intValue32]) < 0.25) {
+                this.intValue32 = (this.intValue32 + (strafeDirection > 0 ? 1 : 3)) % 4;
             }
 
-            vec3d2 = avec3d[this.intValue3];
+            vec2 = vecs[this.intValue32];
         } else if (this.walkPoint.is("Circle")) {
-            double d1 = Math.atan2(vec3d.z - vec3d1.z, vec3d.x - vec3d1.x) + (double)i * Math.toRadians(40.0);
-            vec3d2 = new Vec3d(vec3d1.x + Math.cos(d1) * (double)f, vec3d.y, vec3d1.z + Math.sin(d1) * (double)f);
+            double d1 = Math.atan2(entityPos.z - vec.z, entityPos.x - vec.x) + (double)strafeDirection * Math.toRadians(40.0);
+            vec2 = new Vec3d(vec.x + Math.cos(d1) * (double)grimRadius, entityPos.y, vec.z + Math.sin(d1) * (double)grimRadius);
         } else {
-            vec3d2 = new Vec3d(vec3d1.x, vec3d.y, vec3d1.z);
+            vec2 = new Vec3d(vec.x, entityPos.y, vec.z);
         }
 
-        Vec3d vec3d3 = vec3d2.subtract(vec3d);
-        if (Math.hypot(vec3d3.x, vec3d3.z) < 0.05) {
-            var1.setForward(0.0F);
-            var1.setStrafe(0.0F);
+        Vec3d vec3 = vec2.subtract(entityPos);
+        if (Math.hypot(vec3.x, vec3.z) < 0.05) {
+            moveInputEvent.setForward(0.0F);
+            moveInputEvent.setStrafe(0.0F);
         } else {
-            this.priv_pdz(var1, vec3d3.x, vec3d3.z);
+            this.moveTowards(moveInputEvent, vec3.x, vec3.z);
         }
 
-        if (this.options.getValue("Auto jump") && this.priv_ndz()) {
-            this.priv_ydz(var1);
+        if (this.options.getValue("Auto jump") && this.shouldJumpNow()) {
+            this.forceJump(moveInputEvent);
         }
     }
 
-    private boolean priv_ndz() {
+    private boolean shouldJumpNow() {
         return mc.player.isOnGround() && AttackAura.get().ticksUntilCharged() <= AttackAura.jumpCritTicks();
     }
 
-    private void priv_mdz() {
-        this.flag = !this.flag;
-        this.longValue = System.currentTimeMillis();
+    private void toggleDirection() {
+        this.flag42 = !this.flag42;
+        this.lastTime12 = System.currentTimeMillis();
     }
 
     public boolean holdsForwardAndJump() {
         return this.ownsMovement()
-            && this.priv_udz()
+            && this.usesStrafeInput()
             && mc.player != null
             && !mc.player.hasVehicle()
             && !mc.player.getAbilities().flying
@@ -294,92 +294,92 @@ public class TargetStrafe extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_idz();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     public boolean ownsMovement() {
-        return this.isEnabled() && AttackAura.target != null && AttackAura.get().isEnabled() && !Speed.isTPAuraActive() && this.priv_vdz();
+        return this.isEnabled() && AttackAura.target != null && AttackAura.get().isEnabled() && !Speed.isTPAuraActive() && this.isMovementAllowed();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && this.style.is("Matrix")) {
-            LivingEntity livingentity = AttackAura.target;
-            if (livingentity != null && this.ownsMovement()) {
-                float f = this.matrixRadius.getValue();
-                Vec3d vec3d = mc.player.getEntityPos();
-                Vec3d vec3d1 = livingentity.getEntityPos();
+            LivingEntity target = AttackAura.target;
+            if (target != null && this.ownsMovement()) {
+                float matrixRadius = this.matrixRadius.getValue();
+                Vec3d entityPos = mc.player.getEntityPos();
+                Vec3d entityPos2 = target.getEntityPos();
                 if (this.options.getValue("Front")) {
-                    float f1 = livingentity.getHeadYaw();
-                    Vec3d vec3d2 = new Vec3d(
-                        vec3d1.x - Math.sin(Math.toRadians((double)f1)) * (double)f * (double)this.priv_odz(),
-                        vec3d.y,
-                        vec3d1.z + Math.cos(Math.toRadians((double)f1)) * (double)f * (double)this.priv_odz()
+                    float headYaw = target.getHeadYaw();
+                    Vec3d vec = new Vec3d(
+                        entityPos2.x - Math.sin(Math.toRadians((double)headYaw)) * (double)matrixRadius * (double)this.strafeDirection(),
+                        entityPos.y,
+                        entityPos2.z + Math.cos(Math.toRadians((double)headYaw)) * (double)matrixRadius * (double)this.strafeDirection()
                     );
-                    this.priv_wdz(vec3d, vec3d2.x, vec3d2.z);
+                    this.boostTowards(entityPos, vec.x, vec.z);
                 } else if (this.typeMatrix.is("Cube")) {
-                    double d0 = (double)f;
-                    Vec3d[] avec3d = new Vec3d[]{
-                        new Vec3d(vec3d1.x - d0, vec3d.y, vec3d1.z - d0),
-                        new Vec3d(vec3d1.x - d0, vec3d.y, vec3d1.z + d0),
-                        new Vec3d(vec3d1.x + d0, vec3d.y, vec3d1.z + d0),
-                        new Vec3d(vec3d1.x + d0, vec3d.y, vec3d1.z - d0)
+                    double matrixRadius2 = (double)matrixRadius;
+                    Vec3d[] vecs = new Vec3d[]{
+                        new Vec3d(entityPos2.x - matrixRadius2, entityPos.y, entityPos2.z - matrixRadius2),
+                        new Vec3d(entityPos2.x - matrixRadius2, entityPos.y, entityPos2.z + matrixRadius2),
+                        new Vec3d(entityPos2.x + matrixRadius2, entityPos.y, entityPos2.z + matrixRadius2),
+                        new Vec3d(entityPos2.x + matrixRadius2, entityPos.y, entityPos2.z - matrixRadius2)
                     };
-                    if (vec3d.squaredDistanceTo(avec3d[this.intValue3]) < 0.25) {
-                        this.intValue3 = (this.intValue3 + (this.priv_odz() > 0 ? 1 : 3)) % 4;
+                    if (entityPos.squaredDistanceTo(vecs[this.intValue32]) < 0.25) {
+                        this.intValue32 = (this.intValue32 + (this.strafeDirection() > 0 ? 1 : 3)) % 4;
                     }
 
-                    Vec3d vec3d3 = avec3d[this.intValue3];
-                    this.priv_wdz(vec3d, vec3d3.x, vec3d3.z);
+                    Vec3d vec = vecs[this.intValue32];
+                    this.boostTowards(entityPos, vec.x, vec.z);
                 } else {
-                    if (Double.isNaN(this.doubleValue)) {
-                        this.doubleValue = Math.atan2(vec3d.z - vec3d1.z, vec3d.x - vec3d1.x);
+                    if (Double.isNaN(this.angle)) {
+                        this.angle = Math.atan2(entityPos.z - entityPos2.z, entityPos.x - entityPos2.x);
                     }
 
-                    this.doubleValue = this.doubleValue
-                        + (double)((float)this.priv_odz() * this.matrixSpeed.getValue()) / Math.max(vec3d.distanceTo(vec3d1), (double)f);
-                    this.priv_wdz(vec3d, vec3d1.x + (double)f * Math.cos(this.doubleValue), vec3d1.z + (double)f * Math.sin(this.doubleValue));
+                    this.angle = this.angle
+                        + (double)((float)this.strafeDirection() * this.matrixSpeed.getValue()) / Math.max(entityPos.distanceTo(entityPos2), (double)matrixRadius);
+                    this.boostTowards(entityPos, entityPos2.x + (double)matrixRadius * Math.cos(this.angle), entityPos2.z + (double)matrixRadius * Math.sin(this.angle));
                 }
             } else {
-                this.doubleValue = Double.NaN;
+                this.angle = Double.NaN;
             }
         }
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
+    public void onRender3D(RenderEvent renderEvent) {
         boolean flagx = this.showCircle.getValue() && this.style.is("Circle");
-        boolean flag1 = this.style.is("Matrix") && mc.player != null && !Double.isNaN(this.doubleValue);
+        boolean flag1 = this.style.is("Matrix") && mc.player != null && !Double.isNaN(this.angle);
         if ((flagx || flag1) && mc.player != null && AttackAura.target != null) {
-            LivingEntity livingentity = AttackAura.target;
+            LivingEntity target = AttackAura.target;
             float f = flagx ? this.radius.getValue() : this.matrixRadius.getValue();
             if (!(f <= 0.0F)) {
-                Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-                Vec3d vec3d1 = livingentity.getEntityPos().add(livingentity.getVelocity().multiply((double)var1.getTickDelta()));
-                Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
-                Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-                VertexConsumer vertexconsumer = immediate.getBuffer(EntityEsp.BOX_LINE_LAYER);
-                float f1 = (float)(vec3d1.x - vec3d.x);
-                float f2 = (float)(vec3d1.y - vec3d.y + 0.05);
-                float f3 = (float)(vec3d1.z - vec3d.z);
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                Vec3d vec = target.getEntityPos().add(target.getVelocity().multiply((double)renderEvent.getTickDelta()));
+                Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
+                Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator5);
+                VertexConsumer buffer = consumers.getBuffer(EntityEsp.BOX_LINE_LAYER);
+                float deltaX = (float)(vec.x - cameraPos.x);
+                float y2 = (float)(vec.y - cameraPos.y + 0.05);
+                float deltaZ = (float)(vec.z - cameraPos.z);
 
                 for (int j = 0; j < 40; j++) {
                     double d0 = (double)j * Math.PI * 2.0 / 40.0;
                     double d1 = (double)(j + 1) * Math.PI * 2.0 / 40.0;
-                    float f4 = f1 + (float)(Math.cos(d0) * (double)f);
-                    float f5 = f3 + (float)(Math.sin(d0) * (double)f);
-                    float f6 = f1 + (float)(Math.cos(d1) * (double)f);
-                    float f7 = f3 + (float)(Math.sin(d1) * (double)f);
+                    float x1 = deltaX + (float)(Math.cos(d0) * (double)f);
+                    float z1 = deltaZ + (float)(Math.sin(d0) * (double)f);
+                    float x2 = deltaX + (float)(Math.cos(d1) * (double)f);
+                    float z2 = deltaZ + (float)(Math.sin(d1) * (double)f);
                     EntityEsp.drawDashedLineSegment(
-                        vertexconsumer,
-                        matrix4f,
-                        (double)f4,
-                        (double)f2,
-                        (double)f5,
-                        (double)f6,
-                        (double)f2,
-                        (double)f7,
+                        buffer,
+                        positionMatrix,
+                        (double)x1,
+                        (double)y2,
+                        (double)z1,
+                        (double)x2,
+                        (double)y2,
+                        (double)z2,
                         -592157441,
                         -592157441,
                         1000000.0,
@@ -387,7 +387,7 @@ public class TargetStrafe extends Module {
                     );
                 }
 
-                immediate.draw();
+                consumers.draw();
             }
         }
     }
@@ -395,17 +395,17 @@ public class TargetStrafe extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_idz();
-        this.bufferAllocator.clear();
+        this.resetState();
+        this.bufferAllocator5.clear();
     }
 
-    private int priv_odz() {
+    private int strafeDirection() {
         if (this.options.getValue("Direction mode") && this.directionMode.is("Random")) {
             return System.currentTimeMillis() / 3000L % 2L == 0L ? 1 : -1;
         } else if (this.options.getValue("Direction mode")) {
             return this.directionMode.is("Counter Clockwise") ? -1 : 1;
         } else {
-            return this.flag ? -1 : 1;
+            return this.flag42 ? -1 : 1;
         }
     }
 }

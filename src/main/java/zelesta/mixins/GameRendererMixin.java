@@ -76,7 +76,7 @@ public abstract class GameRendererMixin {
         method = {"close"},
         at = {@At("RETURN")}
     )
-    private void onClose(CallbackInfo var1) {
+    private void onClose(CallbackInfo ci) {
         if (Client.get() != null && Client.get().render2D() != null) {
             Client.get().render2D().close();
         }
@@ -90,7 +90,7 @@ public abstract class GameRendererMixin {
         )},
         require = 1
     )
-    private void zelesta$flushHudBelowScreen(RenderTickCounter var1, boolean var2, CallbackInfo var3) {
+    private void zelesta$flushHudBelowScreen(RenderTickCounter renderTickCounter, boolean var2, CallbackInfo ci) {
         if (this.client.world != null) {
             this.guiRenderer.render(this.fogRenderer.getFogBuffer(FogType.NONE));
         }
@@ -104,9 +104,9 @@ public abstract class GameRendererMixin {
             shift = Shift.AFTER
         )}
     )
-    private void afterGuiRender(RenderTickCounter var1, boolean var2, CallbackInfo var3) {
-        boolean flag = InputOverlay.isActive();
-        if (!flag) {
+    private void afterGuiRender(RenderTickCounter renderTickCounter, boolean var2, CallbackInfo ci) {
+        boolean isActive = InputOverlay.isActive();
+        if (!isActive) {
             if (this.client.world == null || this.client.player == null) {
                 return;
             }
@@ -121,15 +121,15 @@ public abstract class GameRendererMixin {
         }
 
         this.guiState.clear();
-        int i = (int)this.client.mouse.getScaledX(this.client.getWindow());
-        int j = (int)this.client.mouse.getScaledY(this.client.getWindow());
-        float f = var1.getTickProgress(false);
-        DrawContext drawcontext = new DrawContext(this.client, this.guiState, i, j);
+        int scaledX = (int)this.client.mouse.getScaledX(this.client.getWindow());
+        int scaledY = (int)this.client.mouse.getScaledY(this.client.getWindow());
+        float tickProgress = renderTickCounter.getTickProgress(false);
+        DrawContext context = new DrawContext(this.client, this.guiState, scaledX, scaledY);
         if (this.client.currentScreen instanceof InventoryScreen) {
-            InventoryPresetOverlay.render(drawcontext, i, j);
+            InventoryPresetOverlay.render(context, scaledX, scaledY);
         }
 
-        if (flag) {
+        if (isActive) {
             InputOverlay.renderOverlay();
         }
 
@@ -141,11 +141,11 @@ public abstract class GameRendererMixin {
         at = {@At("TAIL")},
         require = 1
     )
-    private void zelesta$freeCamTarget(float var1, CallbackInfo var2) {
+    private void zelesta$freeCamTarget(float var1, CallbackInfo ci) {
         if (FreeCam.isActive()) {
-            HitResult hitresult = FreeCam.get().cameraTarget();
-            if (hitresult != null) {
-                this.client.crosshairTarget = hitresult;
+            HitResult cameraTarget = FreeCam.get().cameraTarget();
+            if (cameraTarget != null) {
+                this.client.crosshairTarget = cameraTarget;
                 this.client.targetedEntity = null;
             }
         }
@@ -156,9 +156,9 @@ public abstract class GameRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$hurtCam(MatrixStack var1, float var2, CallbackInfo var3) {
+    private void zelesta$hurtCam(MatrixStack matrices, float var2, CallbackInfo ci) {
         if (Removals.hides("Hurt cam") || BackTrack.get() != null && BackTrack.get().isEnabled() && BackTrack.get().isHoldingTarget()) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 
@@ -171,8 +171,8 @@ public abstract class GameRendererMixin {
         )},
         require = 1
     )
-    private float onScreenDistortion(float var1, float var2, Operation<Float> var3) {
-        return (Float)var3.call(new Object[]{Removals.hides("Portal overlay") ? 0.0F : var1, Removals.hides("Nausea") ? 0.0F : var2});
+    private float onScreenDistortion(float var1, float var2, Operation<Float> operation) {
+        return (Float)operation.call(new Object[]{Removals.hides("Portal overlay") ? 0.0F : var1, Removals.hides("Nausea") ? 0.0F : var2});
     }
 
     @Inject(
@@ -180,14 +180,14 @@ public abstract class GameRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void onShowFloatingItem(ItemStack var1, CallbackInfo var2) {
-        if (var1.isOf(Items.TOTEM_OF_UNDYING) && Removals.hides("Totem pop animation")) {
-            var2.cancel();
+    private void onShowFloatingItem(ItemStack stack, CallbackInfo ci) {
+        if (stack.isOf(Items.TOTEM_OF_UNDYING) && Removals.hides("Totem pop animation")) {
+            ci.cancel();
         }
     }
 
     @Shadow
-    public abstract float getFov(Camera var1, float var2, boolean var3);
+    public abstract float getFov(Camera camera, float var2, boolean var3);
 
     @Shadow
     public abstract float getFarPlaneDistance();
@@ -197,11 +197,11 @@ public abstract class GameRendererMixin {
         at = {@At("TAIL")},
         cancellable = true
     )
-    private void zelesta$aspectRatio(float var1, CallbackInfoReturnable<Matrix4f> var2) {
-        AspectRatio aspectratio = AspectRatio.get();
-        if (aspectratio != null && aspectratio.isEnabled()) {
-            float f = aspectratio.getRatio();
-            var2.setReturnValue(new Matrix4f().perspective((float)((double)var1 * (Math.PI / 180.0)), f, 0.05F, this.getFarPlaneDistance()));
+    private void zelesta$aspectRatio(float var1, CallbackInfoReturnable<Matrix4f> cir) {
+        AspectRatio aspectRatio = AspectRatio.get();
+        if (aspectRatio != null && aspectRatio.isEnabled()) {
+            float ratio = aspectRatio.getRatio();
+            cir.setReturnValue(new Matrix4f().perspective((float)((double)var1 * (Math.PI / 180.0)), ratio, 0.05F, this.getFarPlaneDistance()));
         }
     }
 
@@ -210,14 +210,14 @@ public abstract class GameRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void spectator$hideHand(CallbackInfo var1) {
+    private void spectator$hideHand(CallbackInfo ci) {
         if (BlockBreaker.isActive() || KillEffect.holdsCamera() || FreeCam.isActive()) {
-            var1.cancel();
+            ci.cancel();
         }
     }
 
     @Shadow
-    protected abstract void renderHand(float var1, boolean var2, Matrix4f var3);
+    protected abstract void renderHand(float var1, boolean var2, Matrix4f matrix);
 
     @WrapOperation(
         method = {"renderWorld"},
@@ -227,9 +227,9 @@ public abstract class GameRendererMixin {
         )},
         require = 1
     )
-    private GpuBufferSlice zelesta$captureHandProjection(ProjectionMatrix3 var1, int var2, int var3, float var4, Operation<GpuBufferSlice> var5) {
+    private GpuBufferSlice zelesta$captureHandProjection(ProjectionMatrix3 projectionMatrix3, int var2, int var3, float var4, Operation<GpuBufferSlice> operation) {
         HudDragManager.getInstance().beginFrame(var2, var3, var4);
-        return (GpuBufferSlice)var5.call(new Object[]{var1, var2, var3, var4});
+        return (GpuBufferSlice)operation.call(new Object[]{projectionMatrix3, var2, var3, var4});
     }
 
     @Inject(
@@ -237,10 +237,10 @@ public abstract class GameRendererMixin {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void zelesta$zoomFov(Camera var1, float var2, boolean var3, CallbackInfoReturnable<Float> var4) {
+    private void zelesta$zoomFov(Camera camera, float var2, boolean var3, CallbackInfoReturnable<Float> cir) {
         Zoom zoom = Zoom.get();
         if (zoom != null && zoom.isEnabled()) {
-            var4.setReturnValue(zoom.apply(var4.getReturnValueF()));
+            cir.setReturnValue(zoom.apply(cir.getReturnValueF()));
         }
     }
 
@@ -248,14 +248,14 @@ public abstract class GameRendererMixin {
         method = {"renderHand"},
         at = {@At("RETURN")}
     )
-    private void zelesta$handEffectsPost(float var1, boolean var2, Matrix4f var3, CallbackInfo var4) {
+    private void zelesta$handEffectsPost(float var1, boolean var2, Matrix4f matrix, CallbackInfo ci) {
         if ((ItemChams.get().usesPatternPipeline() || EchoHand.get().isEnabled())
             && !this.zelesta$capturingHands
             && this.client.options.getPerspective().isFirstPerson()) {
             this.zelesta$capturingHands = true;
 
             try {
-                HandEffectsPipeline.renderMask(() -> this.renderHand(var1, var2, var3));
+                HandEffectsPipeline.renderMask(() -> this.renderHand(var1, var2, matrix));
             } finally {
                 this.zelesta$capturingHands = false;
             }
@@ -270,20 +270,20 @@ public abstract class GameRendererMixin {
             shift = Shift.AFTER
         )}
     )
-    private void afterHandsDrawn(RenderTickCounter var1, CallbackInfo var2) {
+    private void afterHandsDrawn(RenderTickCounter renderTickCounter, CallbackInfo ci) {
         if (ItemChams.get().isGlassActive()) {
-            new GlassHandsRenderEvent(GlassHandsRenderEvent.Phase.POST, new MatrixStack(), var1.getTickProgress(true)).hook();
+            new GlassHandsRenderEvent(GlassHandsRenderEvent.Phase.POST, new MatrixStack(), renderTickCounter.getTickProgress(true)).hook();
         }
 
         if (HandEffectsPipeline.consumeMask()) {
-            EchoHand echohand = EchoHand.get();
-            if (echohand.isEnabled()) {
-                echohand.drawPostEffect();
+            EchoHand echoHand = EchoHand.get();
+            if (echoHand.isEnabled()) {
+                echoHand.drawPostEffect();
             }
 
-            ItemChams itemchams = ItemChams.get();
-            if (itemchams.usesPatternPipeline()) {
-                itemchams.drawPostEffect();
+            ItemChams itemChams = ItemChams.get();
+            if (itemChams.usesPatternPipeline()) {
+                itemChams.drawPostEffect();
             }
         }
     }
@@ -297,23 +297,23 @@ public abstract class GameRendererMixin {
         )}
     )
     public void hookWorldRender(
-        RenderTickCounter var1,
-        CallbackInfo var2,
-        @Local(ordinal = 0) Matrix4f var3,
-        @Local(ordinal = 1) Matrix4f var4,
+        RenderTickCounter renderTickCounter,
+        CallbackInfo ci,
+        @Local(ordinal = 0) Matrix4f matrix,
+        @Local(ordinal = 1) Matrix4f matrix2,
         @Local(ordinal = 0) float var5,
-        @Local MatrixStack var6
+        @Local MatrixStack matrices
     ) {
         if (this.client.world != null && this.client.player != null) {
-            MatrixStack matrixstack = new MatrixStack();
-            matrixstack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(this.camera.getPitch()));
-            matrixstack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(this.camera.getYaw() + 180.0F));
+            MatrixStack matrices2 = new MatrixStack();
+            matrices2.multiply(RotationAxis.POSITIVE_X.rotationDegrees(this.camera.getPitch()));
+            matrices2.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(this.camera.getYaw() + 180.0F));
             Unnamed_Ddm.Inner_fo.lastProjMat.set(this.client.gameRenderer.getBasicProjectionMatrix(this.getFov(this.camera, var5, true)));
             Unnamed_Ddm.Inner_fo.lastModMat.set(RenderSystem.getModelViewMatrix());
-            Unnamed_Ddm.Inner_fo.lastWorldSpaceMatrix.set(matrixstack.peek().getPositionMatrix());
-            MotionBlur motionblur = MotionBlur.get();
-            if (motionblur != null) {
-                motionblur.renderWorld(this.camera, Unnamed_Ddm.Inner_fo.lastProjMat);
+            Unnamed_Ddm.Inner_fo.lastWorldSpaceMatrix.set(matrices2.peek().getPositionMatrix());
+            MotionBlur motionBlur = MotionBlur.get();
+            if (motionBlur != null) {
+                motionBlur.renderWorld(this.camera, Unnamed_Ddm.Inner_fo.lastProjMat);
             }
         }
     }

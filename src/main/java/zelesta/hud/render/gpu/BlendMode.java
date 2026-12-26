@@ -18,8 +18,8 @@ public enum BlendMode {
 
     private final BlendFunction function;
 
-    private BlendMode(BlendFunction var3) {
-        this.function = var3;
+    private BlendMode(BlendFunction function) {
+        this.function = function;
     }
 
     public BlendFunction function() {

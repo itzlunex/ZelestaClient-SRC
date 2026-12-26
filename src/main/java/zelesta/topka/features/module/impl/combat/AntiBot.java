@@ -37,44 +37,44 @@ public class AntiBot extends Module {
     private final BooleanSetting zeroPing = new BooleanSetting(this, "Zero ping", false);
     private final BooleanSetting offlineUUID = new BooleanSetting(this, "Offline UUID", false);
     private final BooleanSetting armoredSpawn = new BooleanSetting(this, "Armored spawn", true);
-    private final Set<UUID> set = new HashSet<>();
+    private final Set<UUID> set2 = new HashSet<>();
 
     public static AntiBot get() {
         return Modules.get(AntiBot.class);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null && this.armoredSpawn.getValue()) {
-            for (PlayerEntity playerentity : mc.world.getPlayers()) {
-                if (playerentity != mc.player && playerentity.age <= 3 && mc.player.squaredDistanceTo(playerentity) <= 36.0 && priv_aacj(playerentity)
+            for (PlayerEntity player : mc.world.getPlayers()) {
+                if (player != mc.player && player.age <= 3 && mc.player.squaredDistanceTo(player) <= 36.0 && hasFullArmor(player)
                     )
                  {
-                    this.set.add(playerentity.getUuid());
+                    this.set2.add(player.getUuid());
                 }
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.set.clear();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.set2.clear();
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.set.clear();
+        this.set2.clear();
     }
 
-    public static boolean isBot(PlayerEntity var0) {
-        AntiBot antibot = get();
-        return antibot != null && antibot.isEnabled() && antibot.priv_ycj(var0);
+    public static boolean isBot(PlayerEntity target) {
+        AntiBot antiBot = get();
+        return antiBot != null && antiBot.isEnabled() && antiBot.detectBot(target);
     }
 
-    private static boolean priv_aacj(PlayerEntity var0) {
-        for (EquipmentSlot equipmentslot : EQUIPMENT_SLOTS) {
-            if (var0.getEquippedStack(equipmentslot).isEmpty()) {
+    private static boolean hasFullArmor(PlayerEntity player) {
+        for (EquipmentSlot equipmentSlot : EQUIPMENT_SLOTS) {
+            if (player.getEquippedStack(equipmentSlot).isEmpty()) {
                 return false;
             }
         }
@@ -82,23 +82,23 @@ public class AntiBot extends Module {
         return true;
     }
 
-    private boolean priv_ycj(PlayerEntity var1) {
-        if (var1 != mc.player && mc.getNetworkHandler() != null) {
-            if (this.set.contains(var1.getUuid())) {
+    private boolean detectBot(PlayerEntity target) {
+        if (target != mc.player && mc.getNetworkHandler() != null) {
+            if (this.set2.contains(target.getUuid())) {
                 return true;
             } else {
-                String s = var1.getName().getString();
+                String s = target.getName().getString();
                 if (this.invalidName.getValue() && !PATTERN.matcher(s).matches()) {
                     return true;
                 } else {
-                    PlayerListEntry playerlistentry = mc.getNetworkHandler().getPlayerListEntry(var1.getUuid());
-                    if (this.tabList.getValue() && playerlistentry == null) {
+                    PlayerListEntry playerListEntry = mc.getNetworkHandler().getPlayerListEntry(target.getUuid());
+                    if (this.tabList.getValue() && playerListEntry == null) {
                         return true;
                     } else {
-                        return this.zeroPing.getValue() && playerlistentry != null && playerlistentry.getLatency() == 0
+                        return this.zeroPing.getValue() && playerListEntry != null && playerListEntry.getLatency() == 0
                             ? true
                             : this.offlineUUID.getValue()
-                                && !var1.getUuid().equals(UUID.nameUUIDFromBytes(("OfflinePlayer:" + s).getBytes(StandardCharsets.UTF_8)));
+                                && !target.getUuid().equals(UUID.nameUUIDFromBytes(("OfflinePlayer:" + s).getBytes(StandardCharsets.UTF_8)));
                     }
                 }
             }

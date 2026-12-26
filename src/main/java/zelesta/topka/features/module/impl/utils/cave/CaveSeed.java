@@ -20,9 +20,9 @@ public final class CaveSeed {
     public static final int TOP = 64;
     private static final int INT_VALUE = 2500;
     private static final AtomicInteger ATOMIC_INTEGER = new AtomicInteger();
-    private static final ExecutorService EXECUTOR_SERVICE = Executors.newFixedThreadPool(2, var0 -> {
+    private static final ExecutorService EXECUTOR_SERVICE = Executors.newFixedThreadPool(2, action -> {
         int i = ATOMIC_INTEGER.incrementAndGet();
-        Thread thread = new Thread(var0, "Zelesta cave seed ground " + i);
+        Thread thread = new Thread(action, "Zelesta cave seed ground " + i);
         thread.setDaemon(true);
         thread.setPriority(2);
         return thread;
@@ -33,13 +33,13 @@ public final class CaveSeed {
     private final Map<Long, Boolean> map2 = new ConcurrentHashMap<>();
     private final AtomicInteger atomicInteger = new AtomicInteger();
 
-    private CaveSeed(long var1) {
-        this.seed = var1;
+    private CaveSeed(long seed) {
+        this.seed = seed;
     }
 
-    public static synchronized CaveSeed of(long var0) {
-        if (caveSeed == null || caveSeed.seed != var0) {
-            caveSeed = new CaveSeed(var0);
+    public static synchronized CaveSeed of(long seed) {
+        if (caveSeed == null || caveSeed.seed != seed) {
+            caveSeed = new CaveSeed(seed);
         }
 
         return caveSeed;
@@ -47,17 +47,17 @@ public final class CaveSeed {
 
     public byte at(int var1, int var2, int var3) {
         if (var2 >= -64 && var2 < 64) {
-            CaveLabels cavelabels = this.map.get(priv_lnf(var1 >> 4, var3 >> 4));
-            if (cavelabels == null) {
+            CaveLabels caveLabels = this.map.get(chunkKey(var1 >> 4, var3 >> 4));
+            if (caveLabels == null) {
                 return 4;
             } else {
                 int i = var1 & 15;
                 int j = var2 - -64;
                 int k = var3 & 15;
                 return (byte)(
-                    CaveLabels.get(cavelabels.air, i, j, k)
+                    CaveLabels.get(caveLabels.air, i, j, k)
                         ? 0
-                        : (CaveLabels.get(cavelabels.water, i, j, k) ? 2 : (CaveLabels.get(cavelabels.lava, i, j, k) ? 3 : 1))
+                        : (CaveLabels.get(caveLabels.water, i, j, k) ? 2 : (CaveLabels.get(caveLabels.lava, i, j, k) ? 3 : 1))
                 );
             }
         } else {
@@ -69,17 +69,17 @@ public final class CaveSeed {
         caveSeed = null;
     }
 
-    public boolean has(int var1, int var2) {
-        return this.map.containsKey(priv_lnf(var1, var2));
+    public boolean has(int cx, int cz) {
+        return this.map.containsKey(chunkKey(cx, cz));
     }
 
-    public CaveSeed.Chunk chunk(int var1, int var2) {
-        CaveLabels cavelabels = this.map.get(priv_lnf(var1, var2));
-        return cavelabels == null ? null : new CaveSeed.Chunk(cavelabels);
+    public CaveSeed.Chunk chunk(int cx, int cz) {
+        CaveLabels caveLabels = this.map.get(chunkKey(cx, cz));
+        return caveLabels == null ? null : new CaveSeed.Chunk(caveLabels);
     }
 
-    public boolean want(int var1, int var2) {
-        long i = priv_lnf(var1, var2);
+    public boolean want(int cx, int cz) {
+        long i = chunkKey(cx, cz);
         if (this.map.containsKey(i)) {
             return true;
         } else {
@@ -87,9 +87,9 @@ public final class CaveSeed {
                 this.atomicInteger.incrementAndGet();
                 EXECUTOR_SERVICE.execute(() -> {
                     try {
-                        this.map.put(i, SeedGround.of(this.seed).ground(var1, var2));
-                    } catch (RuntimeException var9) {
-                        CaveLog.LOGGER.warn("CaveSeed ground of chunk {} {} failed", new Object[]{var1, var2, var9});
+                        this.map.put(i, SeedGround.of(this.seed).ground(cx, cz));
+                    } catch (RuntimeException runtimeException) {
+                        CaveLog.LOGGER.warn("CaveSeed ground of chunk {} {} failed", new Object[]{cx, cz, runtimeException});
                     } finally {
                         this.atomicInteger.decrementAndGet();
                     }
@@ -133,8 +133,8 @@ public final class CaveSeed {
         return CaveAnalyzer.seedHere();
     }
 
-    private static long priv_lnf(int var0, int var1) {
-        return (long)var0 << 32 | (long)var1 & 4294967295L;
+    private static long chunkKey(int cx, int cz) {
+        return (long)cx << 32 | (long)cz & 4294967295L;
     }
 
     public int waiting() {
@@ -145,8 +145,8 @@ public final class CaveSeed {
     public static final class Chunk {
         private final CaveLabels caveLabels;
 
-        private Chunk(CaveLabels var1) {
-            this.caveLabels = var1;
+        private Chunk(CaveLabels caveLabels) {
+            this.caveLabels = caveLabels;
         }
 
         public byte at(int var1, int var2, int var3) {

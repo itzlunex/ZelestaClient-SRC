@@ -18,53 +18,53 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class GroupRow extends SettingRow {
-    private static final float FLOAT_VALUE = 14.5F;
-    private static final float FLOAT_VALUE_2 = 1.1F;
-    private static final float FLOAT_VALUE_3 = 13.5F;
-    private final ModeSetting modeSetting;
-    private final Spring spring = new Spring(0.0, 0.3, 1.0);
-    private final Spring spring2;
-    private final Spring spring3 = new Spring(0.0, 0.2, 1.0);
+    private static final float FLOAT_VALUE_5 = 14.5F;
+    private static final float FLOAT_VALUE_6 = 1.1F;
+    private static final float FLOAT_VALUE_7 = 13.5F;
+    private final ModeSetting setting5;
+    private final Spring spring4 = new Spring(0.0, 0.3, 1.0);
+    private final Spring spring5;
+    private final Spring spring6 = new Spring(0.0, 0.2, 1.0);
     private boolean expanded;
-    private boolean flag;
+    private boolean flag4;
     private long longValue;
 
-    public GroupRow(ModeSetting var1) {
-        super(var1);
-        this.modeSetting = var1;
-        this.spring2 = new Spring((double)Math.max(0, var1.getIndex()), 0.25, 1.0);
+    public GroupRow(ModeSetting setting) {
+        super(setting);
+        this.setting5 = setting;
+        this.spring5 = new Spring((double)Math.max(0, setting.getIndex()), 0.25, 1.0);
     }
 
     @Override
-    public float render(float var1, float var2, float var3, float var4, float var5, float var6, float var7, boolean var8) {
-        this.lastX = var1;
-        this.lastY = var2;
-        this.lastWidth = var3;
-        this.flag = this.priv_tqv(var3, var7);
-        return this.flag ? this.priv_cqv(var1, var2, var3, var4, var5, var6, var7) : this.priv_dqv(var1, var2, var3, var4, var5, var6, var7);
+    public float render(float x, float lastY, float lastWidth, float x2, float y, float a, float scale, boolean var8) {
+        this.lastX = x;
+        this.lastY = lastY;
+        this.lastWidth = lastWidth;
+        this.flag4 = this.fitsSegmented(lastWidth, scale);
+        return this.flag4 ? this.drawSegmented(x, lastY, lastWidth, x2, y, a, scale) : this.drawDropdown(x, lastY, lastWidth, x2, y, a, scale);
     }
 
     @Override
-    public boolean mouseClicked(float var1, float var2, int var3, float var4) {
-        float f = var4;
-        if (this.flag) {
-            float f1 = this.lastY + 14.0F * var4;
-            if (var3 == 0 && MathHelper2.isHovered(var1, var2, this.lastX, f1, this.lastWidth, 14.5F * var4)) {
-                List list1 = this.modeSetting.values;
-                float f2 = (this.lastWidth - 2.2F * var4) / (float)list1.size();
-                int k = Math.clamp((long)((int)((var1 - this.lastX - 1.1F * var4) / f2)), 0, list1.size() - 1);
-                if (!this.modeSetting.picked((String)list1.get(k))) {
-                    this.modeSetting.set((String)list1.get(k));
-                    UiSoundPlayer.chip(k, list1.size());
+    public boolean mouseClicked(float x, float y, int var3, float scale) {
+        float scale2 = scale;
+        if (this.flag4) {
+            float f1 = this.lastY + 14.0F * scale;
+            if (var3 == 0 && MathHelper2.isHovered(x, y, this.lastX, f1, this.lastWidth, 14.5F * scale)) {
+                List list = this.setting5.values;
+                float f2 = (this.lastWidth - 2.2F * scale) / (float)list.size();
+                int clamped = Math.clamp((long)((int)((x - this.lastX - 1.1F * scale) / f2)), 0, list.size() - 1);
+                if (!this.setting5.picked((String)list.get(clamped))) {
+                    this.setting5.set((String)list.get(clamped));
+                    UiSoundPlayer.chip(clamped, list.size());
                 }
 
                 return true;
             } else {
                 return false;
             }
-        } else if (this.priv_hqv(var4).contains(var1, var2)) {
+        } else if (this.segmentedFrame(scale).contains(x, y)) {
             if (var3 == 1) {
-                this.modeSetting.set(this.modeSetting.values.get((this.modeSetting.getIndex() + 1) % this.modeSetting.values.size()));
+                this.setting5.set(this.setting5.values.get((this.setting5.getIndex() + 1) % this.setting5.values.size()));
                 UiSoundPlayer.button();
                 return true;
             } else if (var3 == 0) {
@@ -76,16 +76,16 @@ public final class GroupRow extends SettingRow {
             }
         } else {
             if (this.expanded && var3 == 0) {
-                List list = this.modeSetting.values;
-                int i = this.priv_jqv(this.lastWidth, var4);
+                List list = this.setting5.values;
+                int i = this.columnCount(this.lastWidth, scale);
 
                 for (int j = 0; j < list.size(); j++) {
-                    if (this.priv_kqv(j, i, f).contains(var1, var2)) {
-                        String s = (String)list.get(j);
-                        if (this.modeSetting.multiOn() && priv_qqv()) {
-                            this.modeSetting.togglePick(s);
+                    if (this.segmentFrame(j, i, scale2).contains(x, y)) {
+                        String red = (String)list.get(j);
+                        if (this.setting5.multiOn() && isControlDown()) {
+                            this.setting5.togglePick(red);
                         } else {
-                            this.modeSetting.set(s);
+                            this.setting5.set(red);
                             this.longValue = System.nanoTime() + 140000000L;
                         }
 
@@ -106,82 +106,82 @@ public final class GroupRow extends SettingRow {
         return this.expanded;
     }
 
-    private WindowFrame priv_hqv(float var1) {
-        return new WindowFrame(this.lastX, this.lastY + 14.0F * var1, this.lastWidth, 14.5F * var1);
+    private WindowFrame segmentedFrame(float scale) {
+        return new WindowFrame(this.lastX, this.lastY + 14.0F * scale, this.lastWidth, 14.5F * scale);
     }
 
-    private float priv_dqv(float var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    private float drawDropdown(float x, float lastY, float lastWidth, float x2, float y, float a, float scale) {
         if (this.longValue != 0L && System.nanoTime() >= this.longValue) {
             this.expanded = false;
             this.longValue = 0L;
         }
 
-        float f = Math.clamp(this.spring.setOwner(this.expanded ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
-        List list = this.modeSetting.values;
-        int i = this.priv_jqv(var3, var7);
+        float clamped = Math.clamp(this.spring4.setOwner(this.expanded ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
+        List list = this.setting5.values;
+        int i = this.columnCount(lastWidth, scale);
         int j = (list.size() + i - 1) / i;
-        float f1 = ((float)j * 13.5F + 3.0F) * var7 * f;
-        WindowFrame windowframe = this.priv_hqv(var7);
-        float f2 = Math.clamp(this.spring3.setOwner(!windowframe.contains(var4, var5) && !this.expanded ? 0.0 : 1.0).getFloat(), 0.0F, 1.0F);
-        ScrollBar.label(FontRegistry.sf_medium, this.modeSetting.getName(), var1, var2 + 6.5F * var7, 8.6F * var7, var3, ScrollBar.tint(-1107296257, var6));
-        Draw.rect(windowframe.x(), windowframe.y(), windowframe.w(), windowframe.h() + f1, ScrollBar.tint(-1946157056, var6), 4.205F * var7);
-        String s3;
-        if (this.modeSetting.multiOn() && !this.modeSetting.extra.isEmpty()) {
-            int l = this.modeSetting.extra.size();
-            String s2 = this.modeSetting.getValue();
-            s3 = s2 + " +" + l;
+        float f1 = ((float)j * 13.5F + 3.0F) * scale * clamped;
+        WindowFrame windowFrame = this.segmentedFrame(scale);
+        float clamped2 = Math.clamp(this.spring6.setOwner(!windowFrame.contains(x2, y) && !this.expanded ? 0.0 : 1.0).getFloat(), 0.0F, 1.0F);
+        ScrollBar.label(FontRegistry.sf_medium, this.setting5.getName(), x, lastY + 6.5F * scale, 8.6F * scale, lastWidth, ScrollBar.tint(-1107296257, a));
+        Draw.rect(windowFrame.x(), windowFrame.y(), windowFrame.w(), windowFrame.h() + f1, ScrollBar.tint(-1946157056, a), 4.205F * scale);
+        String text;
+        if (this.setting5.multiOn() && !this.setting5.extra.isEmpty()) {
+            int extraSize = this.setting5.extra.size();
+            String setting = this.setting5.getValue();
+            text = setting + " +" + extraSize;
         } else {
-            s3 = this.modeSetting.getValue();
+            text = this.setting5.getValue();
         }
 
         ScrollBar.label(
-            FontRegistry.sf_medium, s3, windowframe.x() + 7.0F * var7, windowframe.cy(), 8.0F * var7, windowframe.w() - 22.0F * var7, ScrollBar.tint(-1, var6)
+            FontRegistry.sf_medium, text, windowFrame.x() + 7.0F * scale, windowFrame.cy(), 8.0F * scale, windowFrame.w() - 22.0F * scale, ScrollBar.tint(-1, a)
         );
         Unnamed_Dcx.chevron(
-            windowframe.right() - 9.0F * var7, windowframe.cy(), 7.0F * var7, 1.0F - 2.0F * f, ScrollBar.tint(ScrollBar.mix(-1962934273, -1, f2), var6)
+            windowFrame.right() - 9.0F * scale, windowFrame.cy(), 7.0F * scale, 1.0F - 2.0F * clamped, ScrollBar.tint(ScrollBar.mix(-1962934273, -1, clamped2), a)
         );
-        if (f > 0.01F) {
-            RenderStateGuard.enable(windowframe.x(), windowframe.bottom(), windowframe.w(), f1);
+        if (clamped > 0.01F) {
+            RenderStateGuard.enable(windowFrame.x(), windowFrame.bottom(), windowFrame.w(), f1);
 
             for (int k = 0; k < list.size(); k++) {
-                String s1 = (String)list.get(k);
-                WindowFrame windowframe1 = this.priv_kqv(k, i, var7);
-                boolean flagx = this.modeSetting.picked(s1);
-                boolean flag1 = windowframe1.contains(var4, var5);
+                String text2 = (String)list.get(k);
+                WindowFrame windowFrame2 = this.segmentFrame(k, i, scale);
+                boolean flagx = this.setting5.picked(text2);
+                boolean flag1 = windowFrame2.contains(x2, y);
                 if (flagx) {
-                    ScrollBar.thumb(windowframe1, var7, var6 * f);
+                    ScrollBar.thumb(windowFrame2, scale, a * clamped);
                 } else if (flag1) {
-                    Draw.rect(windowframe1.x(), windowframe1.y(), windowframe1.w(), windowframe1.h(), ScrollBar.tint(184549375, var6 * f), 3.5F * var7);
+                    Draw.rect(windowFrame2.x(), windowFrame2.y(), windowFrame2.w(), windowFrame2.h(), ScrollBar.tint(184549375, a * clamped), 3.5F * scale);
                 }
 
                 ScrollBar.label(
                     FontRegistry.sf_medium,
-                    s1,
-                    windowframe1.x() + 5.0F * var7,
-                    windowframe1.cy(),
-                    8.0F * var7,
-                    windowframe1.w() - 18.0F * var7,
-                    ScrollBar.tint(!flagx && !flag1 ? -1962934273 : -1, var6 * f)
+                    text2,
+                    windowFrame2.x() + 5.0F * scale,
+                    windowFrame2.cy(),
+                    8.0F * scale,
+                    windowFrame2.w() - 18.0F * scale,
+                    ScrollBar.tint(!flagx && !flag1 ? -1962934273 : -1, a * clamped)
                 );
                 if (flagx) {
-                    Unnamed_Dcx.check(windowframe1.right() - 7.0F * var7, windowframe1.cy(), 6.5F * var7, ScrollBar.tint(-1, var6 * f));
+                    Unnamed_Dcx.check(windowFrame2.right() - 7.0F * scale, windowFrame2.cy(), 6.5F * scale, ScrollBar.tint(-1, a * clamped));
                 }
             }
 
             RenderStateGuard.disable();
         }
 
-        this.lastHeight = 31.5F * var7 + f1;
+        this.lastHeight = 31.5F * scale + f1;
         return this.lastHeight;
     }
 
-    private boolean priv_tqv(float var1, float var2) {
-        List<String> list = this.modeSetting.values;
-        if (!this.modeSetting.multiOn() && list.size() >= 2 && list.size() <= 4) {
-            float f = (var1 - 2.2F * var2) / (float)list.size();
+    private boolean fitsSegmented(float lastWidth, float scale) {
+        List<String> list = this.setting5.values;
+        if (!this.setting5.multiOn() && list.size() >= 2 && list.size() <= 4) {
+            float f = (lastWidth - 2.2F * scale) / (float)list.size();
 
-            for (String s : list) {
-                if (FontRegistry.sf_bold.getWidth(s, 6.8F * var2) > f - 5.0F * var2) {
+            for (String text : list) {
+                if (FontRegistry.sf_bold.getWidth(text, 6.8F * scale) > f - 5.0F * scale) {
                     return false;
                 }
             }
@@ -192,20 +192,20 @@ public final class GroupRow extends SettingRow {
         }
     }
 
-    private static boolean priv_qqv() {
-        long i = MinecraftClient.getInstance().getWindow().getHandle();
-        return GLFW.glfwGetKey(i, 341) == 1 || GLFW.glfwGetKey(i, 345) == 1;
+    private static boolean isControlDown() {
+        long handle = MinecraftClient.getInstance().getWindow().getHandle();
+        return GLFW.glfwGetKey(handle, 341) == 1 || GLFW.glfwGetKey(handle, 345) == 1;
     }
 
-    private int priv_jqv(float var1, float var2) {
-        List<String> list = this.modeSetting.values;
+    private int columnCount(float lastWidth, float scale) {
+        List<String> list = this.setting5.values;
         if (list.size() < 6) {
             return 1;
         } else {
-            float f = var1 / 2.0F - 24.0F * var2;
+            float f = lastWidth / 2.0F - 24.0F * scale;
 
-            for (String s : list) {
-                if (FontRegistry.sf_medium.getWidth(s, 8.0F * var2) > f) {
+            for (String text : list) {
+                if (FontRegistry.sf_medium.getWidth(text, 8.0F * scale) > f) {
                     return 1;
                 }
             }
@@ -214,36 +214,36 @@ public final class GroupRow extends SettingRow {
         }
     }
 
-    private float priv_cqv(float var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        List list = this.modeSetting.values;
-        ScrollBar.label(FontRegistry.sf_medium, this.modeSetting.getName(), var1, var2 + 6.5F * var7, 8.6F * var7, var3, ScrollBar.tint(-1107296257, var6));
-        float f = var2 + 12.0F * var7 + 2.0F * var7;
-        float f1 = 14.5F * var7;
-        ScrollBar.track(new WindowFrame(var1, f, var3, f1), var7, var6);
-        float f2 = 1.1F * var7;
-        float f3 = (var3 - 2.0F * f2) / (float)list.size();
-        int i = Math.max(0, this.modeSetting.getIndex());
-        float f4 = Math.clamp(this.spring2.setOwner((double)i).getFloat(), 0.0F, (float)list.size() - 1.0F);
-        ScrollBar.thumb(new WindowFrame(var1 + f2 + f3 * f4, f + f2, f3, f1 - 2.0F * f2), var7, var6);
+    private float drawSegmented(float x, float lastY, float var3, float x2, float y, float a, float scale) {
+        List list = this.setting5.values;
+        ScrollBar.label(FontRegistry.sf_medium, this.setting5.getName(), x, lastY + 6.5F * scale, 8.6F * scale, var3, ScrollBar.tint(-1107296257, a));
+        float y2 = lastY + 12.0F * scale + 2.0F * scale;
+        float h = 14.5F * scale;
+        ScrollBar.track(new WindowFrame(x, y2, var3, h), scale, a);
+        float f2 = 1.1F * scale;
+        float w = (var3 - 2.0F * f2) / (float)list.size();
+        int index = Math.max(0, this.setting5.getIndex());
+        float clamped = Math.clamp(this.spring5.setOwner((double)index).getFloat(), 0.0F, (float)list.size() - 1.0F);
+        ScrollBar.thumb(new WindowFrame(x + f2 + w * clamped, y2 + f2, w, h - 2.0F * f2), scale, a);
 
         for (int j = 0; j < list.size(); j++) {
-            float f5 = var1 + f2 + f3 * ((float)j + 0.5F);
-            boolean flagx = MathHelper2.isHovered(var4, var5, var1 + f2 + f3 * (float)j, f, f3, f1);
-            float f6 = Math.max(flagx ? 0.6F : 0.0F, 1.0F - Math.abs((float)j - f4));
+            float centerX = x + f2 + w * ((float)j + 0.5F);
+            boolean flagx = MathHelper2.isHovered(x2, y, x + f2 + w * (float)j, y2, w, h);
+            float progress = Math.max(flagx ? 0.6F : 0.0F, 1.0F - Math.abs((float)j - clamped));
             ScrollBar.center(
-                FontRegistry.sf_bold, (String)list.get(j), f5, f + f1 / 2.0F, 6.8F * var7, ScrollBar.tint(ScrollBar.mix(-1962934273, -1, f6), var6)
+                FontRegistry.sf_bold, (String)list.get(j), centerX, y2 + h / 2.0F, 6.8F * scale, ScrollBar.tint(ScrollBar.mix(-1962934273, -1, progress), a)
             );
         }
 
-        this.lastHeight = 31.5F * var7;
+        this.lastHeight = 31.5F * scale;
         return this.lastHeight;
     }
 
-    private WindowFrame priv_kqv(int var1, int var2, float var3) {
-        WindowFrame windowframe = this.priv_hqv(var3);
-        float f = (windowframe.w() - 4.0F * var3) / (float)var2;
+    private WindowFrame segmentFrame(int var1, int var2, float scale) {
+        WindowFrame windowFrame = this.segmentedFrame(scale);
+        float w = (windowFrame.w() - 4.0F * scale) / (float)var2;
         return new WindowFrame(
-            windowframe.x() + 2.0F * var3 + f * (float)(var1 % var2), windowframe.bottom() + (1.0F + 13.5F * (float)(var1 / var2)) * var3, f, 13.5F * var3
+            windowFrame.x() + 2.0F * scale + w * (float)(var1 % var2), windowFrame.bottom() + (1.0F + 13.5F * (float)(var1 / var2)) * scale, w, 13.5F * scale
         );
     }
 }

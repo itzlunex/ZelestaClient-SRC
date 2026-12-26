@@ -45,11 +45,11 @@ import zelesta.topka.other.utils.other.TimerUtil;
 )
 @Environment(EnvType.CLIENT)
 public class AutoPotion extends Module {
-    private static final long LONG_VALUE = 3000L;
-    private static final double DOUBLE_VALUE = 3.5;
-    private static final double DOUBLE_VALUE_2 = 0.03;
-    private static final double DOUBLE_VALUE_3 = 0.5;
-    private static final double DOUBLE_VALUE_4 = 20.0;
+    private static final long LONG_VALUE_66 = 3000L;
+    private static final double DOUBLE_VALUE_151 = 3.5;
+    private static final double DOUBLE_VALUE_152 = 0.03;
+    private static final double DOUBLE_VALUE_153 = 0.5;
+    private static final double DOUBLE_VALUE_154 = 20.0;
     public final MultiModeSetting potions = new MultiModeSetting(
         this,
         "Potions",
@@ -67,37 +67,37 @@ public class AutoPotion extends Module {
     public final BooleanSetting wallsAndCeiling = new BooleanSetting(this, "Walls and ceiling", true);
     public final BooleanSetting sulfuricAcid = new BooleanSetting(this, "Sulfuric Acid", false);
     public final NumberSetting sulfuricHealth = new NumberSetting(this, "Sulfuric health", 6.0F, 1.0F, 19.0F, 0.5F).setVisible(this.sulfuricAcid::getValue);
-    private final TimerUtil timerUtil = new TimerUtil();
-    private final TimerUtil timerUtil2 = new TimerUtil();
-    private final TimerUtil timerUtil3 = new TimerUtil();
-    private int intValue = -1;
+    private final TimerUtil timerUtil12 = new TimerUtil();
+    private final TimerUtil timerUtil13 = new TimerUtil();
+    private final TimerUtil timerUtil14 = new TimerUtil();
+    private int selectedSlot23 = -1;
     private BooleanSupplier booleanSupplier;
 
-    private boolean priv_jmm(ItemStack var1) {
-        return var1.isOf(Items.SPLASH_POTION) && !mc.player.getItemCooldownManager().isCoolingDown(var1);
+    private boolean isUsableSplashPotion(ItemStack stack) {
+        return stack.isOf(Items.SPLASH_POTION) && !mc.player.getItemCooldownManager().isCoolingDown(stack);
     }
 
-    private void priv_cmm() {
-        if (this.intValue != -1 && mc.player != null) {
-            mc.player.getInventory().setSelectedSlot(this.intValue);
+    private void restoreSlot() {
+        if (this.selectedSlot23 != -1 && mc.player != null) {
+            mc.player.getInventory().setSelectedSlot(this.selectedSlot23);
             if (mc.player.networkHandler != null) {
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.intValue));
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.selectedSlot23));
             }
 
-            this.intValue = -1;
+            this.selectedSlot23 = -1;
         }
     }
 
-    private Integer priv_hmm(RegistryEntry<StatusEffect> var1) {
+    private Integer findPotion(RegistryEntry<StatusEffect> instantHealth) {
         int i = this.searchInventory.getValue() ? 36 : 9;
 
         for (int j = 0; j < i; j++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(j);
-            if (this.priv_jmm(itemstack)) {
-                PotionContentsComponent potioncontentscomponent = (PotionContentsComponent)itemstack.get(DataComponentTypes.POTION_CONTENTS);
-                if (potioncontentscomponent != null) {
-                    for (StatusEffectInstance statuseffectinstance : potioncontentscomponent.getEffects()) {
-                        if (statuseffectinstance.getEffectType().value() == var1.value()) {
+            ItemStack stack = mc.player.getInventory().getStack(j);
+            if (this.isUsableSplashPotion(stack)) {
+                PotionContentsComponent potionContentsComponent = (PotionContentsComponent)stack.get(DataComponentTypes.POTION_CONTENTS);
+                if (potionContentsComponent != null) {
+                    for (StatusEffectInstance effect : potionContentsComponent.getEffects()) {
+                        if (effect.getEffectType().value() == instantHealth.value()) {
                             return j;
                         }
                     }
@@ -108,111 +108,111 @@ public class AutoPotion extends Module {
         return null;
     }
 
-    private List<RegistryEntry<StatusEffect>> priv_xmm(ItemStack var1) {
-        ArrayList arraylist = new ArrayList();
-        PotionContentsComponent potioncontentscomponent = (PotionContentsComponent)var1.get(DataComponentTypes.POTION_CONTENTS);
-        if (potioncontentscomponent == null) {
-            return arraylist;
+    private List<RegistryEntry<StatusEffect>> effectsOf(ItemStack stack) {
+        ArrayList list = new ArrayList();
+        PotionContentsComponent potionContentsComponent = (PotionContentsComponent)stack.get(DataComponentTypes.POTION_CONTENTS);
+        if (potionContentsComponent == null) {
+            return list;
         } else {
-            for (StatusEffectInstance statuseffectinstance : potioncontentscomponent.getEffects()) {
-                RegistryEntry registryentry = statuseffectinstance.getEffectType();
-                String s = this.priv_emm(registryentry);
-                if (s != null && this.potions.getValue(s) && !mc.player.hasStatusEffect(registryentry)) {
-                    arraylist.add(registryentry);
+            for (StatusEffectInstance effect : potionContentsComponent.getEffects()) {
+                RegistryEntry effectType = effect.getEffectType();
+                String label = this.effectLabel(effectType);
+                if (label != null && this.potions.getValue(label) && !mc.player.hasStatusEffect(effectType)) {
+                    list.add(effectType);
                 }
             }
 
-            return arraylist;
+            return list;
         }
     }
 
-    private Rotation priv_qmm(Vec3d var1) {
-        Vec3d vec3d = mc.player.getEyePos();
-        double d0 = var1.x - vec3d.x;
-        double d1 = var1.y - vec3d.y;
-        double d2 = var1.z - vec3d.z;
-        float f = (float)Math.toDegrees(Math.atan2(d2, d0)) - 90.0F;
-        float f1 = (float)(-Math.toDegrees(Math.atan2(d1, Math.hypot(d0, d2))));
-        return new Rotation(f, f1);
+    private Rotation rotationTo(Vec3d entityPos) {
+        Vec3d eyePos = mc.player.getEyePos();
+        double deltaX = entityPos.x - eyePos.x;
+        double deltaY = entityPos.y - eyePos.y;
+        double deltaZ = entityPos.z - eyePos.z;
+        float yaw = (float)Math.toDegrees(Math.atan2(deltaZ, deltaX)) - 90.0F;
+        float pitch = (float)(-Math.toDegrees(Math.atan2(deltaY, Math.hypot(deltaX, deltaZ))));
+        return new Rotation(yaw, pitch);
     }
 
-    private Rotation priv_zmm() {
-        float f = mc.player.getYaw();
-        if (this.priv_smm(90.0F, f, 3.5)) {
-            return this.priv_rmm();
+    private Rotation wallRotation() {
+        float yaw = mc.player.getYaw();
+        if (this.isWallWithin(90.0F, yaw, 3.5)) {
+            return this.predictRotation();
         } else if (!this.wallsAndCeiling.getValue()) {
             return null;
         } else {
-            Float f1 = null;
+            Float yaw2 = null;
 
             for (int b0 = 0; b0 < 360; b0 += 45) {
-                float f2 = f + MathHelper.wrapDegrees((float)b0 - f);
-                if (this.priv_smm(5.0F, f2, 0.5)) {
-                    f1 = f2;
+                float yaw3 = yaw + MathHelper.wrapDegrees((float)b0 - yaw);
+                if (this.isWallWithin(5.0F, yaw3, 0.5)) {
+                    yaw2 = yaw3;
                 }
             }
 
-            if (f1 == null) {
-                this.timerUtil2.reset();
-            } else if (this.timerUtil2.isReached(300L)) {
-                return new Rotation(f1, 5.0F);
+            if (yaw2 == null) {
+                this.timerUtil13.reset();
+            } else if (this.timerUtil13.isReached(300L)) {
+                return new Rotation(yaw2, 5.0F);
             }
 
-            if (!this.priv_smm(-90.0F, f, 0.5)) {
-                this.timerUtil3.reset();
-            } else if (this.timerUtil3.isReached(300L)) {
-                return new Rotation(f, -90.0F);
+            if (!this.isWallWithin(-90.0F, yaw, 0.5)) {
+                this.timerUtil14.reset();
+            } else if (this.timerUtil14.isReached(300L)) {
+                return new Rotation(yaw, -90.0F);
             }
 
             return null;
         }
     }
 
-    private Rotation priv_rmm() {
-        float f = mc.player.getYaw();
+    private Rotation predictRotation() {
+        float yaw = mc.player.getYaw();
         double d0 = mc.player.getX() - mc.player.lastX;
         double d1 = mc.player.getZ() - mc.player.lastZ;
-        double d2 = Math.hypot(d0, d1);
-        if (d2 < 0.03) {
-            return new Rotation(f, 90.0F);
+        double length = Math.hypot(d0, d1);
+        if (length < 0.03) {
+            return new Rotation(yaw, 90.0F);
         } else {
-            float f1 = (float)Math.toDegrees(Math.atan2(d0, -d1));
-            float f2 = 90.0F;
-            double d3 = Double.MAX_VALUE;
+            float angle = (float)Math.toDegrees(Math.atan2(d0, -d1));
+            float pitch = 90.0F;
+            double maxValue = Double.MAX_VALUE;
 
-            for (int i = 90; i >= 0; i--) {
-                double d4 = Math.sin(Math.toRadians((double)i - 20.0));
-                double d5 = Math.cos(Math.toRadians((double)i));
-                double d6 = Math.abs(0.5 * d5 / Math.hypot(d5, d4) - d2);
-                if (d6 < d3) {
-                    d3 = d6;
-                    f2 = (float)i;
+            for (int pitch2 = 90; pitch2 >= 0; pitch2--) {
+                double sin = Math.sin(Math.toRadians((double)pitch2 - 20.0));
+                double cos = Math.cos(Math.toRadians((double)pitch2));
+                double maxValue2 = Math.abs(0.5 * cos / Math.hypot(cos, sin) - length);
+                if (maxValue2 < maxValue) {
+                    maxValue = maxValue2;
+                    pitch = (float)pitch2;
                 }
             }
 
-            return new Rotation(f1, f2);
+            return new Rotation(angle, pitch);
         }
     }
 
-    private boolean priv_bmm(int var1, Rotation var2) {
-        int i = mc.player.getInventory().getSelectedSlot();
-        int j = mc.player.playerScreenHandler.syncId;
-        mc.interactionManager.clickSlot(j, var1, i, SlotActionType.SWAP, mc.player);
+    private boolean throwFromInventory(int potion, Rotation wallRotation) {
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        int syncId = mc.player.playerScreenHandler.syncId;
+        mc.interactionManager.clickSlot(syncId, potion, selectedSlot, SlotActionType.SWAP, mc.player);
 
         boolean flag;
         try {
-            flag = this.priv_tmm(var2);
+            flag = this.usePotion(wallRotation);
         } finally {
-            mc.interactionManager.clickSlot(j, var1, i, SlotActionType.SWAP, mc.player);
+            mc.interactionManager.clickSlot(syncId, potion, selectedSlot, SlotActionType.SWAP, mc.player);
         }
 
         return flag;
     }
 
-    private boolean priv_kmm() {
+    private boolean hasUsablePotion() {
         for (int i = 0; i < 36; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (itemstack.isOf(Items.ENCHANTED_GOLDEN_APPLE) && !mc.player.getItemCooldownManager().isCoolingDown(itemstack)) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (stack.isOf(Items.ENCHANTED_GOLDEN_APPLE) && !mc.player.getItemCooldownManager().isCoolingDown(stack)) {
                 return true;
             }
         }
@@ -220,20 +220,20 @@ public class AutoPotion extends Module {
         return false;
     }
 
-    private boolean priv_bbml(int var1, Rotation var2, BooleanSupplier var3) {
-        if (var2 != null && this.timerUtil.isReached((long)this.delay.getValue().floatValue())) {
-            this.intValue = mc.player.getInventory().getSelectedSlot();
+    private boolean tryThrow(int potion, Rotation wallRotation, BooleanSupplier booleanSupplier) {
+        if (wallRotation != null && this.timerUtil12.isReached((long)this.delay.getValue().floatValue())) {
+            this.selectedSlot23 = mc.player.getInventory().getSelectedSlot();
 
             boolean flag;
             try {
-                flag = var1 < 9 ? this.priv_amm(var1, var2) : this.priv_bmm(var1, var2);
+                flag = potion < 9 ? this.throwFromHotbar(potion, wallRotation) : this.throwFromInventory(potion, wallRotation);
             } finally {
-                this.priv_cmm();
+                this.restoreSlot();
             }
 
-            this.timerUtil.reset();
+            this.timerUtil12.reset();
             if (flag) {
-                this.booleanSupplier = var3;
+                this.booleanSupplier = booleanSupplier;
             }
 
             return flag;
@@ -242,41 +242,41 @@ public class AutoPotion extends Module {
         }
     }
 
-    private PlayerEntity priv_dmm() {
-        for (PlayerEntity playerentity : mc.world.getPlayers()) {
-            if (playerentity != mc.player
-                && playerentity.isAlive()
-                && !(mc.player.distanceTo(playerentity) >= 5.0F)
-                && !Client.get().friendManager().isFriend(playerentity.getName().getString())) {
-                return playerentity;
+    private PlayerEntity findFriend() {
+        for (PlayerEntity player : mc.world.getPlayers()) {
+            if (player != mc.player
+                && player.isAlive()
+                && !(mc.player.distanceTo(player) >= 5.0F)
+                && !Client.get().friendManager().isFriend(player.getName().getString())) {
+                return player;
             }
         }
 
         return null;
     }
 
-    private boolean priv_amm(int var1, Rotation var2) {
-        mc.player.getInventory().setSelectedSlot(var1);
-        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(var1));
-        return this.priv_tmm(var2);
+    private boolean throwFromHotbar(int potion, Rotation wallRotation) {
+        mc.player.getInventory().setSelectedSlot(potion);
+        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(potion));
+        return this.usePotion(wallRotation);
     }
 
-    private boolean priv_tmm(Rotation var1) {
-        boolean flag = ((InteractItemAccess)mc.interactionManager).zelesta$interactItemWithRotation(mc.player, Hand.MAIN_HAND, var1).isAccepted();
-        if (flag) {
+    private boolean usePotion(Rotation wallRotation) {
+        boolean isAccepted = ((InteractItemAccess)mc.interactionManager).zelesta$interactItemWithRotation(mc.player, Hand.MAIN_HAND, wallRotation).isAccepted();
+        if (isAccepted) {
             mc.player.swingHand(Hand.MAIN_HAND);
         }
 
-        return flag;
+        return isAccepted;
     }
 
-    private boolean priv_smm(float var1, float var2, double var3) {
-        Vec3d vec3d = mc.player.getEyePos();
+    private boolean isWallWithin(float var1, float yaw, double var3) {
+        Vec3d eyePos = mc.player.getEyePos();
         return mc.world
                 .raycast(
                     new RaycastContext(
-                        vec3d,
-                        vec3d.add(Vec3d.fromPolar(var1, var2).multiply(var3)),
+                        eyePos,
+                        eyePos.add(Vec3d.fromPolar(var1, yaw).multiply(var3)),
                         ShapeType.COLLIDER,
                         FluidHandling.NONE,
                         mc.player
@@ -286,29 +286,29 @@ public class AutoPotion extends Module {
             == Type.BLOCK;
     }
 
-    private String priv_emm(RegistryEntry<StatusEffect> var1) {
-        if (var1.value() == StatusEffects.STRENGTH.value()) {
+    private String effectLabel(RegistryEntry<StatusEffect> effectType) {
+        if (effectType.value() == StatusEffects.STRENGTH.value()) {
             return "Strength";
-        } else if (var1.value() == StatusEffects.SPEED.value()) {
+        } else if (effectType.value() == StatusEffects.SPEED.value()) {
             return "Speed";
-        } else if (var1.value() == StatusEffects.FIRE_RESISTANCE.value()) {
+        } else if (effectType.value() == StatusEffects.FIRE_RESISTANCE.value()) {
             return "Fire Resistance";
         } else {
-            return var1.value() == StatusEffects.REGENERATION.value() ? "Regeneration" : null;
+            return effectType.value() == StatusEffects.REGENERATION.value() ? "Regeneration" : null;
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.booleanSupplier = null;
-        this.intValue = -1;
-        this.timerUtil.reset();
-        this.timerUtil2.reset();
-        this.timerUtil3.reset();
+        this.selectedSlot23 = -1;
+        this.timerUtil12.reset();
+        this.timerUtil13.reset();
+        this.timerUtil14.reset();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null
             && mc.world != null
             && mc.interactionManager != null
@@ -317,43 +317,43 @@ public class AutoPotion extends Module {
             && mc.currentScreen == null
             && !mc.player.isUsingItem()) {
             if (this.booleanSupplier != null) {
-                if (!this.booleanSupplier.getAsBoolean() && !this.timerUtil.isReached(3000L)) {
+                if (!this.booleanSupplier.getAsBoolean() && !this.timerUtil12.isReached(3000L)) {
                     return;
                 }
 
                 this.booleanSupplier = null;
             }
 
-            float f = mc.player.getHealth();
-            float f1 = f + mc.player.getAbsorptionAmount();
+            float health = mc.player.getHealth();
+            float f1 = health + mc.player.getAbsorptionAmount();
             if (this.sulfuricAcid.getValue() && f1 <= this.sulfuricHealth.getValue()) {
-                PlayerEntity playerentity = this.priv_dmm();
-                Integer integer = this.priv_hmm(StatusEffects.WEAKNESS);
-                if (playerentity != null && integer != null && this.priv_hmm(StatusEffects.INSTANT_HEALTH) == null && !this.priv_kmm()) {
-                    boolean flag = playerentity.hasStatusEffect(StatusEffects.WEAKNESS);
-                    this.priv_bbml(integer, this.priv_qmm(playerentity.getEntityPos()), () -> !flag && playerentity.hasStatusEffect(StatusEffects.WEAKNESS));
+                PlayerEntity friend = this.findFriend();
+                Integer potion = this.findPotion(StatusEffects.WEAKNESS);
+                if (friend != null && potion != null && this.findPotion(StatusEffects.INSTANT_HEALTH) == null && !this.hasUsablePotion()) {
+                    boolean hasStatusEffect = friend.hasStatusEffect(StatusEffects.WEAKNESS);
+                    this.tryThrow(potion, this.rotationTo(friend.getEntityPos()), () -> !hasStatusEffect && friend.hasStatusEffect(StatusEffects.WEAKNESS));
                     return;
                 }
             }
 
             if (this.healthPotion.getValue() && f1 <= this.healthThreshold.getValue()) {
-                Integer integer1 = this.priv_hmm(StatusEffects.INSTANT_HEALTH);
-                if (integer1 != null) {
-                    this.priv_bbml(integer1, this.priv_zmm(), () -> mc.player.getHealth() > f);
+                Integer potion = this.findPotion(StatusEffects.INSTANT_HEALTH);
+                if (potion != null) {
+                    this.tryThrow(potion, this.wallRotation(), () -> mc.player.getHealth() > health);
                     return;
                 }
             }
 
-            Rotation rotation = this.priv_zmm();
-            if (rotation != null) {
+            Rotation wallRotation = this.wallRotation();
+            if (wallRotation != null) {
                 int j = this.searchInventory.getValue() ? 36 : 9;
 
-                for (int i = 0; i < j; i++) {
-                    ItemStack itemstack = mc.player.getInventory().getStack(i);
-                    if (this.priv_jmm(itemstack)) {
-                        List<RegistryEntry<StatusEffect>> list = this.priv_xmm(itemstack);
+                for (int potion = 0; potion < j; potion++) {
+                    ItemStack stack = mc.player.getInventory().getStack(potion);
+                    if (this.isUsableSplashPotion(stack)) {
+                        List<RegistryEntry<StatusEffect>> list = this.effectsOf(stack);
                         if (!list.isEmpty()) {
-                            if (this.priv_bbml(i, rotation, () -> list.stream().allMatch(mc.player::hasStatusEffect)) && this.autoDisable.getValue()) {
+                            if (this.tryThrow(potion, wallRotation, () -> list.stream().allMatch(mc.player::hasStatusEffect)) && this.autoDisable.getValue()) {
                                 this.setEnabled(false);
                             }
 
@@ -367,7 +367,7 @@ public class AutoPotion extends Module {
 
     @Override
     public void onDisable() {
-        this.priv_cmm();
+        this.restoreSlot();
         this.booleanSupplier = null;
     }
 }

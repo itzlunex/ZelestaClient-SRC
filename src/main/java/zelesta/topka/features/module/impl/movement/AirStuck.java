@@ -51,10 +51,10 @@ public class AirStuck extends Module {
     private final NumberSetting autoDisable = new NumberSetting(this, "Auto disable", 0.0F, 0.0F, 30.0F, 1.0F).setVisible(() -> this.mode.is("Default"));
     private final BooleanSetting autoSwap = new BooleanSetting(this, "Swap elytra", false).setVisible(() -> this.mode.is("Elytra"));
     private final NumberSetting speed = new NumberSetting(this, "Speed", 2.0F, 0.1F, 10.0F, 0.1F).setVisible(() -> this.mode.is("Elytra"));
-    private static final double DOUBLE_VALUE = 6.0;
-    private static final double DOUBLE_VALUE_2 = 0.25;
-    private static final int INT_VALUE = 120;
-    private static final long LONG_VALUE = 600L;
+    private static final double DOUBLE_VALUE_59 = 6.0;
+    private static final double DOUBLE_VALUE_60 = 0.25;
+    private static final int INT_VALUE_47 = 120;
+    private static final long LONG_VALUE_21 = 600L;
     private final Object packetLock = new Object();
     private final Deque<Packet<?>> heldPackets = new ArrayDeque<>();
     private volatile boolean flushing;
@@ -78,16 +78,16 @@ public class AirStuck extends Module {
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
-        if (this.stuck && !this.mode.is("Elytra") && this.priv_bfb()) {
-            var1.setForward(0.0F);
-            var1.setStrafe(0.0F);
-            boolean flag = var1.getInput() != null && var1.getInput().sneak();
-            var1.setInput(new PlayerInput(false, false, false, false, false, flag, false));
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
+        if (this.stuck && !this.mode.is("Elytra") && this.isSameSession()) {
+            moveInputEvent.setForward(0.0F);
+            moveInputEvent.setStrafe(0.0F);
+            boolean flag = moveInputEvent.getInput() != null && moveInputEvent.getInput().sneak();
+            moveInputEvent.setInput(new PlayerInput(false, false, false, false, false, flag, false));
         }
     }
 
-    private void priv_ofa() {
+    private void freezePlayer() {
         if (mc.player != null && this.stuckPos != null) {
             mc.player.setVelocity(Vec3d.ZERO);
             mc.player.setPosition(this.stuckPos.x, this.stuckPos.y, this.stuckPos.z);
@@ -106,29 +106,29 @@ public class AirStuck extends Module {
         return this.boundWorld;
     }
 
-    private static boolean priv_yfa(Vec3d var0) {
-        return var0 != null && Double.isFinite(var0.x) && Double.isFinite(var0.y) && Double.isFinite(var0.z);
+    private static boolean isFinite(Vec3d savedVelocity) {
+        return savedVelocity != null && Double.isFinite(savedVelocity.x) && Double.isFinite(savedVelocity.y) && Double.isFinite(savedVelocity.z);
     }
 
-    private boolean priv_aafa() {
+    private boolean canClickInventory() {
         return mc.player != null && mc.world != null && mc.interactionManager != null && mc.player.currentScreenHandler == mc.player.playerScreenHandler;
     }
 
-    private void priv_nfa() {
+    private void flushHeldPackets() {
         if (!this.flushing) {
-            List<Packet<?>> list = this.priv_mfa();
-            if (!list.isEmpty() && this.priv_bfb() && mc.player.networkHandler != null) {
-                ClientConnection clientconnection = mc.player.networkHandler.getConnection();
-                if (clientconnection != null && clientconnection.isOpen()) {
+            List<Packet<?>> drainHeldPackets = this.drainHeldPackets();
+            if (!drainHeldPackets.isEmpty() && this.isSameSession() && mc.player.networkHandler != null) {
+                ClientConnection connection = mc.player.networkHandler.getConnection();
+                if (connection != null && connection.isOpen()) {
                     this.flushing = true;
 
                     try {
-                        for (Packet<?> packet : list) {
-                            if (!this.priv_bfb() || mc.player.networkHandler == null || !clientconnection.isOpen()) {
+                        for (Packet<?> drainHeldPacket : drainHeldPackets) {
+                            if (!this.isSameSession() || mc.player.networkHandler == null || !connection.isOpen()) {
                                 break;
                             }
 
-                            clientconnection.send(packet, null);
+                            connection.send(drainHeldPacket, null);
                         }
                     } finally {
                         this.flushing = false;
@@ -138,11 +138,11 @@ public class AirStuck extends Module {
         }
     }
 
-    private void priv_ufa() {
+    private void tickElytraSwap() {
         if (this.autoSwap.getValue()
             && ArmorSwapUtil.isChestEquippedWith(Items.ELYTRA)
             && !this.swappedToChestplate
-            && this.priv_aafa()
+            && this.canClickInventory()
             && System.currentTimeMillis() - this.lastSwapAt >= 600L
             && ArmorSwapUtil.releaseChest(Items.ELYTRA)) {
             this.swappedToChestplate = true;
@@ -157,21 +157,21 @@ public class AirStuck extends Module {
             this.stuck = false;
             this.stuckPos = null;
             this.savedVelocity = null;
-            double d0 = Math.toRadians((double)mc.player.getYaw());
-            double d1 = -Math.sin(d0) * (double)this.speed.getValue().floatValue() * 0.1;
-            double d2 = Math.cos(d0) * (double)this.speed.getValue().floatValue() * 0.1;
+            double yaw = Math.toRadians((double)mc.player.getYaw());
+            double d1 = -Math.sin(yaw) * (double)this.speed.getValue().floatValue() * 0.1;
+            double d2 = Math.cos(yaw) * (double)this.speed.getValue().floatValue() * 0.1;
             mc.player.setVelocity(d1, 0.0, d2);
             mc.player.fallDistance = 0.0;
         } else {
             if (!this.stuck) {
-                this.priv_vfa();
+                this.freeze();
             }
 
-            this.priv_ofa();
+            this.freezePlayer();
         }
     }
 
-    private boolean priv_ffa() {
+    private boolean shouldRelease() {
         if (this.mode.is("Elytra") || mc.player == null || mc.world == null) {
             return false;
         } else if (mc.player.isOnGround()) {
@@ -179,28 +179,28 @@ public class AirStuck extends Module {
             return false;
         } else {
             if (this.timingStuck.getValue()) {
-                LivingEntity livingentity = AttackAura.target;
-                if (livingentity == null || !livingentity.isAlive()) {
+                LivingEntity target = AttackAura.target;
+                if (target == null || !target.isAlive()) {
                     return false;
                 }
 
-                if ((double)mc.player.distanceTo(livingentity) > 6.0) {
+                if ((double)mc.player.distanceTo(target) > 6.0) {
                     return false;
                 }
 
-                if (livingentity.getY() + (double)livingentity.getHeight() * 0.5 >= mc.player.getY() - 0.25) {
+                if (target.getY() + (double)target.getHeight() * 0.5 >= mc.player.getY() - 0.25) {
                     return false;
                 }
             }
 
             if (this.catchMoment.getValue() && !this.stuck) {
-                double d0 = mc.player.getY();
-                if (Double.isNaN(this.peakY) || d0 > this.peakY) {
-                    this.peakY = d0;
+                double y = mc.player.getY();
+                if (Double.isNaN(this.peakY) || y > this.peakY) {
+                    this.peakY = y;
                     return false;
                 }
 
-                if (d0 >= this.peakY) {
+                if (y >= this.peakY) {
                     return false;
                 }
             }
@@ -209,8 +209,8 @@ public class AirStuck extends Module {
         }
     }
 
-    private void priv_gfa(boolean var1) {
-        if (var1 && this.savedVelocity != null && this.priv_bfb()) {
+    private void unfreeze(boolean var1) {
+        if (var1 && this.savedVelocity != null && this.isSameSession()) {
             mc.player.setVelocity(this.savedVelocity);
         }
 
@@ -219,40 +219,40 @@ public class AirStuck extends Module {
         this.savedVelocity = null;
     }
 
-    private boolean priv_bfb() {
+    private boolean isSameSession() {
         return mc.player != null && mc.world != null && mc.player == this.boundPlayer && mc.world == this.boundWorld;
     }
 
-    private void priv_bbfa() {
+    private void equipElytra() {
         if (!ArmorSwapUtil.isChestEquippedWith(Items.ELYTRA) && !ArmorSwapUtil.equipChest(Items.ELYTRA)) {
-            int i = this.priv_afb();
-            if (i != -1) {
-                int j = mc.player.playerScreenHandler.syncId;
-                mc.interactionManager.clickSlot(j, i, 0, SlotActionType.PICKUP, mc.player);
-                mc.interactionManager.clickSlot(j, 6, 0, SlotActionType.PICKUP, mc.player);
-                mc.interactionManager.clickSlot(j, i, 0, SlotActionType.PICKUP, mc.player);
+            int elytraSlot = this.findElytraSlot();
+            if (elytraSlot != -1) {
+                int syncId = mc.player.playerScreenHandler.syncId;
+                mc.interactionManager.clickSlot(syncId, elytraSlot, 0, SlotActionType.PICKUP, mc.player);
+                mc.interactionManager.clickSlot(syncId, 6, 0, SlotActionType.PICKUP, mc.player);
+                mc.interactionManager.clickSlot(syncId, elytraSlot, 0, SlotActionType.PICKUP, mc.player);
             }
         }
     }
 
-    private boolean priv_wfa() {
+    private boolean hasHeldPackets() {
         synchronized (this.packetLock) {
             return !this.heldPackets.isEmpty();
         }
     }
 
-    private void priv_pfa(Packet<?> var1) {
+    private void holdPacket(Packet<?> packet) {
         synchronized (this.packetLock) {
             while (this.heldPackets.size() >= 120) {
                 this.heldPackets.pollFirst();
             }
 
-            this.heldPackets.addLast(var1);
+            this.heldPackets.addLast(packet);
         }
     }
 
-    private void priv_tfb() {
-        this.priv_lfa();
+    private void resetState() {
+        this.clearHeldPackets();
         this.flushing = false;
         this.resyncRequested = false;
         this.swappedToChestplate = false;
@@ -265,7 +265,7 @@ public class AirStuck extends Module {
         this.stuck = false;
     }
 
-    private int priv_afb() {
+    private int findElytraSlot() {
         for (int i = 0; i < 36; i++) {
             if (mc.player.getInventory().getStack(i).isOf(Items.ELYTRA)) {
                 return i < 9 ? i + 36 : i;
@@ -287,19 +287,19 @@ public class AirStuck extends Module {
         return this.enabledAt;
     }
 
-    private List<Packet<?>> priv_mfa() {
+    private List<Packet<?>> drainHeldPackets() {
         synchronized (this.packetLock) {
             if (this.heldPackets.isEmpty()) {
                 return List.of();
             } else {
-                ArrayList arraylist = new ArrayList<>(this.heldPackets);
+                ArrayList list = new ArrayList<>(this.heldPackets);
                 this.heldPackets.clear();
-                return arraylist;
+                return list;
             }
         }
     }
 
-    private void priv_lfa() {
+    private void clearHeldPackets() {
         synchronized (this.packetLock) {
             this.heldPackets.clear();
         }
@@ -366,36 +366,36 @@ public class AirStuck extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (!this.flushing) {
-            if (!var1.isSend()) {
-                if (this.stuck && var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
+            if (!packetEvent.isSend()) {
+                if (this.stuck && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
                     this.resyncRequested = true;
                 }
-            } else if (this.stuck && this.priv_bfb() && mc.player.networkHandler != null) {
-                Packet packet = var1.getPacket();
-                if (packet instanceof PlayerMoveC2SPacket playermovec2spacket) {
-                    if (this.rotationBypass.getValue() && playermovec2spacket instanceof LookAndOnGround) {
-                        Vec3d vec3d = this.stuckPos;
-                        if (vec3d == null) {
-                            vec3d = new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ());
+            } else if (this.stuck && this.isSameSession() && mc.player.networkHandler != null) {
+                Packet packet = packetEvent.getPacket();
+                if (packet instanceof PlayerMoveC2SPacket playerMoveC2SPacket) {
+                    if (this.rotationBypass.getValue() && playerMoveC2SPacket instanceof LookAndOnGround) {
+                        Vec3d stuckPos = this.stuckPos;
+                        if (stuckPos == null) {
+                            stuckPos = new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ());
                         }
 
-                        var1.setPacket(
+                        packetEvent.setPacket(
                             new Full(
-                                vec3d.x,
-                                vec3d.y,
-                                vec3d.z,
-                                playermovec2spacket.getYaw(mc.player.getYaw()),
-                                playermovec2spacket.getPitch(mc.player.getPitch()),
+                                stuckPos.x,
+                                stuckPos.y,
+                                stuckPos.z,
+                                playerMoveC2SPacket.getYaw(mc.player.getYaw()),
+                                playerMoveC2SPacket.getPitch(mc.player.getPitch()),
                                 false,
                                 mc.player.horizontalCollision
                             )
                         );
                     } else {
-                        var1.cancel();
+                        packetEvent.cancel();
                         if (this.mode.is("Default") && this.flushOnDisable.getValue() && !this.rotationBypass.getValue()) {
-                            this.priv_pfa(packet);
+                            this.holdPacket(packet);
                         }
                     }
                 }
@@ -404,11 +404,11 @@ public class AirStuck extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_tfb();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
-    private void priv_vfa() {
+    private void freeze() {
         if (mc.player != null) {
             this.savedVelocity = mc.player.getVelocity();
             this.stuckPos = new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ());
@@ -421,10 +421,10 @@ public class AirStuck extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             if (mc.player != this.boundPlayer || mc.world != this.boundWorld) {
-                this.priv_tfb();
+                this.resetState();
                 this.boundPlayer = mc.player;
                 this.boundWorld = mc.world;
                 this.enabledAt = System.currentTimeMillis();
@@ -433,75 +433,75 @@ public class AirStuck extends Module {
             if (mc.player.age >= 2 && !(mc.currentScreen instanceof LevelLoadingScreen)) {
                 if (this.resyncRequested) {
                     this.resyncRequested = false;
-                    this.priv_gfa(false);
+                    this.unfreeze(false);
                     this.peakY = mc.player.isOnGround() ? Double.NaN : mc.player.getY();
                 }
 
                 if (this.mode.is("Elytra")) {
-                    this.priv_ufa();
+                    this.tickElytraSwap();
                 } else if (this.autoDisable.getValue() > 0.0F && System.currentTimeMillis() - this.enabledAt >= this.autoDisable.getValue().longValue() * 1000L
                     )
                  {
                     this.setEnabled(false);
-                } else if (this.priv_ffa()) {
+                } else if (this.shouldRelease()) {
                     if (!this.stuck) {
-                        this.priv_vfa();
+                        this.freeze();
                     }
 
-                    this.priv_ofa();
+                    this.freezePlayer();
                 } else {
                     if (this.stuck) {
-                        this.priv_gfa(true);
+                        this.unfreeze(true);
                     }
 
-                    if (this.priv_wfa()) {
-                        this.priv_nfa();
+                    if (this.hasHeldPackets()) {
+                        this.flushHeldPackets();
                     }
                 }
             }
         } else {
-            this.priv_tfb();
+            this.resetState();
         }
     }
 
     @Subscribe
-    public void onMove(MoveEvent var1) {
-        if (this.stuck && this.priv_bfb()) {
-            var1.setMovement(Vec3d.ZERO);
+    public void onMove(MoveEvent moveEvent) {
+        if (this.stuck && this.isSameSession()) {
+            moveEvent.setMovement(Vec3d.ZERO);
         }
     }
 
     @Override
     public void onDisable() {
-        boolean flag = this.priv_bfb();
-        Vec3d vec3d = flag && this.mode.is("Default") && this.stuck && priv_yfa(this.savedVelocity) ? this.savedVelocity : null;
-        boolean flag1 = flag && this.mode.is("Elytra") && this.swappedToChestplate && this.autoSwap.getValue() && this.priv_aafa();
-        boolean flag2 = flag && this.flushOnDisable.getValue();
+        boolean isSameSession = this.isSameSession();
+        Vec3d savedVelocity = isSameSession && this.mode.is("Default") && this.stuck && isFinite(this.savedVelocity) ? this.savedVelocity : null;
+        boolean flag1 = isSameSession && this.mode.is("Elytra") && this.swappedToChestplate && this.autoSwap.getValue() && this.canClickInventory();
+        boolean flag2 = isSameSession && this.flushOnDisable.getValue();
         this.stuck = false;
         this.stuckPos = null;
         this.savedVelocity = null;
         if (flag1) {
-            this.priv_bbfa();
+            this.equipElytra();
         }
 
         if (flag2) {
-            this.priv_nfa();
+            this.flushHeldPackets();
         } else {
-            this.priv_lfa();
+            this.clearHeldPackets();
         }
 
-        if (vec3d != null && this.priv_bfb()) {
-            mc.player.setVelocity(vec3d);
+        if (savedVelocity != null && this.isSameSession()) {
+            mc.player.setVelocity(savedVelocity);
         }
 
-        this.priv_tfb();
+        this.resetState();
         super.onDisable();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_tfb();
+        this.resetState();
         this.enabledAt = System.currentTimeMillis();
         if (mc.player != null && mc.world != null) {
             this.boundPlayer = mc.player;

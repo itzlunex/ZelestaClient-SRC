@@ -53,48 +53,48 @@ public class TNTTimer extends Module {
         return Modules.get(TNTTimer.class);
     }
 
-    private void priv_tkc(DisplayEvent var1, List<TntEntity> var2) {
-        if (var2.isEmpty()) {
+    private void drawPanel(DisplayEvent displayEvent, List<TntEntity> list) {
+        if (list.isEmpty()) {
             this.panelPosition.size.set(0.0F, 0.0F);
         } else {
             float f = 4.0F;
             float f1 = 12.0F;
-            float f2 = 9.0F;
+            float size = 9.0F;
             float f3 = this.icon.getValue() ? 16.0F : 0.0F;
-            float f4 = 0.0F;
-            ArrayList<String> arraylist = new ArrayList<>();
+            float width = 0.0F;
+            ArrayList<String> list2 = new ArrayList<>();
 
-            for (TntEntity tntentity : var2) {
-                int i = Math.max(tntentity.getFuse(), 0);
-                arraylist.add(String.format("%.1fs", (double)i / 20.0));
+            for (TntEntity tntEntity : list) {
+                int fuse = Math.max(tntEntity.getFuse(), 0);
+                list2.add(String.format("%.1fs", (double)fuse / 20.0));
             }
 
-            arraylist.sort(Comparator.comparingDouble(var0 -> (double)Float.parseFloat(var0.substring(0, var0.length() - 1))));
+            list2.sort(Comparator.comparingDouble(text -> (double)Float.parseFloat(text.substring(0, text.length() - 1))));
 
-            for (String s1 : arraylist) {
-                float f10 = FontRegistry.sf_regular.getWidth(s1, f2);
-                if (f10 > f4) {
-                    f4 = f10;
+            for (String text : list2) {
+                float width2 = FontRegistry.sf_regular.getWidth(text, size);
+                if (width2 > width) {
+                    width = width2;
                 }
             }
 
-            float f8 = f3 + (f3 > 0.0F ? 3.0F : 0.0F) + f4 + f * 2.0F;
-            float f9 = (float)arraylist.size() * f1 + f * 2.0F;
-            float f11 = this.panelPosition.position.x;
-            float f5 = this.panelPosition.position.y;
-            this.panelPosition.size.set(f8, f9);
-            Unnamed_Ddm.Inner_fn.rect(f11, f5, f8, f9, ColorUtil.getColor(0, 140), 6.0F);
+            float w = f3 + (f3 > 0.0F ? 3.0F : 0.0F) + width + f * 2.0F;
+            float height = (float)list2.size() * f1 + f * 2.0F;
+            float x = this.panelPosition.position.x;
+            float y = this.panelPosition.position.y;
+            this.panelPosition.size.set(w, height);
+            Unnamed_Ddm.Inner_fn.rect(x, y, w, height, ColorUtil.getColor(0, 140), 6.0F);
             int j = 0;
 
-            for (String s : arraylist) {
-                float f6 = f5 + f + (float)j * f1;
-                float f7 = f11 + f;
+            for (String text : list2) {
+                float f6 = y + f + (float)j * f1;
+                float x2 = x + f;
                 if (this.icon.getValue()) {
-                    ItemRenderer2D.drawItem(new ItemStack(Items.TNT), f7, f6 - 1.0F, 0.625F, 1.0F);
-                    f7 += f3 + 3.0F;
+                    ItemRenderer2D.drawItem(new ItemStack(Items.TNT), x2, f6 - 1.0F, 0.625F, 1.0F);
+                    x2 += f3 + 3.0F;
                 }
 
-                FontRegistry.sf_regular.draw(s, f7, f6 + 1.0F, f2, ColorUtil.getColor(255, 255, 255));
+                FontRegistry.sf_regular.draw(text, x2, f6 + 1.0F, size, ColorUtil.getColor(255, 255, 255));
                 j++;
             }
 
@@ -102,27 +102,27 @@ public class TNTTimer extends Module {
         }
     }
 
-    private double priv_bkc(TntEntity var1) {
+    private double explosionDamage(TntEntity tntEntity) {
         double d0 = 4.0;
-        double d1 = Math.sqrt(mc.player.squaredDistanceTo(var1.getX(), var1.getY(), var1.getZ()));
-        if (d1 > d0) {
+        double length = Math.sqrt(mc.player.squaredDistanceTo(tntEntity.getX(), tntEntity.getY(), tntEntity.getZ()));
+        if (length > d0) {
             return 0.0;
         } else {
-            Vec3d vec3d = var1.getEntityPos().add(0.0, 0.0625, 0.0);
-            Vec3d vec3d1 = mc.player.getEyePos();
-            Vec3d vec3d2 = vec3d1.subtract(vec3d);
-            double d2 = vec3d2.length();
-            if (d2 == 0.0) {
-                d2 = 1.0;
+            Vec3d vec = tntEntity.getEntityPos().add(0.0, 0.0625, 0.0);
+            Vec3d eyePos = mc.player.getEyePos();
+            Vec3d vec2 = eyePos.subtract(vec);
+            double length2 = vec2.length();
+            if (length2 == 0.0) {
+                length2 = 1.0;
             }
 
-            Vec3d vec3d3 = vec3d2.multiply(1.0 / d2);
+            Vec3d vec3 = vec2.multiply(1.0 / length2);
             int i = 0;
             int j = 0;
 
-            for (double d3 = 0.0; d3 < d2; d3 += 0.3) {
-                BlockPos blockpos = BlockPos.ofFloored(vec3d.add(vec3d3.multiply(d3)));
-                if (!mc.world.getBlockState(blockpos).getCollisionShape(mc.world, blockpos).isEmpty()) {
+            for (double d3 = 0.0; d3 < length2; d3 += 0.3) {
+                BlockPos pos = BlockPos.ofFloored(vec.add(vec3.multiply(d3)));
+                if (!mc.world.getBlockState(pos).getCollisionShape(mc.world, pos).isEmpty()) {
                     i++;
                     j++;
                 }
@@ -133,74 +133,74 @@ public class TNTTimer extends Module {
             }
 
             double d4 = 1.0 - (double)i / (double)j;
-            double d5 = (1.0 - d1 / d0) * d4;
+            double d5 = (1.0 - length / d0) * d4;
             return d5 <= 0.0 ? 0.0 : (d5 * d5 + d5) / 2.0 * 7.0 * d0 * 2.0 + 1.0;
         }
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
+    public void onDisplay(DisplayEvent displayEvent) {
         if (mc.player != null && mc.world != null) {
-            ArrayList<TntEntity> arraylist = new ArrayList<>();
+            ArrayList<TntEntity> list = new ArrayList<>();
 
-            for (TntEntity tntentity : mc.world
-                .getEntitiesByClass(TntEntity.class, mc.player.getBoundingBox().expand((double)this.range.getValue().floatValue()), var0 -> true)) {
-                double d0 = mc.player.getEntityPos().distanceTo(tntentity.getEntityPos());
-                if (!(d0 > (double)this.range.getValue().floatValue())) {
-                    arraylist.add(tntentity);
+            for (TntEntity tntEntity : mc.world
+                .getEntitiesByClass(TntEntity.class, mc.player.getBoundingBox().expand((double)this.range.getValue().floatValue()), tntEntity2 -> true)) {
+                double distance = mc.player.getEntityPos().distanceTo(tntEntity.getEntityPos());
+                if (!(distance > (double)this.range.getValue().floatValue())) {
+                    list.add(tntEntity);
                 }
             }
 
             if (this.panel.getValue()) {
-                this.priv_tkc(var1, arraylist);
+                this.drawPanel(displayEvent, list);
             }
 
-            for (TntEntity tntentity1 : arraylist) {
-                int k = Math.max(tntentity1.getFuse(), 0);
-                double d1 = mc.player.getEntityPos().distanceTo(tntentity1.getEntityPos());
-                Vec3d vec3d = MathUtil.worldSpaceToScreenSpace(
-                    tntentity1.getEntityPos().add(0.0, (double)tntentity1.getHeight() + this.heightOffset.getValue().doubleValue(), 0.0)
+            for (TntEntity tntEntity : list) {
+                int fuse = Math.max(tntEntity.getFuse(), 0);
+                double distance = mc.player.getEntityPos().distanceTo(tntEntity.getEntityPos());
+                Vec3d vec = MathUtil.worldSpaceToScreenSpace(
+                    tntEntity.getEntityPos().add(0.0, (double)tntEntity.getHeight() + this.heightOffset.getValue().doubleValue(), 0.0)
                 );
-                if (!(vec3d.z <= 0.0) && !(vec3d.z >= 1.0)) {
-                    float f = (float)Math.min(1.0, Math.max(0.15, 1.5 - d1 / (double)this.range.getValue().floatValue()));
-                    float f1 = this.fontSize.getValue();
+                if (!(vec.z <= 0.0) && !(vec.z >= 1.0)) {
+                    float alpha = (float)Math.min(1.0, Math.max(0.15, 1.5 - distance / (double)this.range.getValue().floatValue()));
+                    float size = this.fontSize.getValue();
                     if (this.scaleWithDistance.getValue()) {
-                        f1 *= (float)MathHelper.clamp(6.0 / Math.max(1.0, d1), 0.45, 1.0);
+                        size *= (float)MathHelper.clamp(6.0 / Math.max(1.0, distance), 0.45, 1.0);
                     }
 
-                    String s = String.format("%.1fs", (double)k / 20.0);
-                    float f2 = FontRegistry.sf_bold.getWidth(s, f1);
-                    float f3 = (float)vec3d.x - f2 / 2.0F;
-                    float f4 = (float)vec3d.y - f1;
-                    int i = this.colorByTime.getValue() && k <= 20
-                        ? ColorUtil.getColor(255, 80, 80, (int)(255.0F * f))
-                        : ColorUtil.replAlpha(this.textColor.get(), f);
+                    String text = String.format("%.1fs", (double)fuse / 20.0);
+                    float width = FontRegistry.sf_bold.getWidth(text, size);
+                    float x = (float)vec.x - width / 2.0F;
+                    float y = (float)vec.y - size;
+                    int color = this.colorByTime.getValue() && fuse <= 20
+                        ? ColorUtil.getColor(255, 80, 80, (int)(255.0F * alpha))
+                        : ColorUtil.replAlpha(this.textColor.get(), alpha);
                     if (this.background.getValue()) {
-                        Unnamed_Ddm.Inner_fn.rect(f3 - 3.0F, f4 - 1.0F, f2 + 6.0F, f1 + 2.0F, ColorUtil.getColor(0, 0, 0, (int)(90.0F * f)), 2.5F);
+                        Unnamed_Ddm.Inner_fn.rect(x - 3.0F, y - 1.0F, width + 6.0F, size + 2.0F, ColorUtil.getColor(0, 0, 0, (int)(90.0F * alpha)), 2.5F);
                         Client.get().render2D().flushAll();
                     }
 
-                    FontRegistry.sf_bold.draw(s, f3, f4, f1, i);
+                    FontRegistry.sf_bold.draw(text, x, y, size, color);
                     if (this.showDamage.getValue()) {
-                        double d2 = this.priv_bkc(tntentity1);
+                        double d2 = this.explosionDamage(tntEntity);
                         if (d2 > 0.0) {
                             boolean flag = (double)(mc.player.getHealth() + mc.player.getAbsorptionAmount()) < d2;
-                            String s1 = flag ? "Lethal!" : String.format("%.0f dmg", d2);
-                            float f5 = FontRegistry.sf_bold.getWidth(s1, f1);
-                            int j = flag ? ColorUtil.getColor(255, 60, 60, (int)(255.0F * f)) : ColorUtil.getColor(255, 200, 90, (int)(255.0F * f));
+                            String text2 = flag ? "Lethal!" : String.format("%.0f dmg", d2);
+                            float width2 = FontRegistry.sf_bold.getWidth(text2, size);
+                            int color2 = flag ? ColorUtil.getColor(255, 60, 60, (int)(255.0F * alpha)) : ColorUtil.getColor(255, 200, 90, (int)(255.0F * alpha));
                             if (this.background.getValue()) {
                                 Unnamed_Ddm.Inner_fn.rect(
-                                    (float)vec3d.x - f5 / 2.0F - 3.0F,
-                                    f4 + f1 + 2.0F,
-                                    f5 + 6.0F,
-                                    f1 + 2.0F,
-                                    ColorUtil.getColor(0, 0, 0, (int)(90.0F * f)),
+                                    (float)vec.x - width2 / 2.0F - 3.0F,
+                                    y + size + 2.0F,
+                                    width2 + 6.0F,
+                                    size + 2.0F,
+                                    ColorUtil.getColor(0, 0, 0, (int)(90.0F * alpha)),
                                     2.5F
                                 );
                                 Client.get().render2D().flushAll();
                             }
 
-                            FontRegistry.sf_bold.draw(s1, (float)vec3d.x - f5 / 2.0F, f4 + f1 + 3.0F, f1, j);
+                            FontRegistry.sf_bold.draw(text2, (float)vec.x - width2 / 2.0F, y + size + 3.0F, size, color2);
                         }
                     }
                 }

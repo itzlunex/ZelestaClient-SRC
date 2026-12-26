@@ -22,10 +22,10 @@ public abstract class CapeFeatureRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$renderCosmeticCape(MatrixStack var1, OrderedRenderCommandQueue var2, int var3, PlayerEntityRenderState var4, float var5, float var6, CallbackInfo var7) {
-        PlayerEntityModel playerentitymodel = (PlayerEntityModel)((FeatureRenderer)(Object)this).getContextModel();
-        if (CosmeticFeatureRenderer.renderCape(var1, var2, var3, var4, playerentitymodel)) {
-            var7.cancel();
+    private void zelesta$renderCosmeticCape(MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var3, PlayerEntityRenderState playerEntityRenderState, float var5, float var6, CallbackInfo ci) {
+        PlayerEntityModel contextModel = (PlayerEntityModel)((FeatureRenderer)(Object)this).getContextModel();
+        if (CosmeticFeatureRenderer.renderCape(matrices, orderedRenderCommandQueue, var3, playerEntityRenderState, contextModel)) {
+            ci.cancel();
         }
     }
 }

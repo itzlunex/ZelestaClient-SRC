@@ -31,10 +31,10 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 )
 @Environment(EnvType.CLIENT)
 public class UseWorldTracker extends Module {
-    private static final float FLOAT_VALUE = 6.0F;
-    private static final float FLOAT_VALUE_2 = 3.5F;
-    private static final float FLOAT_VALUE_3 = 4.0F;
-    private static final float FLOAT_VALUE_4 = 12.0F;
+    private static final float FLOAT_VALUE_40 = 6.0F;
+    private static final float FLOAT_VALUE_41 = 3.5F;
+    private static final float FLOAT_VALUE_42 = 4.0F;
+    private static final float FLOAT_VALUE_43 = 12.0F;
     public final MultiModeSetting items = new MultiModeSetting(
         this,
         "Items",
@@ -55,79 +55,79 @@ public class UseWorldTracker extends Module {
         return Modules.get(UseWorldTracker.class);
     }
 
-    public void render(DrawContext var1, PlayerEntity var2, float var3, float var4) {
+    public void render(DrawContext drawContext, PlayerEntity player, float var3, float var4) {
         if (this.isEnabled()) {
-            ArrayList<UseCooldowns.Mode_ek> arraylist = new ArrayList<>();
+            ArrayList<UseCooldowns.Mode_ek> list = new ArrayList<>();
 
-            for (UseCooldowns.Mode_ek usecooldowns$mode_ek : UseCooldowns.of(var2.getUuid()).keySet()) {
-                if (this.items.getValue(usecooldowns$mode_ek.label)) {
-                    arraylist.add(usecooldowns$mode_ek);
+            for (UseCooldowns.Mode_ek mode : UseCooldowns.of(player.getUuid()).keySet()) {
+                if (this.items.getValue(mode.label)) {
+                    list.add(mode);
                 }
             }
 
-            if (!arraylist.isEmpty()) {
+            if (!list.isEmpty()) {
                 Font font = FontRegistry.sf_regular;
-                ArrayList arraylist2 = new ArrayList();
-                ArrayList arraylist1 = new ArrayList();
-                float f = 3.0F;
+                ArrayList list2 = new ArrayList();
+                ArrayList list3 = new ArrayList();
+                float w = 3.0F;
 
-                for (UseCooldowns.Mode_ek usecooldowns$mode_ek1 : arraylist) {
-                    String s = this.names.getValue() ? usecooldowns$mode_ek1.label + " " : "";
-                    String s1 = UseCooldowns.format(UseCooldowns.remaining(var2.getUuid(), usecooldowns$mode_ek1));
-                    arraylist2.add(s);
-                    arraylist1.add(s1);
-                    f += font.getWidth(s, 6.0F) + font.getWidth(s1, 6.0F) + 4.0F;
+                for (UseCooldowns.Mode_ek mode : list) {
+                    String text = this.names.getValue() ? mode.label + " " : "";
+                    String text2 = UseCooldowns.format(UseCooldowns.remaining(player.getUuid(), mode));
+                    list2.add(text);
+                    list3.add(text2);
+                    w += font.getWidth(text, 6.0F) + font.getWidth(text2, 6.0F) + 4.0F;
                 }
 
-                float f1 = var3 - f / 2.0F;
-                float f2 = var4 - 12.0F - 2.0F;
+                float x = var3 - w / 2.0F;
+                float y = var4 - 12.0F - 2.0F;
                 if (this.background.getValue() && this.blur.getValue()) {
-                    Unnamed_Ddm.Inner_eb.blur(f1, f2, f, 12.0F, 1.0F, 4.0F, ColorUtil.multAlpha(ColorUtil.getColor(0), 0.2F));
+                    Unnamed_Ddm.Inner_eb.blur(x, y, w, 12.0F, 1.0F, 4.0F, ColorUtil.multAlpha(ColorUtil.getColor(0), 0.2F));
                 } else if (this.background.getValue()) {
-                    Unnamed_Ddm.Inner_fn.rect(f1, f2, f, 12.0F, ColorUtil.multAlpha(ColorUtil.getColor(0), 0.4F), 4.0F);
+                    Unnamed_Ddm.Inner_fn.rect(x, y, w, 12.0F, ColorUtil.multAlpha(ColorUtil.getColor(0), 0.4F), 4.0F);
                 }
 
                 Client.get().render2D().flushAll();
-                float f3 = f1 + 3.5F;
-                float f4 = f2 + 6.0F - 3.65F;
+                float x2 = x + 3.5F;
+                float y2 = y + 6.0F - 3.65F;
 
-                for (int i = 0; i < arraylist.size(); i++) {
-                    String s2 = (String)arraylist2.get(i);
-                    String s3 = (String)arraylist1.get(i);
-                    if (!s2.isEmpty()) {
-                        font.draw(s2, f3, f4, 6.0F, ColorUtil.getColor(220));
-                        f3 += font.getWidth(s2, 6.0F);
+                for (int i = 0; i < list.size(); i++) {
+                    String text = (String)list2.get(i);
+                    String text2 = (String)list3.get(i);
+                    if (!text.isEmpty()) {
+                        font.draw(text, x2, y2, 6.0F, ColorUtil.getColor(220));
+                        x2 += font.getWidth(text, 6.0F);
                     }
 
-                    font.draw(s3, f3, f4, 6.0F, ColorUtil.client());
-                    f3 += font.getWidth(s3, 6.0F) + 4.0F;
+                    font.draw(text2, x2, y2, 6.0F, ColorUtil.client());
+                    x2 += font.getWidth(text2, 6.0F) + 4.0F;
                 }
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         UseCooldowns.clear();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
-        UseCooldowns.tick(var1);
+    public void onUpdate(UpdateEvent updateEvent) {
+        UseCooldowns.tick(updateEvent);
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
+    public void onDisplay(DisplayEvent displayEvent) {
         if (mc.world != null && mc.player != null) {
-            float f = var1.getPartialTicks();
+            float partialTicks = displayEvent.getPartialTicks();
 
-            for (PlayerEntity playerentity : mc.world.getPlayers()) {
-                if (playerentity != mc.player && playerentity.isAlive() && !UseCooldowns.of(playerentity.getUuid()).isEmpty()) {
-                    Vector4d vector4d = MathUtil.getVector4D(playerentity, f);
-                    if (!MathUtil.cantSee(vector4d)) {
-                        float f1 = (float)((vector4d.x + vector4d.z) * 0.5);
-                        float f2 = (float)vector4d.y - 14.0F;
-                        this.render(var1.getDrawContext(), playerentity, f1, f2);
+            for (PlayerEntity player : mc.world.getPlayers()) {
+                if (player != mc.player && player.isAlive() && !UseCooldowns.of(player.getUuid()).isEmpty()) {
+                    Vector4d vector4D = MathUtil.getVector4D(player, partialTicks);
+                    if (!MathUtil.cantSee(vector4D)) {
+                        float f1 = (float)((vector4D.x + vector4D.z) * 0.5);
+                        float f2 = (float)vector4D.y - 14.0F;
+                        this.render(displayEvent.getDrawContext(), player, f1, f2);
                     }
                 }
             }

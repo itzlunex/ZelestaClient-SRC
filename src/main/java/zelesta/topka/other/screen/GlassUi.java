@@ -19,27 +19,27 @@ public final class GlassUi {
     private GlassUi() {
     }
 
-    public static void requestSmokeGlass(float var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        GlassBlurRenderer.requestGlass(var0, var1, var2, var3, var4, var5, var6, var7, 40.0F, var8, 0.0F, 0.09803922F, 0.09803922F, 0.10980392F, 0.88F);
+    public static void requestSmokeGlass(float x, float y, float width, float height, float topLeft, float topRight, float bottomRight, float bottomLeft, float alpha) {
+        GlassBlurRenderer.requestGlass(x, y, width, height, topLeft, topRight, bottomRight, bottomLeft, 40.0F, alpha, 0.0F, 0.09803922F, 0.09803922F, 0.10980392F, 0.88F);
     }
 
-    public static void requestSmokeGlass(float var0, float var1, float var2, float var3, float var4, float var5, float var6) {
-        GlassBlurRenderer.requestGlass(var0, var1, var2, var3, var4, 40.0F, var5, var6, 0.09803922F, 0.09803922F, 0.10980392F, 0.88F);
+    public static void requestSmokeGlass(float x, float y, float width, float height, float radius, float getAlpha, float smoothing) {
+        GlassBlurRenderer.requestGlass(x, y, width, height, radius, 40.0F, getAlpha, smoothing, 0.09803922F, 0.09803922F, 0.10980392F, 0.88F);
     }
 
     public static boolean isLiquidGlass() {
         return false;
     }
 
-    public static int panelBorder(float var0, boolean var1) {
+    public static int panelBorder(float alpha, boolean var1) {
         if (var1) {
             if (!hasGlassOutline()) {
                 return 0;
             } else {
-                return isSmokeGlass() ? ColorUtil.getColor(255, 0.08F * var0) : ColorUtil.replAlpha(ColorUtil.client(), 0.35F * var0);
+                return isSmokeGlass() ? ColorUtil.getColor(255, 0.08F * alpha) : ColorUtil.replAlpha(ColorUtil.client(), 0.35F * alpha);
             }
         } else {
-            return ColorUtil.getColor(20, 20, 24, var0);
+            return ColorUtil.getColor(20, 20, 24, alpha);
         }
     }
 
@@ -51,38 +51,38 @@ public final class GlassUi {
         return false;
     }
 
-    public static void drawSmokeGlass(float var0, float var1, float var2, float var3, float var4, float var5) {
+    public static void drawSmokeGlass(float x, float y, float width, float height, float radius, float alpha) {
         if (onPanel()) {
-            Draw.rect(var0, var1, var2, var3, ColorUtil.getColor(8, 8, 10, var5), var4);
+            Draw.rect(x, y, width, height, ColorUtil.getColor(8, 8, 10, alpha), radius);
         } else {
-            GlassBlurRenderer.requestOverlayGlass(var0, var1, var2, var3, var4, 40.0F, var5, 0.0F, 0.09803922F, 0.09803922F, 0.10980392F, 0.84F);
+            GlassBlurRenderer.requestOverlayGlass(x, y, width, height, radius, 40.0F, alpha, 0.0F, 0.09803922F, 0.09803922F, 0.10980392F, 0.84F);
             GlassBlurRenderer.flush();
         }
 
-        int l = ColorUtil.getColor(255, 0.045F * var5);
-        int j = ColorUtil.getColor(255, 0.018F * var5);
-        int k = ColorUtil.getColor(0, 0.0F);
-        Draw.gradientRect(var0, var1, var2, var3, new int[]{l, j, k, k}, var4);
+        int color = ColorUtil.getColor(255, 0.045F * alpha);
+        int color2 = ColorUtil.getColor(255, 0.018F * alpha);
+        int color3 = ColorUtil.getColor(0, 0.0F);
+        Draw.gradientRect(x, y, width, height, new int[]{color, color2, color3, color3}, radius);
         if (hasGlassOutline()) {
-            Draw.outline(var0, var1, var2, var3, 0.5F, ColorUtil.getColor(255, 0.16F * var5), var4);
+            Draw.outline(x, y, width, height, 0.5F, ColorUtil.getColor(255, 0.16F * alpha), radius);
         }
     }
 
-    public static int textPrimary(float var0, boolean var1) {
-        return ColorUtil.getColor(255, var0);
+    public static int textPrimary(float alpha, boolean var1) {
+        return ColorUtil.getColor(255, alpha);
     }
 
-    public static int textSecondary(float var0, boolean var1) {
-        return ColorUtil.getColor(var1 ? 230 : 215, (var1 ? 0.75F : 0.72F) * var0);
+    public static int textSecondary(float var0, boolean isGlass) {
+        return ColorUtil.getColor(isGlass ? 230 : 215, (isGlass ? 0.75F : 0.72F) * var0);
     }
 
-    public static int controlBorder(float var0, boolean var1, float var2) {
+    public static int controlBorder(float alpha, boolean var1, float progress) {
         if (var1 && !hasGlassOutline()) {
             return 0;
         } else {
             return var1
-                ? ColorUtil.overCol(ColorUtil.getColor(255, 0.18F * var0), ColorUtil.getColor(255, 0.38F * var0), var2)
-                : ColorUtil.overCol(ColorUtil.getColor(22, 22, 26, var0), ColorUtil.getColor(32, 32, 38, var0), var2);
+                ? ColorUtil.overCol(ColorUtil.getColor(255, 0.18F * alpha), ColorUtil.getColor(255, 0.38F * alpha), progress)
+                : ColorUtil.overCol(ColorUtil.getColor(22, 22, 26, alpha), ColorUtil.getColor(32, 32, 38, alpha), progress);
         }
     }
 
@@ -102,17 +102,17 @@ public final class GlassUi {
         return false;
     }
 
-    public static int panelBg(float var0, boolean var1) {
-        return var1 ? ColorUtil.getColor(7, 7, 9, 0.6F * var0) : ColorUtil.getColor(0, 0, 0, var0);
+    public static int panelBg(float alpha, boolean var1) {
+        return var1 ? ColorUtil.getColor(7, 7, 9, 0.6F * alpha) : ColorUtil.getColor(0, 0, 0, alpha);
     }
 
-    public static int cardBg(float var0, boolean var1, float var2) {
+    public static int cardBg(float alpha, boolean var1, float progress) {
         if (var1 && isMirageGlass()) {
-            return ColorUtil.overCol(ColorUtil.getColor(10, 12, 18, 0.3F * var0), ColorUtil.getColor(14, 16, 24, 0.38F * var0), var2);
+            return ColorUtil.overCol(ColorUtil.getColor(10, 12, 18, 0.3F * alpha), ColorUtil.getColor(14, 16, 24, 0.38F * alpha), progress);
         } else {
             return var1
-                ? ColorUtil.overCol(ColorUtil.getColor(7, 7, 9, 0.55F * var0), ColorUtil.getColor(13, 13, 16, 0.65F * var0), var2)
-                : ColorUtil.overCol(ColorUtil.getColor(0, 0, 0, var0), ColorUtil.getColor(8, 8, 8, var0), var2);
+                ? ColorUtil.overCol(ColorUtil.getColor(7, 7, 9, 0.55F * alpha), ColorUtil.getColor(13, 13, 16, 0.65F * alpha), progress)
+                : ColorUtil.overCol(ColorUtil.getColor(0, 0, 0, alpha), ColorUtil.getColor(8, 8, 8, alpha), progress);
         }
     }
 
@@ -120,54 +120,54 @@ public final class GlassUi {
         return false;
     }
 
-    public static int cardBorder(float var0, boolean var1, boolean var2, float var3) {
+    public static int cardBorder(float alpha, boolean var1, boolean var2, float progress) {
         if (var1 && !hasGlassOutline()) {
             return 0;
         } else if (var2) {
-            return ColorUtil.replAlpha(ColorUtil.client(), (var1 ? 0.75F : 0.85F) * var0);
+            return ColorUtil.replAlpha(ColorUtil.client(), (var1 ? 0.75F : 0.85F) * alpha);
         } else {
             return var1
-                ? ColorUtil.overCol(ColorUtil.getColor(255, 0.14F * var0), ColorUtil.getColor(255, 0.28F * var0), var3)
-                : ColorUtil.overCol(ColorUtil.getColor(24, 24, 28, var0), ColorUtil.getColor(36, 36, 42, var0), var3);
+                ? ColorUtil.overCol(ColorUtil.getColor(255, 0.14F * alpha), ColorUtil.getColor(255, 0.28F * alpha), progress)
+                : ColorUtil.overCol(ColorUtil.getColor(24, 24, 28, alpha), ColorUtil.getColor(36, 36, 42, alpha), progress);
         }
     }
 
-    public static int pillBg(boolean var0, float var1, float var2, boolean var3) {
+    public static int pillBg(boolean var0, float progress, float alpha, boolean var3) {
         if (var0) {
-            return ColorUtil.replAlpha(ColorUtil.client(), (var3 ? 0.45F : 0.38F) * var2);
+            return ColorUtil.replAlpha(ColorUtil.client(), (var3 ? 0.45F : 0.38F) * alpha);
         } else if (var3 && isMirageGlass()) {
-            return ColorUtil.overCol(ColorUtil.getColor(10, 12, 18, 0.22F * var2), ColorUtil.getColor(14, 16, 24, 0.32F * var2), var1);
+            return ColorUtil.overCol(ColorUtil.getColor(10, 12, 18, 0.22F * alpha), ColorUtil.getColor(14, 16, 24, 0.32F * alpha), progress);
         } else {
             return var3
-                ? ColorUtil.overCol(ColorUtil.getColor(10, 10, 12, 0.38F * var2), ColorUtil.getColor(16, 16, 20, 0.48F * var2), var1)
-                : ColorUtil.overCol(ColorUtil.getColor(0, var2), ColorUtil.getColor(14, var2), var1);
+                ? ColorUtil.overCol(ColorUtil.getColor(10, 10, 12, 0.38F * alpha), ColorUtil.getColor(16, 16, 20, 0.48F * alpha), progress)
+                : ColorUtil.overCol(ColorUtil.getColor(0, alpha), ColorUtil.getColor(14, alpha), progress);
         }
     }
 
-    public static int pillBorder(boolean var0, float var1, float var2, boolean var3) {
+    public static int pillBorder(boolean var0, float progress, float var2, boolean var3) {
         if (var3 && !hasGlassOutline()) {
             return 0;
         } else if (var0) {
             return ColorUtil.replAlpha(ColorUtil.client(), 0.85F * var2);
         } else {
             return var3
-                ? ColorUtil.overCol(ColorUtil.getColor(255, 0.14F * var2), ColorUtil.getColor(255, 0.32F * var2), var1)
-                : ColorUtil.overCol(ColorUtil.getColor(255, 0.05F * var2), ColorUtil.getColor(255, 0.12F * var2), var1);
+                ? ColorUtil.overCol(ColorUtil.getColor(255, 0.14F * var2), ColorUtil.getColor(255, 0.32F * var2), progress)
+                : ColorUtil.overCol(ColorUtil.getColor(255, 0.05F * var2), ColorUtil.getColor(255, 0.12F * var2), progress);
         }
     }
 
-    public static int controlBg(float var0, boolean var1, float var2) {
+    public static int controlBg(float alpha, boolean var1, float progress) {
         if (var1 && isMirageGlass()) {
-            return ColorUtil.overCol(ColorUtil.getColor(8, 10, 16, 0.34F * var0), ColorUtil.getColor(12, 14, 22, 0.44F * var0), var2);
+            return ColorUtil.overCol(ColorUtil.getColor(8, 10, 16, 0.34F * alpha), ColorUtil.getColor(12, 14, 22, 0.44F * alpha), progress);
         } else {
             return var1
-                ? ColorUtil.overCol(ColorUtil.getColor(6, 6, 8, 0.58F * var0), ColorUtil.getColor(12, 12, 15, 0.68F * var0), var2)
-                : ColorUtil.overCol(ColorUtil.getColor(0, 0, 0, var0), ColorUtil.getColor(8, 8, 8, var0), var2);
+                ? ColorUtil.overCol(ColorUtil.getColor(6, 6, 8, 0.58F * alpha), ColorUtil.getColor(12, 12, 15, 0.68F * alpha), progress)
+                : ColorUtil.overCol(ColorUtil.getColor(0, 0, 0, alpha), ColorUtil.getColor(8, 8, 8, alpha), progress);
         }
     }
 
-    public static int textBright(float var0, boolean var1) {
-        return ColorUtil.getColor(255, var0);
+    public static int textBright(float alpha, boolean isGlass) {
+        return ColorUtil.getColor(255, alpha);
     }
 
     public static boolean hasGlassOutline() {
@@ -179,7 +179,7 @@ public final class GlassUi {
     }
 
     public static boolean themed() {
-        ClickGui clickgui = clickGui();
-        return clickgui == null || clickgui.effect.getValue("Theme background");
+        ClickGui clickGui = clickGui();
+        return clickGui == null || clickGui.effect.getValue("Theme background");
     }
 }

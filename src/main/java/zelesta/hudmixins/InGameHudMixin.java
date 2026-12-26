@@ -46,9 +46,9 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void minee$hideVanillaEffects(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
+    private void minee$hideVanillaEffects(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         if (HudModules.potions() != null && HudModules.potions().hidesVanilla()) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 
@@ -59,10 +59,10 @@ public abstract class InGameHudMixin {
             target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIII)V"
         )}
     )
-    private boolean minee$customCrosshair(DrawContext var1, RenderPipeline var2, Identifier var3, int var4, int var5, int var6, int var7) {
-        CrosshairModule crosshairmodule = HudModules.crosshair();
-        if (crosshairmodule != null && crosshairmodule.isEnabled() && var3.getPath().equals("hud/crosshair")) {
-            crosshairmodule.render(var1);
+    private boolean minee$customCrosshair(DrawContext context, RenderPipeline renderPipeline, Identifier id, int var4, int var5, int var6, int var7) {
+        CrosshairModule crosshair = HudModules.crosshair();
+        if (crosshair != null && crosshair.isEnabled() && id.getPath().equals("hud/crosshair")) {
+            crosshair.render(context);
             return false;
         } else {
             return true;
@@ -74,14 +74,14 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void minee$glassHotbar(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
+    private void minee$glassHotbar(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         if (!Panic.isPanicActive()) {
             if (HudModules.hotbar() != null && HudModules.hotbar().isEnabled()) {
-                var3.cancel();
+                ci.cancel();
             } else {
-                GlassHotbarModule glasshotbarmodule = HudModules.glassHotbar();
-                if (glasshotbarmodule != null && glasshotbarmodule.isEnabled() && MinecraftClient.getInstance().getCameraEntity() instanceof PlayerEntity playerentity) {
-                    glasshotbarmodule.renderBackground(var1, playerentity);
+                GlassHotbarModule glassHotbar = HudModules.glassHotbar();
+                if (glassHotbar != null && glassHotbar.isEnabled() && MinecraftClient.getInstance().getCameraEntity() instanceof PlayerEntity player) {
+                    glassHotbar.renderBackground(context, player);
                 }
             }
         }
@@ -94,14 +94,14 @@ public abstract class InGameHudMixin {
             target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIII)V"
         )}
     )
-    private boolean minee$skipVanillaHotbar(DrawContext var1, RenderPipeline var2, Identifier var3, int var4, int var5, int var6, int var7) {
+    private boolean minee$skipVanillaHotbar(DrawContext context, RenderPipeline renderPipeline, Identifier id, int var4, int var5, int var6, int var7) {
         if (Panic.isPanicActive()) {
             return true;
         } else {
-            GlassHotbarModule glasshotbarmodule = HudModules.glassHotbar();
-            if (glasshotbarmodule != null && glasshotbarmodule.isEnabled()) {
-                String s = var3.getPath();
-                return !s.startsWith("hud/hotbar") || s.startsWith("hud/hotbar_attack");
+            GlassHotbarModule glassHotbar = HudModules.glassHotbar();
+            if (glassHotbar != null && glassHotbar.isEnabled()) {
+                String path = id.getPath();
+                return !path.startsWith("hud/hotbar") || path.startsWith("hud/hotbar_attack");
             } else {
                 return true;
             }
@@ -113,12 +113,12 @@ public abstract class InGameHudMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void minee$glassScoreboard(DrawContext var1, ScoreboardObjective var2, CallbackInfo var3) {
+    private void minee$glassScoreboard(DrawContext context, ScoreboardObjective scoreboardObjective, CallbackInfo ci) {
         if (!Panic.isPanicActive()) {
-            GlassScoreboardModule glassscoreboardmodule = HudModules.glassScoreboard();
-            if (glassscoreboardmodule != null && glassscoreboardmodule.isEnabled()) {
-                glassscoreboardmodule.render(var1, var2);
-                var3.cancel();
+            GlassScoreboardModule glassScoreboard = HudModules.glassScoreboard();
+            if (glassScoreboard != null && glassScoreboard.isEnabled()) {
+                glassScoreboard.render(context, scoreboardObjective);
+                ci.cancel();
             }
         }
     }
@@ -127,18 +127,18 @@ public abstract class InGameHudMixin {
         method = {"renderTitleAndSubtitle"},
         at = {@At("HEAD")}
     )
-    private void minee$titleStart(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
-        TitlesModule titlesmodule = HudModules.titles();
-        this.minee$titleScaled = titlesmodule != null && titlesmodule.isEnabled() && this.title != null && this.titleRemainTicks > 0;
+    private void minee$titleStart(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
+        TitlesModule titles = HudModules.titles();
+        this.minee$titleScaled = titles != null && titles.isEnabled() && this.title != null && this.titleRemainTicks > 0;
         if (this.minee$titleScaled) {
-            float f = (float)this.titleRemainTicks - var2.getTickProgress(false);
-            float f1 = titlesmodule.scaleFactor(f, this.titleFadeInTicks, this.titleStayTicks, this.titleFadeOutTicks);
-            float f2 = (float)var1.getScaledWindowWidth() / 2.0F;
-            float f3 = (float)var1.getScaledWindowHeight() / 2.0F;
-            var1.getMatrices().pushMatrix();
-            var1.getMatrices().translate(f2, f3);
-            var1.getMatrices().scale(f1, f1);
-            var1.getMatrices().translate(-f2, -f3);
+            float f = (float)this.titleRemainTicks - renderTickCounter.getTickProgress(false);
+            float f1 = titles.scaleFactor(f, this.titleFadeInTicks, this.titleStayTicks, this.titleFadeOutTicks);
+            float halfScaledWindowWidth = (float)context.getScaledWindowWidth() / 2.0F;
+            float halfScaledWindowHeight = (float)context.getScaledWindowHeight() / 2.0F;
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(halfScaledWindowWidth, halfScaledWindowHeight);
+            context.getMatrices().scale(f1, f1);
+            context.getMatrices().translate(-halfScaledWindowWidth, -halfScaledWindowHeight);
         }
     }
 
@@ -146,9 +146,9 @@ public abstract class InGameHudMixin {
         method = {"renderTitleAndSubtitle"},
         at = {@At("TAIL")}
     )
-    private void minee$titleEnd(DrawContext var1, RenderTickCounter var2, CallbackInfo var3) {
+    private void minee$titleEnd(DrawContext context, RenderTickCounter renderTickCounter, CallbackInfo ci) {
         if (this.minee$titleScaled) {
-            var1.getMatrices().popMatrix();
+            context.getMatrices().popMatrix();
         }
 
         this.minee$titleScaled = false;

@@ -18,18 +18,18 @@ public abstract class HudSetting<T> {
     private String section = "";
     private String text2;
     private BooleanSupplier booleanSupplier = () -> true;
-    private Runnable runnable = () -> {
+    private Runnable runnable2 = () -> {
     };
 
-    public HudSetting(String var1, T var2) {
-        this.text = var1;
-        this.defaultValue = var2;
-        this.get = var2;
+    public HudSetting(String text, T defaultValue) {
+        this.text = text;
+        this.defaultValue = defaultValue;
+        this.get = defaultValue;
     }
 
     public String name() {
-        String s = this.getTranslationKey();
-        return I18n.hasTranslation(s) ? I18n.translate(s, new Object[0]) : HudModule.humanize(this.text);
+        String translationKey = this.getTranslationKey();
+        return I18n.hasTranslation(translationKey) ? I18n.translate(translationKey, new Object[0]) : HudModule.humanize(this.text);
     }
 
     public T get() {
@@ -52,13 +52,13 @@ public abstract class HudSetting<T> {
         Object object = this.sanitize(var1);
         if (!Objects.equals(this.get, object)) {
             this.get = (T)object;
-            this.runnable.run();
+            this.runnable2.run();
             ConfigStorage.markDirty();
         }
     }
 
-    public void attach(HudModule var1) {
-        this.scoreHolderName = var1;
+    public void attach(HudModule scoreHolderName) {
+        this.scoreHolderName = scoreHolderName;
     }
 
     public boolean visible() {
@@ -66,8 +66,8 @@ public abstract class HudSetting<T> {
     }
 
     public String description() {
-        String s1 = this.getTranslationKey();
-        String s = s1 + ".description";
+        String translationKey = this.getTranslationKey();
+        String s = translationKey + ".description";
         return I18n.hasTranslation(s) ? I18n.translate(s, new Object[0]) : "";
     }
 
@@ -79,18 +79,18 @@ public abstract class HudSetting<T> {
         return var1;
     }
 
-    public <S extends HudSetting<T>> S onChange(Runnable var1) {
-        this.runnable = var1;
+    public <S extends HudSetting<T>> S onChange(Runnable action) {
+        this.runnable2 = action;
         return (S)this;
     }
 
-    public <S extends HudSetting<T>> S translatedAs(String var1) {
-        this.text2 = var1;
+    public <S extends HudSetting<T>> S translatedAs(String text) {
+        this.text2 = text;
         return (S)this;
     }
 
-    public <S extends HudSetting<T>> S visibleWhen(BooleanSupplier var1) {
-        this.booleanSupplier = var1;
+    public <S extends HudSetting<T>> S visibleWhen(BooleanSupplier booleanSupplier) {
+        this.booleanSupplier = booleanSupplier;
         return (S)this;
     }
 
@@ -101,23 +101,23 @@ public abstract class HudSetting<T> {
     public final String getTranslationKey() {
         String s4;
         if (this.text2 != null) {
-            String s1 = this.text;
+            String text = this.text;
             String s = this.text2;
-            s4 = s + "." + s1;
+            s4 = s + "." + text;
         } else {
             s4 = this.scoreHolderName == null ? "unknown" : this.scoreHolderName.id();
-            String s3 = this.text;
-            s4 = "zelesta.module." + s4 + "." + s3;
+            String text = this.text;
+            s4 = "zelesta.module." + s4 + "." + text;
         }
 
         return s4;
     }
 
-    public void setSection(String var1) {
-        this.section = var1;
+    public void setSection(String section) {
+        this.section = section;
     }
 
-    public abstract void fromJson(JsonElement var1);
+    public abstract void fromJson(JsonElement jsonElement);
 
     public abstract JsonElement toJson();
 

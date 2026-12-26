@@ -92,8 +92,8 @@ public final class Supplies {
     public int rubble;
     public int sword = -1;
 
-    public void read(ClientPlayerEntity var1, boolean var2) {
-        PlayerInventory playerinventory = var1.getInventory();
+    public void read(ClientPlayerEntity player, boolean var2) {
+        PlayerInventory inventory = player.getInventory();
         this.tool = this.rocketSlot = this.totemSlot = this.spareElytra = this.trident = this.foodSlot = this.appleSlot = this.blockSlot = this.sword = -1;
         this.rockets = this.totems = this.riptide = this.food = this.apples = this.free = this.rubble = this.spareUses = 0;
         boolean flag = false;
@@ -104,49 +104,49 @@ public final class Supplies {
         double d2 = 0.03;
 
         for (int i = 0; i < 36; i++) {
-            ItemStack itemstack = playerinventory.getStack(i);
-            if (itemstack.isEmpty()) {
+            ItemStack stack = inventory.getStack(i);
+            if (stack.isEmpty()) {
                 this.free++;
             } else {
                 boolean flag1 = i < 9;
-                if (itemstack.isIn(ItemTags.PICKAXES)) {
-                    double d5 = left(itemstack);
-                    boolean flag2 = drill(itemstack);
-                    double d4 = (double)(d5 > 0.02 ? 100 : 1) * (flag2 ? (var2 ? 40.0 : 0.5) : 1.0) * priv_qgz(var1, itemstack) * (flag1 ? 1.02 : 1.0);
+                if (stack.isIn(ItemTags.PICKAXES)) {
+                    double toolLeft = left(stack);
+                    boolean drill = drill(stack);
+                    double d4 = (double)(toolLeft > 0.02 ? 100 : 1) * (drill ? (var2 ? 40.0 : 0.5) : 1.0) * toolScore(player, stack) * (flag1 ? 1.02 : 1.0);
                     if (d4 > d0) {
                         d0 = d4;
                         this.tool = i;
-                        this.drill = flag2;
-                        this.toolLeft = d5;
+                        this.drill = drill;
+                        this.toolLeft = toolLeft;
                     }
-                } else if (!itemstack.isIn(ItemTags.SWORDS) && !itemstack.isIn(ItemTags.AXES)) {
-                    if (rocket(itemstack)) {
-                        this.rockets = this.rockets + itemstack.getCount();
-                        this.rocketSlot = priv_dgz(this.rocketSlot, i);
-                    } else if (totem(itemstack)) {
-                        this.totems = this.totems + itemstack.getCount();
+                } else if (!stack.isIn(ItemTags.SWORDS) && !stack.isIn(ItemTags.AXES)) {
+                    if (rocket(stack)) {
+                        this.rockets = this.rockets + stack.getCount();
+                        this.rocketSlot = preferHotbar(this.rocketSlot, i);
+                    } else if (totem(stack)) {
+                        this.totems = this.totems + stack.getCount();
                         this.totemSlot = this.totemSlot == -1 ? i : this.totemSlot;
-                    } else if (elytra(itemstack)) {
-                        if (left(itemstack) > d2) {
-                            d2 = left(itemstack);
+                    } else if (elytra(stack)) {
+                        if (left(stack) > d2) {
+                            d2 = left(stack);
                             this.spareElytra = i;
-                            this.spareUses = priv_kgz(itemstack);
+                            this.spareUses = remainingUses(stack);
                         }
-                    } else if (itemstack.isOf(Items.TRIDENT)) {
-                        int j = level(var1, itemstack, Enchantments.RIPTIDE);
-                        if (j > this.riptide && left(itemstack) > 0.03) {
-                            this.riptide = j;
+                    } else if (stack.isOf(Items.TRIDENT)) {
+                        int riptide = level(player, stack, Enchantments.RIPTIDE);
+                        if (riptide > this.riptide && left(stack) > 0.03) {
+                            this.riptide = riptide;
                             this.trident = i;
                         }
-                    } else if (itemstack.isOf(Items.GOLDEN_APPLE) || itemstack.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
-                        this.apples = this.apples + itemstack.getCount();
-                        boolean flag3 = itemstack.isOf(Items.GOLDEN_APPLE);
-                        this.appleSlot = flag3 == flag ? priv_dgz(this.appleSlot, i) : (flag3 ? i : this.appleSlot);
-                        flag |= flag3;
-                    } else if (food(itemstack)) {
-                        this.food = this.food + itemstack.getCount();
-                        FoodComponent foodcomponent = (FoodComponent)itemstack.get(DataComponentTypes.FOOD);
-                        double d3 = (double)foodcomponent.nutrition() + (flag1 ? 0.5 : 0.0);
+                    } else if (stack.isOf(Items.GOLDEN_APPLE) || stack.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
+                        this.apples = this.apples + stack.getCount();
+                        boolean isOf = stack.isOf(Items.GOLDEN_APPLE);
+                        this.appleSlot = isOf == flag ? preferHotbar(this.appleSlot, i) : (isOf ? i : this.appleSlot);
+                        flag |= isOf;
+                    } else if (food(stack)) {
+                        this.food = this.food + stack.getCount();
+                        FoodComponent foodComponent = (FoodComponent)stack.get(DataComponentTypes.FOOD);
+                        double d3 = (double)foodComponent.nutrition() + (flag1 ? 0.5 : 0.0);
                         if (d3 > d1) {
                             d1 = d3;
                             this.foodSlot = i;
@@ -156,41 +156,41 @@ public final class Supplies {
                     this.sword = this.sword != -1 && (!flag1 || this.sword < 9) ? this.sword : i;
                 }
 
-                if (rubble(itemstack)) {
+                if (rubble(stack)) {
                     this.rubble++;
-                    if (itemstack.isOf(Items.COBBLED_DEEPSLATE)
-                        || itemstack.isOf(Items.COBBLESTONE)
-                        || itemstack.isOf(Items.DEEPSLATE)
-                        || itemstack.isOf(Items.STONE)
-                        || itemstack.isOf(Items.NETHERRACK)) {
-                        this.blockSlot = priv_dgz(this.blockSlot, i);
+                    if (stack.isOf(Items.COBBLED_DEEPSLATE)
+                        || stack.isOf(Items.COBBLESTONE)
+                        || stack.isOf(Items.DEEPSLATE)
+                        || stack.isOf(Items.STONE)
+                        || stack.isOf(Items.NETHERRACK)) {
+                        this.blockSlot = preferHotbar(this.blockSlot, i);
                     }
                 }
             }
         }
 
-        ItemStack itemstack1 = playerinventory.getStack(40);
-        this.totemReady = totem(itemstack1);
+        ItemStack stack = inventory.getStack(40);
+        this.totemReady = totem(stack);
         if (this.totemReady) {
-            this.totems = this.totems + itemstack1.getCount();
-        } else if (rocket(itemstack1)) {
-            this.rockets = this.rockets + itemstack1.getCount();
+            this.totems = this.totems + stack.getCount();
+        } else if (rocket(stack)) {
+            this.rockets = this.rockets + stack.getCount();
             this.rocketSlot = 40;
         }
 
-        ItemStack itemstack2 = var1.getEquippedStack(EquipmentSlot.CHEST);
-        this.gliding = elytra(itemstack2);
-        this.elytraLeft = this.gliding ? left(itemstack2) : -1.0;
-        this.elytraUses = this.gliding ? priv_kgz(itemstack2) : 0;
+        ItemStack stack2 = player.getEquippedStack(EquipmentSlot.CHEST);
+        this.gliding = elytra(stack2);
+        this.elytraLeft = this.gliding ? left(stack2) : -1.0;
+        this.elytraUses = this.gliding ? remainingUses(stack2) : 0;
     }
 
-    public static double left(ItemStack var0) {
-        return var0.isDamageable() && var0.getMaxDamage() > 0 ? (double)(var0.getMaxDamage() - var0.getDamage()) / (double)var0.getMaxDamage() : 1.0;
+    public static double left(ItemStack stack) {
+        return stack.isDamageable() && stack.getMaxDamage() > 0 ? (double)(stack.getMaxDamage() - stack.getDamage()) / (double)stack.getMaxDamage() : 1.0;
     }
 
-    public static int level(ClientPlayerEntity var0, ItemStack var1, RegistryKey<Enchantment> var2) {
-        RegistryEntry registryentry = (RegistryEntry)var0.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(var2).orElse(null);
-        return registryentry == null ? 0 : EnchantmentHelper.getLevel(registryentry, var1);
+    public static int level(ClientPlayerEntity player, ItemStack stack, RegistryKey<Enchantment> riptide) {
+        RegistryEntry optional = (RegistryEntry)player.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(riptide).orElse(null);
+        return optional == null ? 0 : EnchantmentHelper.getLevel(optional, stack);
     }
 
     public String words() {
@@ -215,26 +215,26 @@ public final class Supplies {
         if (this.trident == -1) {
             s6 = "no trident";
         } else {
-            int k = this.riptide;
-            s6 = "trident with Riptide " + k;
+            int riptide = this.riptide;
+            s6 = "trident with Riptide " + riptide;
         }
 
-        int k1 = this.free;
-        int j1 = this.food;
-        int i1 = this.totems;
-        int l = this.rockets;
-        return s4 + ", " + s5 + ", " + l + " fireworks, " + i1 + " totems, " + s6 + ", " + j1 + " food, " + k1 + " free slots";
+        int free = this.free;
+        int food = this.food;
+        int totems = this.totems;
+        int rockets = this.rockets;
+        return s4 + ", " + s5 + ", " + rockets + " fireworks, " + totems + " totems, " + s6 + ", " + food + " food, " + free + " free slots";
     }
 
     public boolean change() {
         return this.spareElytra != -1 && (!this.gliding || this.elytraUses < 40 && this.spareUses >= 40);
     }
 
-    public static boolean food(ItemStack var0) {
-        return var0.contains(DataComponentTypes.FOOD) && var0.contains(DataComponentTypes.CONSUMABLE) && !SET.contains(var0.getItem());
+    public static boolean food(ItemStack stack) {
+        return stack.contains(DataComponentTypes.FOOD) && stack.contains(DataComponentTypes.CONSUMABLE) && !SET.contains(stack.getItem());
     }
 
-    private static int priv_dgz(int var0, int var1) {
+    private static int preferHotbar(int var0, int var1) {
         return var0 != -1 && (var0 < 9 || var1 >= 9) ? var0 : var1;
     }
 
@@ -242,57 +242,57 @@ public final class Supplies {
         return this.gliding && this.elytraUses >= 40 || this.spareElytra != -1 && this.spareUses >= 40;
     }
 
-    public static boolean totem(ItemStack var0) {
-        return var0.isOf(Items.TOTEM_OF_UNDYING);
+    public static boolean totem(ItemStack stack) {
+        return stack.isOf(Items.TOTEM_OF_UNDYING);
     }
 
-    public static boolean rocket(ItemStack var0) {
-        return var0.isOf(Items.FIREWORK_ROCKET);
+    public static boolean rocket(ItemStack stack) {
+        return stack.isOf(Items.FIREWORK_ROCKET);
     }
 
-    public static boolean elytra(ItemStack var0) {
-        return var0.isOf(Items.ELYTRA);
+    public static boolean elytra(ItemStack stack) {
+        return stack.isOf(Items.ELYTRA);
     }
 
-    public static boolean rubble(ItemStack var0) {
-        return SET_2.contains(var0.getItem());
+    public static boolean rubble(ItemStack stack) {
+        return SET_2.contains(stack.getItem());
     }
 
-    private static double priv_qgz(ClientPlayerEntity var0, ItemStack var1) {
-        double d0 = (double)var1.getMiningSpeedMultiplier(Blocks.DEEPSLATE.getDefaultState());
-        int i = level(var0, var1, Enchantments.EFFICIENCY);
-        return d0 > 1.0 && i > 0 ? d0 + (double)(i * i) + 1.0 : d0;
+    private static double toolScore(ClientPlayerEntity player, ItemStack stack) {
+        double miningSpeedMultiplier = (double)stack.getMiningSpeedMultiplier(Blocks.DEEPSLATE.getDefaultState());
+        int i = level(player, stack, Enchantments.EFFICIENCY);
+        return miningSpeedMultiplier > 1.0 && i > 0 ? miningSpeedMultiplier + (double)(i * i) + 1.0 : miningSpeedMultiplier;
     }
 
-    private static int priv_kgz(ItemStack var0) {
-        return var0.isDamageable() ? var0.getMaxDamage() - var0.getDamage() - 1 : 9999;
+    private static int remainingUses(ItemStack stack) {
+        return stack.isDamageable() ? stack.getMaxDamage() - stack.getDamage() - 1 : 9999;
     }
 
-    public double digTicks(ClientPlayerEntity var1) {
+    public double digTicks(ClientPlayerEntity player) {
         if (this.tool == -1) {
             return 120.0;
         } else {
-            double d0 = priv_qgz(var1, var1.getInventory().getStack(this.tool));
-            StatusEffectInstance statuseffectinstance = var1.getStatusEffect(StatusEffects.HASTE);
-            if (statuseffectinstance != null) {
-                d0 *= 1.0 + 0.2 * (double)(statuseffectinstance.getAmplifier() + 1);
+            double d0 = toolScore(player, player.getInventory().getStack(this.tool));
+            StatusEffectInstance statusEffect = player.getStatusEffect(StatusEffects.HASTE);
+            if (statusEffect != null) {
+                d0 *= 1.0 + 0.2 * (double)(statusEffect.getAmplifier() + 1);
             }
 
             return Math.ceil(90.0 / Math.max(0.5, d0)) + 6.0;
         }
     }
 
-    public int hotbarRoom(ClientPlayerEntity var1) {
-        PlayerInventory playerinventory = var1.getInventory();
+    public int hotbarRoom(ClientPlayerEntity player) {
+        PlayerInventory inventory = player.getInventory();
 
         for (int i = 0; i < 9; i++) {
-            if (playerinventory.getStack(i).isEmpty()) {
+            if (inventory.getStack(i).isEmpty()) {
                 return i;
             }
         }
 
         for (int k = 8; k >= 0; k--) {
-            if (rubble(playerinventory.getStack(k))) {
+            if (rubble(inventory.getStack(k))) {
                 return k;
             }
         }
@@ -308,15 +308,15 @@ public final class Supplies {
         return 8;
     }
 
-    public static boolean drill(ItemStack var0) {
-        if (!var0.isIn(ItemTags.PICKAXES)) {
+    public static boolean drill(ItemStack stack) {
+        if (!stack.isIn(ItemTags.PICKAXES)) {
             return false;
         } else {
-            String s = var0.getName().getString().toLowerCase(Locale.ROOT);
+            String s = stack.getName().getString().toLowerCase(Locale.ROOT);
             if (!s.contains("drill") && !s.contains("shard pickaxe")) {
-                LoreComponent lorecomponent = (LoreComponent)var0.get(DataComponentTypes.LORE);
-                if (lorecomponent != null) {
-                    for (Text text : lorecomponent.lines()) {
+                LoreComponent loreComponent = (LoreComponent)stack.get(DataComponentTypes.LORE);
+                if (loreComponent != null) {
+                    for (Text text : loreComponent.lines()) {
                         String s1 = text.getString().toLowerCase(Locale.ROOT);
                         if (s1.contains("3x3") || s1.contains("3×3") || s1.contains("3 x 3") || s1.contains("drill")) {
                             return true;

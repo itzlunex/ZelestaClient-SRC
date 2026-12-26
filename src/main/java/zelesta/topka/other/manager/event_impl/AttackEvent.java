@@ -13,11 +13,11 @@ public class AttackEvent extends CancellableEvent {
         return this.target;
     }
 
-    public void setTarget(Entity var1) {
-        this.target = var1;
+    public void setTarget(Entity target) {
+        this.target = target;
     }
 
-    public AttackEvent(Entity var1) {
-        this.target = var1;
+    public AttackEvent(Entity target) {
+        this.target = target;
     }
 }

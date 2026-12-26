@@ -32,20 +32,20 @@ public final class BackpackCosmetic implements CosmeticItem {
         return CosmeticSlot.BACKPACKS;
     }
 
-    private BackpackCosmetic(String var1, String var2, float var3, Supplier<String> var4) {
-        this.key = var1;
-        this.displayName = var2;
+    private BackpackCosmetic(String text, String displayName, float rotationY, Supplier<String> supplier) {
+        this.key = text;
+        this.displayName = displayName;
         this.model = new CosmeticModel(
-            "cosmetic/backpacks/" + var1 + ".geo.json",
-            var4,
+            "cosmetic/backpacks/" + text + ".geo.json",
+            supplier,
             null,
-            CosmeticResources.id("textures/cosmetic/backpacks/" + var1 + ".png"),
+            CosmeticResources.id("textures/cosmetic/backpacks/" + text + ".png"),
             TextureStrip.STATIC,
             1.0F,
             0.0F,
             -0.15F,
             0.0F,
-            var3
+            rotationY
         );
     }
 

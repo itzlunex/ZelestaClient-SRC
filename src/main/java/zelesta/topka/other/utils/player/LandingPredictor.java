@@ -31,65 +31,65 @@ public final class LandingPredictor implements IMinecraft {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
-    public static Optional<Vec3d> findLandingPosition(PlayerEntity var0, World var1) {
-        if (var1 == null || var0.isOnGround()) {
+    public static Optional<Vec3d> findLandingPosition(PlayerEntity player, World world) {
+        if (world == null || player.isOnGround()) {
             return Optional.empty();
-        } else if (var0.getAbilities().flying) {
+        } else if (player.getAbilities().flying) {
             return Optional.empty();
-        } else if (var0.isGliding()) {
+        } else if (player.isGliding()) {
             return Optional.empty();
-        } else if (var0.hasVehicle()) {
+        } else if (player.hasVehicle()) {
             return Optional.empty();
-        } else if (var0.isClimbing()) {
+        } else if (player.isClimbing()) {
             return Optional.empty();
-        } else if (var0.hasStatusEffect(StatusEffects.LEVITATION)) {
+        } else if (player.hasStatusEffect(StatusEffects.LEVITATION)) {
             return Optional.empty();
-        } else if (!var0.isTouchingWater() && !var0.isInLava()) {
-            double d0 = var0.getAttributeValue(EntityAttributes.GRAVITY);
-            Box box = var0.getBoundingBox();
-            Vec3d vec3d = var0.getVelocity();
+        } else if (!player.isTouchingWater() && !player.isInLava()) {
+            double attributeValue = player.getAttributeValue(EntityAttributes.GRAVITY);
+            Box box = player.getBoundingBox();
+            Vec3d velocity = player.getVelocity();
             double d1 = 0.0;
             double d2 = 0.0;
             double d3 = 0.0;
-            ArrayList arraylist = new ArrayList();
+            ArrayList list = new ArrayList();
 
             for (int i = 0; i < 400; i++) {
-                double d4 = vec3d.x * 0.98;
-                double d5 = (vec3d.y - d0) * 0.98;
-                double d6 = vec3d.z * 0.98;
-                Vec3d vec3d1 = new Vec3d(d4, d5, d6);
+                double d4 = velocity.x * 0.98;
+                double d5 = (velocity.y - attributeValue) * 0.98;
+                double d6 = velocity.z * 0.98;
+                Vec3d vec = new Vec3d(d4, d5, d6);
                 Box box1 = box.offset(d1, d2, d3);
-                Vec3d vec3d2 = Entity.adjustMovementForCollisions(var0, vec3d1, box1, var1, arraylist);
-                if (vec3d1.y < -1.0E-5 && vec3d2.y > vec3d1.y + 1.0E-5) {
-                    return Optional.of(var0.getEntityPos().add(d1 + vec3d2.x, d2 + vec3d2.y, d3 + vec3d2.z));
+                Vec3d vec2 = Entity.adjustMovementForCollisions(player, vec, box1, world, list);
+                if (vec.y < -1.0E-5 && vec2.y > vec.y + 1.0E-5) {
+                    return Optional.of(player.getEntityPos().add(d1 + vec2.x, d2 + vec2.y, d3 + vec2.z));
                 }
 
-                d1 += vec3d2.x;
-                d2 += vec3d2.y;
-                d3 += vec3d2.z;
+                d1 += vec2.x;
+                d2 += vec2.y;
+                d3 += vec2.z;
                 Box box2 = box.offset(d1, d2, d3);
-                if (priv_tqz(var1, box2)) {
-                    return Optional.of(var0.getEntityPos().add(d1, d2, d3));
+                if (touchesWater(world, box2)) {
+                    return Optional.of(player.getEntityPos().add(d1, d2, d3));
                 }
 
-                if (Math.abs(vec3d2.x - vec3d1.x) > 1.0E-5) {
-                    vec3d = new Vec3d(0.0, vec3d.y, vec3d.z);
+                if (Math.abs(vec2.x - vec.x) > 1.0E-5) {
+                    velocity = new Vec3d(0.0, velocity.y, velocity.z);
                 }
 
-                if (Math.abs(vec3d2.y - vec3d1.y) > 1.0E-5) {
-                    vec3d = new Vec3d(vec3d.x, 0.0, vec3d.z);
+                if (Math.abs(vec2.y - vec.y) > 1.0E-5) {
+                    velocity = new Vec3d(velocity.x, 0.0, velocity.z);
                 }
 
-                if (Math.abs(vec3d2.z - vec3d1.z) > 1.0E-5) {
-                    vec3d = new Vec3d(vec3d.x, vec3d.y, 0.0);
+                if (Math.abs(vec2.z - vec.z) > 1.0E-5) {
+                    velocity = new Vec3d(velocity.x, velocity.y, 0.0);
                 }
 
-                if (vec3d.lengthSquared() < 1.0E-12 && vec3d1.y >= -1.0E-5) {
+                if (velocity.lengthSquared() < 1.0E-12 && vec.y >= -1.0E-5) {
                     break;
                 }
             }
 
-            return Optional.of(var0.getEntityPos().add(d1, d2, d3));
+            return Optional.of(player.getEntityPos().add(d1, d2, d3));
         } else {
             return Optional.empty();
         }
@@ -103,22 +103,22 @@ public final class LandingPredictor implements IMinecraft {
         return mc.player != null && mc.world != null ? isAboutToLandOrGetCaught(mc.player, mc.world) : false;
     }
 
-    public static boolean isAboutToLandOrGetCaught(Entity var0, World var1) {
-        if (var1 != null && !var0.isOnGround()) {
-            double d0 = var0 instanceof LivingEntity livingentity ? livingentity.getAttributeValue(EntityAttributes.GRAVITY) : 0.08;
-            Vec3d vec3d = var0.getVelocity();
+    public static boolean isAboutToLandOrGetCaught(Entity player, World world) {
+        if (world != null && !player.isOnGround()) {
+            double attributeValue = player instanceof LivingEntity living ? living.getAttributeValue(EntityAttributes.GRAVITY) : 0.08;
+            Vec3d velocity = player.getVelocity();
             double d1 = 0.0;
 
             for (int i = 0; i < 2; i++) {
-                double d2 = (vec3d.y - d0) * 0.98;
-                Box box = var0.getBoundingBox().offset(0.0, d1, 0.0);
+                double d2 = (velocity.y - attributeValue) * 0.98;
+                Box box = player.getBoundingBox().offset(0.0, d1, 0.0);
                 Box box1 = box.offset(0.0, d2, 0.0);
-                if (d2 < 0.0 && priv_cqz(var1, box, box1)) {
+                if (d2 < 0.0 && blocksLanding(world, box, box1)) {
                     return true;
                 }
 
                 d1 += d2;
-                vec3d = new Vec3d(vec3d.x, d2, vec3d.z);
+                velocity = new Vec3d(velocity.x, d2, velocity.z);
             }
 
             return false;
@@ -139,17 +139,17 @@ public final class LandingPredictor implements IMinecraft {
         return mc.player != null && mc.player.fallDistance > 1.5 && !mc.player.isOnGround() && !mc.player.isGliding();
     }
 
-    private static boolean priv_tqz(World var0, Box var1) {
-        for (BlockPos blockpos : BlockPos.iterate(
-            (int)Math.floor(var1.minX),
-            (int)Math.floor(var1.minY),
-            (int)Math.floor(var1.minZ),
-            (int)Math.floor(var1.maxX),
-            (int)Math.floor(var1.maxY),
-            (int)Math.floor(var1.maxZ)
+    private static boolean touchesWater(World world, Box box2) {
+        for (BlockPos pos : BlockPos.iterate(
+            (int)Math.floor(box2.minX),
+            (int)Math.floor(box2.minY),
+            (int)Math.floor(box2.minZ),
+            (int)Math.floor(box2.maxX),
+            (int)Math.floor(box2.maxY),
+            (int)Math.floor(box2.maxZ)
         )) {
-            FluidState fluidstate = var0.getFluidState(blockpos);
-            if (fluidstate.isIn(FluidTags.WATER) || fluidstate.isIn(FluidTags.LAVA)) {
+            FluidState fluidState = world.getFluidState(pos);
+            if (fluidState.isIn(FluidTags.WATER) || fluidState.isIn(FluidTags.LAVA)) {
                 return true;
             }
         }
@@ -157,22 +157,22 @@ public final class LandingPredictor implements IMinecraft {
         return false;
     }
 
-    private static boolean priv_cqz(World var0, Box var1, Box var2) {
-        double d0 = Math.min(var1.minY, var2.minY);
-        double d1 = Math.max(var1.maxY, var2.maxY);
+    private static boolean blocksLanding(World world, Box box, Box box1) {
+        double minY = Math.min(box.minY, box1.minY);
+        double maxY = Math.max(box.maxY, box1.maxY);
 
-        for (BlockPos blockpos : BlockPos.iterate(
-            (int)Math.floor(var1.minX),
-            (int)Math.floor(d0),
-            (int)Math.floor(var1.minZ),
-            (int)Math.floor(var1.maxX),
-            (int)Math.floor(d1),
-            (int)Math.floor(var1.maxZ)
+        for (BlockPos pos : BlockPos.iterate(
+            (int)Math.floor(box.minX),
+            (int)Math.floor(minY),
+            (int)Math.floor(box.minZ),
+            (int)Math.floor(box.maxX),
+            (int)Math.floor(maxY),
+            (int)Math.floor(box.maxZ)
         )) {
-            BlockState blockstate = var0.getBlockState(blockpos);
-            if (!blockstate.isOf(Blocks.COBWEB) && !blockstate.isOf(Blocks.SWEET_BERRY_BUSH)) {
-                FluidState fluidstate = var0.getFluidState(blockpos);
-                if (!fluidstate.isIn(FluidTags.WATER) && !fluidstate.isIn(FluidTags.LAVA)) {
+            BlockState blockState = world.getBlockState(pos);
+            if (!blockState.isOf(Blocks.COBWEB) && !blockState.isOf(Blocks.SWEET_BERRY_BUSH)) {
+                FluidState fluidState = world.getFluidState(pos);
+                if (!fluidState.isIn(FluidTags.WATER) && !fluidState.isIn(FluidTags.LAVA)) {
                     continue;
                 }
 

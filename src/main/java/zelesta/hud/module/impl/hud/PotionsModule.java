@@ -22,10 +22,10 @@ import zelesta.hud.hud.PieceStyle;
 
 @Environment(EnvType.CLIENT)
 public final class PotionsModule extends HudElement {
-    private static final float FLOAT_VALUE = 90.0F;
-    private final PieceLayout pieceLayout;
-    private final Map<RegistryEntry<StatusEffect>, Integer> map = new HashMap<>();
-    private static final Map<String, String> MAP = Map.ofEntries(
+    private static final float FLOAT_VALUE_80 = 90.0F;
+    private final PieceLayout pieceLayout10;
+    private final Map<RegistryEntry<StatusEffect>, Integer> map6 = new HashMap<>();
+    private static final Map<String, String> MAP_4 = Map.ofEntries(
         Map.entry("regeneration", "Regen"),
         Map.entry("fire_resistance", "Fire Res"),
         Map.entry("absorption", "Absorb"),
@@ -44,14 +44,14 @@ public final class PotionsModule extends HudElement {
         Map.entry("wind_charged", "Wind"),
         Map.entry("saturation", "Satur")
     );
-    private List<PotionsModule.Data_ft> list = List.of();
-    private long longValue = 0L;
-    private final Map<String, Float> map2 = new HashMap<>();
-    private long longValue2 = System.nanoTime();
+    private List<PotionsModule.Data_ft> list6 = List.of();
+    private long lastTime11 = 0L;
+    private final Map<String, Float> map7 = new HashMap<>();
+    private long lastTime12 = System.nanoTime();
 
     public PotionsModule() {
         super("potions", false, HudAnchor.TOP_RIGHT, -8.0F, 114.0F);
-        this.pieceLayout = this.pieces()
+        this.pieceLayout10 = this.pieces()
             .header(PieceLayout.HeaderSide.TOP)
             .icon(PieceLayout.IconSide.LEFT)
             .swap()
@@ -73,139 +73,139 @@ public final class PotionsModule extends HudElement {
     }
 
     @Override
-    public void render(HudContext var1, float var2, float var3) {
-        List listx = this.priv_jai(var1);
-        if (!listx.isEmpty() || var1 != null && var1.preview) {
-            PieceStyle.panel(var1.penalizedPathLength, var1, 0.0F, 0.0F, "Potions", 57557, this.priv_hai(listx), this.priv_dai(listx), 90.0F, this.pieceLayout);
+    public void render(HudContext context, float innerWidth, float contentHeight) {
+        List list = this.collectEffects(context);
+        if (!list.isEmpty() || context != null && context.preview) {
+            PieceStyle.panel(context.penalizedPathLength, context, 0.0F, 0.0F, "Potions", 57557, this.buildCells(list), this.orderedRowIds(list), 90.0F, this.pieceLayout10);
         }
     }
 
     @Override
-    public Measure measure(HudContext var1) {
-        List listx = this.priv_jai(var1);
-        return listx.isEmpty() && (var1 == null || !var1.preview)
+    public Measure measure(HudContext context) {
+        List list = this.collectEffects(context);
+        return list.isEmpty() && (context == null || !context.preview)
             ? new Measure(0.0F, 0.0F)
-            : PieceStyle.panel(null, var1, 0.0F, 0.0F, "Potions", 57557, this.priv_hai(listx), this.priv_dai(listx), 90.0F, this.pieceLayout);
+            : PieceStyle.panel(null, context, 0.0F, 0.0F, "Potions", 57557, this.buildCells(list), this.orderedRowIds(list), 90.0F, this.pieceLayout10);
     }
 
-    private List<List<PieceStyle.Cell>> priv_hai(List<PotionsModule.Data_ft> var1) {
-        long i = System.nanoTime();
-        float f = Math.clamp((float)(i - this.longValue2) / 1.0E9F, 0.001F, 0.1F);
-        this.longValue2 = i;
-        long j = System.currentTimeMillis();
-        ArrayList arraylist = new ArrayList();
-        int k = PieceStyle.chipFill();
+    private List<List<PieceStyle.Cell>> buildCells(List<PotionsModule.Data_ft> list) {
+        long now = System.nanoTime();
+        float clamped = Math.clamp((float)(now - this.lastTime12) / 1.0E9F, 0.001F, 0.1F);
+        this.lastTime12 = now;
+        long now2 = System.currentTimeMillis();
+        ArrayList list2 = new ArrayList();
+        int fill = PieceStyle.chipFill();
 
-        for (PotionsModule.Data_ft potionsmodule$data_ft : this.priv_kai(var1)) {
-            float f1 = potionsmodule$data_ft.progress();
-            float f2 = this.map2.getOrDefault(potionsmodule$data_ft.rowId(), f1);
-            f2 += (f1 - f2) * Math.min(1.0F, f * 10.0F);
-            this.map2.put(potionsmodule$data_ft.rowId(), f2);
-            PieceStyle.Cell piecestyle$cell = new PieceStyle.Cell();
-            piecestyle$cell.fill = k;
-            piecestyle$cell.text = potionsmodule$data_ft.name();
-            piecestyle$cell.fontSize = 15.0F;
-            piecestyle$cell.fit = true;
-            if (this.pieceLayout.joinedLeft(1, 3)) {
-                piecestyle$cell.padL = 1.0F;
+        for (PotionsModule.Data_ft data : this.sortByRowOrder(list)) {
+            float f1 = data.progress();
+            float progress = this.map7.getOrDefault(data.rowId(), f1);
+            progress += (f1 - progress) * Math.min(1.0F, clamped * 10.0F);
+            this.map7.put(data.rowId(), progress);
+            PieceStyle.Cell cell = new PieceStyle.Cell();
+            cell.fill = fill;
+            cell.text = data.name();
+            cell.fontSize = 15.0F;
+            cell.fit = true;
+            if (this.pieceLayout10.joinedLeft(1, 3)) {
+                cell.padL = 1.0F;
             }
 
-            if (this.pieceLayout.joinedRight(1, 3)) {
-                piecestyle$cell.padR = 1.0F;
+            if (this.pieceLayout10.joinedRight(1, 3)) {
+                cell.padR = 1.0F;
             }
 
-            PieceStyle.Cell piecestyle$cell1 = new PieceStyle.Cell();
-            piecestyle$cell1.fill = k;
-            piecestyle$cell1.align = 2;
-            piecestyle$cell1.pinRight = true;
-            switch (this.pieceLayout.readout(PieceLayout.Readout.RING)) {
+            PieceStyle.Cell cell2 = new PieceStyle.Cell();
+            cell2.fill = fill;
+            cell2.align = 2;
+            cell2.pinRight = true;
+            switch (this.pieceLayout10.readout(PieceLayout.Readout.RING)) {
                 case TIMER:
-                    piecestyle$cell1.text = priv_bai(potionsmodule$data_ft.seconds());
-                    piecestyle$cell1.fontSize = 13.0F;
-                    piecestyle$cell1.pad = 5.0F;
-                    piecestyle$cell1.color = PieceStyle.A();
-                    piecestyle$cell1.minW = 20.0F;
+                    cell2.text = formatDuration(data.seconds());
+                    cell2.fontSize = 13.0F;
+                    cell2.pad = 5.0F;
+                    cell2.color = PieceStyle.A();
+                    cell2.minW = 20.0F;
                     break;
                 case BAR:
-                    piecestyle$cell1.w = 40.0F;
-                    piecestyle$cell1.pad = 4.0F;
-                    piecestyle$cell1.progress = f2;
-                    piecestyle$cell1.progressColor = PieceStyle.A();
+                    cell2.w = 40.0F;
+                    cell2.pad = 4.0F;
+                    cell2.progress = progress;
+                    cell2.progressColor = PieceStyle.A();
                     break;
                 default:
-                    piecestyle$cell1.w = 20.0F;
-                    piecestyle$cell1.pad = 0.0F;
-                    piecestyle$cell1.icon = PieceStyle.Icon.ring(f2, PieceStyle.A());
-                    piecestyle$cell1.iw = 12.0F;
+                    cell2.w = 20.0F;
+                    cell2.pad = 0.0F;
+                    cell2.iconR2 = PieceStyle.Icon.ring(progress, PieceStyle.A());
+                    cell2.iw = 12.0F;
             }
 
-            arraylist.add(List.of(PieceStyle.iconCell(PieceStyle.Icon.effect(potionsmodule$data_ft.effect())), piecestyle$cell, piecestyle$cell1));
+            list2.add(List.of(PieceStyle.iconCell(PieceStyle.Icon.effect(data.effect())), cell, cell2));
         }
 
-        return arraylist;
+        return list2;
     }
 
-    private List<PotionsModule.Data_ft> priv_jai(HudContext var1) {
-        long i = System.currentTimeMillis();
-        if (i - this.longValue < 100L) {
-            return this.list;
+    private List<PotionsModule.Data_ft> collectEffects(HudContext context) {
+        long now = System.currentTimeMillis();
+        if (now - this.lastTime11 < 100L) {
+            return this.list6;
         } else {
-            this.longValue = i;
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            ArrayList arraylist = new ArrayList();
-            if (minecraftclient.player != null) {
-                Collection<StatusEffectInstance> collection = minecraftclient.player.getStatusEffects();
-                this.map.keySet().removeIf(var1x -> minecraftclient.player.getStatusEffect(var1x) == null);
+            this.lastTime11 = now;
+            MinecraftClient client = MinecraftClient.getInstance();
+            ArrayList list = new ArrayList();
+            if (client.player != null) {
+                Collection<StatusEffectInstance> statusEffects = client.player.getStatusEffects();
+                this.map6.keySet().removeIf(registryEntry -> client.player.getStatusEffect(registryEntry) == null);
 
-                for (StatusEffectInstance statuseffectinstance : collection) {
-                    arraylist.add(this.priv_cai(statuseffectinstance));
+                for (StatusEffectInstance statusEffect : statusEffects) {
+                    list.add(this.createRow(statusEffect));
                 }
             }
 
-            if (arraylist.isEmpty() && var1 != null && var1.preview) {
-                arraylist.add(priv_tai(StatusEffects.SPEED, 1, 0.75F, 143));
-                arraylist.add(priv_tai(StatusEffects.STRENGTH, 0, 0.45F, 62));
+            if (list.isEmpty() && context != null && context.preview) {
+                list.add(createPreviewRow(StatusEffects.SPEED, 1, 0.75F, 143));
+                list.add(createPreviewRow(StatusEffects.STRENGTH, 0, 0.45F, 62));
             }
 
-            this.list = arraylist;
-            return arraylist;
+            this.list6 = list;
+            return list;
         }
     }
 
-    private static String priv_bai(int var0) {
+    private static String formatDuration(int var0) {
         int i = Math.max(0, var0);
         return String.format(Locale.ROOT, "%d:%02d", i / 60, i % 60);
     }
 
-    private PotionsModule.Data_ft priv_cai(StatusEffectInstance var1) {
-        RegistryEntry registryentry = var1.getEffectType();
-        int i = var1.getDuration();
-        int j = this.map.getOrDefault(registryentry, 0);
-        if (i > j) {
-            j = i;
-            this.map.put(registryentry, i);
+    private PotionsModule.Data_ft createRow(StatusEffectInstance statusEffect) {
+        RegistryEntry effectType = statusEffect.getEffectType();
+        int duration = statusEffect.getDuration();
+        int orDefault = this.map6.getOrDefault(effectType, 0);
+        if (duration > orDefault) {
+            orDefault = duration;
+            this.map6.put(effectType, duration);
         }
 
-        float f = j > 0 ? Math.clamp((float)i / (float)j, 0.0F, 1.0F) : 0.0F;
-        return priv_tai(registryentry, var1.getAmplifier(), f, i / 20);
+        float clamped = orDefault > 0 ? Math.clamp((float)duration / (float)orDefault, 0.0F, 1.0F) : 0.0F;
+        return createPreviewRow(effectType, statusEffect.getAmplifier(), clamped, duration / 20);
     }
 
-    private List<String> priv_dai(List<PotionsModule.Data_ft> var1) {
-        ArrayList<String> arraylist = new ArrayList<>(var1.size());
+    private List<String> orderedRowIds(List<PotionsModule.Data_ft> list) {
+        ArrayList<String> list2 = new ArrayList<>(list.size());
 
-        for (PotionsModule.Data_ft potionsmodule$data_ft : this.priv_kai(var1)) {
-            arraylist.add(potionsmodule$data_ft.rowId());
+        for (PotionsModule.Data_ft data : this.sortByRowOrder(list)) {
+            list2.add(data.rowId());
         }
 
-        return arraylist;
+        return list2;
     }
 
-    private static PotionsModule.Data_ft priv_tai(RegistryEntry<StatusEffect> var0, int var1, float var2, int var3) {
-        String s = var0.getKey().map(var0x -> var0x.getValue().getPath()).orElse("");
-        String s1 = ((StatusEffect)var0.value()).getName().getString();
-        String s2 = var1 > 0 ? " " + (var1 + 1) : "";
-        String s3 = MAP.getOrDefault(s, PieceStyle.clip(s1, 10)) + s2;
-        return new PotionsModule.Data_ft(PieceStyle.clipRowName(s1) + s2, s3, var0, var2, var3);
+    private static PotionsModule.Data_ft createPreviewRow(RegistryEntry<StatusEffect> registryEntry, int amplifier, float progress, int seconds) {
+        String s = registryEntry.getKey().map(registryKey -> registryKey.getValue().getPath()).orElse("");
+        String text = ((StatusEffect)registryEntry.value()).getName().getString();
+        String s2 = amplifier > 0 ? " " + (amplifier + 1) : "";
+        String rowId = MAP_4.getOrDefault(s, PieceStyle.clip(text, 10)) + s2;
+        return new PotionsModule.Data_ft(PieceStyle.clipRowName(text) + s2, rowId, registryEntry, progress, seconds);
     }
 
     @Override
@@ -214,29 +214,29 @@ public final class PotionsModule extends HudElement {
     }
 
     @Override
-    public boolean hasEnoughInfo(HudContext var1) {
-        return var1 != null && var1.preview || !this.priv_jai(var1).isEmpty();
+    public boolean hasEnoughInfo(HudContext context) {
+        return context != null && context.preview || !this.collectEffects(context).isEmpty();
     }
 
-    private List<PotionsModule.Data_ft> priv_kai(List<PotionsModule.Data_ft> var1) {
-        ArrayList<String> arraylist = new ArrayList<>(var1.size());
+    private List<PotionsModule.Data_ft> sortByRowOrder(List<PotionsModule.Data_ft> list) {
+        ArrayList<String> list2 = new ArrayList<>(list.size());
 
-        for (PotionsModule.Data_ft potionsmodule$data_ft : var1) {
-            arraylist.add(potionsmodule$data_ft.rowId());
+        for (PotionsModule.Data_ft data : list) {
+            list2.add(data.rowId());
         }
 
-        ArrayList arraylist1 = new ArrayList(var1.size());
+        ArrayList list3 = new ArrayList(list.size());
 
-        for (String s : this.pieceLayout.rowOrder(arraylist)) {
-            for (PotionsModule.Data_ft potionsmodule$data_ft1 : var1) {
-                if (potionsmodule$data_ft1.rowId().equals(s)) {
-                    arraylist1.add(potionsmodule$data_ft1);
+        for (String s : this.pieceLayout10.rowOrder(list2)) {
+            for (PotionsModule.Data_ft data : list) {
+                if (data.rowId().equals(s)) {
+                    list3.add(data);
                     break;
                 }
             }
         }
 
-        return arraylist1;
+        return list3;
     }
 
     @Environment(EnvType.CLIENT)

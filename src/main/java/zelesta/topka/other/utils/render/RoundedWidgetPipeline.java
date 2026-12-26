@@ -15,12 +15,12 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public final class RoundedWidgetPipeline extends BatchedPipeline {
-    private static final Identifier IDENTIFIER = Identifier.of("zelesta", "core/rounded_widget");
-    private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
+    private static final Identifier ROUNDED_WIDGET = Identifier.of("zelesta", "core/rounded_widget");
+    private static final RenderPipeline RENDER_PIPELINE_5 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/rounded_widget"))
-            .withVertexShader(IDENTIFIER)
-            .withFragmentShader(IDENTIFIER)
+            .withVertexShader(ROUNDED_WIDGET)
+            .withFragmentShader(ROUNDED_WIDGET)
             .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
             .withUniform("WidgetData", UniformType.UNIFORM_BUFFER)
             .withBlend(BlendFunction.TRANSLUCENT)
@@ -31,14 +31,14 @@ public final class RoundedWidgetPipeline extends BatchedPipeline {
     );
 
     public RoundedWidgetPipeline() {
-        super("rounded_widget", RENDER_PIPELINE, "WidgetData", 64, 64, 32);
+        super("rounded_widget", RENDER_PIPELINE_5, "WidgetData", 64, 64, 32);
     }
 
-    private static void priv_lsi(ByteBuffer var0, int var1) {
-        var0.putFloat((float)(var1 >> 16 & 0xFF) / 255.0F);
-        var0.putFloat((float)(var1 >> 8 & 0xFF) / 255.0F);
-        var0.putFloat((float)(var1 & 0xFF) / 255.0F);
-        var0.putFloat((float)(var1 >>> 24) / 255.0F);
+    private static void putColor(ByteBuffer beginItem, int var1) {
+        beginItem.putFloat((float)(var1 >> 16 & 0xFF) / 255.0F);
+        beginItem.putFloat((float)(var1 >> 8 & 0xFF) / 255.0F);
+        beginItem.putFloat((float)(var1 & 0xFF) / 255.0F);
+        beginItem.putFloat((float)(var1 >>> 24) / 255.0F);
     }
 
     public void draw(float var1, float var2, float var3, float var4, float var5, int var6, int var7) {
@@ -47,12 +47,12 @@ public final class RoundedWidgetPipeline extends BatchedPipeline {
         float f2 = (float)Math.round((var1 + var3) * 2.0F) - f;
         float f3 = (float)Math.round((var2 + var4) * 2.0F) - f1;
         if (!(f2 <= 0.0F) && !(f3 <= 0.0F) && (var6 | var7) >>> 24 != 0) {
-            ByteBuffer bytebuffer = this.beginItem();
-            bytebuffer.putFloat(f).putFloat(f1).putFloat(f2).putFloat(f3);
-            bytebuffer.putFloat(Math.min(var5 * 2.0F, Math.min(f2, f3) * 0.5F));
-            bytebuffer.putFloat(0.0F).putFloat(0.0F).putFloat(0.0F);
-            priv_lsi(bytebuffer, var6);
-            priv_lsi(bytebuffer, var7);
+            ByteBuffer beginItem = this.beginItem();
+            beginItem.putFloat(f).putFloat(f1).putFloat(f2).putFloat(f3);
+            beginItem.putFloat(Math.min(var5 * 2.0F, Math.min(f2, f3) * 0.5F));
+            beginItem.putFloat(0.0F).putFloat(0.0F).putFloat(0.0F);
+            putColor(beginItem, var6);
+            putColor(beginItem, var7);
             this.endItem();
         }
     }

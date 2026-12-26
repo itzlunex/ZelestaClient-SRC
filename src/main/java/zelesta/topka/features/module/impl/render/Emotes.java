@@ -45,75 +45,75 @@ public class Emotes extends Module {
     public static Emote previewEmote = null;
     public static float previewTime = 0.0F;
     private static Emote emote = null;
-    private static long longValue = 0L;
-    private static float floatValue = 1.0F;
-    private static final float FLOAT_VALUE = 0.3F;
+    private static long lastTime32 = 0L;
+    private static float speed2 = 1.0F;
+    private static final float FLOAT_VALUE_53 = 0.3F;
     private static final EmotePose EMOTE_POSE = new EmotePose();
     private static final EmotePose EMOTE_POSE_2 = new EmotePose();
-    private static final float FLOAT_VALUE_2 = 0.8F;
-    private static final float FLOAT_VALUE_3 = 8.0F;
-    private static float floatValue2;
-    private Perspective perspective = null;
+    private static final float FLOAT_VALUE_54 = 0.8F;
+    private static final float FLOAT_VALUE_55 = 8.0F;
+    private static float stampedTime;
+    private Perspective perspective2 = null;
 
     public static Emotes get() {
         return Modules.get(Emotes.class);
     }
 
-    public static void stamp(PlayerEntityRenderState var0) {
-        Emote emotex = previewEmote != null ? previewEmote : emote;
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (emotex != null && minecraftclient.player != null && var0.id == minecraftclient.player.getId()) {
-            float f = previewEmote != null ? previewTime : priv_phz();
-            float f1 = previewEmote != null ? 1.0F : MathHelper.clamp(f / 0.3F, 0.0F, 1.0F);
-            ((EmoteState)var0).stampEmote(emotex, f, f1 * f1 * (3.0F - 2.0F * f1), previewEmote != null);
+    public static void stamp(PlayerEntityRenderState playerEntityRenderState) {
+        Emote emote2 = previewEmote != null ? previewEmote : emote;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (emote2 != null && client.player != null && playerEntityRenderState.id == client.player.getId()) {
+            float f = previewEmote != null ? previewTime : elapsedSeconds();
+            float clamped = previewEmote != null ? 1.0F : MathHelper.clamp(f / 0.3F, 0.0F, 1.0F);
+            ((EmoteState)playerEntityRenderState).stampEmote(emote2, f, clamped * clamped * (3.0F - 2.0F * clamped), previewEmote != null);
         }
     }
 
     public void stopEmote() {
         emote = null;
-        longValue = 0L;
+        lastTime32 = 0L;
         EMOTE_POSE.reset();
-        if (this.perspective != null && mc.options != null) {
-            mc.options.setPerspective(this.perspective);
-            this.perspective = null;
+        if (this.perspective2 != null && mc.options != null) {
+            mc.options.setPerspective(this.perspective2);
+            this.perspective2 = null;
         }
     }
 
-    private static float priv_phz() {
-        return (float)(System.currentTimeMillis() - longValue) / 1000.0F * floatValue;
+    private static float elapsedSeconds() {
+        return (float)(System.currentTimeMillis() - lastTime32) / 1000.0F * speed2;
     }
 
-    public static void onModelPosed(BipedEntityRenderState var0, BipedEntityModel<?> var1) {
-        if (var0 instanceof EmoteState emotestate && emotestate.getStampedEmote() != null) {
-            Emote emotex = emotestate.getStampedEmote();
+    public static void onModelPosed(BipedEntityRenderState bipedEntityRenderState, BipedEntityModel<?> bipedEntityModel) {
+        if (bipedEntityRenderState instanceof EmoteState emoteState && emoteState.getStampedEmote() != null) {
+            Emote stampedEmote = emoteState.getStampedEmote();
             EMOTE_POSE.reset();
-            emotex.apply(EMOTE_POSE, emotestate.getStampedTime());
-            boolean flag = emotestate.isStampedPreview() && emotex.getProp() != EmoteProp.NONE;
+            stampedEmote.apply(EMOTE_POSE, emoteState.getStampedTime());
+            boolean flag = emoteState.isStampedPreview() && stampedEmote.getProp() != EmoteProp.NONE;
             if (flag) {
                 EMOTE_POSE.rootX = 0.0F;
                 EMOTE_POSE.rootZ = 0.0F;
                 EMOTE_POSE.rootUp = Math.min(EMOTE_POSE.rootUp, 8.0F);
             }
 
-            EMOTE_POSE.applyTo(var1, emotestate.getStampedWeight());
+            EMOTE_POSE.applyTo(bipedEntityModel, emoteState.getStampedWeight());
             if (flag) {
-                ModelPart modelpart = var1.getRootPart();
-                modelpart.xScale = 0.8F;
-                modelpart.yScale = 0.8F;
-                modelpart.zScale = 0.8F;
+                ModelPart rootPart = bipedEntityModel.getRootPart();
+                rootPart.xScale = 0.8F;
+                rootPart.yScale = 0.8F;
+                rootPart.zScale = 0.8F;
             }
         }
     }
 
-    public void playEmote(Emote var1) {
-        if (var1 != null && mc.player != null) {
-            emote = var1;
-            longValue = System.currentTimeMillis();
-            floatValue2 = 0.0F;
-            floatValue = this.speed.getValue();
+    public void playEmote(Emote emote2) {
+        if (emote2 != null && mc.player != null) {
+            emote = emote2;
+            lastTime32 = System.currentTimeMillis();
+            stampedTime = 0.0F;
+            speed2 = this.speed.getValue();
             if (this.thirdPerson.getValue()) {
-                if (this.perspective == null) {
-                    this.perspective = mc.options.getPerspective();
+                if (this.perspective2 == null) {
+                    this.perspective2 = mc.options.getPerspective();
                 }
 
                 mc.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
@@ -124,39 +124,39 @@ public class Emotes extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null && emote != null) {
             if (this.interruptOnMove.getValue()) {
-                PlayerInput playerinput = mc.player.input.playerInput;
-                boolean flag = playerinput.forward()
-                    || playerinput.backward()
-                    || playerinput.left()
-                    || playerinput.right()
-                    || playerinput.jump();
+                PlayerInput playerInput = mc.player.input.playerInput;
+                boolean flag = playerInput.forward()
+                    || playerInput.backward()
+                    || playerInput.left()
+                    || playerInput.right()
+                    || playerInput.jump();
                 if (flag) {
                     this.stopEmote();
                     return;
                 }
             }
 
-            float f = priv_phz();
-            if (!this.loop.getValue() && f >= emote.getDuration()) {
+            float elapsedSeconds = elapsedSeconds();
+            if (!this.loop.getValue() && elapsedSeconds >= emote.getDuration()) {
                 this.stopEmote();
             } else {
-                EmoteProp emoteprop = emote.getProp();
-                if (emoteprop != EmoteProp.NONE) {
+                EmoteProp prop = emote.getProp();
+                if (prop != EmoteProp.NONE) {
                     EMOTE_POSE_2.reset();
-                    emote.apply(EMOTE_POSE_2, f);
-                    EmoteTiming.spawnParticles(emoteprop, EMOTE_POSE_2, f, floatValue2, mc.player, mc.world);
+                    emote.apply(EMOTE_POSE_2, elapsedSeconds);
+                    EmoteTiming.spawnParticles(prop, EMOTE_POSE_2, elapsedSeconds, stampedTime, mc.player, mc.world);
                 }
 
-                floatValue2 = f;
+                stampedTime = elapsedSeconds;
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.stopEmote();
     }
 
@@ -165,10 +165,10 @@ public class Emotes extends Module {
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
+    public void onKey(KeyEvent keyEvent) {
         if (mc.player != null && mc.world != null) {
-            int i = this.bindKey.get();
-            if (i > 0 && var1.getKey() == i && mc.currentScreen == null) {
+            int bindKey = this.bindKey.get();
+            if (bindKey > 0 && keyEvent.getKey() == bindKey && mc.currentScreen == null) {
                 mc.setScreen(new EmoteWheelScreen(this));
             }
         }

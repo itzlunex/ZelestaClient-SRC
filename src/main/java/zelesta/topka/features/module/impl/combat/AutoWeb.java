@@ -39,7 +39,7 @@ import zelesta.topka.other.manager.event_impl.WorldLoadEvent;
 )
 @Environment(EnvType.CLIENT)
 public class AutoWeb extends AuraModule {
-    private static final double DOUBLE_VALUE = 1.0E-7;
+    private static final double DOUBLE_VALUE_25 = 1.0E-7;
     public final ModeSetting targetMode = new ModeSetting(this, "Target mode", "Auto", "All");
     public final ModeSetting face = new ModeSetting(this, "Face", "Off", "On", "Only", "Custom").set("On");
     public final BooleanSetting prioritizeAuraTarget = new BooleanSetting(this, "Prioritize aura target", true).setVisible(() -> this.targetMode.is("Auto"));
@@ -66,20 +66,20 @@ public class AutoWeb extends AuraModule {
     @Subscribe(
         priority = -250
     )
-    public void onMotion(MotionEvent var1) {
+    public void onMotion(MotionEvent motionEvent) {
         if (this.consumeUrgentChange()) {
             this.updatePlacement(AutoTrap.get().busy());
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        this.trackPacket(var1);
+    public void onPacket(PacketEvent packetEvent) {
+        this.trackPacket(packetEvent);
     }
 
     @Override
-    public boolean usable(ItemStack var1) {
-        return var1.isOf(Items.COBWEB);
+    public boolean usable(ItemStack stackInHand) {
+        return stackInHand.isOf(Items.COBWEB);
     }
 
     @Override
@@ -88,27 +88,27 @@ public class AutoWeb extends AuraModule {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.resetPlacement();
     }
 
     @Override
     public List<BlockPos> plannedCells() {
-        LinkedHashSet linkedhashset = new LinkedHashSet();
+        LinkedHashSet linkedHashSet = new LinkedHashSet();
         if (this.targetMode.is("All")) {
-            for (PlayerEntity playerentity : mc.world.getPlayers()) {
-                if (this.validTarget(playerentity)) {
-                    this.priv_kdd(linkedhashset, playerentity);
+            for (PlayerEntity player : mc.world.getPlayers()) {
+                if (this.validTarget(player)) {
+                    this.collectWebPositions(linkedHashSet, player);
                 }
             }
         } else {
-            PlayerEntity playerentity1 = this.priv_hdd();
-            if (playerentity1 != null) {
-                this.priv_kdd(linkedhashset, playerentity1);
+            PlayerEntity target = this.findTarget();
+            if (target != null) {
+                this.collectWebPositions(linkedHashSet, target);
             }
         }
 
-        return List.copyOf(linkedhashset);
+        return List.copyOf(linkedHashSet);
     }
 
     @Override
@@ -117,129 +117,129 @@ public class AutoWeb extends AuraModule {
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
-        this.renderPlacement(var1);
+    public void onRender(RenderEvent renderEvent) {
+        this.renderPlacement(renderEvent);
     }
 
     @Subscribe(
         priority = -250
     )
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         this.updatePlacement(AutoTrap.get().busy());
     }
 
-    private void priv_kdd(Set<BlockPos> var1, PlayerEntity var2) {
-        Box box = var2.getBoundingBox();
-        BlockPos blockpos = new BlockPos(
-            MathHelper.floor(var2.getX()), MathHelper.floor(box.minY + 1.0E-7), MathHelper.floor(var2.getZ())
+    private void collectWebPositions(Set<BlockPos> set, PlayerEntity player) {
+        Box box = player.getBoundingBox();
+        BlockPos pos = new BlockPos(
+            MathHelper.floor(player.getX()), MathHelper.floor(box.minY + 1.0E-7), MathHelper.floor(player.getZ())
         );
-        BlockPos blockpos1 = blockpos.down();
-        double d0 = var2.getY() - var2.lastY;
-        boolean flag = !var2.isOnGround() && d0 < -0.05;
-        boolean flag1 = var2.handSwinging && var2.getPitch() > 60.0F;
+        BlockPos pos2 = pos.down();
+        double d0 = player.getY() - player.lastY;
+        boolean flag = !player.isOnGround() && d0 < -0.05;
+        boolean flag1 = player.handSwinging && player.getPitch() > 60.0F;
         boolean flag2 = this.antiDig.getValue()
-            && (flag || flag1 || this.isBeingMinedByOther(blockpos1) || mc.world.getBlockState(blockpos1).isReplaceable());
+            && (flag || flag1 || this.isBeingMinedByOther(pos2) || mc.world.getBlockState(pos2).isReplaceable());
         if (flag2) {
-            if (mc.world.getBlockState(blockpos1).isReplaceable()) {
-                this.priv_ddd(var1, blockpos1);
+            if (mc.world.getBlockState(pos2).isReplaceable()) {
+                this.addIfPlaceable(set, pos2);
             }
 
-            if ((flag1 || this.isBeingMinedByOther(blockpos1)) && mc.world.getBlockState(blockpos1.down()).isReplaceable()) {
-                this.priv_ddd(var1, blockpos1.down());
+            if ((flag1 || this.isBeingMinedByOther(pos2)) && mc.world.getBlockState(pos2.down()).isReplaceable()) {
+                this.addIfPlaceable(set, pos2.down());
             }
         }
 
-        BlockPos blockpos2 = this.priv_qdd(var2);
-        BlockPos blockpos3 = blockpos2.up();
+        BlockPos pos3 = this.predictPosition(player);
+        BlockPos pos4 = pos3.up();
         if (this.face.is("Custom")) {
             if (this.placementOptions.getValue("Legs")) {
-                this.priv_ddd(var1, blockpos2);
+                this.addIfPlaceable(set, pos3);
             }
 
             if (this.placementOptions.getValue("Head") || this.placeUpperWeb.getValue()) {
-                this.priv_ddd(var1, blockpos3);
+                this.addIfPlaceable(set, pos4);
             }
 
             for (Direction direction : Type.HORIZONTAL) {
                 if (this.placementOptions.getValue("Surround")) {
-                    this.priv_ddd(var1, blockpos2.offset(direction));
+                    this.addIfPlaceable(set, pos3.offset(direction));
                 }
 
                 if (this.placementOptions.getValue("Upper surround")) {
-                    this.priv_ddd(var1, blockpos3.offset(direction));
+                    this.addIfPlaceable(set, pos4.offset(direction));
                 }
             }
         } else {
-            boolean flag3 = mc.world.getBlockState(blockpos).isOf(Blocks.COBWEB);
-            boolean flag4 = mc.world.getBlockState(blockpos.up()).isOf(Blocks.COBWEB);
-            if (!flag3 || !this.face.is("Off") && !flag4 || flag2) {
+            boolean isOf = mc.world.getBlockState(pos).isOf(Blocks.COBWEB);
+            boolean isOf2 = mc.world.getBlockState(pos.up()).isOf(Blocks.COBWEB);
+            if (!isOf || !this.face.is("Off") && !isOf2 || flag2) {
                 if (!this.face.is("Only")) {
-                    this.priv_ddd(var1, blockpos2);
+                    this.addIfPlaceable(set, pos3);
                 }
 
                 if (!this.face.is("Off")) {
-                    this.priv_ddd(var1, blockpos3);
+                    this.addIfPlaceable(set, pos4);
                 }
             }
         }
     }
 
-    private void priv_ddd(Set<BlockPos> var1, BlockPos var2) {
-        BlockState blockstate = mc.world.getBlockState(var2);
-        if (!blockstate.isOf(Blocks.COBWEB)
-            && blockstate.getFluidState().isEmpty()
-            && blockstate.isReplaceable()
-            && !new Box(var2).intersects(mc.player.getBoundingBox())) {
-            var1.add(var2.toImmutable());
+    private void addIfPlaceable(Set<BlockPos> set, BlockPos pos) {
+        BlockState blockState = mc.world.getBlockState(pos);
+        if (!blockState.isOf(Blocks.COBWEB)
+            && blockState.getFluidState().isEmpty()
+            && blockState.isReplaceable()
+            && !new Box(pos).intersects(mc.player.getBoundingBox())) {
+            set.add(pos.toImmutable());
         }
     }
 
-    private PlayerEntity priv_hdd() {
+    private PlayerEntity findTarget() {
         if (this.prioritizeAuraTarget.getValue()) {
-            PlayerEntity playerentity = CrystalAura.get().currentTarget();
-            if (playerentity != null && this.validTarget(playerentity)) {
-                return playerentity;
+            PlayerEntity currentTarget = CrystalAura.get().currentTarget();
+            if (currentTarget != null && this.validTarget(currentTarget)) {
+                return currentTarget;
             }
 
-            if (AttackAura.get().isEnabled() && AttackAura.target instanceof PlayerEntity playerentity1 && this.validTarget(playerentity1)) {
-                return playerentity1;
+            if (AttackAura.get().isEnabled() && AttackAura.target instanceof PlayerEntity player && this.validTarget(player)) {
+                return player;
             }
         }
 
         return mc.world.getPlayers().stream().filter(this::validTarget).min(this.byView()).orElse(null);
     }
 
-    private BlockPos priv_qdd(PlayerEntity var1) {
+    private BlockPos predictPosition(PlayerEntity player) {
         if (!this.predictPosition.getValue()) {
-            return var1.getBlockPos();
+            return player.getBlockPos();
         } else {
-            int i = this.predictionTicks.getValue().intValue();
-            if (i == 0) {
-                i = Math.clamp((long)Math.round(0.12857F * (float)(this.latency(mc.player) + this.latency(var1)) - 7.0F), 0, 100);
+            int predictionTicks = this.predictionTicks.getValue().intValue();
+            if (predictionTicks == 0) {
+                predictionTicks = Math.clamp((long)Math.round(0.12857F * (float)(this.latency(mc.player) + this.latency(player)) - 7.0F), 0, 100);
             }
 
-            Vec3d vec3d = var1.getEntityPos();
-            double d0 = var1.getX() - var1.lastX;
-            double d1 = var1.getY() - var1.lastY;
-            double d2 = var1.getZ() - var1.lastZ;
+            Vec3d entityPos = player.getEntityPos();
+            double d0 = player.getX() - player.lastX;
+            double d1 = player.getY() - player.lastY;
+            double d2 = player.getZ() - player.lastZ;
             double d3 = d0 + Math.copySign(0.3, d0 == 0.0 ? -1.0 : d0);
             double d4 = d2 + Math.copySign(0.3, d2 == 0.0 ? -1.0 : d2);
-            boolean flag = !var1.isOnGround() && d1 < -0.05;
+            boolean flag = !player.isOnGround() && d1 < -0.05;
 
-            for (int j = 0; j < i && (d0 != 0.0 || d2 != 0.0 || flag); j++) {
+            for (int j = 0; j < predictionTicks && (d0 != 0.0 || d2 != 0.0 || flag); j++) {
                 double d5 = d0;
                 double d6 = d2;
                 if ((d0 != 0.0 || d2 != 0.0)
                     && (
-                        !mc.world.getBlockState(BlockPos.ofFloored(vec3d.add(d3, 0.25, d4))).isReplaceable()
-                            || !mc.world.getBlockState(BlockPos.ofFloored(vec3d.add(d3, 1.0, d4))).isReplaceable()
+                        !mc.world.getBlockState(BlockPos.ofFloored(entityPos.add(d3, 0.25, d4))).isReplaceable()
+                            || !mc.world.getBlockState(BlockPos.ofFloored(entityPos.add(d3, 1.0, d4))).isReplaceable()
                     )) {
                     d5 = 0.0;
                     d6 = 0.0;
                 }
 
                 double d7 = 0.0;
-                if (flag && mc.world.getBlockState(BlockPos.ofFloored(vec3d.add(d5, d1, d6))).isReplaceable()) {
+                if (flag && mc.world.getBlockState(BlockPos.ofFloored(entityPos.add(d5, d1, d6))).isReplaceable()) {
                     d7 = d1;
                 } else {
                     flag = false;
@@ -249,10 +249,10 @@ public class AutoWeb extends AuraModule {
                     break;
                 }
 
-                vec3d = vec3d.add(d5, d7, d6);
+                entityPos = entityPos.add(d5, d7, d6);
             }
 
-            return BlockPos.ofFloored(vec3d);
+            return BlockPos.ofFloored(entityPos);
         }
     }
 }

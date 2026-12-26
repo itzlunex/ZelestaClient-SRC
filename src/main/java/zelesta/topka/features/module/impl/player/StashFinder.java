@@ -54,9 +54,9 @@ import zelesta.topka.other.utils.render.BoxPipeline;
 )
 @Environment(EnvType.CLIENT)
 public final class StashFinder extends Module {
-    private static final int INT_VALUE = 12;
-    private static final int INT_VALUE_2 = 8;
-    private static final int INT_VALUE_3 = 16384;
+    private static final int INT_VALUE_97 = 12;
+    private static final int INT_VALUE_98 = 8;
+    private static final int INT_VALUE_99 = 16384;
     private final BooleanSetting storageClusters = new BooleanSetting(this, "Storage Clusters", true);
     private final NumberSetting minContainers = new NumberSetting(this, "Min Containers", 5.0F, 1.0F, 30.0F, 1.0F);
     private final NumberSetting intervalSec = new NumberSetting(this, "Interval (sec)", 5.0F, 1.0F, 60.0F, 1.0F);
@@ -69,75 +69,75 @@ public final class StashFinder extends Module {
     private final ModeSetting espMode = new ModeSetting(this, "ESP Mode", "Chunk Box", "Storage Outline", "Both");
     private final ModeSetting colorMode = new ModeSetting(this, "Color mode", "Theme", "Gold", "Custom");
     private final ColorSetting customColor = new ColorSetting(this, "Custom color", -10496).setVisible(() -> this.colorMode.is("Custom"));
-    private final BufferAllocator bufferAllocator = new BufferAllocator(65536);
-    private final ArrayDeque<ChunkPos> arrayDeque = new ArrayDeque<>();
-    private final Map<Long, Map<BlockPos, StashFinder.Mode_lc>> map = new LinkedHashMap<>();
-    private final Set<BlockPos> set = new LinkedHashSet<>();
-    private List<StashFinder.Data_jj> list = List.of();
-    private BlockPos blockPos;
-    private BlockPos blockPos2;
-    private long longValue;
-    private long longValue2;
-    private boolean flag;
+    private final BufferAllocator bufferAllocator9 = new BufferAllocator(65536);
+    private final ArrayDeque<ChunkPos> arrayDeque5 = new ArrayDeque<>();
+    private final Map<Long, Map<BlockPos, StashFinder.Mode_lc>> map19 = new LinkedHashMap<>();
+    private final Set<BlockPos> set9 = new LinkedHashSet<>();
+    private List<StashFinder.Data_jj> list8 = List.of();
+    private BlockPos pos3;
+    private BlockPos blockPos9;
+    private long longValue17;
+    private long longValue18;
+    private boolean flag125;
 
     public StashFinder() {
-        new ButtonSetting(this, "Scan now", this::priv_dgt);
-        new ButtonSetting(this, "Test Marker", this::priv_sgt);
-        new ButtonSetting(this, "Save last waypoint", () -> FinderReport.saveWaypoint("Stash", this.blockPos, this.priv_xgt()));
+        new ButtonSetting(this, "Scan now", this::requestScan);
+        new ButtonSetting(this, "Test Marker", this::updateScanCenter);
+        new ButtonSetting(this, "Save last waypoint", () -> FinderReport.saveWaypoint("Stash", this.pos3, this.currentColor()));
         new ButtonSetting(this, "Open stashes.txt", () -> FinderReport.openLog("stashes.txt"));
-        new ButtonSetting(this, "Clear found", this::priv_egt);
+        new ButtonSetting(this, "Clear found", this::resetState);
     }
 
-    private void priv_rgt() {
-        this.flag = false;
-        this.longValue2 = System.currentTimeMillis() + (long)(this.intervalSec.getValue() * 1000.0F);
-        ArrayList arraylist = new ArrayList();
+    private void startScan() {
+        this.flag125 = false;
+        this.longValue18 = System.currentTimeMillis() + (long)(this.intervalSec.getValue() * 1000.0F);
+        ArrayList list = new ArrayList();
 
-        for (Entry entry : this.map.entrySet()) {
-            ChunkPos chunkpos = new ChunkPos((Long)entry.getKey());
-            if (mc.world.getChunkManager().getWorldChunk(chunkpos.x, chunkpos.z) == null) {
+        for (Entry entry : this.map19.entrySet()) {
+            ChunkPos chunkPos = new ChunkPos((Long)entry.getKey());
+            if (mc.world.getChunkManager().getWorldChunk(chunkPos.x, chunkPos.z) == null) {
                 ((Map)entry.getValue()).clear();
             }
         }
 
-        for (Map mapx : this.map.values()) {
-            while (!mapx.isEmpty()) {
-                Entry entry1 = (Entry)mapx.entrySet().iterator().next();
-                BlockPos blockpos = (BlockPos)entry1.getKey();
-                StashFinder.Mode_lc stashfinder$mode_lc = (StashFinder.Mode_lc)entry1.getValue();
-                mapx.remove(blockpos);
-                StashFinder.Data_jj stashfinder$data_jj = this.priv_zgt(blockpos, stashfinder$mode_lc);
-                if (this.storageClusters.getValue() && stashfinder$data_jj.commonStorage >= this.minContainers.getValue().intValue()
-                    || stashfinder$data_jj.vault) {
-                    arraylist.add(stashfinder$data_jj);
+        for (Map map : this.map19.values()) {
+            while (!map.isEmpty()) {
+                Entry entry = (Entry)map.entrySet().iterator().next();
+                BlockPos pos = (BlockPos)entry.getKey();
+                StashFinder.Mode_lc mode = (StashFinder.Mode_lc)entry.getValue();
+                map.remove(pos);
+                StashFinder.Data_jj cluster = this.findCluster(pos, mode);
+                if (this.storageClusters.getValue() && cluster.commonStorage >= this.minContainers.getValue().intValue()
+                    || cluster.vault) {
+                    list.add(cluster);
                 }
             }
         }
 
-        this.map.clear();
-        this.list = List.copyOf(arraylist);
+        this.map19.clear();
+        this.list8 = List.copyOf(list);
         int j = 0;
 
-        for (StashFinder.Data_jj stashfinder$data_jj1 : this.list) {
-            boolean flagx = stashfinder$data_jj1.blocks.stream().anyMatch(this.set::contains);
-            this.set.addAll(stashfinder$data_jj1.blocks);
+        for (StashFinder.Data_jj data : this.list8) {
+            boolean flagx = data.blocks.stream().anyMatch(this.set9::contains);
+            this.set9.addAll(data.blocks);
             if (!flagx) {
-                this.blockPos = stashfinder$data_jj1.pos;
-                String s3 = stashfinder$data_jj1.details;
-                String s1 = FinderReport.coordinates(stashfinder$data_jj1.pos);
-                String s2 = s3 + " at " + s1;
+                this.pos3 = data.pos;
+                String details = data.details;
+                String s1 = FinderReport.coordinates(data.pos);
+                String renderer = details + " at " + s1;
                 if (j++ < 3) {
-                    FinderReport.announce("Stash Finder", s2, this.notifications.getValue());
+                    FinderReport.announce("Stash Finder", renderer, this.notifications.getValue());
                 }
 
                 if (this.txt.getValue()) {
-                    FinderReport.log("stashes.txt", s2);
+                    FinderReport.log("stashes.txt", renderer);
                 }
             }
         }
 
-        while (this.set.size() > 16384) {
-            this.set.remove(this.set.iterator().next());
+        while (this.set9.size() > 16384) {
+            this.set9.remove(this.set9.iterator().next());
         }
 
         if (j > 3) {
@@ -150,76 +150,76 @@ public final class StashFinder extends Module {
         }
     }
 
-    private void priv_egt() {
-        this.arrayDeque.clear();
-        this.map.clear();
-        this.set.clear();
-        this.list = List.of();
-        this.blockPos = null;
-        this.blockPos2 = null;
-        this.longValue2 = 0L;
-        this.flag = false;
+    private void resetState() {
+        this.arrayDeque5.clear();
+        this.map19.clear();
+        this.set9.clear();
+        this.list8 = List.of();
+        this.pos3 = null;
+        this.blockPos9 = null;
+        this.longValue18 = 0L;
+        this.flag125 = false;
     }
 
-    private int priv_xgt() {
-        String s = this.colorMode.getValue();
+    private int currentColor() {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Gold" -> -10496;
             case "Custom" -> this.customColor.getValue();
             default -> GlassTheme.getVisualColor();
         };
     }
 
-    private void priv_qgt() {
-        this.arrayDeque.clear();
-        this.map.clear();
-        ChunkPos chunkpos = mc.player.getChunkPos();
+    private void queueChunksAround() {
+        this.arrayDeque5.clear();
+        this.map19.clear();
+        ChunkPos chunkPos = mc.player.getChunkPos();
         int i = Math.min(this.scanRadiusChunks.getValue().intValue(), (Integer)mc.options.getViewDistance().getValue());
 
         for (int j = -i; j <= i; j++) {
             for (int k = -i; k <= i; k++) {
-                this.arrayDeque.addLast(new ChunkPos(chunkpos.x + j, chunkpos.z + k));
+                this.arrayDeque5.addLast(new ChunkPos(chunkPos.x + j, chunkPos.z + k));
             }
         }
 
-        this.flag = true;
+        this.flag125 = true;
     }
 
-    private void priv_dgt() {
+    private void requestScan() {
         if (this.isEnabled() && mc.player != null && mc.world != null) {
-            this.priv_qgt();
+            this.queueChunksAround();
         } else {
             ChatUtil.addChatMessage("Enable Stash Finder in a world to scan.");
         }
     }
 
-    private StashFinder.Data_jj priv_zgt(BlockPos var1, StashFinder.Mode_lc var2) {
-        ArrayDeque arraydeque = new ArrayDeque();
-        EnumMap<StashFinder.Mode_lc, Integer> enummap = new EnumMap<>(StashFinder.Mode_lc.class);
-        ArrayList<BlockPos> arraylist = new ArrayList<>();
-        Box box = new Box(var1);
-        arraydeque.add(var1);
-        arraylist.add(var1);
-        enummap.put(var2, 1);
+    private StashFinder.Data_jj findCluster(BlockPos pos, StashFinder.Mode_lc mode) {
+        ArrayDeque arrayDeque = new ArrayDeque();
+        EnumMap<StashFinder.Mode_lc, Integer> enumMap = new EnumMap<>(StashFinder.Mode_lc.class);
+        ArrayList<BlockPos> list = new ArrayList<>();
+        Box box = new Box(pos);
+        arrayDeque.add(pos);
+        list.add(pos);
+        enumMap.put(mode, 1);
 
-        while (!arraydeque.isEmpty()) {
-            BlockPos blockpos = (BlockPos)arraydeque.removeFirst();
+        while (!arrayDeque.isEmpty()) {
+            BlockPos pos2 = (BlockPos)arrayDeque.removeFirst();
 
-            for (int i = blockpos.getX() - 8 >> 4; i <= blockpos.getX() + 8 >> 4; i++) {
-                for (int j = blockpos.getZ() - 8 >> 4; j <= blockpos.getZ() + 8 >> 4; j++) {
-                    Map mapx = this.map.get(ChunkPos.toLong(i, j));
-                    if (mapx != null) {
-                        Iterator iterator = mapx.entrySet().iterator();
+            for (int i = pos2.getX() - 8 >> 4; i <= pos2.getX() + 8 >> 4; i++) {
+                for (int j = pos2.getZ() - 8 >> 4; j <= pos2.getZ() + 8 >> 4; j++) {
+                    Map map = this.map19.get(ChunkPos.toLong(i, j));
+                    if (map != null) {
+                        Iterator iterator = map.entrySet().iterator();
 
                         while (iterator.hasNext()) {
                             Entry entry = (Entry)iterator.next();
-                            BlockPos blockpos1 = (BlockPos)entry.getKey();
-                            if (blockpos1.isWithinDistance(blockpos, 8.01)) {
-                                enummap.merge((StashFinder.Mode_lc)entry.getValue(), Integer.valueOf(1), Integer::sum);
-                                box = box.union(new Box(blockpos1));
-                                arraylist.add(blockpos1);
-                                arraydeque.addLast(blockpos1);
+                            BlockPos pos3 = (BlockPos)entry.getKey();
+                            if (pos3.isWithinDistance(pos2, 8.01)) {
+                                enumMap.merge((StashFinder.Mode_lc)entry.getValue(), Integer.valueOf(1), Integer::sum);
+                                box = box.union(new Box(pos3));
+                                list.add(pos3);
+                                arrayDeque.addLast(pos3);
                                 iterator.remove();
                             }
                         }
@@ -228,102 +228,102 @@ public final class StashFinder extends Module {
             }
         }
 
-        int k = arraylist.size() - enummap.getOrDefault(StashFinder.Mode_lc.ENDER_CHEST, Integer.valueOf(0));
-        boolean flagx = this.deepVaultHunter.getValue()
-            && arraylist.stream()
+        int commonStorage = list.size() - enumMap.getOrDefault(StashFinder.Mode_lc.ENDER_CHEST, Integer.valueOf(0));
+        boolean vault = this.deepVaultHunter.getValue()
+            && list.stream()
                 .anyMatch(
-                    var1x -> (float)var1x.getY() <= this.vaultMaxY.getValue()
-                            && (mc.world.getBlockEntity(var1x) instanceof ShulkerBoxBlockEntity || mc.world.getBlockEntity(var1x) instanceof EnderChestBlockEntity)
+                    pos2 -> (float)pos2.getY() <= this.vaultMaxY.getValue()
+                            && (mc.world.getBlockEntity(pos2) instanceof ShulkerBoxBlockEntity || mc.world.getBlockEntity(pos2) instanceof EnderChestBlockEntity)
                 );
-        StringJoiner stringjoiner = new StringJoiner(", ", flagx ? "Deep vault (" : "Storage cluster (", ")");
-        enummap.forEach((var1x, var2x) -> {
-            String s = var2x == 1 ? var1x.text : var1x.text2;
-            stringjoiner.add(var2x + " " + s);
+        StringJoiner stringJoiner = new StringJoiner(", ", vault ? "Deep vault (" : "Storage cluster (", ")");
+        enumMap.forEach((mode2, var2x) -> {
+            String s = var2x == 1 ? mode2.text : mode2.text2;
+            stringJoiner.add(var2x + " " + s);
         });
-        Vec3d vec3d = box.getCenter();
-        BlockPos blockpos2 = arraylist.stream()
-            .min(Comparator.comparingDouble(var1x -> var1x.getSquaredDistance(vec3d.x, vec3d.y, vec3d.z)))
-            .orElse(var1);
-        return new StashFinder.Data_jj(blockpos2, box.expand(0.06), List.copyOf(arraylist), k, flagx, stringjoiner.toString());
+        Vec3d center = box.getCenter();
+        BlockPos pos2 = list.stream()
+            .min(Comparator.comparingDouble(pos3 -> pos3.getSquaredDistance(center.x, center.y, center.z)))
+            .orElse(pos);
+        return new StashFinder.Data_jj(pos2, box.expand(0.06), List.copyOf(list), commonStorage, vault, stringJoiner.toString());
     }
 
-    private void priv_sgt() {
+    private void updateScanCenter() {
         if (mc.player != null && this.isEnabled()) {
-            this.blockPos2 = BlockPos.ofFloored(mc.player.getEyePos().add(mc.player.getRotationVec(1.0F).multiply(5.0)));
-            this.longValue = System.currentTimeMillis() + 12000L;
+            this.blockPos9 = BlockPos.ofFloored(mc.player.getEyePos().add(mc.player.getRotationVec(1.0F).multiply(5.0)));
+            this.longValue17 = System.currentTimeMillis() + 12000L;
         }
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
-            if (!this.flag && System.currentTimeMillis() >= this.longValue2) {
-                this.priv_qgt();
+            if (!this.flag125 && System.currentTimeMillis() >= this.longValue18) {
+                this.queueChunksAround();
             }
 
-            if (this.flag) {
-                for (int i = 0; i < 12 && !this.arrayDeque.isEmpty(); i++) {
-                    ChunkPos chunkpos = this.arrayDeque.removeFirst();
-                    WorldChunk worldchunk = mc.world.getChunkManager().getWorldChunk(chunkpos.x, chunkpos.z);
-                    if (worldchunk != null) {
-                        for (BlockEntity blockentity : worldchunk.getBlockEntities().values()) {
-                            StashFinder.Mode_lc stashfinder$mode_lc = StashFinder.Mode_lc.of(blockentity);
-                            if (stashfinder$mode_lc != null) {
-                                BlockPos blockpos = blockentity.getPos().toImmutable();
-                                this.map.computeIfAbsent(chunkpos.toLong(), var0 -> new LinkedHashMap<>()).put(blockpos, stashfinder$mode_lc);
+            if (this.flag125) {
+                for (int i = 0; i < 12 && !this.arrayDeque5.isEmpty(); i++) {
+                    ChunkPos chunkPos = this.arrayDeque5.removeFirst();
+                    WorldChunk worldChunk = mc.world.getChunkManager().getWorldChunk(chunkPos.x, chunkPos.z);
+                    if (worldChunk != null) {
+                        for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
+                            StashFinder.Mode_lc mode = StashFinder.Mode_lc.of(blockEntity);
+                            if (mode != null) {
+                                BlockPos pos = blockEntity.getPos().toImmutable();
+                                this.map19.computeIfAbsent(chunkPos.toLong(), var0 -> new LinkedHashMap<>()).put(pos, mode);
                             }
                         }
                     }
                 }
 
-                if (this.arrayDeque.isEmpty()) {
-                    this.priv_rgt();
+                if (this.arrayDeque5.isEmpty()) {
+                    this.startScan();
                 }
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_egt();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
+    public void onRender3D(RenderEvent renderEvent) {
         if (mc.world != null && mc.player != null) {
-            ArrayList arraylist = new ArrayList();
-            ArrayList arraylist1 = new ArrayList();
+            ArrayList list = new ArrayList();
+            ArrayList list2 = new ArrayList();
             boolean flagx = !this.espMode.is("Storage Outline");
             boolean flag1 = !this.espMode.is("Chunk Box");
 
-            for (StashFinder.Data_jj stashfinder$data_jj : this.list) {
-                if (flagx && stashfinder$data_jj.pos.isWithinDistance(mc.player.getBlockPos(), 192.0)) {
-                    arraylist.add(stashfinder$data_jj.bounds);
+            for (StashFinder.Data_jj data : this.list8) {
+                if (flagx && data.pos.isWithinDistance(mc.player.getBlockPos(), 192.0)) {
+                    list.add(data.bounds);
                 }
 
                 if (flag1) {
-                    for (BlockPos blockpos : stashfinder$data_jj.blocks) {
-                        if (blockpos.isWithinDistance(mc.player.getBlockPos(), 96.0)) {
-                            arraylist1.add(new Box(blockpos).expand(0.015));
+                    for (BlockPos block : data.blocks) {
+                        if (block.isWithinDistance(mc.player.getBlockPos(), 96.0)) {
+                            list2.add(new Box(block).expand(0.015));
                         }
                     }
                 }
             }
 
-            if (this.blockPos2 != null && System.currentTimeMillis() < this.longValue) {
-                arraylist.add(new Box(this.blockPos2).expand(0.08));
+            if (this.blockPos9 != null && System.currentTimeMillis() < this.longValue17) {
+                list.add(new Box(this.blockPos9).expand(0.08));
             }
 
-            int i = this.priv_xgt();
-            BoxPipeline.draw(var1, this.bufferAllocator, arraylist, i, true, true, false, 0.0F, 0.0F, 32, 215);
-            BoxPipeline.draw(var1, this.bufferAllocator, arraylist1, i, false, true, false, 0.0F, 0.0F, 0, 205);
+            int currentColor = this.currentColor();
+            BoxPipeline.draw(renderEvent, this.bufferAllocator9, list, currentColor, true, true, false, 0.0F, 0.0F, 32, 215);
+            BoxPipeline.draw(renderEvent, this.bufferAllocator9, list2, currentColor, false, true, false, 0.0F, 0.0F, 0, 205);
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_egt();
+        this.resetState();
     }
 
     @Environment(EnvType.CLIENT)
@@ -342,21 +342,21 @@ public final class StashFinder extends Module {
         private final String text;
         private final String text2;
 
-        private Mode_lc(String var3, String var4) {
-            this.text = var3;
-            this.text2 = var4;
+        private Mode_lc(String text, String text2) {
+            this.text = text;
+            this.text2 = text2;
         }
 
-        public static StashFinder.Mode_lc of(BlockEntity var0) {
-            Objects.requireNonNull(var0);
+        public static StashFinder.Mode_lc of(BlockEntity blockEntity) {
+            Objects.requireNonNull(blockEntity);
 
-            return switch (var0) {
-                case ChestBlockEntity chestblockentity -> CHEST;
-                case BarrelBlockEntity barrelblockentity -> BARREL;
-                case ShulkerBoxBlockEntity shulkerboxblockentity -> SHULKER;
-                case HopperBlockEntity hopperblockentity -> HOPPER;
-                case AbstractFurnaceBlockEntity abstractfurnaceblockentity -> FURNACE;
-                case EnderChestBlockEntity enderchestblockentity -> ENDER_CHEST;
+            return switch (blockEntity) {
+                case ChestBlockEntity chestBlockEntity -> CHEST;
+                case BarrelBlockEntity barrelBlockEntity -> BARREL;
+                case ShulkerBoxBlockEntity shulkerBoxBlockEntity -> SHULKER;
+                case HopperBlockEntity hopperBlockEntity -> HOPPER;
+                case AbstractFurnaceBlockEntity abstractFurnaceBlockEntity -> FURNACE;
+                case EnderChestBlockEntity enderChestBlockEntity -> ENDER_CHEST;
                 default -> null;
             };
         }

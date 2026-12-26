@@ -17,17 +17,17 @@ public class FontInitializer {
     public static void register() {
         if (!flag) {
             flag = true;
-            ClientTickEvents.END_CLIENT_TICK.register((EndTick)var0 -> {
-                if (!initialized && var0.getResourceManager() != null && var0.getWindow() != null) {
+            ClientTickEvents.END_CLIENT_TICK.register((EndTick)client -> {
+                if (!initialized && client.getResourceManager() != null && client.getWindow() != null) {
                     try {
-                        FontRenderer fontrenderer = Client.get().render2D().getFontRenderer();
-                        if (fontrenderer != null && !fontrenderer.isInitialized()) {
-                            fontrenderer.initialize();
+                        FontRenderer fontRenderer = Client.get().render2D().getFontRenderer();
+                        if (fontRenderer != null && !fontRenderer.isInitialized()) {
+                            fontRenderer.initialize();
                             initialized = true;
                             LOGGER.info("Fonts initialized successfully");
                         }
-                    } catch (Exception var2) {
-                        LOGGER.error("Failed to initialize fonts", var2);
+                    } catch (Exception exception) {
+                        LOGGER.error("Failed to initialize fonts", exception);
                     }
                 }
             });

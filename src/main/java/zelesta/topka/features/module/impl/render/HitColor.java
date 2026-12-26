@@ -23,12 +23,12 @@ import zelesta.topka.other.utils.render.ColorUtil;
 )
 @Environment(EnvType.CLIENT)
 public class HitColor extends Module {
-    private static final int INT_VALUE = 16;
-    private static final int INT_VALUE_2 = 8;
-    private static NativeImageBackedTexture nativeImageBackedTexture;
+    private static final int INT_VALUE_126 = 16;
+    private static final int INT_VALUE_127 = 8;
+    private static NativeImageBackedTexture texture;
     private static NativeImage nativeImage;
-    private static NativeImageBackedTexture nativeImageBackedTexture2;
-    private static boolean flag;
+    private static NativeImageBackedTexture texture2;
+    private static boolean flag131;
     private final ModeSetting color = new ModeSetting(this, "Color", "Theme", "Rainbow", "Custom");
     private final ColorSetting customColor = new ColorSetting(this, "Custom color", -45747).setVisible(() -> this.color.is("Custom"));
     private final NumberSetting rainbowSpeed = new NumberSetting(this, "Rainbow speed", 1.0F, 0.1F, 4.0F, 0.1F).setVisible(() -> this.color.is("Rainbow"));
@@ -40,103 +40,103 @@ public class HitColor extends Module {
         return Modules.get(HitColor.class);
     }
 
-    public static void onOverlayCreated(NativeImageBackedTexture var0) {
-        nativeImageBackedTexture = var0;
-        flag = false;
+    public static void onOverlayCreated(NativeImageBackedTexture texture2) {
+        texture = texture2;
+        flag131 = false;
     }
 
     @Subscribe
-    public void onRender(DisplayEvent var1) {
+    public void onRender(DisplayEvent displayEvent) {
         if (mc.player != null && mc.world != null) {
-            this.priv_hin(nativeImageBackedTexture);
+            this.updateOverlay(texture);
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_kin();
+        this.restoreOverlay();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_hin(nativeImageBackedTexture);
+        this.updateOverlay(texture);
     }
 
-    private void priv_kin() {
-        NativeImageBackedTexture nativeimagebackedtexture = nativeImageBackedTexture;
-        if (nativeimagebackedtexture != null && flag && nativeImageBackedTexture2 == nativeimagebackedtexture) {
-            NativeImage nativeimage = nativeimagebackedtexture.getImage();
-            if (nativeimage != null) {
+    private void restoreOverlay() {
+        NativeImageBackedTexture texture3 = texture;
+        if (texture3 != null && flag131 && texture2 == texture3) {
+            NativeImage image = texture3.getImage();
+            if (image != null) {
                 for (int i = 0; i < 16; i++) {
                     for (int j = 0; j < 16; j++) {
-                        nativeimage.setColorArgb(j, i, nativeImage.getColorArgb(j, i));
+                        image.setColorArgb(j, i, nativeImage.getColorArgb(j, i));
                     }
                 }
 
-                nativeimagebackedtexture.upload();
-                flag = false;
+                texture3.upload();
+                flag131 = false;
             }
         } else {
-            flag = false;
+            flag131 = false;
         }
     }
 
-    private void priv_hin(NativeImageBackedTexture var1) {
-        if (var1 != null) {
-            NativeImage nativeimage = var1.getImage();
-            if (nativeimage != null) {
-                if (!flag || nativeImageBackedTexture2 != var1) {
-                    this.priv_din(nativeimage, var1);
+    private void updateOverlay(NativeImageBackedTexture texture) {
+        if (texture != null) {
+            NativeImage image = texture.getImage();
+            if (image != null) {
+                if (!flag131 || texture2 != texture) {
+                    this.saveOriginal(image, texture);
                 }
 
-                int i = this.priv_qin();
-                long j = System.currentTimeMillis();
+                int currentColor = this.currentColor();
+                long now = System.currentTimeMillis();
 
                 for (int k = 0; k < 8; k++) {
                     float f = this.style.is("Fade") ? 1.0F - (float)k / 7.0F * 0.7F : 1.0F;
-                    float f1 = f * this.intensity.getValue() * this.priv_rin(j);
+                    float alpha = f * this.intensity.getValue() * this.pulseFactor(now);
 
                     for (int l = 0; l < 16; l++) {
-                        nativeimage.setColorArgb(l, k, ColorUtil.replAlpha(i, f1));
+                        image.setColorArgb(l, k, ColorUtil.replAlpha(currentColor, alpha));
                     }
                 }
 
-                var1.upload();
+                texture.upload();
             }
         }
     }
 
-    private void priv_din(NativeImage var1, NativeImageBackedTexture var2) {
+    private void saveOriginal(NativeImage image, NativeImageBackedTexture texture) {
         nativeImage = new NativeImage(Format.RGBA, 16, 16, false);
 
         for (int i = 0; i < 16; i++) {
             for (int j = 0; j < 16; j++) {
-                nativeImage.setColorArgb(j, i, var1.getColorArgb(j, i));
+                nativeImage.setColorArgb(j, i, image.getColorArgb(j, i));
             }
         }
 
-        nativeImageBackedTexture2 = var2;
-        flag = true;
+        texture2 = texture;
+        flag131 = true;
     }
 
-    private int priv_qin() {
-        String s = this.color.getValue();
+    private int currentColor() {
+        String color = this.color.getValue();
 
-        return switch (s) {
+        return switch (color) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
             default -> ColorUtil.getClientColor1(1);
         };
     }
 
-    private float priv_rin(long var1) {
+    private float pulseFactor(long now) {
         if (!this.style.is("Pulse")) {
             return 1.0F;
         } else {
             float f = 1000.0F / this.pulseSpeed.getValue();
-            float f1 = (float)(var1 % (long)f) / f * 2.0F;
+            float f1 = (float)(now % (long)f) / f * 2.0F;
             return 0.35F + 0.65F * (0.5F + 0.5F * (float)Math.sin((double)f1 * Math.PI));
         }
     }

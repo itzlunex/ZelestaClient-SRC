@@ -34,24 +34,24 @@ public final class WetWorldRenderer {
     private static final int INT_VALUE_2 = 16;
     private static final int INT_VALUE_3 = 336;
     private static final int INT_VALUE_4 = 4;
-    private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(priv_hsz("wet_world_trace").build());
-    private static final RenderPipeline RENDER_PIPELINE_2 = RenderPipelines.register(priv_hsz("wet_world").withSampler("Reflection").build());
+    private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(pipelineBuilder("wet_world_trace").build());
+    private static final RenderPipeline RENDER_PIPELINE_2 = RenderPipelines.register(pipelineBuilder("wet_world").withSampler("Reflection").build());
     private static final GpuBuffer[] GPU_BUFFERS = new GpuBuffer[4];
     private static int intValue;
-    private static GpuBuffer gpuBuffer;
+    private static GpuBuffer buffer;
     private static ByteBuffer byteBuffer;
-    private static GpuTexture gpuTexture;
-    private static GpuTextureView gpuTextureView;
-    private static GpuTexture gpuTexture2;
-    private static GpuTextureView gpuTextureView2;
-    private static int intValue2;
-    private static int intValue3;
+    private static GpuTexture texture;
+    private static GpuTextureView textureView;
+    private static GpuTexture texture2;
+    private static GpuTextureView textureView2;
+    private static int textureWidth;
+    private static int textureHeight;
     private static int intValue4;
 
     private WetWorldRenderer() {
     }
 
-    public static void render(WetWorldRenderer.Inner_mw var0) {
+    public static void render(WetWorldRenderer.Inner_mw inner) {
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
         if (framebuffer != null
             && framebuffer.getColorAttachment() != null
@@ -59,72 +59,72 @@ public final class WetWorldRenderer {
             && framebuffer.getDepthAttachmentView() != null
             && framebuffer.textureWidth > 0
             && framebuffer.textureHeight > 0) {
-            priv_zsz();
-            priv_xsz(framebuffer.textureWidth, framebuffer.textureHeight, var0.quality.intValue);
-            priv_dsz(var0);
-            GpuBuffer gpubuffer = priv_ssz();
-            CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-            commandencoder.copyTextureToTexture(framebuffer.getColorAttachment(), gpuTexture, 0, 0, 0, 0, 0, intValue2, intValue3);
-            commandencoder.writeToBuffer(gpubuffer.slice(), byteBuffer);
-            GpuSampler gpusampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
-            GpuSampler gpusampler1 = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
-            RenderPass renderpass = commandencoder.createRenderPass(() -> "client:wet_world_trace", gpuTextureView2, OptionalInt.empty());
+            ensureBuffers();
+            ensureTexture(framebuffer.textureWidth, framebuffer.textureHeight, inner.high.intValue2);
+            writeUniforms(inner);
+            GpuBuffer gpuBuffer = nextUniformBuffer();
+            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+            commandEncoder.copyTextureToTexture(framebuffer.getColorAttachment(), texture, 0, 0, 0, 0, 0, textureWidth, textureHeight);
+            commandEncoder.writeToBuffer(gpuBuffer.slice(), byteBuffer);
+            GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
+            GpuSampler gpuSampler2 = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
+            RenderPass renderPass = commandEncoder.createRenderPass(() -> "client:wet_world_trace", textureView2, OptionalInt.empty());
 
             try {
-                priv_ksz(renderpass, RENDER_PIPELINE, gpubuffer, framebuffer.getDepthAttachmentView(), gpusampler, gpusampler1);
-            } catch (Throwable var12) {
-                if (renderpass != null) {
+                drawPass(renderPass, RENDER_PIPELINE, gpuBuffer, framebuffer.getDepthAttachmentView(), gpuSampler, gpuSampler2);
+            } catch (Throwable throwable) {
+                if (renderPass != null) {
                     try {
-                        renderpass.close();
-                    } catch (Throwable var10) {
-                        var12.addSuppressed(var10);
+                        renderPass.close();
+                    } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                     }
                 }
 
-                throw var12;
+                throw throwable;
             }
 
-            if (renderpass != null) {
-                renderpass.close();
+            if (renderPass != null) {
+                renderPass.close();
             }
 
-            renderpass = commandencoder.createRenderPass(() -> "client:wet_world", framebuffer.getColorAttachmentView(), OptionalInt.empty());
+            renderPass = commandEncoder.createRenderPass(() -> "client:wet_world", framebuffer.getColorAttachmentView(), OptionalInt.empty());
 
             try {
-                renderpass.bindTexture("Reflection", gpuTextureView2, gpusampler1);
-                priv_ksz(renderpass, RENDER_PIPELINE_2, gpubuffer, framebuffer.getDepthAttachmentView(), gpusampler, gpusampler1);
-            } catch (Throwable var11) {
-                if (renderpass != null) {
+                renderPass.bindTexture("Reflection", textureView2, gpuSampler2);
+                drawPass(renderPass, RENDER_PIPELINE_2, gpuBuffer, framebuffer.getDepthAttachmentView(), gpuSampler, gpuSampler2);
+            } catch (Throwable throwable) {
+                if (renderPass != null) {
                     try {
-                        renderpass.close();
-                    } catch (Throwable var9) {
-                        var11.addSuppressed(var9);
+                        renderPass.close();
+                    } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                     }
                 }
 
-                throw var11;
+                throw throwable;
             }
 
-            if (renderpass != null) {
-                renderpass.close();
+            if (renderPass != null) {
+                renderPass.close();
             }
         }
     }
 
-    private static void priv_ksz(RenderPass var0, RenderPipeline var1, GpuBuffer var2, GpuTextureView var3, GpuSampler var4, GpuSampler var5) {
-        var0.setPipeline(var1);
-        var0.setVertexBuffer(0, gpuBuffer);
-        var0.bindTexture("Scene", gpuTextureView, var4);
-        var0.bindTexture("DepthSampler", var3, var5);
-        var0.setUniform("WetWorld", var2);
-        var0.draw(0, 6);
+    private static void drawPass(RenderPass renderPass, RenderPipeline renderPipeline, GpuBuffer gpuBuffer, GpuTextureView depthAttachmentView, GpuSampler gpuSampler, GpuSampler gpuSampler2) {
+        renderPass.setPipeline(renderPipeline);
+        renderPass.setVertexBuffer(0, buffer);
+        renderPass.bindTexture("Scene", textureView, gpuSampler);
+        renderPass.bindTexture("DepthSampler", depthAttachmentView, gpuSampler2);
+        renderPass.setUniform("WetWorld", gpuBuffer);
+        renderPass.draw(0, 6);
     }
 
-    private static Builder priv_hsz(String var0) {
+    private static Builder pipelineBuilder(String text) {
         return RenderPipeline.builder(new Snippet[0])
-            .withLocation(Identifier.of("client", "pipeline/" + var0))
+            .withLocation(Identifier.of("client", "pipeline/" + text))
             .withVertexShader(Identifier.of("client", "core/fog_blur"))
-            .withFragmentShader(Identifier.of("client", "core/" + var0))
+            .withFragmentShader(Identifier.of("client", "core/" + text))
             .withVertexFormat(VertexFormats.EMPTY, DrawMode.TRIANGLES)
             .withUniform("WetWorld", UniformType.UNIFORM_BUFFER)
             .withSampler("Scene")
@@ -134,57 +134,57 @@ public final class WetWorldRenderer {
             .withCull(false);
     }
 
-    private static void priv_xsz(int var0, int var1, int var2) {
-        if (gpuTexture == null || intValue2 != var0 || intValue3 != var1 || intValue4 != var2) {
+    private static void ensureTexture(int textureWidth2, int textureHeight2, int var2) {
+        if (texture == null || textureWidth != textureWidth2 || textureHeight != textureHeight2 || intValue4 != var2) {
             releaseTextures();
-            gpuTexture = RenderSystem.getDevice().createTexture(() -> "client:wet_world_scene", 5, TextureFormat.RGBA8, var0, var1, 1, 1);
-            gpuTextureView = RenderSystem.getDevice().createTextureView(gpuTexture);
-            gpuTexture2 = RenderSystem.getDevice()
-                .createTexture(() -> "client:wet_world_reflection", 12, TextureFormat.RGBA8, Math.max(1, var0 / var2), Math.max(1, var1 / var2), 1, 1);
-            gpuTextureView2 = RenderSystem.getDevice().createTextureView(gpuTexture2);
-            intValue2 = var0;
-            intValue3 = var1;
+            texture = RenderSystem.getDevice().createTexture(() -> "client:wet_world_scene", 5, TextureFormat.RGBA8, textureWidth2, textureHeight2, 1, 1);
+            textureView = RenderSystem.getDevice().createTextureView(texture);
+            texture2 = RenderSystem.getDevice()
+                .createTexture(() -> "client:wet_world_reflection", 12, TextureFormat.RGBA8, Math.max(1, textureWidth2 / var2), Math.max(1, textureHeight2 / var2), 1, 1);
+            textureView2 = RenderSystem.getDevice().createTextureView(texture2);
+            textureWidth = textureWidth2;
+            textureHeight = textureHeight2;
             intValue4 = var2;
         }
     }
 
-    private static GpuBuffer priv_ssz() {
+    private static GpuBuffer nextUniformBuffer() {
         intValue = (intValue + 1) % 4;
         return GPU_BUFFERS[intValue];
     }
 
-    private static void priv_dsz(WetWorldRenderer.Inner_mw var0) {
+    private static void writeUniforms(WetWorldRenderer.Inner_mw inner) {
         byteBuffer.clear();
-        priv_qsz(var0.inverseProjection);
-        priv_qsz(var0.projection);
-        priv_qsz(var0.viewRotation);
-        priv_rsz(var0.camera);
-        byteBuffer.putFloat((float)intValue2).putFloat((float)intValue3).putFloat((float)gpuTexture2.getWidth(0)).putFloat((float)gpuTexture2.getHeight(0));
-        priv_rsz(var0.surface);
-        byteBuffer.putFloat((float)var0.quality.intValue2)
-            .putFloat((float)var0.quality.intValue3)
-            .putFloat(var0.quality.flag ? 1.0F : 0.0F)
-            .putFloat(var0.ripples ? 1.0F : 0.0F);
-        priv_rsz(var0.fog);
-        priv_rsz(var0.horizon);
-        priv_rsz(var0.zenith);
-        priv_rsz(var0.sunDirection);
-        priv_rsz(var0.sunColor);
+        putMatrix(inner.inverseProjection);
+        putMatrix(inner.projection);
+        putMatrix(inner.viewRotation);
+        putVector(inner.camera);
+        byteBuffer.putFloat((float)textureWidth).putFloat((float)textureHeight).putFloat((float)texture2.getWidth(0)).putFloat((float)texture2.getHeight(0));
+        putVector(inner.surface);
+        byteBuffer.putFloat((float)inner.high.intValue3)
+            .putFloat((float)inner.high.intValue5)
+            .putFloat(inner.high.flag ? 1.0F : 0.0F)
+            .putFloat(inner.ripples ? 1.0F : 0.0F);
+        putVector(inner.fog);
+        putVector(inner.horizon);
+        putVector(inner.zenith);
+        putVector(inner.sunDirection);
+        putVector(inner.sunColor);
         byteBuffer.flip();
     }
 
-    private static void priv_qsz(Matrix4f var0) {
-        var0.get(byteBuffer.position(), byteBuffer);
+    private static void putMatrix(Matrix4f matrix) {
+        matrix.get(byteBuffer.position(), byteBuffer);
         byteBuffer.position(byteBuffer.position() + 64);
     }
 
-    private static void priv_zsz() {
+    private static void ensureBuffers() {
         if (byteBuffer == null) {
             byteBuffer = MemoryUtil.memAlloc(336);
-            ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-            bytebuffer.putInt(0).flip();
-            gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:wet_world_dummy_vertex", 32, bytebuffer);
-            MemoryUtil.memFree(bytebuffer);
+            ByteBuffer buffer2 = MemoryUtil.memAlloc(4);
+            buffer2.putInt(0).flip();
+            buffer = RenderSystem.getDevice().createBuffer(() -> "client:wet_world_dummy_vertex", 32, buffer2);
+            MemoryUtil.memFree(buffer2);
 
             for (int i = 0; i < 4; i++) {
                 GPU_BUFFERS[i] = RenderSystem.getDevice().createBuffer(() -> "client:wet_world_uniform", 136, 336L);
@@ -192,20 +192,20 @@ public final class WetWorldRenderer {
         }
     }
 
-    private static void priv_rsz(Vector4f var0) {
-        byteBuffer.putFloat(var0.x).putFloat(var0.y).putFloat(var0.z).putFloat(var0.w);
+    private static void putVector(Vector4f vector4f) {
+        byteBuffer.putFloat(vector4f.x).putFloat(vector4f.y).putFloat(vector4f.z).putFloat(vector4f.w);
     }
 
     public static void releaseTextures() {
-        if (gpuTexture != null) {
-            gpuTextureView.close();
-            gpuTexture.close();
-            gpuTextureView2.close();
-            gpuTexture2.close();
-            gpuTextureView = null;
-            gpuTexture = null;
-            gpuTextureView2 = null;
-            gpuTexture2 = null;
+        if (texture != null) {
+            textureView.close();
+            texture.close();
+            textureView2.close();
+            texture2.close();
+            textureView = null;
+            texture = null;
+            textureView2 = null;
+            texture2 = null;
         }
     }
 
@@ -221,7 +221,7 @@ public final class WetWorldRenderer {
         public final Vector4f zenith = new Vector4f();
         public final Vector4f sunDirection = new Vector4f();
         public final Vector4f sunColor = new Vector4f();
-        public WetWorldRenderer.Quality quality = WetWorldRenderer.Quality.HIGH;
+        public WetWorldRenderer.Quality high = WetWorldRenderer.Quality.HIGH;
         public boolean ripples;
     }
 
@@ -232,15 +232,15 @@ public final class WetWorldRenderer {
         HIGH(2, 64, 4, true),
         ULTRA(1, 96, 5, true);
 
-        private final int intValue;
         private final int intValue2;
         private final int intValue3;
+        private final int intValue5;
         private final boolean flag;
 
         private Quality(int var3, int var4, int var5, boolean var6) {
-            this.intValue = var3;
-            this.intValue2 = var4;
-            this.intValue3 = var5;
+            this.intValue2 = var3;
+            this.intValue3 = var4;
+            this.intValue5 = var5;
             this.flag = var6;
         }
     }

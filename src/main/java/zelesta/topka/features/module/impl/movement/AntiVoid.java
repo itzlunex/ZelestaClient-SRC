@@ -22,26 +22,26 @@ import zelesta.topka.other.manager.event_impl.WorldLoadEvent;
 )
 @Environment(EnvType.CLIENT)
 public class AntiVoid extends Module {
-    private static final double DOUBLE_VALUE = -0.06;
-    private static final double DOUBLE_VALUE_2 = -0.04;
-    private static final double DOUBLE_VALUE_3 = 5.0;
-    private static final int INT_VALUE = 20;
+    private static final double DOUBLE_VALUE_61 = -0.06;
+    private static final double DOUBLE_VALUE_62 = -0.04;
+    private static final double DOUBLE_VALUE_63 = 5.0;
+    private static final int INT_VALUE_48 = 20;
     private final ModeSetting mode = new ModeSetting(this, "Mode", "Freeze", "Setback", "Glide");
     private final NumberSetting fallDistance = new NumberSetting(this, "Fall distance", 5.0F, 2.0F, 20.0F, 1.0F);
-    private boolean flag;
-    private int intValue;
-    private double doubleValue = Double.NEGATIVE_INFINITY;
+    private boolean flag45;
+    private int intValue34;
+    private double negativeInfinity = Double.NEGATIVE_INFINITY;
 
     public static AntiVoid get() {
         return Modules.get(AntiVoid.class);
     }
 
-    private boolean priv_ifb() {
+    private boolean isAboveVoid() {
         Box box = mc.player.getBoundingBox();
         return mc.world.isSpaceEmpty(mc.player, box.withMinY(Math.min(box.minY, (double)mc.world.getBottomY())));
     }
 
-    private boolean priv_efb() {
+    private boolean isFalling() {
         return !mc.player.isOnGround()
             && !mc.player.getAbilities().flying
             && !mc.player.isGliding()
@@ -52,45 +52,45 @@ public class AntiVoid extends Module {
             && !mc.player.isSpectator();
     }
 
-    private void priv_ufb() {
-        this.flag = false;
-        this.intValue = 0;
-        this.doubleValue = Double.NEGATIVE_INFINITY;
+    private void resetState() {
+        this.flag45 = false;
+        this.intValue34 = 0;
+        this.negativeInfinity = Double.NEGATIVE_INFINITY;
     }
 
-    private void priv_xfb(MoveEvent var1, Vec3d var2) {
-        var1.setMovement(var2);
-        mc.player.setVelocity(var2);
-    }
-
-    @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_ufb();
+    private void applyMovement(MoveEvent moveEvent, Vec3d movement) {
+        moveEvent.setMovement(movement);
+        mc.player.setVelocity(movement);
     }
 
     @Subscribe
-    public void onMove(MoveEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
+    }
+
+    @Subscribe
+    public void onMove(MoveEvent moveEvent) {
         if (mc.player != null && mc.world != null) {
-            if (!this.priv_efb()) {
-                this.priv_ufb();
+            if (!this.isFalling()) {
+                this.resetState();
             } else {
-                this.doubleValue = Math.max(this.doubleValue, mc.player.getY());
-                boolean flagx = this.doubleValue - mc.player.getY() >= (double)this.fallDistance.getValue().floatValue();
-                if ((this.flag || flagx) && this.priv_ifb()) {
-                    if (!this.flag) {
-                        if (var1.getMovement().y >= 0.0) {
+                this.negativeInfinity = Math.max(this.negativeInfinity, mc.player.getY());
+                boolean flagx = this.negativeInfinity - mc.player.getY() >= (double)this.fallDistance.getValue().floatValue();
+                if ((this.flag45 || flagx) && this.isAboveVoid()) {
+                    if (!this.flag45) {
+                        if (moveEvent.getMovement().y >= 0.0) {
                             return;
                         }
 
-                        this.flag = true;
-                        this.intValue = 0;
+                        this.flag45 = true;
+                        this.intValue34 = 0;
                     }
 
-                    Vec3d vec3d = var1.getMovement();
+                    Vec3d movement = moveEvent.getMovement();
                     if (this.mode.is("Glide")) {
-                        this.priv_xfb(var1, new Vec3d(vec3d.x, Math.max(vec3d.y, -0.06), vec3d.z));
+                        this.applyMovement(moveEvent, new Vec3d(movement.x, Math.max(movement.y, -0.06), movement.z));
                     } else {
-                        if (this.mode.is("Setback") && this.intValue % 20 == 0) {
+                        if (this.mode.is("Setback") && this.intValue34 % 20 == 0) {
                             mc.player
                                 .networkHandler
                                 .sendPacket(
@@ -104,11 +104,11 @@ public class AntiVoid extends Module {
                                 );
                         }
 
-                        this.intValue++;
-                        this.priv_xfb(var1, new Vec3d(0.0, this.intValue % 20 == 0 ? -0.04 : 0.0, 0.0));
+                        this.intValue34++;
+                        this.applyMovement(moveEvent, new Vec3d(0.0, this.intValue34 % 20 == 0 ? -0.04 : 0.0, 0.0));
                     }
                 } else {
-                    this.flag = false;
+                    this.flag45 = false;
                 }
             }
         }
@@ -116,6 +116,6 @@ public class AntiVoid extends Module {
 
     @Override
     public void onDisable() {
-        this.priv_ufb();
+        this.resetState();
     }
 }

@@ -21,9 +21,9 @@ public abstract class LevelLoadingScreenMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$skipVanillaBackground(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$skipVanillaBackground(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if (VanillaScreenRestyle.handles((Screen)(Object)this)) {
-            var5.cancel();
+            ci.cancel();
         }
     }
 }

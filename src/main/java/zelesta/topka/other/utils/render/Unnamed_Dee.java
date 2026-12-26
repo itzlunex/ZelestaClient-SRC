@@ -73,11 +73,11 @@ public final class Unnamed_Dee {
     );
     private static final Set<Block> SET_3 = Set.of(Blocks.MANGROVE_PROPAGULE, Blocks.CHORUS_FLOWER, Blocks.AZALEA, Blocks.FLOWERING_AZALEA);
 
-    private static int priv_lst(BlockState var0) {
-        Block block = var0.getBlock();
+    private static int blockPriority(BlockState blockState) {
+        Block block = blockState.getBlock();
         if (SET_3.contains(block)) {
             return 0;
-        } else if (var0.isIn(BlockTags.LEAVES)) {
+        } else if (blockState.isIn(BlockTags.LEAVES)) {
             return 2;
         } else if (block == Blocks.VINE) {
             return 4;
@@ -86,10 +86,10 @@ public final class Unnamed_Dee {
         } else if (SET.contains(block)) {
             return 1;
         } else {
-            return !var0.isIn(BlockTags.SMALL_FLOWERS)
-                    && !var0.isIn(BlockTags.FLOWERS)
-                    && !var0.isIn(BlockTags.CROPS)
-                    && !var0.isIn(BlockTags.SAPLINGS)
+            return !blockState.isIn(BlockTags.SMALL_FLOWERS)
+                    && !blockState.isIn(BlockTags.FLOWERS)
+                    && !blockState.isIn(BlockTags.CROPS)
+                    && !blockState.isIn(BlockTags.SAPLINGS)
                 ? 0
                 : 1;
         }
@@ -98,27 +98,27 @@ public final class Unnamed_Dee {
     private Unnamed_Dee() {
     }
 
-    public static VertexConsumer wrap(VertexConsumer var0, BlockState var1, BlockPos var2, BlockRenderView var3) {
-        return wrap(var0, var1, var2, var3, BlockRenderLayers.getBlockLayer(var1));
+    public static VertexConsumer wrap(VertexConsumer consumer, BlockState blockState, BlockPos blockPos, BlockRenderView blockView) {
+        return wrap(consumer, blockState, blockPos, blockView, BlockRenderLayers.getBlockLayer(blockState));
     }
 
-    public static VertexConsumer wrap(VertexConsumer var0, BlockState var1, BlockPos var2, BlockRenderView var3, BlockRenderLayer var4) {
-        if (!WindSway.tagging() || var0 == null || var1 == null) {
-            return var0;
-        } else if (var4 != BlockRenderLayer.SOLID && var4 != BlockRenderLayer.CUTOUT) {
-            return var0;
+    public static VertexConsumer wrap(VertexConsumer consumer, BlockState blockState, BlockPos blockPos, BlockRenderView blockView, BlockRenderLayer blockLayer) {
+        if (!WindSway.tagging() || consumer == null || blockState == null) {
+            return consumer;
+        } else if (blockLayer != BlockRenderLayer.SOLID && blockLayer != BlockRenderLayer.CUTOUT) {
+            return consumer;
         } else {
-            int i = priv_lst(var1);
+            int i = blockPriority(blockState);
             if (i == 0) {
-                return var0;
+                return consumer;
             } else {
-                float f = (float)(var2.getY() & 15);
+                float f = (float)(blockPos.getY() & 15);
 
                 return switch (i) {
-                    case 1 -> new Unnamed_Dee.Inner_hh(var0, 254, priv_lst(var3.getBlockState(var2.down())) != 1 ? 1 : 0, f);
-                    case 2 -> new Unnamed_Dee.Inner_hh(var0, 253, 0, f);
-                    default -> new Unnamed_Dee.Inner_hh(var0, 254, priv_lst(var3.getBlockState(var2.up())) != 3 ? 2 : 0, f);
-                    case 4 -> new Unnamed_Dee.Inner_hh(var0, 252, 0, f);
+                    case 1 -> new Unnamed_Dee.Inner_hh(consumer, 254, blockPriority(blockView.getBlockState(blockPos.down())) != 1 ? 1 : 0, f);
+                    case 2 -> new Unnamed_Dee.Inner_hh(consumer, 253, 0, f);
+                    default -> new Unnamed_Dee.Inner_hh(consumer, 254, blockPriority(blockView.getBlockState(blockPos.up())) != 3 ? 2 : 0, f);
+                    case 4 -> new Unnamed_Dee.Inner_hh(consumer, 252, 0, f);
                 };
             }
         }
@@ -132,8 +132,8 @@ public final class Unnamed_Dee {
         private final float floatValue;
         private boolean flag;
 
-        public Inner_hh(VertexConsumer var1, int var2, int var3, float var4) {
-            this.vertexConsumer = var1;
+        public Inner_hh(VertexConsumer consumer, int var2, int var3, float var4) {
+            this.vertexConsumer = consumer;
             this.intValue = var2;
             this.intValue2 = var3;
             this.floatValue = var4;

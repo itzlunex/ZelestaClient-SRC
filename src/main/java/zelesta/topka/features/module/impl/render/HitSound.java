@@ -53,7 +53,7 @@ public class HitSound extends Module {
     private final BooleanSetting critSound = new BooleanSetting(this, "Crit sound", false);
     public final BooleanSetting suppressVanilla = new BooleanSetting(this, "Suppress attack sounds", false);
     private final NumberSetting hitWindow = new NumberSetting(this, "Hit window", 0.0F, 0.0F, 1500.0F, 50.0F).setVisible(() -> !this.sound.is("Meow"));
-    private long longValue;
+    private long lastTime35;
     private final NumberSetting volume = new NumberSetting(this, "Volume", 80.0F, 1.0F, 100.0F, 1.0F);
     private final NumberSetting pitch = new NumberSetting(this, "Pitch", 1.0F, 0.5F, 2.0F, 0.05F);
     public final HeaderSetting vanillaTitle = new HeaderSetting(this, "Vanilla sounds");
@@ -66,14 +66,14 @@ public class HitSound extends Module {
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
+    public void onAttack(AttackEvent attackEvent) {
         if (mc.player != null
             && mc.world != null
-            && var1.getTarget() instanceof LivingEntity
-            && (!this.onlyCrits.getValue() || this.priv_oip())
-            && (!(this.hitWindow.getValue() > 0.0F) || System.currentTimeMillis() - this.longValue >= this.hitWindow.getValue().longValue())) {
-            this.longValue = System.currentTimeMillis();
-            if (this.critSound.getValue() && this.priv_oip()) {
+            && attackEvent.getTarget() instanceof LivingEntity
+            && (!this.onlyCrits.getValue() || this.isCriticalHit())
+            && (!(this.hitWindow.getValue() > 0.0F) || System.currentTimeMillis() - this.lastTime35 >= this.hitWindow.getValue().longValue())) {
+            this.lastTime35 = System.currentTimeMillis();
+            if (this.critSound.getValue() && this.isCriticalHit()) {
                 mc.world
                     .playSound(
                         mc.player, mc.player.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.MASTER, this.volume.getValue() / 100.0F, 1.25F
@@ -81,21 +81,21 @@ public class HitSound extends Module {
             } else if (this.sound.getValue().equals("Meow")) {
                 HitSoundPlayer.playSound_wav("meow", this.volume.getValue() / 100.0F, this.pitch.getValue());
             } else {
-                String s = this.priv_vip();
-                if (s != null) {
+                String soundName = this.soundName();
+                if (soundName != null) {
                     mc.world
                         .playSound(
                             mc.player,
                             mc.player.getBlockPos(),
-                            SoundEvent.of(Identifier.of("client", "hits/" + s)),
+                            SoundEvent.of(Identifier.of("client", "hits/" + soundName)),
                             SoundCategory.MASTER,
                             this.volume.getValue() / 100.0F,
                             this.pitch.getValue()
                         );
                 } else {
-                    String s1 = this.sound.getValue();
+                    String sound = this.sound.getValue();
 
-                    SoundEvent soundevent = switch (s1) {
+                    SoundEvent soundEvent = switch (sound) {
                         case "Levelup" -> SoundEvents.ENTITY_PLAYER_LEVELUP;
                         case "Pop" -> SoundEvents.ENTITY_CHICKEN_EGG;
                         case "Glass" -> SoundEvents.BLOCK_GLASS_BREAK;
@@ -111,7 +111,7 @@ public class HitSound extends Module {
                         .playSound(
                             mc.player,
                             mc.player.getBlockPos(),
-                            soundevent,
+                            soundEvent,
                             SoundCategory.MASTER,
                             this.volume.getValue() / 100.0F,
                             this.pitch.getValue()
@@ -121,10 +121,10 @@ public class HitSound extends Module {
         }
     }
 
-    private String priv_vip() {
-        String s = this.sound.getValue();
+    private String soundName() {
+        String sound = this.sound.getValue();
 
-        return switch (s) {
+        return switch (sound) {
             case "UwU" -> "uwu";
             case "Bonk" -> "bonk";
             case "Bonk 2" -> "bonk2";
@@ -137,7 +137,7 @@ public class HitSound extends Module {
         };
     }
 
-    private boolean priv_oip() {
+    private boolean isCriticalHit() {
         return mc.player.fallDistance > 0.0
             && !mc.player.isOnGround()
             && !mc.player.isTouchingWater()

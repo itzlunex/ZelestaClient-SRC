@@ -40,127 +40,127 @@ public class BoatFly extends Module {
     public final BooleanSetting antiKick = new BooleanSetting(this, "Anti kick", true);
     public final BooleanSetting stopUnloaded = new BooleanSetting(this, "Stop in unloaded", false);
     public final BooleanSetting cancelVehiclePackets = new BooleanSetting(this, "Cancel vehicle packets", false);
-    private Entity entity;
-    private boolean flag;
+    private Entity vehicle;
+    private boolean flag46;
 
     public static BoatFly get() {
         return Modules.get(BoatFly.class);
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
+    public void onPacket(PacketEvent packetEvent) {
         if (mc.player != null) {
-            if (this.cancelVehiclePackets.getValue() && !var1.isSend()) {
-                Entity entityx = mc.player.getVehicle();
-                if (entityx != null) {
-                    if (var1.getPacket() instanceof VehicleMoveS2CPacket || var1.getPacket() instanceof EntityAttachS2CPacket) {
-                        var1.cancel();
+            if (this.cancelVehiclePackets.getValue() && !packetEvent.isSend()) {
+                Entity vehicle = mc.player.getVehicle();
+                if (vehicle != null) {
+                    if (packetEvent.getPacket() instanceof VehicleMoveS2CPacket || packetEvent.getPacket() instanceof EntityAttachS2CPacket) {
+                        packetEvent.cancel();
                         return;
                     }
 
-                    if (var1.getPacket() instanceof EntityS2CPacket entitys2cpacket && entitys2cpacket.getEntity(mc.world) == entityx) {
-                        var1.cancel();
+                    if (packetEvent.getPacket() instanceof EntityS2CPacket entityS2CPacket && entityS2CPacket.getEntity(mc.world) == vehicle) {
+                        packetEvent.cancel();
                         return;
                     }
                 }
             }
 
-            if (this.mode.is("Packet") && var1.isSend() && var1.getPacket() instanceof VehicleMoveC2SPacket && !this.flag) {
-                Entity entity1 = mc.player.getVehicle();
-                if (entity1 != null) {
-                    var1.cancel();
-                    this.flag = true;
+            if (this.mode.is("Packet") && packetEvent.isSend() && packetEvent.getPacket() instanceof VehicleMoveC2SPacket && !this.flag46) {
+                Entity vehicle = mc.player.getVehicle();
+                if (vehicle != null) {
+                    packetEvent.cancel();
+                    this.flag46 = true;
 
                     try {
-                        mc.player.networkHandler.sendPacket(VehicleMoveC2SPacket.fromVehicle(entity1));
+                        mc.player.networkHandler.sendPacket(VehicleMoveC2SPacket.fromVehicle(vehicle));
                     } finally {
-                        this.flag = false;
+                        this.flag46 = false;
                     }
                 }
             }
         }
     }
 
-    private boolean priv_nfb(Entity var1) {
-        return var1.getY() < -60.0
+    private boolean isInUnloadedArea(Entity vehicle) {
+        return vehicle.getY() < -60.0
             ? true
-            : !mc.world.isChunkLoaded(ChunkSectionPos.getSectionCoord(var1.getX()), ChunkSectionPos.getSectionCoord(var1.getZ()));
+            : !mc.world.isChunkLoaded(ChunkSectionPos.getSectionCoord(vehicle.getX()), ChunkSectionPos.getSectionCoord(vehicle.getZ()));
     }
 
-    private void priv_mfb() {
+    private void mountNearestBoat() {
         if (mc.interactionManager != null) {
             Iterator iterator = mc.world
-                .getEntitiesByClass(BoatEntity.class, mc.player.getBoundingBox().expand(5.0), var0 -> !var0.hasPassengers())
+                .getEntitiesByClass(BoatEntity.class, mc.player.getBoundingBox().expand(5.0), boatEntity -> !boatEntity.hasPassengers())
                 .iterator();
             if (iterator.hasNext()) {
-                BoatEntity boatentity = (BoatEntity)iterator.next();
-                mc.player.networkHandler.sendPacket(PlayerInteractEntityC2SPacket.interact(boatentity, mc.player.isSneaking(), Hand.MAIN_HAND));
+                BoatEntity boatEntity = (BoatEntity)iterator.next();
+                mc.player.networkHandler.sendPacket(PlayerInteractEntityC2SPacket.interact(boatEntity, mc.player.isSneaking(), Hand.MAIN_HAND));
             }
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
-            Entity entityx = mc.player.getVehicle();
-            if (entityx == null) {
+            Entity vehicle = mc.player.getVehicle();
+            if (vehicle == null) {
                 if (this.autoMount.getValue() && mc.player.age % 10 == 0) {
-                    this.priv_mfb();
+                    this.mountNearestBoat();
                 }
 
                 if (this.remount.getValue()
-                    && this.entity != null
-                    && this.entity.isAlive()
-                    && this.entity.getEntityWorld() == mc.world
-                    && mc.player.squaredDistanceTo(this.entity) < 9.0
+                    && this.vehicle != null
+                    && this.vehicle.isAlive()
+                    && this.vehicle.getEntityWorld() == mc.world
+                    && mc.player.squaredDistanceTo(this.vehicle) < 9.0
                     && mc.player.age % 10 == 0) {
-                    mc.player.networkHandler.sendPacket(PlayerInteractEntityC2SPacket.interact(this.entity, mc.player.isSneaking(), Hand.MAIN_HAND));
+                    mc.player.networkHandler.sendPacket(PlayerInteractEntityC2SPacket.interact(this.vehicle, mc.player.isSneaking(), Hand.MAIN_HAND));
                 }
             } else {
-                this.entity = entityx;
-                entityx.fallDistance = 0.0;
+                this.vehicle = vehicle;
+                vehicle.fallDistance = 0.0;
                 mc.player.fallDistance = 0.0;
-                entityx.noClip = this.phase.getValue();
-                if (this.stopUnloaded.getValue() && this.priv_nfb(entityx)) {
-                    entityx.setVelocity(0.0, entityx.getVelocity().y, 0.0);
+                vehicle.noClip = this.phase.getValue();
+                if (this.stopUnloaded.getValue() && this.isInUnloadedArea(vehicle)) {
+                    vehicle.setVelocity(0.0, vehicle.getVelocity().y, 0.0);
                 } else {
-                    Vec2f vec2f = mc.player.input.getMovementInput();
-                    double d0 = (double)vec2f.y;
-                    double d1 = (double)vec2f.x;
-                    double d2 = Math.sqrt(d0 * d0 + d1 * d1);
-                    double d3 = 0.0;
+                    Vec2f movementInput = mc.player.input.getMovementInput();
+                    double y = (double)movementInput.y;
+                    double x = (double)movementInput.x;
+                    double length = Math.sqrt(y * y + x * x);
+                    double verticalSpeed = 0.0;
                     if (mc.options.jumpKey.isPressed()) {
-                        d3 = (double)this.verticalSpeed.getValue().floatValue();
+                        verticalSpeed = (double)this.verticalSpeed.getValue().floatValue();
                     } else if (mc.options.sneakKey.isPressed()) {
-                        d3 = (double)(-this.verticalSpeed.getValue());
+                        verticalSpeed = (double)(-this.verticalSpeed.getValue());
                     }
 
                     if (this.mode.is("Packet")) {
                         double d4 = 0.0;
                         double d5 = 0.0;
-                        if (d2 > 1.0E-4) {
-                            d0 /= d2;
-                            d1 /= d2;
-                            double d6 = Math.toRadians((double)mc.player.getYaw());
-                            d4 = (-d0 * Math.sin(d6) + d1 * Math.cos(d6)) * (double)this.speed.getValue().floatValue();
-                            d5 = (d0 * Math.cos(d6) + d1 * Math.sin(d6)) * (double)this.speed.getValue().floatValue();
+                        if (length > 1.0E-4) {
+                            y /= length;
+                            x /= length;
+                            double yaw = Math.toRadians((double)mc.player.getYaw());
+                            d4 = (-y * Math.sin(yaw) + x * Math.cos(yaw)) * (double)this.speed.getValue().floatValue();
+                            d5 = (y * Math.cos(yaw) + x * Math.sin(yaw)) * (double)this.speed.getValue().floatValue();
                         }
 
-                        entityx.setPosition(entityx.getX() + d4, entityx.getY() + d3, entityx.getZ() + d5);
-                        entityx.setVelocity(0.0, 0.0, 0.0);
-                    } else if (d2 > 1.0E-4) {
-                        d0 /= d2;
-                        d1 /= d2;
-                        double d7 = Math.toRadians((double)mc.player.getYaw());
-                        double d8 = -d0 * Math.sin(d7) + d1 * Math.cos(d7);
-                        double d9 = d0 * Math.cos(d7) + d1 * Math.sin(d7);
-                        entityx.setVelocity(d8 * (double)this.speed.getValue().floatValue(), d3, d9 * (double)this.speed.getValue().floatValue());
+                        vehicle.setPosition(vehicle.getX() + d4, vehicle.getY() + verticalSpeed, vehicle.getZ() + d5);
+                        vehicle.setVelocity(0.0, 0.0, 0.0);
+                    } else if (length > 1.0E-4) {
+                        y /= length;
+                        x /= length;
+                        double yaw = Math.toRadians((double)mc.player.getYaw());
+                        double d8 = -y * Math.sin(yaw) + x * Math.cos(yaw);
+                        double d9 = y * Math.cos(yaw) + x * Math.sin(yaw);
+                        vehicle.setVelocity(d8 * (double)this.speed.getValue().floatValue(), verticalSpeed, d9 * (double)this.speed.getValue().floatValue());
                     } else {
-                        entityx.setVelocity(0.0, d3, 0.0);
+                        vehicle.setVelocity(0.0, verticalSpeed, 0.0);
                     }
 
                     if (this.antiKick.getValue() && mc.player.age % 40 == 0) {
-                        entityx.setPosition(entityx.getX(), entityx.getY() - 0.04, entityx.getZ());
+                        vehicle.setPosition(vehicle.getX(), vehicle.getY() - 0.04, vehicle.getZ());
                     }
                 }
             }
@@ -169,7 +169,7 @@ public class BoatFly extends Module {
 
     @Override
     public void onDisable() {
-        this.entity = null;
+        this.vehicle = null;
         if (mc.player != null && mc.player.getVehicle() != null) {
             mc.player.getVehicle().noClip = false;
         }

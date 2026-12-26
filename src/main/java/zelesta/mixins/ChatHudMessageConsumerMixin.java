@@ -28,18 +28,18 @@ public abstract class ChatHudMessageConsumerMixin {
         require = 0
     )
     private boolean zelesta$animateMessage(
-        Backend var1, int var2, float var3, OrderedText var4, Operation<Boolean> var5, @Local(argsOnly = true,ordinal = 0) Visible var6
+        Backend backend, int var2, float var3, OrderedText orderedText, Operation<Boolean> operation, @Local(argsOnly = true,ordinal = 0) Visible visible
     ) {
         Animations animations = Client.get() != null ? Client.get().moduleManager().get(Animations.class) : null;
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (animations != null && animations.isEnabled() && animations.messages.getValue() && minecraftclient.world != null) {
-            float f = (float)minecraftclient.inGameHud.getTicks() + minecraftclient.getRenderTickCounter().getTickProgress(false);
-            float f1 = Math.min(1.0F, Math.max(0.0F, (f - (float)var6.addedTime()) / animations.messagesDuration()));
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (animations != null && animations.isEnabled() && animations.messages.getValue() && client.world != null) {
+            float f = (float)client.inGameHud.getTicks() + client.getRenderTickCounter().getTickProgress(false);
+            float f1 = Math.min(1.0F, Math.max(0.0F, (f - (float)visible.addedTime()) / animations.messagesDuration()));
             float f2 = 1.0F - (float)Math.pow(2.0, (double)(-10.0F * f1));
             int i = Math.round((1.0F - f2) * 8.0F);
-            return (Boolean)var5.call(new Object[]{var1, var2 - i, var3 * f2, var4});
+            return (Boolean)operation.call(new Object[]{backend, var2 - i, var3 * f2, orderedText});
         } else {
-            return (Boolean)var5.call(new Object[]{var1, var2, var3, var4});
+            return (Boolean)operation.call(new Object[]{backend, var2, var3, orderedText});
         }
     }
 }

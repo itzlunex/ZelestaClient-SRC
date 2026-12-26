@@ -25,12 +25,12 @@ public final class CommandBudget {
     private CommandBudget() {
     }
 
-    public static String key(String var0) {
-        return var0.toLowerCase(Locale.ROOT);
+    public static String key(String name) {
+        return name.toLowerCase(Locale.ROOT);
     }
 
-    public static CommandBudget.Read read(String var0) {
-        String s = Formatting.strip(var0);
+    public static CommandBudget.Read read(String text) {
+        String s = Formatting.strip(text);
         if (s == null) {
             return null;
         } else {

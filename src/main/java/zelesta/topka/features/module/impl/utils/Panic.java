@@ -21,17 +21,17 @@ import zelesta.topka.features.module.api.ModuleInfo;
 @Environment(EnvType.CLIENT)
 public class Panic extends Module {
     private static boolean panicActive = false;
-    private final List<Module> list = new ArrayList<>();
+    private final List<Module> list57 = new ArrayList<>();
 
-    private void priv_tmx() {
+    private void restoreWindow() {
         mc.updateWindowTitle();
 
         try {
             mc.getWindow().setIcon(mc.getDefaultResourcePack(), Icons.RELEASE);
-        } catch (IOException var4) {
-            PrintStream printstream = System.err;
-            String s = var4.getMessage();
-            printstream.println("[Zelesta] window icon refresh failed: " + s);
+        } catch (IOException ioException) {
+            PrintStream err = System.err;
+            String message = ioException.getMessage();
+            err.println("[Zelesta] window icon refresh failed: " + message);
         }
     }
 
@@ -45,14 +45,14 @@ public class Panic extends Module {
         panicActive = false;
         Client.get().commandManager().setCommandsEnabled(true);
 
-        for (Module module : this.list) {
+        for (Module module : this.list57) {
             if (!module.isEnabled()) {
                 module.setEnabled(true, false);
             }
         }
 
-        this.list.clear();
-        this.priv_tmx();
+        this.list57.clear();
+        this.restoreWindow();
     }
 
     @Override
@@ -60,11 +60,11 @@ public class Panic extends Module {
         super.onEnable();
         panicActive = true;
         Client.get().commandManager().setCommandsEnabled(false);
-        this.list.clear();
+        this.list57.clear();
 
         for (Module module : Client.get().moduleManager().values()) {
             if (module != this && module.isEnabled()) {
-                this.list.add(module);
+                this.list57.add(module);
                 module.setEnabled(false, false);
             }
         }
@@ -74,6 +74,6 @@ public class Panic extends Module {
             mc.setScreen(null);
         }
 
-        this.priv_tmx();
+        this.restoreWindow();
     }
 }

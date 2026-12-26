@@ -11,8 +11,8 @@ import net.minecraft.client.util.InputUtil.Type;
 public class HudKeySetting extends HudSetting<Integer> {
     public static final int NONE = -1;
 
-    public HudKeySetting(String var1, int var2) {
-        super(var1, var2);
+    public HudKeySetting(String text, int defaultValue) {
+        super(text, defaultValue);
     }
 
     public boolean hasKeyAndValue() {
@@ -20,9 +20,9 @@ public class HudKeySetting extends HudSetting<Integer> {
     }
 
     @Override
-    public void fromJson(JsonElement var1) {
-        if (var1.isJsonPrimitive() && var1.getAsJsonPrimitive().isNumber()) {
-            this.setter(Integer.valueOf(var1.getAsInt()));
+    public void fromJson(JsonElement jsonElement) {
+        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
+            this.setter(Integer.valueOf(jsonElement.getAsInt()));
         }
     }
 

@@ -15,7 +15,7 @@ import zelesta.topka.features.cosmetic.CosmeticSlot;
 
 @Environment(EnvType.CLIENT)
 public final class MeleeSkin implements CosmeticItem {
-    public static final List<MeleeSkin> ALL = priv_vbs();
+    public static final List<MeleeSkin> ALL = loadSkins();
     public final String geometryKey;
     public final List<MeleeSkin.Variant> variants;
     public final List<String> holyBones;
@@ -29,14 +29,14 @@ public final class MeleeSkin implements CosmeticItem {
         return CosmeticSlot.MELEE;
     }
 
-    private MeleeSkin(String var1, String var2, String var3, List<MeleeSkin.Variant> var4, List<String> var5) {
-        this.key = var1;
-        this.geometryKey = var2;
-        this.displayName = var3;
-        this.variants = var4;
-        this.holyBones = var5;
-        this.texture = CosmeticResources.id("textures/cosmetic/melee/" + var1 + ".png");
-        this.icon = CosmeticResources.id("textures/cosmetic/melee/slot/" + var1 + ".png");
+    private MeleeSkin(String text, String geometryKey, String displayName, List<MeleeSkin.Variant> variants, List<String> holyBones) {
+        this.key = text;
+        this.geometryKey = geometryKey;
+        this.displayName = displayName;
+        this.variants = variants;
+        this.holyBones = holyBones;
+        this.texture = CosmeticResources.id("textures/cosmetic/melee/" + text + ".png");
+        this.icon = CosmeticResources.id("textures/cosmetic/melee/slot/" + text + ".png");
     }
 
     @Override
@@ -49,56 +49,56 @@ public final class MeleeSkin implements CosmeticItem {
         return this.displayName;
     }
 
-    private static List<MeleeSkin.Variant> priv_obs(JsonObject var0) {
-        JsonArray jsonarray = var0.getAsJsonArray("variants");
-        if (jsonarray != null && !jsonarray.isEmpty()) {
-            ArrayList arraylist = new ArrayList(jsonarray.size());
+    private static List<MeleeSkin.Variant> parseVariants(JsonObject json) {
+        JsonArray variants = json.getAsJsonArray("variants");
+        if (variants != null && !variants.isEmpty()) {
+            ArrayList list = new ArrayList(variants.size());
 
-            for (JsonElement jsonelement : jsonarray) {
-                JsonObject jsonobject = jsonelement.getAsJsonObject();
-                arraylist.add(
-                    new MeleeSkin.Variant(jsonobject.has("suffix") ? jsonobject.get("suffix").getAsString() : "", priv_gbs(jsonobject.getAsJsonArray("hidden")))
+            for (JsonElement variant : variants) {
+                JsonObject variant2 = variant.getAsJsonObject();
+                list.add(
+                    new MeleeSkin.Variant(variant2.has("suffix") ? variant2.get("suffix").getAsString() : "", toStringList(variant2.getAsJsonArray("hidden")))
                 );
             }
 
-            return List.copyOf(arraylist);
+            return List.copyOf(list);
         } else {
             return List.of(MeleeSkin.Variant.DEFAULT);
         }
     }
 
-    private static List<MeleeSkin> priv_vbs() {
-        JsonArray jsonarray = JsonParser.parseString(CosmeticResources.read("cosmetic/melee/index.json")).getAsJsonObject().getAsJsonArray("melee");
-        ArrayList arraylist = new ArrayList(jsonarray.size());
+    private static List<MeleeSkin> loadSkins() {
+        JsonArray melee = JsonParser.parseString(CosmeticResources.read("cosmetic/melee/index.json")).getAsJsonObject().getAsJsonArray("melee");
+        ArrayList list = new ArrayList(melee.size());
 
-        for (JsonElement jsonelement : jsonarray) {
-            JsonObject jsonobject = jsonelement.getAsJsonObject();
-            String s = jsonobject.get("key").getAsString();
-            arraylist.add(
+        for (JsonElement jsonElement : melee) {
+            JsonObject json = jsonElement.getAsJsonObject();
+            String s = json.get("key").getAsString();
+            list.add(
                 new MeleeSkin(
                     s,
-                    jsonobject.has("model") ? jsonobject.get("model").getAsString() : s,
-                    jsonobject.has("name") ? jsonobject.get("name").getAsString() : s,
-                    priv_obs(jsonobject),
-                    priv_gbs(jsonobject.getAsJsonArray("holyBones"))
+                    json.has("model") ? json.get("model").getAsString() : s,
+                    json.has("name") ? json.get("name").getAsString() : s,
+                    parseVariants(json),
+                    toStringList(json.getAsJsonArray("holyBones"))
                 )
             );
         }
 
-        return List.copyOf(arraylist);
+        return List.copyOf(list);
     }
 
-    private static List<String> priv_gbs(JsonArray var0) {
-        if (var0 == null) {
+    private static List<String> toStringList(JsonArray holyBones) {
+        if (holyBones == null) {
             return List.of();
         } else {
-            ArrayList arraylist = new ArrayList(var0.size());
+            ArrayList list = new ArrayList(holyBones.size());
 
-            for (JsonElement jsonelement : var0) {
-                arraylist.add(jsonelement.getAsString());
+            for (JsonElement holyBone : holyBones) {
+                list.add(holyBone.getAsString());
             }
 
-            return List.copyOf(arraylist);
+            return List.copyOf(list);
         }
     }
 

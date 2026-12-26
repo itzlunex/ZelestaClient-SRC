@@ -37,44 +37,44 @@ public class BowSpam extends Module {
     private final BooleanSetting spamCrossbows = new BooleanSetting(this, "Spam crossbows", true);
     private final NumberSetting crossbowDelay = new NumberSetting(this, "Crossbow delay", 10.0F, 0.0F, 20.0F, 1.0F).setVisible(this.spamCrossbows::getValue);
     private final BooleanSetting searchInventory = new BooleanSetting(this, "Search inventory", true).setVisible(this.spamCrossbows::getValue);
-    private boolean flag;
-    private boolean flag2;
-    private int intValue;
+    private boolean flag27;
+    private boolean isPressed;
+    private int intValue14;
 
     public static BowSpam get() {
         return Modules.get(BowSpam.class);
     }
 
-    private void priv_wdf(int var1, int var2) {
-        int i = mc.player.playerScreenHandler.syncId;
-        mc.interactionManager.clickSlot(i, var1 < 9 ? var1 + 36 : var1, 0, SlotActionType.PICKUP, mc.player);
-        mc.interactionManager.clickSlot(i, var2 + 36, 0, SlotActionType.PICKUP, mc.player);
+    private void swapSlots(int var1, int crossbowSlot) {
+        int syncId = mc.player.playerScreenHandler.syncId;
+        mc.interactionManager.clickSlot(syncId, var1 < 9 ? var1 + 36 : var1, 0, SlotActionType.PICKUP, mc.player);
+        mc.interactionManager.clickSlot(syncId, crossbowSlot + 36, 0, SlotActionType.PICKUP, mc.player);
         if (!mc.player.currentScreenHandler.getCursorStack().isEmpty()) {
-            mc.interactionManager.clickSlot(i, var1 < 9 ? var1 + 36 : var1, 0, SlotActionType.PICKUP, mc.player);
+            mc.interactionManager.clickSlot(syncId, var1 < 9 ? var1 + 36 : var1, 0, SlotActionType.PICKUP, mc.player);
         }
     }
 
-    private int priv_gdf() {
+    private int findBowSlot() {
         for (int i = 0; i < 9; i++) {
-            if (this.priv_fdf(mc.player.getInventory().getStack(i))) {
+            if (this.isChargedCrossbow(mc.player.getInventory().getStack(i))) {
                 return i;
             }
         }
 
-        if (this.priv_fdf(mc.player.getOffHandStack())) {
+        if (this.isChargedCrossbow(mc.player.getOffHandStack())) {
             return 40;
         } else if (!this.searchInventory.getValue()) {
             return -1;
         } else {
             for (int k = 9; k < 36; k++) {
-                if (this.priv_fdf(mc.player.getInventory().getStack(k))) {
-                    int j = this.priv_pdf();
-                    if (j == -1) {
+                if (this.isChargedCrossbow(mc.player.getInventory().getStack(k))) {
+                    int crossbowSlot = this.findCrossbowSlot();
+                    if (crossbowSlot == -1) {
                         return -1;
                     }
 
-                    this.priv_wdf(k, j);
-                    return j;
+                    this.swapSlots(k, crossbowSlot);
+                    return crossbowSlot;
                 }
             }
 
@@ -82,7 +82,7 @@ public class BowSpam extends Module {
         }
     }
 
-    private boolean priv_ldf() {
+    private boolean hasArrows() {
         for (int i = 0; i < 41; i++) {
             if (mc.player.getInventory().getStack(i).getItem() instanceof ArrowItem) {
                 return true;
@@ -92,14 +92,14 @@ public class BowSpam extends Module {
         return false;
     }
 
-    private boolean priv_fdf(ItemStack var1) {
-        return var1.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(var1);
+    private boolean isChargedCrossbow(ItemStack stack) {
+        return stack.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(stack);
     }
 
-    private int priv_pdf() {
+    private int findCrossbowSlot() {
         for (int i = 0; i < 9; i++) {
-            ItemStack itemstack = mc.player.getInventory().getStack(i);
-            if (itemstack.isEmpty() || itemstack.isOf(Items.CROSSBOW) || itemstack.getItem() instanceof ArrowItem) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (stack.isEmpty() || stack.isOf(Items.CROSSBOW) || stack.getItem() instanceof ArrowItem) {
                 return i;
             }
         }
@@ -108,49 +108,49 @@ public class BowSpam extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.interactionManager != null) {
             if (this.spamCrossbows.getValue()) {
-                int i = this.priv_gdf();
-                if (i != -1) {
-                    if ((float)this.intValue >= this.crossbowDelay.getValue()) {
-                        int l = mc.player.getInventory().getSelectedSlot();
-                        boolean flag1 = l != i;
+                int bowSlot = this.findBowSlot();
+                if (bowSlot != -1) {
+                    if ((float)this.intValue14 >= this.crossbowDelay.getValue()) {
+                        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+                        boolean flag1 = selectedSlot != bowSlot;
                         if (flag1) {
-                            mc.player.getInventory().setSelectedSlot(i);
+                            mc.player.getInventory().setSelectedSlot(bowSlot);
                             mc.interactionManager.syncSelectedSlot();
                         }
 
                         mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
                         if (flag1) {
-                            mc.player.getInventory().setSelectedSlot(l);
+                            mc.player.getInventory().setSelectedSlot(selectedSlot);
                             mc.interactionManager.syncSelectedSlot();
                         }
 
-                        this.intValue = 0;
+                        this.intValue14 = 0;
                     } else {
-                        this.intValue++;
+                        this.intValue14++;
                     }
 
                     return;
                 }
             }
 
-            if (mc.player.isCreative() || this.priv_ldf()) {
+            if (mc.player.isCreative() || this.hasArrows()) {
                 if (!this.whenHoldingRightClick.getValue() || mc.options.useKey.isPressed()) {
                     boolean flagx = mc.player.getMainHandStack().isOf(Items.BOW)
                         || mc.player.getOffHandStack().isOf(Items.BOW);
-                    if (!flagx && this.flag) {
+                    if (!flagx && this.flag27) {
                         mc.options.useKey.setPressed(false);
                     }
 
-                    this.flag = flagx;
+                    this.flag27 = flagx;
                     if (!flagx) {
                         return;
                     }
 
-                    int j = this.jitter.getValue().intValue();
-                    int k = this.charge.getValue().intValue() + ThreadLocalRandom.current().nextInt(-j, j + 1);
+                    int jitter = this.jitter.getValue().intValue();
+                    int k = this.charge.getValue().intValue() + ThreadLocalRandom.current().nextInt(-jitter, jitter + 1);
                     if (this.packetShoot.getValue()) {
                         if (mc.player.isUsingItem() && mc.player.getItemUseTime() >= k) {
                             mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.DOWN));
@@ -166,10 +166,10 @@ public class BowSpam extends Module {
                         mc.options.useKey.setPressed(true);
                     }
 
-                    this.flag2 = mc.options.useKey.isPressed();
-                } else if (this.flag2) {
+                    this.isPressed = mc.options.useKey.isPressed();
+                } else if (this.isPressed) {
                     mc.options.useKey.setPressed(false);
-                    this.flag2 = false;
+                    this.isPressed = false;
                 }
             }
         }
@@ -186,8 +186,8 @@ public class BowSpam extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        this.flag = false;
-        this.flag2 = false;
-        this.intValue = 0;
+        this.flag27 = false;
+        this.isPressed = false;
+        this.intValue14 = 0;
     }
 }

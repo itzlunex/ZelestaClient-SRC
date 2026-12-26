@@ -29,19 +29,19 @@ public final class PlaceFinder implements IMinecraft {
     private PlaceFinder() {
     }
 
-    public static BlockHitResult find(BlockPos var0, String var1, float var2, float var3, Predicate<BlockPos> var4) {
-        Vec3d vec3d = mc.player.getEyePos();
-        if (var1.equalsIgnoreCase("AirPlace")) {
-            return priv_xrg(var0, vec3d, var2);
+    public static BlockHitResult find(BlockPos pos, String text, float blockInteractionRange, float blockInteractionRange2, Predicate<BlockPos> predicate) {
+        Vec3d eyePos = mc.player.getEyePos();
+        if (text.equalsIgnoreCase("AirPlace")) {
+            return raycastBlock(pos, eyePos, blockInteractionRange);
         } else {
-            boolean flag = var1.equalsIgnoreCase("GRIM");
-            boolean flag1 = flag || var1.equalsIgnoreCase("Strict");
+            boolean flag = text.equalsIgnoreCase("GRIM");
+            boolean flag1 = flag || text.equalsIgnoreCase("Strict");
 
             for (Direction direction : DIRECTIONS) {
-                BlockPos blockpos = var0.offset(direction.getOpposite());
-                if (!mc.world.getBlockState(blockpos).isReplaceable() || var4.test(blockpos)) {
+                BlockPos pos2 = pos.offset(direction.getOpposite());
+                if (!mc.world.getBlockState(pos2).isReplaceable() || predicate.test(pos2)) {
                     if (flag1) {
-                        List list = priv_erg(blockpos, vec3d);
+                        List list = visibleFaces(pos2, eyePos);
                         if (list.isEmpty()) {
                             return null;
                         }
@@ -51,9 +51,9 @@ public final class PlaceFinder implements IMinecraft {
                         }
                     }
 
-                    Vec3d vec3d1 = priv_urg(direction, blockpos, vec3d, var2, var3, flag);
-                    if (vec3d1 != null) {
-                        return new BlockHitResult(vec3d1, direction, blockpos, false);
+                    Vec3d vec = facePoint(direction, pos2, eyePos, blockInteractionRange, blockInteractionRange2, flag);
+                    if (vec != null) {
+                        return new BlockHitResult(vec, direction, pos2, false);
                     }
                 }
             }
@@ -62,88 +62,88 @@ public final class PlaceFinder implements IMinecraft {
         }
     }
 
-    private static boolean priv_vrg(Vec3d var0, BlockPos var1, Vec3d var2, float var3, float var4) {
-        BlockHitResult blockhitresult = mc.world.raycast(new RaycastContext(var2, var0, ShapeType.COLLIDER, FluidHandling.NONE, mc.player));
-        double d0 = var2.squaredDistanceTo(var0);
-        return blockhitresult.getType() == Type.BLOCK && !blockhitresult.getBlockPos().equals(var1) && d0 > (double)(var4 * var4)
+    private static boolean canSeePoint(Vec3d vec, BlockPos pos, Vec3d eyePos, float blockInteractionRange, float blockInteractionRange2) {
+        BlockHitResult hit = mc.world.raycast(new RaycastContext(eyePos, vec, ShapeType.COLLIDER, FluidHandling.NONE, mc.player));
+        double squaredDistance = eyePos.squaredDistanceTo(vec);
+        return hit.getType() == Type.BLOCK && !hit.getBlockPos().equals(pos) && squaredDistance > (double)(blockInteractionRange2 * blockInteractionRange2)
             ? true
-            : d0 > (double)(var3 * var3);
+            : squaredDistance > (double)(blockInteractionRange * blockInteractionRange);
     }
 
-    private static BlockHitResult priv_xrg(BlockPos var0, Vec3d var1, float var2) {
-        BlockHitResult blockhitresult = VoxelShapes.fullCube().raycast(var1, var0.toCenterPos(), var0);
-        return blockhitresult != null && !(var1.squaredDistanceTo(blockhitresult.getPos()) > (double)(var2 * var2)) ? blockhitresult : null;
+    private static BlockHitResult raycastBlock(BlockPos pos, Vec3d eyePos, float blockInteractionRange) {
+        BlockHitResult hit = VoxelShapes.fullCube().raycast(eyePos, pos.toCenterPos(), pos);
+        return hit != null && !(eyePos.squaredDistanceTo(hit.getPos()) > (double)(blockInteractionRange * blockInteractionRange)) ? hit : null;
     }
 
-    private static Vec3d priv_urg(Direction var0, BlockPos var1, Vec3d var2, float var3, float var4, boolean var5) {
-        double d0 = switch (var0) {
+    private static Vec3d facePoint(Direction direction, BlockPos pos, Vec3d eyePos, float blockInteractionRange, float blockInteractionRange2, boolean var5) {
+        double d0 = switch (direction) {
             case DOWN, WEST, NORTH -> 0.0;
             default -> 1.0;
         };
-        ArrayList<Vec3d> arraylist = new ArrayList<>();
+        ArrayList<Vec3d> list = new ArrayList<>();
 
         for (double d1 = 0.15; d1 < 0.85; d1 += 0.1) {
             for (double d2 = 0.15; d2 < 0.85; d2 += 0.1) {
-                Vec3d vec3d = switch (var0.getAxis()) {
-                    case X -> new Vec3d((double)var1.getX() + d0, (double)var1.getY() + d1, (double)var1.getZ() + d2);
-                    case Y -> new Vec3d((double)var1.getX() + d1, (double)var1.getY() + d0, (double)var1.getZ() + d2);
-                    case Z -> new Vec3d((double)var1.getX() + d1, (double)var1.getY() + d2, (double)var1.getZ() + d0);
+                Vec3d vec = switch (direction.getAxis()) {
+                    case X -> new Vec3d((double)pos.getX() + d0, (double)pos.getY() + d1, (double)pos.getZ() + d2);
+                    case Y -> new Vec3d((double)pos.getX() + d1, (double)pos.getY() + d0, (double)pos.getZ() + d2);
+                    case Z -> new Vec3d((double)pos.getX() + d1, (double)pos.getY() + d2, (double)pos.getZ() + d0);
                     default -> throw new MatchException(null, null);
                 };
-                if (!priv_vrg(vec3d, var1, var2, var3, var4)) {
-                    arraylist.add(vec3d);
+                if (!canSeePoint(vec, pos, eyePos, blockInteractionRange, blockInteractionRange2)) {
+                    list.add(vec);
                 }
             }
         }
 
-        if (arraylist.isEmpty()) {
+        if (list.isEmpty()) {
             return null;
         } else if (var5) {
-            return arraylist.get(ThreadLocalRandom.current().nextInt(arraylist.size()));
+            return list.get(ThreadLocalRandom.current().nextInt(list.size()));
         } else {
-            Vec3d vec3d1 = arraylist.get(0);
+            Vec3d vec = list.get(0);
 
-            for (Vec3d vec3d2 : arraylist) {
-                if (var2.squaredDistanceTo(vec3d2) < var2.squaredDistanceTo(vec3d1)) {
-                    vec3d1 = vec3d2;
+            for (Vec3d vec2 : list) {
+                if (eyePos.squaredDistanceTo(vec2) < eyePos.squaredDistanceTo(vec)) {
+                    vec = vec2;
                 }
             }
 
-            return vec3d1;
+            return vec;
         }
     }
 
-    private static List<Direction> priv_erg(BlockPos var0, Vec3d var1) {
-        Vec3d vec3d = var0.toCenterPos();
-        ArrayList arraylist = new ArrayList();
-        if (var1.x - (vec3d.x + 0.5) > 0.0 && priv_irg(var0.east())) {
-            arraylist.add(Direction.EAST);
+    private static List<Direction> visibleFaces(BlockPos pos, Vec3d eyePos) {
+        Vec3d vec = pos.toCenterPos();
+        ArrayList list = new ArrayList();
+        if (eyePos.x - (vec.x + 0.5) > 0.0 && isReplaceable(pos.east())) {
+            list.add(Direction.EAST);
         }
 
-        if (var1.x - (vec3d.x - 0.5) < 0.0 && priv_irg(var0.west())) {
-            arraylist.add(Direction.WEST);
+        if (eyePos.x - (vec.x - 0.5) < 0.0 && isReplaceable(pos.west())) {
+            list.add(Direction.WEST);
         }
 
-        if (var1.z - (vec3d.z + 0.5) > 0.0 && priv_irg(var0.south())) {
-            arraylist.add(Direction.SOUTH);
+        if (eyePos.z - (vec.z + 0.5) > 0.0 && isReplaceable(pos.south())) {
+            list.add(Direction.SOUTH);
         }
 
-        if (var1.z - (vec3d.z - 0.5) < 0.0 && priv_irg(var0.north())) {
-            arraylist.add(Direction.NORTH);
+        if (eyePos.z - (vec.z - 0.5) < 0.0 && isReplaceable(pos.north())) {
+            list.add(Direction.NORTH);
         }
 
-        if (var1.y - (vec3d.y + 0.5) > 0.0 && priv_irg(var0.up())) {
-            arraylist.add(Direction.UP);
+        if (eyePos.y - (vec.y + 0.5) > 0.0 && isReplaceable(pos.up())) {
+            list.add(Direction.UP);
         }
 
-        if (var1.y - (vec3d.y - 0.5) < 0.0 && priv_irg(var0.down())) {
-            arraylist.add(Direction.DOWN);
+        if (eyePos.y - (vec.y - 0.5) < 0.0 && isReplaceable(pos.down())) {
+            list.add(Direction.DOWN);
         }
 
-        return arraylist;
+        return list;
     }
 
-    private static boolean priv_irg(BlockPos var0) {
-        return mc.world.getBlockState(var0).isReplaceable();
+    private static boolean isReplaceable(BlockPos pos) {
+        return mc.world.getBlockState(pos).isReplaceable();
     }
 }

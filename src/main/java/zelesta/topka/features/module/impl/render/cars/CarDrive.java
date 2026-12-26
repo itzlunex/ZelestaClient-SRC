@@ -5,12 +5,12 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class CarDrive {
-    private float floatValue;
-    private float floatValue2;
-    private float floatValue3;
-    private float floatValue4;
+    private float yaw;
+    private float yaw2;
+    private float yaw3;
+    private float speed2;
     private float speed;
-    private float floatValue5;
+    private float speed3;
     private float signedDistance;
     private float floatValue6;
     private final float[] floatValues = new float[4];
@@ -18,28 +18,28 @@ public final class CarDrive {
     private float floatValue7;
     private float floatValue8;
 
-    public float steering(float var1) {
-        return priv_jkx(this.floatValue4, this.floatValue3, var1);
+    public float steering(float partialTick) {
+        return lerpClamped(this.speed2, this.yaw3, partialTick);
     }
 
-    private static float priv_ckx(float var0) {
+    private static float wrapAngle(float var0) {
         float f = (float) (Math.PI * 2);
         return var0 % f;
     }
 
-    public float crank(float var1) {
-        return priv_hkx(this.floatValue8, this.floatValue7, var1);
+    public float crank(float partialTick) {
+        return lerpAngle(this.floatValue8, this.floatValue7, partialTick);
     }
 
-    public float spin(int var1, float var2) {
-        return priv_hkx(this.floatValues2[var1], this.floatValues[var1], var2);
+    public float spin(int var1, float partialTick) {
+        return lerpAngle(this.floatValues2[var1], this.floatValues[var1], partialTick);
     }
 
-    public float speedKmh(float var1) {
-        return priv_jkx(this.floatValue5, this.speed, var1) * 3.6F;
+    public float speedKmh(float partialTick) {
+        return lerpClamped(this.speed3, this.speed, partialTick) * 3.6F;
     }
 
-    private static float priv_hkx(float var0, float var1, float var2) {
+    private static float lerpAngle(float var0, float var1, float partialTick) {
         float f = (float) (Math.PI * 2);
         float f1 = (var1 - var0) % f;
         if ((double)f1 > Math.PI) {
@@ -50,24 +50,24 @@ public final class CarDrive {
             f1 += f;
         }
 
-        return var0 + f1 * Math.clamp(var2, 0.0F, 1.0F);
+        return var0 + f1 * Math.clamp(partialTick, 0.0F, 1.0F);
     }
 
-    private static float priv_bkx(NamesHelper.Spec var0) {
-        return var0.bike() ? var0.wheelbase() * 1.25F : var0.wheelbase();
+    private static float effectiveWheelbase(NamesHelper.Spec spec) {
+        return spec.bike() ? spec.wheelbase() * 1.25F : spec.wheelbase();
     }
 
-    private static float priv_tkx(NamesHelper.Spec var0) {
-        return (float)Math.toRadians((double)var0.turnAngle());
+    private static float maxTurnAngle(NamesHelper.Spec spec) {
+        return (float)Math.toRadians((double)spec.turnAngle());
     }
 
-    private static float priv_jkx(float var0, float var1, float var2) {
-        return var0 + (var1 - var0) * Math.clamp(var2, 0.0F, 1.0F);
+    private static float lerpClamped(float yaw, float speed, float lastTickProgress) {
+        return yaw + (speed - yaw) * Math.clamp(lastTickProgress, 0.0F, 1.0F);
     }
 
-    public void reset(float var1) {
-        this.floatValue = this.floatValue2 = Float.isFinite(var1) ? var1 : 0.0F;
-        this.floatValue3 = this.floatValue4 = this.speed = this.floatValue5 = this.signedDistance = this.floatValue6 = 0.0F;
+    public void reset(float yaw) {
+        this.yaw = this.yaw2 = Float.isFinite(yaw) ? yaw : 0.0F;
+        this.yaw3 = this.speed2 = this.speed = this.speed3 = this.signedDistance = this.floatValue6 = 0.0F;
 
         for (int i = 0; i < 4; i++) {
             this.floatValues[i] = this.floatValues2[i] = 0.0F;
@@ -76,66 +76,66 @@ public final class CarDrive {
         this.floatValue7 = this.floatValue8 = 0.0F;
     }
 
-    public CarDrive.Input input(float var1, float var2) {
-        if (Float.isFinite(var1) && Float.isFinite(var2)) {
-            double d0 = Math.toRadians((double)CarRiders.wrap(this.floatValue - (float)Math.toDegrees((double)this.floatValue6) - var2));
-            return new CarDrive.Input((float)(-Math.sin(d0) * (double)var1), (float)(Math.cos(d0) * (double)var1));
+    public CarDrive.Input input(float y, float yaw) {
+        if (Float.isFinite(y) && Float.isFinite(yaw)) {
+            double d0 = Math.toRadians((double)CarRiders.wrap(this.yaw - (float)Math.toDegrees((double)this.floatValue6) - yaw));
+            return new CarDrive.Input((float)(-Math.sin(d0) * (double)y), (float)(Math.cos(d0) * (double)y));
         } else {
             return new CarDrive.Input(0.0F, 0.0F);
         }
     }
 
-    public void tick(float var1, double var2, double var4, float var6, boolean var7, boolean var8, NamesHelper.Spec var9) {
+    public void tick(float var1, double x, double z, float var6, boolean var7, boolean var8, NamesHelper.Spec spec) {
         if (Float.isFinite(var1) && !(var1 <= 0.0F)) {
             float f = Math.min(var1, 0.1F);
-            this.floatValue2 = this.floatValue;
-            this.floatValue4 = this.floatValue3;
-            this.floatValue5 = this.speed;
+            this.yaw2 = this.yaw;
+            this.speed2 = this.yaw3;
+            this.speed3 = this.speed;
             this.floatValue8 = this.floatValue7;
             System.arraycopy(this.floatValues, 0, this.floatValues2, 0, 4);
-            double d0 = Math.hypot(var2, var4);
-            if (Double.isFinite(d0) && !(d0 > 8.0)) {
-                this.speed = Math.min(40.0F, (float)d0 / f);
-                double d1 = Math.toRadians((double)this.floatValue);
-                this.signedDistance = Math.clamp((float)(-Math.sin(d1) * var2 + Math.cos(d1) * var4), -40.0F * f, 40.0F * f);
-                float f1 = var8 && Float.isFinite(var6) ? Math.clamp(var6, -1.0F, 1.0F) : 0.0F;
-                float f2 = CarController.scale(var9);
+            double length = Math.hypot(x, z);
+            if (Double.isFinite(length) && !(length > 8.0)) {
+                this.speed = Math.min(40.0F, (float)length / f);
+                double yaw = Math.toRadians((double)this.yaw);
+                this.signedDistance = Math.clamp((float)(-Math.sin(yaw) * x + Math.cos(yaw) * z), -40.0F * f, 40.0F * f);
+                float clamped = var8 && Float.isFinite(var6) ? Math.clamp(var6, -1.0F, 1.0F) : 0.0F;
+                float f2 = CarController.scale(spec);
                 float f3 = 11.0F;
-                if (var9.car()) {
+                if (spec.car()) {
                     float f4 = this.speed / (5.6F * f2);
-                    f1 /= 1.0F + 0.38F * f4 * f4;
-                    f3 = f1 == 0.0F ? 10.0F : (var9.x5() ? 5.5F : 7.0F);
+                    clamped /= 1.0F + 0.38F * f4 * f4;
+                    f3 = clamped == 0.0F ? 10.0F : (spec.x5() ? 5.5F : 7.0F);
                 }
 
-                this.floatValue3 = this.floatValue3 + (f1 - this.floatValue3) * (1.0F - (float)Math.exp((double)(-f * f3)));
-                if (Math.abs(this.floatValue3) < 1.0E-4F) {
-                    this.floatValue3 = 0.0F;
+                this.yaw3 = this.yaw3 + (clamped - this.yaw3) * (1.0F - (float)Math.exp((double)(-f * f3)));
+                if (Math.abs(this.yaw3) < 1.0E-4F) {
+                    this.yaw3 = 0.0F;
                 }
 
-                float f7 = this.floatValue3 * priv_tkx(var9);
+                float f7 = this.yaw3 * maxTurnAngle(spec);
                 this.floatValue6 = (float)Math.atan(0.5 * Math.tan((double)f7));
                 if (var7 && var8 && Math.abs(this.signedDistance) > 0.001F) {
-                    float f5 = Math.max(1.1F, f2 * priv_bkx(var9));
-                    this.floatValue = this.floatValue
+                    float f5 = Math.max(1.1F, f2 * effectiveWheelbase(spec));
+                    this.yaw = this.yaw
                         - (float)Math.toDegrees((double)this.signedDistance * Math.cos((double)this.floatValue6) / (double)f5 * Math.tan((double)f7));
                 }
 
-                float f8 = var9.car() ? (float)Math.tan((double)f7) / var9.wheelbase() : 0.0F;
+                float f8 = spec.car() ? (float)Math.tan((double)f7) / spec.wheelbase() : 0.0F;
 
                 for (int i = 0; i < 4; i++) {
-                    NamesHelper.Wheel nameshelper$wheel = var9.wheels()[i];
-                    if (nameshelper$wheel != null) {
-                        float f6 = 1.0F - nameshelper$wheel.center().x * f8;
+                    NamesHelper.Wheel wheel = spec.wheels()[i];
+                    if (wheel != null) {
+                        float length2 = 1.0F - wheel.center().x * f8;
                         if (i < 2 && f8 != 0.0F) {
-                            f6 = (float)Math.hypot((double)f6, (double)(f8 * var9.wheelbase()));
+                            length2 = (float)Math.hypot((double)length2, (double)(f8 * spec.wheelbase()));
                         }
 
-                        this.floatValues[i] = priv_ckx(this.floatValues[i] + this.signedDistance * f6 / (f2 * nameshelper$wheel.radius()));
+                        this.floatValues[i] = wrapAngle(this.floatValues[i] + this.signedDistance * length2 / (f2 * wheel.radius()));
                     }
                 }
 
-                if (var9.crank() != null) {
-                    this.floatValue7 = priv_ckx(this.floatValue7 + this.signedDistance / var9.wheels()[2].radius() * var9.crank().ratio());
+                if (spec.crank() != null) {
+                    this.floatValue7 = wrapAngle(this.floatValue7 + this.signedDistance / spec.wheels()[2].radius() * spec.crank().ratio());
                 }
             } else {
                 this.speed = this.signedDistance = 0.0F;
@@ -143,25 +143,25 @@ public final class CarDrive {
         }
     }
 
-    public void heading(float var1) {
-        this.floatValue = this.floatValue2 = Float.isFinite(var1) ? var1 : 0.0F;
-        this.floatValue3 = this.floatValue4 = 0.0F;
+    public void heading(float yaw) {
+        this.yaw = this.yaw2 = Float.isFinite(yaw) ? yaw : 0.0F;
+        this.yaw3 = this.speed2 = 0.0F;
     }
 
     public float speed() {
         return this.speed;
     }
 
-    public float angleRadians(NamesHelper.Spec var1, float var2) {
-        return this.steering(var2) * (float)Math.toRadians(var1.car() ? (double)var1.turnAngle() : (double)var1.steerVisual());
+    public float angleRadians(NamesHelper.Spec spec, float lastTickProgress) {
+        return this.steering(lastTickProgress) * (float)Math.toRadians(spec.car() ? (double)spec.turnAngle() : (double)spec.steerVisual());
     }
 
     public float signedDistance() {
         return this.signedDistance;
     }
 
-    public float yaw(float var1) {
-        return priv_jkx(this.floatValue2, this.floatValue, var1);
+    public float yaw(float partialTick) {
+        return lerpClamped(this.yaw2, this.yaw, partialTick);
     }
 
     @Environment(EnvType.CLIENT)

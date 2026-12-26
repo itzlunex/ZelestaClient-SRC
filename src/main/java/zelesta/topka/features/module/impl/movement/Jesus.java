@@ -29,23 +29,23 @@ public class Jesus extends Module {
     public final ModeSetting mode = new ModeSetting(this, "Mode", "Matrix", "MetaHVH", "FunTime", "Solid", "Grim Old");
     public final NumberSetting funtimeSpeed = new NumberSetting(this, "FT speed", 0.08F, 0.01F, 0.2F, 0.01F).setVisible(() -> this.mode.is("FunTime"));
     public final NumberSetting grimOldSpeed = new NumberSetting(this, "GO speed", 1.0F, 0.5F, 1.5F, 0.05F).setVisible(() -> this.mode.is("Grim Old"));
-    private int intValue;
+    private int intValue51;
 
     public static Jesus get() {
         return Modules.get(Jesus.class);
     }
 
-    private void priv_gfk() {
+    private void tickFunTime() {
         if (!MovementUtil.isMoving()) {
             mc.player.setVelocity(Vec3d.ZERO);
         } else {
-            this.intValue = (this.intValue + 1) % 3;
-            double d0 = (double)this.funtimeSpeed.getValue().floatValue();
-            double d1 = Math.toRadians((double)mc.player.getYaw());
-            double d2 = -Math.sin(d1) * d0;
-            double d3 = Math.cos(d1) * d0;
+            this.intValue51 = (this.intValue51 + 1) % 3;
+            double funtimeSpeed = (double)this.funtimeSpeed.getValue().floatValue();
+            double yaw = Math.toRadians((double)mc.player.getYaw());
+            double d2 = -Math.sin(yaw) * funtimeSpeed;
+            double d3 = Math.cos(yaw) * funtimeSpeed;
 
-            double d4 = switch (this.intValue) {
+            double d4 = switch (this.intValue51) {
                 case 0 -> 0.05;
                 case 2 -> -0.05;
                 default -> 0.0;
@@ -54,28 +54,28 @@ public class Jesus extends Module {
         }
     }
 
-    private int priv_pfk(RegistryEntry<StatusEffect> var1) {
-        StatusEffectInstance statuseffectinstance = mc.player.getStatusEffect(var1);
-        return statuseffectinstance == null ? 0 : statuseffectinstance.getAmplifier() + 1;
+    private int effectLevel(RegistryEntry<StatusEffect> speed) {
+        StatusEffectInstance statusEffect = mc.player.getStatusEffect(speed);
+        return statusEffect == null ? 0 : statusEffect.getAmplifier() + 1;
     }
 
-    private void priv_vfk() {
-        float f = this.priv_ofk(0.47F);
+    private void tickMetaHvh() {
+        float speed = this.liquidSpeed(0.47F);
         if (MovementUtil.isMoving()) {
-            MovementUtil.setSpeed((double)f);
+            MovementUtil.setSpeed((double)speed);
         } else {
-            Vec3d vec3d = mc.player.getVelocity();
-            mc.player.setVelocity(0.0, vec3d.y, 0.0);
+            Vec3d velocity = mc.player.getVelocity();
+            mc.player.setVelocity(0.0, velocity.y, 0.0);
         }
 
-        float f1 = mc.options.jumpKey.isPressed() ? 0.025F : 0.005F;
-        this.priv_ffk(f1);
+        float verticalVelocity = mc.options.jumpKey.isPressed() ? 0.025F : 0.005F;
+        this.setVerticalVelocity(verticalVelocity);
     }
 
-    private float priv_ofk(float var1) {
-        int i = this.priv_pfk(StatusEffects.SPEED);
+    private float liquidSpeed(float var1) {
+        int i = this.effectLevel(StatusEffects.SPEED);
         float f;
-        if (this.priv_wfk() && i >= 2) {
+        if (this.isHoldingMelonSlice() && i >= 2) {
             f = 0.49254498F;
         } else if (i >= 2) {
             f = var1 * 1.15F;
@@ -92,50 +92,50 @@ public class Jesus extends Module {
         return f;
     }
 
-    private void priv_ffk(float var1) {
-        Vec3d vec3d = mc.player.getVelocity();
-        mc.player.setVelocity(vec3d.x, (double)var1, vec3d.z);
+    private void setVerticalVelocity(float verticalVelocity) {
+        Vec3d velocity = mc.player.getVelocity();
+        mc.player.setVelocity(velocity.x, (double)verticalVelocity, velocity.z);
     }
 
-    private boolean priv_wfk() {
+    private boolean isHoldingMelonSlice() {
         String s = mc.player.getOffHandStack().getName().getString();
         return s.contains("Ломтик Дыни") || s.contains("Melon Slice");
     }
 
-    private void priv_efk() {
-        Vec3d vec3d = mc.player.getVelocity();
-        float f = this.grimOldSpeed.getValue();
-        mc.player.setVelocity(vec3d.x * (double)f, 0.01, vec3d.z * (double)f);
-        vec3d = mc.player.getVelocity();
-        mc.player.setVelocity(vec3d.x * (double)f, 0.0, vec3d.z * (double)f);
-        vec3d = mc.player.getVelocity();
-        mc.player.setVelocity(vec3d.x * (double)f, -0.1, vec3d.z * (double)f);
-        vec3d = mc.player.getVelocity();
-        mc.player.setVelocity(vec3d.x * (double)f, 0.035, vec3d.z * (double)f);
+    private void tickGrimOld() {
+        Vec3d velocity = mc.player.getVelocity();
+        float grimOldSpeed = this.grimOldSpeed.getValue();
+        mc.player.setVelocity(velocity.x * (double)grimOldSpeed, 0.01, velocity.z * (double)grimOldSpeed);
+        velocity = mc.player.getVelocity();
+        mc.player.setVelocity(velocity.x * (double)grimOldSpeed, 0.0, velocity.z * (double)grimOldSpeed);
+        velocity = mc.player.getVelocity();
+        mc.player.setVelocity(velocity.x * (double)grimOldSpeed, -0.1, velocity.z * (double)grimOldSpeed);
+        velocity = mc.player.getVelocity();
+        mc.player.setVelocity(velocity.x * (double)grimOldSpeed, 0.035, velocity.z * (double)grimOldSpeed);
         mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_FALL_FLYING));
         mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.STOP_SPRINTING));
     }
 
-    private void priv_ufk() {
-        float f = this.priv_ofk(0.44F);
+    private void tickMatrix() {
+        float speed = this.liquidSpeed(0.44F);
         if (MovementUtil.isMoving()) {
-            MovementUtil.setSpeed((double)f);
+            MovementUtil.setSpeed((double)speed);
         } else {
-            Vec3d vec3d = mc.player.getVelocity();
-            mc.player.setVelocity(0.0, vec3d.y, 0.0);
+            Vec3d velocity = mc.player.getVelocity();
+            mc.player.setVelocity(0.0, velocity.y, 0.0);
         }
 
-        float f1 = mc.options.jumpKey.isPressed() ? 0.019F : 0.003F;
-        this.priv_ffk(f1);
+        float verticalVelocity = mc.options.jumpKey.isPressed() ? 0.019F : 0.003F;
+        this.setVerticalVelocity(verticalVelocity);
     }
 
-    private void priv_ifk() {
+    private void tickSolid() {
         if (!mc.player.isInLava() && !mc.options.sneakKey.isPressed()) {
-            Vec3d vec3d = mc.player.getVelocity();
+            Vec3d velocity = mc.player.getVelocity();
             if (mc.options.jumpKey.isPressed()) {
-                mc.player.setVelocity(vec3d.x, 0.28, vec3d.z);
+                mc.player.setVelocity(velocity.x, 0.28, velocity.z);
             } else if (mc.player.isTouchingWater()) {
-                mc.player.setVelocity(vec3d.x, vec3d.y > 0.0 ? vec3d.y : 0.0, vec3d.z);
+                mc.player.setVelocity(velocity.x, velocity.y > 0.0 ? velocity.y : 0.0, velocity.z);
                 mc.player.setOnGround(true);
                 mc.player.fallDistance = 0.0;
             }
@@ -143,27 +143,27 @@ public class Jesus extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
             boolean flag = mc.player.isTouchingWater() || mc.player.isInLava();
             if (!flag) {
-                this.intValue = 0;
+                this.intValue51 = 0;
             } else if (this.mode.is("Solid")) {
-                this.priv_ifk();
+                this.tickSolid();
             } else {
-                String s = this.mode.getValue();
-                switch (s) {
+                String mode = this.mode.getValue();
+                switch (mode) {
                     case "Matrix":
-                        this.priv_ufk();
+                        this.tickMatrix();
                         break;
                     case "MetaHVH":
-                        this.priv_vfk();
+                        this.tickMetaHvh();
                         break;
                     case "FunTime":
-                        this.priv_gfk();
+                        this.tickFunTime();
                         break;
                     case "Grim Old":
-                        this.priv_efk();
+                        this.tickGrimOld();
                 }
             }
         }
@@ -172,6 +172,6 @@ public class Jesus extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.intValue = 0;
+        this.intValue51 = 0;
     }
 }

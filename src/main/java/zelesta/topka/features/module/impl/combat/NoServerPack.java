@@ -27,39 +27,39 @@ public class NoServerPack extends Module {
     public final BooleanSetting onlyRequired = new BooleanSetting(this, "Only required packs", false);
     public final BooleanSetting spoofStatus = new BooleanSetting(this, "Spoof load status", true);
     public final BooleanSetting delayedConfirm = new BooleanSetting(this, "Delayed confirm", false);
-    private UUID uuid;
-    private int intValue;
-    private int intValue2;
+    private UUID uuid2;
+    private int intValue24;
+    private int intValue25;
 
     public static NoServerPack get() {
         return Modules.get(NoServerPack.class);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        if (mc.player != null && mc.player.networkHandler != null && this.uuid != null) {
-            if (this.intValue <= 0) {
-                if (this.intValue2 > 0) {
-                    this.intValue2--;
-                    if (this.intValue2 == 0) {
-                        mc.player.networkHandler.sendPacket(new ResourcePackStatusC2SPacket(this.uuid, Status.DOWNLOADED));
-                        mc.player.networkHandler.sendPacket(new ResourcePackStatusC2SPacket(this.uuid, Status.SUCCESSFULLY_LOADED));
-                        this.uuid = null;
+    public void onTick(TickEvent tickEvent) {
+        if (mc.player != null && mc.player.networkHandler != null && this.uuid2 != null) {
+            if (this.intValue24 <= 0) {
+                if (this.intValue25 > 0) {
+                    this.intValue25--;
+                    if (this.intValue25 == 0) {
+                        mc.player.networkHandler.sendPacket(new ResourcePackStatusC2SPacket(this.uuid2, Status.DOWNLOADED));
+                        mc.player.networkHandler.sendPacket(new ResourcePackStatusC2SPacket(this.uuid2, Status.SUCCESSFULLY_LOADED));
+                        this.uuid2 = null;
                     }
                 }
             } else {
-                this.intValue--;
-                if (this.intValue == 0) {
-                    mc.player.networkHandler.sendPacket(new ResourcePackStatusC2SPacket(this.uuid, Status.ACCEPTED));
+                this.intValue24--;
+                if (this.intValue24 == 0) {
+                    mc.player.networkHandler.sendPacket(new ResourcePackStatusC2SPacket(this.uuid2, Status.ACCEPTED));
                 }
             }
         }
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend() && mc.player != null && mc.player.networkHandler != null) {
-            Packet packet = var1.getPacket();
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend() && mc.player != null && mc.player.networkHandler != null) {
+            Packet packet = packetEvent.getPacket();
             if (packet instanceof ResourcePackSendS2CPacket && (!this.onlyRequired.getValue() || ((ResourcePackSendS2CPacket)packet).required())) {
                 if (this.spoofStatus.getValue()) {
                     if (!this.delayedConfirm.getValue()) {
@@ -67,13 +67,13 @@ public class NoServerPack extends Module {
                         mc.player.networkHandler.sendPacket(new ResourcePackStatusC2SPacket(((ResourcePackSendS2CPacket)packet).id(), Status.DOWNLOADED));
                         mc.player.networkHandler.sendPacket(new ResourcePackStatusC2SPacket(((ResourcePackSendS2CPacket)packet).id(), Status.SUCCESSFULLY_LOADED));
                     } else {
-                        this.uuid = ((ResourcePackSendS2CPacket)packet).id();
-                        this.intValue = ThreadLocalRandom.current().nextInt(16) + 15;
-                        this.intValue2 = ThreadLocalRandom.current().nextInt(21) + 40;
+                        this.uuid2 = ((ResourcePackSendS2CPacket)packet).id();
+                        this.intValue24 = ThreadLocalRandom.current().nextInt(16) + 15;
+                        this.intValue25 = ThreadLocalRandom.current().nextInt(21) + 40;
                     }
                 }
 
-                var1.cancel();
+                packetEvent.cancel();
             }
         }
     }
@@ -81,6 +81,6 @@ public class NoServerPack extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.uuid = null;
+        this.uuid2 = null;
     }
 }

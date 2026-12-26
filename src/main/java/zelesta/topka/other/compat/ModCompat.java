@@ -8,10 +8,10 @@ import zelesta.hud.ZelestaHud;
 
 @Environment(EnvType.CLIENT)
 public final class ModCompat {
-    private static final boolean SODIUM = priv_fa("sodium");
-    private static final boolean IRIS = priv_fa("iris");
-    private static final boolean IMMEDIATELY_FAST = priv_fa("immediatelyfast");
-    private static final boolean MOD_MENU = priv_fa("modmenu");
+    private static final boolean SODIUM = isLoaded("sodium");
+    private static final boolean IRIS = isLoaded("iris");
+    private static final boolean IMMEDIATELY_FAST = isLoaded("immediatelyfast");
+    private static final boolean MOD_MENU = isLoaded("modmenu");
     private static Method method;
     private static Method method2;
     private static boolean flag;
@@ -37,9 +37,9 @@ public final class ModCompat {
                 }
 
                 return (Boolean)method2.invoke(method.invoke(null));
-            } catch (ReflectiveOperationException | RuntimeException var1) {
+            } catch (ReflectiveOperationException | RuntimeException exception) {
                 flag = true;
-                ZelestaHud.LOGGER.warn("[zelesta] cannot ask Iris about shader packs", var1);
+                ZelestaHud.LOGGER.warn("[zelesta] cannot ask Iris about shader packs", exception);
                 return false;
             }
         } else {
@@ -51,8 +51,8 @@ public final class ModCompat {
         return MOD_MENU;
     }
 
-    private static boolean priv_fa(String var0) {
-        return FabricLoader.getInstance().isModLoaded(var0);
+    private static boolean isLoaded(String text) {
+        return FabricLoader.getInstance().isModLoaded(text);
     }
 
     public static boolean sodium() {

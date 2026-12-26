@@ -9,28 +9,28 @@ import net.fabricmc.api.Environment;
 public class HudTextSetting extends HudSetting<String> {
     private final int maxLength;
 
-    public HudTextSetting(String var1, String var2, int var3) {
-        super(var1, var2);
-        this.maxLength = var3;
+    public HudTextSetting(String text, String defaultValue, int maxLength) {
+        super(text, defaultValue);
+        this.maxLength = maxLength;
     }
 
     public int maxLength() {
         return this.maxLength;
     }
 
-    public String sanitize(String var1) {
-        if (var1 == null) {
+    public String sanitize(String text) {
+        if (text == null) {
             return "";
         } else {
-            String s = var1.replace('\n', ' ').replace('\r', ' ');
+            String s = text.replace('\n', ' ').replace('\r', ' ');
             return s.length() > this.maxLength ? s.substring(0, this.maxLength) : s;
         }
     }
 
     @Override
-    public void fromJson(JsonElement var1) {
-        if (var1.isJsonPrimitive() && var1.getAsJsonPrimitive().isString()) {
-            this.setter(var1.getAsString());
+    public void fromJson(JsonElement jsonElement) {
+        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isString()) {
+            this.setter(jsonElement.getAsString());
         }
     }
 

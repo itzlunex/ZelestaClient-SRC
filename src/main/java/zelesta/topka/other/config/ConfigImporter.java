@@ -30,7 +30,7 @@ public final class ConfigImporter {
             Files.createDirectories(ConfigPaths.MODULES);
             Files.createDirectories(ConfigPaths.NEURO);
             if (!Files.exists(PATH_3)) {
-                priv_cnz();
+                importLegacyConfigs();
                 Files.writeString(PATH_3, Long.toString(System.currentTimeMillis()));
             }
 
@@ -39,69 +39,69 @@ public final class ConfigImporter {
                 Files.writeString(PATH_4, Long.toString(System.currentTimeMillis()));
             }
 
-            priv_hnz();
-        } catch (IOException var3) {
-            PrintStream printstream = System.err;
-            String s = String.valueOf(var3);
-            printstream.println("[zelesta] Config folder setup failed: " + s);
+            copyNeuroBrain();
+        } catch (IOException ioException) {
+            PrintStream err = System.err;
+            String s = String.valueOf(ioException);
+            err.println("[zelesta] Config folder setup failed: " + s);
         }
     }
 
-    private static void priv_hnz() throws IOException {
+    private static void copyNeuroBrain() throws IOException {
         Path path = ConfigPaths.NEURO.resolve("brain.bin");
         if (!Files.exists(path)) {
-            try (InputStream inputstream = ConfigImporter.class.getResourceAsStream("/assets/zelesta/defaults/neuro/brain.bin")) {
-                if (inputstream != null) {
+            try (InputStream resourceAsStream = ConfigImporter.class.getResourceAsStream("/assets/zelesta/defaults/neuro/brain.bin")) {
+                if (resourceAsStream != null) {
                     Files.createDirectories(path.getParent());
-                    Files.copy(inputstream, path);
+                    Files.copy(resourceAsStream, path);
                 }
             }
         }
     }
 
-    private static void priv_jnz(Path var0, Path var1) throws IOException {
-        try (Stream<Path> stream = Files.walk(var0)) {
-            for (Path path : stream.toList()) {
-                Path path1 = var1.resolve(var0.relativize(path).toString());
-                if (Files.isDirectory(path)) {
-                    Files.createDirectories(path1);
-                } else if (!Files.exists(path1)) {
-                    Files.copy(path, path1);
+    private static void copyMissingFiles(Path path, Path hud) throws IOException {
+        try (Stream<Path> stream = Files.walk(path)) {
+            for (Path path2 : stream.toList()) {
+                Path path3 = hud.resolve(path.relativize(path2).toString());
+                if (Files.isDirectory(path2)) {
+                    Files.createDirectories(path3);
+                } else if (!Files.exists(path3)) {
+                    Files.copy(path2, path3);
                 }
             }
         }
     }
 
-    private static void priv_cnz() throws IOException {
+    private static void importLegacyConfigs() throws IOException {
         if (Files.isDirectory(PATH)) {
             try (Stream<Path> stream = Files.list(PATH)) {
                 for (Path path : stream.toList()) {
-                    String s = path.getFileName().toString();
-                    priv_jnz(path, ConfigPaths.ROOT.resolve(s.equals("config") ? "modules" : s));
+                    String fileName = path.getFileName().toString();
+                    copyMissingFiles(path, ConfigPaths.ROOT.resolve(fileName.equals("config") ? "modules" : fileName));
                 }
             }
         }
 
         if (Files.isDirectory(PATH_2)) {
-            priv_jnz(PATH_2, ConfigPaths.HUD);
+            copyMissingFiles(PATH_2, ConfigPaths.HUD);
         }
     }
 
-    public static void archivePresets(Path var0, Path var1) throws IOException {
+    public static void archivePresets(Path configs, Path path) throws IOException {
         for (String s : LIST) {
-            Path path = var0.resolve(s + ".txt");
-            if (Files.exists(path)) {
-                Files.createDirectories(var1);
+            Path path2 = configs.resolve(s + ".txt");
+            if (Files.exists(path2)) {
+                Files.createDirectories(path);
                 int i = 0;
 
                 while (true) {
                     String s1 = i == 0 ? "" : "-" + i;
-                    Path path1 = var1.resolve(s + s1 + ".txt");
+                    Path path3 = path.resolve(s + s1 + ".txt");
 
                     try {
-                        Files.move(path, path1);
+                        Files.move(path2, path3);
                         break;
-                    } catch (FileAlreadyExistsException var9) {
+                    } catch (FileAlreadyExistsException fileAlreadyExistsException) {
                         i++;
                     }
                 }

@@ -15,8 +15,8 @@ public class CooldownTimer {
         this.startTime = System.currentTimeMillis();
     }
 
-    public boolean finished(double var1) {
-        return (double)System.currentTimeMillis() - var1 >= (double)this.startTime;
+    public boolean finished(double delay) {
+        return (double)System.currentTimeMillis() - delay >= (double)this.startTime;
     }
 
     public long getStartTime() {
@@ -27,8 +27,8 @@ public class CooldownTimer {
         return System.currentTimeMillis() - this.startTime;
     }
 
-    public boolean every(double var1) {
-        boolean flag = this.finished(var1);
+    public boolean every(double delay) {
+        boolean flag = this.finished(delay);
         if (flag) {
             this.reset();
         }
@@ -36,7 +36,7 @@ public class CooldownTimer {
         return flag;
     }
 
-    public void setMs(long var1) {
-        this.startTime = System.currentTimeMillis() - var1;
+    public void setMs(long ms) {
+        this.startTime = System.currentTimeMillis() - ms;
     }
 }

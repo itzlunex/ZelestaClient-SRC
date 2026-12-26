@@ -56,7 +56,7 @@ public abstract class MinecraftClientMixin4 {
         at = {@At("HEAD")},
         require = 1
     )
-    private void zelesta$postTick(CallbackInfo var1) {
+    private void zelesta$postTick(CallbackInfo ci) {
         new TickEvent().hook();
     }
 
@@ -66,9 +66,9 @@ public abstract class MinecraftClientMixin4 {
         cancellable = true,
         require = 1
     )
-    private void zelesta$windowTitle(CallbackInfoReturnable<String> var1) {
+    private void zelesta$windowTitle(CallbackInfoReturnable<String> cir) {
         if (!Panic.isPanicActive()) {
-            var1.setReturnValue("lunexsolutions.lol");
+            cir.setReturnValue("lunexsolutions.lol");
         }
     }
 
@@ -78,12 +78,12 @@ public abstract class MinecraftClientMixin4 {
         argsOnly = true,
         require = 1
     )
-    private Screen zelesta$ownSodiumScreen(Screen var1) {
-        return (Screen)(var1 != null
+    private Screen zelesta$ownSodiumScreen(Screen screen) {
+        return (Screen)(screen != null
                 && GlassWidgets.enabled()
-                && "net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen".equals(var1.getClass().getName())
+                && "net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen".equals(screen.getClass().getName())
             ? new StyledVideoOptionsScreen(this.currentScreen)
-            : var1);
+            : screen);
     }
 
     @Inject(
@@ -91,10 +91,10 @@ public abstract class MinecraftClientMixin4 {
         at = {@At("HEAD")},
         require = 1
     )
-    private void zelesta$longerRocket(CallbackInfo var1) {
-        SuperFirework superfirework = Modules.get(SuperFirework.class);
-        if (superfirework != null) {
-            superfirework.selectLongerRocket();
+    private void zelesta$longerRocket(CallbackInfo ci) {
+        SuperFirework superFirework = Modules.get(SuperFirework.class);
+        if (superFirework != null) {
+            superFirework.selectLongerRocket();
         }
     }
 
@@ -103,9 +103,9 @@ public abstract class MinecraftClientMixin4 {
         at = {@At("RETURN")},
         require = 1
     )
-    private void zelesta$skipUseDelay(CallbackInfo var1) {
-        NoDelay nodelay = NoDelay.get();
-        if (nodelay != null && this.player != null && nodelay.skipsUseDelay(this.player)) {
+    private void zelesta$skipUseDelay(CallbackInfo ci) {
+        NoDelay noDelay = NoDelay.get();
+        if (noDelay != null && this.player != null && noDelay.skipsUseDelay(this.player)) {
             this.itemUseCooldown = 0;
         }
     }
@@ -119,12 +119,12 @@ public abstract class MinecraftClientMixin4 {
         require = 1
     )
     private ActionResult zelesta$noInteract(
-        ClientPlayerInteractionManager var1, ClientPlayerEntity var2, Hand var3, BlockHitResult var4, Operation<ActionResult> var5
+        ClientPlayerInteractionManager clientPlayerInteractionManager, ClientPlayerEntity player, Hand hand, BlockHitResult hit, Operation<ActionResult> operation
     ) {
-        NoInteract nointeract = NoInteract.get();
-        return nointeract != null && nointeract.isEnabled()
-            ? nointeract.interact(var2, var3, var4, () -> var5.call(var1, var2, var3, var4))
-            : var5.call(var1, var2, var3, var4);
+        NoInteract noInteract = NoInteract.get();
+        return noInteract != null && noInteract.isEnabled()
+            ? noInteract.interact(player, hand, hit, () -> operation.call(clientPlayerInteractionManager, player, hand, hit))
+            : operation.call(clientPlayerInteractionManager, player, hand, hit);
     }
 
     @ModifyExpressionValue(
@@ -160,7 +160,7 @@ public abstract class MinecraftClientMixin4 {
         )},
         require = 1
     )
-    private void zelesta$attackWhileUsing(CallbackInfo var1) {
+    private void zelesta$attackWhileUsing(CallbackInfo ci) {
         if (this.player.isUsingItem() && MultiTask.keepsAttackInput()) {
             while (this.options.attackKey.wasPressed()) {
                 this.doAttack();

@@ -12,9 +12,9 @@ public final class BlockChangeEvent extends Event {
     public final BlockState before;
     public final BlockState after;
 
-    public BlockChangeEvent(BlockPos var1, BlockState var2, BlockState var3) {
-        this.pos = var1;
-        this.before = var2;
-        this.after = var3;
+    public BlockChangeEvent(BlockPos pos, BlockState before, BlockState after) {
+        this.pos = pos;
+        this.before = before;
+        this.after = after;
     }
 }

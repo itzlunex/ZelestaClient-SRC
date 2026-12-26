@@ -58,18 +58,18 @@ public class Removals extends Module {
         new BooleanSetting("Trident throw sound", false)
     );
 
-    public static boolean hides(String var0) {
+    public static boolean hides(String label) {
         if (Client.get() != null && Client.get().moduleManager() != null) {
             Removals removals = Modules.get(Removals.class);
-            return removals != null && removals.isEnabled() && removals.elements.getValue(var0);
+            return removals != null && removals.isEnabled() && removals.elements.getValue(label);
         } else {
             return false;
         }
     }
 
-    public static boolean mutes(Identifier var0) {
-        return var0.equals(SoundEvents.ENTITY_WITHER_SPAWN.id()) && hides("Wither spawn sound")
-            || var0.getNamespace().equals("minecraft") && var0.getPath().startsWith("music_disc.") && hides("Music disc sound")
-            || var0.equals(((SoundEvent)SoundEvents.ITEM_TRIDENT_THROW.value()).id()) && hides("Trident throw sound");
+    public static boolean mutes(Identifier id) {
+        return id.equals(SoundEvents.ENTITY_WITHER_SPAWN.id()) && hides("Wither spawn sound")
+            || id.getNamespace().equals("minecraft") && id.getPath().startsWith("music_disc.") && hides("Music disc sound")
+            || id.equals(((SoundEvent)SoundEvents.ITEM_TRIDENT_THROW.value()).id()) && hides("Trident throw sound");
     }
 }

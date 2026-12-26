@@ -21,11 +21,11 @@ public abstract class TooltipBackgroundRendererMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private static void minee$glassTooltip(DrawContext var0, int var1, int var2, int var3, int var4, @Nullable Identifier var5, CallbackInfo var6) {
-        GlassTooltipsModule glasstooltipsmodule = HudModules.glassTooltips();
-        if (glasstooltipsmodule != null && glasstooltipsmodule.isEnabled() && var5 == null) {
-            glasstooltipsmodule.renderBackground(var0, var1, var2, var3, var4, 0);
-            var6.cancel();
+    private static void minee$glassTooltip(DrawContext context, int var1, int var2, int var3, int var4, @Nullable Identifier id, CallbackInfo ci) {
+        GlassTooltipsModule glassTooltips = HudModules.glassTooltips();
+        if (glassTooltips != null && glassTooltips.isEnabled() && id == null) {
+            glassTooltips.renderBackground(context, var1, var2, var3, var4, 0);
+            ci.cancel();
         }
     }
 }

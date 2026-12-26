@@ -20,23 +20,23 @@ public final class GlassWidgets {
     private static final float FLOAT_VALUE_4 = 5.0F;
     private static final float FLOAT_VALUE_5 = 5.5F;
     private static final long LONG_VALUE = 200L;
-    private static long longValue = -4611686018427387904L;
-    private static boolean flag;
+    private static long lastTime = -4611686018427387904L;
+    private static boolean isRestyleEnabled;
 
     private GlassWidgets() {
     }
 
     public static boolean enabled() {
-        long i = Util.getMeasuringTimeMs();
-        if (i - longValue >= 200L) {
-            longValue = i;
-            flag = priv_yoo();
+        long now = Util.getMeasuringTimeMs();
+        if (now - lastTime >= 200L) {
+            lastTime = now;
+            isRestyleEnabled = isRestyleEnabled();
         }
 
-        return flag;
+        return isRestyleEnabled;
     }
 
-    private static boolean priv_yoo() {
+    private static boolean isRestyleEnabled() {
         if (!MainMenuScreen.glassUi()) {
             return false;
         } else {
@@ -45,48 +45,48 @@ public final class GlassWidgets {
         }
     }
 
-    private static void priv_aaoo(
-        DrawContext var0, float var1, float var2, float var3, float var4, float var5, boolean var6, float var7, int var8, int var9, int var10
+    private static void drawSurface(
+        DrawContext context, float x, float y, float width, float height, float progress, boolean active, float alpha, int from, int to, int var10
     ) {
-        Corners corners = Corners.round(Math.min(var4 * 0.5F, 7.0F));
-        int i = var6 ? ColorUtil.interpolateColor(var8, var9, var5) : var10;
-        HudDraw.fill(var0, var1, var2, var3, var4, corners, i, i, i, i, var7);
-        int j = var6 ? ColorUtil.interpolateColor(352321535, ColorUtil.replAlpha(ColorUtil.client(), 0.5F), var5) : 184549375;
-        HudDraw.border(var0, var1, var2, var3, var4, corners, 1.0F, j, var7);
+        Corners corners = Corners.round(Math.min(height * 0.5F, 7.0F));
+        int i = active ? ColorUtil.interpolateColor(from, to, progress) : var10;
+        HudDraw.fill(context, x, y, width, height, corners, i, i, i, i, alpha);
+        int color = active ? ColorUtil.interpolateColor(352321535, ColorUtil.replAlpha(ColorUtil.client(), 0.5F), progress) : 184549375;
+        HudDraw.border(context, x, y, width, height, corners, 1.0F, color, alpha);
     }
 
-    public static boolean highlighted(ClickableWidget var0) {
-        return var0.isHovered() || var0.isFocused() && MinecraftClient.getInstance().getNavigationType().isKeyboard();
+    public static boolean highlighted(ClickableWidget clickableWidget) {
+        return clickableWidget.isHovered() || clickableWidget.isFocused() && MinecraftClient.getInstance().getNavigationType().isKeyboard();
     }
 
-    public static boolean sliderTrack(DrawContext var0, float var1, float var2, float var3, float var4, float var5, boolean var6, float var7) {
+    public static boolean sliderTrack(DrawContext context, float x, float y, float width, float height, float var5, boolean active, float alpha) {
         if (!VanillaScreenRestyle.styled()) {
             return false;
         } else {
-            float f = var1 + 11.0F;
-            float f1 = var1 + var3 - 11.0F;
-            float f2 = var2 + var4 - 5.5F;
-            float f3 = Math.clamp(var5, f, f1);
+            float x2 = x + 11.0F;
+            float f1 = x + width - 11.0F;
+            float y2 = y + height - 5.5F;
+            float clamped = Math.clamp(var5, x2, f1);
             Corners corners = Corners.round(1.0F);
-            int j = var6 ? ColorUtil.client() : 1090519039;
-            HudDraw.fill(var0, f, f2, f1 - f, 2.0F, corners, 587202559, 587202559, 587202559, 587202559, var7);
-            HudDraw.fill(var0, f, f2, f3 - f, 2.0F, corners, j, j, j, j, var7);
-            int k = var6 ? -1 : -2130706433;
-            HudDraw.fill(var0, f3 - 2.5F, f2 + 1.0F - 2.5F, 5.0F, 5.0F, Corners.round(2.5F), k, k, k, k, var7);
+            int client = active ? ColorUtil.client() : 1090519039;
+            HudDraw.fill(context, x2, y2, f1 - x2, 2.0F, corners, 587202559, 587202559, 587202559, 587202559, alpha);
+            HudDraw.fill(context, x2, y2, clamped - x2, 2.0F, corners, client, client, client, client, alpha);
+            int k = active ? -1 : -2130706433;
+            HudDraw.fill(context, clamped - 2.5F, y2 + 1.0F - 2.5F, 5.0F, 5.0F, Corners.round(2.5F), k, k, k, k, alpha);
             return true;
         }
     }
 
-    public static void panel(DrawContext var0, float var1, float var2, float var3, float var4, float var5, boolean var6) {
-        panel(var0, var1, var2, var3, var4, var5, var6, 1.0F);
+    public static void panel(DrawContext context, float x, float y, float width, float height, float progress, boolean active) {
+        panel(context, x, y, width, height, progress, active, 1.0F);
     }
 
-    public static void panel(DrawContext var0, float var1, float var2, float var3, float var4, float var5, boolean var6, float var7) {
-        if (!(var3 <= 1.0F) && !(var4 <= 1.0F)) {
+    public static void panel(DrawContext context, float x, float y, float width, float height, float progress, boolean active, float alpha) {
+        if (!(width <= 1.0F) && !(height <= 1.0F)) {
             if (VanillaScreenRestyle.styled()) {
-                priv_aaoo(var0, var1, var2, var3, var4, var5, var6, var7, 218103807, 486539263, 117440511);
+                drawSurface(context, x, y, width, height, progress, active, alpha, 218103807, 486539263, 117440511);
             } else {
-                priv_aaoo(var0, var1, var2, var3, var4, var5, var6, var7, -1206774759, -937220301, -1944972263);
+                drawSurface(context, x, y, width, height, progress, active, alpha, -1206774759, -937220301, -1944972263);
             }
         }
     }

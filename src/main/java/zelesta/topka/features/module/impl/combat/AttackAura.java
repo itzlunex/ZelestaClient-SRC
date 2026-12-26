@@ -85,39 +85,39 @@ import zelesta.topka.other.utils.player.TeamUtil;
 @Environment(EnvType.CLIENT)
 public class AttackAura extends Module {
     private static volatile boolean nativeModuleGate = true;
-    private static final float FLOAT_VALUE = 0.95F;
-    private static final float FLOAT_VALUE_2 = 0.91F;
-    private static final double DOUBLE_VALUE = 0.6;
-    private static final double DOUBLE_VALUE_2 = 0.4;
-    private static final double DOUBLE_VALUE_3 = 1.5;
-    private static final double DOUBLE_VALUE_4 = 0.2;
-    private static final double DOUBLE_VALUE_5 = 0.25;
-    private static final double DOUBLE_VALUE_6 = 4.0;
-    private static final double DOUBLE_VALUE_7 = 0.5;
-    private static final double DOUBLE_VALUE_8 = 0.2;
-    private static final double DOUBLE_VALUE_9 = 6.0;
-    private static final int INT_VALUE = 2;
-    private static final int INT_VALUE_2 = 8;
-    private static final int INT_VALUE_3 = 3;
-    private static final int INT_VALUE_4 = 6;
-    private static final int INT_VALUE_5 = 2;
-    private static final double DOUBLE_VALUE_10 = 0.08;
-    private static final int INT_VALUE_6 = 40;
-    private static final double DOUBLE_VALUE_11 = 0.08;
-    private static final double DOUBLE_VALUE_12 = 0.98;
-    private static final int INT_VALUE_7 = 3;
-    private static final double DOUBLE_VALUE_13 = 0.0;
-    private static final double DOUBLE_VALUE_14 = 0.6;
-    private static final int INT_VALUE_8 = 2;
-    private static final double DOUBLE_VALUE_15 = 0.5;
+    private static final float FLOAT_VALUE_3 = 0.95F;
+    private static final float FLOAT_VALUE_4 = 0.91F;
+    private static final double DOUBLE_VALUE_4 = 0.6;
+    private static final double DOUBLE_VALUE_5 = 0.4;
+    private static final double DOUBLE_VALUE_6 = 1.5;
+    private static final double DOUBLE_VALUE_7 = 0.2;
+    private static final double DOUBLE_VALUE_8 = 0.25;
+    private static final double DOUBLE_VALUE_9 = 4.0;
+    private static final double DOUBLE_VALUE_10 = 0.5;
+    private static final double DOUBLE_VALUE_11 = 0.2;
+    private static final double DOUBLE_VALUE_12 = 6.0;
+    private static final int INT_VALUE_3 = 2;
+    private static final int INT_VALUE_4 = 8;
+    private static final int INT_VALUE_5 = 3;
+    private static final int INT_VALUE_6 = 6;
+    private static final int INT_VALUE_7 = 2;
+    private static final double DOUBLE_VALUE_13 = 0.08;
+    private static final int INT_VALUE_8 = 40;
+    private static final double DOUBLE_VALUE_14 = 0.08;
+    private static final double DOUBLE_VALUE_15 = 0.98;
     private static final int INT_VALUE_9 = 3;
-    private static final int INT_VALUE_10 = 40;
-    private static final float FLOAT_VALUE_3 = 0.02F;
-    private static final float FLOAT_VALUE_4 = 0.25F;
+    private static final double DOUBLE_VALUE_16 = 0.0;
+    private static final double DOUBLE_VALUE_17 = 0.6;
+    private static final int INT_VALUE_10 = 2;
+    private static final double DOUBLE_VALUE_18 = 0.5;
+    private static final int INT_VALUE_11 = 3;
+    private static final int INT_VALUE_12 = 40;
+    private static final float FLOAT_VALUE_5 = 0.02F;
+    private static final float FLOAT_VALUE_6 = 0.25F;
     private final CooldownTracker cooldownTracker = new CooldownTracker();
-    private final ModeSetting clickMode = new ModeSetting(this, "Click mode", "1.9", "1.8").onAction(this::priv_ccn);
-    private final RangeSetting cps = new RangeSetting(this, "CPS", 2.0F, 8.0F, 1.0F, 20.0F, 1.0F).setVisible(this::priv_jcn);
-    private final BooleanSetting randomizeClicksTiming = new BooleanSetting(this, "Randomize clicks timing", false).setVisible(this::priv_jcn);
+    private final ModeSetting clickMode = new ModeSetting(this, "Click mode", "1.9", "1.8").onAction(this::resetState);
+    private final RangeSetting cps = new RangeSetting(this, "CPS", 2.0F, 8.0F, 1.0F, 20.0F, 1.0F).setVisible(this::isLegacyClickMode);
+    private final BooleanSetting randomizeClicksTiming = new BooleanSetting(this, "Randomize clicks timing", false).setVisible(this::isLegacyClickMode);
     public NumberSetting range = new NumberSetting(this, "Range", 3.0F, 2.5F, 6.0F, 0.05F);
     public NumberSetting aimRange = new NumberSetting(this, "Pre-aim range", 3.0F, 0.0F, 8.0F, 0.1F);
     public NumberSetting fov = new NumberSetting(this, "FOV", 180.0F, 10.0F, 180.0F, 1.0F);
@@ -131,10 +131,10 @@ public class AttackAura extends Module {
     );
     private final BooleanSetting donTAttackTeammates = new BooleanSetting(this, "Don't attack teammates", false);
     public ModeSetting priority = new ModeSetting(this, "Target priority", "Distance", "Crosshair", "HP", "Armor");
-    public ModeSetting rotation = new ModeSetting(this, "Rotation", priv_acn(RotationMode.GRIM));
+    public ModeSetting rotation = new ModeSetting(this, "Rotation", rotationModeNames(RotationMode.GRIM));
     public NumberSetting shardSpeed = new NumberSetting(this, "Shard speed", 1.0F, 0.1F, 3.0F, 0.05F).setVisible(() -> this.rotation.is("Shard"));
     public ModeSetting movementFix = new ModeSetting(this, "Movement correction", "Focused", "Free", "Chase", "Off");
-    public ModeSetting crits = new ModeSetting(this, "Criticals", "Smart", "Always", "Off").setVisible(() -> !this.priv_jcn());
+    public ModeSetting crits = new ModeSetting(this, "Criticals", "Smart", "Always", "Off").setVisible(() -> !this.isLegacyClickMode());
     private final BooleanSetting groundFallback = new BooleanSetting(this, "Ground fallback", true).setVisible(() -> this.crits.is("Always"));
     public BooleanSetting throughWalls = new BooleanSetting(this, "Through walls", true);
     public BooleanSetting shieldBreaker = new BooleanSetting(this, "Shield breaker", true);
@@ -164,34 +164,34 @@ public class AttackAura extends Module {
     public Vec3d targetMotion = Vec3d.ZERO;
     public int ticksSinceAttack;
     public int hitCount;
-    private int intValue;
-    private LivingEntity livingEntity;
-    private boolean flag;
+    private int intValue2;
+    private LivingEntity target2;
+    private boolean flag4;
     private boolean flightStrikeNear;
     private Rotation rotation2;
-    private LivingEntity livingEntity2;
+    private LivingEntity target3;
     private double doubleValue;
-    private int intValue2;
     private int intValue3;
+    private int intValue4;
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = new EquipmentSlot[]{
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
     private boolean sprintPaused;
-    private int intValue4;
-    private boolean flag2;
-    private float floatValue;
+    private int intValue5;
+    private boolean flag5;
+    private float yaw;
 
     public static AttackAura get() {
         return Modules.get(AttackAura.class);
     }
 
     @Subscribe
-    public void onMoveInput(MoveInputEvent var1) {
+    public void onMoveInput(MoveInputEvent moveInputEvent) {
         if (nativeModuleGate
             && mc.player != null
-            && (target != null || this.intValue3 > 0)
+            && (target != null || this.intValue4 > 0)
             && !this.movementFix.is("Off")
-            && !var1.isFixed()
+            && !moveInputEvent.isFixed()
             && !Speed.isTPAuraActive()) {
             boolean flagx;
             if (target != null && (this.movementFix.is("Focused") || this.movementFix.is("Chase"))) {
@@ -200,18 +200,18 @@ public class AttackAura extends Module {
                 flagx = false;
             }
 
-            if (this.priv_ucn()) {
-                var1.setForward(1.0F);
-                var1.setStrafe(0.0F);
-                PlayerInput playerinput = var1.getInput();
+            if (this.isChaseMoving()) {
+                moveInputEvent.setForward(1.0F);
+                moveInputEvent.setStrafe(0.0F);
+                PlayerInput input = moveInputEvent.getInput();
                 boolean flag1;
-                if (!playerinput.jump() && (playerinput.sneak() || !this.priv_vcn())) {
+                if (!input.jump() && (input.sneak() || !this.canJumpCrit())) {
                     flag1 = false;
                 } else {
                     flag1 = true;
                 }
 
-                boolean flag2x = playerinput.sneak();
+                boolean flag2x = input.sneak();
                 boolean flag3;
                 if (this.sprintPaused) {
                     flag3 = false;
@@ -219,69 +219,69 @@ public class AttackAura extends Module {
                     flag3 = true;
                 }
 
-                var1.setInput(new PlayerInput(true, false, false, false, flag1, flag2x, flag3));
-                var1.setJumpManaged(true);
+                moveInputEvent.setInput(new PlayerInput(true, false, false, false, flag1, flag2x, flag3));
+                moveInputEvent.setJumpManaged(true);
             }
 
-            float f = mc.player.getYaw();
-            boolean flag4 = this.usesGrimSilent();
-            if (!flag4) {
-                float f1;
-                if (flagx == flag4) {
-                    f1 = mc.gameRenderer.getCamera().getYaw();
+            float yaw = mc.player.getYaw();
+            boolean usesGrimSilent = this.usesGrimSilent();
+            if (!usesGrimSilent) {
+                float yaw2;
+                if (flagx == usesGrimSilent) {
+                    yaw2 = mc.gameRenderer.getCamera().getYaw();
                 } else {
-                    f1 = this.centerYaw();
+                    yaw2 = this.centerYaw();
                 }
 
-                MovementUtil.fixMovement(var1, f, f1);
+                MovementUtil.fixMovement(moveInputEvent, yaw, yaw2);
             } else {
-                boolean flag5 = mc.player.isGliding();
-                if (!flag5) {
-                    float f2;
-                    if (flagx == flag5) {
-                        f2 = Rotation.cameraYaw();
+                boolean isGliding = mc.player.isGliding();
+                if (!isGliding) {
+                    float centerYaw;
+                    if (flagx == isGliding) {
+                        centerYaw = Rotation.cameraYaw();
                     } else {
-                        f2 = this.centerYaw();
+                        centerYaw = this.centerYaw();
                     }
 
-                    MovementUtil.remapMovement(var1, f, f2);
+                    MovementUtil.remapMovement(moveInputEvent, yaw, centerYaw);
                 }
             }
         }
     }
 
-    private void priv_ccn() {
+    private void resetState() {
         this.cooldownTracker.reset();
-        this.livingEntity = null;
-        this.flag = false;
+        this.target2 = null;
+        this.flag4 = false;
         this.flightStrikeNear = false;
-        this.priv_icn();
-        this.intValue2 = 0;
+        this.releaseRotation();
+        this.intValue3 = 0;
         this.sprintPaused = false;
-        this.intValue4 = 0;
-        this.flag2 = false;
+        this.intValue5 = 0;
+        this.flag5 = false;
     }
 
-    private void priv_xcn(Rotation var1) {
-        this.rotation2 = var1;
+    private void applyRotation(Rotation rotation) {
+        this.rotation2 = rotation;
         this.aimYaw = this.rotation2.yaw;
         this.aimPitch = this.rotation2.pitch;
         this.aimEye = mc.player.getEyePos();
-        this.intValue3 = 3;
-        Rotation rotationx = this.rotation2;
-        RotationComponent.update(rotationx, 180.0F, 0.0F, 0, 18);
+        this.intValue4 = 3;
+        Rotation rotation2 = this.rotation2;
+        RotationComponent.update(rotation2, 180.0F, 0.0F, 0, 18);
     }
 
-    private static String[] priv_acn(RotationMode var0) {
+    private static String[] rotationModeNames(RotationMode grim) {
         return RotationMode.names();
     }
 
-    private AuraRotation priv_tco() {
-        RotationMode rotationmode = this.priv_cco();
-        return rotationmode.getRotation();
+    private AuraRotation activeRotation() {
+        RotationMode selectedRotationMode = this.selectedRotationMode();
+        return selectedRotationMode.getRotation();
     }
 
-    private boolean priv_ucn() {
+    private boolean isChaseMoving() {
         boolean flagx;
         if (target != null && this.movementFix.is("Chase") && !Speed.isTPAuraActive()) {
             flagx = true;
@@ -292,22 +292,22 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private double priv_wcn(LivingEntity var1) {
-        double d0;
-        if (var1 != null) {
-            d0 = this.serverReach(var1);
+    private double serverReachOrMax(LivingEntity target) {
+        double maxValue;
+        if (target != null) {
+            maxValue = this.serverReach(target);
         } else {
-            d0 = Double.MAX_VALUE;
+            maxValue = Double.MAX_VALUE;
         }
 
-        return d0;
+        return maxValue;
     }
 
-    public boolean lookHits(float var1, float var2) {
+    public boolean lookHits(float lastYawClient, float lastPitchClient) {
         boolean flag1;
         if (this.inReach(target)) {
             boolean flagx;
-            if (!this.priv_ncn().contains(this.serverEye()) && !this.cursorOnTarget(var1, var2)) {
+            if (!this.expandedTargetBox().contains(this.serverEye()) && !this.cursorOnTarget(lastYawClient, lastPitchClient)) {
                 flagx = false;
             } else {
                 flagx = true;
@@ -321,7 +321,7 @@ public class AttackAura extends Module {
         return flag1;
     }
 
-    private boolean priv_rcn() {
+    private boolean isLookIgnored() {
         boolean flagx;
         if (!MaceElytraTarget.get().steering() && ElytraTarget.get().ignoresLook()) {
             flagx = true;
@@ -332,54 +332,54 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private static double priv_bbcn(Vec3d var0, Vec3d var1) {
-        double d0 = Math.hypot(var0.x, var0.z);
-        double d1 = Math.hypot(var1.x, var1.z);
-        double d2;
-        if (!(d0 * d1 > 1.0E-6) && d0 * d1 != 1.0E-6 && 1.0E-6 > d0 * d1) {
-            d2 = 0.5;
+    private static double directionChange(Vec3d targetMotion, Vec3d targetMotion2) {
+        double length = Math.hypot(targetMotion.x, targetMotion.z);
+        double length2 = Math.hypot(targetMotion2.x, targetMotion2.z);
+        double clamped;
+        if (!(length * length2 > 1.0E-6) && length * length2 != 1.0E-6 && 1.0E-6 > length * length2) {
+            clamped = 0.5;
         } else {
-            double d3 = var0.x;
-            double d4 = var1.x;
-            double d5 = var0.z;
-            double d6 = var1.z;
-            d2 = MathHelper.clamp((d6 * d5 + d3 * d4) / (d0 * d1), 0.0, 1.0);
+            double x = targetMotion.x;
+            double x2 = targetMotion2.x;
+            double z = targetMotion.z;
+            double z2 = targetMotion2.z;
+            clamped = MathHelper.clamp((z2 * z + x * x2) / (length * length2), 0.0, 1.0);
         }
 
-        return d2;
+        return clamped;
     }
 
-    private RotationMode priv_cco() {
-        RotationMode[] arotationmode = RotationMode.values();
-        int i = arotationmode.length;
+    private RotationMode selectedRotationMode() {
+        RotationMode[] rotationModes = RotationMode.values();
+        int i = rotationModes.length;
         int j = 0;
 
-        RotationMode rotationmode1;
+        RotationMode hvh;
         while (true) {
             if (j < i) {
-                RotationMode rotationmode = arotationmode[j];
-                if (!this.rotation.is(rotationmode.getName())) {
+                RotationMode hvh2 = rotationModes[j];
+                if (!this.rotation.is(hvh2.getName())) {
                     j++;
                     continue;
                 }
 
-                rotationmode1 = rotationmode;
+                hvh = hvh2;
                 break;
             }
 
-            rotationmode1 = RotationMode.HVH;
+            hvh = RotationMode.HVH;
             break;
         }
 
-        return rotationmode1;
+        return hvh;
     }
 
-    private boolean priv_zco() {
+    private boolean willBeAirborne() {
         Box box = mc.player.getBoundingBox().offset(0.0, mc.player.getVelocity().y, 0.0);
-        ClientWorld clientworld = mc.world;
-        ClientPlayerEntity clientplayerentity = mc.player;
+        ClientWorld world = mc.world;
+        ClientPlayerEntity player = mc.player;
         boolean flagx;
-        if (clientworld.isSpaceEmpty(clientplayerentity, box)) {
+        if (world.isSpaceEmpty(player, box)) {
             flagx = false;
         } else {
             flagx = true;
@@ -388,9 +388,9 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private boolean priv_scn() {
+    private boolean isAimedAtTarget() {
         boolean flagx;
-        if (!this.priv_rcn()) {
+        if (!this.isLookIgnored()) {
             if (!this.lookHits(mc.player.lastYawClient, mc.player.lastPitchClient)
                 && !this.lookHits(mc.player.getYaw(), mc.player.getPitch())) {
                 flagx = false;
@@ -399,7 +399,7 @@ public class AttackAura extends Module {
             }
         } else {
             boolean flag1;
-            if (!this.throughWalls.getValue() && !this.priv_tcp(target)) {
+            if (!this.throughWalls.getValue() && !this.isVisible(target)) {
                 flag1 = false;
             } else {
                 flag1 = true;
@@ -411,13 +411,13 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private Box priv_ncn() {
+    private Box expandedTargetBox() {
         return target.getBoundingBox().expand(Math.max(0.0, (double)target.getTargetingMargin()));
     }
 
-    private boolean priv_aco(int var1) {
+    private boolean isWithinReachAfter(int var1) {
         boolean flagx;
-        if (!(this.priv_wcn(target) + (double)var1 * this.priv_bco() > this.priv_ycn())) {
+        if (!(this.serverReachOrMax(target) + (double)var1 * this.closingSpeed() > this.aimDistance())) {
             flagx = false;
         } else {
             flagx = true;
@@ -426,9 +426,9 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private boolean priv_sco() {
+    private boolean isFallingOrGrounded() {
         boolean flagx;
-        if (!this.priv_qco() && (mc.player == null || !(mc.player.fallDistance > 0.0) || mc.player.isOnGround())) {
+        if (!this.isStrafeCritReady() && (mc.player == null || !(mc.player.fallDistance > 0.0) || mc.player.isOnGround())) {
             flagx = false;
         } else {
             flagx = true;
@@ -437,11 +437,11 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private boolean priv_eco() {
+    private boolean isCritBlockedMidair() {
         boolean flag1;
         if (RotationMathUtil.canCritEnvironment() && !mc.player.isOnGround()) {
             boolean flagx;
-            if (!RotationMathUtil.canCrit() ? this.priv_pco() > 1 : this.priv_zco()) {
+            if (!RotationMathUtil.canCrit() ? this.ticksUntilFalling() > 1 : this.willBeAirborne()) {
                 flagx = false;
             } else {
                 flagx = true;
@@ -455,15 +455,15 @@ public class AttackAura extends Module {
         return flag1;
     }
 
-    private boolean priv_jcn() {
+    private boolean isLegacyClickMode() {
         return this.clickMode.is("1.8");
     }
 
-    private boolean priv_xco() {
+    private boolean shouldAttackNow() {
         boolean flag2x;
         if (this.inReach(target)) {
             boolean flagx;
-            if (!this.crits.is("Off") && this.priv_eco()) {
+            if (!this.crits.is("Off") && this.isCritBlockedMidair()) {
                 flagx = true;
             } else {
                 flagx = false;
@@ -477,7 +477,7 @@ public class AttackAura extends Module {
             }
 
             boolean flag1;
-            if (this.priv_kco(1, f) && (flagx || !this.priv_oco())) {
+            if (this.canAttackIn(1, f) && (flagx || !this.shouldWaitForCrit())) {
                 flag1 = true;
             } else {
                 flag1 = false;
@@ -491,45 +491,45 @@ public class AttackAura extends Module {
         return flag2x;
     }
 
-    private boolean priv_ecn() {
-        MaceElytraTarget maceelytratarget = MaceElytraTarget.get();
-        boolean flag1;
-        if (!maceelytratarget.steering()) {
-            ElytraTarget elytratarget = ElytraTarget.get();
-            boolean flagx;
-            if (elytratarget.steering() && elytratarget.canAttack()) {
-                flagx = true;
+    private boolean canAttackFromFlight() {
+        MaceElytraTarget maceElytraTarget = MaceElytraTarget.get();
+        boolean canAttack;
+        if (!maceElytraTarget.steering()) {
+            ElytraTarget elytraTarget = ElytraTarget.get();
+            boolean canAttack2;
+            if (elytraTarget.steering() && elytraTarget.canAttack()) {
+                canAttack2 = true;
             } else {
-                flagx = false;
+                canAttack2 = false;
             }
 
-            flag1 = flagx;
+            canAttack = canAttack2;
         } else {
-            flag1 = maceelytratarget.canAttack();
+            canAttack = maceElytraTarget.canAttack();
         }
 
-        return flag1;
+        return canAttack;
     }
 
-    public static Box serverBox(LivingEntity var0) {
-        Vec3d vec3d;
-        if (var0.getInterpolator() != null && var0.getInterpolator().isInterpolating()) {
-            vec3d = var0.getInterpolator().getLerpedPos();
+    public static Box serverBox(LivingEntity target) {
+        Vec3d lerpedPos;
+        if (target.getInterpolator() != null && target.getInterpolator().isInterpolating()) {
+            lerpedPos = target.getInterpolator().getLerpedPos();
         } else {
-            vec3d = var0.getEntityPos();
+            lerpedPos = target.getEntityPos();
         }
 
-        return var0.getBoundingBox().offset(vec3d.subtract(var0.getEntityPos()));
+        return target.getBoundingBox().offset(lerpedPos.subtract(target.getEntityPos()));
     }
 
-    private boolean priv_ico(AuraRotation var1) {
+    private boolean allowsAttackNow(AuraRotation activeRotation) {
         boolean flagx;
         if (this.crits.is("Smart") && !mc.player.isOnGround() && Speed.isTPAuraActive()) {
             flagx = true;
         } else {
             boolean flag1;
-            if (this.priv_uco()
-                && (mc.player.isGliding() || this.priv_aco(2) || this.priv_rco() || RotationMathUtil.canCrit() || var1.allowsAttack(this, target))) {
+            if (this.isCritConditionMet()
+                && (mc.player.isGliding() || this.isWithinReachAfter(2) || this.isReadyToAttack() || RotationMathUtil.canCrit() || activeRotation.allowsAttack(this, target))) {
                 flag1 = true;
             } else {
                 flag1 = false;
@@ -541,61 +541,61 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private int priv_vco() {
-        int i;
+    private int ticksUntilCrit() {
+        int jumpCritTicks;
         if (!mc.player.isOnGround()) {
-            i = this.priv_pco();
+            jumpCritTicks = this.ticksUntilFalling();
         } else {
-            i = jumpCritTicks();
+            jumpCritTicks = jumpCritTicks();
         }
 
-        return i;
+        return jumpCritTicks;
     }
 
     public float centerYaw() {
-        Vec3d vec3d = serverBox(target).getCenter().add(this.targetMotion).subtract(mc.player.getEntityPos());
-        if (Math.hypot(vec3d.x, vec3d.z) > 0.05) {
-            this.floatValue = (float)Math.toDegrees(Math.atan2(vec3d.z, vec3d.x)) - 90.0F;
+        Vec3d vec = serverBox(target).getCenter().add(this.targetMotion).subtract(mc.player.getEntityPos());
+        if (Math.hypot(vec.x, vec.z) > 0.05) {
+            this.yaw = (float)Math.toDegrees(Math.atan2(vec.z, vec.x)) - 90.0F;
         }
 
-        float f;
-        if (!Float.isNaN(this.floatValue)) {
-            f = this.floatValue;
+        float yaw;
+        if (!Float.isNaN(this.yaw)) {
+            yaw = this.yaw;
         } else {
-            f = mc.player.getYaw();
+            yaw = mc.player.getYaw();
         }
 
-        return f;
+        return yaw;
     }
 
-    private void priv_bcn() {
+    private void applyFreeLook() {
         if (mc.player != null && !FreeLookComponent.forced) {
-            float f;
-            float f1;
+            float freePitch;
+            float freeYaw;
             if (this.changeViewOnDisable.getValue()) {
                 if (target == null) {
                     return;
                 }
 
-                f = this.aimPitch;
-                f1 = this.aimYaw;
+                freePitch = this.aimPitch;
+                freeYaw = this.aimYaw;
             } else {
                 if (!FreeLookComponent.active) {
                     return;
                 }
 
-                f = FreeLookComponent.freePitch;
-                f1 = FreeLookComponent.freeYaw;
+                freePitch = FreeLookComponent.freePitch;
+                freeYaw = FreeLookComponent.freeYaw;
             }
 
-            mc.player.setYaw(mc.player.getYaw() + MathHelper.wrapDegrees(f1 - mc.player.getYaw()));
-            mc.player.setPitch(MathHelper.clamp(f, -90.0F, 0.0F));
+            mc.player.setYaw(mc.player.getYaw() + MathHelper.wrapDegrees(freeYaw - mc.player.getYaw()));
+            mc.player.setPitch(MathHelper.clamp(freePitch, -90.0F, 0.0F));
             mc.player.lastYaw = mc.player.getYaw();
             mc.player.lastPitch = mc.player.getPitch();
         }
     }
 
-    private boolean priv_vcn() {
+    private boolean canJumpCrit() {
         boolean flag1;
         if (mc.player.isOnGround()
             && !mc.player.isSneaking()
@@ -604,12 +604,12 @@ public class AttackAura extends Module {
             && !mc.player.isClimbing()
             && !mc.player.isTouchingWater()
             && !mc.player.isInLava()
-            && !this.priv_gco()) {
+            && !this.isCeilingAbove()) {
             boolean flagx;
-            if (!this.priv_jcn()
+            if (!this.isLegacyClickMode()
                 && !this.crits.is("Off")
                 && RotationMathUtil.canCritEnvironment()
-                && !(this.priv_wcn(target) > this.priv_ycn() + 0.6)
+                && !(this.serverReachOrMax(target) > this.aimDistance() + 0.6)
                 && this.ticksUntilCharged() > jumpCritTicks()) {
                 flagx = false;
             } else {
@@ -624,29 +624,29 @@ public class AttackAura extends Module {
         return flag1;
     }
 
-    private float priv_gcn(AuraRotation var1) {
-        float f1;
-        if (!priv_pcn(var1)) {
-            float f;
-            if (!var1.silent()) {
-                f = mc.player.getYaw();
+    private float currentYaw(AuraRotation activeRotation) {
+        float lastYawClient;
+        if (!isClientSideRotation(activeRotation)) {
+            float yaw;
+            if (!activeRotation.silent()) {
+                yaw = mc.player.getYaw();
             } else {
-                f = this.aimYaw;
+                yaw = this.aimYaw;
             }
 
-            f1 = f;
+            lastYawClient = yaw;
         } else {
-            f1 = mc.player.lastYawClient;
+            lastYawClient = mc.player.lastYawClient;
         }
 
-        return f1;
+        return lastYawClient;
     }
 
-    public boolean inReach(LivingEntity var1) {
-        if (var1 != null) {
-            double d0 = this.serverReach(var1);
-            double d1 = this.priv_ycn();
-            if (!(d0 > d1) && (d0 == d1 || d1 > d0)) {
+    public boolean inReach(LivingEntity target) {
+        if (target != null) {
+            double d0 = this.serverReach(target);
+            double aimDistance = this.aimDistance();
+            if (!(d0 > aimDistance) && (d0 == aimDistance || aimDistance > d0)) {
                 return true;
             }
         }
@@ -654,62 +654,62 @@ public class AttackAura extends Module {
         return false;
     }
 
-    private void priv_hcn() {
-        RotationMode[] arotationmode = RotationMode.values();
-        int i = arotationmode.length;
+    private void resetRotations() {
+        RotationMode[] rotationModes = RotationMode.values();
+        int i = rotationModes.length;
 
         for (int j = 0; j < i; j++) {
-            arotationmode[j].getRotation().reset();
+            rotationModes[j].getRotation().reset();
         }
     }
 
-    private Vec3d priv_lcn() {
-        Vec3d vec3d = mc.player.getEyePos();
+    private Vec3d predictedAimPoint() {
+        Vec3d eyePos = mc.player.getEyePos();
         Box box = target.getBoundingBox();
-        Vec3d vec3d1 = vec3d.add(mc.player.getVelocity());
-        double d0 = MathHelper.clamp((priv_mcn(vec3d1, box.offset(this.targetMotion).getCenter()) - box.getLengthX() - 0.6) / 0.4, 0.0, 1.0);
+        Vec3d aimEye = eyePos.add(mc.player.getVelocity());
+        double clamped = MathHelper.clamp((horizontalDistance(aimEye, box.offset(this.targetMotion).getCenter()) - box.getLengthX() - 0.6) / 0.4, 0.0, 1.0);
         double d1 = this.doubleValue;
-        this.aimEye = vec3d.lerp(vec3d1, d1 * d0);
-        Box box1 = box.offset(this.targetMotion.multiply(d1 * d0));
-        Vec3d vec3d2 = box1.getCenter();
-        Vec3d vec3d3 = new Vec3d(
-            vec3d2.x, MathHelper.clamp(this.aimEye.y, box1.minY + 0.2, box1.maxY + -0.2), vec3d2.z
+        this.aimEye = eyePos.lerp(aimEye, d1 * clamped);
+        Box box1 = box.offset(this.targetMotion.multiply(d1 * clamped));
+        Vec3d center = box1.getCenter();
+        Vec3d eyePos2 = new Vec3d(
+            center.x, MathHelper.clamp(this.aimEye.y, box1.minY + 0.2, box1.maxY + -0.2), center.z
         );
-        Vec3d vec3d6;
-        if (!this.throughWalls.getValue() && !RotationMathUtil.visibleFrom(this.aimEye, vec3d3)) {
-            Vec3d vec3d4 = RotationMathUtil.findAimPoint(target, (double)this.range.getValue().floatValue(), false);
-            Vec3d vec3d5;
-            if (vec3d4 != Vec3d.ZERO) {
-                vec3d5 = vec3d.add(vec3d4);
+        Vec3d eyePos3;
+        if (!this.throughWalls.getValue() && !RotationMathUtil.visibleFrom(this.aimEye, eyePos2)) {
+            Vec3d aimPoint = RotationMathUtil.findAimPoint(target, (double)this.range.getValue().floatValue(), false);
+            Vec3d eyePos4;
+            if (aimPoint != Vec3d.ZERO) {
+                eyePos4 = eyePos.add(aimPoint);
             } else {
-                vec3d5 = vec3d3;
+                eyePos4 = eyePos2;
             }
 
-            vec3d6 = vec3d5;
+            eyePos3 = eyePos4;
         } else {
-            vec3d6 = vec3d3;
+            eyePos3 = eyePos2;
         }
 
-        return vec3d6;
+        return eyePos3;
     }
 
-    private void priv_kcn(LivingEntity var1) {
+    private void resetSprint(LivingEntity lastShieldBreakTarget) {
         mc.player.sendSprintingPacket();
         mc.player.setSprinting(false);
         mc.player.sendSprintingPacket();
-        this.priv_mco(var1, false);
+        this.breakShield(lastShieldBreakTarget, false);
         mc.player.setSprinting(true);
         mc.player.sendSprintingPacket();
     }
 
-    private double priv_ycn() {
+    private double aimDistance() {
         return Math.max(0.0, (double)this.range.getValue().floatValue() - 0.0);
     }
 
-    private boolean priv_jco() {
-        double d0 = this.priv_wcn(target);
-        double d1 = this.priv_ycn();
-        if (!(d0 > d1 + 0.6) && (d0 == d1 + 0.6 || d1 + 0.6 > d0)) {
+    private boolean isOutOfReach() {
+        double d0 = this.serverReachOrMax(target);
+        double aimDistance = this.aimDistance();
+        if (!(d0 > aimDistance + 0.6) && (d0 == aimDistance + 0.6 || aimDistance + 0.6 > d0)) {
             float f;
             if (!this.crits.is("Off")) {
                 f = 0.91F;
@@ -717,7 +717,7 @@ public class AttackAura extends Module {
                 f = 0.95F;
             }
 
-            if (this.priv_kco(1, f)) {
+            if (this.canAttackIn(1, f)) {
                 return true;
             }
         }
@@ -725,18 +725,18 @@ public class AttackAura extends Module {
         return false;
     }
 
-    private boolean priv_hco() {
+    private boolean isCooldownReady() {
         float f;
-        if (!this.priv_qco()) {
+        if (!this.isStrafeCritReady()) {
             f = 0.95F;
         } else {
             f = 0.91F;
         }
 
-        return this.priv_kco(0, f);
+        return this.canAttackIn(0, f);
     }
 
-    private void priv_icn() {
+    private void releaseRotation() {
         if (this.rotation2 != null && RotationComponent.targetRotation == this.rotation2) {
             RotationComponent.resetParentTimeout();
         }
@@ -744,9 +744,9 @@ public class AttackAura extends Module {
         this.rotation2 = null;
     }
 
-    private boolean priv_dco() {
+    private boolean isSwordRotation() {
         boolean flagx;
-        if (mc.player.getMainHandStack().isIn(ItemTags.SWORDS) && (this.priv_cco() != RotationMode.HVH || !this.priv_qco())) {
+        if (mc.player.getMainHandStack().isIn(ItemTags.SWORDS) && (this.selectedRotationMode() != RotationMode.HVH || !this.isStrafeCritReady())) {
             flagx = true;
         } else {
             flagx = false;
@@ -755,21 +755,21 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private int priv_ocn(float var1) {
+    private int ticksUntilCooldown(float var1) {
         int j;
         if (mc.player != null) {
             int i;
-            if (!this.priv_jcn()) {
-                float f = mc.player.getAttackCooldownProgressPerTick();
-                float f1 = mc.player.getAttackCooldownProgress(0.5F);
+            if (!this.isLegacyClickMode()) {
+                float attackCooldownProgressPerTick = mc.player.getAttackCooldownProgressPerTick();
+                float attackCooldownProgress = mc.player.getAttackCooldownProgress(0.5F);
                 float f2;
-                if (!this.priv_dco()) {
+                if (!this.isSwordRotation()) {
                     f2 = var1;
                 } else {
                     f2 = 1.0F;
                 }
 
-                i = Math.max(0, MathHelper.ceil((f2 - f1) * f - 1.0E-4F));
+                i = Math.max(0, MathHelper.ceil((f2 - attackCooldownProgress) * attackCooldownProgressPerTick - 1.0E-4F));
             } else {
                 i = this.cooldownTracker.ticksUntilAttack(this.ticksSinceAttack);
             }
@@ -782,9 +782,9 @@ public class AttackAura extends Module {
         return j;
     }
 
-    private static boolean priv_pcn(AuraRotation var0) {
+    private static boolean isClientSideRotation(AuraRotation activeRotation) {
         boolean flagx;
-        if (!(var0 instanceof AimRotation) && !(var0 instanceof SilentRotation)) {
+        if (!(activeRotation instanceof AimRotation) && !(activeRotation instanceof SilentRotation)) {
             flagx = false;
         } else {
             flagx = true;
@@ -793,15 +793,15 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private boolean priv_zcn(LivingEntity var1) {
+    private boolean canReachTarget(LivingEntity target) {
         boolean flag1;
-        if (!this.inReach(var1)) {
-            if (this.priv_rcn()) {
-                Vec3d vec3d = this.serverEye();
-                double d0 = RotationMathUtil.getClosestVec(vec3d, serverBox(var1)).distanceTo(vec3d);
-                double d1 = this.priv_ycn();
+        if (!this.inReach(target)) {
+            if (this.isLookIgnored()) {
+                Vec3d serverEye = this.serverEye();
+                double distance = RotationMathUtil.getClosestVec(serverEye, serverBox(target)).distanceTo(serverEye);
+                double aimDistance = this.aimDistance();
                 boolean flagx;
-                if (!(d0 > d1) && (d0 == d1 || d1 > d0)) {
+                if (!(distance > aimDistance) && (distance == aimDistance || aimDistance > distance)) {
                     flagx = true;
                 } else {
                     flagx = false;
@@ -818,122 +818,122 @@ public class AttackAura extends Module {
         return flag1;
     }
 
-    private boolean priv_dcn() {
-        MaceElytraTarget maceelytratarget = MaceElytraTarget.get();
-        ElytraTarget elytratarget = ElytraTarget.get();
-        boolean flagx = maceelytratarget.steering();
+    private boolean canTrackInFlight() {
+        MaceElytraTarget maceElytraTarget = MaceElytraTarget.get();
+        ElytraTarget elytraTarget = ElytraTarget.get();
+        boolean steering = maceElytraTarget.steering();
         boolean flag1;
-        if (!flagx && !elytratarget.steering()) {
-            this.priv_icn();
+        if (!steering && !elytraTarget.steering()) {
+            this.releaseRotation();
             flag1 = false;
         } else {
-            Vec3d vec3d = target.getBoundingBox().getCenter();
-            Vec3d vec3d2;
-            if (!flagx) {
-                elytratarget.track(target);
-                double d0 = MathHelper.clamp((this.serverReach(target) - this.priv_ycn()) / 6.0, 0.0, 1.0);
-                Vec3d vec3d1 = elytratarget.prediction(target);
-                vec3d2 = vec3d.add(vec3d1.multiply(d0));
+            Vec3d center = target.getBoundingBox().getCenter();
+            Vec3d point;
+            if (!steering) {
+                elytraTarget.track(target);
+                double clamped = MathHelper.clamp((this.serverReach(target) - this.aimDistance()) / 6.0, 0.0, 1.0);
+                Vec3d vec = elytraTarget.prediction(target);
+                point = center.add(vec.multiply(clamped));
             } else {
-                maceelytratarget.track(target);
-                vec3d2 = vec3d;
+                maceElytraTarget.track(target);
+                point = center;
             }
 
-            Rotation rotationx;
-            if (!flagx) {
-                rotationx = elytratarget.rotation(vec3d2);
+            Rotation rotation;
+            if (!steering) {
+                rotation = elytraTarget.rotation(point);
             } else {
-                rotationx = maceelytratarget.rotation(target, vec3d2, this.targetMotion);
+                rotation = maceElytraTarget.rotation(target, point, this.targetMotion);
             }
 
-            this.priv_xcn(rotationx);
-            if (this.priv_ecn() && this.priv_hco() && this.priv_bcp(target) && Speed.allowsAuraAttack(target) && this.priv_zcn(target) && this.priv_scn()) {
-                this.priv_wco();
-                this.flag = true;
+            this.applyRotation(rotation);
+            if (this.canAttackFromFlight() && this.isCooldownReady() && this.isAllowedTarget(target) && Speed.allowsAuraAttack(target) && this.canReachTarget(target) && this.isAimedAtTarget()) {
+                this.rememberTarget();
+                this.flag4 = true;
             }
 
-            boolean flag2x;
-            if (!this.flag && (this.priv_ocn(0.95F) > 2 || !this.priv_qcn(2))) {
-                flag2x = false;
+            boolean flightStrikeNear;
+            if (!this.flag4 && (this.ticksUntilCooldown(0.95F) > 2 || !this.willReachIn(2))) {
+                flightStrikeNear = false;
             } else {
-                flag2x = true;
+                flightStrikeNear = true;
             }
 
-            this.flightStrikeNear = flag2x;
+            this.flightStrikeNear = flightStrikeNear;
             flag1 = true;
         }
 
         return flag1;
     }
 
-    private static double priv_mcn(Vec3d var0, Vec3d var1) {
-        return Math.hypot(var1.x - var0.x, var1.z - var0.z);
+    private static double horizontalDistance(Vec3d aimEye, Vec3d predictedAimPoint) {
+        return Math.hypot(predictedAimPoint.x - aimEye.x, predictedAimPoint.z - aimEye.z);
     }
 
-    private void priv_tcn() {
+    private void resetCombatState() {
         target = null;
         this.ticksSinceAttack = 0;
         this.hitCount = 0;
-        this.livingEntity2 = null;
-        this.intValue3 = 0;
-        this.floatValue = Float.NaN;
-        this.priv_ccn();
-        this.priv_hcn();
+        this.target3 = null;
+        this.intValue4 = 0;
+        this.yaw = Float.NaN;
+        this.resetState();
+        this.resetRotations();
     }
 
-    private void priv_aacn() {
-        Vec3d vec3d = target.getEntityPos().subtract(target.lastX, target.lastY, target.lastZ);
+    private void updateTargetMotion() {
+        Vec3d targetMotion = target.getEntityPos().subtract(target.lastX, target.lastY, target.lastZ);
         double d0;
-        if (target != this.livingEntity2) {
+        if (target != this.target3) {
             d0 = 0.5;
         } else {
-            d0 = priv_bbcn(this.targetMotion, vec3d);
+            d0 = directionChange(this.targetMotion, targetMotion);
         }
 
         this.doubleValue = d0;
-        this.livingEntity2 = target;
-        this.targetMotion = vec3d;
+        this.target3 = target;
+        this.targetMotion = targetMotion;
     }
 
-    private double priv_bco() {
-        Vec3d vec3d = target.getBoundingBox().getCenter().subtract(mc.player.getEyePos());
-        double d0 = Math.hypot(vec3d.x, vec3d.z);
+    private double closingSpeed() {
+        Vec3d vec = target.getBoundingBox().getCenter().subtract(mc.player.getEyePos());
+        double length = Math.hypot(vec.x, vec.z);
         double d1;
-        if (!(d0 > 1.0E-4) && d0 != 1.0E-4 && 1.0E-4 > d0) {
+        if (!(length > 1.0E-4) && length != 1.0E-4 && 1.0E-4 > length) {
             d1 = 0.0;
         } else {
-            Vec3d vec3d1 = this.targetMotion.subtract(mc.player.getVelocity());
-            double d2 = vec3d1.x;
-            double d3 = vec3d.x;
-            double d4 = vec3d1.z;
-            double d5 = vec3d.z;
-            d1 = (d5 * d4 + d2 * d3) / d0;
+            Vec3d vec2 = this.targetMotion.subtract(mc.player.getVelocity());
+            double x = vec2.x;
+            double x2 = vec.x;
+            double z = vec2.z;
+            double z2 = vec.z;
+            d1 = (z2 * z + x * x2) / length;
         }
 
         return d1;
     }
 
-    private float priv_fcn(AuraRotation var1) {
-        float f1;
-        if (!priv_pcn(var1)) {
-            float f;
-            if (!var1.silent()) {
-                f = mc.player.getPitch();
+    private float currentPitch(AuraRotation activeRotation) {
+        float lastPitchClient;
+        if (!isClientSideRotation(activeRotation)) {
+            float pitch;
+            if (!activeRotation.silent()) {
+                pitch = mc.player.getPitch();
             } else {
-                f = this.aimPitch;
+                pitch = this.aimPitch;
             }
 
-            f1 = f;
+            lastPitchClient = pitch;
         } else {
-            f1 = mc.player.lastPitchClient;
+            lastPitchClient = mc.player.lastPitchClient;
         }
 
-        return f1;
+        return lastPitchClient;
     }
 
-    private boolean priv_rco() {
+    private boolean isReadyToAttack() {
         boolean flagx;
-        if (this.priv_qco() && this.priv_zco()) {
+        if (this.isStrafeCritReady() && this.willBeAirborne()) {
             flagx = true;
         } else {
             flagx = false;
@@ -942,14 +942,14 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private boolean priv_qco() {
-        if (!this.priv_jcn() && !this.crits.is("Off") && RotationMathUtil.canCrit()) {
+    private boolean isStrafeCritReady() {
+        if (!this.isLegacyClickMode() && !this.crits.is("Off") && RotationMathUtil.canCrit()) {
             if (!this.usesStrafeCriticals()) {
                 return true;
             }
 
-            double d0 = mc.player.getVelocity().y;
-            if (!(d0 > 0.0) && d0 != 0.0 && 0.0 > d0) {
+            double y = mc.player.getVelocity().y;
+            if (!(y > 0.0) && y != 0.0 && 0.0 > y) {
                 return true;
             }
         }
@@ -957,26 +957,26 @@ public class AttackAura extends Module {
         return false;
     }
 
-    private boolean priv_kco(int var1, float var2) {
-        ItemStack itemstack = mc.player.getMainHandStack();
+    private boolean canAttackIn(int var1, float var2) {
+        ItemStack mainHandStack = mc.player.getMainHandStack();
         boolean flagx;
-        if (!mc.player.getItemCooldownManager().isCoolingDown(itemstack)) {
+        if (!mc.player.getItemCooldownManager().isCoolingDown(mainHandStack)) {
             boolean flag1;
             label40: {
                 label39: {
-                    if (!this.priv_jcn()) {
-                        if (itemstack.isOf(Items.MACE) && mc.player.fallDistance > 1.5) {
+                    if (!this.isLegacyClickMode()) {
+                        if (mainHandStack.isOf(Items.MACE) && mc.player.fallDistance > 1.5) {
                             return true;
                         }
 
-                        if (!this.priv_dco()) {
-                            float f = mc.player.getAttackCooldownProgress((float)var1 + 0.5F);
-                            if (f > var2 || f == var2) {
+                        if (!this.isSwordRotation()) {
+                            float attackCooldownProgress = mc.player.getAttackCooldownProgress((float)var1 + 0.5F);
+                            if (attackCooldownProgress > var2 || attackCooldownProgress == var2) {
                                 break label39;
                             }
                         } else {
-                            float f1 = mc.player.getAttackCooldownProgress((float)var1 + 0.5F);
-                            if (f1 > 0.999F || f1 == 0.999F) {
+                            float attackCooldownProgress = mc.player.getAttackCooldownProgress((float)var1 + 0.5F);
+                            if (attackCooldownProgress > 0.999F || attackCooldownProgress == 0.999F) {
                                 break label39;
                             }
                         }
@@ -999,14 +999,14 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private boolean priv_uco() {
+    private boolean isCritConditionMet() {
         if (!this.crits.is("Off")) {
             if (this.usesStrafeCriticals()) {
-                return this.priv_qco();
+                return this.isStrafeCritReady();
             }
 
             if (this.crits.is("Always") && !this.groundFallback.getValue()) {
-                return this.priv_qco();
+                return this.isStrafeCritReady();
             }
 
             if (!mc.player.isGliding()) {
@@ -1018,24 +1018,24 @@ public class AttackAura extends Module {
                                 break label72;
                             }
 
-                            double d0 = mc.player.fallDistance;
-                            if (!(d0 > 0.0) && (d0 == 0.0 || 0.0 > d0)) {
+                            double fallDistance = mc.player.fallDistance;
+                            if (!(fallDistance > 0.0) && (fallDistance == 0.0 || 0.0 > fallDistance)) {
                                 break label72;
                             }
                         }
 
                         if (!RotationMathUtil.canCrit()) {
                             boolean flagx = this.crits.is("Smart");
-                            if (this.priv_oco() && (!flagx || !this.priv_aco(this.priv_vco()))) {
+                            if (this.shouldWaitForCrit() && (!flagx || !this.isWithinReachAfter(this.ticksUntilCrit()))) {
                                 int k;
-                                if (this.priv_cco() != RotationMode.HVH) {
+                                if (this.selectedRotationMode() != RotationMode.HVH) {
                                     k = 6;
                                 } else {
                                     k = Math.max(6, jumpCritTicks() + 2);
                                 }
 
                                 if (flagx) {
-                                    int j1 = this.intValue2++;
+                                    int j1 = this.intValue3++;
                                     if (j1 + 1 > k) {
                                         return true;
                                     }
@@ -1044,20 +1044,20 @@ public class AttackAura extends Module {
                                 return false;
                             }
 
-                            this.intValue2 = 0;
+                            this.intValue3 = 0;
                             return true;
                         }
                         break label62;
                     }
 
-                    if (this.priv_cco() == RotationMode.HVH && this.crits.is("Smart") && this.priv_aco(this.priv_pco())) {
+                    if (this.selectedRotationMode() == RotationMode.HVH && this.crits.is("Smart") && this.isWithinReachAfter(this.ticksUntilFalling())) {
                         return true;
                     }
 
                     return false;
                 }
 
-                this.intValue2 = 0;
+                this.intValue3 = 0;
                 return true;
             }
         }
@@ -1065,9 +1065,9 @@ public class AttackAura extends Module {
         return true;
     }
 
-    private boolean priv_qcn(int var1) {
-        Vec3d vec3d = mc.player.getVelocity().subtract(this.targetMotion);
-        Vec3d vec3d1 = this.serverEye();
+    private boolean willReachIn(int var1) {
+        Vec3d vec = mc.player.getVelocity().subtract(this.targetMotion);
+        Vec3d serverEye = this.serverEye();
         int i = 0;
 
         boolean flagx;
@@ -1077,10 +1077,10 @@ public class AttackAura extends Module {
                 break;
             }
 
-            Vec3d vec3d2 = vec3d1.add(vec3d.multiply((double)i));
-            double d0 = RotationMathUtil.getClosestVec(vec3d2, target.getBoundingBox()).distanceTo(vec3d2);
-            double d1 = this.priv_ycn();
-            if (!(d0 > d1) && (d0 == d1 || d1 > d0)) {
+            Vec3d serverEye2 = serverEye.add(vec.multiply((double)i));
+            double distance = RotationMathUtil.getClosestVec(serverEye2, target.getBoundingBox()).distanceTo(serverEye2);
+            double aimDistance = this.aimDistance();
+            if (!(distance > aimDistance) && (distance == aimDistance || aimDistance > distance)) {
                 flagx = true;
                 break;
             }
@@ -1097,19 +1097,19 @@ public class AttackAura extends Module {
         );
     }
 
-    private boolean priv_bcp(LivingEntity var1) {
-        if (var1 != mc.player && var1.isAlive() && !var1.isRemoved() && !var1.isSpectator() && !(var1 instanceof ArmorStandEntity)) {
-            if (!(var1 instanceof PlayerEntity)) {
+    private boolean isAllowedTarget(LivingEntity target) {
+        if (target != mc.player && target.isAlive() && !target.isRemoved() && !target.isSpectator() && !(target instanceof ArmorStandEntity)) {
+            if (!(target instanceof PlayerEntity)) {
                 boolean flag2x;
                 if ((
-                        var1 instanceof Monster
-                            || var1 instanceof SlimeEntity
-                            || var1 instanceof PassiveEntity
-                            || var1 instanceof GolemEntity
-                            || var1 instanceof VillagerEntity
-                            || var1 instanceof AnimalEntity
-                            || var1 instanceof FishEntity
-                            || var1 instanceof AxolotlEntity
+                        target instanceof Monster
+                            || target instanceof SlimeEntity
+                            || target instanceof PassiveEntity
+                            || target instanceof GolemEntity
+                            || target instanceof VillagerEntity
+                            || target instanceof AnimalEntity
+                            || target instanceof FishEntity
+                            || target instanceof AxolotlEntity
                     )
                     && this.targets.getValue("Mobs")) {
                     flag2x = true;
@@ -1121,21 +1121,21 @@ public class AttackAura extends Module {
             }
 
             if (this.targets.getValue("Players")
-                && !AntiBot.isBot((PlayerEntity)var1)
-                && (!this.donTAttackTeammates.getValue() || !TeamUtil.isTeammate(mc.player, (PlayerEntity)var1))
-                && (!Client.get().friendManager().isFriend(((PlayerEntity)var1).getName().getString()) || this.targets.getValue("Friends"))) {
-                EquipmentSlot[] aequipmentslot = EQUIPMENT_SLOTS;
-                int i = aequipmentslot.length;
+                && !AntiBot.isBot((PlayerEntity)target)
+                && (!this.donTAttackTeammates.getValue() || !TeamUtil.isTeammate(mc.player, (PlayerEntity)target))
+                && (!Client.get().friendManager().isFriend(((PlayerEntity)target).getName().getString()) || this.targets.getValue("Friends"))) {
+                EquipmentSlot[] equipmentSlots = EQUIPMENT_SLOTS;
+                int equipmentSlotCount = equipmentSlots.length;
                 int j = 0;
 
                 boolean flagx;
                 while (true) {
-                    if (j >= i) {
+                    if (j >= equipmentSlotCount) {
                         flagx = true;
                         break;
                     }
 
-                    if (((PlayerEntity)var1).getEquippedStack(aequipmentslot[j]).contains(DataComponentTypes.EQUIPPABLE)) {
+                    if (((PlayerEntity)target).getEquippedStack(equipmentSlots[j]).contains(DataComponentTypes.EQUIPPABLE)) {
                         flagx = false;
                         break;
                     }
@@ -1144,9 +1144,9 @@ public class AttackAura extends Module {
                 }
 
                 if (flagx) {
-                    boolean flag1 = this.targets.getValue("Unarmored players");
-                    if (!flag1) {
-                        return flag1;
+                    boolean unarmoredPlayers = this.targets.getValue("Unarmored players");
+                    if (!unarmoredPlayers) {
+                        return unarmoredPlayers;
                     }
                 }
 
@@ -1157,26 +1157,26 @@ public class AttackAura extends Module {
         return false;
     }
 
-    private boolean priv_lco() {
-        int j = this.ticksSinceAttack;
-        if (j > 40) {
-            this.intValue = 0;
+    private boolean rollHitChance() {
+        int ticksSinceAttack = this.ticksSinceAttack;
+        if (ticksSinceAttack > 40) {
+            this.intValue2 = 0;
         }
 
-        float f = this.hitChance.getValue();
-        this.intValue++;
+        float hitChance = this.hitChance.getValue();
+        this.intValue2++;
         boolean flag1;
-        if (!(f > 100.0F) && f != 100.0F) {
-            float f1;
+        if (!(hitChance > 100.0F) && hitChance != 100.0F) {
+            float hitChance2;
             if (!this.fatigueSimulation.getValue()) {
-                f1 = f;
+                hitChance2 = hitChance;
             } else {
-                f1 = f * (1.0F - Math.min(0.25F, (float)(this.intValue + -1) * 0.02F));
+                hitChance2 = hitChance * (1.0F - Math.min(0.25F, (float)(this.intValue2 + -1) * 0.02F));
             }
 
             float f2 = ThreadLocalRandom.current().nextFloat();
             boolean flagx;
-            if (!(f2 * 100.0F > f1) && f2 * 100.0F != f1) {
+            if (!(f2 * 100.0F > hitChance2) && f2 * 100.0F != hitChance2) {
                 flagx = false;
             } else {
                 flagx = true;
@@ -1190,54 +1190,54 @@ public class AttackAura extends Module {
         return flag1;
     }
 
-    private double priv_acp(LivingEntity var1) {
+    private double targetScore(LivingEntity target) {
         int j;
-        String s = this.priority.getValue();
-        int i = s.hashCode();
+        String priority = this.priority.getValue();
+        int i = priority.hashCode();
         label36:
         if (i != -893036542) {
             if (i != 2312) {
-                if (i == 63533343 && s.equals("Armor")) {
+                if (i == 63533343 && priority.equals("Armor")) {
                     j = 2;
                     break label36;
                 }
-            } else if (s.equals("HP")) {
+            } else if (priority.equals("HP")) {
                 j = 1;
                 break label36;
             }
 
             j = -1;
         } else {
-            j = !s.equals("Crosshair") ? -1 : 0;
+            j = !priority.equals("Crosshair") ? -1 : 0;
         }
 
-        double d0;
+        double strictDistance;
         if (j != 0) {
             if (j != 1) {
                 if (j - 1 != 1) {
-                    d0 = RotationMathUtil.getStrictDistance(var1);
+                    strictDistance = RotationMathUtil.getStrictDistance(target);
                 } else {
-                    d0 = (double)var1.getArmor();
+                    strictDistance = (double)target.getArmor();
                 }
             } else {
-                float f = var1.getHealth();
-                float f1 = var1.getAbsorptionAmount();
-                d0 = (double)(f1 + f);
+                float health = target.getHealth();
+                float absorptionAmount = target.getAbsorptionAmount();
+                strictDistance = (double)(absorptionAmount + health);
             }
         } else {
-            d0 = this.priv_ccp(var1);
+            strictDistance = this.angleTo(target);
         }
 
-        return d0;
+        return strictDistance;
     }
 
-    private boolean priv_tcp(LivingEntity var1) {
-        Vec3d vec3d = mc.player.getEyePos();
-        Box box = var1.getBoundingBox();
+    private boolean isVisible(LivingEntity target) {
+        Vec3d eyePos = mc.player.getEyePos();
+        Box box = target.getBoundingBox();
         boolean flagx;
-        if (!RotationMathUtil.visibleFrom(vec3d, var1.getEyePos())
-            && !RotationMathUtil.visibleFrom(vec3d, box.getCenter())
-            && !RotationMathUtil.visibleFrom(vec3d, new Vec3d(var1.getX(), box.minY + 0.25, var1.getZ()))) {
+        if (!RotationMathUtil.visibleFrom(eyePos, target.getEyePos())
+            && !RotationMathUtil.visibleFrom(eyePos, box.getCenter())
+            && !RotationMathUtil.visibleFrom(eyePos, new Vec3d(target.getX(), box.minY + 0.25, target.getZ()))) {
             flagx = false;
         } else {
             flagx = true;
@@ -1246,20 +1246,20 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private LivingEntity priv_aaco() {
+    private LivingEntity findTarget() {
         double d0 = Math.max(
             (double)Math.max(this.range.getValue(), this.aimRange.getValue()),
             Math.max(MaceElytraTarget.get().trackingRange(), ElytraTarget.get().trackingRange())
         );
-        LivingEntity livingentity;
+        LivingEntity target2;
         if (target == null) {
-            livingentity = null;
+            target2 = null;
         } else {
-            double d1 = this.priv_wcn(target);
+            double d1 = this.serverReachOrMax(target);
             if (!(d1 > d0 + 1.5)) {
-                LivingEntity livingentity1;
+                LivingEntity target3;
                 if (d1 != d0 + 1.5 && !(d0 + 1.5 > d1)) {
-                    livingentity1 = null;
+                    target3 = null;
                 } else {
                     boolean flagx;
                     if (!ElytraTarget.get().keepsTarget(target) && !MaceElytraTarget.get().keepsTarget(target)) {
@@ -1270,47 +1270,47 @@ public class AttackAura extends Module {
 
                     if (!flagx) {
                         if (!this.isValidTarget(target)) {
-                            livingentity1 = null;
+                            target3 = null;
                         } else {
-                            livingentity1 = target;
+                            target3 = target;
                         }
                     } else {
-                        if (this.priv_bcp(target)) {
+                        if (this.isAllowedTarget(target)) {
                             return target;
                         }
 
-                        livingentity1 = null;
+                        target3 = null;
                     }
                 }
 
-                livingentity = livingentity1;
+                target2 = target3;
             } else {
-                livingentity = null;
+                target2 = null;
             }
         }
 
-        LivingEntity livingentity3 = this.selectTarget(d0);
-        LivingEntity livingentity2;
-        if (livingentity != null) {
-            LivingEntity livingentity4;
-            if (livingentity3 != null && livingentity3 != livingentity && this.priv_bbco(livingentity3, livingentity)) {
-                livingentity4 = livingentity3;
+        LivingEntity target = this.selectTarget(d0);
+        LivingEntity target3;
+        if (target2 != null) {
+            LivingEntity target4;
+            if (target != null && target != target2 && this.isBetterTarget(target, target2)) {
+                target4 = target;
             } else {
-                livingentity4 = livingentity;
+                target4 = target2;
             }
 
-            livingentity2 = livingentity4;
+            target3 = target4;
         } else {
-            livingentity2 = livingentity3;
+            target3 = target;
         }
 
-        return livingentity2;
+        return target3;
     }
 
-    private boolean priv_fco() {
+    private boolean shouldJumpForCrit() {
         boolean flagx;
         if (!TargetStrafe.get().holdsForwardAndJump()
-            && (!this.priv_ucn() || TargetStrafe.get().ownsMovement() || !this.priv_vcn())
+            && (!this.isChaseMoving() || TargetStrafe.get().ownsMovement() || !this.canJumpCrit())
             && (mc.options == null || !mc.options.jumpKey.isPressed())
             && (mc.player == null || mc.player.input == null || !mc.player.input.playerInput.jump())
             && (!AutoJump.get().isEnabled() || mc.player == null || mc.player.input == null || !mc.player.input.playerInput.forward())) {
@@ -1322,26 +1322,26 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private double priv_ccp(LivingEntity var1) {
-        Vec3d vec3d = var1.getBoundingBox().getCenter().subtract(mc.player.getEyePos());
-        double d0 = vec3d.lengthSquared();
-        double d1;
+    private double angleTo(LivingEntity target) {
+        Vec3d vec = target.getBoundingBox().getCenter().subtract(mc.player.getEyePos());
+        double d0 = vec.lengthSquared();
+        double angle;
         if (!(d0 > 1.0E-6) && d0 != 1.0E-6 && 1.0E-6 > d0) {
-            d1 = 0.0;
+            angle = 0.0;
         } else {
-            d1 = Math.toDegrees(
+            angle = Math.toDegrees(
                 Math.acos(
-                    MathHelper.clamp(Vec3d.fromPolar(Rotation.cameraPitch(), Rotation.cameraYaw()).dotProduct(vec3d.normalize()), -1.0, 1.0)
+                    MathHelper.clamp(Vec3d.fromPolar(Rotation.cameraPitch(), Rotation.cameraYaw()).dotProduct(vec.normalize()), -1.0, 1.0)
                 )
             );
         }
 
-        return d1;
+        return angle;
     }
 
-    private void priv_mco(LivingEntity var1, boolean var2) {
-        if (!this.priv_lco()) {
-            int i = mc.player.getInventory().getSelectedSlot();
+    private void breakShield(LivingEntity lastShieldBreakTarget2, boolean var2) {
+        if (!this.rollHitChance()) {
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
             boolean flagx;
             if (var2 && MaceElytraTarget.get().steering()) {
                 flagx = true;
@@ -1349,34 +1349,34 @@ public class AttackAura extends Module {
                 flagx = false;
             }
 
-            int j;
-            if (!flagx && this.shieldBreaker.getValue() && var1.isBlocking() && !AutoGApple.get().holdsMainHand()) {
-                j = this.priv_nco();
+            int axeSlot;
+            if (!flagx && this.shieldBreaker.getValue() && lastShieldBreakTarget2.isBlocking() && !AutoGApple.get().holdsMainHand()) {
+                axeSlot = this.findAxeSlot();
             } else {
-                j = -1;
+                axeSlot = -1;
             }
 
-            if (j != -1) {
-                mc.player.getInventory().setSelectedSlot(j);
+            if (axeSlot != -1) {
+                mc.player.getInventory().setSelectedSlot(axeSlot);
             }
 
-            if (var1.isBlocking()) {
-                lastShieldBreakTarget = var1;
+            if (lastShieldBreakTarget2.isBlocking()) {
+                lastShieldBreakTarget = lastShieldBreakTarget2;
                 lastShieldBreakTime = System.currentTimeMillis();
             }
 
-            AuraRotation aurarotation = this.priv_tco();
+            AuraRotation activeRotation = this.activeRotation();
             if (!var2) {
-                aurarotation.beforeAttack(this);
+                activeRotation.beforeAttack(this);
             }
 
-            mc.interactionManager.attackEntity(mc.player, var1);
+            mc.interactionManager.attackEntity(mc.player, lastShieldBreakTarget2);
             if (var2) {
-                MaceElytraTarget.get().onAuraAttack(var1);
-                ElytraTarget.get().onAuraAttack(var1);
+                MaceElytraTarget.get().onAuraAttack(lastShieldBreakTarget2);
+                ElytraTarget.get().onAuraAttack(lastShieldBreakTarget2);
             }
 
-            if (this.priv_jcn()) {
+            if (this.isLegacyClickMode()) {
                 this.cooldownTracker
                     .recordAttack(
                         this.ticksSinceAttack,
@@ -1390,15 +1390,15 @@ public class AttackAura extends Module {
             this.hitCount++;
             mc.player.swingHand(Hand.MAIN_HAND);
             if (!var2) {
-                aurarotation.afterAttack(this);
+                activeRotation.afterAttack(this);
             }
 
             if (MeleeRenderer.handlesAnyHand()) {
                 MeleeController.MAIN.onAttack(true);
             }
 
-            if (j != -1) {
-                mc.player.getInventory().setSelectedSlot(i);
+            if (axeSlot != -1) {
+                mc.player.getInventory().setSelectedSlot(selectedSlot);
             }
         } else {
             this.ticksSinceAttack = 0;
@@ -1407,7 +1407,7 @@ public class AttackAura extends Module {
         }
     }
 
-    private int priv_nco() {
+    private int findAxeSlot() {
         int i = 0;
 
         int j;
@@ -1428,30 +1428,30 @@ public class AttackAura extends Module {
         return j;
     }
 
-    private boolean priv_bbco(LivingEntity var1, LivingEntity var2) {
-        boolean flagx = this.inReach(var1);
+    private boolean isBetterTarget(LivingEntity target, LivingEntity target2) {
+        boolean flagx = this.inReach(target);
         boolean flag1;
-        if (flagx != this.inReach(var2)) {
+        if (flagx != this.inReach(target2)) {
             flag1 = flagx;
         } else {
             int j;
-            String s = this.priority.getValue();
-            int i = s.hashCode();
+            String priority = this.priority.getValue();
+            int i = priority.hashCode();
             label52:
             if (i != -893036542) {
                 if (i != 2312) {
-                    if (i == 63533343 && s.equals("Armor")) {
+                    if (i == 63533343 && priority.equals("Armor")) {
                         j = 2;
                         break label52;
                     }
-                } else if (s.equals("HP")) {
+                } else if (priority.equals("HP")) {
                     j = 1;
                     break label52;
                 }
 
                 j = -1;
             } else {
-                j = !s.equals("Crosshair") ? -1 : 0;
+                j = !priority.equals("Crosshair") ? -1 : 0;
             }
 
             float f;
@@ -1465,8 +1465,8 @@ public class AttackAura extends Module {
                 f = 0.0F;
             }
 
-            double d0 = this.priv_acp(var1);
-            double d1 = this.priv_acp(var2);
+            double d0 = this.targetScore(target);
+            double d1 = this.targetScore(target2);
             boolean flag2x;
             if (!(d0 > d1 - (double)f) && d0 != d1 - (double)f && d1 - (double)f > d0) {
                 flag2x = true;
@@ -1480,32 +1480,32 @@ public class AttackAura extends Module {
         return flag1;
     }
 
-    private int priv_pco() {
-        double d0 = mc.player.fallDistance;
-        double d1 = mc.player.getVelocity().y;
+    private int ticksUntilFalling() {
+        double fallDistance = mc.player.fallDistance;
+        double y = mc.player.getVelocity().y;
         int i = 0;
 
-        while (!(d0 > 0.0) && (d0 == 0.0 || 0.0 > d0) && i < 40) {
-            double d2;
-            if (d1 > 0.0 || d1 == 0.0) {
-                d2 = d0;
-            } else if (0.0 > d1) {
-                d2 = d0 - d1;
+        while (!(fallDistance > 0.0) && (fallDistance == 0.0 || 0.0 > fallDistance) && i < 40) {
+            double fallDistance2;
+            if (y > 0.0 || y == 0.0) {
+                fallDistance2 = fallDistance;
+            } else if (0.0 > y) {
+                fallDistance2 = fallDistance - y;
             } else {
-                d2 = d0;
+                fallDistance2 = fallDistance;
             }
 
             int l = i + 1;
-            double d3 = (d1 - 0.08) * 0.98;
-            d0 = d2;
-            d1 = d3;
+            double y2 = (y - 0.08) * 0.98;
+            fallDistance = fallDistance2;
+            y = y2;
             i = l;
         }
 
         return i;
     }
 
-    private boolean priv_gco() {
+    private boolean isCeilingAbove() {
         boolean flagx;
         if (mc.world.isSpaceEmpty(mc.player, mc.player.getBoundingBox().offset(0.0, 0.08, 0.0))) {
             flagx = false;
@@ -1516,7 +1516,7 @@ public class AttackAura extends Module {
         return flagx;
     }
 
-    private boolean priv_oco() {
+    private boolean shouldWaitForCrit() {
         boolean flag2x;
         if (!this.crits.is("Off") && RotationMathUtil.canCritEnvironment() && !RotationMathUtil.canCrit()) {
             boolean flagx;
@@ -1531,7 +1531,7 @@ public class AttackAura extends Module {
                 if (flag1 && !flagx) {
                     flag2x = true;
                 } else {
-                    int i = this.priv_pco();
+                    int i = this.ticksUntilFalling();
                     int l;
                     if (!flagx) {
                         l = 8;
@@ -1550,7 +1550,7 @@ public class AttackAura extends Module {
                 }
             } else {
                 boolean flag4;
-                if (!flagx && !this.priv_gco() && (flag1 || this.priv_fco())) {
+                if (!flagx && !this.isCeilingAbove() && (flag1 || this.shouldJumpForCrit())) {
                     flag4 = true;
                 } else {
                     flag4 = false;
@@ -1565,27 +1565,27 @@ public class AttackAura extends Module {
         return flag2x;
     }
 
-    private void priv_wco() {
-        this.livingEntity = target;
-        this.intValue2 = 0;
+    private void rememberTarget() {
+        this.target2 = target;
+        this.intValue3 = 0;
     }
 
-    private boolean priv_yco() {
-        ItemStack itemstack = mc.player.getActiveItem();
+    private boolean shouldPauseAttack() {
+        ItemStack activeItem = mc.player.getActiveItem();
         if ((
                 !this.pauseWhen.getValue("Eating")
                     || !mc.player.isUsingItem()
-                    || !itemstack.contains(DataComponentTypes.FOOD)
+                    || !activeItem.contains(DataComponentTypes.FOOD)
                     || AutoGApple.get().isUsingGapple()
             )
             && (!this.pauseWhen.getValue("Blocking") || !mc.player.isBlocking())) {
             if (this.pauseWhen.getValue("Container open") && mc.currentScreen != null) {
-                Screen screen = mc.currentScreen;
+                Screen currentScreen = mc.currentScreen;
                 boolean flagx;
-                if (screen == null) {
+                if (currentScreen == null) {
                     flagx = false;
                 } else {
-                    flagx = screen instanceof ClickGuiScreen;
+                    flagx = currentScreen instanceof ClickGuiScreen;
                 }
 
                 if (!flagx) {
@@ -1600,7 +1600,7 @@ public class AttackAura extends Module {
                 )
                 && (!this.pauseWhen.getValue("In water") || !mc.player.isTouchingWater())) {
                 if (this.pauseWhen.getValue("Charging bow") && mc.player.isUsingItem()) {
-                    Item item = itemstack.getItem();
+                    Item item = activeItem.getItem();
                     boolean flag1;
                     if (item == null) {
                         flag1 = false;
@@ -1612,24 +1612,24 @@ public class AttackAura extends Module {
                         return true;
                     }
 
-                    Item item1 = itemstack.getItem();
+                    Item item2 = activeItem.getItem();
                     boolean flag2x;
-                    if (item1 == null) {
+                    if (item2 == null) {
                         flag2x = false;
                     } else {
-                        flag2x = item1 instanceof CrossbowItem;
+                        flag2x = item2 instanceof CrossbowItem;
                     }
 
                     if (flag2x) {
                         return true;
                     }
 
-                    Item item2 = itemstack.getItem();
+                    Item item3 = activeItem.getItem();
                     boolean flag3;
-                    if (item2 == null) {
+                    if (item3 == null) {
                         flag3 = false;
                     } else {
-                        flag3 = item2 instanceof TridentItem;
+                        flag3 = item3 instanceof TridentItem;
                     }
 
                     if (flag3) {
@@ -1648,106 +1648,106 @@ public class AttackAura extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (nativeModuleGate) {
-            this.livingEntity = null;
-            this.flag = false;
+            this.target2 = null;
+            this.flag4 = false;
             this.flightStrikeNear = false;
             if (mc.player != null && mc.world != null && mc.interactionManager != null) {
                 this.sprintPaused = false;
                 this.ticksSinceAttack++;
-                if (this.intValue3 > 0) {
-                    this.intValue3 += -1;
+                if (this.intValue4 > 0) {
+                    this.intValue4 += -1;
                 }
 
                 if (stoptick <= 0) {
-                    if (!this.priv_yco()) {
-                        this.flag2 = false;
-                        AuraRotation aurarotation = this.priv_tco();
-                        target = this.priv_aaco();
+                    if (!this.shouldPauseAttack()) {
+                        this.flag5 = false;
+                        AuraRotation activeRotation = this.activeRotation();
+                        target = this.findTarget();
                         if (target != null) {
-                            this.priv_aacn();
-                            if (!this.priv_dcn()) {
-                                Vec3d vec3d = this.priv_lcn();
-                                Rotation rotationx = Rotation.between(this.aimEye, vec3d);
-                                if (priv_mcn(this.aimEye, vec3d) > 0.2) {
-                                    this.aimYaw = rotationx.yaw;
+                            this.updateTargetMotion();
+                            if (!this.canTrackInFlight()) {
+                                Vec3d predictedAimPoint = this.predictedAimPoint();
+                                Rotation rotation = Rotation.between(this.aimEye, predictedAimPoint);
+                                if (horizontalDistance(this.aimEye, predictedAimPoint) > 0.2) {
+                                    this.aimYaw = rotation.yaw;
                                 }
 
-                                this.aimPitch = rotationx.pitch;
-                                aurarotation.onRotation(this, target, vec3d, this.priv_jco());
-                                this.intValue3 = 3;
-                                boolean flagx = this.priv_jcn();
+                                this.aimPitch = rotation.pitch;
+                                activeRotation.onRotation(this, target, predictedAimPoint, this.isOutOfReach());
+                                this.intValue4 = 3;
+                                boolean isLegacyClickMode = this.isLegacyClickMode();
                                 boolean flag1 = Speed.allowsAuraAttack(target);
-                                if (this.isValidTarget(target) && this.priv_hco()) {
-                                    float f = this.priv_gcn(aurarotation);
-                                    float f1 = this.priv_fcn(aurarotation);
-                                    if (flag1 && this.lookHits(f, f1) && aurarotation.canHit(this) && (flagx || this.priv_ico(aurarotation))) {
-                                        if (!flagx && !(aurarotation instanceof AimRotation) && this.priv_sco()) {
+                                if (this.isValidTarget(target) && this.isCooldownReady()) {
+                                    float aimYaw = this.currentYaw(activeRotation);
+                                    float pitch = this.currentPitch(activeRotation);
+                                    if (flag1 && this.lookHits(aimYaw, pitch) && activeRotation.canHit(this) && (isLegacyClickMode || this.allowsAttackNow(activeRotation))) {
+                                        if (!isLegacyClickMode && !(activeRotation instanceof AimRotation) && this.isFallingOrGrounded()) {
                                             mc.player.setSprinting(false);
                                         }
 
-                                        this.priv_wco();
-                                        aurarotation.onAttack();
+                                        this.rememberTarget();
+                                        activeRotation.onAttack();
                                     }
                                 } else {
-                                    this.intValue2 = 0;
+                                    this.intValue3 = 0;
                                     if (flag1
-                                        && !flagx
-                                        && !this.priv_dco()
-                                        && aurarotation.consumeExtraAttack()
+                                        && !isLegacyClickMode
+                                        && !this.isSwordRotation()
+                                        && activeRotation.consumeExtraAttack()
                                         && this.isValidTarget(target)
-                                        && this.lookHits(this.priv_gcn(aurarotation), this.priv_fcn(aurarotation))) {
-                                        this.priv_wco();
+                                        && this.lookHits(this.currentYaw(activeRotation), this.currentPitch(activeRotation))) {
+                                        this.rememberTarget();
                                     }
                                 }
 
-                                boolean flag2x;
-                                if (!flagx
-                                    && !(aurarotation instanceof AimRotation)
+                                boolean sprintPaused;
+                                if (!isLegacyClickMode
+                                    && !(activeRotation instanceof AimRotation)
                                     && flag1
-                                    && this.livingEntity == null
-                                    && this.intValue4 < 3
-                                    && this.priv_xco()) {
-                                    flag2x = true;
+                                    && this.target2 == null
+                                    && this.intValue5 < 3
+                                    && this.shouldAttackNow()) {
+                                    sprintPaused = true;
                                 } else {
-                                    flag2x = false;
+                                    sprintPaused = false;
                                 }
 
-                                this.sprintPaused = flag2x;
+                                this.sprintPaused = sprintPaused;
                                 int i;
                                 if (!this.sprintPaused) {
                                     i = 0;
                                 } else {
-                                    i = this.intValue4 + 1;
+                                    i = this.intValue5 + 1;
                                 }
 
-                                this.intValue4 = i;
+                                this.intValue5 = i;
                                 return;
                             }
                         } else {
-                            this.priv_icn();
-                            aurarotation.onIdle(this);
+                            this.releaseRotation();
+                            activeRotation.onIdle(this);
                         }
 
                         return;
                     }
 
-                    this.flag2 = true;
-                    LivingEntity livingentity;
+                    this.flag5 = true;
+                    LivingEntity target2;
                     if (!Speed.isTPAuraEatingApple()) {
-                        livingentity = null;
+                        target2 = null;
                     } else {
-                        livingentity = this.priv_aaco();
+                        target2 = this.findTarget();
                     }
 
-                    target = livingentity;
+                    target = target2;
                 } else {
                     stoptick += -1;
                     target = null;
                 }
 
-                this.priv_icn();
+                this.releaseRotation();
             }
         }
     }
@@ -1757,9 +1757,9 @@ public class AttackAura extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (nativeModuleGate && !var1.isSend() && var1.getPacket() instanceof PlayerPositionLookS2CPacket) {
-            mc.execute(this::priv_hcn);
+    public void onPacket(PacketEvent packetEvent) {
+        if (nativeModuleGate && !packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerPositionLookS2CPacket) {
+            mc.execute(this::resetRotations);
         }
     }
 
@@ -1770,17 +1770,17 @@ public class AttackAura extends Module {
     public static int jumpCritTicks() {
         int j;
         if (mc.player != null) {
-            double d3 = (double)mc.player.getJumpVelocity();
+            double jumpVelocity = (double)mc.player.getJumpVelocity();
             double d0 = 0.0;
-            double d1 = d3;
+            double jumpVelocity2 = jumpVelocity;
             int i = 0;
 
             while (!(d0 > 0.0) && (d0 == 0.0 || 0.0 > d0) && i < 40) {
                 double d2;
-                if (!(d1 > 0.0)) {
-                    if (d1 != 0.0) {
-                        if (0.0 > d1) {
-                            d2 = d0 - d1;
+                if (!(jumpVelocity2 > 0.0)) {
+                    if (jumpVelocity2 != 0.0) {
+                        if (0.0 > jumpVelocity2) {
+                            d2 = d0 - jumpVelocity2;
                         } else {
                             d2 = d0;
                         }
@@ -1792,9 +1792,9 @@ public class AttackAura extends Module {
                 }
 
                 int k = i + 1;
-                d3 = (d1 - 0.08) * 0.98;
+                jumpVelocity = (jumpVelocity2 - 0.08) * 0.98;
                 d0 = d2;
-                d1 = d3;
+                jumpVelocity2 = jumpVelocity;
                 i = k;
             }
 
@@ -1806,11 +1806,11 @@ public class AttackAura extends Module {
         return j;
     }
 
-    public boolean canAttackIn(LivingEntity var1, int var2) {
-        if (var1 != null) {
-            double d0 = this.priv_wcn(var1);
-            float f = this.range.getValue();
-            if (!(d0 > (double)f) && (d0 == (double)f || (double)f > d0) && this.priv_kco(var2, 0.95F)) {
+    public boolean canAttackIn(LivingEntity target, int var2) {
+        if (target != null) {
+            double d0 = this.serverReachOrMax(target);
+            float range = this.range.getValue();
+            if (!(d0 > (double)range) && (d0 == (double)range || (double)range > d0) && this.canAttackIn(var2, 0.95F)) {
                 return true;
             }
         }
@@ -1818,17 +1818,17 @@ public class AttackAura extends Module {
         return false;
     }
 
-    public boolean cursorOnTarget(float var1, float var2) {
-        Vec3d vec3d = this.serverEye();
-        Vec3d vec3d1 = vec3d.add(RayTraceUtil.getVectorForRotation(var2, var1).multiply(this.priv_ycn()));
-        Box box = this.priv_ncn();
-        Optional optional = box.raycast(vec3d, vec3d1);
+    public boolean cursorOnTarget(float yaw, float pitch) {
+        Vec3d serverEye = this.serverEye();
+        Vec3d vec = serverEye.add(RayTraceUtil.getVectorForRotation(pitch, yaw).multiply(this.aimDistance()));
+        Box box = this.expandedTargetBox();
+        Optional optional = box.raycast(serverEye, vec);
         boolean flag1;
         if (!optional.isEmpty()) {
             boolean flagx;
             if (!this.throughWalls.getValue()
                 && mc.world
-                        .raycast(new RaycastContext(vec3d, (Vec3d)optional.get(), ShapeType.OUTLINE, FluidHandling.NONE, mc.player))
+                        .raycast(new RaycastContext(serverEye, (Vec3d)optional.get(), ShapeType.OUTLINE, FluidHandling.NONE, mc.player))
                         .getType()
                     != Type.MISS) {
                 flagx = false;
@@ -1845,92 +1845,92 @@ public class AttackAura extends Module {
     }
 
     public int ticksUntilCharged() {
-        return this.priv_ocn(0.91F);
+        return this.ticksUntilCooldown(0.91F);
     }
 
-    public double serverReach(LivingEntity var1) {
-        Vec3d vec3d = this.serverEye();
-        return RotationMathUtil.getClosestVec(vec3d, var1.getBoundingBox()).distanceTo(vec3d);
+    public double serverReach(LivingEntity target) {
+        Vec3d serverEye = this.serverEye();
+        return RotationMathUtil.getClosestVec(serverEye, target.getBoundingBox()).distanceTo(serverEye);
     }
 
     public LivingEntity selectTarget(double var1) {
         Iterator iterator = mc.world.getEntities().iterator();
         boolean flagx = false;
-        double d0 = Double.MAX_VALUE;
-        Object object = null;
+        double maxValue = Double.MAX_VALUE;
+        Object target = null;
 
         while (iterator.hasNext()) {
-            Object object1 = iterator.next();
+            Object target2 = iterator.next();
             boolean flag1;
-            double d1;
-            Object object2;
-            if (!(object1 instanceof LivingEntity)) {
+            double maxValue2;
+            Object target3;
+            if (!(target2 instanceof LivingEntity)) {
                 flag1 = flagx;
-                d1 = d0;
-                object2 = object;
-            } else if (!(RotationMathUtil.getStrictDistance((Entity)object1) > var1)) {
-                if (!this.isValidTarget((LivingEntity)object1)) {
+                maxValue2 = maxValue;
+                target3 = target;
+            } else if (!(RotationMathUtil.getStrictDistance((Entity)target2) > var1)) {
+                if (!this.isValidTarget((LivingEntity)target2)) {
                     flag1 = flagx;
-                    d1 = d0;
-                    object2 = object;
+                    maxValue2 = maxValue;
+                    target3 = target;
                 } else {
                     boolean flag3;
-                    double d3;
-                    Object object3;
+                    double maxValue3;
+                    Object target4;
                     label42: {
-                        boolean flag2x = this.inReach((LivingEntity)object1);
-                        double d2 = this.priv_acp((LivingEntity)object1);
-                        if (object != null && (!flag2x || flagx)) {
+                        boolean flag2x = this.inReach((LivingEntity)target2);
+                        double maxValue4 = this.targetScore((LivingEntity)target2);
+                        if (target != null && (!flag2x || flagx)) {
                             if (flag2x != flagx) {
                                 flag3 = flagx;
-                                d3 = d0;
-                                object3 = object;
+                                maxValue3 = maxValue;
+                                target4 = target;
                                 break label42;
                             }
 
-                            if (d2 > d0) {
+                            if (maxValue4 > maxValue) {
                                 flag3 = flagx;
-                                d3 = d0;
-                                object3 = object;
+                                maxValue3 = maxValue;
+                                target4 = target;
                                 break label42;
                             }
 
-                            if (d2 == d0) {
+                            if (maxValue4 == maxValue) {
                                 flag3 = flagx;
-                                d3 = d0;
-                                object3 = object;
+                                maxValue3 = maxValue;
+                                target4 = target;
                                 break label42;
                             }
 
-                            if (!(d0 > d2)) {
+                            if (!(maxValue > maxValue4)) {
                                 flag3 = flagx;
-                                d3 = d0;
-                                object3 = object;
+                                maxValue3 = maxValue;
+                                target4 = target;
                                 break label42;
                             }
                         }
 
                         flag3 = flag2x;
-                        d3 = d2;
-                        object3 = object1;
+                        maxValue3 = maxValue4;
+                        target4 = target2;
                     }
 
                     flag1 = flag3;
-                    d1 = d3;
-                    object2 = object3;
+                    maxValue2 = maxValue3;
+                    target3 = target4;
                 }
             } else {
                 flag1 = flagx;
-                d1 = d0;
-                object2 = object;
+                maxValue2 = maxValue;
+                target3 = target;
             }
 
             flagx = flag1;
-            d0 = d1;
-            object = object2;
+            maxValue = maxValue2;
+            target = target3;
         }
 
-        return (LivingEntity)object;
+        return (LivingEntity)target;
     }
 
     public boolean isSprintPaused() {
@@ -1941,18 +1941,18 @@ public class AttackAura extends Module {
         return (long)this.ticksSinceAttack * 50L;
     }
 
-    public boolean isValidTarget(LivingEntity var1) {
-        if (this.priv_bcp(var1)) {
+    public boolean isValidTarget(LivingEntity target2) {
+        if (this.isAllowedTarget(target2)) {
             boolean flagx;
-            if (var1 == target && (this.rotation.is("HvH") || this.usesGrimSilent()) && TargetStrafe.get().ownsMovement()) {
+            if (target2 == target && (this.rotation.is("HvH") || this.usesGrimSilent()) && TargetStrafe.get().ownsMovement()) {
                 flagx = true;
             } else {
                 flagx = false;
             }
 
-            if (flagx || !(this.priv_ccp(var1) > (double)this.fov.getValue().floatValue())) {
+            if (flagx || !(this.angleTo(target2) > (double)this.fov.getValue().floatValue())) {
                 boolean flag1;
-                if (!this.throughWalls.getValue() && !this.priv_tcp(var1)) {
+                if (!this.throughWalls.getValue() && !this.isVisible(target2)) {
                     flag1 = false;
                 } else {
                     flag1 = true;
@@ -1973,14 +1973,14 @@ public class AttackAura extends Module {
             && stoptick <= 0
             && target.isAlive()
             && !target.isRemoved()
-            && !this.priv_yco()
+            && !this.shouldPauseAttack()
             && this.rotation2 == null
             && !CrystalUtil.placementRotating()) {
-            int i = RotationComponent.currentPriority;
-            if (i <= 15) {
-                AuraRotation aurarotation = this.priv_tco();
-                if (aurarotation instanceof SilentRotation && this.priv_jco()) {
-                    return ((SilentRotation)aurarotation).movementRotation(target, this.priv_ycn(), this.throughWalls.getValue());
+            int currentPriority = RotationComponent.currentPriority;
+            if (currentPriority <= 15) {
+                AuraRotation activeRotation = this.activeRotation();
+                if (activeRotation instanceof SilentRotation && this.isOutOfReach()) {
+                    return ((SilentRotation)activeRotation).movementRotation(target, this.aimDistance(), this.throughWalls.getValue());
                 }
             }
         }
@@ -1990,7 +1990,7 @@ public class AttackAura extends Module {
 
     public boolean usesStrafeCriticals() {
         boolean flagx;
-        if (!this.priv_jcn() && !this.crits.is("Off") && this.rotation.is("HvH") && TargetStrafe.get().holdsForwardAndJump()) {
+        if (!this.isLegacyClickMode() && !this.crits.is("Off") && this.rotation.is("HvH") && TargetStrafe.get().holdsForwardAndJump()) {
             flagx = true;
         } else {
             flagx = false;
@@ -2000,63 +2000,63 @@ public class AttackAura extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_tcn();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetCombatState();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
-        if (nativeModuleGate && mc.player != null && target != null && this.rotation2 == null && !this.flag2) {
-            this.priv_tco().onFrame(this, target);
+    public void onRender(RenderEvent renderEvent) {
+        if (nativeModuleGate && mc.player != null && target != null && this.rotation2 == null && !this.flag5) {
+            this.activeRotation().onFrame(this, target);
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (nativeModuleGate) {
-            LivingEntity livingentity = this.livingEntity;
-            boolean flagx = this.flag;
-            this.livingEntity = null;
-            this.flag = false;
+            LivingEntity target2 = this.target2;
+            boolean flagx = this.flag4;
+            this.target2 = null;
+            this.flag4 = false;
             if (mc.player != null && mc.interactionManager != null) {
                 if (this.sprintPaused) {
                     mc.player.setSprinting(false);
                 }
 
-                if (livingentity != null
+                if (target2 != null
                     && stoptick <= 0
-                    && !this.priv_yco()
+                    && !this.shouldPauseAttack()
                     && !CrystalUtil.placementRotating()
-                    && livingentity.isAlive()
-                    && !livingentity.isRemoved()
-                    && Speed.allowsAuraAttack(livingentity)) {
-                    boolean flag1;
+                    && target2.isAlive()
+                    && !target2.isRemoved()
+                    && Speed.allowsAuraAttack(target2)) {
+                    boolean canReachTarget;
                     if (!flagx) {
-                        flag1 = this.inReach(livingentity);
+                        canReachTarget = this.inReach(target2);
                     } else {
-                        flag1 = this.priv_zcn(livingentity);
+                        canReachTarget = this.canReachTarget(target2);
                     }
 
-                    if (flag1 && (this.priv_jcn() || !this.priv_dco() || this.priv_hco())) {
+                    if (canReachTarget && (this.isLegacyClickMode() || !this.isSwordRotation() || this.isCooldownReady())) {
                         if (!flagx) {
-                            AuraRotation aurarotation = this.priv_tco();
-                            if (!priv_pcn(aurarotation) || livingentity == target && this.lookHits(mc.player.lastYawClient, mc.player.lastPitchClient)) {
-                                if (aurarotation instanceof AimRotation) {
-                                    boolean flag2x = this.priv_qco();
-                                    if (this.usesStrafeCriticals() && !flag2x) {
+                            AuraRotation activeRotation = this.activeRotation();
+                            if (!isClientSideRotation(activeRotation) || target2 == target && this.lookHits(mc.player.lastYawClient, mc.player.lastPitchClient)) {
+                                if (activeRotation instanceof AimRotation) {
+                                    boolean isStrafeCritReady = this.isStrafeCritReady();
+                                    if (this.usesStrafeCriticals() && !isStrafeCritReady) {
                                         return;
                                     }
 
-                                    if (flag2x && mc.player.isSprinting()) {
-                                        this.priv_kcn(livingentity);
+                                    if (isStrafeCritReady && mc.player.isSprinting()) {
+                                        this.resetSprint(target2);
                                         return;
                                     }
                                 }
 
-                                this.priv_mco(livingentity, false);
+                                this.breakShield(target2, false);
                             }
-                        } else if (livingentity == target && this.priv_ecn() && this.priv_scn()) {
-                            this.priv_mco(livingentity, true);
+                        } else if (target2 == target && this.canAttackFromFlight() && this.isAimedAtTarget()) {
+                            this.breakShield(target2, true);
                         }
                     }
                 }
@@ -2070,12 +2070,12 @@ public class AttackAura extends Module {
             && !mc.player.isGliding()
             && stoptick <= 0
             && mc.interactionManager != null
-            && !this.priv_yco()
+            && !this.shouldPauseAttack()
             && !CrystalUtil.placementRotating()
             && this.rotation2 == null) {
-            AuraRotation aurarotation = this.priv_tco();
-            if (aurarotation instanceof AimRotation && target.isAlive() && !target.isRemoved()) {
-                ((AimRotation)aurarotation).aim(this, target, mc.player.getEyePos());
+            AuraRotation activeRotation = this.activeRotation();
+            if (activeRotation instanceof AimRotation && target.isAlive() && !target.isRemoved()) {
+                ((AimRotation)activeRotation).aim(this, target, mc.player.getEyePos());
             }
         }
     }
@@ -2083,15 +2083,15 @@ public class AttackAura extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_bcn();
-        this.priv_tcn();
+        this.applyFreeLook();
+        this.resetCombatState();
         RotationComponent.resetParentTimeout();
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        this.priv_tcn();
+        this.resetCombatState();
     }
 
     static {

@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Cancellable {
-    void setCancelled(boolean var1);
+    void setCancelled(boolean cancelled);
 
     default void cancel() {
         this.setCancelled(true);

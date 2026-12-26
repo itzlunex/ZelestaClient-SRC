@@ -40,8 +40,8 @@ import zelesta.topka.other.manager.event_impl.TickEvent;
 @Environment(EnvType.CLIENT)
 public class AttributeSwap extends Module {
     private static final TagKey<Item> TAG_KEY = TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "spears"));
-    private static final Identifier IDENTIFIER = Identifier.of("minecraft", "lunge");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("minecraft", "wind_burst");
+    private static final Identifier LUNGE = Identifier.of("minecraft", "lunge");
+    private static final Identifier WIND_BURST = Identifier.of("minecraft", "wind_burst");
     private final ModeSetting mode = new ModeSetting(this, "Mode", "Simple", "Smart");
     private final NumberSetting targetSlot = new NumberSetting(this, "Target slot", 1.0F, 1.0F, 9.0F, 1.0F).setVisible(() -> this.mode.is("Simple"));
     private final BooleanSetting swapBack = new BooleanSetting(this, "Swap back", true);
@@ -69,54 +69,54 @@ public class AttributeSwap extends Module {
         .setVisible(() -> this.mode.is("Smart") && this.maceSwapping.getValue());
     private final BooleanSetting impaling = new BooleanSetting(this, "Impaling", true).setVisible(() -> this.mode.is("Smart"));
     private final BooleanSetting lunge = new BooleanSetting(this, "Lunge", true).setVisible(() -> this.mode.is("Smart") && this.spearSwapping.getValue());
-    private int intValue;
-    private boolean flag;
-    private int intValue2 = -1;
+    private int swapBackDelay2;
+    private boolean flag6;
+    private int selectedSlot = -1;
 
     public static AttributeSwap get() {
         return Modules.get(AttributeSwap.class);
     }
 
-    private boolean priv_xcq(ItemStack var1, Identifier var2) {
-        Registry registry = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
-        Optional optional = registry.getEntry(var2);
+    private boolean hasEnchantment(ItemStack stack, Identifier windBurst) {
+        Registry orThrow = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+        Optional optional = orThrow.getEntry(windBurst);
         if (optional.isEmpty()) {
             return false;
         } else {
-            RegistryEntry registryentry = (RegistryEntry)optional.get();
-            return EnchantmentHelper.getLevel(registryentry, var1) > 0;
+            RegistryEntry registryEntry = (RegistryEntry)optional.get();
+            return EnchantmentHelper.getLevel(registryEntry, stack) > 0;
         }
     }
 
-    private int priv_jcq(LivingEntity var1) {
+    private int findBestSlot(LivingEntity living) {
         if (this.mode.is("Simple")) {
             return (int)this.targetSlot.getValue().floatValue() - 1;
         } else {
-            ItemStack itemstack = mc.player.getMainHandStack();
-            if (this.shieldBreaker.getValue() && var1.isBlocking() && !(itemstack.getItem() instanceof AxeItem)) {
-                int i = this.priv_hcq(var0 -> var0.getItem() instanceof AxeItem);
-                if (i != -1) {
-                    return i;
+            ItemStack mainHandStack = mc.player.getMainHandStack();
+            if (this.shieldBreaker.getValue() && living.isBlocking() && !(mainHandStack.getItem() instanceof AxeItem)) {
+                int slot = this.findSlot(stack -> stack.getItem() instanceof AxeItem);
+                if (slot != -1) {
+                    return slot;
                 }
             }
 
             boolean flag6 = mc.player.fallDistance > 1.5;
-            boolean flagx = var1 instanceof PlayerEntity;
-            boolean flag1 = var1.isOnFire();
-            boolean flag2 = var1.getType().isIn(EntityTypeTags.SENSITIVE_TO_SMITE);
-            boolean flag3 = var1.getType().isIn(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS);
-            boolean flag4 = var1.getType().isIn(EntityTypeTags.AQUATIC);
-            boolean flag5 = var1.hasStatusEffect(StatusEffects.FIRE_RESISTANCE);
-            double d0 = (double)var1.getArmor();
-            float f = var1.getHealth();
+            boolean flagx = living instanceof PlayerEntity;
+            boolean isOnFire = living.isOnFire();
+            boolean isIn = living.getType().isIn(EntityTypeTags.SENSITIVE_TO_SMITE);
+            boolean isIn2 = living.getType().isIn(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS);
+            boolean isIn3 = living.getType().isIn(EntityTypeTags.AQUATIC);
+            boolean hasStatusEffect = living.hasStatusEffect(StatusEffects.FIRE_RESISTANCE);
+            double armor = (double)living.getArmor();
+            float health = living.getHealth();
             int j = -1;
-            double d1 = this.priv_kcq(itemstack, flag6, flagx, flag1, flag5, flag2, flag3, flag4, d0, f);
+            double d1 = this.durabilityScore(mainHandStack, flag6, flagx, isOnFire, hasStatusEffect, isIn, isIn2, isIn3, armor, health);
 
             for (int k = 0; k < 9; k++) {
                 if (k != mc.player.getInventory().getSelectedSlot()) {
-                    ItemStack itemstack1 = mc.player.getInventory().getStack(k);
-                    if (!itemstack1.isEmpty() || !this.durabilitySaver.getValue()) {
-                        double d2 = this.priv_kcq(itemstack1, flag6, flagx, flag1, flag5, flag2, flag3, flag4, d0, f);
+                    ItemStack stack = mc.player.getInventory().getStack(k);
+                    if (!stack.isEmpty() || !this.durabilitySaver.getValue()) {
+                        double d2 = this.durabilityScore(stack, flag6, flagx, isOnFire, hasStatusEffect, isIn, isIn2, isIn3, armor, health);
                         if (d2 > d1) {
                             d1 = d2;
                             j = k;
@@ -129,130 +129,130 @@ public class AttributeSwap extends Module {
         }
     }
 
-    private double priv_qcq(ItemStack var1, boolean var2, double var3) {
+    private double maceScore(ItemStack stack, boolean var2, double armor) {
         double d0 = 0.0;
-        if (this.breach.getValue() && var3 > 0.0) {
-            int i = this.priv_scq(var1, Enchantments.BREACH);
+        if (this.breach.getValue() && armor > 0.0) {
+            int i = this.enchantmentLevel(stack, Enchantments.BREACH);
             if (i > 0) {
-                d0 += (double)i * var3 * 0.3;
+                d0 += (double)i * armor * 0.3;
             }
         }
 
         if (this.density.getValue() && var2) {
-            int j = this.priv_scq(var1, Enchantments.DENSITY);
+            int j = this.enchantmentLevel(stack, Enchantments.DENSITY);
             if (j > 0) {
                 d0 += 50.0 + (double)j * mc.player.fallDistance * 2.0;
             }
         }
 
-        if (this.windBurst.getValue() && var2 && this.priv_xcq(var1, IDENTIFIER_2)) {
+        if (this.windBurst.getValue() && var2 && this.hasEnchantment(stack, WIND_BURST)) {
             d0 += 20.0;
         }
 
-        if (this.regularMace.getValue() && var2 && var1.getItem() instanceof MaceItem) {
+        if (this.regularMace.getValue() && var2 && stack.getItem() instanceof MaceItem) {
             d0 += 40.0;
         }
 
         return d0;
     }
 
-    private double priv_kcq(
-        ItemStack var1, boolean var2, boolean var3, boolean var4, boolean var5, boolean var6, boolean var7, boolean var8, double var9, float var11
+    private double durabilityScore(
+        ItemStack stack, boolean var2, boolean var3, boolean isOnFire, boolean hasStatusEffect, boolean isIn, boolean isIn2, boolean isIn3, double armor, float health
     ) {
         double d0 = 0.0;
-        if (this.durabilitySaver.getValue() && var1.isDamageable()) {
-            int i = this.priv_scq(var1, Enchantments.UNBREAKING);
+        if (this.durabilitySaver.getValue() && stack.isDamageable()) {
+            int i = this.enchantmentLevel(stack, Enchantments.UNBREAKING);
             if (i > 0) {
                 d0 += (double)i * 0.05;
             }
         }
 
-        if (var1.isEmpty()) {
+        if (stack.isEmpty()) {
             return d0;
         } else {
             if (this.swordSwapping.getValue()) {
-                d0 += this.priv_dcq(var1, var3, var4, var5, var6, var7, var11);
+                d0 += this.weaponScore(stack, var3, isOnFire, hasStatusEffect, isIn, isIn2, health);
             }
 
             if (this.maceSwapping.getValue()) {
-                d0 += this.priv_qcq(var1, var2, var9);
+                d0 += this.maceScore(stack, var2, armor);
             }
 
             if (this.impaling.getValue()) {
-                d0 += this.priv_rcq(var1, var8);
+                d0 += this.impalingScore(stack, isIn3);
             }
 
             if (this.spearSwapping.getValue()) {
-                d0 += this.priv_zcq(var1);
+                d0 += this.spearScore(stack);
             }
 
             return d0;
         }
     }
 
-    private double priv_dcq(ItemStack var1, boolean var2, boolean var3, boolean var4, boolean var5, boolean var6, float var7) {
+    private double weaponScore(ItemStack stack, boolean var2, boolean isOnFire, boolean hasStatusEffect, boolean isIn, boolean isIn2, float health) {
         double d0 = 0.0;
-        if (this.fireAspect.getValue() && !var3 && !var4) {
-            d0 += this.priv_scq(var1, Enchantments.FIRE_ASPECT) > 0 ? 30.0 : 0.0;
+        if (this.fireAspect.getValue() && !isOnFire && !hasStatusEffect) {
+            d0 += this.enchantmentLevel(stack, Enchantments.FIRE_ASPECT) > 0 ? 30.0 : 0.0;
         }
 
         if (this.looting.getValue() && !var2) {
-            int i = this.priv_scq(var1, Enchantments.LOOTING);
+            int i = this.enchantmentLevel(stack, Enchantments.LOOTING);
             if (i > 0) {
-                d0 += (double)(i * (!(var7 < 20.0F) && !var3 ? 5 : 10));
+                d0 += (double)(i * (!(health < 20.0F) && !isOnFire ? 5 : 10));
             }
         }
 
         if (this.sharpness.getValue()) {
-            int j = this.priv_scq(var1, Enchantments.SHARPNESS);
+            int j = this.enchantmentLevel(stack, Enchantments.SHARPNESS);
             if (j > 0) {
-                d0 += (1.0 + 0.5 * (double)(j - 1)) * 3.0 * (var3 ? 1.5 : 1.0);
+                d0 += (1.0 + 0.5 * (double)(j - 1)) * 3.0 * (isOnFire ? 1.5 : 1.0);
             }
         }
 
-        if (this.smite.getValue() && var5) {
-            int k = this.priv_scq(var1, Enchantments.SMITE);
+        if (this.smite.getValue() && isIn) {
+            int k = this.enchantmentLevel(stack, Enchantments.SMITE);
             if (k > 0) {
-                d0 += (double)(k * 5) * (var3 ? 1.5 : 1.0);
+                d0 += (double)(k * 5) * (isOnFire ? 1.5 : 1.0);
             }
         }
 
-        if (this.baneOfArthropods.getValue() && var6) {
-            int l = this.priv_scq(var1, Enchantments.BANE_OF_ARTHROPODS);
+        if (this.baneOfArthropods.getValue() && isIn2) {
+            int l = this.enchantmentLevel(stack, Enchantments.BANE_OF_ARTHROPODS);
             if (l > 0) {
-                d0 += (double)(l * 5) * (var3 ? 1.5 : 1.0);
+                d0 += (double)(l * 5) * (isOnFire ? 1.5 : 1.0);
             }
         }
 
         if (this.sweepingEdge.getValue()) {
-            d0 += (double)(this.priv_scq(var1, Enchantments.SWEEPING_EDGE) * 3);
+            d0 += (double)(this.enchantmentLevel(stack, Enchantments.SWEEPING_EDGE) * 3);
         }
 
         return d0;
     }
 
-    private int priv_scq(ItemStack var1, RegistryKey<Enchantment> var2) {
-        Registry<Enchantment> registry = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
-        var optional = registry.getEntry(var2.getValue());
-        return optional.<Integer>map(var1xx -> EnchantmentHelper.getLevel(var1xx, var1)).orElse(0);
+    private int enchantmentLevel(ItemStack stack, RegistryKey<Enchantment> registryKey) {
+        Registry<Enchantment> orThrow = mc.world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+        var optional = orThrow.getEntry(registryKey.getValue());
+        return optional.<Integer>map(reference -> EnchantmentHelper.getLevel(reference, stack)).orElse(0);
     }
 
-    private void priv_ccq(int var1) {
-        if (var1 >= 0 && var1 <= 8 && var1 != mc.player.getInventory().getSelectedSlot()) {
-            int i = mc.player.getInventory().getSelectedSlot();
-            mc.player.getInventory().setSelectedSlot(var1);
+    private void swapTo(int bestSlot) {
+        if (bestSlot >= 0 && bestSlot <= 8 && bestSlot != mc.player.getInventory().getSelectedSlot()) {
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            mc.player.getInventory().setSelectedSlot(bestSlot);
             mc.interactionManager.syncSelectedSlot();
             if (this.swapBack.getValue()) {
-                this.intValue2 = i;
-                this.flag = true;
-                this.intValue = (int)this.swapBackDelay.getValue().floatValue();
+                this.selectedSlot = selectedSlot;
+                this.flag6 = true;
+                this.swapBackDelay2 = (int)this.swapBackDelay.getValue().floatValue();
             }
         }
     }
 
-    private int priv_hcq(Predicate<ItemStack> var1) {
+    private int findSlot(Predicate<ItemStack> predicate) {
         for (int i = 0; i < 9; i++) {
-            if (var1.test(mc.player.getInventory().getStack(i))) {
+            if (predicate.test(mc.player.getInventory().getStack(i))) {
                 return i;
             }
         }
@@ -260,29 +260,29 @@ public class AttributeSwap extends Module {
         return -1;
     }
 
-    private double priv_rcq(ItemStack var1, boolean var2) {
-        return !var2 ? 0.0 : (double)(this.priv_scq(var1, Enchantments.IMPALING) * 5);
+    private double impalingScore(ItemStack stack, boolean isIn) {
+        return !isIn ? 0.0 : (double)(this.enchantmentLevel(stack, Enchantments.IMPALING) * 5);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
-        if (this.flag && this.intValue-- <= 0) {
-            if (mc.player != null && this.intValue2 != -1) {
-                mc.player.getInventory().setSelectedSlot(this.intValue2);
+    public void onTick(TickEvent tickEvent) {
+        if (this.flag6 && this.swapBackDelay2-- <= 0) {
+            if (mc.player != null && this.selectedSlot != -1) {
+                mc.player.getInventory().setSelectedSlot(this.selectedSlot);
                 mc.interactionManager.syncSelectedSlot();
             }
 
-            this.flag = false;
-            this.intValue2 = -1;
+            this.flag6 = false;
+            this.selectedSlot = -1;
         }
     }
 
-    private double priv_zcq(ItemStack var1) {
-        if (!var1.isIn(TAG_KEY)) {
+    private double spearScore(ItemStack stack) {
+        if (!stack.isIn(TAG_KEY)) {
             return 0.0;
         } else {
             double d0 = 2.0;
-            if (this.lunge.getValue() && this.priv_xcq(var1, IDENTIFIER)) {
+            if (this.lunge.getValue() && this.hasEnchantment(stack, LUNGE)) {
                 d0 += 6.0;
             }
 
@@ -291,16 +291,16 @@ public class AttributeSwap extends Module {
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
-        if (mc.player != null && mc.world != null && !this.flag && var1.getTarget() instanceof LivingEntity livingentity) {
-            this.priv_ccq(this.priv_jcq(livingentity));
+    public void onAttack(AttackEvent attackEvent) {
+        if (mc.player != null && mc.world != null && !this.flag6 && attackEvent.getTarget() instanceof LivingEntity living) {
+            this.swapTo(this.findBestSlot(living));
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.intValue = 0;
-        this.flag = false;
+        this.swapBackDelay2 = 0;
+        this.flag6 = false;
     }
 }

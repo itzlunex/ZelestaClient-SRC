@@ -16,36 +16,36 @@ public final class SkinPreview {
     private SkinPreview() {
     }
 
-    public static Identifier skin(String var0) {
-        return priv_eqm(var0, online(var0));
+    public static Identifier skin(String name) {
+        return skinTexture(name, online(name));
     }
 
-    public static void draw(String var0, PlayerListEntry var1, float var2, float var3, float var4, float var5, float var6) {
-        draw(priv_eqm(var0, var1), var2, var3, var4, var5, var6);
+    public static void draw(String name, PlayerListEntry playerListEntry, float x, float y, float width, float radius, float a) {
+        draw(skinTexture(name, playerListEntry), x, y, width, radius, a);
     }
 
-    public static void draw(String var0, float var1, float var2, float var3, float var4, float var5) {
-        draw(skin(var0), var1, var2, var3, var4, var5);
+    public static void draw(String name, float x, float y, float width, float radius, float a) {
+        draw(skin(name), x, y, width, radius, a);
     }
 
-    public static void draw(Identifier var0, float var1, float var2, float var3, float var4, float var5) {
-        int i = ScrollBar.tint(-1, var5);
-        Draw.texture(var0, var1, var2, var3, var3, 0.125F, 0.125F, 0.25F, 0.25F, i, 1.0F, var4, FilterMode.NEAREST);
-        Draw.texture(var0, var1, var2, var3, var3, 0.625F, 0.125F, 0.75F, 0.25F, i, 1.0F, var4, FilterMode.NEAREST);
+    public static void draw(Identifier playerSkin, float x, float y, float width, float halfWidth, float a) {
+        int color = ScrollBar.tint(-1, a);
+        Draw.texture(playerSkin, x, y, width, width, 0.125F, 0.125F, 0.25F, 0.25F, color, 1.0F, halfWidth, FilterMode.NEAREST);
+        Draw.texture(playerSkin, x, y, width, width, 0.625F, 0.125F, 0.75F, 0.25F, color, 1.0F, halfWidth, FilterMode.NEAREST);
     }
 
-    public static PlayerListEntry online(String var0) {
-        ClientPlayNetworkHandler clientplaynetworkhandler = MinecraftClient.getInstance().getNetworkHandler();
-        if (clientplaynetworkhandler == null) {
+    public static PlayerListEntry online(String name) {
+        ClientPlayNetworkHandler networkHandler = MinecraftClient.getInstance().getNetworkHandler();
+        if (networkHandler == null) {
             return null;
         } else {
-            PlayerListEntry playerlistentry = clientplaynetworkhandler.getPlayerListEntry(var0);
-            if (playerlistentry != null) {
-                return playerlistentry;
+            PlayerListEntry playerListEntry = networkHandler.getPlayerListEntry(name);
+            if (playerListEntry != null) {
+                return playerListEntry;
             } else {
-                for (PlayerListEntry playerlistentry1 : clientplaynetworkhandler.getPlayerList()) {
-                    if (var0.equalsIgnoreCase(playerlistentry1.getProfile().name())) {
-                        return playerlistentry1;
+                for (PlayerListEntry playerListEntry2 : networkHandler.getPlayerList()) {
+                    if (name.equalsIgnoreCase(playerListEntry2.getProfile().name())) {
+                        return playerListEntry2;
                     }
                 }
 
@@ -54,7 +54,7 @@ public final class SkinPreview {
         }
     }
 
-    private static Identifier priv_eqm(String var0, PlayerListEntry var1) {
-        return var1 != null ? var1.getSkinTextures().body().texturePath() : DefaultSkinHelper.getSkinTextures(Uuids.getOfflinePlayerUuid(var0)).body().texturePath();
+    private static Identifier skinTexture(String text, PlayerListEntry playerListEntry) {
+        return playerListEntry != null ? playerListEntry.getSkinTextures().body().texturePath() : DefaultSkinHelper.getSkinTextures(Uuids.getOfflinePlayerUuid(text)).body().texturePath();
     }
 }

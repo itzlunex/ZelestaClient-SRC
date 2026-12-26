@@ -22,11 +22,11 @@ public class EventBus implements IEventBus {
     private final Supplier<List<IListener>> supplier;
     private final List<EventBus.Data_qb> list = new CopyOnWriteArrayList<>();
 
-    public EventBus(Map<Object, List<IListener>> var1, Map<Class<?>, List<IListener>> var2, Map<Class<?>, List<IListener>> var3, Supplier<List<IListener>> var4) {
-        this.map = var1;
-        this.map2 = var2;
-        this.map3 = var3;
-        this.supplier = var4;
+    public EventBus(Map<Object, List<IListener>> map, Map<Class<?>, List<IListener>> map2, Map<Class<?>, List<IListener>> map3, Supplier<List<IListener>> supplier) {
+        this.map = map;
+        this.map2 = map2;
+        this.map3 = map3;
+        this.supplier = supplier;
     }
 
     public static EventBus threadSafe() {
@@ -40,41 +40,41 @@ public class EventBus implements IEventBus {
     }
 
     @Override
-    public void registerLambdaFactory(String var1, LambdaListener.Factory var2) {
-        this.list.add(new EventBus.Data_qb(var1, var2));
+    public void registerLambdaFactory(String packagePrefix, LambdaListener.Factory factory) {
+        this.list.add(new EventBus.Data_qb(packagePrefix, factory));
     }
 
     @Override
-    public boolean isListening(Class<?> var1) {
-        if (var1 == null) {
+    public boolean isListening(Class<?> type) {
+        if (type == null) {
             return false;
         } else {
-            List listx = this.map3.get(var1);
-            return listx != null && !listx.isEmpty();
+            List list = this.map3.get(type);
+            return list != null && !list.isEmpty();
         }
     }
 
-    public boolean isSubscribed(IListener var1) {
-        List listx = this.map3.get(var1.getTarget());
-        return listx != null && ListenerList.contains(listx, var1);
+    public boolean isSubscribed(IListener iListener) {
+        List ifAbsent = this.map3.get(iListener.getTarget());
+        return ifAbsent != null && ListenerList.contains(ifAbsent, iListener);
     }
 
-    public boolean isSubscribed(Object var1) {
-        return this.map.containsKey(var1);
+    public boolean isSubscribed(Object object) {
+        return this.map.containsKey(object);
     }
 
-    public boolean isSubscribed(Class<?> var1) {
-        return this.areAllSubscribed(var1);
+    public boolean isSubscribed(Class<?> type) {
+        return this.areAllSubscribed(type);
     }
 
-    public boolean areAnySubscribed(Class<?> var1) {
-        if (var1 == null) {
+    public boolean areAnySubscribed(Class<?> type) {
+        if (type == null) {
             return false;
         } else {
-            List<IListener> listx = this.map2.get(var1);
-            if (listx != null && !listx.isEmpty()) {
-                for (IListener ilistener : listx) {
-                    if (this.isSubscribed(ilistener)) {
+            List<IListener> list = this.map2.get(type);
+            if (list != null && !list.isEmpty()) {
+                for (IListener iListener : list) {
+                    if (this.isSubscribed(iListener)) {
                         return true;
                     }
                 }
@@ -86,14 +86,14 @@ public class EventBus implements IEventBus {
         }
     }
 
-    public boolean areAllSubscribed(Class<?> var1) {
-        if (var1 == null) {
+    public boolean areAllSubscribed(Class<?> type) {
+        if (type == null) {
             return false;
         } else {
-            List<IListener> listx = this.map2.get(var1);
-            if (listx != null && !listx.isEmpty()) {
-                for (IListener ilistener : listx) {
-                    if (!this.isSubscribed(ilistener)) {
+            List<IListener> list = this.map2.get(type);
+            if (list != null && !list.isEmpty()) {
+                for (IListener iListener : list) {
+                    if (!this.isSubscribed(iListener)) {
                         return false;
                     }
                 }
@@ -107,13 +107,13 @@ public class EventBus implements IEventBus {
 
     @Override
     public <T> T post(T var1) {
-        List<IListener> listx = this.map3.get(var1.getClass());
-        if (listx != null) {
-            for (IListener ilistener : listx) {
+        List<IListener> list = this.map3.get(var1.getClass());
+        if (list != null) {
+            for (IListener iListener : list) {
                 try {
-                    ilistener.call(var1);
-                } catch (Exception var10) {
-                    var10.printStackTrace();
+                    iListener.call(var1);
+                } catch (Exception exception) {
+                    exception.printStackTrace();
                 } finally {
                     if (var1 instanceof Event event) {
                         event.afterListener();
@@ -127,15 +127,15 @@ public class EventBus implements IEventBus {
 
     @Override
     public <T extends Cancellable> T post(T var1) {
-        List<IListener> listx = this.map3.get(var1.getClass());
-        if (listx != null) {
+        List<IListener> list = this.map3.get(var1.getClass());
+        if (list != null) {
             var1.setCancelled(false);
 
-            for (IListener ilistener : listx) {
+            for (IListener iListener : list) {
                 try {
-                    ilistener.call(var1);
-                } catch (Exception var10) {
-                    var10.printStackTrace();
+                    iListener.call(var1);
+                } catch (Exception exception) {
+                    exception.printStackTrace();
                 } finally {
                     if (var1 instanceof Event event) {
                         event.afterListener();
@@ -152,119 +152,119 @@ public class EventBus implements IEventBus {
     }
 
     @Override
-    public void subscribe(Object var1) {
-        if (!this.map.containsKey(var1)) {
-            this.priv_eoh(this.priv_ooh(var1), false);
+    public void subscribe(Object object) {
+        if (!this.map.containsKey(object)) {
+            this.addListeners(this.instanceListeners(object), false);
         }
     }
 
     @Override
-    public void subscribe(Class<?> var1) {
-        List listx = this.priv_voh(var1);
-        this.priv_eoh(listx, true);
+    public void subscribe(Class<?> type) {
+        List list = this.staticListeners(type);
+        this.addListeners(list, true);
     }
 
     @Override
-    public void subscribe(IListener var1) {
-        this.priv_ioh(var1, true);
+    public void subscribe(IListener iListener) {
+        this.addListener(iListener, true);
     }
 
-    private void priv_eoh(List<IListener> var1, boolean var2) {
-        for (IListener ilistener : var1) {
-            this.priv_ioh(ilistener, var2);
+    private void addListeners(List<IListener> list, boolean var2) {
+        for (IListener iListener : list) {
+            this.addListener(iListener, var2);
         }
     }
 
-    private void priv_ioh(IListener var1, boolean var2) {
-        List listx = this.map3.computeIfAbsent(var1.getTarget(), var1x -> this.supplier.get());
-        if (!var2 || !ListenerList.contains(listx, var1)) {
-            ListenerList.insert(listx, var1);
-        }
-    }
-
-    @Override
-    public void unsubscribe(Object var1) {
-        List listx = this.map.get(var1);
-        if (listx != null) {
-            this.priv_uoh(listx);
-            this.map.remove(var1);
+    private void addListener(IListener iListener, boolean var2) {
+        List ifAbsent = this.map3.computeIfAbsent(iListener.getTarget(), type -> this.supplier.get());
+        if (!var2 || !ListenerList.contains(ifAbsent, iListener)) {
+            ListenerList.insert(ifAbsent, iListener);
         }
     }
 
     @Override
-    public void unsubscribe(Class<?> var1) {
-        List listx = this.map2.get(var1);
-        if (listx != null) {
-            this.priv_uoh(listx);
+    public void unsubscribe(Object object) {
+        List list = this.map.get(object);
+        if (list != null) {
+            this.removeListeners(list);
+            this.map.remove(object);
         }
     }
 
     @Override
-    public void unsubscribe(IListener var1) {
-        List listx = this.map3.get(var1.getTarget());
-        if (listx != null) {
-            ListenerList.remove(listx, var1);
+    public void unsubscribe(Class<?> type) {
+        List list = this.map2.get(type);
+        if (list != null) {
+            this.removeListeners(list);
         }
     }
 
-    private void priv_uoh(List<IListener> var1) {
-        for (IListener ilistener : var1) {
-            this.unsubscribe(ilistener);
+    @Override
+    public void unsubscribe(IListener iListener) {
+        List list = this.map3.get(iListener.getTarget());
+        if (list != null) {
+            ListenerList.remove(list, iListener);
         }
     }
 
-    private List<IListener> priv_voh(Class<?> var1) {
-        return this.map2.computeIfAbsent(var1, var1x -> this.priv_goh((Class<?>)var1x, null, true));
+    private void removeListeners(List<IListener> list) {
+        for (IListener iListener : list) {
+            this.unsubscribe(iListener);
+        }
     }
 
-    private List<IListener> priv_ooh(Object var1) {
-        return this.map.computeIfAbsent(var1, var1x -> this.priv_goh(var1x.getClass(), var1x, false));
+    private List<IListener> staticListeners(Class<?> type) {
+        return this.map2.computeIfAbsent(type, superclass -> this.createListeners((Class<?>)superclass, null, true));
     }
 
-    private List<IListener> priv_goh(Class<?> var1, Object var2, boolean var3) {
-        ArrayList arraylist = new ArrayList();
-        this.priv_foh(arraylist, var1, var2, var3);
-        return new CopyOnWriteList<>(arraylist);
+    private List<IListener> instanceListeners(Object object) {
+        return this.map.computeIfAbsent(object, object2 -> this.createListeners(object2.getClass(), object2, false));
     }
 
-    private void priv_foh(List<IListener> var1, Class<?> var2, Object var3, boolean var4) {
-        while (var2 != null) {
-            LambdaListener.Factory lambdalistener$factory = null;
+    private List<IListener> createListeners(Class<?> superclass, Object object, boolean var3) {
+        ArrayList list = new ArrayList();
+        this.collectListeners(list, superclass, object, var3);
+        return new CopyOnWriteList<>(list);
+    }
 
-            for (Method method : var2.getDeclaredMethods()) {
-                if (this.priv_poh(method, var4)) {
-                    if (LambdaListener.requireLambdaFactoryRegistration() && lambdalistener$factory == null) {
-                        lambdalistener$factory = this.priv_woh(var2);
+    private void collectListeners(List<IListener> list, Class<?> superclass, Object object, boolean var4) {
+        while (superclass != null) {
+            LambdaListener.Factory factory = null;
+
+            for (Method declaredMethod : superclass.getDeclaredMethods()) {
+                if (this.isListenerMethod(declaredMethod, var4)) {
+                    if (LambdaListener.requireLambdaFactoryRegistration() && factory == null) {
+                        factory = this.factoryFor(superclass);
                     }
 
-                    var1.add(new LambdaListener(lambdalistener$factory, var2, var3, method));
+                    list.add(new LambdaListener(factory, superclass, object, declaredMethod));
                 }
             }
 
-            var2 = var2.getSuperclass();
+            superclass = superclass.getSuperclass();
         }
     }
 
-    private boolean priv_poh(Method var1, boolean var2) {
-        if (var2 && !Modifier.isStatic(var1.getModifiers())) {
+    private boolean isListenerMethod(Method declaredMethod, boolean var2) {
+        if (var2 && !Modifier.isStatic(declaredMethod.getModifiers())) {
             return false;
-        } else if (!var1.isAnnotationPresent(Subscribe.class)) {
+        } else if (!declaredMethod.isAnnotationPresent(Subscribe.class)) {
             return false;
-        } else if (var1.getReturnType() != void.class) {
+        } else if (declaredMethod.getReturnType() != void.class) {
             return false;
         } else {
-            return var1.getParameterCount() != 1 ? false : !var1.getParameters()[0].getType().isPrimitive();
+            return declaredMethod.getParameterCount() != 1 ? false : !declaredMethod.getParameters()[0].getType().isPrimitive();
         }
     }
 
-    private LambdaListener.Factory priv_woh(Class<?> var1) {
-        for (EventBus.Data_qb eventbus$data_qb : this.list) {
-            if (var1.getName().startsWith(eventbus$data_qb.packagePrefix)) {
-                return eventbus$data_qb.factory;
+    private LambdaListener.Factory factoryFor(Class<?> superclass) {
+        for (EventBus.Data_qb data : this.list) {
+            if (superclass.getName().startsWith(data.packagePrefix)) {
+                return data.factory;
             }
         }
 
-        throw new NoLambdaFactoryException(var1);
+        throw new NoLambdaFactoryException(superclass);
     }
 
     @Environment(EnvType.CLIENT)

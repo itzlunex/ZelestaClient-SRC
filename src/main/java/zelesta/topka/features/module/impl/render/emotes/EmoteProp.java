@@ -19,8 +19,8 @@ public enum EmoteProp {
 
     private final float seat;
 
-    private EmoteProp(float var3) {
-        this.seat = var3;
+    private EmoteProp(float seat) {
+        this.seat = seat;
     }
 
     public float getSeat() {

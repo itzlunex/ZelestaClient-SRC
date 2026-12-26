@@ -31,55 +31,55 @@ public class DeathCoords extends Module {
     private final BooleanSetting autoGPS = new BooleanSetting(this, "Auto GPS", false);
     private final BooleanSetting sendFriends = new BooleanSetting(this, "Send friends", false);
     private final NumberSetting friendDelay = new NumberSetting(this, "Friend delay", 7.0F, 3.0F, 15.0F, 1.0F).setVisible(this.sendFriends::getValue);
-    private final Queue<String> queue = new ArrayDeque<>();
+    private final Queue<String> queue9 = new ArrayDeque<>();
     private String text = "";
     private String text2 = "";
-    private boolean flag;
-    private long longValue;
+    private boolean flag114;
+    private long longValue15;
 
     public static DeathCoords get() {
         return Modules.get(DeathCoords.class);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
             if (mc.player.isAlive()) {
-                this.flag = false;
-            } else if (!this.flag) {
-                this.flag = true;
-                this.priv_zgm(mc.player.getBlockPos());
+                this.flag114 = false;
+            } else if (!this.flag114) {
+                this.flag114 = true;
+                this.announceDeath(mc.player.getBlockPos());
             }
 
-            this.priv_sgm();
+            this.sendNextMessage();
         } else {
-            this.priv_rgm();
+            this.resetState();
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_rgm();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
-    private void priv_rgm() {
-        this.queue.clear();
+    private void resetState() {
+        this.queue9.clear();
         this.text = "";
         this.text2 = "";
-        this.flag = false;
-        this.longValue = 0L;
+        this.flag114 = false;
+        this.longValue15 = 0L;
     }
 
-    private void priv_sgm() {
-        if (this.sendFriends.getValue() && !this.queue.isEmpty() && !this.text2.isBlank() && mc.player != null && mc.player.networkHandler != null) {
-            long i = System.currentTimeMillis();
-            if (i >= this.longValue) {
-                while (!this.queue.isEmpty()) {
-                    String s = this.queue.poll();
-                    if (this.priv_xgm(s)) {
+    private void sendNextMessage() {
+        if (this.sendFriends.getValue() && !this.queue9.isEmpty() && !this.text2.isBlank() && mc.player != null && mc.player.networkHandler != null) {
+            long now = System.currentTimeMillis();
+            if (now >= this.longValue15) {
+                while (!this.queue9.isEmpty()) {
+                    String friend = this.queue9.poll();
+                    if (this.isPlayerOnline(friend)) {
                         String s1 = this.text2;
-                        mc.player.networkHandler.sendChatCommand("msg " + s + " " + s1);
-                        this.longValue = i + (long)(this.friendDelay.getValue() * 1000.0F);
+                        mc.player.networkHandler.sendChatCommand("msg " + friend + " " + s1);
+                        this.longValue15 = now + (long)(this.friendDelay.getValue() * 1000.0F);
                         break;
                     }
                 }
@@ -87,45 +87,45 @@ public class DeathCoords extends Module {
         }
     }
 
-    private void priv_zgm(BlockPos var1) {
-        int i2 = var1.getX();
-        int k = var1.getZ();
-        int j = var1.getY();
-        String s = "X: §a" + i2 + " §fY: §a" + j + " §fZ: §a" + k;
+    private void announceDeath(BlockPos blockPos) {
+        int x = blockPos.getX();
+        int z = blockPos.getZ();
+        int y = blockPos.getY();
+        String s = "X: §a" + x + " §fY: §a" + y + " §fZ: §a" + z;
         this.text = "Died at §f" + s;
-        int j2 = var1.getX();
-        int j1 = var1.getZ();
-        int i1 = var1.getY();
-        this.text2 = "Died at X: " + j2 + " Y: " + i1 + " Z: " + j1;
+        int x2 = blockPos.getX();
+        int z2 = blockPos.getZ();
+        int y2 = blockPos.getY();
+        this.text2 = "Died at X: " + x2 + " Y: " + y2 + " Z: " + z2;
         if (this.selfChat.getValue()) {
             ChatUtil.addChatMessage(this.text);
         }
 
         if (this.autoGPS.getValue() && Client.get().commandManager() != null) {
-            CommandManager commandmanager = Client.get().commandManager();
-            int l1 = var1.getZ();
-            int k1 = var1.getX();
-            commandmanager.handleMessage(".gps set " + k1 + " " + l1);
+            CommandManager commandManager = Client.get().commandManager();
+            int z3 = blockPos.getZ();
+            int x3 = blockPos.getX();
+            commandManager.handleMessage(".gps set " + x3 + " " + z3);
         }
 
-        this.queue.clear();
+        this.queue9.clear();
         if (this.sendFriends.getValue()) {
-            for (String s1 : Client.get().friendManager().getFriends()) {
-                if (this.priv_xgm(s1)) {
-                    this.queue.offer(s1);
+            for (String friend : Client.get().friendManager().getFriends()) {
+                if (this.isPlayerOnline(friend)) {
+                    this.queue9.offer(friend);
                 }
             }
 
-            this.longValue = System.currentTimeMillis() + (long)(this.friendDelay.getValue() * 1000.0F);
+            this.longValue15 = System.currentTimeMillis() + (long)(this.friendDelay.getValue() * 1000.0F);
         }
     }
 
-    private boolean priv_xgm(String var1) {
-        if (var1 != null && !var1.isBlank() && mc.player != null) {
-            String s = var1.toLowerCase(Locale.ROOT);
+    private boolean isPlayerOnline(String friend) {
+        if (friend != null && !friend.isBlank() && mc.player != null) {
+            String friend2 = friend.toLowerCase(Locale.ROOT);
 
-            for (PlayerListEntry playerlistentry : mc.player.networkHandler.getPlayerList()) {
-                if (playerlistentry.getProfile().name().toLowerCase(Locale.ROOT).equals(s)) {
+            for (PlayerListEntry playerListEntry : mc.player.networkHandler.getPlayerList()) {
+                if (playerListEntry.getProfile().name().toLowerCase(Locale.ROOT).equals(friend2)) {
                     return true;
                 }
             }
@@ -139,6 +139,6 @@ public class DeathCoords extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_rgm();
+        this.resetState();
     }
 }

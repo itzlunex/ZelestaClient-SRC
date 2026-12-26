@@ -16,7 +16,7 @@ public final class GeoCube {
     public final float rotZ;
     public final GeoQuad[] quads;
 
-    public GeoCube(float[] var1, float[] var2, float[] var3, GeoQuad[] var4) {
+    public GeoCube(float[] var1, float[] var2, float[] var3, GeoQuad[] quads) {
         this.sizeX = var1[0];
         this.sizeY = var1[1];
         this.sizeZ = var1[2];
@@ -26,18 +26,18 @@ public final class GeoCube {
         this.rotX = var3[0];
         this.rotY = var3[1];
         this.rotZ = var3[2];
-        this.quads = var4;
+        this.quads = quads;
     }
 
-    public float faceNormalZ(GeoQuad var1) {
-        return this.sizeX != 0.0F && this.sizeY != 0.0F ? var1.normalZ : Math.abs(var1.normalZ);
+    public float faceNormalZ(GeoQuad quad) {
+        return this.sizeX != 0.0F && this.sizeY != 0.0F ? quad.normalZ : Math.abs(quad.normalZ);
     }
 
-    public float faceNormalY(GeoQuad var1) {
-        return this.sizeX != 0.0F && this.sizeZ != 0.0F ? var1.normalY : Math.abs(var1.normalY);
+    public float faceNormalY(GeoQuad quad) {
+        return this.sizeX != 0.0F && this.sizeZ != 0.0F ? quad.normalY : Math.abs(quad.normalY);
     }
 
-    public float faceNormalX(GeoQuad var1) {
-        return this.sizeY != 0.0F && this.sizeZ != 0.0F ? var1.normalX : Math.abs(var1.normalX);
+    public float faceNormalX(GeoQuad quad) {
+        return this.sizeY != 0.0F && this.sizeZ != 0.0F ? quad.normalX : Math.abs(quad.normalX);
     }
 }

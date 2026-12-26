@@ -36,41 +36,41 @@ public class EchoHand extends Module {
     public final NumberSetting outline = new NumberSetting(this, "Fire outline", 1.5F, 1.0F, 2.0F, 0.05F);
     public final NumberSetting outlineWidth = new NumberSetting(this, "Fire width", 6.1F, 4.2F, 8.0F, 0.1F);
     public final NumberSetting wind = new NumberSetting(this, "Wind", 2.25F, 1.5F, 3.0F, 0.05F);
-    private float floatValue;
-    private float floatValue2;
-    private long longValue;
-    private float floatValue3;
-    private float floatValue4;
+    private float yaw12;
+    private float pitch9;
+    private long lastTime31;
+    private float floatValue16;
+    private float floatValue17;
 
     public static EchoHand get() {
         return Modules.get(EchoHand.class);
     }
 
-    private void priv_qhz() {
+    private void updateSway() {
         Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-        long i = System.nanoTime();
-        float f = (float)(i - this.longValue) / 1.0E9F;
-        float f1 = camera.getYaw();
-        float f2 = camera.getPitch();
+        long now = System.nanoTime();
+        float f = (float)(now - this.lastTime31) / 1.0E9F;
+        float yaw = camera.getYaw();
+        float pitch = camera.getPitch();
         float f3 = 0.0F;
         float f4 = 0.0F;
         if (f > 0.0F && f < 0.25F) {
-            f3 = Math.clamp(-MathHelper.wrapDegrees(f1 - this.floatValue) / f / 90.0F, -4.0F, 4.0F) * this.wind.getValue();
-            f4 = Math.clamp((f2 - this.floatValue2) / f / 90.0F, -4.0F, 4.0F) * this.wind.getValue();
+            f3 = Math.clamp(-MathHelper.wrapDegrees(yaw - this.yaw12) / f / 90.0F, -4.0F, 4.0F) * this.wind.getValue();
+            f4 = Math.clamp((pitch - this.pitch9) / f / 90.0F, -4.0F, 4.0F) * this.wind.getValue();
         }
 
         float f5 = 1.0F - (float)Math.exp((double)(-Math.max(f, 0.0F) * 9.0F));
-        this.floatValue3 = this.floatValue3 + (f3 - this.floatValue3) * f5;
-        this.floatValue4 = this.floatValue4 + (f4 - this.floatValue4) * f5;
-        this.floatValue = f1;
-        this.floatValue2 = f2;
-        this.longValue = i;
+        this.floatValue16 = this.floatValue16 + (f3 - this.floatValue16) * f5;
+        this.floatValue17 = this.floatValue17 + (f4 - this.floatValue17) * f5;
+        this.yaw12 = yaw;
+        this.pitch9 = pitch;
+        this.lastTime31 = now;
     }
 
     public void drawPostEffect() {
-        this.priv_qhz();
+        this.updateSway();
         HandEffectsPipeline.drawEcho(
-            this.priv_rhz(),
+            this.currentColor(),
             this.strength.getValue(),
             this.duration.getValue(),
             this.blur.getValue(),
@@ -78,17 +78,17 @@ public class EchoHand extends Module {
             this.scale.getValue(),
             this.swirl.getValue(),
             this.density.getValue(),
-            this.floatValue3,
-            this.floatValue4,
+            this.floatValue16,
+            this.floatValue17,
             this.outline.getValue(),
             this.outlineWidth.getValue()
         );
     }
 
-    private int priv_rhz() {
-        String s = this.colorMode.getValue();
+    private int currentColor() {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue()) | 0xFF000000;
             case "Custom" -> this.customColor.getValue();
             default -> GlassTheme.getVisualColor() | 0xFF000000;

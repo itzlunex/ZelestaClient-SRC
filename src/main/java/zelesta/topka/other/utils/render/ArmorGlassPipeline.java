@@ -24,7 +24,7 @@ import net.minecraft.client.MinecraftClient;
 
 @Environment(EnvType.CLIENT)
 public final class ArmorGlassPipeline {
-    private static final Identifier IDENTIFIER = Identifier.of("client", "liquid_armor/scene");
+    private static final Identifier SCENE = Identifier.of("client", "liquid_armor/scene");
     private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/armor_glass"))
@@ -44,22 +44,22 @@ public final class ArmorGlassPipeline {
     private static boolean worldPass;
     private static boolean flag;
 
-    private static int priv_srh(float var0) {
+    private static int clampByte(float var0) {
         return Math.max(0, Math.min(255, Math.round(var0)));
     }
 
     private ArmorGlassPipeline() {
     }
 
-    public static RenderLayer layer(Identifier var0) {
+    public static RenderLayer layer(Identifier id) {
         flag = true;
         return MAP.computeIfAbsent(
-            var0,
-            var0x -> RenderLayer.of(
+            id,
+            id2 -> RenderLayer.of(
                     "liquid_armor_glass",
                     RenderSetup.builder(RENDER_PIPELINE)
-                        .texture("Sampler0", var0x)
-                        .texture("Sampler1", IDENTIFIER)
+                        .texture("Sampler0", id2)
+                        .texture("Sampler1", SCENE)
                         .layeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                         .translucent()
                         .expectedBufferSize(1536)
@@ -70,8 +70,8 @@ public final class ArmorGlassPipeline {
 
     public static void captureScene() {
         if (flag) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            Framebuffer framebuffer = minecraftclient.getFramebuffer();
+            MinecraftClient client = MinecraftClient.getInstance();
+            Framebuffer framebuffer = client.getFramebuffer();
             if (framebuffer != null && framebuffer.getColorAttachment() != null && framebuffer.textureWidth > 0 && framebuffer.textureHeight > 0) {
                 boolean flagx = innerOm == null;
                 if (flagx) {
@@ -80,7 +80,7 @@ public final class ArmorGlassPipeline {
 
                 innerOm.ensure(framebuffer.textureWidth, framebuffer.textureHeight);
                 if (flagx) {
-                    minecraftclient.getTextureManager().registerTexture(IDENTIFIER, innerOm);
+                    client.getTextureManager().registerTexture(SCENE, innerOm);
                 }
 
                 RenderSystem.getDevice()
@@ -103,19 +103,19 @@ public final class ArmorGlassPipeline {
         return worldPass;
     }
 
-    public static int packMaterial(float var0, float var1, float var2, float var3) {
-        int i = priv_srh(var0 * 10.0F) | priv_srh(var2 * 50.0F) << 8;
-        int j = priv_srh(var1 * 50.0F) | priv_srh(var3 * 50.0F) << 8;
+    public static int packMaterial(float refraction, float shine, float edges, float speed) {
+        int i = clampByte(refraction * 10.0F) | clampByte(edges * 50.0F) << 8;
+        int j = clampByte(shine * 50.0F) | clampByte(speed * 50.0F) << 8;
         return i | j << 16;
     }
 
     @Environment(EnvType.CLIENT)
     private static final class Inner_om extends AbstractTexture {
-        private int intValue;
-        private int intValue2;
+        private int textureWidth;
+        private int textureHeight;
 
-        public void ensure(int var1, int var2) {
-            if (this.glTexture == null || var1 != this.intValue || var2 != this.intValue2) {
+        public void ensure(int textureWidth, int textureHeight) {
+            if (this.glTexture == null || textureWidth != this.textureWidth || textureHeight != this.textureHeight) {
                 if (this.glTextureView != null) {
                     this.glTextureView.close();
                 }
@@ -124,11 +124,11 @@ public final class ArmorGlassPipeline {
                     this.glTexture.close();
                 }
 
-                this.glTexture = RenderSystem.getDevice().createTexture(() -> "client:liquid_armor_scene", 5, TextureFormat.RGBA8, var1, var2, 1, 1);
+                this.glTexture = RenderSystem.getDevice().createTexture(() -> "client:liquid_armor_scene", 5, TextureFormat.RGBA8, textureWidth, textureHeight, 1, 1);
                 this.glTextureView = RenderSystem.getDevice().createTextureView(this.glTexture);
                 this.sampler = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
-                this.intValue = var1;
-                this.intValue2 = var2;
+                this.textureWidth = textureWidth;
+                this.textureHeight = textureHeight;
             }
         }
     }

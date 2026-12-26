@@ -50,7 +50,7 @@ public final class CapeTextures {
     private static final long LONG_VALUE_2 = 16000000L;
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10L)).followRedirects(Redirect.NORMAL).build();
     private static final List<Identifier> LIST = new ArrayList<>();
-    private static int[] intValues = new int[0];
+    private static int[] delays2 = new int[0];
     private static int intValue;
     private static String text;
     private static int intValue2;
@@ -58,23 +58,23 @@ public final class CapeTextures {
     private CapeTextures() {
     }
 
-    public static void load(String var0) {
-        String s = var0 == null ? "" : var0.trim();
-        text = s;
+    public static void load(String fileURL) {
+        String text2 = fileURL == null ? "" : fileURL.trim();
+        text = text2;
         int i = ++intValue2;
-        if (s.isEmpty()) {
-            MinecraftClient.getInstance().execute(() -> priv_fbn(i, List.of(), new int[0]));
+        if (text2.isEmpty()) {
+            MinecraftClient.getInstance().execute(() -> uploadFrames(i, List.of(), new int[0]));
         } else {
             CompletableFuture.<CapeTextures.Data_gu>supplyAsync(() -> {
                 try {
-                    return priv_nbn(priv_wbn(s));
-                } catch (Exception var2x) {
-                    System.err.println("[zelesta] Custom cape failed to load " + s + ": " + var2x.getMessage());
+                    return decodeImage(loadBytes(text2));
+                } catch (Exception exception) {
+                    System.err.println("[zelesta] Custom cape failed to load " + text2 + ": " + exception.getMessage());
                     return null;
                 }
-            }, Util.getIoWorkerExecutor()).thenAccept(var1x -> {
-                if (var1x != null) {
-                    MinecraftClient.getInstance().execute(() -> priv_fbn(i, var1x.images, var1x.delays));
+            }, Util.getIoWorkerExecutor()).thenAccept(data -> {
+                if (data != null) {
+                    MinecraftClient.getInstance().execute(() -> uploadFrames(i, data.images, data.delays));
                 }
             });
         }
@@ -83,12 +83,12 @@ public final class CapeTextures {
     public static void release() {
         intValue2++;
         text = null;
-        priv_pbn();
+        releaseTextures();
     }
 
-    public static Identifier texture(String var0) {
-        if (text == null && var0 != null && !var0.isBlank()) {
-            load(var0);
+    public static Identifier texture(String fileURL) {
+        if (text == null && fileURL != null && !fileURL.isBlank()) {
+            load(fileURL);
         }
 
         if (LIST.isEmpty()) {
@@ -96,8 +96,8 @@ public final class CapeTextures {
         } else if (LIST.size() != 1 && intValue > 0) {
             long i = System.currentTimeMillis() % (long)intValue;
 
-            for (int j = 0; j < intValues.length; j++) {
-                i -= (long)intValues[j];
+            for (int j = 0; j < delays2.length; j++) {
+                i -= (long)delays2[j];
                 if (i < 0L) {
                     return LIST.get(j);
                 }
@@ -109,47 +109,47 @@ public final class CapeTextures {
         }
     }
 
-    private static void priv_pbn() {
-        for (Identifier identifier : LIST) {
-            MinecraftClient.getInstance().getTextureManager().destroyTexture(identifier);
+    private static void releaseTextures() {
+        for (Identifier id : LIST) {
+            MinecraftClient.getInstance().getTextureManager().destroyTexture(id);
         }
 
         LIST.clear();
-        intValues = new int[0];
+        delays2 = new int[0];
         intValue = 0;
     }
 
-    private static void priv_fbn(int var0, List<NativeImage> var1, int[] var2) {
+    private static void uploadFrames(int var0, List<NativeImage> images, int[] delays) {
         if (var0 != intValue2) {
-            var1.forEach(NativeImage::close);
+            images.forEach(NativeImage::close);
         } else {
-            priv_pbn();
+            releaseTextures();
 
-            for (int i = 0; i < var1.size(); i++) {
-                NativeImageBackedTexture nativeimagebackedtexture = new NativeImageBackedTexture(() -> "custom_cape", var1.get(i));
-                nativeimagebackedtexture.upload();
-                Identifier identifier = Identifier.of("zelesta", "custom_cape/" + var0 + "_" + i);
-                MinecraftClient.getInstance().getTextureManager().registerTexture(identifier, nativeimagebackedtexture);
-                LIST.add(identifier);
+            for (int i = 0; i < images.size(); i++) {
+                NativeImageBackedTexture nativeImageBackedTexture = new NativeImageBackedTexture(() -> "custom_cape", images.get(i));
+                nativeImageBackedTexture.upload();
+                Identifier id = Identifier.of("zelesta", "custom_cape/" + var0 + "_" + i);
+                MinecraftClient.getInstance().getTextureManager().registerTexture(id, nativeImageBackedTexture);
+                LIST.add(id);
             }
 
-            intValues = var2;
+            delays2 = delays;
             int k = 0;
 
-            for (int j : var2) {
-                k += j;
+            for (int delay : delays) {
+                k += delay;
             }
 
             intValue = k;
         }
     }
 
-    private static byte[] priv_wbn(String var0) throws IOException, InterruptedException {
-        String s = var0.toLowerCase(Locale.ROOT);
-        if (!s.startsWith("http://") && !s.startsWith("https://")) {
-            Path path = Path.of(var0);
+    private static byte[] loadBytes(String fileURL) throws IOException, InterruptedException {
+        String text = fileURL.toLowerCase(Locale.ROOT);
+        if (!text.startsWith("http://") && !text.startsWith("https://")) {
+            Path path = Path.of(fileURL);
             if (!path.isAbsolute()) {
-                path = FOLDER.resolve(var0);
+                path = FOLDER.resolve(fileURL);
             }
 
             if (Files.size(path) > 16777216L) {
@@ -158,181 +158,181 @@ public final class CapeTextures {
                 return Files.readAllBytes(path);
             }
         } else {
-            return priv_lbn(var0);
+            return downloadCached(fileURL);
         }
     }
 
-    private static String priv_mbn(String var0) {
+    private static String sha256(String fileURL) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(var0.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException var2) {
-            throw new IllegalStateException(var2);
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(fileURL.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException noSuchAlgorithmException) {
+            throw new IllegalStateException(noSuchAlgorithmException);
         }
     }
 
     public static void openFolder() {
         try {
             Files.createDirectories(FOLDER);
-        } catch (IOException var1) {
-            System.err.println("[zelesta] Cannot create cape folder: " + var1.getMessage());
+        } catch (IOException ioException) {
+            System.err.println("[zelesta] Cannot create cape folder: " + ioException.getMessage());
         }
 
         Util.getOperatingSystem().open(FOLDER.toFile());
     }
 
-    private static byte[] priv_lbn(String var0) throws IOException, InterruptedException {
-        Path path = PATH.resolve(priv_mbn(var0) + ".cape");
+    private static byte[] downloadCached(String text) throws IOException, InterruptedException {
+        Path path = PATH.resolve(sha256(text) + ".cape");
         if (Files.isRegularFile(path)) {
             return Files.readAllBytes(path);
         } else {
-            HttpRequest httprequest = HttpRequest.newBuilder(URI.create(var0)).timeout(Duration.ofSeconds(20L)).GET().build();
-            HttpResponse httpresponse = HTTP_CLIENT.send(httprequest, BodyHandlers.ofInputStream());
-            if (httpresponse.statusCode() / 100 != 2) {
-                ((InputStream)httpresponse.body()).close();
-                throw new IOException("HTTP " + httpresponse.statusCode());
+            HttpRequest request = HttpRequest.newBuilder(URI.create(text)).timeout(Duration.ofSeconds(20L)).GET().build();
+            HttpResponse response = HTTP_CLIENT.send(request, BodyHandlers.ofInputStream());
+            if (response.statusCode() / 100 != 2) {
+                ((InputStream)response.body()).close();
+                throw new IOException("HTTP " + response.statusCode());
             } else {
-                byte[] abyte;
-                try (InputStream inputstream = (InputStream)httpresponse.body()) {
-                    abyte = inputstream.readNBytes(16777217);
+                byte[] nBytes;
+                try (InputStream input = (InputStream)response.body()) {
+                    nBytes = input.readNBytes(16777217);
                 }
 
-                if ((long)abyte.length > 16777216L) {
+                if ((long)nBytes.length > 16777216L) {
                     throw new IOException("download is larger than 16 MB");
                 } else {
                     Files.createDirectories(PATH);
-                    Files.write(path, abyte);
-                    return abyte;
+                    Files.write(path, nBytes);
+                    return nBytes;
                 }
             }
         }
     }
 
-    private static CapeTextures.Data_gu priv_ybn(ImageReader var0, boolean var1, int var2, List<NativeImage> var3) throws IOException {
-        int[] aint = new int[var2];
-        BufferedImage bufferedimage = null;
+    private static CapeTextures.Data_gu composeFrames(ImageReader imageReader, boolean var1, int numImages, List<NativeImage> images) throws IOException {
+        int[] aint = new int[numImages];
+        BufferedImage image = null;
         long i = 0L;
 
-        for (int j = 0; j < var2; j++) {
-            int k = var0.getWidth(j);
-            int l = var0.getHeight(j);
-            if (k <= 0 || l <= 0 || k > 2048 || l > 2048) {
+        for (int j = 0; j < numImages; j++) {
+            int width = imageReader.getWidth(j);
+            int height = imageReader.getHeight(j);
+            if (width <= 0 || height <= 0 || width > 2048 || height > 2048) {
                 throw new IOException("cape image dimensions out of bounds");
             }
 
-            BufferedImage bufferedimage1 = var0.read(j);
+            BufferedImage image2 = imageReader.read(j);
             if (!var1) {
-                i += (long)k * (long)l;
+                i += (long)width * (long)height;
                 if (i > 16000000L) {
                     throw new IOException("cape decoded pixel budget exceeded");
                 }
 
-                var3.add(priv_bbbn(bufferedimage1));
+                images.add(toNativeImage(image2));
                 break;
             }
 
-            IIOMetadata iiometadata = var0.getImageMetadata(j);
-            Node node = iiometadata.getAsTree("javax_imageio_gif_image_1.0");
+            IIOMetadata imageMetadata = imageReader.getImageMetadata(j);
+            Node asTree = imageMetadata.getAsTree("javax_imageio_gif_image_1.0");
             int i1 = 0;
             int j1 = 0;
             int k1 = 10;
-            String s = "none";
+            String nodeValue = "none";
 
-            for (Node node1 = node.getFirstChild(); node1 != null; node1 = node1.getNextSibling()) {
-                NamedNodeMap namednodemap = node1.getAttributes();
-                if ("ImageDescriptor".equals(node1.getNodeName())) {
-                    i1 = Integer.parseInt(namednodemap.getNamedItem("imageLeftPosition").getNodeValue());
-                    j1 = Integer.parseInt(namednodemap.getNamedItem("imageTopPosition").getNodeValue());
-                } else if ("GraphicControlExtension".equals(node1.getNodeName())) {
-                    k1 = Integer.parseInt(namednodemap.getNamedItem("delayTime").getNodeValue());
-                    s = namednodemap.getNamedItem("disposalMethod").getNodeValue();
+            for (Node firstChild = asTree.getFirstChild(); firstChild != null; firstChild = firstChild.getNextSibling()) {
+                NamedNodeMap attributes = firstChild.getAttributes();
+                if ("ImageDescriptor".equals(firstChild.getNodeName())) {
+                    i1 = Integer.parseInt(attributes.getNamedItem("imageLeftPosition").getNodeValue());
+                    j1 = Integer.parseInt(attributes.getNamedItem("imageTopPosition").getNodeValue());
+                } else if ("GraphicControlExtension".equals(firstChild.getNodeName())) {
+                    k1 = Integer.parseInt(attributes.getNamedItem("delayTime").getNodeValue());
+                    nodeValue = attributes.getNamedItem("disposalMethod").getNodeValue();
                 }
             }
 
-            if (bufferedimage == null) {
-                int l1 = Math.max(var0.getWidth(0), bufferedimage1.getWidth() + i1);
-                int i2 = Math.max(var0.getHeight(0), bufferedimage1.getHeight() + j1);
+            if (image == null) {
+                int l1 = Math.max(imageReader.getWidth(0), image2.getWidth() + i1);
+                int i2 = Math.max(imageReader.getHeight(0), image2.getHeight() + j1);
                 if (l1 > 2048 || i2 > 2048) {
                     throw new IOException("cape canvas dimensions out of bounds");
                 }
 
-                bufferedimage = new BufferedImage(l1, i2, 2);
+                image = new BufferedImage(l1, i2, 2);
             }
 
-            i += (long)bufferedimage.getWidth() * (long)bufferedimage.getHeight();
+            i += (long)image.getWidth() * (long)image.getHeight();
             if (i > 16000000L) {
                 throw new IOException("cape decoded pixel budget exceeded");
             }
 
-            BufferedImage bufferedimage2 = "restoreToPrevious".equals(s) ? priv_aabn(bufferedimage) : null;
-            Graphics2D graphics2d1 = bufferedimage.createGraphics();
-            graphics2d1.drawImage(bufferedimage1, i1, j1, null);
-            graphics2d1.dispose();
-            var3.add(priv_bbbn(bufferedimage));
+            BufferedImage image3 = "restoreToPrevious".equals(nodeValue) ? toArgb(image) : null;
+            Graphics2D graphics = image.createGraphics();
+            graphics.drawImage(image2, i1, j1, null);
+            graphics.dispose();
+            images.add(toNativeImage(image));
             aint[j] = Math.max(k1 * 10, 20);
-            if ("restoreToBackgroundColor".equals(s)) {
-                Graphics2D graphics2d = bufferedimage.createGraphics();
-                graphics2d.setComposite(AlphaComposite.Clear);
-                graphics2d.fillRect(i1, j1, bufferedimage1.getWidth(), bufferedimage1.getHeight());
-                graphics2d.dispose();
-            } else if (bufferedimage2 != null) {
-                bufferedimage = bufferedimage2;
+            if ("restoreToBackgroundColor".equals(nodeValue)) {
+                Graphics2D graphics2 = image.createGraphics();
+                graphics2.setComposite(AlphaComposite.Clear);
+                graphics2.fillRect(i1, j1, image2.getWidth(), image2.getHeight());
+                graphics2.dispose();
+            } else if (image3 != null) {
+                image = image3;
             }
         }
 
-        return new CapeTextures.Data_gu(var3, var3.size() == 1 ? new int[]{0} : aint);
+        return new CapeTextures.Data_gu(images, images.size() == 1 ? new int[]{0} : aint);
     }
 
-    private static NativeImage priv_bbbn(BufferedImage var0) {
-        NativeImage nativeimage = new NativeImage(var0.getWidth(), var0.getHeight(), true);
+    private static NativeImage toNativeImage(BufferedImage image) {
+        NativeImage nativeImage = new NativeImage(image.getWidth(), image.getHeight(), true);
 
-        for (int i = 0; i < var0.getHeight(); i++) {
-            for (int j = 0; j < var0.getWidth(); j++) {
-                nativeimage.setColorArgb(j, i, var0.getRGB(j, i));
+        for (int i = 0; i < image.getHeight(); i++) {
+            for (int j = 0; j < image.getWidth(); j++) {
+                nativeImage.setColorArgb(j, i, image.getRGB(j, i));
             }
         }
 
-        return nativeimage;
+        return nativeImage;
     }
 
-    private static CapeTextures.Data_gu priv_nbn(byte[] var0) throws IOException {
-        CapeTextures.Data_gu capetextures$data_gu;
-        try (ImageInputStream imageinputstream = ImageIO.createImageInputStream(new ByteArrayInputStream(var0))) {
-            Iterator iterator = ImageIO.getImageReaders(imageinputstream);
-            if (!iterator.hasNext()) {
+    private static CapeTextures.Data_gu decodeImage(byte[] bytes) throws IOException {
+        CapeTextures.Data_gu data;
+        try (ImageInputStream imageInputStream = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+            Iterator imageReaders = ImageIO.getImageReaders(imageInputStream);
+            if (!imageReaders.hasNext()) {
                 throw new IOException("unsupported image format");
             }
 
-            ImageReader imagereader = (ImageReader)iterator.next();
+            ImageReader imageReader = (ImageReader)imageReaders.next();
 
             try {
-                imagereader.setInput(imageinputstream, false);
-                boolean flag = "gif".equalsIgnoreCase(imagereader.getFormatName());
-                int i = flag ? Math.min(imagereader.getNumImages(true), 256) : 1;
-                ArrayList<NativeImage> arraylist = new ArrayList<>();
+                imageReader.setInput(imageInputStream, false);
+                boolean flag = "gif".equalsIgnoreCase(imageReader.getFormatName());
+                int numImages = flag ? Math.min(imageReader.getNumImages(true), 256) : 1;
+                ArrayList<NativeImage> images = new ArrayList<>();
 
                 try {
-                    capetextures$data_gu = priv_ybn(imagereader, flag, i, arraylist);
-                } catch (RuntimeException var16) {
-                    arraylist.forEach(NativeImage::close);
-                    throw new IOException("cape decode failed: " + var16.getMessage(), var16);
-                } catch (IOException var17) {
-                    arraylist.forEach(NativeImage::close);
-                    throw var17;
+                    data = composeFrames(imageReader, flag, numImages, images);
+                } catch (RuntimeException runtimeException) {
+                    images.forEach(NativeImage::close);
+                    throw new IOException("cape decode failed: " + runtimeException.getMessage(), runtimeException);
+                } catch (IOException ioException) {
+                    images.forEach(NativeImage::close);
+                    throw ioException;
                 }
             } finally {
-                imagereader.dispose();
+                imageReader.dispose();
             }
         }
 
-        return capetextures$data_gu;
+        return data;
     }
 
-    private static BufferedImage priv_aabn(BufferedImage var0) {
-        BufferedImage bufferedimage = new BufferedImage(var0.getWidth(), var0.getHeight(), 2);
-        Graphics2D graphics2d = bufferedimage.createGraphics();
-        graphics2d.drawImage(var0, 0, 0, null);
-        graphics2d.dispose();
-        return bufferedimage;
+    private static BufferedImage toArgb(BufferedImage image) {
+        BufferedImage image2 = new BufferedImage(image.getWidth(), image.getHeight(), 2);
+        Graphics2D graphics = image2.createGraphics();
+        graphics.drawImage(image, 0, 0, null);
+        graphics.dispose();
+        return image2;
     }
 
     @Environment(EnvType.CLIENT)

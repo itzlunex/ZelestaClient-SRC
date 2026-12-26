@@ -91,34 +91,34 @@ public class WorldParticles extends Module {
         .setVisible(() -> this.colorMode.is("Rainbow") && !this.randomColor.getValue());
     public final ColorSetting cubeColor = new ColorSetting(this, "Color", -7773880)
         .setVisible(() -> this.colorMode.is("Custom") && !this.randomColor.getValue());
-    private static final double DOUBLE_VALUE = 2.0;
-    private static final double DOUBLE_VALUE_2 = 28.0;
-    private static final double DOUBLE_VALUE_3 = 14.0;
-    private static final double DOUBLE_VALUE_4 = -2.5;
-    private static final double DOUBLE_VALUE_5 = 11.0;
-    private static final double DOUBLE_VALUE_6 = 14.0;
-    private static final double DOUBLE_VALUE_7 = 18.0;
-    private static final double DOUBLE_VALUE_8 = 4096.0;
-    private static final double DOUBLE_VALUE_9 = 10.0;
-    private static final float FLOAT_VALUE = 420.0F;
-    private static final float FLOAT_VALUE_2 = 380.0F;
-    private static final long LONG_VALUE = 600L;
-    private static final int INT_VALUE = 96;
-    private static final int INT_VALUE_2 = 8;
-    private static final Identifier IDENTIFIER = Identifier.of("client", "textures/worldparticles/crown.png");
-    private static final Identifier IDENTIFIER_2 = Identifier.of("client", "textures/worldparticles/cubeblast1.png");
-    private static final Identifier IDENTIFIER_3 = Identifier.of("client", "textures/worldparticles/dollar.png");
-    private static final Identifier IDENTIFIER_4 = Identifier.of("client", "textures/worldparticles/heart.png");
-    private static final Identifier IDENTIFIER_5 = Identifier.of("client", "textures/worldparticles/lightning.png");
-    private static final Identifier IDENTIFIER_6 = Identifier.of("client", "textures/worldparticles/line.png");
-    private static final Identifier IDENTIFIER_7 = Identifier.of("client", "textures/worldparticles/rhombus.png");
-    private static final Identifier IDENTIFIER_8 = Identifier.of("client", "textures/worldparticles/snowflake.png");
-    private static final Identifier IDENTIFIER_9 = Identifier.of("client", "textures/worldparticles/star.png");
-    private static final Identifier IDENTIFIER_10 = Identifier.of("client", "textures/worldparticles/star1.png");
-    private static final Identifier IDENTIFIER_11 = Identifier.of("client", "textures/worldparticles/triangle.png");
-    private static final Identifier IDENTIFIER_12 = Identifier.of("client", "textures/particles/glow.png");
-    private static final Identifier IDENTIFIER_13 = Identifier.of("client", "textures/worldparticles/dashbloomsample.png");
-    private static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(
+    private static final double DOUBLE_VALUE_142 = 2.0;
+    private static final double DOUBLE_VALUE_143 = 28.0;
+    private static final double DOUBLE_VALUE_144 = 14.0;
+    private static final double DOUBLE_VALUE_145 = -2.5;
+    private static final double DOUBLE_VALUE_146 = 11.0;
+    private static final double DOUBLE_VALUE_147 = 14.0;
+    private static final double DOUBLE_VALUE_148 = 18.0;
+    private static final double DOUBLE_VALUE_149 = 4096.0;
+    private static final double DOUBLE_VALUE_150 = 10.0;
+    private static final float FLOAT_VALUE_162 = 420.0F;
+    private static final float FLOAT_VALUE_163 = 380.0F;
+    private static final long LONG_VALUE_59 = 600L;
+    private static final int INT_VALUE_199 = 96;
+    private static final int INT_VALUE_200 = 8;
+    private static final Identifier CROWN = Identifier.of("client", "textures/worldparticles/crown.png");
+    private static final Identifier CUBEBLAST1 = Identifier.of("client", "textures/worldparticles/cubeblast1.png");
+    private static final Identifier DOLLAR_3 = Identifier.of("client", "textures/worldparticles/dollar.png");
+    private static final Identifier HEART_4 = Identifier.of("client", "textures/worldparticles/heart.png");
+    private static final Identifier LIGHTNING = Identifier.of("client", "textures/worldparticles/lightning.png");
+    private static final Identifier LINE = Identifier.of("client", "textures/worldparticles/line.png");
+    private static final Identifier RHOMBUS = Identifier.of("client", "textures/worldparticles/rhombus.png");
+    private static final Identifier SNOWFLAKE_4 = Identifier.of("client", "textures/worldparticles/snowflake.png");
+    private static final Identifier STAR_4 = Identifier.of("client", "textures/worldparticles/star.png");
+    private static final Identifier STAR1 = Identifier.of("client", "textures/worldparticles/star1.png");
+    private static final Identifier TRIANGLE = Identifier.of("client", "textures/worldparticles/triangle.png");
+    private static final Identifier GLOW_9 = Identifier.of("client", "textures/particles/glow.png");
+    private static final Identifier DASHBLOOMSAMPLE = Identifier.of("client", "textures/worldparticles/dashbloomsample.png");
+    private static final RenderPipeline RENDER_PIPELINE_52 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_TEX_COLOR_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/world_particles_texture"))
             .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, DrawMode.QUADS)
@@ -128,10 +128,10 @@ public class WorldParticles extends Module {
             .withBlend(BlendFunction.TRANSLUCENT)
             .build()
     );
-    private static final BlendFunction BLEND_FUNCTION = new BlendFunction(
+    private static final BlendFunction BLEND_FUNCTION_3 = new BlendFunction(
         SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ZERO, DestFactor.ONE
     );
-    private static final RenderPipeline RENDER_PIPELINE_2 = RenderPipelines.register(
+    private static final RenderPipeline RENDER_PIPELINE_53 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_TEX_COLOR_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/world_particles_glow"))
             .withFragmentShader(Identifier.of("client", "core/world_particles_glow"))
@@ -139,10 +139,10 @@ public class WorldParticles extends Module {
             .withCull(false)
             .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
             .withDepthWrite(false)
-            .withBlend(BLEND_FUNCTION)
+            .withBlend(BLEND_FUNCTION_3)
             .build()
     );
-    private static final RenderPipeline RENDER_PIPELINE_3 = RenderPipelines.register(
+    private static final RenderPipeline RENDER_PIPELINE_54 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/world_particles_quads"))
             .withVertexFormat(VertexFormats.POSITION_COLOR, DrawMode.QUADS)
@@ -152,7 +152,7 @@ public class WorldParticles extends Module {
             .withBlend(BlendFunction.TRANSLUCENT)
             .build()
     );
-    private static final RenderPipeline RENDER_PIPELINE_4 = RenderPipelines.register(
+    private static final RenderPipeline RENDER_PIPELINE_55 = RenderPipelines.register(
         RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_COLOR_SNIPPET})
             .withLocation(Identifier.of("client", "pipeline/world_particles_lines"))
             .withVertexFormat(VertexFormats.POSITION_COLOR, DrawMode.DEBUG_LINES)
@@ -162,212 +162,212 @@ public class WorldParticles extends Module {
             .withBlend(BlendFunction.TRANSLUCENT)
             .build()
     );
-    private static final RenderLayer RENDER_LAYER = RenderLayer.of(
-        "world_particles_quads", RenderSetup.builder(RENDER_PIPELINE_3).expectedBufferSize(65536).build()
+    private static final RenderLayer RENDER_LAYER_46 = RenderLayer.of(
+        "world_particles_quads", RenderSetup.builder(RENDER_PIPELINE_54).expectedBufferSize(65536).build()
     );
-    private static final RenderLayer RENDER_LAYER_2 = RenderLayer.of(
-        "world_particles_lines", RenderSetup.builder(RENDER_PIPELINE_4).expectedBufferSize(65536).build()
+    private static final RenderLayer RENDER_LAYER_47 = RenderLayer.of(
+        "world_particles_lines", RenderSetup.builder(RENDER_PIPELINE_55).expectedBufferSize(65536).build()
     );
-    private static final Function<Identifier, RenderLayer> FUNCTION = Util.memoize(
-        var0 -> RenderLayer.of(
+    private static final Function<Identifier, RenderLayer> FUNCTION_7 = Util.memoize(
+        id -> RenderLayer.of(
                 "world_particles_texture",
-                RenderSetup.builder(RENDER_PIPELINE).texture("Sampler0", var0).translucent().expectedBufferSize(65536).build()
+                RenderSetup.builder(RENDER_PIPELINE_52).texture("Sampler0", id).translucent().expectedBufferSize(65536).build()
             )
     );
-    private static final Function<Identifier, RenderLayer> FUNCTION_2 = Util.memoize(
-        var0 -> RenderLayer.of(
-                "world_particles_glow", RenderSetup.builder(RENDER_PIPELINE_2).texture("Sampler0", var0).expectedBufferSize(65536).build()
+    private static final Function<Identifier, RenderLayer> FUNCTION_8 = Util.memoize(
+        id -> RenderLayer.of(
+                "world_particles_glow", RenderSetup.builder(RENDER_PIPELINE_53).texture("Sampler0", id).expectedBufferSize(65536).build()
             )
     );
-    private final List<WorldParticles.Inner_pb> list = new ArrayList<>();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(1048576);
-    private final Mutable mutable = new Mutable();
-    private Vec3d vec3d = Vec3d.ZERO;
-    private boolean flag;
-    private Vec3d vec3d2 = Vec3d.ZERO;
-    private double doubleValue;
-    private double doubleValue2 = 28.0;
-    private final Matrix4f matrix4f = new Matrix4f();
-    private final Vector3f vector3f = new Vector3f();
-    private final Vector3f vector3f2 = new Vector3f();
-    private final Vector3f vector3f3 = new Vector3f();
-    private final Vector3f vector3f4 = new Vector3f();
-    private final Vector3f vector3f5 = new Vector3f();
-    private final Vector3f vector3f6 = new Vector3f();
-    private final List<WorldParticles.Inner_pb> list2 = new ArrayList<>();
-    private final List<WorldParticles.Inner_pb> list3 = new ArrayList<>();
-    private final Map<Identifier, List<WorldParticles.Inner_pb>> map = new HashMap<>();
-    private long longValue;
-    private float[] floatValues = new float[0];
-    private int intValue;
+    private final List<WorldParticles.Inner_pb> list50 = new ArrayList<>();
+    private final BufferAllocator bufferAllocator50 = new BufferAllocator(1048576);
+    private final Mutable mutable3 = new Mutable();
+    private Vec3d zero10 = Vec3d.ZERO;
+    private boolean flag144;
+    private Vec3d zero11 = Vec3d.ZERO;
+    private double zeroLength;
+    private double doubleValue38 = 28.0;
+    private final Matrix4f matrix4f8 = new Matrix4f();
+    private final Vector3f vector3f17 = new Vector3f();
+    private final Vector3f vector3f18 = new Vector3f();
+    private final Vector3f vector3f19 = new Vector3f();
+    private final Vector3f vector3f20 = new Vector3f();
+    private final Vector3f vector3f21 = new Vector3f();
+    private final Vector3f vector3f22 = new Vector3f();
+    private final List<WorldParticles.Inner_pb> list51 = new ArrayList<>();
+    private final List<WorldParticles.Inner_pb> list52 = new ArrayList<>();
+    private final Map<Identifier, List<WorldParticles.Inner_pb>> map40 = new HashMap<>();
+    private long lastTime62;
+    private float[] floatValues28 = new float[0];
+    private int intValue121;
     private static final Identifier[] IDENTIFIERS = new Identifier[]{
-        IDENTIFIER,
-        IDENTIFIER_2,
-        IDENTIFIER_4,
-        IDENTIFIER_5,
-        IDENTIFIER_6,
-        IDENTIFIER_7,
-        IDENTIFIER_8,
-        IDENTIFIER_9,
-        IDENTIFIER_10,
-        IDENTIFIER_11,
-        IDENTIFIER_12,
-        IDENTIFIER_3
+        CROWN,
+        CUBEBLAST1,
+        HEART_4,
+        LIGHTNING,
+        LINE,
+        RHOMBUS,
+        SNOWFLAKE_4,
+        STAR_4,
+        STAR1,
+        TRIANGLE,
+        GLOW_9,
+        DOLLAR_3
     };
-    private static final int[] INT_VALUES = new int[]{-65536, -33024, -256, -16711936, -16711681, -16776961, -7667457, -65281, -60269, -1, -16711809, -40121};
+    private static final int[] INT_VALUES_8 = new int[]{-65536, -33024, -256, -16711936, -16711681, -16776961, -7667457, -65281, -60269, -1, -16711809, -40121};
 
     public static WorldParticles get() {
         return Modules.get(WorldParticles.class);
     }
 
-    private Identifier priv_qkr() {
-        Identifier identifier = IDENTIFIERS[this.intValue % IDENTIFIERS.length];
-        this.intValue = (this.intValue + 1) % IDENTIFIERS.length;
+    private Identifier nextTexture() {
+        Identifier identifier = IDENTIFIERS[this.intValue121 % IDENTIFIERS.length];
+        this.intValue121 = (this.intValue121 + 1) % IDENTIFIERS.length;
         return identifier;
     }
 
-    private static float priv_skr(float var0) {
+    private static float easeInOutQuad(float var0) {
         return var0 < 0.5F ? 2.0F * var0 * var0 : 1.0F - (float)Math.pow(-2.0 * (double)var0 + 2.0, 2.0) / 2.0F;
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_rkr();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
-        if (!this.list.isEmpty() && mc.world != null) {
-            MatrixStack matrixstack = var1.getMatrixStack();
-            Vec3d vec3dx = mc.gameRenderer.getCamera().getCameraPos();
-            float f = mc.gameRenderer.getCamera().getYaw();
-            float f1 = mc.gameRenderer.getCamera().getPitch();
-            float f2 = var1.getTickDelta();
-            long i = System.currentTimeMillis();
-            float f3 = (float)(i % 9000L) / 9000.0F * 360.0F;
-            String s = this.colorMode.getValue();
+    public void onRender(RenderEvent renderEvent) {
+        if (!this.list50.isEmpty() && mc.world != null) {
+            MatrixStack matrixStack = renderEvent.getMatrixStack();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            float yaw = mc.gameRenderer.getCamera().getYaw();
+            float pitch = mc.gameRenderer.getCamera().getPitch();
+            float tickDelta = renderEvent.getTickDelta();
+            long now = System.currentTimeMillis();
+            float f3 = (float)(now % 9000L) / 9000.0F * 360.0F;
+            String colorMode = this.colorMode.getValue();
 
-            int j = switch (s) {
+            int j = switch (colorMode) {
                 case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
                 case "Custom" -> this.cubeColor.getValue();
                 default -> ColorUtil.getClientColor1(1);
             };
-            float f15 = this.glowSize.getValue();
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            Matrix4f matrix4fx = matrixstack.peek().getPositionMatrix();
-            Matrix4f matrix4f1 = this.matrix4f.set(matrix4fx).rotateY((float)Math.toRadians((double)(-f))).rotateX((float)Math.toRadians((double)f1));
-            matrix4f1.transformDirection(1.0F, 0.0F, 0.0F, this.vector3f);
-            matrix4f1.transformDirection(0.0F, 1.0F, 0.0F, this.vector3f2);
-            matrix4f1.rotateZ((float)Math.toRadians((double)f3));
-            matrix4f1.transformDirection(1.0F, 0.0F, 0.0F, this.vector3f3);
-            matrix4f1.transformDirection(0.0F, 1.0F, 0.0F, this.vector3f4);
-            matrix4f1.transformDirection(0.0F, 0.0F, 1.0F, this.vector3f5);
-            this.longValue = i;
-            this.list2.clear();
+            float glowSize = this.glowSize.getValue();
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator50);
+            Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+            Matrix4f matrix = this.matrix4f8.set(positionMatrix).rotateY((float)Math.toRadians((double)(-yaw))).rotateX((float)Math.toRadians((double)pitch));
+            matrix.transformDirection(1.0F, 0.0F, 0.0F, this.vector3f17);
+            matrix.transformDirection(0.0F, 1.0F, 0.0F, this.vector3f18);
+            matrix.rotateZ((float)Math.toRadians((double)f3));
+            matrix.transformDirection(1.0F, 0.0F, 0.0F, this.vector3f19);
+            matrix.transformDirection(0.0F, 1.0F, 0.0F, this.vector3f20);
+            matrix.transformDirection(0.0F, 0.0F, 1.0F, this.vector3f21);
+            this.lastTime62 = now;
+            this.list51.clear();
 
-            for (List listx : this.map.values()) {
-                listx.clear();
+            for (List list : this.map40.values()) {
+                list.clear();
             }
 
-            this.list3.clear();
-            double d4 = this.doubleValue2 + 4.0;
+            this.list52.clear();
+            double d4 = this.doubleValue38 + 4.0;
             double d0 = Math.max(6.0, 12.0);
-            double d1 = (this.doubleValue2 + 14.0 + 18.0) * (this.doubleValue2 + 14.0 + 18.0);
+            double d1 = (this.doubleValue38 + 14.0 + 18.0) * (this.doubleValue38 + 14.0 + 18.0);
 
-            for (WorldParticles.Inner_pb worldparticles$inner_pb : this.list) {
-                double d2 = worldparticles$inner_pb.priv_fko(vec3dx);
+            for (WorldParticles.Inner_pb inner : this.list50) {
+                double d2 = inner.distanceSquared(cameraPos);
                 if (!(d2 >= d1)) {
-                    double d3 = Math.sqrt(d2);
-                    float f4 = d3 <= d4 ? 1.0F : 1.0F - MathHelper.clamp((float)((d3 - d4) / d0), 0.0F, 1.0F);
-                    worldparticles$inner_pb.floatValue3 = worldparticles$inner_pb.floatValue2 * f4;
-                    if (!(worldparticles$inner_pb.floatValue3 <= 0.004F)) {
-                        worldparticles$inner_pb.floatValue4 = 1.0F + (float)Math.min(d3 / 26.0, 1.0) * 0.9F;
-                        this.list2.add(worldparticles$inner_pb);
-                        if (worldparticles$inner_pb.flag) {
-                            List<WorldParticles.Inner_pb> object = this.map.get(worldparticles$inner_pb.identifier);
+                    double length = Math.sqrt(d2);
+                    float inverseClamped = length <= d4 ? 1.0F : 1.0F - MathHelper.clamp((float)((length - d4) / d0), 0.0F, 1.0F);
+                    inner.floatValue3 = inner.floatValue2 * inverseClamped;
+                    if (!(inner.floatValue3 <= 0.004F)) {
+                        inner.floatValue4 = 1.0F + (float)Math.min(length / 26.0, 1.0) * 0.9F;
+                        this.list51.add(inner);
+                        if (inner.flag) {
+                            List<WorldParticles.Inner_pb> object = this.map40.get(inner.identifier);
                             if (object == null) {
                                 object = new ArrayList<>();
-                                this.map.put(worldparticles$inner_pb.identifier, object);
+                                this.map40.put(inner.identifier, object);
                             }
 
-                            object.add(worldparticles$inner_pb);
+                            object.add(inner);
                         } else {
-                            this.list3.add(worldparticles$inner_pb);
+                            this.list52.add(inner);
                         }
                     }
                 }
             }
 
-            for (Entry entry : this.map.entrySet()) {
+            for (Entry entry : this.map40.entrySet()) {
                 if (!((List)entry.getValue()).isEmpty()) {
-                    boolean flagx = ((Identifier)entry.getKey()).equals(IDENTIFIER_12);
-                    VertexConsumer vertexconsumer = immediate.getBuffer(
-                        flagx ? FUNCTION_2.apply((Identifier)entry.getKey()) : FUNCTION.apply((Identifier)entry.getKey())
+                    boolean flagx = ((Identifier)entry.getKey()).equals(GLOW_9);
+                    VertexConsumer buffer = consumers.getBuffer(
+                        flagx ? FUNCTION_8.apply((Identifier)entry.getKey()) : FUNCTION_7.apply((Identifier)entry.getKey())
                     );
 
-                    for (WorldParticles.Inner_pb worldparticles$inner_pb1 : (List<WorldParticles.Inner_pb>)entry.getValue()) {
-                        worldparticles$inner_pb1.priv_wko(vertexconsumer, matrix4fx, vec3dx, f2, j);
+                    for (WorldParticles.Inner_pb inner : (List<WorldParticles.Inner_pb>)entry.getValue()) {
+                        inner.renderTexture(buffer, positionMatrix, cameraPos, tickDelta, j);
                     }
                 }
             }
 
-            if (!this.list3.isEmpty()) {
-                VertexConsumer vertexconsumer1 = immediate.getBuffer(RENDER_LAYER);
+            if (!this.list52.isEmpty()) {
+                VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER_46);
 
-                for (WorldParticles.Inner_pb worldparticles$inner_pb4 : this.list3) {
-                    worldparticles$inner_pb4.priv_nko(vertexconsumer1, matrix4fx, vec3dx, f2, j, f3);
+                for (WorldParticles.Inner_pb inner : this.list52) {
+                    inner.renderOutlinedCube(buffer, positionMatrix, cameraPos, tickDelta, j, f3);
                 }
 
-                VertexConsumer vertexconsumer3 = immediate.getBuffer(RENDER_LAYER_2);
+                VertexConsumer buffer2 = consumers.getBuffer(RENDER_LAYER_47);
 
-                for (WorldParticles.Inner_pb worldparticles$inner_pb6 : this.list3) {
-                    worldparticles$inner_pb6.priv_yko(vertexconsumer3, matrix4fx, vec3dx, f2, j, f3);
-                }
-            }
-
-            if (!this.list2.isEmpty()) {
-                VertexConsumer vertexconsumer2 = immediate.getBuffer(FUNCTION_2.apply(IDENTIFIER_12));
-
-                for (WorldParticles.Inner_pb worldparticles$inner_pb5 : this.list2) {
-                    worldparticles$inner_pb5.priv_aako(vertexconsumer2, matrix4fx, vec3dx, f2, j, f15, false);
-                }
-
-                VertexConsumer vertexconsumer4 = immediate.getBuffer(FUNCTION_2.apply(IDENTIFIER_13));
-
-                for (WorldParticles.Inner_pb worldparticles$inner_pb7 : this.list2) {
-                    worldparticles$inner_pb7.priv_aako(vertexconsumer4, matrix4fx, vec3dx, f2, j, f15, true);
+                for (WorldParticles.Inner_pb inner : this.list52) {
+                    inner.renderCube(buffer2, positionMatrix, cameraPos, tickDelta, j, f3);
                 }
             }
 
-            if (this.links.getValue() && this.list2.size() > 1) {
-                float f16 = this.linkDistance.getValue();
-                float f17 = f16 * f16;
+            if (!this.list51.isEmpty()) {
+                VertexConsumer buffer = consumers.getBuffer(FUNCTION_8.apply(GLOW_9));
+
+                for (WorldParticles.Inner_pb inner : this.list51) {
+                    inner.renderGlow(buffer, positionMatrix, cameraPos, tickDelta, j, glowSize, false);
+                }
+
+                VertexConsumer buffer2 = consumers.getBuffer(FUNCTION_8.apply(DASHBLOOMSAMPLE));
+
+                for (WorldParticles.Inner_pb inner : this.list51) {
+                    inner.renderGlow(buffer2, positionMatrix, cameraPos, tickDelta, j, glowSize, true);
+                }
+            }
+
+            if (this.links.getValue() && this.list51.size() > 1) {
+                float linkDistance = this.linkDistance.getValue();
+                float f17 = linkDistance * linkDistance;
                 int j1 = j >> 16 & 0xFF;
                 int k1 = j >> 8 & 0xFF;
                 int l1 = j & 0xFF;
-                VertexConsumer vertexconsumer5 = immediate.getBuffer(RENDER_LAYER_2);
-                int i2 = this.list2.size();
-                if (this.floatValues.length < i2 * 3) {
-                    this.floatValues = new float[i2 * 3];
+                VertexConsumer buffer = consumers.getBuffer(RENDER_LAYER_47);
+                int i2 = this.list51.size();
+                if (this.floatValues28.length < i2 * 3) {
+                    this.floatValues28 = new float[i2 * 3];
                 }
 
-                float[] afloat = this.floatValues;
+                float[] afloat = this.floatValues28;
 
                 for (int k = 0; k < i2; k++) {
-                    WorldParticles.Inner_pb worldparticles$inner_pb2 = this.list2.get(k);
+                    WorldParticles.Inner_pb inner = this.list51.get(k);
                     afloat[k * 3] = (float)(
-                        MathHelper.lerp((double)f2, worldparticles$inner_pb2.doubleValue4, worldparticles$inner_pb2.doubleValue) - vec3dx.x
+                        MathHelper.lerp((double)tickDelta, inner.doubleValue4, inner.doubleValue) - cameraPos.x
                     );
                     afloat[k * 3 + 1] = (float)(
-                        MathHelper.lerp((double)f2, worldparticles$inner_pb2.doubleValue5, worldparticles$inner_pb2.doubleValue2) - vec3dx.y
+                        MathHelper.lerp((double)tickDelta, inner.doubleValue5, inner.doubleValue2) - cameraPos.y
                     );
                     afloat[k * 3 + 2] = (float)(
-                        MathHelper.lerp((double)f2, worldparticles$inner_pb2.doubleValue6, worldparticles$inner_pb2.doubleValue3) - vec3dx.z
+                        MathHelper.lerp((double)tickDelta, inner.doubleValue6, inner.doubleValue3) - cameraPos.z
                     );
                 }
 
                 for (int j2 = 0; j2 < i2; j2++) {
-                    WorldParticles.Inner_pb worldparticles$inner_pb8 = this.list2.get(j2);
+                    WorldParticles.Inner_pb inner = this.list51.get(j2);
                     float f5 = afloat[j2 * 3];
                     float f6 = afloat[j2 * 3 + 1];
                     float f7 = afloat[j2 * 3 + 2];
@@ -381,73 +381,73 @@ public class WorldParticles extends Module {
                         float f13 = f7 - f10;
                         float f14 = f11 * f11 + f12 * f12 + f13 * f13;
                         if (!(f14 > f17)) {
-                            WorldParticles.Inner_pb worldparticles$inner_pb3 = this.list2.get(l);
-                            int i1 = (int)(90.0F * worldparticles$inner_pb8.floatValue3 * worldparticles$inner_pb3.floatValue3 * (1.0F - f14 / f17));
+                            WorldParticles.Inner_pb inner2 = this.list51.get(l);
+                            int i1 = (int)(90.0F * inner.floatValue3 * inner2.floatValue3 * (1.0F - f14 / f17));
                             if (i1 > 2) {
-                                vertexconsumer5.vertex(matrix4fx, f5, f6, f7).color(j1, k1, l1, i1);
-                                vertexconsumer5.vertex(matrix4fx, f8, f9, f10).color(j1, k1, l1, i1);
+                                buffer.vertex(positionMatrix, f5, f6, f7).color(j1, k1, l1, i1);
+                                buffer.vertex(positionMatrix, f8, f9, f10).color(j1, k1, l1, i1);
                             }
                         }
                     }
                 }
             }
 
-            immediate.draw();
+            consumers.draw();
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
-            Vec3d vec3dx = mc.player.getEntityPos();
-            if (this.flag) {
-                Vec3d vec3d1 = vec3dx.subtract(this.vec3d);
-                if (vec3d1.lengthSquared() > 4096.0) {
-                    this.list.clear();
-                    this.vec3d2 = Vec3d.ZERO;
-                    this.doubleValue = 0.0;
+            Vec3d entityPos = mc.player.getEntityPos();
+            if (this.flag144) {
+                Vec3d vec = entityPos.subtract(this.zero10);
+                if (vec.lengthSquared() > 4096.0) {
+                    this.list50.clear();
+                    this.zero11 = Vec3d.ZERO;
+                    this.zeroLength = 0.0;
                 } else {
-                    this.vec3d2 = this.vec3d2.multiply(0.5).add(vec3d1.multiply(0.5));
-                    this.doubleValue = this.vec3d2.length();
+                    this.zero11 = this.zero11.multiply(0.5).add(vec.multiply(0.5));
+                    this.zeroLength = this.zero11.length();
                 }
             } else {
-                this.flag = true;
-                this.vec3d2 = Vec3d.ZERO;
-                this.doubleValue = 0.0;
+                this.flag144 = true;
+                this.zero11 = Vec3d.ZERO;
+                this.zeroLength = 0.0;
             }
 
-            this.vec3d = vec3dx;
-            double d5 = 28.0 + Math.min(this.doubleValue * 8.0, 14.0);
-            this.doubleValue2 = this.doubleValue2 + (d5 - this.doubleValue2) * 0.15;
-            double d0 = this.doubleValue2 + 14.0;
+            this.zero10 = entityPos;
+            double d5 = 28.0 + Math.min(this.zeroLength * 8.0, 14.0);
+            this.doubleValue38 = this.doubleValue38 + (d5 - this.doubleValue38) * 0.15;
+            double d0 = this.doubleValue38 + 14.0;
             double d1 = d0 * d0;
             double d2 = d0 + 18.0;
             double d3 = d2 * d2;
-            long i = System.currentTimeMillis();
-            Iterator iterator = this.list.iterator();
+            long now = System.currentTimeMillis();
+            Iterator iterator = this.list50.iterator();
 
             while (iterator.hasNext()) {
-                WorldParticles.Inner_pb worldparticles$inner_pb = (WorldParticles.Inner_pb)iterator.next();
-                double d4 = worldparticles$inner_pb.priv_fko(vec3dx);
+                WorldParticles.Inner_pb inner = (WorldParticles.Inner_pb)iterator.next();
+                double d4 = inner.distanceSquared(entityPos);
                 if (d4 > d3) {
                     iterator.remove();
                 } else {
-                    if (!worldparticles$inner_pb.flag2 && d4 > d1) {
-                        worldparticles$inner_pb.priv_uko(i);
+                    if (!inner.flag2 && d4 > d1) {
+                        inner.startFading(now);
                     }
 
-                    worldparticles$inner_pb.priv_vko(i);
-                    if (worldparticles$inner_pb.priv_gko()) {
+                    inner.tick(now);
+                    if (inner.isDead()) {
                         iterator.remove();
                     }
                 }
             }
 
-            int k1 = this.cubeCount.getValue().intValue();
-            int l1 = k1 - this.list.size();
+            int cubeCount = this.cubeCount.getValue().intValue();
+            int l1 = cubeCount - this.list50.size();
             if (l1 > 0) {
                 long j = (long)(this.lifeTime.getValue() * 1000.0F);
-                Identifier identifier = this.mode.is("Random") ? null : this.priv_zkr(this.mode.getValue());
+                Identifier id = this.mode.is("Random") ? null : this.textureFor(this.mode.getValue());
                 int k = Math.min(l1, 96);
                 int l = 0;
                 int i1 = 0;
@@ -455,9 +455,9 @@ public class WorldParticles extends Module {
 
                 while (l < k && i1 < j1) {
                     i1++;
-                    WorldParticles.Inner_pb worldparticles$inner_pb1 = this.priv_dkr(vec3dx, j, identifier);
-                    if (worldparticles$inner_pb1 != null) {
-                        this.list.add(worldparticles$inner_pb1);
+                    WorldParticles.Inner_pb particle = this.createParticle(entityPos, j, id);
+                    if (particle != null) {
+                        this.list50.add(particle);
                         l++;
                     }
                 }
@@ -468,19 +468,19 @@ public class WorldParticles extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_rkr();
+        this.resetState();
     }
 
-    private String priv_kkr() {
-        boolean flagx = this.physics.getValue("Fly");
-        boolean flag1 = this.physics.getValue("Fall");
-        boolean flag2 = this.physics.getValue("Emerge");
-        int i = (flagx ? 1 : 0) + (flag1 ? 1 : 0) + (flag2 ? 1 : 0);
+    private String randomPhysics() {
+        boolean fly = this.physics.getValue("Fly");
+        boolean fall = this.physics.getValue("Fall");
+        boolean emerge = this.physics.getValue("Emerge");
+        int i = (fly ? 1 : 0) + (fall ? 1 : 0) + (emerge ? 1 : 0);
         if (i == 0) {
             return "Fly";
         } else {
             int j = i == 1 ? 0 : ThreadLocalRandom.current().nextInt(i);
-            if (flagx) {
+            if (fly) {
                 if (j == 0) {
                     return "Fly";
                 }
@@ -488,56 +488,56 @@ public class WorldParticles extends Module {
                 j--;
             }
 
-            return flag1 && j == 0 ? "Fall" : "Emerge";
+            return fall && j == 0 ? "Fall" : "Emerge";
         }
     }
 
-    private void priv_rkr() {
-        this.list.clear();
-        this.vec3d = Vec3d.ZERO;
-        this.flag = false;
-        this.vec3d2 = Vec3d.ZERO;
-        this.doubleValue = 0.0;
-        this.doubleValue2 = 28.0;
+    private void resetState() {
+        this.list50.clear();
+        this.zero10 = Vec3d.ZERO;
+        this.flag144 = false;
+        this.zero11 = Vec3d.ZERO;
+        this.zeroLength = 0.0;
+        this.doubleValue38 = 28.0;
     }
 
-    private WorldParticles.Inner_pb priv_dkr(Vec3d var1, long var2, Identifier var4) {
-        double d0 = this.doubleValue2;
+    private WorldParticles.Inner_pb createParticle(Vec3d entityPos, long var2, Identifier id) {
+        double d0 = this.doubleValue38;
         double d1 = 2.0 + Math.sqrt(Math.random()) * Math.max(1.0, d0 - 2.0);
         double d2 = Math.random() * Math.PI * 2.0;
-        double d3 = var1.x;
-        double d4 = var1.y;
-        double d5 = var1.z;
+        double x = entityPos.x;
+        double y = entityPos.y;
+        double z = entityPos.z;
         double d6 = -2.5;
         double d7 = 11.0;
-        if (this.doubleValue > 0.12 && Math.random() < 0.72) {
+        if (this.zeroLength > 0.12 && Math.random() < 0.72) {
             double d8 = d0 * 0.75;
-            double d9 = this.doubleValue * 10.0;
+            double d9 = this.zeroLength * 10.0;
             double d10 = d9 > d8 ? d8 / d9 : 1.0;
-            d3 += this.vec3d2.x * 10.0 * d10;
-            d4 += this.vec3d2.y * 10.0 * d10;
-            d5 += this.vec3d2.z * 10.0 * d10;
-            if (this.doubleValue > 0.28) {
+            x += this.zero11.x * 10.0 * d10;
+            y += this.zero11.y * 10.0 * d10;
+            z += this.zero11.z * 10.0 * d10;
+            if (this.zeroLength > 0.28) {
                 d6 = Math.min(-2.5, -d0 * 0.35);
                 d7 = Math.max(11.0, d0 * 0.4);
             }
         }
 
-        double d14 = d3 + Math.cos(d2) * d1;
-        double d15 = d5 + Math.sin(d2) * d1;
-        double d16 = d4 + d6 + Math.random() * (d7 - d6);
-        this.mutable.set(d14, d16, d15);
-        if (mc.world.isChunkLoaded(this.mutable.getX() >> 4, this.mutable.getZ() >> 4)
-            && !mc.world.getBlockState(this.mutable).isFullCube(mc.world, this.mutable)) {
-            String s = this.priv_kkr();
+        double d14 = x + Math.cos(d2) * d1;
+        double d15 = z + Math.sin(d2) * d1;
+        double d16 = y + d6 + Math.random() * (d7 - d6);
+        this.mutable3.set(d14, d16, d15);
+        if (mc.world.isChunkLoaded(this.mutable3.getX() >> 4, this.mutable3.getZ() >> 4)
+            && !mc.world.getBlockState(this.mutable3).isFullCube(mc.world, this.mutable3)) {
+            String randomPhysics = this.randomPhysics();
             double d11;
             double d12;
             double d13;
-            if ("Fall".equals(s)) {
+            if ("Fall".equals(randomPhysics)) {
                 d11 = (Math.random() - 0.5) * 0.04;
                 d12 = -0.04 - Math.random() * 0.06;
                 d13 = (Math.random() - 0.5) * 0.04;
-            } else if ("Emerge".equals(s)) {
+            } else if ("Emerge".equals(randomPhysics)) {
                 d11 = (Math.random() - 0.5) * 0.05;
                 d12 = 0.04 + Math.random() * 0.08;
                 d13 = (Math.random() - 0.5) * 0.05;
@@ -547,26 +547,26 @@ public class WorldParticles extends Module {
                 d13 = (Math.random() - 0.5) * 0.08;
             }
 
-            return new WorldParticles.Inner_pb(d14, d16, d15, d11, d12, d13, var2, var4, s);
+            return new WorldParticles.Inner_pb(d14, d16, d15, d11, d12, d13, var2, id, randomPhysics);
         } else {
             return null;
         }
     }
 
-    private Identifier priv_zkr(String var1) {
-        return switch (var1) {
-            case "Crown" -> IDENTIFIER;
-            case "Cube" -> IDENTIFIER_2;
-            case "Heart" -> IDENTIFIER_4;
-            case "Lightning" -> IDENTIFIER_5;
-            case "Line" -> IDENTIFIER_6;
-            case "Rhombus" -> IDENTIFIER_7;
-            case "Snowflake" -> IDENTIFIER_8;
-            case "Star" -> IDENTIFIER_9;
-            case "Star 2" -> IDENTIFIER_10;
-            case "Triangle" -> IDENTIFIER_11;
-            case "Glow" -> IDENTIFIER_12;
-            case "Dollar" -> IDENTIFIER_3;
+    private Identifier textureFor(String mode) {
+        return switch (mode) {
+            case "Crown" -> CROWN;
+            case "Cube" -> CUBEBLAST1;
+            case "Heart" -> HEART_4;
+            case "Lightning" -> LIGHTNING;
+            case "Line" -> LINE;
+            case "Rhombus" -> RHOMBUS;
+            case "Snowflake" -> SNOWFLAKE_4;
+            case "Star" -> STAR_4;
+            case "Star 2" -> STAR1;
+            case "Triangle" -> TRIANGLE;
+            case "Glow" -> GLOW_9;
+            case "Dollar" -> DOLLAR_3;
             default -> null;
         };
     }
@@ -582,21 +582,21 @@ public class WorldParticles extends Module {
         private double doubleValue7;
         private double doubleValue8;
         private double doubleValue9;
-        private final long longValue;
+        private final long lastTime;
         private final long longValue2;
         private final float floatValue = (float)(Math.random() * 100.0);
-        private final int intValue = WorldParticles.INT_VALUES[ThreadLocalRandom.current().nextInt(WorldParticles.INT_VALUES.length)];
-        private final long longValue3 = System.currentTimeMillis();
+        private final int intValue = WorldParticles.INT_VALUES_8[ThreadLocalRandom.current().nextInt(WorldParticles.INT_VALUES_8.length)];
+        private final long lastTime2 = System.currentTimeMillis();
         private final Identifier identifier;
         private final boolean flag;
         private float floatValue2;
         private float floatValue3;
         private float floatValue4 = 1.0F;
-        private long longValue4;
+        private long lastTime3;
         private boolean flag2;
         private final String text;
 
-        private Inner_pb(double var2, double var4, double var6, double var8, double var10, double var12, long var14, Identifier var16, String var17) {
+        private Inner_pb(double var2, double var4, double var6, double var8, double var10, double var12, long var14, Identifier id, String text) {
             this.doubleValue = var2;
             this.doubleValue2 = var4;
             this.doubleValue3 = var6;
@@ -606,40 +606,40 @@ public class WorldParticles extends Module {
             this.doubleValue7 = var8;
             this.doubleValue8 = var10;
             this.doubleValue9 = var12;
-            this.longValue = System.currentTimeMillis();
+            this.lastTime = System.currentTimeMillis();
             this.longValue2 = var14;
             this.flag = !WorldParticles.this.mode.is("3D Cubes");
-            this.identifier = this.flag ? (var16 != null ? var16 : WorldParticles.this.priv_qkr()) : null;
+            this.identifier = this.flag ? (id != null ? id : WorldParticles.this.nextTexture()) : null;
             this.floatValue2 = 0.0F;
-            this.text = var17;
+            this.text = text;
         }
 
-        private void priv_uko(long var1) {
+        private void startFading(long lastTime) {
             if (!this.flag2) {
                 this.flag2 = true;
-                this.longValue4 = var1;
+                this.lastTime3 = lastTime;
             }
         }
 
-        private void priv_vko(long var1) {
+        private void tick(long lastTime) {
             this.doubleValue4 = this.doubleValue;
             this.doubleValue5 = this.doubleValue2;
             this.doubleValue6 = this.doubleValue3;
             double d0 = this.doubleValue7 * this.doubleValue7 + this.doubleValue8 * this.doubleValue8 + this.doubleValue9 * this.doubleValue9;
             if (d0 > 1.0E-4) {
-                if (this.priv_oko(this.doubleValue + this.doubleValue7, this.doubleValue2, this.doubleValue3)) {
+                if (this.isSolid(this.doubleValue + this.doubleValue7, this.doubleValue2, this.doubleValue3)) {
                     this.doubleValue7 *= -0.8;
                 } else {
                     this.doubleValue = this.doubleValue + this.doubleValue7;
                 }
 
-                if (this.priv_oko(this.doubleValue, this.doubleValue2 + this.doubleValue8, this.doubleValue3)) {
+                if (this.isSolid(this.doubleValue, this.doubleValue2 + this.doubleValue8, this.doubleValue3)) {
                     this.doubleValue8 *= -0.8;
                 } else {
                     this.doubleValue2 = this.doubleValue2 + this.doubleValue8;
                 }
 
-                if (this.priv_oko(this.doubleValue, this.doubleValue2, this.doubleValue3 + this.doubleValue9)) {
+                if (this.isSolid(this.doubleValue, this.doubleValue2, this.doubleValue3 + this.doubleValue9)) {
                     this.doubleValue9 *= -0.8;
                 } else {
                     this.doubleValue3 = this.doubleValue3 + this.doubleValue9;
@@ -664,44 +664,44 @@ public class WorldParticles extends Module {
                 this.doubleValue9 *= 0.99;
             }
 
-            if (!this.flag2 && var1 - this.longValue > this.longValue2) {
-                this.priv_uko(var1);
+            if (!this.flag2 && lastTime - this.lastTime > this.longValue2) {
+                this.startFading(lastTime);
             }
 
             if (this.flag2) {
-                float f = MathHelper.clamp((float)(var1 - this.longValue4) / 380.0F, 0.0F, 1.0F);
-                this.floatValue2 = 1.0F - WorldParticles.priv_skr(f);
+                float clamped = MathHelper.clamp((float)(lastTime - this.lastTime3) / 380.0F, 0.0F, 1.0F);
+                this.floatValue2 = 1.0F - WorldParticles.easeInOutQuad(clamped);
             } else {
-                this.floatValue2 = WorldParticles.priv_skr(MathHelper.clamp((float)(var1 - this.longValue) / 420.0F, 0.0F, 1.0F));
+                this.floatValue2 = WorldParticles.easeInOutQuad(MathHelper.clamp((float)(lastTime - this.lastTime) / 420.0F, 0.0F, 1.0F));
             }
         }
 
-        private boolean priv_oko(double var1, double var3, double var5) {
+        private boolean isSolid(double var1, double var3, double var5) {
             if (IMinecraft.mc.world == null) {
                 return false;
             } else {
-                WorldParticles.this.mutable.set(var1, var3, var5);
-                return IMinecraft.mc.world.getBlockState(WorldParticles.this.mutable).isFullCube(IMinecraft.mc.world, WorldParticles.this.mutable);
+                WorldParticles.this.mutable3.set(var1, var3, var5);
+                return IMinecraft.mc.world.getBlockState(WorldParticles.this.mutable3).isFullCube(IMinecraft.mc.world, WorldParticles.this.mutable3);
             }
         }
 
-        private static int priv_akp(int var0, int var1, int var2, float var3) {
+        private static int scaleColor(int var0, int var1, int var2, float var3) {
             return MathHelper.clamp((int)((float)var0 * var3), 0, 255) << 16
                 | MathHelper.clamp((int)((float)var1 * var3), 0, 255) << 8
                 | MathHelper.clamp((int)((float)var2 * var3), 0, 255);
         }
 
-        private void priv_tkp(
-            VertexConsumer var1, Matrix4f var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9, int var10, int var11, int var12
+        private void putQuad(
+            VertexConsumer buffer, Matrix4f matrix, float var3, float var4, float var5, float var6, float var7, float var8, int var9, int var10, int var11, int var12
         ) {
-            var1.vertex(var2, var3, var4, var5).color(var9, var10, var11, var12);
-            var1.vertex(var2, var6, var7, var8).color(var9, var10, var11, var12);
+            buffer.vertex(matrix, var3, var4, var5).color(var9, var10, var11, var12);
+            buffer.vertex(matrix, var6, var7, var8).color(var9, var10, var11, var12);
         }
 
-        private void priv_yko(VertexConsumer var1, Matrix4f var2, Vec3d var3, float var4, int var5, float var6) {
+        private void renderCube(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, float tickDelta, int var5, float var6) {
             float f = this.floatValue3;
             if (!(f <= 0.0F)) {
-                int i = this.priv_pko(var5);
+                int i = this.particleColor(var5);
                 int j = i >> 16 & 0xFF;
                 int k = i >> 8 & 0xFF;
                 int l = i & 0xFF;
@@ -711,108 +711,108 @@ public class WorldParticles extends Module {
                 int l1 = k1 >> 16 & 0xFF;
                 int i2 = k1 >> 8 & 0xFF;
                 int j2 = k1 & 0xFF;
-                float f1 = (float)(MathHelper.lerp((double)var4, this.doubleValue4, this.doubleValue) - var3.x);
-                float f2 = (float)(MathHelper.lerp((double)var4, this.doubleValue5, this.doubleValue2) - var3.y);
-                float f3 = (float)(MathHelper.lerp((double)var4, this.doubleValue6, this.doubleValue3) - var3.z);
-                Matrix4f matrix4f = WorldParticles.this.matrix4f
-                    .set(var2)
+                float f1 = (float)(MathHelper.lerp((double)tickDelta, this.doubleValue4, this.doubleValue) - cameraPos.x);
+                float f2 = (float)(MathHelper.lerp((double)tickDelta, this.doubleValue5, this.doubleValue2) - cameraPos.y);
+                float f3 = (float)(MathHelper.lerp((double)tickDelta, this.doubleValue6, this.doubleValue3) - cameraPos.z);
+                Matrix4f matrix = WorldParticles.this.matrix4f8
+                    .set(positionMatrix)
                     .translate(f1, f2, f3)
                     .rotateY((float)Math.toRadians((double)(var6 + this.floatValue)))
                     .rotateX((float)Math.toRadians((double)(var6 * 0.5F)));
                 float f4 = WorldParticles.this.size.getValue() * 0.5F * this.floatValue4;
-                this.priv_bkp(var1, matrix4f, l1, i2, j2, j1, f4);
+                this.drawCubeEdges(buffer, matrix, l1, i2, j2, j1, f4);
             }
         }
 
-        private void priv_aako(VertexConsumer var1, Matrix4f var2, Vec3d var3, float var4, int var5, float var6, boolean var7) {
+        private void renderGlow(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, float tickDelta, int var5, float glowSize, boolean var7) {
             float f = this.floatValue3;
             if (!(f <= 0.0F)) {
                 int i = (int)((var7 ? 170.0F : 105.0F) * f);
                 if (i > 0) {
-                    int j = this.priv_pko(var5);
+                    int j = this.particleColor(var5);
                     int k = j >> 16 & 0xFF;
                     int l = j >> 8 & 0xFF;
                     int i1 = j & 0xFF;
                     float f1 = WorldParticles.this.size.getValue() * 0.5F * this.floatValue4;
-                    float f2 = this.flag ? f1 * var6 * (var7 ? 0.2F : 0.5F) : f1 * var6 / (var7 ? 3.0F : 1.0F);
-                    Vector3f vector3f = this.priv_lko(var2, var3, var4);
-                    this.priv_mko(var1, vector3f.x, vector3f.y, vector3f.z, WorldParticles.this.vector3f, WorldParticles.this.vector3f2, f2 / 2.0F, k, l, i1, i);
+                    float f2 = this.flag ? f1 * glowSize * (var7 ? 0.2F : 0.5F) : f1 * glowSize / (var7 ? 3.0F : 1.0F);
+                    Vector3f vector3f = this.cameraRelativePosition(positionMatrix, cameraPos, tickDelta);
+                    this.putBillboard(buffer, vector3f.x, vector3f.y, vector3f.z, WorldParticles.this.vector3f17, WorldParticles.this.vector3f18, f2 / 2.0F, k, l, i1, i);
                 }
             }
         }
 
-        private boolean priv_gko() {
+        private boolean isDead() {
             return this.flag2 && this.floatValue2 <= 0.0F;
         }
 
-        private double priv_fko(Vec3d var1) {
-            double d0 = this.doubleValue - var1.x;
-            double d1 = this.doubleValue2 - var1.y;
-            double d2 = this.doubleValue3 - var1.z;
+        private double distanceSquared(Vec3d entityPos) {
+            double d0 = this.doubleValue - entityPos.x;
+            double d1 = this.doubleValue2 - entityPos.y;
+            double d2 = this.doubleValue3 - entityPos.z;
             return d0 * d0 + d1 * d1 + d2 * d2;
         }
 
-        private void priv_bkp(VertexConsumer var1, Matrix4f var2, int var3, int var4, int var5, int var6, float var7) {
+        private void drawCubeEdges(VertexConsumer buffer, Matrix4f matrix, int var3, int var4, int var5, int var6, float var7) {
             if (var6 > 0) {
                 float f = var7 / 2.0F;
-                this.priv_tkp(var1, var2, -f, -f, -f, f, -f, -f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, f, -f, -f, f, -f, f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, f, -f, f, -f, -f, f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, -f, -f, f, -f, -f, -f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, -f, f, -f, f, f, -f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, f, f, -f, f, f, f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, f, f, f, -f, f, f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, -f, f, f, -f, f, -f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, -f, -f, -f, -f, f, -f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, f, -f, -f, f, f, -f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, f, -f, f, f, f, f, var3, var4, var5, var6);
-                this.priv_tkp(var1, var2, -f, -f, f, -f, f, f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, -f, -f, -f, f, -f, -f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, f, -f, -f, f, -f, f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, f, -f, f, -f, -f, f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, -f, -f, f, -f, -f, -f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, -f, f, -f, f, f, -f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, f, f, -f, f, f, f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, f, f, f, -f, f, f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, -f, f, f, -f, f, -f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, -f, -f, -f, -f, f, -f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, f, -f, -f, f, f, -f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, f, -f, f, f, f, f, var3, var4, var5, var6);
+                this.putQuad(buffer, matrix, -f, -f, f, -f, f, f, var3, var4, var5, var6);
             }
         }
 
-        private Vector3f priv_lko(Matrix4f var1, Vec3d var2, float var3) {
-            return var1.transformPosition(
-                (float)(MathHelper.lerp((double)var3, this.doubleValue4, this.doubleValue) - var2.x),
-                (float)(MathHelper.lerp((double)var3, this.doubleValue5, this.doubleValue2) - var2.y),
-                (float)(MathHelper.lerp((double)var3, this.doubleValue6, this.doubleValue3) - var2.z),
-                WorldParticles.this.vector3f6
+        private Vector3f cameraRelativePosition(Matrix4f positionMatrix, Vec3d cameraPos, float tickDelta) {
+            return positionMatrix.transformPosition(
+                (float)(MathHelper.lerp((double)tickDelta, this.doubleValue4, this.doubleValue) - cameraPos.x),
+                (float)(MathHelper.lerp((double)tickDelta, this.doubleValue5, this.doubleValue2) - cameraPos.y),
+                (float)(MathHelper.lerp((double)tickDelta, this.doubleValue6, this.doubleValue3) - cameraPos.z),
+                WorldParticles.this.vector3f22
             );
         }
 
-        private void priv_mko(
-            VertexConsumer var1, float var2, float var3, float var4, Vector3f var5, Vector3f var6, float var7, int var8, int var9, int var10, int var11
+        private void putBillboard(
+            VertexConsumer buffer, float x, float y, float z, Vector3f vector3f, Vector3f vector3f2, float var7, int var8, int var9, int var10, int var11
         ) {
-            float f = var5.x * var7;
-            float f1 = var5.y * var7;
-            float f2 = var5.z * var7;
-            float f3 = var6.x * var7;
-            float f4 = var6.y * var7;
-            float f5 = var6.z * var7;
-            var1.vertex(var2 - f - f3, var3 - f1 - f4, var4 - f2 - f5).texture(0.0F, 0.0F).color(var8, var9, var10, var11);
-            var1.vertex(var2 - f + f3, var3 - f1 + f4, var4 - f2 + f5).texture(0.0F, 1.0F).color(var8, var9, var10, var11);
-            var1.vertex(var2 + f + f3, var3 + f1 + f4, var4 + f2 + f5).texture(1.0F, 1.0F).color(var8, var9, var10, var11);
-            var1.vertex(var2 + f - f3, var3 + f1 - f4, var4 + f2 - f5).texture(1.0F, 0.0F).color(var8, var9, var10, var11);
+            float f = vector3f.x * var7;
+            float f1 = vector3f.y * var7;
+            float f2 = vector3f.z * var7;
+            float f3 = vector3f2.x * var7;
+            float f4 = vector3f2.y * var7;
+            float f5 = vector3f2.z * var7;
+            buffer.vertex(x - f - f3, y - f1 - f4, z - f2 - f5).texture(0.0F, 0.0F).color(var8, var9, var10, var11);
+            buffer.vertex(x - f + f3, y - f1 + f4, z - f2 + f5).texture(0.0F, 1.0F).color(var8, var9, var10, var11);
+            buffer.vertex(x + f + f3, y + f1 + f4, z + f2 + f5).texture(1.0F, 1.0F).color(var8, var9, var10, var11);
+            buffer.vertex(x + f - f3, y + f1 - f4, z + f2 - f5).texture(1.0F, 0.0F).color(var8, var9, var10, var11);
         }
 
-        private void priv_wko(VertexConsumer var1, Matrix4f var2, Vec3d var3, float var4, int var5) {
+        private void renderTexture(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, float tickDelta, int var5) {
             float f = this.floatValue3;
             if (!(f <= 0.0F)) {
-                int i = this.priv_pko(var5);
+                int i = this.particleColor(var5);
                 int j = i >> 24 & 0xFF;
                 int k = i >> 16 & 0xFF;
                 int l = i >> 8 & 0xFF;
                 int i1 = i & 0xFF;
-                Vector3f vector3f = this.priv_lko(var2, var3, var4);
+                Vector3f vector3f = this.cameraRelativePosition(positionMatrix, cameraPos, tickDelta);
                 float f1 = WorldParticles.this.size.getValue() * 0.5F / 2.0F * this.floatValue4;
-                this.priv_mko(var1, vector3f.x, vector3f.y, vector3f.z, WorldParticles.this.vector3f3, WorldParticles.this.vector3f4, f1, k, l, i1, j);
+                this.putBillboard(buffer, vector3f.x, vector3f.y, vector3f.z, WorldParticles.this.vector3f19, WorldParticles.this.vector3f20, f1, k, l, i1, j);
                 if (WorldParticles.this.whiteCenter.getValue()) {
-                    this.priv_mko(
-                        var1,
-                        vector3f.x + WorldParticles.this.vector3f5.x * 0.001F,
-                        vector3f.y + WorldParticles.this.vector3f5.y * 0.001F,
-                        vector3f.z + WorldParticles.this.vector3f5.z * 0.001F,
-                        WorldParticles.this.vector3f3,
-                        WorldParticles.this.vector3f4,
+                    this.putBillboard(
+                        buffer,
+                        vector3f.x + WorldParticles.this.vector3f21.x * 0.001F,
+                        vector3f.y + WorldParticles.this.vector3f21.y * 0.001F,
+                        vector3f.z + WorldParticles.this.vector3f21.z * 0.001F,
+                        WorldParticles.this.vector3f19,
+                        WorldParticles.this.vector3f20,
                         f1 * 0.5F,
                         255,
                         255,
@@ -823,12 +823,12 @@ public class WorldParticles extends Module {
             }
         }
 
-        private void priv_bbko(VertexConsumer var1, Matrix4f var2, int var3, int var4, int var5, int var6, float var7) {
+        private void drawCubeFaces(VertexConsumer buffer, Matrix4f matrix, int var3, int var4, int var5, int var6, float var7) {
             float f = var7 / 2.0F;
-            int i = priv_akp(var3, var4, var5, 1.0F);
-            int j = priv_akp(var3, var4, var5, 0.55F);
-            int k = priv_akp(var3, var4, var5, 0.82F);
-            int l = priv_akp(var3, var4, var5, 0.68F);
+            int i = scaleColor(var3, var4, var5, 1.0F);
+            int j = scaleColor(var3, var4, var5, 0.55F);
+            int k = scaleColor(var3, var4, var5, 0.82F);
+            int l = scaleColor(var3, var4, var5, 0.68F);
             int i1 = i >> 16 & 0xFF;
             int j1 = i >> 8 & 0xFF;
             int k1 = i & 0xFF;
@@ -841,60 +841,60 @@ public class WorldParticles extends Module {
             int j3 = l >> 16 & 0xFF;
             int k3 = l >> 8 & 0xFF;
             int l3 = l & 0xFF;
-            var1.vertex(var2, -f, f, -f).color(i1, j1, k1, var6);
-            var1.vertex(var2, -f, f, f).color(i1, j1, k1, var6);
-            var1.vertex(var2, f, f, f).color(i1, j1, k1, var6);
-            var1.vertex(var2, f, f, -f).color(i1, j1, k1, var6);
-            var1.vertex(var2, -f, -f, -f).color(l1, i2, j2, var6);
-            var1.vertex(var2, f, -f, -f).color(l1, i2, j2, var6);
-            var1.vertex(var2, f, -f, f).color(l1, i2, j2, var6);
-            var1.vertex(var2, -f, -f, f).color(l1, i2, j2, var6);
-            var1.vertex(var2, -f, f, f).color(k2, l2, i3, var6);
-            var1.vertex(var2, -f, -f, f).color(k2, l2, i3, var6);
-            var1.vertex(var2, f, -f, f).color(k2, l2, i3, var6);
-            var1.vertex(var2, f, f, f).color(k2, l2, i3, var6);
-            var1.vertex(var2, -f, f, -f).color(k2, l2, i3, var6);
-            var1.vertex(var2, f, f, -f).color(k2, l2, i3, var6);
-            var1.vertex(var2, f, -f, -f).color(k2, l2, i3, var6);
-            var1.vertex(var2, -f, -f, -f).color(k2, l2, i3, var6);
-            var1.vertex(var2, -f, f, -f).color(j3, k3, l3, var6);
-            var1.vertex(var2, -f, -f, -f).color(j3, k3, l3, var6);
-            var1.vertex(var2, -f, -f, f).color(j3, k3, l3, var6);
-            var1.vertex(var2, -f, f, f).color(j3, k3, l3, var6);
-            var1.vertex(var2, f, f, -f).color(j3, k3, l3, var6);
-            var1.vertex(var2, f, f, f).color(j3, k3, l3, var6);
-            var1.vertex(var2, f, -f, f).color(j3, k3, l3, var6);
-            var1.vertex(var2, f, -f, -f).color(j3, k3, l3, var6);
+            buffer.vertex(matrix, -f, f, -f).color(i1, j1, k1, var6);
+            buffer.vertex(matrix, -f, f, f).color(i1, j1, k1, var6);
+            buffer.vertex(matrix, f, f, f).color(i1, j1, k1, var6);
+            buffer.vertex(matrix, f, f, -f).color(i1, j1, k1, var6);
+            buffer.vertex(matrix, -f, -f, -f).color(l1, i2, j2, var6);
+            buffer.vertex(matrix, f, -f, -f).color(l1, i2, j2, var6);
+            buffer.vertex(matrix, f, -f, f).color(l1, i2, j2, var6);
+            buffer.vertex(matrix, -f, -f, f).color(l1, i2, j2, var6);
+            buffer.vertex(matrix, -f, f, f).color(k2, l2, i3, var6);
+            buffer.vertex(matrix, -f, -f, f).color(k2, l2, i3, var6);
+            buffer.vertex(matrix, f, -f, f).color(k2, l2, i3, var6);
+            buffer.vertex(matrix, f, f, f).color(k2, l2, i3, var6);
+            buffer.vertex(matrix, -f, f, -f).color(k2, l2, i3, var6);
+            buffer.vertex(matrix, f, f, -f).color(k2, l2, i3, var6);
+            buffer.vertex(matrix, f, -f, -f).color(k2, l2, i3, var6);
+            buffer.vertex(matrix, -f, -f, -f).color(k2, l2, i3, var6);
+            buffer.vertex(matrix, -f, f, -f).color(j3, k3, l3, var6);
+            buffer.vertex(matrix, -f, -f, -f).color(j3, k3, l3, var6);
+            buffer.vertex(matrix, -f, -f, f).color(j3, k3, l3, var6);
+            buffer.vertex(matrix, -f, f, f).color(j3, k3, l3, var6);
+            buffer.vertex(matrix, f, f, -f).color(j3, k3, l3, var6);
+            buffer.vertex(matrix, f, f, f).color(j3, k3, l3, var6);
+            buffer.vertex(matrix, f, -f, f).color(j3, k3, l3, var6);
+            buffer.vertex(matrix, f, -f, -f).color(j3, k3, l3, var6);
         }
 
-        private void priv_nko(VertexConsumer var1, Matrix4f var2, Vec3d var3, float var4, int var5, float var6) {
+        private void renderOutlinedCube(VertexConsumer buffer, Matrix4f positionMatrix, Vec3d cameraPos, float tickDelta, int var5, float var6) {
             float f = this.floatValue3;
             if (!(f <= 0.0F)) {
-                int i = this.priv_pko(var5);
+                int i = this.particleColor(var5);
                 int j = i >> 16 & 0xFF;
                 int k = i >> 8 & 0xFF;
                 int l = i & 0xFF;
                 int i1 = i >> 24 & 0xFF;
                 int j1 = (int)((float)i1 * f * 0.2F);
-                float f1 = (float)(MathHelper.lerp((double)var4, this.doubleValue4, this.doubleValue) - var3.x);
-                float f2 = (float)(MathHelper.lerp((double)var4, this.doubleValue5, this.doubleValue2) - var3.y);
-                float f3 = (float)(MathHelper.lerp((double)var4, this.doubleValue6, this.doubleValue3) - var3.z);
-                Matrix4f matrix4f = WorldParticles.this.matrix4f
-                    .set(var2)
+                float f1 = (float)(MathHelper.lerp((double)tickDelta, this.doubleValue4, this.doubleValue) - cameraPos.x);
+                float f2 = (float)(MathHelper.lerp((double)tickDelta, this.doubleValue5, this.doubleValue2) - cameraPos.y);
+                float f3 = (float)(MathHelper.lerp((double)tickDelta, this.doubleValue6, this.doubleValue3) - cameraPos.z);
+                Matrix4f matrix = WorldParticles.this.matrix4f8
+                    .set(positionMatrix)
                     .translate(f1, f2, f3)
                     .rotateY((float)Math.toRadians((double)(var6 + this.floatValue)))
                     .rotateX((float)Math.toRadians((double)(var6 * 0.5F)));
                 float f4 = WorldParticles.this.size.getValue() * 0.5F * this.floatValue4;
-                this.priv_bbko(var1, matrix4f, j, k, l, j1, f4);
+                this.drawCubeFaces(buffer, matrix, j, k, l, j1, f4);
             }
         }
 
-        private int priv_pko(int var1) {
+        private int particleColor(int var1) {
             int i = WorldParticles.this.randomColor.getValue() ? this.intValue : var1;
             if (WorldParticles.this.whiteOnSpawn.getValue() && !this.flag2) {
-                long j = WorldParticles.this.longValue - this.longValue3;
-                if (j < 600L) {
-                    float f = (float)j / 600.0F;
+                long deltaLastTime = WorldParticles.this.lastTime62 - this.lastTime2;
+                if (deltaLastTime < 600L) {
+                    float f = (float)deltaLastTime / 600.0F;
                     int k = i >> 16 & 0xFF;
                     int l = i >> 8 & 0xFF;
                     int i1 = i & 0xFF;

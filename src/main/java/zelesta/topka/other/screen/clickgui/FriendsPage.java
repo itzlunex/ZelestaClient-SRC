@@ -20,21 +20,21 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class FriendsPage extends FramePage {
-    private static final Pattern PATTERN = Pattern.compile("[A-Za-z0-9_]{1,16}");
-    private static final float FLOAT_VALUE = 18.0F;
-    private static final float FLOAT_VALUE_2 = 21.0F;
-    private static final float FLOAT_VALUE_3 = 108.0F;
-    private final FramePage.Inner_ez innerEz = new FramePage.Inner_ez(16);
-    private List<FriendsPage.Data_gq> list = List.of();
-    private List<FriendsPage.Data_gq> list2 = List.of();
+    private static final Pattern PATTERN_2 = Pattern.compile("[A-Za-z0-9_]{1,16}");
+    private static final float FLOAT_VALUE_9 = 18.0F;
+    private static final float FLOAT_VALUE_10 = 21.0F;
+    private static final float FLOAT_VALUE_11 = 108.0F;
+    private final FramePage.Inner_ez innerEz3 = new FramePage.Inner_ez(16);
+    private List<FriendsPage.Data_gq> onlinePlayers = List.of();
+    private List<FriendsPage.Data_gq> onlinePlayers2 = List.of();
     private List<FriendsPage.Data_gq> list3 = List.of();
     private List<FriendsPage.Data_gq> list4 = List.of();
     private String text = "";
-    private long longValue;
-    private long longValue2;
-    private String text2;
-    private boolean flag;
-    private boolean flag2;
+    private long longValue3;
+    private long lastTime7;
+    private String name2;
+    private boolean flag3;
+    private boolean flag4;
 
     @Override
     public String icon() {
@@ -49,329 +49,329 @@ public final class FriendsPage extends FramePage {
     @Override
     public void opened() {
         super.opened();
-        this.innerEz.set("");
+        this.innerEz3.set("");
         this.text = "";
-        this.priv_fqj();
-        if (!this.flag) {
-            this.flag2 = this.list.isEmpty() && !this.list2.isEmpty();
+        this.refresh();
+        if (!this.flag3) {
+            this.flag4 = this.onlinePlayers.isEmpty() && !this.onlinePlayers2.isEmpty();
         }
     }
 
-    private static String priv_jqk() {
-        ServerInfo serverinfo = MinecraftClient.getInstance().getCurrentServerEntry();
-        return serverinfo == null ? "This world" : serverinfo.address;
+    private static String serverName() {
+        ServerInfo currentServerEntry = MinecraftClient.getInstance().getCurrentServerEntry();
+        return currentServerEntry == null ? "This world" : currentServerEntry.address;
     }
 
     @Override
     public void draw() {
-        if (System.currentTimeMillis() >= this.longValue || this.list.size() != this.priv_gqj().getFriends().size()) {
-            this.priv_fqj();
+        if (System.currentTimeMillis() >= this.longValue3 || this.onlinePlayers.size() != this.manager().getFriends().size()) {
+            this.refresh();
         }
 
-        String s = this.innerEz.text.strip().toLowerCase(Locale.ROOT);
-        if (!s.equals(this.text)) {
-            this.text = s;
-            this.priv_wqj();
+        String text = this.innerEz3.text.strip().toLowerCase(Locale.ROOT);
+        if (!text.equals(this.text)) {
+            this.text = text;
+            this.applyFilter();
             this.toTop();
         }
 
-        this.priv_aqk();
+        this.drawSearchField();
         ScrollBar.panel(this.main, 0.0F, 0.0F, this.s, this.a);
         float f = 4.0F * this.s;
-        WindowFrame windowframe = new WindowFrame(this.main.x() + f, this.main.y() + f, this.main.w() - f * 2.0F, 18.0F * this.s);
-        this.segmented("people", windowframe, List.of("Friends  " + this.list3.size(), "On this server  " + this.list4.size()), this.flag2 ? 1 : 0, var1x -> {
-            this.flag2 = var1x == 1;
-            this.flag = true;
-            this.longValue2 = System.nanoTime();
+        WindowFrame frame = new WindowFrame(this.main.x() + f, this.main.y() + f, this.main.w() - f * 2.0F, 18.0F * this.s);
+        this.segmented("people", frame, List.of("Friends  " + this.list3.size(), "On this server  " + this.list4.size()), this.flag4 ? 1 : 0, var1x -> {
+            this.flag4 = var1x == 1;
+            this.flag3 = true;
+            this.lastTime7 = System.nanoTime();
             this.toTop();
         });
-        float f1 = windowframe.bottom() + f;
-        this.priv_yqj(new WindowFrame(windowframe.x(), f1, windowframe.w(), this.main.bottom() - f - f1), this.flag2 ? this.list4 : this.list3);
-        this.priv_bqk();
+        float y = frame.bottom() + f;
+        this.drawGrid(new WindowFrame(frame.x(), y, frame.w(), this.main.bottom() - f - y), this.flag4 ? this.list4 : this.list3);
+        this.drawDetails();
     }
 
-    private static String priv_mqj(String var0) {
-        return priv_nqj(new FriendsPage.Data_gq(var0, SkinPreview.online(var0)));
+    private static String displayName(String name) {
+        return displayName(new FriendsPage.Data_gq(name, SkinPreview.online(name)));
     }
 
-    private void priv_qqk(String var1) {
-        if (!this.priv_gqj().add(var1)) {
+    private void addFriend(String name) {
+        if (!this.manager().add(name)) {
             this.setStatus("Already a friend.", true);
         } else {
-            if (var1.equalsIgnoreCase(this.innerEz.text.strip())) {
-                this.innerEz.set("");
+            if (name.equalsIgnoreCase(this.innerEz3.text.strip())) {
+                this.innerEz3.set("");
             }
 
-            this.text2 = var1;
-            this.priv_fqj();
+            this.name2 = name;
+            this.refresh();
             this.setStatus("Friend added.", false);
         }
     }
 
-    private static String priv_nqj(FriendsPage.Data_gq var0) {
-        return var0.entry() == null ? var0.name() : var0.entry().getProfile().name();
+    private static String displayName(FriendsPage.Data_gq data) {
+        return data.entry() == null ? data.name() : data.entry().getProfile().name();
     }
 
-    private List<FriendsPage.Data_gq> priv_pqj() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        ClientPlayNetworkHandler clientplaynetworkhandler = minecraftclient.getNetworkHandler();
-        if (clientplaynetworkhandler == null) {
+    private List<FriendsPage.Data_gq> onlinePlayers() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientPlayNetworkHandler networkHandler = client.getNetworkHandler();
+        if (networkHandler == null) {
             return List.of();
         } else {
-            String s = minecraftclient.getSession().getUsername();
-            ArrayList arraylist = new ArrayList();
+            String username = client.getSession().getUsername();
+            ArrayList list = new ArrayList();
 
-            for (PlayerListEntry playerlistentry : clientplaynetworkhandler.getPlayerList()) {
-                String s1 = playerlistentry.getProfile().name();
-                if (s1 != null && !s1.equalsIgnoreCase(s) && PATTERN.matcher(s1).matches() && !this.priv_gqj().isFriend(s1)) {
-                    arraylist.add(new FriendsPage.Data_gq(s1, playerlistentry));
+            for (PlayerListEntry playerListEntry : networkHandler.getPlayerList()) {
+                String nameForScoreboard = playerListEntry.getProfile().name();
+                if (nameForScoreboard != null && !nameForScoreboard.equalsIgnoreCase(username) && PATTERN_2.matcher(nameForScoreboard).matches() && !this.manager().isFriend(nameForScoreboard)) {
+                    list.add(new FriendsPage.Data_gq(nameForScoreboard, playerListEntry));
                 }
             }
 
-            arraylist.sort(Comparator.comparing(FriendsPage.Data_gq::name, String.CASE_INSENSITIVE_ORDER));
-            return arraylist;
+            list.sort(Comparator.comparing(FriendsPage.Data_gq::name, String.CASE_INSENSITIVE_ORDER));
+            return list;
         }
     }
 
-    private void priv_rqk(String var1) {
-        boolean flagx = this.priv_gqj().remove(var1);
-        this.priv_fqj();
+    private void removeFriend(String nameForScoreboard) {
+        boolean flagx = this.manager().remove(nameForScoreboard);
+        this.refresh();
         this.setStatus(flagx ? "Friend removed." : "Already removed.", false);
     }
 
-    private FriendManager priv_gqj() {
+    private FriendManager manager() {
         return Client.get().friendManager();
     }
 
-    private void priv_bqk() {
-        if (this.text2 == null) {
+    private void drawDetails() {
+        if (this.name2 == null) {
             Unnamed_Dcx.draw("F", this.side.cx(), this.side.cy() - 9.0F * this.s, 12.0F * this.s, ScrollBar.tint(-1962934273, this.a));
             ScrollBar.center(
                 FontRegistry.sf_medium, "Pick a player", this.side.cx(), this.side.cy() + 7.0F * this.s, 8.4F * this.s, ScrollBar.tint(-1962934273, this.a)
             );
         } else {
-            String s = this.text2;
-            boolean flagx = this.priv_gqj().isFriend(s);
-            PlayerListEntry playerlistentry = SkinPreview.online(s);
-            float f = 46.0F * this.s;
-            float f1 = this.side.y() + 20.0F * this.s;
+            String name = this.name2;
+            boolean isFriend = this.manager().isFriend(name);
+            PlayerListEntry playerListEntry = SkinPreview.online(name);
+            float width = 46.0F * this.s;
+            float y = this.side.y() + 20.0F * this.s;
             ScrollBar.card(
-                new WindowFrame(this.side.cx() - f / 2.0F - 3.0F * this.s, f1 - 3.0F * this.s, f + 6.0F * this.s, f + 6.0F * this.s),
+                new WindowFrame(this.side.cx() - width / 2.0F - 3.0F * this.s, y - 3.0F * this.s, width + 6.0F * this.s, width + 6.0F * this.s),
                 1241513984,
                 352321535,
                 this.s,
                 this.a
             );
-            SkinPreview.draw(s, this.side.cx() - f / 2.0F, f1, f, 4.5F * this.s, this.a);
-            float f2 = this.side.w() - 20.0F * this.s;
+            SkinPreview.draw(name, this.side.cx() - width / 2.0F, y, width, 4.5F * this.s, this.a);
+            float w = this.side.w() - 20.0F * this.s;
             ScrollBar.center(
                 FontRegistry.sf_bold,
-                FontRegistry.sf_bold.fit(priv_mqj(s), 9.0F * this.s, f2),
+                FontRegistry.sf_bold.fit(displayName(name), 9.0F * this.s, w),
                 this.side.cx(),
-                f1 + f + 15.0F * this.s,
+                y + width + 15.0F * this.s,
                 9.0F * this.s,
                 ScrollBar.tint(-1, this.a)
             );
-            String s1 = flagx ? "Friend" : "Not a friend";
-            float f3 = f1 + f + 27.0F * this.s;
-            float f4 = FontRegistry.sf_regular.getWidth(s1, 7.8F * this.s);
-            if (playerlistentry != null) {
-                Draw.circle(this.side.cx() - f4 / 2.0F - 5.0F * this.s, f3, 2.0F * this.s, ScrollBar.tint(-10826874, this.a));
+            String text = isFriend ? "Friend" : "Not a friend";
+            float centerY = y + width + 27.0F * this.s;
+            float width2 = FontRegistry.sf_regular.getWidth(text, 7.8F * this.s);
+            if (playerListEntry != null) {
+                Draw.circle(this.side.cx() - width2 / 2.0F - 5.0F * this.s, centerY, 2.0F * this.s, ScrollBar.tint(-10826874, this.a));
             }
 
             ScrollBar.center(
                 FontRegistry.sf_regular,
-                s1,
-                this.side.cx() + (playerlistentry != null ? 2.0F * this.s : 0.0F),
-                f3,
+                text,
+                this.side.cx() + (playerListEntry != null ? 2.0F * this.s : 0.0F),
+                centerY,
                 7.8F * this.s,
                 ScrollBar.tint(-1962934273, this.a)
             );
-            float f5 = this.side.x() + 10.0F * this.s;
-            float f6 = f3 + 13.0F * this.s;
-            this.sectionLabel("DETAILS", f5, f6, f2);
-            f6 += 6.0F * this.s;
-            this.infoRow("Status", playerlistentry == null ? "Offline" : "Online", new WindowFrame(f5, f6, f2, 17.0F * this.s));
-            String s2;
-            if (playerlistentry == null) {
-                s2 = "-";
+            float x = this.side.x() + 10.0F * this.s;
+            float y2 = centerY + 13.0F * this.s;
+            this.sectionLabel("DETAILS", x, y2, w);
+            y2 += 6.0F * this.s;
+            this.infoRow("Status", playerListEntry == null ? "Offline" : "Online", new WindowFrame(x, y2, w, 17.0F * this.s));
+            String text2;
+            if (playerListEntry == null) {
+                text2 = "-";
             } else {
-                int i = playerlistentry.getLatency();
-                s2 = i + " ms";
+                int latency = playerListEntry.getLatency();
+                text2 = latency + " ms";
             }
 
-            this.infoRow("Ping", s2, new WindowFrame(f5, f6 + 17.0F * this.s, f2, 17.0F * this.s));
+            this.infoRow("Ping", text2, new WindowFrame(x, y2 + 17.0F * this.s, w, 17.0F * this.s));
             this.infoRow(
                 "Game mode",
-                playerlistentry != null && playerlistentry.getGameMode() != null ? playerlistentry.getGameMode().getSimpleTranslatableName().getString() : "-",
-                new WindowFrame(f5, f6 + 34.0F * this.s, f2, 17.0F * this.s)
+                playerListEntry != null && playerListEntry.getGameMode() != null ? playerListEntry.getGameMode().getSimpleTranslatableName().getString() : "-",
+                new WindowFrame(x, y2 + 34.0F * this.s, w, 17.0F * this.s)
             );
-            this.infoRow("Distance", playerlistentry == null ? "-" : priv_cqk(s), new WindowFrame(f5, f6 + 51.0F * this.s, f2, 17.0F * this.s));
-            this.infoRow("Server", playerlistentry == null ? "-" : priv_jqk(), new WindowFrame(f5, f6 + 68.0F * this.s, f2, 17.0F * this.s));
-            WindowFrame windowframe = new WindowFrame(f5, f6 + 92.0F * this.s, f2, 30.0F * this.s);
-            ScrollBar.card(windowframe, 1241513984, 352321535, this.s, this.a);
-            Unnamed_Dcx.draw("#18", windowframe.x() + 9.0F * this.s, windowframe.cy(), 8.0F * this.s, ScrollBar.tint(-1962934273, this.a));
+            this.infoRow("Distance", playerListEntry == null ? "-" : distanceText(name), new WindowFrame(x, y2 + 51.0F * this.s, w, 17.0F * this.s));
+            this.infoRow("Server", playerListEntry == null ? "-" : serverName(), new WindowFrame(x, y2 + 68.0F * this.s, w, 17.0F * this.s));
+            WindowFrame frame = new WindowFrame(x, y2 + 92.0F * this.s, w, 30.0F * this.s);
+            ScrollBar.card(frame, 1241513984, 352321535, this.s, this.a);
+            Unnamed_Dcx.draw("#18", frame.x() + 9.0F * this.s, frame.cy(), 8.0F * this.s, ScrollBar.tint(-1962934273, this.a));
             ScrollBar.label(
                 FontRegistry.sf_regular,
                 "Combat modules skip",
-                windowframe.x() + 18.0F * this.s,
-                windowframe.cy() - 4.0F * this.s,
+                frame.x() + 18.0F * this.s,
+                frame.cy() - 4.0F * this.s,
                 7.8F * this.s,
-                windowframe.w() - 22.0F * this.s,
+                frame.w() - 22.0F * this.s,
                 ScrollBar.tint(-1107296257, this.a)
             );
             ScrollBar.label(
                 FontRegistry.sf_regular,
                 "friends on purpose.",
-                windowframe.x() + 18.0F * this.s,
-                windowframe.cy() + 4.5F * this.s,
+                frame.x() + 18.0F * this.s,
+                frame.cy() + 4.5F * this.s,
                 7.8F * this.s,
-                windowframe.w() - 22.0F * this.s,
+                frame.w() - 22.0F * this.s,
                 ScrollBar.tint(-1107296257, this.a)
             );
             this.footerLine();
-            WindowFrame windowframe1 = this.footer(1, 2);
-            if (flagx) {
-                this.button("remove", this.footer(0, 2), "#34", "Remove", FramePage.Mode_er.DANGER, () -> this.priv_rqk(s));
+            WindowFrame frame2 = this.footer(1, 2);
+            if (isFriend) {
+                this.button("remove", this.footer(0, 2), "#34", "Remove", FramePage.Mode_er.DANGER, () -> this.removeFriend(name));
             } else {
-                this.button("befriend", this.footer(0, 2), "#31", "Add friend", FramePage.Mode_er.PRIMARY, () -> this.priv_qqk(s));
+                this.button("befriend", this.footer(0, 2), "#31", "Add friend", FramePage.Mode_er.PRIMARY, () -> this.addFriend(name));
             }
 
-            this.button("copy name", windowframe1, "#1", "Copy name", FramePage.Mode_er.NORMAL, () -> {
-                MinecraftClient.getInstance().keyboard.setClipboard(priv_mqj(s));
+            this.button("copy name", frame2, "#1", "Copy name", FramePage.Mode_er.NORMAL, () -> {
+                MinecraftClient.getInstance().keyboard.setClipboard(displayName(name));
                 this.setStatus("Name copied.", false);
             });
         }
     }
 
-    private void priv_kqk() {
-        List<FriendsPage.Data_gq> listx = this.flag2 ? this.list4 : this.list3;
-        boolean flagx = listx.stream().anyMatch(var1x -> var1x.name().equalsIgnoreCase(this.text));
-        if (!flagx && !listx.isEmpty()) {
-            this.priv_hqk(listx.getFirst().name());
+    private void ensureSelection() {
+        List<FriendsPage.Data_gq> list = this.flag4 ? this.list4 : this.list3;
+        boolean flagx = list.stream().anyMatch(data -> data.name().equalsIgnoreCase(this.text));
+        if (!flagx && !list.isEmpty()) {
+            this.selectPlayer(list.getFirst().name());
         } else {
-            this.priv_dqk();
+            this.submitName();
         }
     }
 
-    private void priv_hqk(String var1) {
-        if (!var1.equals(this.text2)) {
-            this.text2 = var1;
+    private void selectPlayer(String name) {
+        if (!name.equals(this.name2)) {
+            this.name2 = name;
             UiSoundPlayer.button();
         }
     }
 
-    private static int priv_tqk(int var0) {
-        if (var0 < 80) {
+    private static int latencyColor(int latency) {
+        if (latency < 80) {
             return -10826874;
         } else {
-            return var0 < 180 ? -1522342 : -38045;
+            return latency < 180 ? -1522342 : -38045;
         }
     }
 
-    private void priv_aqk() {
-        float f = 15.0F * this.s;
-        WindowFrame windowframe = new WindowFrame(this.head.right() - f, this.head.cy() - f / 2.0F, f, f);
-        WindowFrame windowframe1 = new WindowFrame(windowframe.x() - 4.0F * this.s - 128.0F * this.s, windowframe.y(), 128.0F * this.s, f);
-        this.field(windowframe1, this.innerEz, "Find or add a player", "I", this::priv_kqk);
-        this.iconButton("add field", windowframe, "#31", this::priv_dqk);
+    private void drawSearchField() {
+        float h = 15.0F * this.s;
+        WindowFrame frame = new WindowFrame(this.head.right() - h, this.head.cy() - h / 2.0F, h, h);
+        WindowFrame frame2 = new WindowFrame(frame.x() - 4.0F * this.s - 128.0F * this.s, frame.y(), 128.0F * this.s, h);
+        this.field(frame2, this.innerEz3, "Find or add a player", "I", this::ensureSelection);
+        this.iconButton("add field", frame, "#31", this::submitName);
         this.showStatus(new WindowFrame(this.side.x() + 10.0F * this.s, this.side.bottom() - 49.0F * this.s, this.side.w() - 20.0F * this.s, 12.0F * this.s));
     }
 
-    private void priv_aaqj(FriendsPage.Data_gq var1, WindowFrame var2) {
-        String s = var1.name();
-        boolean flagx = s.equalsIgnoreCase(this.text2);
-        this.rowFill(s, var2, flagx);
-        float f = this.hover(s, var2);
-        float f1 = 13.0F * this.s;
-        float f2 = var2.x() + 5.0F * this.s;
-        SkinPreview.draw(s, var1.entry(), f2, var2.cy() - f1 / 2.0F, f1, 2.5F * this.s, this.a * (var1.entry() == null ? 0.45F : 1.0F));
-        float f3 = f2 + f1 + 6.0F * this.s;
-        float f4 = var2.right() - 6.0F * this.s;
-        this.action(var2, () -> this.priv_hqk(s));
-        if (this.flag2) {
-            float f5 = Math.max(f, flagx ? 1.0F : 0.0F);
-            WindowFrame windowframe = new WindowFrame(var2.right() - 18.0F * this.s, var2.y(), 18.0F * this.s, var2.h());
+    private void drawRow(FriendsPage.Data_gq data, WindowFrame frame) {
+        String text = data.name();
+        boolean listening = text.equalsIgnoreCase(this.name2);
+        this.rowFill(text, frame, listening);
+        float progress = this.hover(text, frame);
+        float width = 13.0F * this.s;
+        float x = frame.x() + 5.0F * this.s;
+        SkinPreview.draw(text, data.entry(), x, frame.cy() - width / 2.0F, width, 2.5F * this.s, this.a * (data.entry() == null ? 0.45F : 1.0F));
+        float x2 = x + width + 6.0F * this.s;
+        float right = frame.right() - 6.0F * this.s;
+        this.action(frame, () -> this.selectPlayer(text));
+        if (this.flag4) {
+            float f5 = Math.max(progress, listening ? 1.0F : 0.0F);
+            WindowFrame frame2 = new WindowFrame(frame.right() - 18.0F * this.s, frame.y(), 18.0F * this.s, frame.h());
             if (f5 > 0.02F) {
                 Unnamed_Dcx.draw(
                     "#31",
-                    windowframe.cx(),
-                    windowframe.cy(),
+                    frame2.cx(),
+                    frame2.cy(),
                     9.0F * this.s,
-                    ScrollBar.tint(ScrollBar.mix(-1962934273, -1, this.hovered(windowframe) ? 1.0F : 0.0F), this.a * f5)
+                    ScrollBar.tint(ScrollBar.mix(-1962934273, -1, this.hovered(frame2) ? 1.0F : 0.0F), this.a * f5)
                 );
-                f4 -= 13.0F * this.s * f5;
+                right -= 13.0F * this.s * f5;
             }
 
-            this.action(windowframe, () -> this.priv_qqk(s));
+            this.action(frame2, () -> this.addFriend(text));
         } else {
-            String s2;
-            if (var1.entry() == null) {
-                s2 = "Offline";
+            String text2;
+            if (data.entry() == null) {
+                text2 = "Offline";
             } else {
-                int i = var1.entry().getLatency();
-                s2 = i + " ms";
+                int latency = data.entry().getLatency();
+                text2 = latency + " ms";
             }
 
             ScrollBar.right(
                 FontRegistry.sf_regular,
-                s2,
-                f4,
-                var2.cy(),
+                text2,
+                right,
+                frame.cy(),
                 7.8F * this.s,
-                ScrollBar.tint(var1.entry() == null ? 1728053247 : priv_tqk(var1.entry().getLatency()), this.a)
+                ScrollBar.tint(data.entry() == null ? 1728053247 : latencyColor(data.entry().getLatency()), this.a)
             );
-            f4 -= FontRegistry.sf_regular.getWidth(s2, 7.8F * this.s) + 4.0F * this.s;
+            right -= FontRegistry.sf_regular.getWidth(text2, 7.8F * this.s) + 4.0F * this.s;
         }
 
-        int j = var1.entry() == null ? -1962934273 : (flagx ? -1 : ScrollBar.mix(-1107296257, -1, f));
-        ScrollBar.label(FontRegistry.sf_medium, priv_nqj(var1), f3, var2.cy(), 8.6F * this.s, f4 - f3, ScrollBar.tint(j, this.a));
+        int color = data.entry() == null ? -1962934273 : (listening ? -1 : ScrollBar.mix(-1107296257, -1, progress));
+        ScrollBar.label(FontRegistry.sf_medium, displayName(data), x2, frame.cy(), 8.6F * this.s, right - x2, ScrollBar.tint(color, this.a));
     }
 
-    private void priv_fqj() {
-        this.longValue = System.currentTimeMillis() + 1000L;
-        this.list = this.priv_gqj()
+    private void refresh() {
+        this.longValue3 = System.currentTimeMillis() + 1000L;
+        this.onlinePlayers = this.manager()
             .getFriends()
             .stream()
-            .map(var0 -> new FriendsPage.Data_gq(var0, SkinPreview.online(var0)))
+            .map(name -> new FriendsPage.Data_gq(name, SkinPreview.online(name)))
             .sorted(
-                Comparator.<FriendsPage.Data_gq>comparingInt(var0 -> var0.entry() == null ? 1 : 0)
+                Comparator.<FriendsPage.Data_gq>comparingInt(data -> data.entry() == null ? 1 : 0)
                     .thenComparing(FriendsPage.Data_gq::name, String.CASE_INSENSITIVE_ORDER)
             )
             .toList();
-        this.list2 = this.priv_pqj();
-        this.priv_wqj();
-        if (this.text2 == null) {
-            this.text2 = !this.list.isEmpty() ? this.list.getFirst().name() : (this.list2.isEmpty() ? null : this.list2.getFirst().name());
+        this.onlinePlayers2 = this.onlinePlayers();
+        this.applyFilter();
+        if (this.name2 == null) {
+            this.name2 = !this.onlinePlayers.isEmpty() ? this.onlinePlayers.getFirst().name() : (this.onlinePlayers2.isEmpty() ? null : this.onlinePlayers2.getFirst().name());
         }
     }
 
-    private void priv_bbqj(WindowFrame var1) {
-        float f = var1.y() + var1.h() * 0.4F;
+    private void drawEmptyState(WindowFrame windowFrame) {
+        float centerY = windowFrame.y() + windowFrame.h() * 0.4F;
         boolean flagx = MinecraftClient.getInstance().getNetworkHandler() != null;
-        String s3;
+        String text;
         if (!this.text.isEmpty()) {
-            String s2 = this.innerEz.text.strip();
-            s3 = "No match for \"" + s2 + "\"";
+            String text2 = this.innerEz3.text.strip();
+            text = "No match for \"" + text2 + "\"";
         } else {
-            s3 = !this.flag2 ? "No friends yet" : (flagx ? "Nobody else here" : "Not connected");
+            text = !this.flag4 ? "No friends yet" : (flagx ? "Nobody else here" : "Not connected");
         }
 
-        String s1 = !this.text.isEmpty()
+        String text2 = !this.text.isEmpty()
             ? "Press Enter to add this name as a friend."
-            : (!this.flag2 ? "Pick someone on this server or type a name." : (flagx ? "Other players show up here." : "Join a world to see players."));
-        Unnamed_Dcx.draw(this.flag2 ? "M" : "F", var1.cx(), f - 16.0F * this.s, 12.0F * this.s, ScrollBar.tint(-1962934273, this.a));
-        ScrollBar.center(FontRegistry.sf_medium, s3, var1.cx(), f, 8.4F * this.s, ScrollBar.tint(-1107296257, this.a));
-        ScrollBar.center(FontRegistry.sf_regular, s1, var1.cx(), f + 12.0F * this.s, 7.8F * this.s, ScrollBar.tint(-1962934273, this.a));
+            : (!this.flag4 ? "Pick someone on this server or type a name." : (flagx ? "Other players show up here." : "Join a world to see players."));
+        Unnamed_Dcx.draw(this.flag4 ? "M" : "F", windowFrame.cx(), centerY - 16.0F * this.s, 12.0F * this.s, ScrollBar.tint(-1962934273, this.a));
+        ScrollBar.center(FontRegistry.sf_medium, text, windowFrame.cx(), centerY, 8.4F * this.s, ScrollBar.tint(-1107296257, this.a));
+        ScrollBar.center(FontRegistry.sf_regular, text2, windowFrame.cx(), centerY + 12.0F * this.s, 7.8F * this.s, ScrollBar.tint(-1962934273, this.a));
     }
 
-    private static String priv_cqk(String var0) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.world != null && minecraftclient.player != null) {
-            for (AbstractClientPlayerEntity abstractclientplayerentity : minecraftclient.world.getPlayers()) {
-                if (var0.equalsIgnoreCase(abstractclientplayerentity.getGameProfile().name())) {
-                    int i = Math.round(minecraftclient.player.distanceTo(abstractclientplayerentity));
-                    return i + " blocks";
+    private static String distanceText(String name) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world != null && client.player != null) {
+            for (AbstractClientPlayerEntity player : client.world.getPlayers()) {
+                if (name.equalsIgnoreCase(player.getGameProfile().name())) {
+                    int distance = Math.round(client.player.distanceTo(player));
+                    return distance + " blocks";
                 }
             }
 
@@ -381,53 +381,53 @@ public final class FriendsPage extends FramePage {
         }
     }
 
-    private void priv_wqj() {
-        this.list3 = this.priv_lqj(this.list);
-        this.list4 = this.priv_lqj(this.list2);
+    private void applyFilter() {
+        this.list3 = this.filter(this.onlinePlayers);
+        this.list4 = this.filter(this.onlinePlayers2);
     }
 
-    private void priv_yqj(WindowFrame var1, List<FriendsPage.Data_gq> var2) {
-        int i = Math.max(1, (int)(var1.w() / (108.0F * this.s)));
+    private void drawGrid(WindowFrame window, List<FriendsPage.Data_gq> list) {
+        int i = Math.max(1, (int)(window.w() / (108.0F * this.s)));
         float f = 2.0F * this.s;
-        float f1 = (var1.w() - f * (float)(i - 1)) / (float)i;
-        float f2 = 21.0F * this.s;
-        float f3 = this.listOffset(new WindowFrame(var1.x(), var1.y(), var1.w() - 0.6F * this.s, var1.h()), (float)((var2.size() + i - 1) / i) * f2);
-        float f4 = Math.clamp((float)(System.nanoTime() - this.longValue2) / 2.2E8F, 0.0F, 1.0F);
-        float f5 = 1.0F - (1.0F - f4) * (1.0F - f4) * (1.0F - f4);
-        float f6 = (1.0F - f5) * (this.flag2 ? 14.0F : -14.0F) * this.s;
-        float f7 = this.a;
+        float w = (window.w() - f * (float)(i - 1)) / (float)i;
+        float h = 21.0F * this.s;
+        float f3 = this.listOffset(new WindowFrame(window.x(), window.y(), window.w() - 0.6F * this.s, window.h()), (float)((list.size() + i - 1) / i) * h);
+        float clamped = Math.clamp((float)(System.nanoTime() - this.lastTime7) / 2.2E8F, 0.0F, 1.0F);
+        float f5 = 1.0F - (1.0F - clamped) * (1.0F - clamped) * (1.0F - clamped);
+        float f6 = (1.0F - f5) * (this.flag4 ? 14.0F : -14.0F) * this.s;
+        float a = this.a;
         this.a *= f5;
-        this.beginClip(var1);
-        if (var2.isEmpty()) {
-            this.priv_bbqj(new WindowFrame(var1.x() + f6, var1.y(), var1.w(), var1.h()));
+        this.beginClip(window);
+        if (list.isEmpty()) {
+            this.drawEmptyState(new WindowFrame(window.x() + f6, window.y(), window.w(), window.h()));
         }
 
-        int j = (int)(f3 / f2) * i;
-        int k = Math.min(var2.size(), ((int)((f3 + var1.h()) / f2) + 1) * i);
+        int j = (int)(f3 / h) * i;
+        int k = Math.min(list.size(), ((int)((f3 + window.h()) / h) + 1) * i);
 
         for (int l = j; l < k; l++) {
-            this.priv_aaqj(var2.get(l), new WindowFrame(var1.x() + (float)(l % i) * (f1 + f) + f6, var1.y() + (float)(l / i) * f2 - f3, f1, f2));
+            this.drawRow(list.get(l), new WindowFrame(window.x() + (float)(l % i) * (w + f) + f6, window.y() + (float)(l / i) * h - f3, w, h));
         }
 
         this.endClip();
-        this.a = f7;
+        this.a = a;
     }
 
-    private List<FriendsPage.Data_gq> priv_lqj(List<FriendsPage.Data_gq> var1) {
+    private List<FriendsPage.Data_gq> filter(List<FriendsPage.Data_gq> onlinePlayers) {
         return this.text.isEmpty()
-            ? var1
-            : var1.stream()
-                .filter(var1x -> var1x.name().toLowerCase(Locale.ROOT).contains(this.text))
-                .sorted(Comparator.comparingInt(var1x -> var1x.name().toLowerCase(Locale.ROOT).startsWith(this.text) ? 0 : 1))
+            ? onlinePlayers
+            : onlinePlayers.stream()
+                .filter(data -> data.name().toLowerCase(Locale.ROOT).contains(this.text))
+                .sorted(Comparator.comparingInt(data -> data.name().toLowerCase(Locale.ROOT).startsWith(this.text) ? 0 : 1))
                 .toList();
     }
 
-    private void priv_dqk() {
-        String s = this.innerEz.text.strip();
-        if (!PATTERN.matcher(s).matches()) {
+    private void submitName() {
+        String text = this.innerEz3.text.strip();
+        if (!PATTERN_2.matcher(text).matches()) {
             this.setStatus("Not a valid name.", true);
         } else {
-            this.priv_qqk(s);
+            this.addFriend(text);
         }
     }
 

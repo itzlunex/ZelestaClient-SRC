@@ -25,47 +25,47 @@ import zelesta.topka.other.utils.render.FrameEndHook;
 )
 @Environment(EnvType.CLIENT)
 public class ChunkAnimator extends Module {
-    private static final int INT_VALUE = 20;
+    private static final int INT_VALUE_102 = 20;
     private static ChunkAnimator chunkAnimator;
     public final ModeSetting mode = new ModeSetting(this, "Mode", "Below", "Above", "Hybrid", "Side");
     public final ModeSetting easing = new ModeSetting(this, "Easing", "Smooth", "Back", "Bounce", "Linear");
     public final NumberSetting duration = new NumberSetting(this, "Duration", 1.0F, 0.2F, 3.0F, 0.1F);
     public final NumberSetting distance = new NumberSetting(this, "Distance", 48.0F, 8.0F, 128.0F, 1.0F);
-    private final Map<Object, ChunkAnimator.Data_ld> map = new WeakHashMap<>();
+    private final Map<Object, ChunkAnimator.Data_ld> map20 = new WeakHashMap<>();
 
-    public static void animate(Object var0, BlockPos var1, Matrix4f var2) {
-        ChunkAnimator chunkanimator = chunkAnimator;
-        if (chunkanimator != null) {
-            boolean flag = chunkanimator.isEnabled();
-            if (flag || FrameEndHook.ticksSinceOpened() % 20L == 0L) {
-                long i = Util.getMeasuringTimeMs();
-                long j = var1.asLong();
-                ChunkAnimator.Data_ld chunkanimator$data_ld = chunkanimator.map.get(var0);
-                if (chunkanimator$data_ld == null || chunkanimator$data_ld.origin() != j) {
-                    chunkanimator$data_ld = new ChunkAnimator.Data_ld(j, flag ? i : 0L);
-                    chunkanimator.map.put(var0, chunkanimator$data_ld);
+    public static void animate(Object object, BlockPos origin, Matrix4f matrix) {
+        ChunkAnimator chunkAnimator2 = chunkAnimator;
+        if (chunkAnimator2 != null) {
+            boolean isEnabled = chunkAnimator2.isEnabled();
+            if (isEnabled || FrameEndHook.ticksSinceOpened() % 20L == 0L) {
+                long now = Util.getMeasuringTimeMs();
+                long origin2 = origin.asLong();
+                ChunkAnimator.Data_ld data = chunkAnimator2.map20.get(object);
+                if (data == null || data.origin() != origin2) {
+                    data = new ChunkAnimator.Data_ld(origin2, isEnabled ? now : 0L);
+                    chunkAnimator2.map20.put(object, data);
                 }
 
-                if (flag) {
-                    float f = (float)(i - chunkanimator$data_ld.start()) / (chunkanimator.duration.getValue() * 1000.0F);
+                if (isEnabled) {
+                    float f = (float)(now - data.start()) / (chunkAnimator2.duration.getValue() * 1000.0F);
                     if (!(f >= 1.0F)) {
-                        float f1 = chunkanimator.distance.getValue() * (1.0F - chunkanimator.priv_yho(MathHelper.clamp(f, 0.0F, 1.0F)));
-                        if (chunkanimator.mode.is("Side")) {
+                        float f1 = chunkAnimator2.distance.getValue() * (1.0F - chunkAnimator2.applyEasing(MathHelper.clamp(f, 0.0F, 1.0F)));
+                        if (chunkAnimator2.mode.is("Side")) {
                             if (mc.player != null) {
-                                double d1 = (double)(var1.getX() + 8) - mc.player.getX();
-                                double d2 = (double)(var1.getZ() + 8) - mc.player.getZ();
-                                double d0 = Math.sqrt(d1 * d1 + d2 * d2);
-                                if (d0 > 0.001) {
-                                    var2.translate((float)(d1 / d0 * (double)f1), 0.0F, (float)(d2 / d0 * (double)f1));
+                                double d1 = (double)(origin.getX() + 8) - mc.player.getX();
+                                double d2 = (double)(origin.getZ() + 8) - mc.player.getZ();
+                                double length = Math.sqrt(d1 * d1 + d2 * d2);
+                                if (length > 0.001) {
+                                    matrix.translate((float)(d1 / length * (double)f1), 0.0F, (float)(d2 / length * (double)f1));
                                 }
                             }
                         } else {
-                            String s = chunkanimator.mode.getValue();
+                            String mode = chunkAnimator2.mode.getValue();
 
-                            float f2 = switch (s) {
+                            float f2 = switch (mode) {
                                 case "Above" -> 1.0F;
                                 case "Hybrid" -> {
-                                    if (mc.player != null && (double)(var1.getY() + 8) > mc.player.getY()) {
+                                    if (mc.player != null && (double)(origin.getY() + 8) > mc.player.getY()) {
                                         yield 1.0F;
                                     }
 
@@ -73,7 +73,7 @@ public class ChunkAnimator extends Module {
                                 }
                                 default -> -1.0F;
                             };
-                            var2.translate(0.0F, f2 * f1, 0.0F);
+                            matrix.translate(0.0F, f2 * f1, 0.0F);
                         }
                     }
                 }
@@ -93,14 +93,14 @@ public class ChunkAnimator extends Module {
         }
     }
 
-    private float priv_yho(float var1) {
-        String s = this.easing.getValue();
+    private float applyEasing(float part) {
+        String easing = this.easing.getValue();
 
-        return switch (s) {
-            case "Back" -> (float)Easings.BACK_OUT.ease((double)var1);
-            case "Bounce" -> (float)Easings.BOUNCE_OUT.ease((double)var1);
-            case "Linear" -> var1;
-            default -> (float)Easings.QUART_OUT.ease((double)var1);
+        return switch (easing) {
+            case "Back" -> (float)Easings.BACK_OUT.ease((double)part);
+            case "Bounce" -> (float)Easings.BOUNCE_OUT.ease((double)part);
+            case "Linear" -> part;
+            default -> (float)Easings.QUART_OUT.ease((double)part);
         };
     }
 

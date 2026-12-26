@@ -31,8 +31,8 @@ public abstract class EntryListWidgetMixin2 extends ContainerWidget {
     @Unique
     private long zelesta$lastFrameAt;
 
-    protected EntryListWidgetMixin2(int var1, int var2, int var3, int var4, Text var5) {
-        super(var1, var2, var3, var4, var5);
+    protected EntryListWidgetMixin2(int var1, int var2, int var3, int var4, Text text) {
+        super(var1, var2, var3, var4, text);
     }
 
     public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
@@ -52,15 +52,15 @@ public abstract class EntryListWidgetMixin2 extends ContainerWidget {
         at = {@At("HEAD")},
         require = 1
     )
-    private void zelesta$advanceScroll(DrawContext var1, int var2, int var3, float var4, CallbackInfo var5) {
+    private void zelesta$advanceScroll(DrawContext context, int var2, int var3, float var4, CallbackInfo ci) {
         if (!Double.isNaN(this.zelesta$scrollTarget)) {
             if (this.getScrollY() != this.zelesta$appliedScroll) {
                 this.zelesta$scrollTarget = Double.NaN;
             } else {
-                long i = Util.getMeasuringTimeMs();
-                double d0 = MathHelper.clamp((double)(i - this.zelesta$lastFrameAt) / 1000.0, 0.0, 0.1);
-                this.zelesta$lastFrameAt = i;
-                double d1 = this.getScrollY() + (this.zelesta$scrollTarget - this.getScrollY()) * (1.0 - Math.exp(-16.0 * d0));
+                long now = Util.getMeasuringTimeMs();
+                double clamped = MathHelper.clamp((double)(now - this.zelesta$lastFrameAt) / 1000.0, 0.0, 0.1);
+                this.zelesta$lastFrameAt = now;
+                double d1 = this.getScrollY() + (this.zelesta$scrollTarget - this.getScrollY()) * (1.0 - Math.exp(-16.0 * clamped));
                 boolean flag = Math.abs(this.zelesta$scrollTarget - d1) < 0.01;
                 this.setScrollY(flag ? this.zelesta$scrollTarget : d1);
                 this.zelesta$appliedScroll = this.getScrollY();
@@ -79,16 +79,16 @@ public abstract class EntryListWidgetMixin2 extends ContainerWidget {
             target = "Lnet/minecraft/client/gui/widget/EntryListWidget;renderList(Lnet/minecraft/client/gui/DrawContext;IIF)V"
         )}
     )
-    private void zelesta$renderSubPixel(EntryListWidget<?> var1, DrawContext var2, int var3, int var4, float var5, Operation<Void> var6) {
-        double d0 = this.getScrollY();
-        float f = (float)(d0 - Math.floor(d0));
-        if (f != 0.0F && VanillaScreenRestyle.styled()) {
-            var2.getMatrices().pushMatrix();
-            var2.getMatrices().translate(0.0F, -f);
-            var6.call(new Object[]{var1, var2, var3, var4, var5});
-            var2.getMatrices().popMatrix();
+    private void zelesta$renderSubPixel(EntryListWidget<?> entryListWidget, DrawContext context, int var3, int var4, float var5, Operation<Void> operation) {
+        double scrollY = this.getScrollY();
+        float deltaScrollY = (float)(scrollY - Math.floor(scrollY));
+        if (deltaScrollY != 0.0F && VanillaScreenRestyle.styled()) {
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(0.0F, -deltaScrollY);
+            operation.call(new Object[]{entryListWidget, context, var3, var4, var5});
+            context.getMatrices().popMatrix();
         } else {
-            var6.call(new Object[]{var1, var2, var3, var4, var5});
+            operation.call(new Object[]{entryListWidget, context, var3, var4, var5});
         }
     }
 }

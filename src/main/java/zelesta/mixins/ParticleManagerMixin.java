@@ -19,9 +19,9 @@ public class ParticleManagerMixin {
         cancellable = true,
         require = 1
     )
-    private void zelesta$hideParticles(CallbackInfo var1) {
+    private void zelesta$hideParticles(CallbackInfo ci) {
         if (Removals.hides("All particles") || FpsOptimizer.shouldHideParticles()) {
-            var1.cancel();
+            ci.cancel();
         }
     }
 }

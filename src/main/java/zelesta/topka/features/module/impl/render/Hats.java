@@ -26,7 +26,7 @@ import zelesta.topka.other.utils.render.ColorUtil;
 )
 @Environment(EnvType.CLIENT)
 public class Hats extends Module {
-    private static final float FLOAT_VALUE = 0.05F;
+    private static final float FLOAT_VALUE_76 = 0.05F;
     private static Hats hats;
     public final ModeSetting mode = new ModeSetting(this, "Hat", "China", "Crown", "Horns", "Ears", "TopHat", "Witch");
     public final ModeSetting targets = new ModeSetting(this, "Targets", "Self", "Friends", "All");
@@ -66,9 +66,9 @@ public class Hats extends Module {
     }
 
     public int getPrimaryColor() {
-        String s = this.colorMode.getValue();
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
             default -> GlassTheme.getVisualColor();
@@ -76,9 +76,9 @@ public class Hats extends Module {
     }
 
     public int getSecondaryColor() {
-        String s = this.colorMode.getValue();
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue() + 0.5F);
             case "Custom" -> this.secondaryColor.getValue();
             default -> -1;
@@ -86,9 +86,9 @@ public class Hats extends Module {
     }
 
     public float topExtension() {
-        String s = this.mode.getValue();
+        String mode = this.mode.getValue();
 
-        float f = switch (s) {
+        float f = switch (mode) {
             case "China" -> this.chinaHeight.getValue();
             case "Crown" -> 0.2F;
             case "Horns" -> 0.32F;
@@ -100,26 +100,26 @@ public class Hats extends Module {
     }
 
     public int getChinaSecondaryColor() {
-        String s = this.colorMode.getValue();
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue() + 0.5F);
             case "Custom" -> this.secondaryColor.getValue();
             default -> ColorUtil.fade(180);
         };
     }
 
-    public boolean appliesTo(PlayerEntity var1) {
-        if (this.isEnabled() && var1.isAlive()) {
-            boolean flag = var1 == mc.player;
+    public boolean appliesTo(PlayerEntity player) {
+        if (this.isEnabled() && player.isAlive()) {
+            boolean flag = player == mc.player;
             if (flag) {
                 return !mc.options.getPerspective().isFirstPerson();
             } else {
-                String s = this.targets.getValue();
+                String targets = this.targets.getValue();
 
-                return switch (s) {
+                return switch (targets) {
                     case "Self" -> false;
-                    case "Friends" -> Client.get().friendManager().isFriend(var1.getName().getString());
+                    case "Friends" -> Client.get().friendManager().isFriend(player.getName().getString());
                     default -> true;
                 };
             }
@@ -129,13 +129,13 @@ public class Hats extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         HatPipelines.clearSmoothed();
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        HatPipelines.render(var1, this);
+    public void onRender3D(RenderEvent renderEvent) {
+        HatPipelines.render(renderEvent, this);
     }
 
     public int patternCode() {

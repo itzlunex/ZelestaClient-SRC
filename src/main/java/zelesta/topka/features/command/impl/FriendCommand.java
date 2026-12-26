@@ -11,26 +11,26 @@ import zelesta.topka.other.utils.other.ChatUtil;
 
 @Environment(EnvType.CLIENT)
 public class FriendCommand extends Command {
-    private static final List<String> LIST = List.of("add", "remove", "list");
+    private static final List<String> LIST_4 = List.of("add", "remove", "list");
 
     public FriendCommand() {
         super("friend", ".friend <add|remove|list> [name]", "Friend list");
     }
 
     @Override
-    public void execute(String[] var1) {
-        if (var1.length == 0) {
-            this.priv_rbg();
+    public void execute(String[] texts) {
+        if (texts.length == 0) {
+            this.sendUsage();
         } else {
-            String s = var1[0].toLowerCase();
+            String s = texts[0].toLowerCase();
             switch (s) {
                 case "add":
-                    if (var1.length < 2) {
+                    if (texts.length < 2) {
                         ChatUtil.addChatMessage("Usage: .friend add <nick>");
                         return;
                     }
 
-                    String s3 = var1[1];
+                    String s3 = texts[1];
                     boolean flag1 = Client.get().friendManager().add(s3);
                     if (flag1) {
                         ChatUtil.addChatMessage("§a" + s3 + "§r added to friends");
@@ -39,41 +39,41 @@ public class FriendCommand extends Command {
                     }
                     break;
                 case "remove":
-                    if (var1.length < 2) {
+                    if (texts.length < 2) {
                         ChatUtil.addChatMessage("Usage: .friend remove <nick>");
                         return;
                     }
 
-                    String s2 = var1[1];
-                    boolean flag = Client.get().friendManager().remove(s2);
+                    String nameForScoreboard = texts[1];
+                    boolean flag = Client.get().friendManager().remove(nameForScoreboard);
                     if (flag) {
-                        ChatUtil.addChatMessage("§c" + s2 + "§r removed from friends");
+                        ChatUtil.addChatMessage("§c" + nameForScoreboard + "§r removed from friends");
                     } else {
-                        ChatUtil.addChatMessage("§7" + s2 + " is not a friend");
+                        ChatUtil.addChatMessage("§7" + nameForScoreboard + " is not a friend");
                     }
                     break;
                 case "list":
-                    Set<String> set = Client.get().friendManager().getFriends();
-                    if (set.isEmpty()) {
+                    Set<String> friends = Client.get().friendManager().getFriends();
+                    if (friends.isEmpty()) {
                         ChatUtil.addChatMessage("§7Friend list is empty");
                     } else {
-                        String s1 = set.stream().collect(Collectors.joining("§7, §a"));
-                        int i = set.size();
-                        ChatUtil.addChatMessage("§7Friends §8[" + i + "§8]§r: §a" + s1);
+                        String s1 = friends.stream().collect(Collectors.joining("§7, §a"));
+                        int friendCount = friends.size();
+                        ChatUtil.addChatMessage("§7Friends §8[" + friendCount + "§8]§r: §a" + s1);
                     }
                     break;
                 default:
-                    this.priv_rbg();
+                    this.sendUsage();
             }
         }
     }
 
     @Override
-    public List<String> getSuggestions(String var1) {
-        return LIST.stream().filter(var1xx -> var1xx.startsWith(var1.toLowerCase())).collect(Collectors.toList());
+    public List<String> getSuggestions(String text) {
+        return LIST_4.stream().filter(text2 -> text2.startsWith(text.toLowerCase())).collect(Collectors.toList());
     }
 
-    private void priv_rbg() {
+    private void sendUsage() {
         ChatUtil.addChatMessage("§7.friend add/remove §f<nick> §8| §7.friend list");
     }
 }

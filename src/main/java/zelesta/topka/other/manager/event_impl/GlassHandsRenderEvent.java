@@ -11,10 +11,10 @@ public class GlassHandsRenderEvent extends CancellableEvent {
     private final MatrixStack matrices;
     private final float tickDelta;
 
-    public GlassHandsRenderEvent(GlassHandsRenderEvent.Phase var1, MatrixStack var2, float var3) {
-        this.phase = var1;
-        this.matrices = var2;
-        this.tickDelta = var3;
+    public GlassHandsRenderEvent(GlassHandsRenderEvent.Phase phase, MatrixStack matrices, float tickDelta) {
+        this.phase = phase;
+        this.matrices = matrices;
+        this.tickDelta = tickDelta;
     }
 
     public GlassHandsRenderEvent.Phase getPhase() {

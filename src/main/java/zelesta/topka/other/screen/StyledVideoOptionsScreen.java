@@ -36,38 +36,38 @@ import net.minecraft.client.gui.tooltip.Tooltip;
 @Environment(EnvType.CLIENT)
 public final class StyledVideoOptionsScreen extends GameOptionsScreen {
     private final Config config = ConfigManager.CONFIG;
-    private final Map<ClickableWidget, Option> map = new IdentityHashMap<>();
+    private final Map<ClickableWidget, Option> map9 = new IdentityHashMap<>();
 
-    public StyledVideoOptionsScreen(Screen var1) {
-        super(var1, MinecraftClient.getInstance().options, Text.translatable("options.videoTitle"));
+    public StyledVideoOptionsScreen(Screen menu) {
+        super(menu, MinecraftClient.getInstance().options, Text.translatable("options.videoTitle"));
     }
 
-    private void priv_aapw(Runnable var1) {
-        var1.run();
-        this.priv_bbpw();
+    private void changeAndRefresh(Runnable action) {
+        action.run();
+        this.updateEnabledStates();
     }
 
-    private <E extends Enum<E>> ClickableWidget priv_ypw(EnumOption<E> var1) {
-        List<E> list = Arrays.stream(var1.getEnumClass().getEnumConstants()).filter(var1::isValueAllowed).toList();
-        return CyclingButtonWidget.builder(var1::getElementName, var1.getValidatedValue())
+    private <E extends Enum<E>> ClickableWidget createEnumWidget(EnumOption<E> enumOption) {
+        List<E> list = Arrays.stream(enumOption.getEnumClass().getEnumConstants()).filter(enumOption::isValueAllowed).toList();
+        return CyclingButtonWidget.builder(enumOption::getElementName, enumOption.getValidatedValue())
             .values(list)
-            .build(var1.getName(), (var2x, var3) -> this.priv_aapw(() -> var1.modifyValue(var3)));
+            .build(enumOption.getName(), (cyclingButtonWidget, var3) -> this.changeAndRefresh(() -> enumOption.modifyValue(var3)));
     }
 
-    private void priv_bbpw() {
-        this.map.forEach((var0, var1) -> var0.active = var1.isEnabled());
+    private void updateEnabledStates() {
+        this.map9.forEach((clickableWidget, option) -> clickableWidget.active = option.isEnabled());
     }
 
-    private ClickableWidget priv_npw(Option var1) {
-        Objects.requireNonNull(var1);
+    private ClickableWidget createWidget(Option option) {
+        Objects.requireNonNull(option);
 
-        return (ClickableWidget)(switch (var1) {
-            case BooleanOption booleanoption -> CyclingButtonWidget.onOffBuilder((Boolean)booleanoption.getValidatedValue())
-            .build(booleanoption.getName(), (var2, var3) -> this.priv_aapw(() -> booleanoption.modifyValue(var3)));
-            case EnumOption enumoption -> this.priv_ypw(enumoption);
-            case IntegerOption integeroption -> new StyledVideoOptionsScreen.Inner_kv(integeroption);
-            case ExternalButtonOption externalbuttonoption -> ButtonWidget.builder(
-                externalbuttonoption.getName(), var2 -> externalbuttonoption.getCurrentScreenConsumer().accept(this)
+        return (ClickableWidget)(switch (option) {
+            case BooleanOption booleanOption -> CyclingButtonWidget.onOffBuilder((Boolean)booleanOption.getValidatedValue())
+            .build(booleanOption.getName(), (cyclingButtonWidget, var3) -> this.changeAndRefresh(() -> booleanOption.modifyValue(var3)));
+            case EnumOption enumOption -> this.createEnumWidget(enumOption);
+            case IntegerOption integerOption -> new StyledVideoOptionsScreen.Inner_kv(integerOption);
+            case ExternalButtonOption externalButtonOption -> ButtonWidget.builder(
+                externalButtonOption.getName(), buttonWidget -> externalButtonOption.getCurrentScreenConsumer().accept(this)
             )
             .build();
             default -> null;
@@ -75,49 +75,49 @@ public final class StyledVideoOptionsScreen extends GameOptionsScreen {
     }
 
     public void addOptions() {
-        this.map.clear();
+        this.map9.clear();
         boolean flag = this.config.getModOptions().size() > 1;
 
-        for (ModOptions modoptions : this.config.getModOptions()) {
-            UnmodifiableIterator var4 = modoptions.pages().iterator();
+        for (ModOptions modOption : this.config.getModOptions()) {
+            UnmodifiableIterator unmodifiableIterator = modOption.pages().iterator();
 
-            while (var4.hasNext()) {
-                Page page = (Page)var4.next();
-                OptionListWidget optionlistwidget = this.body;
+            while (unmodifiableIterator.hasNext()) {
+                Page page = (Page)unmodifiableIterator.next();
+                OptionListWidget body = this.body;
                 Object object;
                 if (flag) {
-                    String s = modoptions.name();
+                    String s = modOption.name();
                     object = Text.literal(s + " · ").append(page.name());
                 } else {
                     object = page.name();
                 }
 
-                optionlistwidget.addHeader((Text)object);
-                ArrayList arraylist = new ArrayList();
-                if (page instanceof ExternalPage externalpage) {
-                    arraylist.add(ButtonWidget.builder(page.name(), var2 -> externalpage.currentScreenConsumer().accept(this)).build());
+                body.addHeader((Text)object);
+                ArrayList list = new ArrayList();
+                if (page instanceof ExternalPage externalPage) {
+                    list.add(ButtonWidget.builder(page.name(), buttonWidget -> externalPage.currentScreenConsumer().accept(this)).build());
                 }
 
-                UnmodifiableIterator var15 = page.groups().iterator();
+                UnmodifiableIterator unmodifiableIterator2 = page.groups().iterator();
 
-                while (var15.hasNext()) {
-                    OptionGroup optiongroup = (OptionGroup)var15.next();
+                while (unmodifiableIterator2.hasNext()) {
+                    OptionGroup optionGroup = (OptionGroup)unmodifiableIterator2.next();
 
-                    for (Option option : optiongroup.options()) {
-                        ClickableWidget clickablewidget = this.priv_npw(option);
-                        if (clickablewidget != null) {
-                            clickablewidget.setTooltip(Tooltip.of(option.getTooltip()));
-                            this.map.put(clickablewidget, option);
-                            arraylist.add(clickablewidget);
+                    for (Option option : optionGroup.options()) {
+                        ClickableWidget widget = this.createWidget(option);
+                        if (widget != null) {
+                            widget.setTooltip(Tooltip.of(option.getTooltip()));
+                            this.map9.put(widget, option);
+                            list.add(widget);
                         }
                     }
                 }
 
-                this.body.addAll(arraylist);
+                this.body.addAll(list);
             }
         }
 
-        this.priv_bbpw();
+        this.updateEnabledStates();
     }
 
     public void removed() {
@@ -132,18 +132,18 @@ public final class StyledVideoOptionsScreen extends GameOptionsScreen {
         private final IntegerOption integerOption;
         private final SteppedValidator steppedValidator;
 
-        private Inner_kv(IntegerOption var2) {
+        private Inner_kv(IntegerOption integerOption) {
             super(0, 0, 150, 20, Text.empty(), 0.0);
-            this.integerOption = var2;
-            this.steppedValidator = var2.getSteppedValidator();
-            this.value = this.priv_ppw((Integer)var2.getValidatedValue());
+            this.integerOption = integerOption;
+            this.steppedValidator = integerOption.getSteppedValidator();
+            this.value = this.toSliderValue((Integer)integerOption.getValidatedValue());
             this.updateMessage();
         }
 
         public void applyValue() {
-            int i = this.priv_wpw();
-            if (i != (Integer)this.integerOption.getValidatedValue()) {
-                StyledVideoOptionsScreen.this.priv_aapw(() -> this.integerOption.modifyValue(i));
+            int currentValue = this.currentValue();
+            if (currentValue != (Integer)this.integerOption.getValidatedValue()) {
+                StyledVideoOptionsScreen.this.changeAndRefresh(() -> this.integerOption.modifyValue(currentValue));
             }
         }
 
@@ -152,21 +152,21 @@ public final class StyledVideoOptionsScreen extends GameOptionsScreen {
                 Text.empty()
                     .append(this.integerOption.getName())
                     .append(": ")
-                    .append(this.integerOption.formatValue(this.priv_wpw()))
+                    .append(this.integerOption.formatValue(this.currentValue()))
             );
         }
 
-        private int priv_wpw() {
+        private int currentValue() {
             int i = this.steppedValidator.min()
                 + (int)Math.round(this.value * (double)(this.steppedValidator.max() - this.steppedValidator.min()) / (double)this.steppedValidator.step())
                     * this.steppedValidator.step();
             return MathHelper.clamp(i, this.steppedValidator.min(), this.steppedValidator.max());
         }
 
-        private double priv_ppw(int var1) {
+        private double toSliderValue(int validatedValue) {
             return this.steppedValidator.max() == this.steppedValidator.min()
                 ? 0.0
-                : (double)(var1 - this.steppedValidator.min()) / (double)(this.steppedValidator.max() - this.steppedValidator.min());
+                : (double)(validatedValue - this.steppedValidator.min()) / (double)(this.steppedValidator.max() - this.steppedValidator.min());
         }
     }
 }

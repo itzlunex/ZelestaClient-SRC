@@ -20,7 +20,7 @@ public class SoundSystemMixin2 {
         at = {@At("HEAD")},
         require = 1
     )
-    private void zelesta$duckEnter(SoundInstance var1, CallbackInfoReturnable<Float> var2) {
+    private void zelesta$duckEnter(SoundInstance soundInstance, CallbackInfoReturnable<Float> cir) {
         CarEngineSound.enter();
     }
 
@@ -30,10 +30,10 @@ public class SoundSystemMixin2 {
         cancellable = true,
         require = 1
     )
-    private void zelesta$duckSound(SoundInstance var1, CallbackInfoReturnable<Float> var2) {
+    private void zelesta$duckSound(SoundInstance soundInstance, CallbackInfoReturnable<Float> cir) {
         CarEngineSound.exit();
-        float f = CarEngineSound.scale(var1, var2.getReturnValueF());
-        var2.setReturnValue(SoundBlocker.scaleVolume(var1, f));
+        float f = CarEngineSound.scale(soundInstance, cir.getReturnValueF());
+        cir.setReturnValue(SoundBlocker.scaleVolume(soundInstance, f));
     }
 
     @Inject(
@@ -42,7 +42,7 @@ public class SoundSystemMixin2 {
         cancellable = true,
         require = 1
     )
-    private void zelesta$duckTicking(float var1, SoundCategory var2, CallbackInfoReturnable<Float> var3) {
-        var3.setReturnValue(CarEngineSound.scale(var3.getReturnValueF()));
+    private void zelesta$duckTicking(float var1, SoundCategory soundCategory, CallbackInfoReturnable<Float> cir) {
+        cir.setReturnValue(CarEngineSound.scale(cir.getReturnValueF()));
     }
 }

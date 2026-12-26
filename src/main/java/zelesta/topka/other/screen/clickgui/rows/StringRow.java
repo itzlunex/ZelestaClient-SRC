@@ -13,70 +13,70 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class StringRow extends SettingRow {
-    private final StringSetting stringSetting;
-    private final Spring spring = new Spring(0.0, 0.2, 1.0);
+    private final StringSetting setting11;
+    private final Spring spring15 = new Spring(0.0, 0.2, 1.0);
     private boolean wantsKeyboard;
 
-    public StringRow(StringSetting var1) {
-        super(var1);
-        this.stringSetting = var1;
+    public StringRow(StringSetting setting) {
+        super(setting);
+        this.setting11 = setting;
     }
 
     @Override
-    public float render(float var1, float var2, float var3, float var4, float var5, float var6, float var7, boolean var8) {
-        this.lastX = var1;
-        this.lastY = var2;
-        this.lastWidth = var3;
-        this.lastHeight = 18.8F * var7;
-        boolean flag = MathHelper2.isHovered(var4, var5, var1, var2, var3, this.lastHeight);
-        float f = Math.clamp(this.spring.setOwner(this.wantsKeyboard ? 1.0 : (flag ? 0.4 : 0.0)).getFloat(), 0.0F, 1.0F);
-        float f1 = Math.min(var3 * 0.52F, 78.0F * var7);
-        float f2 = 12.7F * var7;
-        float f3 = var1 + var3 - f1;
-        float f4 = var2 + (this.lastHeight - f2) / 2.0F;
-        float f5 = var2 + this.lastHeight / 2.0F;
+    public float render(float x, float lastY, float lastWidth, float x2, float y, float a, float scale, boolean var8) {
+        this.lastX = x;
+        this.lastY = lastY;
+        this.lastWidth = lastWidth;
+        this.lastHeight = 18.8F * scale;
+        boolean flag = MathHelper2.isHovered(x2, y, x, lastY, lastWidth, this.lastHeight);
+        float clamped = Math.clamp(this.spring15.setOwner(this.wantsKeyboard ? 1.0 : (flag ? 0.4 : 0.0)).getFloat(), 0.0F, 1.0F);
+        float width = Math.min(lastWidth * 0.52F, 78.0F * scale);
+        float height = 12.7F * scale;
+        float x3 = x + lastWidth - width;
+        float y2 = lastY + (this.lastHeight - height) / 2.0F;
+        float centerY = lastY + this.lastHeight / 2.0F;
         ScrollBar.label(
             FontRegistry.sf_medium,
-            this.stringSetting.getName(),
-            var1,
-            f5,
-            8.6F * var7,
-            f3 - var1 - 6.0F * var7,
-            ScrollBar.tint(!flag && !this.wantsKeyboard ? -1107296257 : -1, var6)
+            this.setting11.getName(),
+            x,
+            centerY,
+            8.6F * scale,
+            x3 - x - 6.0F * scale,
+            ScrollBar.tint(!flag && !this.wantsKeyboard ? -1107296257 : -1, a)
         );
-        ScrollBar.card(f3, f4, f1, f2, -1946157056, ScrollBar.mix(352321535, 1090519039, f), var7, var6);
-        float f6 = f3 + f1 - 7.0F * var7;
-        Unnamed_Dcx.draw("#37", f6, f5, 6.5F * var7, ScrollBar.tint(-1962934273, var6));
-        String s = this.stringSetting.getValue();
-        float f7 = 8.0F * var7;
-        float f8 = f3 + 5.0F * var7;
-        float f9 = f6 - 5.0F * var7 - f8;
-        if (s != null && !s.isEmpty()) {
-            FontRegistry.sf_medium.drawFadingTextReverse(s, f8, ScrollBar.capY(FontRegistry.sf_medium, f5, f7), f9, ScrollBar.tint(-1, var6), f7);
+        ScrollBar.card(x3, y2, width, height, -1946157056, ScrollBar.mix(352321535, 1090519039, clamped), scale, a);
+        float centerX = x3 + width - 7.0F * scale;
+        Unnamed_Dcx.draw("#37", centerX, centerY, 6.5F * scale, ScrollBar.tint(-1962934273, a));
+        String setting = this.setting11.getValue();
+        float size = 8.0F * scale;
+        float x4 = x3 + 5.0F * scale;
+        float maxWidth = centerX - 5.0F * scale - x4;
+        if (setting != null && !setting.isEmpty()) {
+            FontRegistry.sf_medium.drawFadingTextReverse(setting, x4, ScrollBar.capY(FontRegistry.sf_medium, centerY, size), maxWidth, ScrollBar.tint(-1, a), size);
         } else if (!this.wantsKeyboard) {
-            ScrollBar.label(FontRegistry.sf_regular, "Empty", f8, f5, f7, f9, ScrollBar.tint(1728053247, var6));
+            ScrollBar.label(FontRegistry.sf_regular, "Empty", x4, centerY, size, maxWidth, ScrollBar.tint(1728053247, a));
         }
 
         if (this.wantsKeyboard && System.currentTimeMillis() / 500L % 2L == 0L) {
-            float f10 = s == null ? 0.0F : FontRegistry.sf_medium.getWidth(s, f7);
-            Draw.rect(Math.min(f8 + f10 + var7, f6 - 5.0F * var7), f5 - 4.0F * var7, 0.6F * var7, 8.0F * var7, ScrollBar.tint(-1, var6), 0.3F * var7);
+            float width2 = setting == null ? 0.0F : FontRegistry.sf_medium.getWidth(setting, size);
+            Draw.rect(Math.min(x4 + width2 + scale, centerX - 5.0F * scale), centerY - 4.0F * scale, 0.6F * scale, 8.0F * scale, ScrollBar.tint(-1, a), 0.3F * scale);
         }
 
         return this.lastHeight;
     }
 
     @Override
-    public boolean mouseClicked(float var1, float var2, int var3, float var4) {
+    public boolean mouseClicked(float x, float y, int var3, float scale) {
         if (var3 != 0) {
             return false;
         } else {
-            boolean flag = MathHelper2.isHovered(var1, var2, this.lastX, this.lastY, this.lastWidth, this.lastHeight);
-            if (flag && !this.wantsKeyboard) {
+            boolean wantsKeyboard = MathHelper2.isHovered(x, y, this.lastX, this.lastY, this.lastWidth, this.lastHeight);
+            if (wantsKeyboard && !this.wantsKeyboard) {
                 UiSoundPlayer.editStart();
             }
 
-            this.wantsKeyboard = flag;
-            return flag;
+            this.wantsKeyboard = wantsKeyboard;
+            return wantsKeyboard;
         }
     }
 
@@ -96,8 +96,8 @@ public final class StringRow extends SettingRow {
             return false;
         } else {
             if (var1 >= ' ' && var1 != 127) {
-                String s = this.stringSetting.getValue();
-                this.stringSetting.set((s == null ? "" : s) + var1);
+                String setting = this.setting11.getValue();
+                this.setting11.set((setting == null ? "" : setting) + var1);
                 UiSoundPlayer.type();
             }
 
@@ -111,9 +111,9 @@ public final class StringRow extends SettingRow {
             return false;
         } else if (var1 != 256 && var1 != 257 && var1 != 335) {
             if (var1 == 259) {
-                String s = this.stringSetting.getValue();
-                if (s != null && !s.isEmpty()) {
-                    this.stringSetting.set(s.substring(0, s.length() - 1));
+                String setting = this.setting11.getValue();
+                if (setting != null && !setting.isEmpty()) {
+                    this.setting11.set(setting.substring(0, setting.length() - 1));
                     UiSoundPlayer.erase();
                 }
             }

@@ -31,7 +31,7 @@ import zelesta.topka.other.manager.event_impl.WorldLoadEvent;
 )
 @Environment(EnvType.CLIENT)
 public final class RealisticCars extends Module {
-    private static boolean flag;
+    private static boolean flag134;
     private final BindSetting summonKey = new BindSetting(this, "Summon key", 82, false);
     private final BindSetting boardOrLeaveKey = new BindSetting(this, "Board or leave key", 86, false);
     private final BindSetting actionKey = new BindSetting(this, "Action key", 71, false);
@@ -56,20 +56,20 @@ public final class RealisticCars extends Module {
     private final NumberSetting rideVolume = new NumberSetting(this, "Ride volume", 0.4F, 0.0F, 1.0F, 0.05F).setVisible(this.rideSounds::getValue);
     private final BooleanSetting mediaTrack = new BooleanSetting(this, "Media Track", false);
 
-    public static RealisticCars.Dash dash(float var0) {
-        RealisticCars realisticcars = get();
-        if (realisticcars != null && realisticcars.isEnabled() && CarController.mounted()) {
-            String s = null;
-            if (realisticcars.mediaTrack.getValue()) {
-                MediaTracker.Track mediatracker$track = MediaTracker.selection(MediaTracker.Mode_u.ANY);
-                if (mediatracker$track.present()) {
-                    s = mediatracker$track.message();
+    public static RealisticCars.Dash dash(float partialTick) {
+        RealisticCars realisticCars = get();
+        if (realisticCars != null && realisticCars.isEnabled() && CarController.mounted()) {
+            String track = null;
+            if (realisticCars.mediaTrack.getValue()) {
+                MediaTracker.Track track2 = MediaTracker.selection(MediaTracker.Mode_u.ANY);
+                if (track2.present()) {
+                    track = track2.message();
                 }
             }
 
-            int i = CarController.dashboardGear();
-            String s1 = i < 0 ? "R" : (i == 0 ? "N" : Integer.toString(i));
-            return new RealisticCars.Dash(CarController.speedKmh(var0), Math.clamp(CarController.rpm(var0), 0.0F, 1.0F), s1, s);
+            int dashboardGear = CarController.dashboardGear();
+            String gear = dashboardGear < 0 ? "R" : (dashboardGear == 0 ? "N" : Integer.toString(dashboardGear));
+            return new RealisticCars.Dash(CarController.speedKmh(partialTick), Math.clamp(CarController.rpm(partialTick), 0.0F, 1.0F), gear, track);
         } else {
             return null;
         }
@@ -97,8 +97,8 @@ public final class RealisticCars extends Module {
     }
 
     public RealisticCars() {
-        if (!flag) {
-            flag = true;
+        if (!flag134) {
+            flag134 = true;
             WorldRenderEvents.BEFORE_TRANSLUCENT.register(CarRenderer::render);
         }
     }
@@ -132,7 +132,7 @@ public final class RealisticCars extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         CarController.tick(MinecraftClient.getInstance());
     }
 
@@ -145,16 +145,16 @@ public final class RealisticCars extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         CarController.clear();
         CarDashModule.sync(true);
     }
 
     @Subscribe
-    public void onKey(KeyEvent var1) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (CarController.controlsAvailable(minecraftclient)) {
-            int i = var1.getKey();
+    public void onKey(KeyEvent keyEvent) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (CarController.controlsAvailable(client)) {
+            int i = keyEvent.getKey();
             if (i != -1) {
                 if (i != this.boardOrLeaveKey.getValue() || i == this.summonKey.getValue() && !CarController.mounted() && !CarController.canEnter()) {
                     if (i == this.summonKey.getValue()) {
@@ -183,8 +183,8 @@ public final class RealisticCars extends Module {
         return this.renderQuality.getValue().equals("Performance");
     }
 
-    public int paintArgb(NamesHelper.Spec var1) {
-        return this.customPaint.getValue() ? this.paint.getValue() | 0xFF000000 : var1.paints().getFirst().color();
+    public int paintArgb(NamesHelper.Spec spec) {
+        return this.customPaint.getValue() ? this.paint.getValue() | 0xFF000000 : spec.paints().getFirst().color();
     }
 
     public int boardKey() {

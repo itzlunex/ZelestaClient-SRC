@@ -37,17 +37,17 @@ public class FontAtlas {
     private boolean flag = false;
     private final AtomicBoolean atomicBoolean = new AtomicBoolean(false);
     private NativeImageBackedTexture textureObject;
-    private GpuTextureView gpuTextureView;
+    private GpuTextureView glTextureView;
     public final Map<String, Float> widthCache = new LinkedHashMap<String, Float>(512, 0.75F, true) {
         @Override
-        public boolean removeEldestEntry(Entry<String, Float> var1) {
+        public boolean removeEldestEntry(Entry<String, Float> entry) {
             return this.size() > 2048;
         }
     };
 
-    public FontAtlas(Identifier var1, Identifier var2) {
-        this.identifier = var1;
-        this.textureId = var2;
+    public FontAtlas(Identifier id, Identifier textureId) {
+        this.identifier = id;
+        this.textureId = textureId;
         this.map = new HashMap<>();
     }
 
@@ -57,7 +57,7 @@ public class FontAtlas {
             this.textureObject = null;
         }
 
-        this.gpuTextureView = null;
+        this.glTextureView = null;
         this.map.clear();
         this.widthCache.clear();
         this.atomicBoolean.set(false);
@@ -67,7 +67,7 @@ public class FontAtlas {
         if (!this.atomicBoolean.get()) {
             synchronized (this) {
                 if (!this.atomicBoolean.get()) {
-                    this.priv_rsu();
+                    this.load();
                 }
             }
         }
@@ -85,14 +85,14 @@ public class FontAtlas {
         return this.map.containsKey(var1) || getFallbackCodePoint(var1) != var1 && this.map.containsKey(getFallbackCodePoint(var1));
     }
 
-    private void priv_rsu() {
+    private void load() {
         try {
-            this.priv_zsu();
-            this.priv_ssu();
+            this.loadMetadata();
+            this.loadTexture();
             this.atomicBoolean.set(true);
             LOGGER.info("Loaded font: {} with {} glyphs", this.identifier, this.map.size());
-        } catch (Exception var2) {
-            LOGGER.error("Failed to load font: {}", this.identifier, var2);
+        } catch (Exception exception) {
+            LOGGER.error("Failed to load font: {}", this.identifier, exception);
             this.atomicBoolean.set(true);
         }
     }
@@ -102,8 +102,8 @@ public class FontAtlas {
         if (glyph != null) {
             return glyph;
         } else {
-            int i = getFallbackCodePoint(var1);
-            return i != var1 ? this.map.get(i) : null;
+            int fallbackCodePoint = getFallbackCodePoint(var1);
+            return fallbackCodePoint != var1 ? this.map.get(fallbackCodePoint) : null;
         }
     }
 
@@ -111,144 +111,144 @@ public class FontAtlas {
         if (!this.atomicBoolean.get()) {
             synchronized (this) {
                 if (!this.atomicBoolean.get()) {
-                    this.priv_rsu();
+                    this.load();
                 }
             }
         }
     }
 
-    private void priv_esu(JsonObject var1, float var2) {
-        int i = -1;
-        if (var1.has("unicode")) {
-            i = var1.get("unicode").getAsInt();
-        } else if (var1.has("char")) {
-            String s = var1.get("char").getAsString();
+    private void readGlyph(JsonObject glyph, float var2) {
+        int id = -1;
+        if (glyph.has("unicode")) {
+            id = glyph.get("unicode").getAsInt();
+        } else if (glyph.has("char")) {
+            String s = glyph.get("char").getAsString();
             if (!s.isEmpty()) {
-                i = s.codePointAt(0);
+                id = s.codePointAt(0);
             }
-        } else if (var1.has("id")) {
-            i = var1.get("id").getAsInt();
+        } else if (glyph.has("id")) {
+            id = glyph.get("id").getAsInt();
         }
 
-        if (i >= 0) {
-            float f11 = this.priv_isu(var1, "advance", 0.0F) * this.fontSize;
-            if (f11 == 0.0F) {
-                f11 = this.priv_isu(var1, "xadvance", 0.0F);
+        if (id >= 0) {
+            float xAdvance = this.floatOr(glyph, "advance", 0.0F) * this.fontSize;
+            if (xAdvance == 0.0F) {
+                xAdvance = this.floatOr(glyph, "xadvance", 0.0F);
             }
 
-            float f = 0.0F;
-            float f1 = 0.0F;
-            float f2 = 0.0F;
-            float f3 = 0.0F;
-            float f4 = 0.0F;
-            float f5 = 0.0F;
-            if (var1.has("atlasBounds")) {
-                JsonObject jsonobject = var1.getAsJsonObject("atlasBounds");
-                float f6 = this.priv_isu(jsonobject, "left", 0.0F);
-                float f7 = this.priv_isu(jsonobject, "bottom", 0.0F);
-                float f8 = this.priv_isu(jsonobject, "right", 0.0F);
-                float f9 = this.priv_isu(jsonobject, "top", 0.0F);
-                f = f6;
-                f2 = f8 - f6;
-                f3 = f9 - f7;
+            float x = 0.0F;
+            float y = 0.0F;
+            float width = 0.0F;
+            float height = 0.0F;
+            float xOffset = 0.0F;
+            float yOffset = 0.0F;
+            if (glyph.has("atlasBounds")) {
+                JsonObject atlasBounds = glyph.getAsJsonObject("atlasBounds");
+                float x2 = this.floatOr(atlasBounds, "left", 0.0F);
+                float y2 = this.floatOr(atlasBounds, "bottom", 0.0F);
+                float f8 = this.floatOr(atlasBounds, "right", 0.0F);
+                float f9 = this.floatOr(atlasBounds, "top", 0.0F);
+                x = x2;
+                width = f8 - x2;
+                height = f9 - y2;
                 if (this.flag) {
-                    f1 = this.atlasHeight - f9;
+                    y = this.atlasHeight - f9;
                 } else {
-                    f1 = f7;
+                    y = y2;
                 }
-            } else if (var1.has("x") && var1.has("y") && var1.has("width") && var1.has("height")) {
-                f = this.priv_isu(var1, "x", 0.0F);
-                f1 = this.priv_isu(var1, "y", 0.0F);
-                f2 = this.priv_isu(var1, "width", 0.0F);
-                f3 = this.priv_isu(var1, "height", 0.0F);
+            } else if (glyph.has("x") && glyph.has("y") && glyph.has("width") && glyph.has("height")) {
+                x = this.floatOr(glyph, "x", 0.0F);
+                y = this.floatOr(glyph, "y", 0.0F);
+                width = this.floatOr(glyph, "width", 0.0F);
+                height = this.floatOr(glyph, "height", 0.0F);
             }
 
-            if (var1.has("planeBounds")) {
-                JsonObject jsonobject1 = var1.getAsJsonObject("planeBounds");
-                float f12 = this.priv_isu(jsonobject1, "left", 0.0F);
-                float f13 = this.priv_isu(jsonobject1, "bottom", 0.0F);
-                float f14 = this.priv_isu(jsonobject1, "right", 0.0F);
-                float f15 = this.priv_isu(jsonobject1, "top", 0.0F);
-                f4 = f12 * this.fontSize;
+            if (glyph.has("planeBounds")) {
+                JsonObject planeBounds = glyph.getAsJsonObject("planeBounds");
+                float f12 = this.floatOr(planeBounds, "left", 0.0F);
+                float f13 = this.floatOr(planeBounds, "bottom", 0.0F);
+                float f14 = this.floatOr(planeBounds, "right", 0.0F);
+                float f15 = this.floatOr(planeBounds, "top", 0.0F);
+                xOffset = f12 * this.fontSize;
                 float f10 = 0.95F;
-                f5 = (f10 - f15) * this.fontSize;
-            } else if (var1.has("xoffset") && var1.has("yoffset")) {
-                f4 = this.priv_isu(var1, "xoffset", 0.0F);
-                f5 = this.priv_isu(var1, "yoffset", 0.0F);
+                yOffset = (f10 - f15) * this.fontSize;
+            } else if (glyph.has("xoffset") && glyph.has("yoffset")) {
+                xOffset = this.floatOr(glyph, "xoffset", 0.0F);
+                yOffset = this.floatOr(glyph, "yoffset", 0.0F);
             }
 
-            this.map.put(i, new Glyph(i, f, f1, f2, f3, f4, f5, f11, this.atlasWidth, this.atlasHeight));
+            this.map.put(id, new Glyph(id, x, y, width, height, xOffset, yOffset, xAdvance, this.atlasWidth, this.atlasHeight));
         }
     }
 
-    private void priv_ssu() {
-        InputStream inputstream = null;
+    private void loadTexture() {
+        InputStream resourceAsStream = null;
 
         try {
-            Optional optional = MinecraftClient.getInstance().getResourceManager().getResource(this.textureId);
-            if (optional.isPresent()) {
-                inputstream = ((Resource)optional.get()).getInputStream();
+            Optional resource = MinecraftClient.getInstance().getResourceManager().getResource(this.textureId);
+            if (resource.isPresent()) {
+                resourceAsStream = ((Resource)resource.get()).getInputStream();
             }
-        } catch (Exception var6) {
+        } catch (Exception exception) {
         }
 
-        if (inputstream == null) {
-            inputstream = FontAtlas.class.getResourceAsStream("/assets/" + this.textureId.getNamespace() + "/" + this.textureId.getPath());
+        if (resourceAsStream == null) {
+            resourceAsStream = FontAtlas.class.getResourceAsStream("/assets/" + this.textureId.getNamespace() + "/" + this.textureId.getPath());
         }
 
-        if (inputstream == null) {
+        if (resourceAsStream == null) {
             LOGGER.warn("Font PNG not found: {}", this.textureId);
         } else {
             try {
-                InputStream inputstream1 = inputstream;
+                InputStream resourceAsStream2 = resourceAsStream;
 
                 try {
-                    NativeImage nativeimage = NativeImage.read(inputstream1);
+                    NativeImage nativeImage = NativeImage.read(resourceAsStream2);
                     if (this.textureObject != null) {
                         this.textureObject.close();
                     }
 
-                    this.textureObject = new NativeImageBackedTexture(() -> "font " + this.textureId, nativeimage);
+                    this.textureObject = new NativeImageBackedTexture(() -> "font " + this.textureId, nativeImage);
                     this.textureObject.upload();
                     MinecraftClient.getInstance().getTextureManager().registerTexture(this.textureId, this.textureObject);
-                    this.gpuTextureView = this.textureObject.getGlTextureView();
+                    this.glTextureView = this.textureObject.getGlTextureView();
                     LOGGER.info("Loaded font texture: {}", this.textureId);
-                } catch (Throwable var7) {
-                    if (inputstream != null) {
+                } catch (Throwable throwable) {
+                    if (resourceAsStream != null) {
                         try {
-                            inputstream1.close();
-                        } catch (Throwable var5) {
-                            var7.addSuppressed(var5);
+                            resourceAsStream2.close();
+                        } catch (Throwable throwable2) {
+                            throwable.addSuppressed(throwable2);
                         }
                     }
 
-                    throw var7;
+                    throw throwable;
                 }
 
-                if (inputstream != null) {
-                    inputstream.close();
+                if (resourceAsStream != null) {
+                    resourceAsStream.close();
                 }
-            } catch (Exception var8) {
-                LOGGER.error("Failed to load font texture: {}", this.textureId, var8);
+            } catch (Exception exception) {
+                LOGGER.error("Failed to load font texture: {}", this.textureId, exception);
             }
         }
     }
 
-    private float priv_isu(JsonObject var1, String var2, float var3) {
-        return var1.has(var2) ? var1.get(var2).getAsFloat() : var3;
+    private float floatOr(JsonObject json, String text, float var3) {
+        return json.has(text) ? json.get(text).getAsFloat() : var3;
     }
 
-    private void priv_xsu(JsonObject var1) {
+    private void readAtlasInfo(JsonObject reader) {
         float f = 1.0F;
-        if (var1.has("atlas")) {
-            JsonObject jsonobject = var1.getAsJsonObject("atlas");
-            this.atlasWidth = this.priv_isu(jsonobject, "width", 512.0F);
-            this.atlasHeight = this.priv_isu(jsonobject, "height", 512.0F);
-            this.fontSize = this.priv_isu(jsonobject, "size", 32.0F);
-            this.distanceRange = this.priv_isu(jsonobject, "distanceRange", 4.0F);
-            if (jsonobject.has("yOrigin")) {
-                String s = jsonobject.get("yOrigin").getAsString();
-                this.flag = s.equalsIgnoreCase("bottom");
+        if (reader.has("atlas")) {
+            JsonObject atlas = reader.getAsJsonObject("atlas");
+            this.atlasWidth = this.floatOr(atlas, "width", 512.0F);
+            this.atlasHeight = this.floatOr(atlas, "height", 512.0F);
+            this.fontSize = this.floatOr(atlas, "size", 32.0F);
+            this.distanceRange = this.floatOr(atlas, "distanceRange", 4.0F);
+            if (atlas.has("yOrigin")) {
+                String yOrigin = atlas.get("yOrigin").getAsString();
+                this.flag = yOrigin.equalsIgnoreCase("bottom");
             }
 
             LOGGER.info(
@@ -257,17 +257,17 @@ public class FontAtlas {
             );
         }
 
-        if (var1.has("metrics")) {
-            JsonObject jsonobject2 = var1.getAsJsonObject("metrics");
-            f = this.priv_isu(jsonobject2, "emSize", 1.0F);
-            float f1 = this.priv_isu(jsonobject2, "lineHeight", 1.2F);
+        if (reader.has("metrics")) {
+            JsonObject metrics = reader.getAsJsonObject("metrics");
+            f = this.floatOr(metrics, "emSize", 1.0F);
+            float f1 = this.floatOr(metrics, "lineHeight", 1.2F);
             this.lineHeight = f1 * this.fontSize;
         }
 
-        if (var1.has("glyphs")) {
-            for (JsonElement jsonelement : var1.getAsJsonArray("glyphs")) {
-                JsonObject jsonobject1 = jsonelement.getAsJsonObject();
-                this.priv_esu(jsonobject1, f);
+        if (reader.has("glyphs")) {
+            for (JsonElement glyph : reader.getAsJsonArray("glyphs")) {
+                JsonObject glyph2 = glyph.getAsJsonObject();
+                this.readGlyph(glyph2, f);
             }
         }
     }
@@ -311,14 +311,14 @@ public class FontAtlas {
     }
 
     public GpuTextureView getTextureView() {
-        if (this.gpuTextureView == null || this.gpuTextureView.isClosed()) {
+        if (this.glTextureView == null || this.glTextureView.isClosed()) {
             this.ensureLoaded();
             if (this.textureObject != null && !this.textureObject.getGlTextureView().isClosed()) {
-                this.gpuTextureView = this.textureObject.getGlTextureView();
+                this.glTextureView = this.textureObject.getGlTextureView();
             }
         }
 
-        return this.gpuTextureView;
+        return this.glTextureView;
     }
 
     public float getAtlasHeight() {
@@ -333,43 +333,43 @@ public class FontAtlas {
         return this.distanceRange;
     }
 
-    private void priv_zsu() throws Exception {
-        InputStream inputstream = null;
+    private void loadMetadata() throws Exception {
+        InputStream resourceAsStream = null;
 
         try {
-            Optional optional = MinecraftClient.getInstance().getResourceManager().getResource(this.identifier);
-            if (optional.isPresent()) {
-                inputstream = ((Resource)optional.get()).getInputStream();
+            Optional resource = MinecraftClient.getInstance().getResourceManager().getResource(this.identifier);
+            if (resource.isPresent()) {
+                resourceAsStream = ((Resource)resource.get()).getInputStream();
             }
-        } catch (Exception var9) {
+        } catch (Exception exception) {
         }
 
-        if (inputstream == null) {
-            inputstream = FontAtlas.class.getResourceAsStream("/assets/" + this.identifier.getNamespace() + "/" + this.identifier.getPath());
+        if (resourceAsStream == null) {
+            resourceAsStream = FontAtlas.class.getResourceAsStream("/assets/" + this.identifier.getNamespace() + "/" + this.identifier.getPath());
         }
 
-        if (inputstream == null) {
+        if (resourceAsStream == null) {
             LOGGER.warn("Font JSON not found: {}", this.identifier);
         } else {
-            InputStream inputstream1 = inputstream;
+            InputStream resourceAsStream2 = resourceAsStream;
 
-            try (InputStreamReader inputstreamreader = new InputStreamReader(inputstream, StandardCharsets.UTF_8)) {
-                JsonObject jsonobject = JsonParser.parseReader(inputstreamreader).getAsJsonObject();
-                this.priv_xsu(jsonobject);
-            } catch (Throwable var10) {
-                if (inputstream != null) {
+            try (InputStreamReader inputStreamReader = new InputStreamReader(resourceAsStream, StandardCharsets.UTF_8)) {
+                JsonObject reader = JsonParser.parseReader(inputStreamReader).getAsJsonObject();
+                this.readAtlasInfo(reader);
+            } catch (Throwable throwable) {
+                if (resourceAsStream != null) {
                     try {
-                        inputstream1.close();
-                    } catch (Throwable var6) {
-                        var10.addSuppressed(var6);
+                        resourceAsStream2.close();
+                    } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                     }
                 }
 
-                throw var10;
+                throw throwable;
             }
 
-            if (inputstream != null) {
-                inputstream.close();
+            if (resourceAsStream != null) {
+                resourceAsStream.close();
             }
         }
     }

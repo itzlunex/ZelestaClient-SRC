@@ -35,24 +35,24 @@ import zelesta.topka.other.utils.render.shader.WetWorldRenderer;
 )
 @Environment(EnvType.CLIENT)
 public class WetWorld extends Module {
-    private static final int INT_VALUE = 10277862;
-    private static final float FLOAT_VALUE = 0.18F;
-    private static final float FLOAT_VALUE_2 = 6.0F;
-    private static final float FLOAT_VALUE_3 = 0.6F;
-    private static final int INT_VALUE_2 = 3;
-    private static final int INT_VALUE_3 = 0;
-    private static final double DOUBLE_VALUE = 0.85;
-    private static final double DOUBLE_VALUE_2 = 1.15;
-    private static final double DOUBLE_VALUE_3 = 0.17;
-    private static final double DOUBLE_VALUE_4 = 0.22;
-    private static final double DOUBLE_VALUE_5 = 0.5;
+    private static final int INT_VALUE_194 = 10277862;
+    private static final float FLOAT_VALUE_153 = 0.18F;
+    private static final float FLOAT_VALUE_154 = 6.0F;
+    private static final float FLOAT_VALUE_155 = 0.6F;
+    private static final int INT_VALUE_195 = 3;
+    private static final int INT_VALUE_196 = 0;
+    private static final double DOUBLE_VALUE_135 = 0.85;
+    private static final double DOUBLE_VALUE_136 = 1.15;
+    private static final double DOUBLE_VALUE_137 = 0.17;
+    private static final double DOUBLE_VALUE_138 = 0.22;
+    private static final double DOUBLE_VALUE_139 = 0.5;
     private static WetWorld instance;
-    private static final double DOUBLE_VALUE_6 = 1024.0;
-    private static final double DOUBLE_VALUE_7 = 120.0;
+    private static final double DOUBLE_VALUE_140 = 1024.0;
+    private static final double DOUBLE_VALUE_141 = 120.0;
     private final WetWorldRenderer.Inner_mw innerMw = new WetWorldRenderer.Inner_mw();
-    private double doubleValue;
-    private long longValue;
-    private float floatValue = -1.0F;
+    private double doubleValue35;
+    private long lastTime61;
+    private float floatValue53 = -1.0F;
     public final ModeSetting quality = new ModeSetting(this, "Quality", "High", "Low", "Medium", "Ultra");
     public final NumberSetting wetness = new NumberSetting(this, "Wetness", 1.0F, 0.2F, 3.0F, 0.05F);
     public final NumberSetting reflectionStrength = new NumberSetting(this, "Reflection Strength", 0.75F, 0.1F, 1.5F, 0.05F);
@@ -72,17 +72,17 @@ public class WetWorld extends Module {
         .setVisible(() -> this.jumpAnimation.getValue());
     public final NumberSetting droplets = new NumberSetting(this, "Droplets", 14.0F, 0.0F, 24.0F, 1.0F)
         .setVisible(() -> this.jumpAnimation.getValue() || this.walkStyle.is("Puddle"));
-    public final NumberSetting waveRefraction = new NumberSetting(this, "Wave refraction", 1.0F, 0.0F, 3.0F, 0.05F).setVisible(this::priv_qkl);
-    public final ModeSetting waveTint = new ModeSetting(this, "Wave tint", "Normal", "Custom").setVisible(this::priv_qkl);
+    public final NumberSetting waveRefraction = new NumberSetting(this, "Wave refraction", 1.0F, 0.0F, 3.0F, 0.05F).setVisible(this::hasRipples);
+    public final ModeSetting waveTint = new ModeSetting(this, "Wave tint", "Normal", "Custom").setVisible(this::hasRipples);
     public final ColorSetting waveColor = new ColorSetting(this, "Wave color", -11552513).setVisible(() -> this.waveTint.is("Custom"));
     public final NumberSetting waveTintAmount = new NumberSetting(this, "Wave tint amount", 0.35F, 0.05F, 1.0F, 0.05F)
         .setVisible(() -> this.waveTint.is("Custom"));
-    private final List<WetWorld.Data_hd> list = new ArrayList<>();
-    private Vec3d vec3d;
-    private double doubleValue2;
-    private boolean flag;
-    private boolean flag2 = true;
-    private double doubleValue3;
+    private final List<WetWorld.Data_hd> list49 = new ArrayList<>();
+    private Vec3d entityPos6;
+    private double doubleValue36;
+    private boolean flag142;
+    private boolean flag143 = true;
+    private double doubleValue37;
 
     public WetWorld() {
         instance = this;
@@ -104,38 +104,38 @@ public class WetWorld extends Module {
         }
     }
 
-    public void renderWetWorld(Matrix4f var1, Vector4f var2, float var3) {
+    public void renderWetWorld(Matrix4f matrix, Vector4f vector4f, float tickProgress) {
         if (this.isEnabled() && mc.world != null && mc.player != null) {
-            float f = MathHelper.clamp(mc.world.getRainGradient(var3), 0.0F, 1.0F);
-            if (!this.rainOnly.getValue() || !(f <= 0.01F)) {
+            float rainGradient = MathHelper.clamp(mc.world.getRainGradient(tickProgress), 0.0F, 1.0F);
+            if (!this.rainOnly.getValue() || !(rainGradient <= 0.01F)) {
                 Camera camera = mc.gameRenderer.getCamera();
                 if (camera.getSubmersionType() == CameraSubmersionType.NONE) {
-                    float f1 = this.rainOnly.getValue() ? f : 1.0F;
-                    float f2 = this.priv_ekl();
-                    this.innerMw.projection.set(var1);
-                    this.innerMw.inverseProjection.set(var1).invert();
+                    float rainGradient2 = this.rainOnly.getValue() ? rainGradient : 1.0F;
+                    float frameDelta = this.frameDelta();
+                    this.innerMw.projection.set(matrix);
+                    this.innerMw.inverseProjection.set(matrix).invert();
                     this.innerMw.viewRotation.rotation(camera.getRotation());
-                    Vec3d vec3dx = camera.getCameraPos();
+                    Vec3d cameraPos = camera.getCameraPos();
                     this.innerMw
                         .camera
                         .set(
-                            (float)MathHelper.floorMod(vec3dx.x, 1024.0),
-                            (float)vec3dx.y,
-                            (float)MathHelper.floorMod(vec3dx.z, 1024.0),
-                            this.priv_ikl(camera, f2)
+                            (float)MathHelper.floorMod(cameraPos.x, 1024.0),
+                            (float)cameraPos.y,
+                            (float)MathHelper.floorMod(cameraPos.z, 1024.0),
+                            this.exposure(camera, frameDelta)
                         );
                     this.innerMw
                         .surface
                         .set(
-                            this.reflectionStrength.getValue() * this.wetness.getValue() * 1.15F * f1,
-                            MathHelper.clamp(this.darkening.getValue() * (0.4F + 0.6F * this.wetness.getValue()), 0.0F, 0.8F) * f1,
+                            this.reflectionStrength.getValue() * this.wetness.getValue() * 1.15F * rainGradient2,
+                            MathHelper.clamp(this.darkening.getValue() * (0.4F + 0.6F * this.wetness.getValue()), 0.0F, 0.8F) * rainGradient2,
                             this.puddles.getValue(),
                             0.0F
                         );
-                    this.innerMw.quality = WetWorldRenderer.Quality.values()[this.getQualityIndex()];
+                    this.innerMw.high = WetWorldRenderer.Quality.values()[this.getQualityIndex()];
                     this.innerMw.ripples = this.ripples.getValue();
-                    this.priv_ukl(f);
-                    this.priv_vkl(camera, var2, f, var3);
+                    this.applyFog(rainGradient);
+                    this.applyFogColor(camera, vector4f, rainGradient, tickProgress);
                     WetWorldRenderer.render(this.innerMw);
                 }
             }
@@ -143,68 +143,68 @@ public class WetWorld extends Module {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.player != null && mc.world != null) {
             boolean flagx = mc.player.isOnGround() && !mc.player.isTouchingWater() && !mc.player.isInLava();
-            Vec3d vec3dx = mc.player.getEntityPos();
-            if (this.priv_rkl(1.0F)) {
-                if (this.walkAnimation.getValue() && flagx && this.flag2 && this.vec3d != null) {
-                    this.priv_skl(vec3dx);
+            Vec3d entityPos = mc.player.getEntityPos();
+            if (this.isActive(1.0F)) {
+                if (this.walkAnimation.getValue() && flagx && this.flag143 && this.entityPos6 != null) {
+                    this.updateFootsteps(entityPos);
                 }
 
-                if (this.jumpAnimation.getValue() && flagx && !this.flag2) {
-                    float f = (float)MathHelper.clamp(-this.doubleValue3 / 0.5, 0.35, 1.8);
-                    this.priv_xkl(
-                        vec3dx,
-                        this.splashSize.getValue() * (0.75F + 0.25F * f),
-                        this.splashHeight.getValue() * f,
+                if (this.jumpAnimation.getValue() && flagx && !this.flag143) {
+                    float clamped = (float)MathHelper.clamp(-this.doubleValue37 / 0.5, 0.35, 1.8);
+                    this.addRipple(
+                        entityPos,
+                        this.splashSize.getValue() * (0.75F + 0.25F * clamped),
+                        this.splashHeight.getValue() * clamped,
                         3 + this.jumpStyle.getIndex(),
                         1.7F + 0.15F * this.splashSize.getValue()
                     );
                 }
             }
 
-            this.doubleValue3 = mc.player.getVelocity().y;
-            this.flag2 = flagx;
-            this.vec3d = vec3dx;
+            this.doubleValue37 = mc.player.getVelocity().y;
+            this.flag143 = flagx;
+            this.entityPos6 = entityPos;
         }
     }
 
     @Subscribe
-    public void onJump(JumpEvent var1) {
-        if (mc.player != null && mc.world != null && this.jumpAnimation.getValue() && this.priv_rkl(1.0F)) {
-            this.priv_xkl(mc.player.getEntityPos(), this.splashSize.getValue() * 0.45F, this.splashHeight.getValue() * 0.3F, 0, 1.3F);
+    public void onJump(JumpEvent jumpEvent) {
+        if (mc.player != null && mc.world != null && this.jumpAnimation.getValue() && this.isActive(1.0F)) {
+            this.addRipple(mc.player.getEntityPos(), this.splashSize.getValue() * 0.45F, this.splashHeight.getValue() * 0.3F, 0, 1.3F);
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.floatValue = -1.0F;
-        this.priv_zkl();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.floatValue53 = -1.0F;
+        this.resetState();
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
+    public void onRender3D(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null) {
-            long i = System.currentTimeMillis();
-            this.list.removeIf(var2x -> i - var2x.startMs() > var2x.lifeMs());
-            if (!this.list.isEmpty() && this.priv_rkl(var1.getTickDelta())) {
-                Vec3d vec3dx = mc.gameRenderer.getCamera().getCameraPos();
-                ArrayList arraylist = new ArrayList(this.list.size());
+            long now = System.currentTimeMillis();
+            this.list49.removeIf(data -> now - data.startMs() > data.lifeMs());
+            if (!this.list49.isEmpty() && this.isActive(renderEvent.getTickDelta())) {
+                Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+                ArrayList list = new ArrayList(this.list49.size());
 
-                for (WetWorld.Data_hd wetworld$data_hd : this.list) {
-                    float f = (float)(i - wetworld$data_hd.startMs()) / 1000.0F;
-                    float f1 = (float)(i - wetworld$data_hd.startMs()) / (float)wetworld$data_hd.lifeMs();
-                    float f2 = (float)Math.pow((double)(1.0F - f1), 1.3) * Math.min(1.0F, f * 20.0F);
-                    arraylist.add(
+                for (WetWorld.Data_hd data : this.list49) {
+                    float ageSeconds = (float)(now - data.startMs()) / 1000.0F;
+                    float f1 = (float)(now - data.startMs()) / (float)data.lifeMs();
+                    float fade = (float)Math.pow((double)(1.0F - f1), 1.3) * Math.min(1.0F, ageSeconds * 20.0F);
+                    list.add(
                         JumpWavesRenderer.splash(
-                            wetworld$data_hd.pos(), vec3dx, wetworld$data_hd.radius(), f, wetworld$data_hd.amplitude(), wetworld$data_hd.animation(), f2
+                            data.pos(), cameraPos, data.radius(), ageSeconds, data.amplitude(), data.animation(), fade
                         )
                     );
                 }
 
                 boolean flagx = this.waveTint.is("Custom");
-                JumpWavesRenderer.Data_mu jumpwavesrenderer$data_mu = new JumpWavesRenderer.Data_mu(
+                JumpWavesRenderer.Data_mu data = new JumpWavesRenderer.Data_mu(
                     this.waveRefraction.getValue(),
                     6.0F,
                     flagx ? this.waveColor.getValue() : 10277862,
@@ -213,7 +213,7 @@ public class WetWorld extends Module {
                     this.droplets.getValue().intValue()
                 );
                 JumpWavesRenderer.renderWater(
-                    arraylist, jumpwavesrenderer$data_mu, var1.getMatrixStack().peek().getPositionMatrix(), var1.getProjectionMatrix()
+                    list, data, renderEvent.getMatrixStack().peek().getPositionMatrix(), renderEvent.getProjectionMatrix()
                 );
             }
         }
@@ -222,103 +222,103 @@ public class WetWorld extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.priv_zkl();
-        this.floatValue = -1.0F;
+        this.resetState();
+        this.floatValue53 = -1.0F;
         WetWorldRenderer.releaseTextures();
     }
 
-    private float priv_ikl(Camera var1, float var2) {
-        float f = mc.world.getDimension().hasSkyLight() ? (float)mc.world.getLightLevel(LightType.SKY, var1.getBlockPos()) / 15.0F : 0.0F;
-        this.floatValue = this.floatValue < 0.0F ? f : this.floatValue + (f - this.floatValue) * (1.0F - (float)Math.exp((double)(-3.0F * var2)));
-        return this.floatValue;
+    private float exposure(Camera camera, float frameDelta) {
+        float f = mc.world.getDimension().hasSkyLight() ? (float)mc.world.getLightLevel(LightType.SKY, camera.getBlockPos()) / 15.0F : 0.0F;
+        this.floatValue53 = this.floatValue53 < 0.0F ? f : this.floatValue53 + (f - this.floatValue53) * (1.0F - (float)Math.exp((double)(-3.0F * frameDelta)));
+        return this.floatValue53;
     }
 
-    private float priv_ekl() {
-        long i = System.nanoTime();
-        float f = this.longValue == 0L ? 0.0F : Math.min((float)(i - this.longValue) / 1.0E9F, 0.5F);
-        this.longValue = i;
-        this.doubleValue = (this.doubleValue + (double)(f * this.rippleSpeed.getValue())) % 120.0;
+    private float frameDelta() {
+        long now = System.nanoTime();
+        float f = this.lastTime61 == 0L ? 0.0F : Math.min((float)(now - this.lastTime61) / 1.0E9F, 0.5F);
+        this.lastTime61 = now;
+        this.doubleValue35 = (this.doubleValue35 + (double)(f * this.rippleSpeed.getValue())) % 120.0;
         return f;
     }
 
-    private boolean priv_rkl(float var1) {
-        return !this.rainOnly.getValue() || mc.world.getRainGradient(var1) > 0.01F;
+    private boolean isActive(float tickDelta) {
+        return !this.rainOnly.getValue() || mc.world.getRainGradient(tickDelta) > 0.01F;
     }
 
-    private void priv_ukl(float var1) {
-        CustomFog customfog = CustomFog.get();
-        float f = (float)mc.options.getClampedViewDistance() * 16.0F;
-        float f1 = f * 0.75F;
-        if (customfog != null && customfog.paintsVanilla()) {
-            float f2 = customfog.distance.getValue();
-            f = Math.min(f, Math.max(4.0F, f2));
-            f1 = Math.min(customfog.fogStart(f, f2), f - 1.0F);
+    private void applyFog(float rainGradient) {
+        CustomFog customFog = CustomFog.get();
+        float environmentalEnd = (float)mc.options.getClampedViewDistance() * 16.0F;
+        float f1 = environmentalEnd * 0.75F;
+        if (customFog != null && customFog.paintsVanilla()) {
+            float distance = customFog.distance.getValue();
+            environmentalEnd = Math.min(environmentalEnd, Math.max(4.0F, distance));
+            f1 = Math.min(customFog.fogStart(environmentalEnd, distance), environmentalEnd - 1.0F);
         }
 
-        this.innerMw.fog.set(f1, f, var1, (float)this.doubleValue);
+        this.innerMw.fog.set(f1, environmentalEnd, rainGradient, (float)this.doubleValue35);
     }
 
-    private void priv_xkl(Vec3d var1, float var2, float var3, int var4, float var5) {
-        if (this.list.size() >= 16) {
-            this.list.remove(0);
+    private void addRipple(Vec3d pos, float radius, float amplitude, int animation, float var5) {
+        if (this.list49.size() >= 16) {
+            this.list49.remove(0);
         }
 
-        this.list.add(new WetWorld.Data_hd(var1, System.currentTimeMillis(), var2, var3, var4, (long)(var5 * 1000.0F)));
+        this.list49.add(new WetWorld.Data_hd(pos, System.currentTimeMillis(), radius, amplitude, animation, (long)(var5 * 1000.0F)));
     }
 
-    private void priv_zkl() {
-        this.list.clear();
-        this.vec3d = null;
-        this.doubleValue2 = 0.0;
-        this.flag2 = true;
-        this.doubleValue3 = 0.0;
+    private void resetState() {
+        this.list49.clear();
+        this.entityPos6 = null;
+        this.doubleValue36 = 0.0;
+        this.flag143 = true;
+        this.doubleValue37 = 0.0;
     }
 
-    private void priv_vkl(Camera var1, Vector4f var2, float var3, float var4) {
-        EnvironmentAttributeInterpolator environmentattributeinterpolator = var1.getEnvironmentAttributeInterpolator();
-        this.innerMw.horizon.set(var2.x, var2.y, var2.z, 0.0F);
+    private void applyFogColor(Camera camera, Vector4f vector4f, float rainGradient, float tickProgress) {
+        EnvironmentAttributeInterpolator environmentAttributeInterpolator = camera.getEnvironmentAttributeInterpolator();
+        this.innerMw.horizon.set(vector4f.x, vector4f.y, vector4f.z, 0.0F);
         if (ShaderSky.replacesVanilla()) {
             this.innerMw.zenith.set(this.innerMw.horizon).mul(0.85F);
         } else {
-            int i = (Integer)environmentattributeinterpolator.get(EnvironmentAttributes.SKY_COLOR_VISUAL, var4);
+            int i = (Integer)environmentAttributeInterpolator.get(EnvironmentAttributes.SKY_COLOR_VISUAL, tickProgress);
             this.innerMw.zenith.set((float)(i >> 16 & 0xFF) / 255.0F, (float)(i >> 8 & 0xFF) / 255.0F, (float)(i & 0xFF) / 255.0F, 0.0F);
-            CustomFog customfog = CustomFog.get();
-            if (customfog != null && customfog.paintsVanilla() && customfog.affectSky.getValue()) {
-                this.innerMw.zenith.lerp(this.innerMw.horizon, customfog.domeZenith());
+            CustomFog customFog = CustomFog.get();
+            if (customFog != null && customFog.paintsVanilla() && customFog.affectSky.getValue()) {
+                this.innerMw.zenith.lerp(this.innerMw.horizon, customFog.domeZenith());
             }
         }
 
-        float f3 = (Float)environmentattributeinterpolator.get(EnvironmentAttributes.SUN_ANGLE_VISUAL, var4) * (float) (Math.PI / 180.0);
-        float f4 = MathHelper.cos((double)f3);
-        float f = f4 < 0.0F ? -1.0F : 1.0F;
-        float f1 = MathHelper.clamp(Math.abs(f4) * 5.0F, 0.0F, 1.0F) * (1.0F - 0.85F * var3) * this.floatValue;
-        this.innerMw.sunDirection.set(-MathHelper.sin((double)f3) * f, f4 * f, 0.0F, f4 < 0.0F ? f1 * 0.45F : f1);
-        if (f4 < 0.0F) {
+        float f3 = (Float)environmentAttributeInterpolator.get(EnvironmentAttributes.SUN_ANGLE_VISUAL, tickProgress) * (float) (Math.PI / 180.0);
+        float cos = MathHelper.cos((double)f3);
+        float f = cos < 0.0F ? -1.0F : 1.0F;
+        float f1 = MathHelper.clamp(Math.abs(cos) * 5.0F, 0.0F, 1.0F) * (1.0F - 0.85F * rainGradient) * this.floatValue53;
+        this.innerMw.sunDirection.set(-MathHelper.sin((double)f3) * f, cos * f, 0.0F, cos < 0.0F ? f1 * 0.45F : f1);
+        if (cos < 0.0F) {
             this.innerMw.sunColor.set(0.62F, 0.74F, 1.0F, 0.0F);
         } else {
-            float f2 = 1.0F - MathHelper.clamp(f4 * 2.2F, 0.0F, 1.0F);
-            this.innerMw.sunColor.set(1.0F, MathHelper.lerp(f2, 0.96F, 0.66F), MathHelper.lerp(f2, 0.88F, 0.36F), 0.0F);
+            float inverseClamped = 1.0F - MathHelper.clamp(cos * 2.2F, 0.0F, 1.0F);
+            this.innerMw.sunColor.set(1.0F, MathHelper.lerp(inverseClamped, 0.96F, 0.66F), MathHelper.lerp(inverseClamped, 0.88F, 0.36F), 0.0F);
         }
     }
 
-    private boolean priv_qkl() {
+    private boolean hasRipples() {
         return this.walkAnimation.getValue() || this.jumpAnimation.getValue();
     }
 
-    private void priv_skl(Vec3d var1) {
-        double d0 = var1.x - this.vec3d.x;
-        double d1 = var1.z - this.vec3d.z;
-        double d2 = Math.sqrt(d0 * d0 + d1 * d1);
-        if (!(d2 < 0.01)) {
-            this.doubleValue2 += d2;
-            if (!(this.doubleValue2 < (mc.player.isSprinting() ? 1.15 : 0.85))) {
-                this.doubleValue2 = 0.0;
-                this.flag = !this.flag;
-                double d3 = this.flag ? 0.17 : -0.17;
-                Vec3d vec3dx = new Vec3d(var1.x - d1 / d2 * d3, var1.y, var1.z + d0 / d2 * d3);
-                float f = (float)MathHelper.clamp(d2 / 0.22, 0.45, 1.4) * (mc.player.isSneaking() ? 0.5F : 1.0F);
-                this.priv_xkl(
-                    vec3dx,
+    private void updateFootsteps(Vec3d entityPos) {
+        double deltaX = entityPos.x - this.entityPos6.x;
+        double deltaZ = entityPos.z - this.entityPos6.z;
+        double length = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
+        if (!(length < 0.01)) {
+            this.doubleValue36 += length;
+            if (!(this.doubleValue36 < (mc.player.isSprinting() ? 1.15 : 0.85))) {
+                this.doubleValue36 = 0.0;
+                this.flag142 = !this.flag142;
+                double d3 = this.flag142 ? 0.17 : -0.17;
+                Vec3d entityPos2 = new Vec3d(entityPos.x - deltaZ / length * d3, entityPos.y, entityPos.z + deltaX / length * d3);
+                float f = (float)MathHelper.clamp(length / 0.22, 0.45, 1.4) * (mc.player.isSneaking() ? 0.5F : 1.0F);
+                this.addRipple(
+                    entityPos2,
                     this.stepSize.getValue() * (0.7F + 0.3F * f),
                     this.stepHeight.getValue() * f,
                     this.walkStyle.getIndex(),

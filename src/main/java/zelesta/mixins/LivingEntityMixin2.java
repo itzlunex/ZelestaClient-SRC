@@ -24,20 +24,20 @@ public abstract class LivingEntityMixin2 {
         ),
         require = 0
     )
-    private boolean zelesta$noFluidPush(Entity var1, TagKey<Fluid> var2, double var3) {
-        if (var1 == MinecraftClient.getInstance().player) {
-            NoPush nopush = NoPush.get();
-            if (nopush != null && nopush.isEnabled()) {
-                if (var2 == FluidTags.WATER && nopush.water.getValue()) {
+    private boolean zelesta$noFluidPush(Entity entity, TagKey<Fluid> tagKey, double var3) {
+        if (entity == MinecraftClient.getInstance().player) {
+            NoPush noPush = NoPush.get();
+            if (noPush != null && noPush.isEnabled()) {
+                if (tagKey == FluidTags.WATER && noPush.water.getValue()) {
                     return false;
                 }
 
-                if (var2 == FluidTags.LAVA && nopush.lava.getValue()) {
+                if (tagKey == FluidTags.LAVA && noPush.lava.getValue()) {
                     return false;
                 }
             }
         }
 
-        return var1.updateMovementInFluid(var2, var3);
+        return entity.updateMovementInFluid(tagKey, var3);
     }
 }

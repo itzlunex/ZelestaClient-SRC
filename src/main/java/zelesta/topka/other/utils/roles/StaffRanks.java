@@ -85,20 +85,20 @@ public final class StaffRanks {
     private StaffRanks() {
     }
 
-    public static String label(String var0, String var1) {
-        String s = MAP.get(var0);
-        String s1 = s != null ? s : (var0.isEmpty() ? "Staff" : Character.toUpperCase(var0.charAt(0)) + var0.substring(1));
-        if (var1 != null && !s1.startsWith(var1)) {
-            return var1.endsWith("-") ? var1 + s1 : var1 + " " + s1;
+    public static String label(String text, String text2) {
+        String s = MAP.get(text);
+        String s1 = s != null ? s : (text.isEmpty() ? "Staff" : Character.toUpperCase(text.charAt(0)) + text.substring(1));
+        if (text2 != null && !s1.startsWith(text2)) {
+            return text2.endsWith("-") ? text2 + s1 : text2 + " " + s1;
         } else {
             return s1;
         }
     }
 
-    public static List<String> words(String var0) {
-        String s = Normalizer.normalize(var0, Form.NFKC).toLowerCase(Locale.ROOT);
-        ArrayList arraylist = new ArrayList();
-        StringBuilder stringbuilder = new StringBuilder();
+    public static List<String> words(String text) {
+        String s = Normalizer.normalize(text, Form.NFKC).toLowerCase(Locale.ROOT);
+        ArrayList list = new ArrayList();
+        StringBuilder builder = new StringBuilder();
         int i = 0;
 
         while (i < s.length()) {
@@ -109,182 +109,182 @@ public final class StaffRanks {
                 j = 32;
             }
 
-            int k = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ".indexOf(j);
-            char c0 = k >= 0 ? "abcdefghijklmnopqrstuvwyz".charAt(k) : (j < 128 ? (char)j : 0);
+            int index = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ".indexOf(j);
+            char c0 = index >= 0 ? "abcdefghijklmnopqrstuvwyz".charAt(index) : (j < 128 ? (char)j : 0);
             if (c0 >= 'a' && c0 <= 'z') {
-                stringbuilder.append(c0);
-            } else if (!stringbuilder.isEmpty()) {
-                arraylist.add(stringbuilder.toString());
-                stringbuilder.setLength(0);
+                builder.append(c0);
+            } else if (!builder.isEmpty()) {
+                list.add(builder.toString());
+                builder.setLength(0);
             }
         }
 
-        if (!stringbuilder.isEmpty()) {
-            arraylist.add(stringbuilder.toString());
+        if (!builder.isEmpty()) {
+            list.add(builder.toString());
         }
 
-        return arraylist;
+        return list;
     }
 
     public static boolean icon(int var0) {
         return var0 >= 57344 && var0 <= 63743 || var0 >= 983040 && var0 <= 1048573 || var0 >= 1048576 && var0 <= 1114109;
     }
 
-    public static String withoutName(String var0, String var1) {
-        StringBuilder stringbuilder = new StringBuilder(var0.length());
-        String s = var0.toLowerCase(Locale.ROOT);
-        String s1 = var1.toLowerCase(Locale.ROOT);
+    public static String withoutName(String text, String text2) {
+        StringBuilder builder = new StringBuilder(text.length());
+        String s = text.toLowerCase(Locale.ROOT);
+        String s1 = text2.toLowerCase(Locale.ROOT);
         int i = 0;
 
-        for (int j = s.indexOf(s1); j >= 0; j = s.indexOf(s1, i)) {
-            stringbuilder.append(var0, i, j).append(' ');
-            i = j + s1.length();
+        for (int index = s.indexOf(s1); index >= 0; index = s.indexOf(s1, i)) {
+            builder.append(text, i, index).append(' ');
+            i = index + s1.length();
         }
 
-        return stringbuilder.append(var0, i, var0.length()).toString();
+        return builder.append(text, i, text.length()).toString();
     }
 
-    public static StaffRanks.Staff classify(String var0, Text var1, Text var2, Text var3, String var4, StaffRanks.Data_im var5) {
-        if (var0 != null && !var0.isEmpty()) {
-            String s = var5.names().get(var0.toLowerCase(Locale.ROOT));
-            StaffRanks.Data_fe staffranks$data_fe = null;
-            if (var5.stars()) {
-                for (Text text : new Text[]{var1, var2, var3}) {
-                    StaffRanks.Data_fe staffranks$data_fe1 = priv_cta(text, var5);
-                    if (staffranks$data_fe1 != null && (staffranks$data_fe == null || staffranks$data_fe.icon() && !staffranks$data_fe1.icon())) {
-                        staffranks$data_fe = staffranks$data_fe1;
+    public static StaffRanks.Staff classify(String text, Text prefix, Text prefix2, Text prefix3, String name, StaffRanks.Data_im starRank) {
+        if (text != null && !text.isEmpty()) {
+            String s = starRank.names().get(text.toLowerCase(Locale.ROOT));
+            StaffRanks.Data_fe data = null;
+            if (starRank.stars()) {
+                for (Text text2 : new Text[]{prefix, prefix2, prefix3}) {
+                    StaffRanks.Data_fe data2 = extractRank(text2, starRank);
+                    if (data2 != null && (data == null || data.icon() && !data2.icon())) {
+                        data = data2;
                     }
                 }
             }
 
-            StaffRanks.Rank staffranks$rank1 = null;
-            if (var5.ranks()) {
-                String s8 = priv_hta(var1);
-                String s9 = priv_hta(var2);
-                String s10 = priv_hta(var3);
-                String s4 = var4 == null ? "" : var4;
-                String s5 = s8 + " " + s9 + " " + s10 + " " + s4;
-                staffranks$rank1 = rank(withoutName(s5, var0), var5.words());
+            StaffRanks.Rank rank = null;
+            if (starRank.ranks()) {
+                String s8 = textOrEmpty(prefix);
+                String s9 = textOrEmpty(prefix2);
+                String s10 = textOrEmpty(prefix3);
+                String name2 = name == null ? "" : name;
+                String s5 = s8 + " " + s9 + " " + s10 + " " + name2;
+                rank = rank(withoutName(s5, text), starRank.words());
             }
 
-            String s6 = var5.mode();
+            String s6 = starRank.mode();
 
             boolean flag = switch (s6) {
-                case "Star" -> staffranks$data_fe != null;
-                case "Rank" -> staffranks$rank1 != null;
+                case "Star" -> data != null;
+                case "Rank" -> rank != null;
                 case "Names only" -> false;
-                default -> staffranks$data_fe != null || staffranks$rank1 != null;
+                default -> data != null || rank != null;
             };
             if (s == null && !flag) {
                 return null;
             } else {
-                List list = var5.words();
-                String s7;
-                int i;
-                if (staffranks$rank1 != null) {
-                    s7 = label((String)list.get(staffranks$rank1.index()), staffranks$rank1.qualifier());
-                    i = list.size() - staffranks$rank1.index();
+                List list = starRank.words();
+                String rank2;
+                int priority;
+                if (rank != null) {
+                    rank2 = label((String)list.get(rank.index()), rank.qualifier());
+                    priority = list.size() - rank.index();
                 } else if (s != null && !s.isEmpty()) {
-                    StaffRanks.Rank staffranks$rank = rank(s, list);
-                    s7 = pretty(s, list);
-                    i = staffranks$rank != null ? list.size() - staffranks$rank.index() : 1;
+                    StaffRanks.Rank rank3 = rank(s, list);
+                    rank2 = pretty(s, list);
+                    priority = rank3 != null ? list.size() - rank3.index() : 1;
                 } else {
-                    s7 = "";
-                    i = staffranks$data_fe != null ? 1 : 0;
+                    rank2 = "";
+                    priority = data != null ? 1 : 0;
                 }
 
-                boolean flag1 = staffranks$data_fe != null && staffranks$data_fe.icon() && staffranks$rank1 == null && s == null;
-                return new StaffRanks.Staff(s7, staffranks$data_fe != null ? staffranks$data_fe.color() : 0, i, flag1);
+                boolean iconOnly = data != null && data.icon() && rank == null && s == null;
+                return new StaffRanks.Staff(rank2, data != null ? data.color() : 0, priority, iconOnly);
             }
         } else {
             return null;
         }
     }
 
-    public static StaffRanks.Rank rank(String var0, List<String> var1) {
-        List list = words(var0);
-        StaffRanks.Rank staffranks$rank = null;
+    public static StaffRanks.Rank rank(String text, List<String> list) {
+        List list2 = words(text);
+        StaffRanks.Rank rank = null;
 
-        for (int i = 0; i < list.size(); i++) {
-            staffranks$rank = priv_jta(staffranks$rank, (String)list.get(i), var1);
-            if (i + 1 < list.size()) {
-                staffranks$rank = priv_jta(staffranks$rank, (String)list.get(i) + (String)list.get(i + 1), var1);
+        for (int i = 0; i < list2.size(); i++) {
+            rank = matchRank(rank, (String)list2.get(i), list);
+            if (i + 1 < list2.size()) {
+                rank = matchRank(rank, (String)list2.get(i) + (String)list2.get(i + 1), list);
             }
         }
 
-        return staffranks$rank;
+        return rank;
     }
 
-    private static StaffRanks.Data_fe priv_cta(Text var0, StaffRanks.Data_im var1) {
-        if (var0 == null) {
+    private static StaffRanks.Data_fe extractRank(Text text, StaffRanks.Data_im starRank) {
+        if (text == null) {
             return null;
         } else {
-            StaffRanks.Data_fe[] astaffranks$data_fe = new StaffRanks.Data_fe[]{null};
-            StaffRanks.Data_fe staffranks$data_fe = (StaffRanks.Data_fe)var0.visit((var2x, var3x) -> {
-                TextColor textcolor = var2x.getColor();
-                int i = textcolor != null ? 0xFF000000 | textcolor.getRgb() : 0;
+            StaffRanks.Data_fe[] data_fes = new StaffRanks.Data_fe[]{null};
+            StaffRanks.Data_fe data = (StaffRanks.Data_fe)text.visit((style, text2) -> {
+                TextColor color = style.getColor();
+                int color2 = color != null ? 0xFF000000 | color.getRgb() : 0;
                 int j = 0;
 
-                while (j < var3x.length()) {
-                    int k = var3x.codePointAt(j);
+                while (j < text2.length()) {
+                    int k = text2.codePointAt(j);
                     j += Character.charCount(k);
-                    if (k == 167 && j < var3x.length()) {
-                        Formatting formatting = Formatting.byCode(var3x.charAt(j));
+                    if (k == 167 && j < text2.length()) {
+                        Formatting formatting = Formatting.byCode(text2.charAt(j));
                         if (formatting != null && formatting.getColorValue() != null) {
-                            i = 0xFF000000 | formatting.getColorValue();
+                            color2 = 0xFF000000 | formatting.getColorValue();
                         } else if (formatting == Formatting.RESET) {
-                            i = textcolor != null ? 0xFF000000 | textcolor.getRgb() : 0;
+                            color2 = color != null ? 0xFF000000 | color.getRgb() : 0;
                         }
 
                         j++;
                     } else {
-                        if (var1.symbols().indexOf(k) >= 0) {
-                            return Optional.of(new StaffRanks.Data_fe(i, false));
+                        if (starRank.symbols().indexOf(k) >= 0) {
+                            return Optional.of(new StaffRanks.Data_fe(color2, false));
                         }
 
-                        if (var1.serverIcons() && icon(k) && astaffranks$data_fe[0] == null) {
-                            astaffranks$data_fe[0] = new StaffRanks.Data_fe(i, true);
+                        if (starRank.serverIcons() && icon(k) && data_fes[0] == null) {
+                            data_fes[0] = new StaffRanks.Data_fe(color2, true);
                         }
                     }
                 }
 
                 return Optional.empty();
             }, Style.EMPTY).orElse(null);
-            return staffranks$data_fe != null ? staffranks$data_fe : astaffranks$data_fe[0];
+            return data != null ? data : data_fes[0];
         }
     }
 
-    private static String priv_hta(Text var0) {
-        return var0 == null ? "" : var0.getString();
+    private static String textOrEmpty(Text prefix) {
+        return prefix == null ? "" : prefix.getString();
     }
 
-    public static String pretty(String var0, List<String> var1) {
-        StaffRanks.Rank staffranks$rank = rank(var0, var1);
-        if (staffranks$rank != null && String.join("", words(var0)).length() <= var1.get(staffranks$rank.index()).length() + 9) {
-            return label(var1.get(staffranks$rank.index()), staffranks$rank.qualifier());
+    public static String pretty(String text, List<String> list) {
+        StaffRanks.Rank rank = rank(text, list);
+        if (rank != null && String.join("", words(text)).length() <= list.get(rank.index()).length() + 9) {
+            return label(list.get(rank.index()), rank.qualifier());
         } else {
-            StringBuilder stringbuilder = new StringBuilder();
+            StringBuilder builder = new StringBuilder();
 
-            for (String s : var0.trim().split("\\s+")) {
+            for (String s : text.trim().split("\\s+")) {
                 if (!s.isEmpty()) {
-                    stringbuilder.append(stringbuilder.isEmpty() ? "" : " ").append(Character.toUpperCase(s.charAt(0))).append(s.substring(1));
+                    builder.append(builder.isEmpty() ? "" : " ").append(Character.toUpperCase(s.charAt(0))).append(s.substring(1));
                 }
             }
 
-            return stringbuilder.toString();
+            return builder.toString();
         }
     }
 
-    public static boolean media(String var0, Text var1, Text var2, String var3) {
-        if (var0 != null && !var0.isEmpty()) {
-            String s = priv_hta(var1);
-            int i = s.toLowerCase(Locale.ROOT).indexOf(var0.toLowerCase(Locale.ROOT));
-            String s5 = i >= 0 ? s.substring(0, i) : s;
-            String s3 = priv_hta(var2);
+    public static boolean media(String text, Text prefix, Text prefix2, String name) {
+        if (text != null && !text.isEmpty()) {
+            String s = textOrEmpty(prefix);
+            int index = s.toLowerCase(Locale.ROOT).indexOf(text.toLowerCase(Locale.ROOT));
+            String s5 = index >= 0 ? s.substring(0, index) : s;
+            String s3 = textOrEmpty(prefix2);
             String s1 = s5 + " " + s3;
             if (s1.indexOf(128249) < 0) {
-                String s4 = var3 == null ? "" : var3;
-                if (rank(withoutName(s1 + " " + s4, var0), LIST) == null) {
+                String name2 = name == null ? "" : name;
+                if (rank(withoutName(s1 + " " + name2, text), LIST) == null) {
                     return false;
                 }
             }
@@ -295,65 +295,65 @@ public final class StaffRanks {
         }
     }
 
-    private static StaffRanks.Rank priv_jta(StaffRanks.Rank var0, String var1, List<String> var2) {
-        if (var1.length() > 3 && var1.endsWith("s")) {
-            var0 = priv_jta(var0, var1.substring(0, var1.length() - 1), var2);
+    private static StaffRanks.Rank matchRank(StaffRanks.Rank rank, String text, List<String> list) {
+        if (text.length() > 3 && text.endsWith("s")) {
+            rank = matchRank(rank, text.substring(0, text.length() - 1), list);
         }
 
-        int i = var0 == null ? var2.size() : var0.index();
+        int i = rank == null ? list.size() : rank.index();
 
-        for (int j = 0; j < i; j++) {
-            String s = var2.get(j);
-            if (!s.isEmpty() && var1.endsWith(s)) {
-                String s1 = var1.substring(0, var1.length() - s.length());
+        for (int index = 0; index < i; index++) {
+            String s = list.get(index);
+            if (!s.isEmpty() && text.endsWith(s)) {
+                String s1 = text.substring(0, text.length() - s.length());
                 if (s1.isEmpty()) {
-                    return new StaffRanks.Rank(j, null);
+                    return new StaffRanks.Rank(index, null);
                 }
 
-                String s2 = MAP_2.get(s1);
-                if (s2 != null) {
-                    return new StaffRanks.Rank(j, s2);
+                String qualifier = MAP_2.get(s1);
+                if (qualifier != null) {
+                    return new StaffRanks.Rank(index, qualifier);
                 }
 
                 if (s1.chars().allMatch(var1x -> var1x == s1.charAt(0)) && s1.length() <= 4) {
-                    return new StaffRanks.Rank(j, null);
+                    return new StaffRanks.Rank(index, null);
                 }
             }
         }
 
-        return var0;
+        return rank;
     }
 
-    public static void parseNames(String var0, Map<String, String> var1) {
-        for (String s : var0.split("[,;]+")) {
+    public static void parseNames(String text, Map<String, String> map) {
+        for (String s : text.split("[,;]+")) {
             String s1 = s.trim();
-            int i = s1.indexOf(58);
-            String s2 = i >= 0 ? s1.substring(0, i) : s1;
-            String s3 = i >= 0 ? s1.substring(i + 1).trim() : "";
+            int index = s1.indexOf(58);
+            String s2 = index >= 0 ? s1.substring(0, index) : s1;
+            String s3 = index >= 0 ? s1.substring(index + 1).trim() : "";
 
             for (String s4 : s2.trim().split("\\s+")) {
                 if (!s4.isEmpty()) {
-                    var1.put(s4.toLowerCase(Locale.ROOT), s3);
+                    map.put(s4.toLowerCase(Locale.ROOT), s3);
                 }
             }
         }
     }
 
-    public static List<String> parseWords(String var0) {
-        ArrayList arraylist = new ArrayList();
+    public static List<String> parseWords(String text) {
+        ArrayList list = new ArrayList();
 
-        for (String s : var0.split("[,;\\s]+")) {
+        for (String s : text.split("[,;\\s]+")) {
             String s1 = String.join("", words(s));
-            if (!s1.isEmpty() && !arraylist.contains(s1)) {
-                arraylist.add(s1);
+            if (!s1.isEmpty() && !list.contains(s1)) {
+                list.add(s1);
             }
         }
 
-        return arraylist;
+        return list;
     }
 
-    public static int rankColor(String var0) {
-        String s = String.join("", words(var0));
+    public static int rankColor(String text) {
+        String s = String.join("", words(text));
         if (s.contains("owner") || s.contains("manager")) {
             return -34148;
         } else if (s.contains("admin") || s.contains("dev")) {

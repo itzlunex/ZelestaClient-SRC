@@ -20,7 +20,7 @@ public abstract class KeyboardInputMixin2 extends Input {
         method = {"tick"},
         at = {@At("TAIL")}
     )
-    private void zelesta$cars_mountThrottle(CallbackInfo var1) {
+    private void zelesta$cars_mountThrottle(CallbackInfo ci) {
         if (CarController.driving()) {
             if (!CarController.controlsAvailable(MinecraftClient.getInstance())) {
                 this.movementVector = Vec2f.ZERO;
@@ -31,15 +31,15 @@ public abstract class KeyboardInputMixin2 extends Input {
                 float f = (float)((this.playerInput.forward() ? 1 : 0) - (this.playerInput.backward() ? 1 : 0));
                 float f1 = CarController.pedal(f);
                 this.movementVector = new Vec2f(0.0F, Float.isFinite(f1) ? Math.clamp(f1, -1.0F, 1.0F) : 0.0F);
-                PlayerInput playerinput = this.playerInput;
+                PlayerInput playerInput = this.playerInput;
                 this.playerInput = new PlayerInput(
-                    playerinput.forward(),
-                    playerinput.backward(),
+                    playerInput.forward(),
+                    playerInput.backward(),
                     false,
                     false,
-                    playerinput.jump() || CarController.wantsHop(),
-                    playerinput.sneak(),
-                    playerinput.sprint() || f > 0.0F
+                    playerInput.jump() || CarController.wantsHop(),
+                    playerInput.sneak(),
+                    playerInput.sprint() || f > 0.0F
                 );
             }
         }

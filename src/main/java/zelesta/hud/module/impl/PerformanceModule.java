@@ -22,17 +22,17 @@ import zelesta.topka.other.manager.EventCollector;
 
 @Environment(EnvType.CLIENT)
 public final class PerformanceModule extends HudModule {
-    private static final int INT_VALUE = 30;
+    private static final int INT_VALUE_15 = 30;
     private final HudBooleanSetting lite = this.add(new HudBooleanSetting("lite", false));
     private final HudBooleanSetting suggest = this.add(new HudBooleanSetting("suggest", true)).visibleWhen(() -> !this.lite.isOn());
     private final HudNumberSetting threshold = this.add(new HudNumberSetting("threshold", 40.0, 20.0, 90.0, 5.0, "zelesta.unit.fps"))
         .visibleWhen(() -> !this.lite.isOn() && this.suggest.isOn());
-    private final HudBooleanSetting textBatching = this.add(new HudBooleanSetting("text_batching", true)).onChange(this::priv_lt);
-    private final HudButtonSetting diagnostics = this.add(new HudButtonSetting("diagnostics", 57513, PerformanceModule::priv_mt));
+    private final HudBooleanSetting textBatching = this.add(new HudBooleanSetting("text_batching", true)).onChange(this::updateTextBatching);
+    private final HudButtonSetting diagnostics = this.add(new HudButtonSetting("diagnostics", 57513, PerformanceModule::logDiagnostics));
     private final int[] intValues = new int[30];
-    private int intValue;
-    private int intValue2;
-    private boolean flag;
+    private int intValue7;
+    private int intValue8;
+    private boolean flag8;
 
     public PerformanceModule() {
         super("performance", Category.INTERFACE, true);
@@ -44,8 +44,8 @@ public final class PerformanceModule extends HudModule {
     }
 
     public static boolean lite() {
-        PerformanceModule performancemodule = HudModules.performance();
-        return performancemodule != null && performancemodule.lite.isOn();
+        PerformanceModule performance = HudModules.performance();
+        return performance != null && performance.lite.isOn();
     }
 
     @Override
@@ -55,17 +55,17 @@ public final class PerformanceModule extends HudModule {
 
     @Override
     public void onTick() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
+        MinecraftClient client = MinecraftClient.getInstance();
         if (!this.lite.isOn()
             && this.suggest.isOn()
-            && !this.flag
-            && minecraftclient.world != null
-            && minecraftclient.currentScreen == null
+            && !this.flag8
+            && client.world != null
+            && client.currentScreen == null
             && ZelestaHud.uiTest() == null) {
-            if (++this.intValue2 % 20 == 0) {
-                this.intValues[this.intValue % 30] = minecraftclient.getCurrentFps();
-                this.intValue++;
-                if (this.intValue >= 30) {
+            if (++this.intValue8 % 20 == 0) {
+                this.intValues[this.intValue7 % 30] = client.getCurrentFps();
+                this.intValue7++;
+                if (this.intValue7 >= 30) {
                     int i = 0;
 
                     for (int j : this.intValues) {
@@ -74,7 +74,7 @@ public final class PerformanceModule extends HudModule {
 
                     int k = i / 30;
                     if (k < this.threshold.intValue()) {
-                        this.flag = true;
+                        this.flag8 = true;
                         ModuleToast.show(
                             ModuleToast.Kind.WARNING,
                             I18n.translate("zelesta.performance.suggest.title", new Object[]{k}),
@@ -84,65 +84,65 @@ public final class PerformanceModule extends HudModule {
                 }
             }
         } else {
-            this.intValue = 0;
+            this.intValue7 = 0;
         }
     }
 
-    private static void priv_mt() {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        String s = FabricLoader.getInstance().getModContainer("fabricloader").map(var0x -> var0x.getMetadata().getVersion().getFriendlyString()).orElse("?");
-        CharSequence[] acharsequence = new CharSequence[8];
-        String s12 = ZelestaHud.fullVersion();
+    private static void logDiagnostics() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        String s = FabricLoader.getInstance().getModContainer("fabricloader").map(modContainer -> modContainer.getMetadata().getVersion().getFriendlyString()).orElse("?");
+        CharSequence[] charSequences = new CharSequence[8];
+        String fullVersion = ZelestaHud.fullVersion();
         String s3 = SharedConstants.getGameVersion().name();
-        acharsequence[0] = "zelesta " + s12 + " · Minecraft " + s3 + " · Fabric Loader " + s;
-        s12 = System.getProperty("os.name");
-        String s13 = System.getProperty("os.version");
-        String s6 = System.getProperty("java.version");
-        acharsequence[1] = "OS: " + s12 + " " + s13 + " · Java " + s6;
-        String s8 = RenderSystem.getDevice().getVendor();
-        String s7 = RenderSystem.getDevice().getRenderer();
-        acharsequence[2] = "GPU: " + s7 + " · " + s8;
-        String s9 = RenderSystem.getDevice().getVersion();
-        acharsequence[3] = "OpenGL: " + s9;
+        charSequences[0] = "zelesta " + fullVersion + " · Minecraft " + s3 + " · Fabric Loader " + s;
+        fullVersion = System.getProperty("os.name");
+        String property = System.getProperty("os.version");
+        String property2 = System.getProperty("java.version");
+        charSequences[1] = "OS: " + fullVersion + " " + property + " · Java " + property2;
+        String vendor = RenderSystem.getDevice().getVendor();
+        String renderer = RenderSystem.getDevice().getRenderer();
+        charSequences[2] = "GPU: " + renderer + " · " + vendor;
+        String version = RenderSystem.getDevice().getVersion();
+        charSequences[3] = "OpenGL: " + version;
         String s10 = GLX._getCpuInfo();
-        acharsequence[4] = "CPU: " + s10;
-        acharsequence[5] = String.format(
+        charSequences[4] = "CPU: " + s10;
+        charSequences[5] = String.format(
             Locale.ROOT,
             "Window: %dx%d · GUI scale %.0f · %d FPS",
-            minecraftclient.getWindow().getWidth(),
-            minecraftclient.getWindow().getHeight(),
-            minecraftclient.getWindow().getScaleFactor(),
-            minecraftclient.getCurrentFps()
+            client.getWindow().getWidth(),
+            client.getWindow().getHeight(),
+            client.getWindow().getScaleFactor(),
+            client.getCurrentFps()
         );
-        boolean flag7 = ModCompat.sodium();
-        boolean flag9 = ModCompat.iris();
+        boolean sodium = ModCompat.sodium();
+        boolean iris = ModCompat.iris();
         String s14;
         if (ModCompat.iris()) {
-            boolean flagx = ModCompat.shaderPackActive();
-            s14 = " (shaderpack=" + flagx + ")";
+            boolean shaderPackActive = ModCompat.shaderPackActive();
+            s14 = " (shaderpack=" + shaderPackActive + ")";
         } else {
             s14 = "";
         }
 
-        boolean flag10 = ModCompat.immediatelyFast();
-        boolean flag4 = ModCompat.modMenu();
-        acharsequence[6] = "Mods: sodium=" + flag7 + " iris=" + flag9 + s14 + " immediatelyfast=" + flag10 + " modmenu=" + flag4;
-        boolean flag8 = lite();
-        boolean flag6 = EventCollector.isEnabled;
-        acharsequence[7] = "zelesta: lite=" + flag8 + " textBatching=" + flag6;
-        String s1 = String.join("\n", acharsequence);
-        minecraftclient.keyboard.setClipboard(s1);
+        boolean immediatelyFast = ModCompat.immediatelyFast();
+        boolean modMenu = ModCompat.modMenu();
+        charSequences[6] = "Mods: sodium=" + sodium + " iris=" + iris + s14 + " immediatelyfast=" + immediatelyFast + " modmenu=" + modMenu;
+        boolean lite = lite();
+        boolean isEnabled = EventCollector.isEnabled;
+        charSequences[7] = "zelesta: lite=" + lite + " textBatching=" + isEnabled;
+        String s1 = String.join("\n", charSequences);
+        client.keyboard.setClipboard(s1);
         ModuleToast.show(
             ModuleToast.Kind.SUCCESS, I18n.translate("zelesta.performance.diagnostics.copied", new Object[0]), RenderSystem.getDevice().getRenderer()
         );
     }
 
-    private void priv_lt() {
+    private void updateTextBatching() {
         EventCollector.isEnabled = this.textBatching.isOn() && !ModCompat.immediatelyFast();
     }
 
     @Override
     public void onConfigLoaded() {
-        this.priv_lt();
+        this.updateTextBatching();
     }
 }

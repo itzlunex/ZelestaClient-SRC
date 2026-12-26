@@ -13,16 +13,16 @@ import net.fabricmc.api.Environment;
 public class CopyOnWriteList<T> implements List<T> {
     private final T[] fields;
 
-    public CopyOnWriteList(T[] var1) {
-        this.fields = var1;
+    public CopyOnWriteList(T[] ts) {
+        this.fields = ts;
     }
 
-    public CopyOnWriteList(Collection<T> var1) {
-        this((T[])var1.toArray());
+    public CopyOnWriteList(Collection<T> collection) {
+        this((T[])collection.toArray());
     }
 
-    public static <T> CopyOnWriteList<T> copy(T[] var0) {
-        return new CopyOnWriteList<>((T[])Arrays.copyOf(var0, var0.length));
+    public static <T> CopyOnWriteList<T> copy(T[] ts) {
+        return new CopyOnWriteList<>((T[])Arrays.copyOf(ts, ts.length));
     }
 
     @Override
@@ -36,9 +36,9 @@ public class CopyOnWriteList<T> implements List<T> {
     }
 
     @Override
-    public boolean contains(Object var1) {
-        for (Object object : this.fields) {
-            if (var1 == object) {
+    public boolean contains(Object object) {
+        for (Object object2 : this.fields) {
+            if (object == object2) {
                 return true;
             }
         }
@@ -57,7 +57,7 @@ public class CopyOnWriteList<T> implements List<T> {
     }
 
     @Override
-    public <T1> T1[] toArray(T1[] var1) {
+    public <T1> T1[] toArray(T1[] t1s) {
         return (T1[])this.toArray();
     }
 
@@ -67,13 +67,13 @@ public class CopyOnWriteList<T> implements List<T> {
     }
 
     @Override
-    public boolean remove(Object var1) {
+    public boolean remove(Object object) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public boolean containsAll(Collection<?> var1) {
-        for (Object object : var1) {
+    public boolean containsAll(Collection<?> collection) {
+        for (Object object : collection) {
             if (!this.contains(object)) {
                 return false;
             }
@@ -83,22 +83,22 @@ public class CopyOnWriteList<T> implements List<T> {
     }
 
     @Override
-    public boolean addAll(Collection<? extends T> var1) {
+    public boolean addAll(Collection<? extends T> collection) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public boolean addAll(int var1, Collection<? extends T> var2) {
+    public boolean addAll(int var1, Collection<? extends T> collection) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public boolean removeAll(Collection<?> var1) {
+    public boolean removeAll(Collection<?> collection) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public boolean retainAll(Collection<?> var1) {
+    public boolean retainAll(Collection<?> collection) {
         throw new UnsupportedOperationException();
     }
 
@@ -128,9 +128,9 @@ public class CopyOnWriteList<T> implements List<T> {
     }
 
     @Override
-    public int indexOf(Object var1) {
+    public int indexOf(Object object) {
         for (int i = 0; i < this.fields.length; i++) {
-            if (var1 == this.fields[i]) {
+            if (object == this.fields[i]) {
                 return i;
             }
         }
@@ -139,9 +139,9 @@ public class CopyOnWriteList<T> implements List<T> {
     }
 
     @Override
-    public int lastIndexOf(Object var1) {
+    public int lastIndexOf(Object object) {
         for (int i = this.fields.length - 1; i >= 0; i--) {
-            if (var1 == this.fields[i]) {
+            if (object == this.fields[i]) {
                 return i;
             }
         }
@@ -155,8 +155,8 @@ public class CopyOnWriteList<T> implements List<T> {
     }
 
     @Override
-    public ListIterator<T> listIterator(int var1) {
-        return new CopyOnWriteList.Inner_tf<>(this.fields, var1);
+    public ListIterator<T> listIterator(int nextIndex) {
+        return new CopyOnWriteList.Inner_tf<>(this.fields, nextIndex);
     }
 
     @Override
@@ -166,17 +166,17 @@ public class CopyOnWriteList<T> implements List<T> {
 
     @Environment(EnvType.CLIENT)
     private static final class Inner_tf<T> implements ListIterator<T> {
-        private final T[] fields;
+        private final T[] fields2;
         private int nextIndex;
 
-        private Inner_tf(T[] var1, int var2) {
-            this.fields = var1;
-            this.nextIndex = var2;
+        private Inner_tf(T[] ts, int nextIndex) {
+            this.fields2 = ts;
+            this.nextIndex = nextIndex;
         }
 
         @Override
         public boolean hasNext() {
-            return this.nextIndex < this.fields.length;
+            return this.nextIndex < this.fields2.length;
         }
 
         @Override
@@ -189,7 +189,7 @@ public class CopyOnWriteList<T> implements List<T> {
             if (!this.hasNext()) {
                 throw new NoSuchElementException();
             } else {
-                return this.fields[this.nextIndex++];
+                return this.fields2[this.nextIndex++];
             }
         }
 
@@ -198,7 +198,7 @@ public class CopyOnWriteList<T> implements List<T> {
             if (!this.hasPrevious()) {
                 throw new NoSuchElementException();
             } else {
-                return this.fields[--this.nextIndex];
+                return this.fields2[--this.nextIndex];
             }
         }
 

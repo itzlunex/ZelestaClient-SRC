@@ -91,7 +91,7 @@ public final class Easings {
         return powIn((double)var0);
     }
 
-    private static double priv_jqy(double var0, double var2, double var4) {
+    private static double cubicBezier(double var0, double var2, double var4) {
         double d0 = 1.0 - var0;
         return 3.0 * d0 * d0 * var0 * var2 + 3.0 * d0 * var0 * var0 * var4 + var0 * var0 * var0;
     }
@@ -113,14 +113,14 @@ public final class Easings {
 
                 for (int i = 0; i < 16; i++) {
                     d2 = (d0 + d1) / 2.0;
-                    if (priv_jqy(d2, var0, var4) < var8) {
+                    if (cubicBezier(d2, var0, var4) < var8) {
                         d0 = d2;
                     } else {
                         d1 = d2;
                     }
                 }
 
-                return priv_jqy(d2, var2, var6);
+                return cubicBezier(d2, var2, var6);
             } else {
                 return Math.clamp(var8, 0.0, 1.0);
             }

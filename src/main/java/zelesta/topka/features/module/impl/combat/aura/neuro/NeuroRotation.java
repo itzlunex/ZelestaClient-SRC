@@ -26,133 +26,133 @@ public final class NeuroRotation implements IMinecraft {
     private final NeuroFeatures neuroFeatures = new NeuroFeatures();
     private final NeuroPlanner neuroPlanner = new NeuroPlanner(new Random());
     private final float[] floatValues = new float[2];
-    private Fqwa fqwa;
+    private Fqwa brain;
     private NeuroPolicy neuroPolicy;
-    private int intValue = Integer.MIN_VALUE;
-    private int intValue2 = Integer.MIN_VALUE;
-    private int intValue3 = Integer.MIN_VALUE;
+    private int minValue = Integer.MIN_VALUE;
+    private int minValue2 = Integer.MIN_VALUE;
+    private int minValue3 = Integer.MIN_VALUE;
     private int intValue4;
     private int intValue5;
     private boolean flag;
     private float floatValue = Float.NaN;
     private float floatValue2 = Float.NaN;
-    private Vec3d vec3d = Vec3d.ZERO;
-    private Vec3d vec3d2 = Vec3d.ZERO;
+    private Vec3d zero = Vec3d.ZERO;
+    private Vec3d zero2 = Vec3d.ZERO;
 
     public void reset() {
-        this.priv_vef(Integer.MIN_VALUE, null);
+        this.resetFor(Integer.MIN_VALUE, null);
         this.floatValue = Float.NaN;
         this.floatValue2 = Float.NaN;
         this.intValue4 = 0;
         this.flag = false;
     }
 
-    public void rotate(AttackAura var1, LivingEntity var2, boolean var3) {
-        Fqwa fqwax = NeuroManager.brain();
-        NeuroFrame neuroframe = NeuroCalibration.frame(var2, this.flag);
+    public void rotate(AttackAura attackAura, LivingEntity partner, boolean isOutOfReach) {
+        Fqwa brain = NeuroManager.brain();
+        NeuroFrame neuroFrame = NeuroCalibration.frame(partner, this.flag);
         this.flag = false;
-        float f = neuroframe.yaw();
-        float f1 = neuroframe.pitch();
-        int i = neuroframe.tick();
-        int j = this.intValue2;
-        if (var2.getId() != this.intValue || i - j < 1 || i - j > 3 || this.priv_gef(f, f1)) {
-            this.priv_vef(var2.getId(), var2);
+        float yaw = neuroFrame.yaw();
+        float pitch = neuroFrame.pitch();
+        int i = neuroFrame.tick();
+        int minValue = this.minValue2;
+        if (partner.getId() != this.minValue || i - minValue < 1 || i - minValue > 3 || this.wasRotationChanged(yaw, pitch)) {
+            this.resetFor(partner.getId(), partner);
         }
 
-        this.intValue2 = neuroframe.tick();
-        this.neuroFeatures.observe(neuroframe);
-        float[] afloat = this.neuroFeatures.policyInputs();
-        float f2;
-        float f3;
-        if (fqwax == null) {
-            f2 = 0.9F;
-            f3 = 0.0F;
+        this.minValue2 = neuroFrame.tick();
+        this.neuroFeatures.observe(neuroFrame);
+        float[] policyInputs = this.neuroFeatures.policyInputs();
+        float aimHeight;
+        float aimLateral;
+        if (brain == null) {
+            aimHeight = 0.9F;
+            aimLateral = 0.0F;
         } else {
-            NeuroPolicy neuropolicy = this.priv_oef(fqwax);
-            neuropolicy.observe(afloat);
-            float f4 = Math.max(neuropolicy.aimHeight(), 0.85F);
-            float f5 = neuropolicy.aimLateral();
-            f2 = f4;
-            f3 = f5;
+            NeuroPolicy neuroPolicy = this.policyFor(brain);
+            neuroPolicy.observe(policyInputs);
+            float aimHeight2 = Math.max(neuroPolicy.aimHeight(), 0.85F);
+            float aimLateral2 = neuroPolicy.aimLateral();
+            aimHeight = aimHeight2;
+            aimLateral = aimLateral2;
         }
 
-        Vec3d vec3dx = var2.getEntityPos();
-        Vec3d vec3d1 = vec3dx.subtract(this.vec3d);
-        double d0 = vec3d1.horizontalLength();
+        Vec3d entityPos = partner.getEntityPos();
+        Vec3d zero = entityPos.subtract(this.zero);
+        double d0 = zero.horizontalLength();
         if (!(d0 > 1.0) && (d0 == 1.0 || 1.0 > d0)) {
-            double d1 = Math.abs(vec3d1.y);
-            if (!(d1 > 1.0) && (d1 == 1.0 || 1.0 > d1)) {
-                this.vec3d2 = vec3d1;
+            double y = Math.abs(zero.y);
+            if (!(y > 1.0) && (y == 1.0 || 1.0 > y)) {
+                this.zero2 = zero;
             }
         }
 
-        this.vec3d = vec3dx;
-        float[] afloat1 = priv_ief(var2.getBoundingBox().offset(this.vec3d2), f2, f3);
-        float f6;
+        this.zero = entityPos;
+        float[] afloat1 = aimAngles(partner.getBoundingBox().offset(this.zero2), aimHeight, aimLateral);
+        float capped;
         if (!Float.isNaN(afloat1[0])) {
-            f6 = NeuroFeatures.wrap(afloat1[0] - f);
+            capped = NeuroFeatures.wrap(afloat1[0] - yaw);
         } else {
-            f6 = 0.0F;
+            capped = 0.0F;
         }
 
         float f7 = afloat1[1];
         int k;
-        if (var3 && !var1.cursorOnTarget(f, f1)) {
+        if (isOutOfReach && !attackAura.cursorOnTarget(yaw, pitch)) {
             k = Math.min(this.intValue5 + 1, 4);
         } else {
             k = 0;
         }
 
         this.intValue5 = k;
-        Fqwa.Vzc fqwa$vzc;
-        if (fqwax != null) {
-            fqwa$vzc = fqwax.style();
+        Fqwa.Vzc defaultStyle;
+        if (brain != null) {
+            defaultStyle = brain.style();
         } else {
-            fqwa$vzc = Fqwa.DEFAULT_STYLE;
+            defaultStyle = Fqwa.DEFAULT_STYLE;
         }
 
-        float f8 = Math.max(Math.clamp(Math.abs(f6) / (fqwa$vzc.yawPeak() * 2.0F), 1.0F, 3.0F), 1.0F + (float)this.intValue5 * 0.12F);
-        Fqwa.Vzc fqwa$vzc1;
+        float f8 = Math.max(Math.clamp(Math.abs(capped) / (defaultStyle.yawPeak() * 2.0F), 1.0F, 3.0F), 1.0F + (float)this.intValue5 * 0.12F);
+        Fqwa.Vzc defaultStyle2;
         if (!(f8 > 1.0F) && f8 == 1.0F) {
-            fqwa$vzc1 = fqwa$vzc;
+            defaultStyle2 = defaultStyle;
         } else {
-            fqwa$vzc1 = fqwa$vzc.scaled(f8);
+            defaultStyle2 = defaultStyle.scaled(f8);
         }
 
         float f9 = NeuroMotor.gridStep(NeuroCalibration.sensitivity());
         float[] afloat2;
-        if (fqwax != null) {
-            NeuroPlanner neuroplanner = this.neuroPlanner;
-            NeuroPolicy neuropolicy1 = this.neuroPolicy;
-            float f10 = this.neuroFeatures.errorYaw();
-            float f11 = this.neuroFeatures.errorPitch();
-            afloat2 = neuroplanner.choose(neuropolicy1, f, f1, f10, f11, f6, f7 - f1, fqwa$vzc1, f9, var3, var1::cursorOnTarget);
+        if (brain != null) {
+            NeuroPlanner neuroPlanner = this.neuroPlanner;
+            NeuroPolicy neuroPolicy = this.neuroPolicy;
+            float errorYaw = this.neuroFeatures.errorYaw();
+            float errorPitch = this.neuroFeatures.errorPitch();
+            afloat2 = neuroPlanner.choose(neuroPolicy, yaw, pitch, errorYaw, errorPitch, capped, f7 - pitch, defaultStyle2, f9, isOutOfReach, attackAura::cursorOnTarget);
         } else {
-            afloat2 = this.priv_uef(f6, f7 - f1, fqwa$vzc1, f9);
+            afloat2 = this.approachStep(capped, f7 - pitch, defaultStyle2, f9);
         }
 
         float f12 = afloat2[0];
-        float f13 = Math.clamp(f1 + afloat2[1], -90.0F, 90.0F);
-        this.floatValue = f + f12;
-        this.floatValue2 = f13;
-        AuraRotation.rotate(f + f12, f13);
+        float clamped = Math.clamp(pitch + afloat2[1], -90.0F, 90.0F);
+        this.floatValue = yaw + f12;
+        this.floatValue2 = clamped;
+        AuraRotation.rotate(yaw + f12, clamped);
     }
 
     public boolean allowsAttack() {
-        Fqwa fqwax = NeuroManager.brain();
+        Fqwa brain = NeuroManager.brain();
         boolean flag1;
-        if (fqwax != null && this.neuroPolicy != null && mc.player != null && this.intValue2 == mc.player.age) {
-            if (mc.player.age - this.intValue3 > 1) {
+        if (brain != null && this.neuroPolicy != null && mc.player != null && this.minValue2 == mc.player.age) {
+            if (mc.player.age - this.minValue3 > 1) {
                 this.intValue4 = 0;
             }
 
             boolean flagx;
             label32: {
-                this.intValue3 = mc.player.age;
-                if (this.intValue4 < fqwax.style().maxAttackDelay()) {
+                this.minValue3 = mc.player.age;
+                if (this.intValue4 < brain.style().maxAttackDelay()) {
                     double d0 = Math.random();
-                    float f = this.neuroPolicy.attackProbability();
-                    if (d0 > (double)f || d0 == (double)f || !((double)f > d0)) {
+                    float attackProbability = this.neuroPolicy.attackProbability();
+                    if (d0 > (double)attackProbability || d0 == (double)attackProbability || !((double)attackProbability > d0)) {
                         flagx = false;
                         break label32;
                     }
@@ -178,65 +178,65 @@ public final class NeuroRotation implements IMinecraft {
         this.intValue4 = 0;
     }
 
-    private static float[] priv_ief(Box var0, float var1, float var2) {
-        Vec3d vec3dx = mc.player.getEyePos().add(mc.player.getVelocity().x, 0.0, mc.player.getVelocity().z);
-        Vec3d vec3d1 = var0.getCenter();
-        double d0 = vec3d1.x;
-        double d1 = vec3dx.x;
-        double d2 = vec3d1.z;
-        double d3 = vec3dx.z;
-        double d4 = Math.hypot(d0 - d1, d2 - d3);
+    private static float[] aimAngles(Box box, float aimHeight, float aimLateral) {
+        Vec3d vec = mc.player.getEyePos().add(mc.player.getVelocity().x, 0.0, mc.player.getVelocity().z);
+        Vec3d center = box.getCenter();
+        double x = center.x;
+        double x2 = vec.x;
+        double z = center.z;
+        double z2 = vec.z;
+        double length = Math.hypot(x - x2, z - z2);
         double d5;
-        if (!(d4 > 0.3) && d4 != 0.3 && 0.3 > d4) {
+        if (!(length > 0.3) && length != 0.3 && 0.3 > length) {
             d5 = 0.0;
         } else {
-            d5 = var0.getLengthX() * (double)var2 / d4;
+            d5 = box.getLengthX() * (double)aimLateral / length;
         }
 
-        double d6 = var0.minY;
-        double d7 = var0.getLengthY();
-        double d8 = vec3dx.y;
+        double minY = box.minY;
+        double lengthY = box.getLengthY();
+        double y = vec.y;
         float f;
-        if (!(d4 > 0.3) && d4 != 0.3 && 0.3 > d4) {
+        if (!(length > 0.3) && length != 0.3 && 0.3 > length) {
             f = Float.NaN;
         } else {
-            f = (float)Math.toDegrees(Math.atan2(d5 * (d0 - d1) + (d2 - d3), d0 - d1 - d5 * (d2 - d3))) - 90.0F;
+            f = (float)Math.toDegrees(Math.atan2(d5 * (x - x2) + (z - z2), x - x2 - d5 * (z - z2))) - 90.0F;
         }
 
-        double d9 = Math.toDegrees(Math.atan2(d6 + (double)var1 * d7 - d8, Math.hypot(d0 - d1 - d5 * (d2 - d3), d5 * (d0 - d1) + (d2 - d3))));
-        return new float[]{f, (float)(-d9)};
+        double angle = Math.toDegrees(Math.atan2(minY + (double)aimHeight * lengthY - y, Math.hypot(x - x2 - d5 * (z - z2), d5 * (x - x2) + (z - z2))));
+        return new float[]{f, (float)(-angle)};
     }
 
-    private float[] priv_uef(float var1, float var2, Fqwa.Vzc var3, float var4) {
-        float f = NeuroMotor.quantize(
+    private float[] approachStep(float capped, float capped2, Fqwa.Vzc defaultStyle, float var4) {
+        float lastYawStep = NeuroMotor.quantize(
             NeuroMotor.limit(
-                var1 * 0.75F + this.neuroPlanner.lastYawStep() * 0.55F,
-                var1,
-                var3.yawPeak(),
-                var3.yawAccel(),
+                capped * 0.75F + this.neuroPlanner.lastYawStep() * 0.55F,
+                capped,
+                defaultStyle.yawPeak(),
+                defaultStyle.yawAccel(),
                 this.neuroPlanner.lastYawStep(),
                 this.neuroPlanner.lastYawAccel()
             ),
             var4
         );
-        float f1 = NeuroMotor.quantize(
+        float lastPitchStep = NeuroMotor.quantize(
             NeuroMotor.limit(
-                var2 * 0.75F + this.neuroPlanner.lastPitchStep() * 0.55F,
-                var2,
-                var3.pitchPeak(),
-                var3.pitchAccel(),
+                capped2 * 0.75F + this.neuroPlanner.lastPitchStep() * 0.55F,
+                capped2,
+                defaultStyle.pitchPeak(),
+                defaultStyle.pitchAccel(),
                 this.neuroPlanner.lastPitchStep(),
                 this.neuroPlanner.lastPitchAccel()
             ),
             var4
         );
-        this.neuroPlanner.remember(f, f1);
-        this.floatValues[0] = f;
-        this.floatValues[1] = f1;
+        this.neuroPlanner.remember(lastYawStep, lastPitchStep);
+        this.floatValues[0] = lastYawStep;
+        this.floatValues[1] = lastPitchStep;
         return this.floatValues;
     }
 
-    private void priv_vef(int var1, LivingEntity var2) {
+    private void resetFor(int minValue, LivingEntity partner) {
         if (this.neuroPolicy != null) {
             this.neuroPolicy.reset();
         }
@@ -244,30 +244,30 @@ public final class NeuroRotation implements IMinecraft {
         this.neuroPlanner.reset();
         this.neuroFeatures.reset();
         this.intValue5 = 0;
-        this.intValue = var1;
-        this.vec3d2 = Vec3d.ZERO;
-        Vec3d vec3dx;
-        if (var2 != null) {
-            vec3dx = var2.getEntityPos();
+        this.minValue = minValue;
+        this.zero2 = Vec3d.ZERO;
+        Vec3d zero;
+        if (partner != null) {
+            zero = partner.getEntityPos();
         } else {
-            vec3dx = Vec3d.ZERO;
+            zero = Vec3d.ZERO;
         }
 
-        this.vec3d = vec3dx;
+        this.zero = zero;
     }
 
-    private NeuroPolicy priv_oef(Fqwa var1) {
-        if (var1 != this.fqwa) {
-            this.fqwa = var1;
-            this.neuroPolicy = new NeuroPolicy(var1);
+    private NeuroPolicy policyFor(Fqwa brain) {
+        if (brain != this.brain) {
+            this.brain = brain;
+            this.neuroPolicy = new NeuroPolicy(brain);
         }
 
         return this.neuroPolicy;
     }
 
-    private boolean priv_gef(float var1, float var2) {
+    private boolean wasRotationChanged(float yaw, float pitch) {
         boolean flagx;
-        if (!Float.isNaN(this.floatValue) && (Math.abs(NeuroFeatures.wrap(var1 - this.floatValue)) > 30.0F || Math.abs(var2 - this.floatValue2) > 30.0F)) {
+        if (!Float.isNaN(this.floatValue) && (Math.abs(NeuroFeatures.wrap(yaw - this.floatValue)) > 30.0F || Math.abs(pitch - this.floatValue2) > 30.0F)) {
             flagx = true;
         } else {
             flagx = false;

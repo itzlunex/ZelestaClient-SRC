@@ -36,9 +36,9 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
     public boolean exit = false;
     public EasedAnimation glomalAnim = new EasedAnimation();
     public double lastMouseX;
-    private Decorations.Hovered hovered;
-    private float floatValue;
-    private float floatValue2;
+    private Decorations.Hovered hovered2;
+    private float lastMouseX2;
+    private float lastMouseY2;
     public double lastMouseY;
     private static ClickGuiScreen instance;
     public static Theme selectedTheme;
@@ -48,11 +48,11 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
     public static boolean searchActive = false;
     private final GrayscalePipeline grayscalePipeline = new GrayscalePipeline();
     private final ScanLinesPipeline scanLinesPipeline = new ScanLinesPipeline();
-    private final List<ClickGuiScreen.Inner_ca> list = new ArrayList<>();
-    private long longValue;
+    private final List<ClickGuiScreen.Inner_ca> list6 = new ArrayList<>();
+    private long lastTime11;
     private long longValue2 = 90L;
     private ClickGuiWindow clickGuiWindow;
-    private long longValue3;
+    private long lastTime12;
 
     public ClickGuiScreen() {
         super(Text.literal("MenuNight"));
@@ -62,13 +62,13 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
         return instance;
     }
 
-    private float priv_aaoy() {
+    private float scaleFactor() {
         return 2.0F / (float)mc.getWindow().getScaleFactor();
     }
 
-    private Click priv_bboy(Click var1) {
-        float f = this.priv_aaoy();
-        return new Click(var1.x() / (double)f, var1.y() / (double)f, var1.buttonInfo());
+    private Click scaleClick(Click click) {
+        float scaleFactor = this.scaleFactor();
+        return new Click(click.x() / (double)scaleFactor, click.y() / (double)scaleFactor, click.buttonInfo());
     }
 
     public void exitGui() {
@@ -80,67 +80,67 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
         }
     }
 
-    private boolean priv_aoz(String var1) {
-        ClickGui clickgui = Client.get().moduleManager().get(ClickGui.class);
-        return clickgui != null && clickgui.effect.getValue(var1);
+    private boolean isEffectEnabled(String label) {
+        ClickGui clickGui = Client.get().moduleManager().get(ClickGui.class);
+        return clickGui != null && clickGui.effect.getValue(label);
     }
 
-    private void priv_boz(int var1, int var2) {
-        if (System.currentTimeMillis() - this.longValue >= this.longValue2) {
-            this.longValue = System.currentTimeMillis();
+    private void spawnEffect(int halfFramebufferWidth, int halfFramebufferHeight) {
+        if (System.currentTimeMillis() - this.lastTime11 >= this.longValue2) {
+            this.lastTime11 = System.currentTimeMillis();
             this.longValue2 = 45L + (long)(Math.random() * 60.0);
-            if (this.list.size() <= 90) {
-                this.list.add(new ClickGuiScreen.Inner_ca((float)(Math.random() * (double)var1), (float)(Math.random() * (double)var2), Math.random() < 0.3));
+            if (this.list6.size() <= 90) {
+                this.list6.add(new ClickGuiScreen.Inner_ca((float)(Math.random() * (double)halfFramebufferWidth), (float)(Math.random() * (double)halfFramebufferHeight), Math.random() < 0.3));
             }
         }
     }
 
-    private static float priv_toz(float var0, float var1, float var2) {
-        float f = MathHelper.clamp((var2 - var0) / (var1 - var0), 0.0F, 1.0F);
-        return f * f * (3.0F - 2.0F * f);
+    private static float smoothStep(float var0, float var1, float progress) {
+        float clamped = MathHelper.clamp((progress - var0) / (var1 - var0), 0.0F, 1.0F);
+        return clamped * clamped * (3.0F - 2.0F * clamped);
     }
 
-    private void priv_coz(float var1) {
-        int i = ColorUtil.client();
+    private void drawEffects(float glomalAnim) {
+        int color = ColorUtil.client();
 
-        for (int j = this.list.size() - 1; j >= 0; j--) {
-            ClickGuiScreen.Inner_ca clickguiscreen$inner_ca = this.list.get(j);
-            float f = clickguiscreen$inner_ca.progress();
-            if (f >= 1.0F) {
-                this.list.remove(j);
+        for (int j = this.list6.size() - 1; j >= 0; j--) {
+            ClickGuiScreen.Inner_ca inner = this.list6.get(j);
+            float progress = inner.progress();
+            if (progress >= 1.0F) {
+                this.list6.remove(j);
             } else {
-                float f1 = priv_toz(0.0F, 0.15F, f) * (1.0F - priv_toz(0.6F, 1.0F, f));
-                float f2 = f1 * var1;
-                if (!(f2 < 0.004F)) {
-                    if (clickguiscreen$inner_ca.ring) {
-                        float f3 = 1.0F - (1.0F - f) * (1.0F - f) * (1.0F - f);
-                        float f4 = clickguiscreen$inner_ca.maxRadius * f3 * S;
+                float f1 = smoothStep(0.0F, 0.15F, progress) * (1.0F - smoothStep(0.6F, 1.0F, progress));
+                float alpha = f1 * glomalAnim;
+                if (!(alpha < 0.004F)) {
+                    if (inner.ring) {
+                        float f3 = 1.0F - (1.0F - progress) * (1.0F - progress) * (1.0F - progress);
+                        float f4 = inner.maxRadius * f3 * S;
                         if (!(f4 < 0.4F)) {
-                            float f5 = 1.2F + 2.4F * (1.0F - f3);
+                            float thickness = 1.2F + 2.4F * (1.0F - f3);
                             Draw.outline(
-                                clickguiscreen$inner_ca.x - f4,
-                                clickguiscreen$inner_ca.y - f4,
+                                inner.x - f4,
+                                inner.y - f4,
                                 f4 * 2.0F,
                                 f4 * 2.0F,
-                                f5,
-                                ColorUtil.replAlpha(i, f2 * 0.85F),
+                                thickness,
+                                ColorUtil.replAlpha(color, alpha * 0.85F),
                                 Math.max(0.01F, f4 - 0.01F)
                             );
                         }
                     } else {
-                        float f6 = clickguiscreen$inner_ca.x
-                            + (float)Math.sin((double)f * Math.PI * 2.0 + (double)clickguiscreen$inner_ca.phase) * clickguiscreen$inner_ca.sway * S;
-                        float f7 = clickguiscreen$inner_ca.y - clickguiscreen$inner_ca.drift * f * S;
-                        float f8 = clickguiscreen$inner_ca.size * S;
-                        Draw.glow(f6 - f8, f7 - f8, f8 * 2.0F, f8 * 2.0F, ColorUtil.replAlpha(i, f2 * 0.55F), f8, f8 * 3.0F, 0.9F);
-                        Draw.circle(f6, f7, f8, ColorUtil.replAlpha(ColorUtil.interpolate(i, -1, 0.55), f2));
+                        float centerX = inner.x
+                            + (float)Math.sin((double)progress * Math.PI * 2.0 + (double)inner.phase) * inner.sway * S;
+                        float centerY = inner.y - inner.drift * progress * S;
+                        float radius = inner.size * S;
+                        Draw.glow(centerX - radius, centerY - radius, radius * 2.0F, radius * 2.0F, ColorUtil.replAlpha(color, alpha * 0.55F), radius, radius * 3.0F, 0.9F);
+                        Draw.circle(centerX, centerY, radius, ColorUtil.replAlpha(ColorUtil.interpolate(color, -1, 0.55), alpha));
                     }
                 }
             }
         }
     }
 
-    private void priv_joz() {
+    private void finishClosing() {
         if (this.exit && (this.glomalAnim.isFinished() || this.glomalAnim.get() <= 0.02F)) {
             this.close();
             GuiMusic.stop();
@@ -148,58 +148,58 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
         }
     }
 
-    public void renderOverlay(DrawContext var1, RenderTickCounter var2) {
-        int i = (int)((float)mc.getWindow().getScaledWidth() / this.priv_aaoy());
-        int j = (int)((float)mc.getWindow().getScaledHeight() / this.priv_aaoy());
-        float f = this.glomalAnim.get();
-        if (var1 != null) {
-            var1.getMatrices().pushMatrix();
+    public void renderOverlay(DrawContext context, RenderTickCounter renderTickCounter) {
+        int width = (int)((float)mc.getWindow().getScaledWidth() / this.scaleFactor());
+        int height = (int)((float)mc.getWindow().getScaledHeight() / this.scaleFactor());
+        float glomalAnim = this.glomalAnim.get();
+        if (context != null) {
+            context.getMatrices().pushMatrix();
         }
 
-        if (this.priv_aoz("Gray background")) {
-            this.grayscalePipeline.draw(f);
+        if (this.isEffectEnabled("Gray background")) {
+            this.grayscalePipeline.draw(glomalAnim);
         }
 
-        if (this.priv_aoz("Dim the background")) {
+        if (this.isEffectEnabled("Dim the background")) {
             Unnamed_Ddm.Inner_et.texture(
-                Identifier.of("client", "textures/frame/background.png"), 0.0F, 0.0F, (float)i, (float)j, ColorUtil.multAlpha(ColorUtil.client(), f)
+                Identifier.of("client", "textures/frame/background.png"), 0.0F, 0.0F, (float)width, (float)height, ColorUtil.multAlpha(ColorUtil.client(), glomalAnim)
             );
         }
 
-        if (this.priv_aoz("Particles")) {
-            this.priv_boz(i, j);
-            this.priv_coz(f);
-        } else if (!this.list.isEmpty()) {
-            this.list.clear();
+        if (this.isEffectEnabled("Particles")) {
+            this.spawnEffect(width, height);
+            this.drawEffects(glomalAnim);
+        } else if (!this.list6.isEmpty()) {
+            this.list6.clear();
         }
 
         S = this.clickGuiWindow == null ? 1.0F : this.clickGuiWindow.scale();
-        this.clickGuiWindow.render(i, j, (float)this.lastMouseX, (float)this.lastMouseY, f);
-        Decorations.Hovered decorations$hovered = this.hovered;
-        if (decorations$hovered == null && !this.clickGuiWindow.contains((float)this.lastMouseX, (float)this.lastMouseY) && !InputOverlay.isActive()) {
-            decorations$hovered = Decorations.at((float)i, (float)j, (float)this.lastMouseX, (float)this.lastMouseY);
+        this.clickGuiWindow.render(width, height, (float)this.lastMouseX, (float)this.lastMouseY, glomalAnim);
+        Decorations.Hovered hovered = this.hovered2;
+        if (hovered == null && !this.clickGuiWindow.contains((float)this.lastMouseX, (float)this.lastMouseY) && !InputOverlay.isActive()) {
+            hovered = Decorations.at((float)width, (float)height, (float)this.lastMouseX, (float)this.lastMouseY);
         }
 
-        Decorations.render((float)i, (float)j, 1.0F, decorations$hovered);
+        Decorations.render((float)width, (float)height, 1.0F, hovered);
         Render2D.endOverlay();
-        if (var1 != null) {
-            var1.getMatrices().popMatrix();
+        if (context != null) {
+            context.getMatrices().popMatrix();
         }
     }
 
-    public void render(DrawContext var1, int var2, int var3, float var4) {
-        this.priv_joz();
+    public void render(DrawContext context, int var2, int var3, float var4) {
+        this.finishClosing();
         if (this.client == null || this.client.currentScreen == this) {
             this.glomalAnim.update();
-            this.lastMouseX = (double)((float)var2 / this.priv_aaoy());
-            this.lastMouseY = (double)((float)var3 / this.priv_aaoy());
+            this.lastMouseX = (double)((float)var2 / this.scaleFactor());
+            this.lastMouseY = (double)((float)var3 / this.scaleFactor());
             Render2D.beginOverlay();
-            this.renderOverlay(var1, null);
+            this.renderOverlay(context, null);
         }
     }
 
-    public boolean keyPressed(KeyInput var1) {
-        int i = var1.key();
+    public boolean keyPressed(KeyInput keyInput) {
+        int i = keyInput.key();
         if (this.exit) {
             return true;
         } else if (InputOverlay.isActive()) {
@@ -209,9 +209,9 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
 
             return true;
         } else if (i == 256) {
-            boolean flag = this.clickGuiWindow.handleEscape();
-            System.out.println("[EscDebug] Menu.keyPressed ESC consumed=" + flag);
-            if (!flag) {
+            boolean handleEscape = this.clickGuiWindow.handleEscape();
+            System.out.println("[EscDebug] Menu.keyPressed ESC consumed=" + handleEscape);
+            if (!handleEscape) {
                 this.exitGui();
             }
 
@@ -219,12 +219,12 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
         } else if (this.clickGuiWindow.keyPressed(i)) {
             return true;
         } else {
-            ClickGui clickgui = Client.get() != null ? Client.get().moduleManager().get(ClickGui.class) : null;
-            int j = clickgui != null ? clickgui.getKey() : -1;
+            ClickGui clickGui = Client.get() != null ? Client.get().moduleManager().get(ClickGui.class) : null;
+            int j = clickGui != null ? clickGui.getKey() : -1;
             if ((j <= 0 || i != j) && i != 344) {
-                return super.keyPressed(var1);
+                return super.keyPressed(keyInput);
             } else {
-                if (System.currentTimeMillis() - this.longValue3 > 300L) {
+                if (System.currentTimeMillis() - this.lastTime12 > 300L) {
                     this.exitGui();
                 }
 
@@ -233,30 +233,30 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
         }
     }
 
-    public boolean charTyped(CharInput var1) {
+    public boolean charTyped(CharInput charInput) {
         if (this.exit) {
             return true;
         } else {
-            return this.clickGuiWindow.charTyped(var1) ? true : super.charTyped(var1);
+            return this.clickGuiWindow.charTyped(charInput) ? true : super.charTyped(charInput);
         }
     }
 
-    public boolean mouseDragged(Click var1, double var2, double var4) {
+    public boolean mouseDragged(Click click, double var2, double var4) {
         if (this.exit) {
             return true;
         } else {
-            Click click = this.priv_bboy(var1);
-            float f = (float)click.x();
-            float f1 = (float)click.y();
-            if (this.hovered != null) {
-                int i = (int)((float)mc.getWindow().getScaledWidth() / this.priv_aaoy());
-                int j = (int)((float)mc.getWindow().getScaledHeight() / this.priv_aaoy());
-                Decorations.move(this.hovered, f - this.floatValue, f1 - this.floatValue2, (float)i, (float)j);
-                this.floatValue = f;
-                this.floatValue2 = f1;
+            Click click2 = this.scaleClick(click);
+            float lastMouseX = (float)click2.x();
+            float lastMouseY = (float)click2.y();
+            if (this.hovered2 != null) {
+                int halfFramebufferWidth = (int)((float)mc.getWindow().getScaledWidth() / this.scaleFactor());
+                int halfFramebufferHeight = (int)((float)mc.getWindow().getScaledHeight() / this.scaleFactor());
+                Decorations.move(this.hovered2, lastMouseX - this.lastMouseX2, lastMouseY - this.lastMouseY2, (float)halfFramebufferWidth, (float)halfFramebufferHeight);
+                this.lastMouseX2 = lastMouseX;
+                this.lastMouseY2 = lastMouseY;
                 return true;
             } else {
-                return this.clickGuiWindow.mouseDragged(f, f1) ? true : super.mouseDragged(var1, var2, var4);
+                return this.clickGuiWindow.mouseDragged(lastMouseX, lastMouseY) ? true : super.mouseDragged(click, var2, var4);
             }
         }
     }
@@ -267,66 +267,66 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
         } else if (InputOverlay.isActive()) {
             return true;
         } else {
-            float f = (float)(var1 / (double)this.priv_aaoy());
-            float f1 = (float)(var3 / (double)this.priv_aaoy());
-            if (!this.clickGuiWindow.contains(f, f1)) {
-                int i = (int)((float)mc.getWindow().getScaledWidth() / this.priv_aaoy());
-                int j = (int)((float)mc.getWindow().getScaledHeight() / this.priv_aaoy());
-                Decorations.Hovered decorations$hovered = Decorations.at((float)i, (float)j, f, f1);
-                if (decorations$hovered != null) {
-                    Decorations.resize(decorations$hovered, var7);
+            float lastMouseX = (float)(var1 / (double)this.scaleFactor());
+            float lastMouseY = (float)(var3 / (double)this.scaleFactor());
+            if (!this.clickGuiWindow.contains(lastMouseX, lastMouseY)) {
+                int halfFramebufferWidth = (int)((float)mc.getWindow().getScaledWidth() / this.scaleFactor());
+                int halfFramebufferHeight = (int)((float)mc.getWindow().getScaledHeight() / this.scaleFactor());
+                Decorations.Hovered hovered = Decorations.at((float)halfFramebufferWidth, (float)halfFramebufferHeight, lastMouseX, lastMouseY);
+                if (hovered != null) {
+                    Decorations.resize(hovered, var7);
                     UiSoundPlayer.scroll();
                     return true;
                 }
             }
 
-            this.clickGuiWindow.scroll(f, f1, var7);
+            this.clickGuiWindow.scroll(lastMouseX, lastMouseY, var7);
             return true;
         }
     }
 
-    public void renderBackground(DrawContext var1, int var2, int var3, float var4) {
+    public void renderBackground(DrawContext context, int var2, int var3, float var4) {
     }
 
-    public boolean mouseClicked(Click var1, boolean var2) {
+    public boolean mouseClicked(Click click, boolean var2) {
         if (this.exit) {
             return true;
         } else {
-            Click click = this.priv_bboy(var1);
-            float f = (float)click.x();
-            float f1 = (float)click.y();
-            this.lastMouseX = (double)f;
-            this.lastMouseY = (double)f1;
+            Click click2 = this.scaleClick(click);
+            float lastMouseX = (float)click2.x();
+            float lastMouseY = (float)click2.y();
+            this.lastMouseX = (double)lastMouseX;
+            this.lastMouseY = (double)lastMouseY;
             if (InputOverlay.isActive()) {
                 return true;
             } else {
-                int i = (int)((float)mc.getWindow().getScaledWidth() / this.priv_aaoy());
-                int j = (int)((float)mc.getWindow().getScaledHeight() / this.priv_aaoy());
-                if (click.button() == 0 && !this.clickGuiWindow.contains(f, f1)) {
-                    this.hovered = Decorations.at((float)i, (float)j, f, f1);
-                    if (this.hovered != null) {
-                        this.floatValue = f;
-                        this.floatValue2 = f1;
+                int halfFramebufferWidth = (int)((float)mc.getWindow().getScaledWidth() / this.scaleFactor());
+                int halfFramebufferHeight = (int)((float)mc.getWindow().getScaledHeight() / this.scaleFactor());
+                if (click2.button() == 0 && !this.clickGuiWindow.contains(lastMouseX, lastMouseY)) {
+                    this.hovered2 = Decorations.at((float)halfFramebufferWidth, (float)halfFramebufferHeight, lastMouseX, lastMouseY);
+                    if (this.hovered2 != null) {
+                        this.lastMouseX2 = lastMouseX;
+                        this.lastMouseY2 = lastMouseY;
                         UiSoundPlayer.sliderGrab();
                         return true;
                     }
                 }
 
-                boolean flag = this.clickGuiWindow.mouseClicked(i, j, click, var2);
-                return flag || super.mouseClicked(var1, var2);
+                boolean flag = this.clickGuiWindow.mouseClicked(halfFramebufferWidth, halfFramebufferHeight, click2, var2);
+                return flag || super.mouseClicked(click, var2);
             }
         }
     }
 
-    public boolean mouseReleased(Click var1) {
-        if (var1.button() == 0 && this.hovered != null) {
-            this.hovered = null;
+    public boolean mouseReleased(Click click) {
+        if (click.button() == 0 && this.hovered2 != null) {
+            this.hovered2 = null;
             Decorations.save();
             UiSoundPlayer.sliderRelease();
         }
 
-        this.clickGuiWindow.mouseReleased(var1.button());
-        return super.mouseReleased(var1);
+        this.clickGuiWindow.mouseReleased(click.button());
+        return super.mouseReleased(click);
     }
 
     public void init() {
@@ -338,7 +338,7 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
 
         this.clickGuiWindow = ClickGuiWindow.get();
         this.clickGuiWindow.releaseInput();
-        this.longValue3 = System.currentTimeMillis();
+        this.lastTime12 = System.currentTimeMillis();
         UiSoundPlayer.open();
         GuiMusic.start(0.15F);
         this.glomalAnim = new EasedAnimation();
@@ -354,7 +354,7 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
 
     public void removed() {
         ClickGuiWindow.get().releaseInput();
-        this.hovered = null;
+        this.hovered2 = null;
         Decorations.save();
         super.removed();
         if (Client.get() != null && Client.get().configManager() != null) {
@@ -375,13 +375,13 @@ public class ClickGuiScreen extends Screen implements IMinecraft {
         public final float phase;
         public final long born = System.currentTimeMillis();
 
-        public Inner_ca(float var1, float var2, boolean var3) {
-            this.x = var1;
-            this.y = var2;
-            this.ring = var3;
+        public Inner_ca(float x, float y, boolean ring) {
+            this.x = x;
+            this.y = y;
+            this.ring = ring;
             this.maxRadius = 12.0F + (float)Math.random() * 10.0F;
             this.size = 1.1F + (float)Math.random() * 1.4F;
-            this.lifeMs = var3 ? 1500.0F + (float)Math.random() * 700.0F : 3200.0F + (float)Math.random() * 2200.0F;
+            this.lifeMs = ring ? 1500.0F + (float)Math.random() * 700.0F : 3200.0F + (float)Math.random() * 2200.0F;
             this.drift = 40.0F + (float)Math.random() * 60.0F;
             this.sway = 4.0F + (float)Math.random() * 8.0F;
             this.phase = (float)(Math.random() * Math.PI * 2.0);

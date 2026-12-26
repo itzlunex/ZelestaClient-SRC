@@ -33,340 +33,340 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 @Environment(EnvType.CLIENT)
 public final class InventoryPresetScreen extends Screen implements IMinecraft {
     private final Unnamed_Dbt unnamedDbt = new Unnamed_Dbt();
-    private static final float FLOAT_VALUE = 400.0F;
-    private static final float FLOAT_VALUE_2 = 250.0F;
-    private static final float FLOAT_VALUE_3 = 160.0F;
-    private static final float FLOAT_VALUE_4 = 18.0F;
-    private static final float FLOAT_VALUE_5 = 3.0F;
-    private static final float FLOAT_VALUE_6 = 19.0F;
-    private static final float FLOAT_VALUE_7 = 6.5F;
-    private static final float FLOAT_VALUE_8 = 6.0F;
-    private final Screen screen;
-    private final List<InventoryPresetScreen.Data_fj> list = new ArrayList<>();
-    private final Map<String, Animation> map = new HashMap<>();
-    private final EasedAnimation easedAnimation = new EasedAnimation();
+    private static final float FLOAT_VALUE_39 = 400.0F;
+    private static final float FLOAT_VALUE_40 = 250.0F;
+    private static final float FLOAT_VALUE_41 = 160.0F;
+    private static final float FLOAT_VALUE_42 = 18.0F;
+    private static final float FLOAT_VALUE_43 = 3.0F;
+    private static final float FLOAT_VALUE_44 = 19.0F;
+    private static final float FLOAT_VALUE_45 = 6.5F;
+    private static final float FLOAT_VALUE_46 = 6.0F;
+    private final Screen screen2;
+    private final List<InventoryPresetScreen.Data_fj> list2 = new ArrayList<>();
+    private final Map<String, Animation> map6 = new HashMap<>();
+    private final EasedAnimation easedAnimation2 = new EasedAnimation();
     private String text = "";
-    private boolean flag;
-    private float floatValue;
-    private float floatValue2;
-    private float floatValue3;
-    private float floatValue4 = 1.0F;
-    private float floatValue5;
-    private float floatValue6;
-    private float floatValue7;
-    private float floatValue8;
+    private boolean isHovered;
+    private float floatValue16;
+    private float floatValue19;
+    private float floatValue23;
+    private float floatValue24 = 1.0F;
+    private float floatValue25;
+    private float floatValue30;
+    private float floatValue31;
+    private float floatValue32;
     private InventoryPreset inventoryPreset;
 
-    public InventoryPresetScreen(Screen var1) {
+    public InventoryPresetScreen(Screen screen) {
         super(Text.literal("Preset manager"));
-        this.screen = var1;
+        this.screen2 = screen;
     }
 
-    private void priv_bos() {
-        InventoryPreset inventorypreset = this.priv_lor().saveCurrent(this.text);
-        if (inventorypreset != null) {
-            this.inventoryPreset = inventorypreset;
+    private void saveCurrent() {
+        InventoryPreset inventoryPreset = this.manager().saveCurrent(this.text);
+        if (inventoryPreset != null) {
+            this.inventoryPreset = inventoryPreset;
             this.text = "";
-            this.flag = false;
+            this.isHovered = false;
         }
     }
 
-    private boolean priv_aaor(DrawContext var1, ItemStack var2, float var3, float var4, float var5) {
-        boolean flagx = priv_tos(this.floatValue7, this.floatValue8, var3, var4, 17.0F, 17.0F);
-        Unnamed_Ddm.Inner_fn.rect(var3, var4, 17.0F, 17.0F, ColorUtil.getColor(40, 0.15F * var5), 4.0F);
-        if (flagx) {
-            Unnamed_Ddm.Inner_fn.outline(var3, var4, 17.0F, 17.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), var5), 4.0F);
+    private boolean drawSlot(DrawContext context, ItemStack empty, float x, float y, float alpha) {
+        boolean isHovered = isHovered(this.floatValue31, this.floatValue32, x, y, 17.0F, 17.0F);
+        Unnamed_Ddm.Inner_fn.rect(x, y, 17.0F, 17.0F, ColorUtil.getColor(40, 0.15F * alpha), 4.0F);
+        if (isHovered) {
+            Unnamed_Ddm.Inner_fn.outline(x, y, 17.0F, 17.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), alpha), 4.0F);
         }
 
-        if (!var2.isEmpty()) {
-            Matrix3x2fStack matrix3x2fstack = var1.getMatrices();
-            matrix3x2fstack.pushMatrix();
-            matrix3x2fstack.translate((var3 + 8.5F) * this.floatValue4, (var4 + 8.5F) * this.floatValue4);
-            matrix3x2fstack.scale(this.floatValue4, this.floatValue4);
-            var1.drawItem(var2, -8, -8);
-            var1.drawStackOverlay(this.textRenderer, var2, -8, -8);
-            matrix3x2fstack.popMatrix();
+        if (!empty.isEmpty()) {
+            Matrix3x2fStack matrices = context.getMatrices();
+            matrices.pushMatrix();
+            matrices.translate((x + 8.5F) * this.floatValue24, (y + 8.5F) * this.floatValue24);
+            matrices.scale(this.floatValue24, this.floatValue24);
+            context.drawItem(empty, -8, -8);
+            context.drawStackOverlay(this.textRenderer, empty, -8, -8);
+            matrices.popMatrix();
         }
 
-        return flagx && !var2.isEmpty();
+        return isHovered && !empty.isEmpty();
     }
 
-    private InventoryPresetManager priv_lor() {
+    private InventoryPresetManager manager() {
         return Client.get().inventoryPresetManager();
     }
 
-    private Animation priv_bbor(String var1) {
-        return this.map.computeIfAbsent(var1, var0 -> new DecelerateAnimation(300, 1.0));
+    private Animation animationFor(String text) {
+        return this.map6.computeIfAbsent(text, text2 -> new DecelerateAnimation(300, 1.0));
     }
 
-    private float priv_aos(String var1, boolean var2) {
-        Animation animation = this.priv_bbor(var1 + ":hover");
-        animation.setDirection(var2 ? Direction.FORWARDS : Direction.BACKWARDS);
+    private float hoverProgress(String text, boolean isHovered) {
+        Animation animation = this.animationFor(text + ":hover");
+        animation.setDirection(isHovered ? Direction.FORWARDS : Direction.BACKWARDS);
         return animation.getOutput();
     }
 
-    private static boolean priv_tos(float var0, float var1, float var2, float var3, float var4, float var5) {
-        return MathHelper2.isHovered(var0, var1, var2, var3, var4, var5);
+    private static boolean isHovered(float var0, float var1, float x, float y, float w, float h) {
+        return MathHelper2.isHovered(var0, var1, x, y, w, h);
     }
 
-    private void priv_mor(Font var1, float var2, float var3, float var4, float var5) {
-        float f = this.priv_aos("input", priv_tos(this.floatValue7, this.floatValue8, var2, var3, var4, 16.0F) || this.flag);
-        Animation animation = this.priv_bbor("input:focus");
-        animation.setDirection(this.flag ? Direction.FORWARDS : Direction.BACKWARDS);
-        float f1 = animation.getOutput();
+    private void drawInput(Font font, float x, float y, float w, float alpha) {
+        float f = this.hoverProgress("input", isHovered(this.floatValue31, this.floatValue32, x, y, w, 16.0F) || this.isHovered);
+        Animation animation = this.animationFor("input:focus");
+        animation.setDirection(this.isHovered ? Direction.FORWARDS : Direction.BACKWARDS);
+        float output = animation.getOutput();
         Unnamed_Ddm.Inner_fn.rect(
-            var2, var3, var4, 16.0F, ColorUtil.overCol(ColorUtil.getColor(40, 0.15F * var5), ColorUtil.getColor(25, 0.3F * var5), Math.max(f, f1)), 5.0F
+            x, y, w, 16.0F, ColorUtil.overCol(ColorUtil.getColor(40, 0.15F * alpha), ColorUtil.getColor(25, 0.3F * alpha), Math.max(f, output)), 5.0F
         );
-        Unnamed_Ddm.Inner_fn.outline(var2, var3, var4, 16.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), var5 * f1), 5.0F);
-        boolean flagx = this.text.isEmpty() && f1 < 0.99F;
+        Unnamed_Ddm.Inner_fn.outline(x, y, w, 16.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), alpha * output), 5.0F);
+        boolean flagx = this.text.isEmpty() && output < 0.99F;
         if (flagx) {
-            var1.draw("Preset name", var2 + 6.0F, var3 + 4.5F + 4.0F * f1, 6.5F, ColorUtil.getColor(255, var5 * (1.0F - f1) * 0.35F));
+            font.draw("Preset name", x + 6.0F, y + 4.5F + 4.0F * output, 6.5F, ColorUtil.getColor(255, alpha * (1.0F - output) * 0.35F));
         }
 
         if (!this.text.isEmpty()) {
-            var1.drawFadingTextReverse(this.text, var2 + 6.0F, var3 + 4.5F, var4 - 14.0F, ColorUtil.getColor(255, var5 * 0.85F), 6.5F);
+            font.drawFadingTextReverse(this.text, x + 6.0F, y + 4.5F, w - 14.0F, ColorUtil.getColor(255, alpha * 0.85F), 6.5F);
         }
 
-        if (f1 > 0.01F && System.currentTimeMillis() / 450L % 2L == 0L) {
+        if (output > 0.01F && System.currentTimeMillis() / 450L % 2L == 0L) {
             Unnamed_Ddm.Inner_fn.rect(
-                var2 + 6.5F + var1.getWidth(this.text, 6.5F), var3 + 4.5F, 0.6F, 8.0F, ColorUtil.replAlpha(ColorUtil.client(), var5 * f1), 0.3F
+                x + 6.5F + font.getWidth(this.text, 6.5F), y + 4.5F, 0.6F, 8.0F, ColorUtil.replAlpha(ColorUtil.client(), alpha * output), 0.3F
             );
         }
     }
 
-    private void priv_yor(DrawContext var1, Font var2, InventoryPreset var3, float var4, int var5, int var6) {
-        float f = this.floatValue5 + 160.0F + 12.0F;
-        float f1 = this.floatValue6 + 34.0F;
-        if (var3 == null) {
-            var2.draw("No saved presets yet", f, f1, 6.5F, ColorUtil.getColor(255, var4 * 0.35F));
+    private void drawPresetPreview(DrawContext context, Font font, InventoryPreset activePreset, float alpha, int var5, int var6) {
+        float x = this.floatValue25 + 160.0F + 12.0F;
+        float y = this.floatValue30 + 34.0F;
+        if (activePreset == null) {
+            font.draw("No saved presets yet", x, y, 6.5F, ColorUtil.getColor(255, alpha * 0.35F));
         } else {
-            var2.draw(var3.name(), f, f1, 6.5F, ColorUtil.replAlpha(ColorUtil.client(), var4));
-            float f2 = f + 26.0F;
-            float f3 = f1 + 24.0F;
-            ItemStack itemstack = ItemStack.EMPTY;
-            var2.draw("Armor", f, f1 + 14.0F, 6.0F, ColorUtil.getColor(255, var4 * 0.35F));
+            font.draw(activePreset.name(), x, y, 6.5F, ColorUtil.replAlpha(ColorUtil.client(), alpha));
+            float x2 = x + 26.0F;
+            float f3 = y + 24.0F;
+            ItemStack empty = ItemStack.EMPTY;
+            font.draw("Armor", x, y + 14.0F, 6.0F, ColorUtil.getColor(255, alpha * 0.35F));
 
             for (int i = 0; i < 4; i++) {
-                ItemStack itemstack1 = var3.slot(36 + i).toStack();
-                if (this.priv_aaor(var1, itemstack1, f, f3 + (float)i * 19.0F, var4)) {
-                    itemstack = itemstack1;
+                ItemStack empty2 = activePreset.slot(36 + i).toStack();
+                if (this.drawSlot(context, empty2, x, f3 + (float)i * 19.0F, alpha)) {
+                    empty = empty2;
                 }
             }
 
-            var2.draw("Offhand", f, f3 + 76.0F + 4.0F, 6.0F, ColorUtil.getColor(255, var4 * 0.35F));
-            ItemStack itemstack3 = var3.slot(40).toStack();
-            if (this.priv_aaor(var1, itemstack3, f, f3 + 76.0F + 15.0F, var4)) {
-                itemstack = itemstack3;
+            font.draw("Offhand", x, f3 + 76.0F + 4.0F, 6.0F, ColorUtil.getColor(255, alpha * 0.35F));
+            ItemStack empty2 = activePreset.slot(40).toStack();
+            if (this.drawSlot(context, empty2, x, f3 + 76.0F + 15.0F, alpha)) {
+                empty = empty2;
             }
 
-            var2.draw("Inventory", f2, f1 + 14.0F, 6.0F, ColorUtil.getColor(255, var4 * 0.35F));
+            font.draw("Inventory", x2, y + 14.0F, 6.0F, ColorUtil.getColor(255, alpha * 0.35F));
 
             for (int k = 0; k < 3; k++) {
                 for (int j = 0; j < 9; j++) {
-                    ItemStack itemstack2 = var3.slot(9 + k * 9 + j).toStack();
-                    if (this.priv_aaor(var1, itemstack2, f2 + (float)j * 19.0F, f3 + (float)k * 19.0F, var4)) {
-                        itemstack = itemstack2;
+                    ItemStack empty3 = activePreset.slot(9 + k * 9 + j).toStack();
+                    if (this.drawSlot(context, empty3, x2 + (float)j * 19.0F, f3 + (float)k * 19.0F, alpha)) {
+                        empty = empty3;
                     }
                 }
             }
 
-            var2.draw("Hotbar", f2, f3 + 57.0F + 4.0F, 6.0F, ColorUtil.getColor(255, var4 * 0.35F));
+            font.draw("Hotbar", x2, f3 + 57.0F + 4.0F, 6.0F, ColorUtil.getColor(255, alpha * 0.35F));
 
-            for (int l = 0; l < 9; l++) {
-                ItemStack itemstack4 = var3.slot(l).toStack();
-                if (this.priv_aaor(var1, itemstack4, f2 + (float)l * 19.0F, f3 + 57.0F + 15.0F, var4)) {
-                    itemstack = itemstack4;
+            for (int sourceSlot = 0; sourceSlot < 9; sourceSlot++) {
+                ItemStack empty3 = activePreset.slot(sourceSlot).toStack();
+                if (this.drawSlot(context, empty3, x2 + (float)sourceSlot * 19.0F, f3 + 57.0F + 15.0F, alpha)) {
+                    empty = empty3;
                 }
             }
 
-            if (!itemstack.isEmpty()) {
+            if (!empty.isEmpty()) {
                 Render2D.endOverlay();
-                var1.drawItemTooltip(this.textRenderer, itemstack, var5, var6);
+                context.drawItemTooltip(this.textRenderer, empty, var5, var6);
                 Render2D.beginOverlay();
             }
         }
     }
 
-    private boolean priv_nor(Font var1, String var2, float var3, float var4, float var5, float var6, boolean var7) {
-        boolean flagx = priv_tos(this.floatValue7, this.floatValue8, var3, var4, var5, 16.0F);
-        float f = this.priv_aos("btn:" + var2, flagx);
-        Unnamed_Ddm.Inner_fn.glow(var3, var4, var5, 16.0F, ColorUtil.getColor(0, 0.06F * var6), 5.0F, 7.0F, 1.0F);
+    private boolean drawButton(Font font, String text, float x, float y, float w, float alpha, boolean var7) {
+        boolean isHovered = isHovered(this.floatValue31, this.floatValue32, x, y, w, 16.0F);
+        float progress = this.hoverProgress("btn:" + text, isHovered);
+        Unnamed_Ddm.Inner_fn.glow(x, y, w, 16.0F, ColorUtil.getColor(0, 0.06F * alpha), 5.0F, 7.0F, 1.0F);
         Unnamed_Ddm.Inner_fn.rect(
-            var3,
-            var4,
-            var5,
+            x,
+            y,
+            w,
             16.0F,
-            ColorUtil.overCol(ColorUtil.getColor(40, 0.15F * var6), ColorUtil.replAlpha(ColorUtil.client(), (var7 ? 0.3F : 0.2F) * var6), f),
+            ColorUtil.overCol(ColorUtil.getColor(40, 0.15F * alpha), ColorUtil.replAlpha(ColorUtil.client(), (var7 ? 0.3F : 0.2F) * alpha), progress),
             5.0F
         );
-        Unnamed_Ddm.Inner_fn.outline(var3, var4, var5, 16.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), var6 * (var7 ? 0.4F + 0.6F * f : f)), 5.0F);
-        var1.drawCentered(var2, var3 + var5 / 2.0F, var4 + 4.5F, 6.5F, ColorUtil.getColor(255, var6 * (0.55F + 0.45F * f)));
-        return flagx;
+        Unnamed_Ddm.Inner_fn.outline(x, y, w, 16.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), alpha * (var7 ? 0.4F + 0.6F * progress : progress)), 5.0F);
+        font.drawCentered(text, x + w / 2.0F, y + 4.5F, 6.5F, ColorUtil.getColor(255, alpha * (0.55F + 0.45F * progress)));
+        return isHovered;
     }
 
-    public void render(DrawContext var1, int var2, int var3, float var4) {
+    public void render(DrawContext context, int var2, int var3, float var4) {
         float f = 2.0F;
-        float f1 = (float)mc.getWindow().getScaleFactor();
-        this.floatValue4 = f / f1;
-        float f2 = (float)mc.getWindow().getScaledWidth() / this.floatValue4;
-        float f3 = (float)mc.getWindow().getScaledHeight() / this.floatValue4;
-        this.floatValue7 = (float)var2 / this.floatValue4;
-        this.floatValue8 = (float)var3 / this.floatValue4;
-        this.easedAnimation.update();
-        float f4 = this.easedAnimation.get();
-        this.floatValue = this.unnamedDbt.step(this.floatValue, this.floatValue2, 12.0F);
-        this.floatValue5 = f2 / 2.0F - 200.0F;
-        this.floatValue6 = f3 / 2.0F - 125.0F + (1.0F - f4) * 30.0F;
+        float scaleFactor = (float)mc.getWindow().getScaleFactor();
+        this.floatValue24 = f / scaleFactor;
+        float halfFramebufferWidth = (float)mc.getWindow().getScaledWidth() / this.floatValue24;
+        float halfFramebufferHeight = (float)mc.getWindow().getScaledHeight() / this.floatValue24;
+        this.floatValue31 = (float)var2 / this.floatValue24;
+        this.floatValue32 = (float)var3 / this.floatValue24;
+        this.easedAnimation2.update();
+        float alpha = this.easedAnimation2.get();
+        this.floatValue16 = this.unnamedDbt.step(this.floatValue16, this.floatValue19, 12.0F);
+        this.floatValue25 = halfFramebufferWidth / 2.0F - 200.0F;
+        this.floatValue30 = halfFramebufferHeight / 2.0F - 125.0F + (1.0F - alpha) * 30.0F;
         Render2D.beginOverlay();
-        Unnamed_Ddm.Inner_fn.rect(0.0F, 0.0F, f2, f3, ColorUtil.getColor(0, 0.6F * f4));
-        Unnamed_Ddm.Inner_fn.glow(this.floatValue5, this.floatValue6, 400.0F, 249.5F, ColorUtil.getColor(0, 0.15F * f4), 8.0F, 15.0F, 1.0F);
+        Unnamed_Ddm.Inner_fn.rect(0.0F, 0.0F, halfFramebufferWidth, halfFramebufferHeight, ColorUtil.getColor(0, 0.6F * alpha));
+        Unnamed_Ddm.Inner_fn.glow(this.floatValue25, this.floatValue30, 400.0F, 249.5F, ColorUtil.getColor(0, 0.15F * alpha), 8.0F, 15.0F, 1.0F);
         Unnamed_Ddm.Inner_eb.blur(
-            this.floatValue5, this.floatValue6, 400.0F, 250.0F, f4, 8.0F, ColorUtil.multAlpha(ColorUtil.multDark(ColorUtil.background(), 0.6F), f4)
+            this.floatValue25, this.floatValue30, 400.0F, 250.0F, alpha, 8.0F, ColorUtil.multAlpha(ColorUtil.multDark(ColorUtil.background(), 0.6F), alpha)
         );
-        Unnamed_Ddm.Inner_fn.outline(this.floatValue5, this.floatValue6, 400.0F, 250.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), f4 * 0.35F), 8.0F);
+        Unnamed_Ddm.Inner_fn.outline(this.floatValue25, this.floatValue30, 400.0F, 250.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), alpha * 0.35F), 8.0F);
         Font font = FontRegistry.sf_regular;
-        Unnamed_Ddm.Inner_fn.rect(this.floatValue5 + 160.0F, this.floatValue6 + 8.0F, 0.5F, 234.0F, ColorUtil.getColor(255, 0.05F * f4), 1.0F);
-        FontRegistry.icon.draw("P", this.floatValue5 + 10.0F, this.floatValue6 + 12.5F, 7.0F, ColorUtil.multAlpha(ColorUtil.client(), f4));
-        font.draw("Inventory presets", this.floatValue5 + 22.0F, this.floatValue6 + 11.5F, 7.0F, ColorUtil.getColor(200, f4));
-        font.draw("Preview", this.floatValue5 + 160.0F + 12.0F, this.floatValue6 + 11.5F, 7.0F, ColorUtil.getColor(200, f4));
-        float f5 = this.floatValue5 + 10.0F;
-        float f6 = 140.0F;
-        float f7 = this.floatValue6 + 28.0F;
-        this.priv_mor(font, f5, f7, f6, f4);
-        float f8 = f7 + 16.0F + 3.0F;
-        boolean flagx = this.priv_nor(font, "Save current", f5, f8, f6, f4, true);
-        this.list.clear();
-        List<InventoryPreset> listx = this.priv_lor().presets();
-        float f9 = f8 + 16.0F + 6.0F;
-        float f10 = this.floatValue6 + 250.0F - 32.0F - f9;
-        this.floatValue3 = Math.max(0.0F, (float)listx.size() * 21.0F - f10);
-        this.floatValue2 = MathHelper2.clamp(this.floatValue2, 0.0F, this.floatValue3);
-        RenderStateGuard.enable(f5, f9, f6, f10, 2.0F);
-        InventoryPreset inventorypreset = null;
-        float f11 = f9 - this.floatValue;
+        Unnamed_Ddm.Inner_fn.rect(this.floatValue25 + 160.0F, this.floatValue30 + 8.0F, 0.5F, 234.0F, ColorUtil.getColor(255, 0.05F * alpha), 1.0F);
+        FontRegistry.icon.draw("P", this.floatValue25 + 10.0F, this.floatValue30 + 12.5F, 7.0F, ColorUtil.multAlpha(ColorUtil.client(), alpha));
+        font.draw("Inventory presets", this.floatValue25 + 22.0F, this.floatValue30 + 11.5F, 7.0F, ColorUtil.getColor(200, alpha));
+        font.draw("Preview", this.floatValue25 + 160.0F + 12.0F, this.floatValue30 + 11.5F, 7.0F, ColorUtil.getColor(200, alpha));
+        float x = this.floatValue25 + 10.0F;
+        float w = 140.0F;
+        float y = this.floatValue30 + 28.0F;
+        this.drawInput(font, x, y, w, alpha);
+        float y2 = y + 16.0F + 3.0F;
+        boolean flagx = this.drawButton(font, "Save current", x, y2, w, alpha, true);
+        this.list2.clear();
+        List<InventoryPreset> presets = this.manager().presets();
+        float y3 = y2 + 16.0F + 6.0F;
+        float f10 = this.floatValue30 + 250.0F - 32.0F - y3;
+        this.floatValue23 = Math.max(0.0F, (float)presets.size() * 21.0F - f10);
+        this.floatValue19 = MathHelper2.clamp(this.floatValue19, 0.0F, this.floatValue23);
+        RenderStateGuard.enable(x, y3, w, f10, 2.0F);
+        InventoryPreset preset = null;
+        float y4 = y3 - this.floatValue16;
 
-        for (InventoryPreset inventorypreset1 : listx) {
-            boolean flag1 = inventorypreset1.name().equalsIgnoreCase(this.priv_lor().activeName());
-            boolean flag2 = priv_tos(this.floatValue7, this.floatValue8, f5, f11, f6, 18.0F);
-            if (flag2) {
-                inventorypreset = inventorypreset1;
+        for (InventoryPreset preset2 : presets) {
+            boolean flag1 = preset2.name().equalsIgnoreCase(this.manager().activeName());
+            boolean isHovered = isHovered(this.floatValue31, this.floatValue32, x, y4, w, 18.0F);
+            if (isHovered) {
+                preset = preset2;
             }
 
-            float f12 = this.priv_aos("row:" + inventorypreset1.name(), flag2);
-            Animation animation = this.priv_bbor("active:" + inventorypreset1.name());
+            float f12 = this.hoverProgress("row:" + preset2.name(), isHovered);
+            Animation animation = this.animationFor("active:" + preset2.name());
             animation.setDirection(flag1 ? Direction.FORWARDS : Direction.BACKWARDS);
-            float f13 = animation.getOutput();
+            float output = animation.getOutput();
             Unnamed_Ddm.Inner_fn.rect(
-                f5, f11, f6, 18.0F, ColorUtil.overCol(ColorUtil.getColor(40, 0.15F * f4), ColorUtil.replAlpha(ColorUtil.client(), 0.25F * f4), f13), 5.0F
+                x, y4, w, 18.0F, ColorUtil.overCol(ColorUtil.getColor(40, 0.15F * alpha), ColorUtil.replAlpha(ColorUtil.client(), 0.25F * alpha), output), 5.0F
             );
-            Unnamed_Ddm.Inner_fn.outline(f5, f11, f6, 18.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), f4 * Math.max(f12, f13)), 5.0F);
+            Unnamed_Ddm.Inner_fn.outline(x, y4, w, 18.0F, 0.5F, ColorUtil.replAlpha(ColorUtil.client(), alpha * Math.max(f12, output)), 5.0F);
             font.drawFadingText(
-                inventorypreset1.name(), f5 + 6.0F, f11 + 5.5F, f6 - 26.0F, ColorUtil.getColor(255, f4 * (0.5F + 0.5F * Math.max(f12, f13))), 6.5F
+                preset2.name(), x + 6.0F, y4 + 5.5F, w - 26.0F, ColorUtil.getColor(255, alpha * (0.5F + 0.5F * Math.max(f12, output))), 6.5F
             );
-            boolean flag3 = priv_tos(this.floatValue7, this.floatValue8, f5 + f6 - 18.0F, f11, 18.0F, 18.0F);
+            boolean isHovered2 = isHovered(this.floatValue31, this.floatValue32, x + w - 18.0F, y4, 18.0F, 18.0F);
             FontRegistry.icon
-                .drawCentered("Q", f5 + f6 - 9.0F, f11 + 7.0F, 4.0F, flag3 ? ColorUtil.getColor(235, 70, 70, f4) : ColorUtil.getColor(255, f4 * 0.35F));
-            this.list.add(new InventoryPresetScreen.Data_fj(inventorypreset1, f5, f11, f6, 18.0F));
-            f11 += 21.0F;
+                .drawCentered("Q", x + w - 9.0F, y4 + 7.0F, 4.0F, isHovered2 ? ColorUtil.getColor(235, 70, 70, alpha) : ColorUtil.getColor(255, alpha * 0.35F));
+            this.list2.add(new InventoryPresetScreen.Data_fj(preset2, x, y4, w, 18.0F));
+            y4 += 21.0F;
         }
 
         RenderStateGuard.disable();
-        boolean flag4 = this.priv_lor().activePreset().isPresent();
-        this.priv_nor(font, flag4 ? "Disable preset" : "No preset selected", f5, this.floatValue6 + 250.0F - 26.0F, f6, f4, false);
-        InventoryPreset inventorypreset2 = inventorypreset != null ? inventorypreset : this.inventoryPreset;
-        if (inventorypreset2 == null) {
-            inventorypreset2 = this.priv_lor().activePreset().orElse(listx.isEmpty() ? null : listx.get(0));
+        boolean isPresent = this.manager().activePreset().isPresent();
+        this.drawButton(font, isPresent ? "Disable preset" : "No preset selected", x, this.floatValue30 + 250.0F - 26.0F, w, alpha, false);
+        InventoryPreset activePreset = preset != null ? preset : this.inventoryPreset;
+        if (activePreset == null) {
+            activePreset = this.manager().activePreset().orElse(presets.isEmpty() ? null : presets.get(0));
         }
 
-        this.priv_yor(var1, font, inventorypreset2, f4, var2, var3);
+        this.drawPresetPreview(context, font, activePreset, alpha, var2, var3);
         Render2D.endOverlay();
     }
 
-    public boolean keyPressed(KeyInput var1) {
-        if (!this.flag) {
-            if (var1.key() == 256) {
-                this.client.setScreen(this.screen);
+    public boolean keyPressed(KeyInput keyInput) {
+        if (!this.isHovered) {
+            if (keyInput.key() == 256) {
+                this.client.setScreen(this.screen2);
                 return true;
             } else {
-                return super.keyPressed(var1);
+                return super.keyPressed(keyInput);
             }
         } else {
-            if (var1.key() == 257) {
-                this.priv_bos();
-            } else if (var1.key() == 259 && !this.text.isEmpty()) {
+            if (keyInput.key() == 257) {
+                this.saveCurrent();
+            } else if (keyInput.key() == 259 && !this.text.isEmpty()) {
                 this.text = this.text.substring(0, this.text.length() - 1);
-            } else if (var1.key() == 256) {
-                this.flag = false;
+            } else if (keyInput.key() == 256) {
+                this.isHovered = false;
             }
 
             return true;
         }
     }
 
-    public boolean charTyped(CharInput var1) {
-        if (this.flag && var1.isValidChar() && this.text.length() < 32) {
-            this.text = this.text + var1.asString();
+    public boolean charTyped(CharInput charInput) {
+        if (this.isHovered && charInput.isValidChar() && this.text.length() < 32) {
+            this.text = this.text + charInput.asString();
             return true;
         } else {
-            return super.charTyped(var1);
+            return super.charTyped(charInput);
         }
     }
 
     public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
-        this.floatValue2 = MathHelper2.clamp((float)((double)this.floatValue2 - var7 * 24.0), 0.0F, this.floatValue3);
+        this.floatValue19 = MathHelper2.clamp((float)((double)this.floatValue19 - var7 * 24.0), 0.0F, this.floatValue23);
         return true;
     }
 
-    public void renderBackground(DrawContext var1, int var2, int var3, float var4) {
+    public void renderBackground(DrawContext context, int var2, int var3, float var4) {
     }
 
-    public boolean mouseClicked(Click var1, boolean var2) {
-        if (var1.button() != 0) {
-            return super.mouseClicked(var1, var2);
+    public boolean mouseClicked(Click click, boolean var2) {
+        if (click.button() != 0) {
+            return super.mouseClicked(click, var2);
         } else {
-            float f = (float)(var1.x() / (double)this.floatValue4);
-            float f1 = (float)(var1.y() / (double)this.floatValue4);
-            float f2 = this.floatValue5 + 10.0F;
-            float f3 = 140.0F;
-            float f4 = this.floatValue6 + 28.0F;
-            this.flag = priv_tos(f, f1, f2, f4, f3, 16.0F);
-            if (priv_tos(f, f1, f2, f4 + 16.0F + 3.0F, f3, 16.0F)) {
-                this.priv_bos();
+            float f = (float)(click.x() / (double)this.floatValue24);
+            float f1 = (float)(click.y() / (double)this.floatValue24);
+            float x = this.floatValue25 + 10.0F;
+            float w = 140.0F;
+            float y = this.floatValue30 + 28.0F;
+            this.isHovered = isHovered(f, f1, x, y, w, 16.0F);
+            if (isHovered(f, f1, x, y + 16.0F + 3.0F, w, 16.0F)) {
+                this.saveCurrent();
                 return true;
             } else {
-                for (InventoryPresetScreen.Data_fj inventorypresetscreen$data_fj : this.list) {
-                    if (priv_tos(
+                for (InventoryPresetScreen.Data_fj data : this.list2) {
+                    if (isHovered(
                         f,
                         f1,
-                        inventorypresetscreen$data_fj.x + inventorypresetscreen$data_fj.w - 18.0F,
-                        inventorypresetscreen$data_fj.y,
+                        data.x + data.w - 18.0F,
+                        data.y,
                         18.0F,
-                        inventorypresetscreen$data_fj.h
+                        data.h
                     )) {
-                        this.priv_lor().delete(inventorypresetscreen$data_fj.preset);
-                        if (this.inventoryPreset == inventorypresetscreen$data_fj.preset) {
+                        this.manager().delete(data.preset);
+                        if (this.inventoryPreset == data.preset) {
                             this.inventoryPreset = null;
                         }
 
                         return true;
                     }
 
-                    if (priv_tos(
+                    if (isHovered(
                         f,
                         f1,
-                        inventorypresetscreen$data_fj.x,
-                        inventorypresetscreen$data_fj.y,
-                        inventorypresetscreen$data_fj.w - 18.0F,
-                        inventorypresetscreen$data_fj.h
+                        data.x,
+                        data.y,
+                        data.w - 18.0F,
+                        data.h
                     )) {
-                        this.priv_lor().activate(inventorypresetscreen$data_fj.preset);
-                        this.client.setScreen(this.screen);
+                        this.manager().activate(data.preset);
+                        this.client.setScreen(this.screen2);
                         return true;
                     }
                 }
 
-                if (priv_tos(f, f1, f2, this.floatValue6 + 250.0F - 26.0F, f3, 16.0F) && this.priv_lor().activePreset().isPresent()) {
-                    this.priv_lor().deactivate();
+                if (isHovered(f, f1, x, this.floatValue30 + 250.0F - 26.0F, w, 16.0F) && this.manager().activePreset().isPresent()) {
+                    this.manager().deactivate();
                     return true;
                 } else {
                     return true;
@@ -376,12 +376,12 @@ public final class InventoryPresetScreen extends Screen implements IMinecraft {
     }
 
     public void close() {
-        this.client.setScreen(this.screen);
+        this.client.setScreen(this.screen2);
     }
 
     public void init() {
-        this.easedAnimation.set(0.0);
-        this.easedAnimation.run(1.0, 0.42F, Easings.IOS);
+        this.easedAnimation2.set(0.0);
+        this.easedAnimation2.run(1.0, 0.42F, Easings.IOS);
     }
 
     public boolean shouldPause() {

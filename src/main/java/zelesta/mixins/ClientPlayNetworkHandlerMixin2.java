@@ -19,32 +19,32 @@ public class ClientPlayNetworkHandlerMixin2 {
     @WrapMethod(
         method = {"onPlayerPositionLook"}
     )
-    private void keepCameraOnTeleport(PlayerPositionLookS2CPacket var1, Operation<Void> var2) {
-        keepCamera(() -> var2.call(new Object[]{var1}));
+    private void keepCameraOnTeleport(PlayerPositionLookS2CPacket playerPositionLookS2CPacket, Operation<Void> operation) {
+        keepCamera(() -> operation.call(new Object[]{playerPositionLookS2CPacket}));
     }
 
     @WrapMethod(
         method = {"onPlayerRotation"}
     )
-    private void keepCameraOnRotation(PlayerRotationS2CPacket var1, Operation<Void> var2) {
-        keepCamera(() -> var2.call(new Object[]{var1}));
+    private void keepCameraOnRotation(PlayerRotationS2CPacket playerRotationS2CPacket, Operation<Void> operation) {
+        keepCamera(() -> operation.call(new Object[]{playerRotationS2CPacket}));
     }
 
     @Unique
-    private static void keepCamera(Runnable var0) {
-        ClientPlayerEntity clientplayerentity = MinecraftClient.getInstance().player;
-        if (clientplayerentity != null && NoServerDesync.get().isEnabled()) {
-            float f = clientplayerentity.getYaw();
-            float f1 = clientplayerentity.getPitch();
-            float f2 = clientplayerentity.lastYaw;
-            float f3 = clientplayerentity.lastPitch;
-            var0.run();
-            clientplayerentity.setYaw(f);
-            clientplayerentity.setPitch(f1);
-            clientplayerentity.lastYaw = f2;
-            clientplayerentity.lastPitch = f3;
+    private static void keepCamera(Runnable action) {
+        ClientPlayerEntity player = MinecraftClient.getInstance().player;
+        if (player != null && NoServerDesync.get().isEnabled()) {
+            float yaw = player.getYaw();
+            float pitch = player.getPitch();
+            float lastYaw = player.lastYaw;
+            float lastPitch = player.lastPitch;
+            action.run();
+            player.setYaw(yaw);
+            player.setPitch(pitch);
+            player.lastYaw = lastYaw;
+            player.lastPitch = lastPitch;
         } else {
-            var0.run();
+            action.run();
         }
     }
 }

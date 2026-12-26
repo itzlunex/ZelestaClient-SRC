@@ -23,9 +23,9 @@ public abstract class GameRendererMixin5 {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$cars_seatedView(MatrixStack var1, float var2, CallbackInfo var3) {
+    private void zelesta$cars_seatedView(MatrixStack matrices, float var2, CallbackInfo ci) {
         if (CarRenderer.cockpitActive()) {
-            var3.cancel();
+            ci.cancel();
         }
     }
 
@@ -36,9 +36,9 @@ public abstract class GameRendererMixin5 {
             target = "Lnet/minecraft/client/render/item/HeldItemRenderer;renderItem(FLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/network/ClientPlayerEntity;I)V"
         )}
     )
-    private void zelesta$cars_seatedHands(HeldItemRenderer var1, float var2, MatrixStack var3, OrderedRenderCommandQueue var4, ClientPlayerEntity var5, int var6, Operation<Void> var7) {
+    private void zelesta$cars_seatedHands(HeldItemRenderer heldItemRenderer, float var2, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, ClientPlayerEntity player, int var6, Operation<Void> operation) {
         if (!CarRenderer.cockpitActive()) {
-            var7.call(new Object[]{var1, var2, var3, var4, var5, var6});
+            operation.call(new Object[]{heldItemRenderer, var2, matrices, orderedRenderCommandQueue, player, var6});
         }
     }
 }

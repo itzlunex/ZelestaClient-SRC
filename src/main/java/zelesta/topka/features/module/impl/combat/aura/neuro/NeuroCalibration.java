@@ -17,64 +17,64 @@ public final class NeuroCalibration implements IMinecraft {
     private NeuroCalibration() {
     }
 
-    public static NeuroFrame frame(LivingEntity var0, boolean var1) {
-        ClientPlayerEntity clientplayerentity = mc.player;
-        PlayerInput playerinput = clientplayerentity.input.playerInput;
-        Vec3d vec3d = clientplayerentity.getVelocity();
-        Vec3d vec3d1 = clientplayerentity.getEyePos();
-        Box box = var0.getBoundingBox();
-        ItemStack itemstack = clientplayerentity.getMainHandStack();
+    public static NeuroFrame frame(LivingEntity partner, boolean var1) {
+        ClientPlayerEntity player = mc.player;
+        PlayerInput playerInput = player.input.playerInput;
+        Vec3d velocity = player.getVelocity();
+        Vec3d eyePos = player.getEyePos();
+        Box box = partner.getBoundingBox();
+        ItemStack mainHandStack = player.getMainHandStack();
         byte b0;
-        if (!clientplayerentity.isOnGround()) {
+        if (!player.isOnGround()) {
             b0 = 0;
         } else {
             b0 = 1;
         }
 
         byte b1;
-        if (!clientplayerentity.isSprinting()) {
+        if (!player.isSprinting()) {
             b1 = 0;
         } else {
             b1 = 2;
         }
 
         byte b2;
-        if (!playerinput.forward()) {
+        if (!playerInput.forward()) {
             b2 = 0;
         } else {
             b2 = 4;
         }
 
         byte b3;
-        if (playerinput.backward()) {
+        if (playerInput.backward()) {
             b3 = 8;
         } else {
             b3 = 0;
         }
 
         byte b4;
-        if (playerinput.left()) {
+        if (playerInput.left()) {
             b4 = 16;
         } else {
             b4 = 0;
         }
 
         byte b5;
-        if (!playerinput.right()) {
+        if (!playerInput.right()) {
             b5 = 0;
         } else {
             b5 = 32;
         }
 
         byte b6;
-        if (!playerinput.jump()) {
+        if (!playerInput.jump()) {
             b6 = 0;
         } else {
             b6 = 64;
         }
 
         short short1;
-        if (!playerinput.sneak()) {
+        if (!playerInput.sneak()) {
             short1 = 0;
         } else {
             short1 = 128;
@@ -88,101 +88,101 @@ public final class NeuroCalibration implements IMinecraft {
         }
 
         short short3;
-        if (!var0.isOnGround()) {
+        if (!partner.isOnGround()) {
             short3 = 0;
         } else {
             short3 = 512;
         }
 
         short short4;
-        if (!var0.isBlocking()) {
+        if (!partner.isBlocking()) {
             short4 = 0;
         } else {
             short4 = 1024;
         }
 
         short short5;
-        if (!itemstack.isOf(Items.MACE)) {
+        if (!mainHandStack.isOf(Items.MACE)) {
             short5 = 0;
         } else {
             short5 = 2048;
         }
 
         short short6;
-        if (itemstack.getItem() instanceof AxeItem) {
+        if (mainHandStack.getItem() instanceof AxeItem) {
             short6 = 4096;
         } else {
             short6 = 0;
         }
 
         short short7;
-        if (!var0.isSneaking()) {
+        if (!partner.isSneaking()) {
             short7 = 0;
         } else {
             short7 = 8192;
         }
 
         short short8;
-        if (!clientplayerentity.isUsingItem()) {
+        if (!player.isUsingItem()) {
             short8 = 0;
         } else {
             short8 = 16384;
         }
 
         char c0;
-        if (!var0.isGliding()) {
+        if (!partner.isGliding()) {
             c0 = 0;
         } else {
             c0 = '耀';
         }
 
-        int i = clientplayerentity.age;
-        int j = var0.getId();
-        double d0 = clientplayerentity.getX();
-        double d1 = clientplayerentity.getY();
-        double d2 = clientplayerentity.getZ();
-        double d3 = vec3d1.y;
-        double d4 = clientplayerentity.getY();
-        float f = clientplayerentity.getYaw();
-        float f1 = clientplayerentity.getPitch();
-        double d5 = vec3d.x;
-        double d6 = vec3d.y;
-        double d7 = vec3d.z;
-        double d8 = clientplayerentity.fallDistance;
-        float f2 = clientplayerentity.getAttackCooldownProgress(0.0F);
-        int k = clientplayerentity.hurtTime;
-        double d9 = box.minX;
-        double d10 = box.maxX;
-        double d11 = box.minY;
-        double d12 = box.minZ;
-        double d13 = box.maxZ;
-        double d14 = box.getLengthX();
-        double d15 = box.getLengthY();
-        int l = var0.hurtTime;
-        float f3 = var0.getHeadYaw();
+        int age = player.age;
+        int id = partner.getId();
+        double x = player.getX();
+        double y = player.getY();
+        double z = player.getZ();
+        double y2 = eyePos.y;
+        double y3 = player.getY();
+        float yaw = player.getYaw();
+        float pitch = player.getPitch();
+        double x2 = velocity.x;
+        double y4 = velocity.y;
+        double z2 = velocity.z;
+        double fallDistance = player.fallDistance;
+        float attackCooldownProgress = player.getAttackCooldownProgress(0.0F);
+        int hurtTime = player.hurtTime;
+        double minX = box.minX;
+        double maxX = box.maxX;
+        double minY = box.minY;
+        double minZ = box.minZ;
+        double maxZ = box.maxZ;
+        double lengthX = box.getLengthX();
+        double lengthY = box.getLengthY();
+        int hurtTime2 = partner.hurtTime;
+        float headYaw = partner.getHeadYaw();
         return new NeuroFrame(
-            i,
-            j,
-            d0,
-            d1,
-            d2,
-            (float)(d3 - d4),
-            f,
-            f1,
-            (float)d5,
-            (float)d6,
-            (float)d7,
-            (float)d8,
-            f2,
-            k,
+            age,
+            id,
+            x,
+            y,
+            z,
+            (float)(y2 - y3),
+            yaw,
+            pitch,
+            (float)x2,
+            (float)y4,
+            (float)z2,
+            (float)fallDistance,
+            attackCooldownProgress,
+            hurtTime,
             c0 | short1 | b0 | b1 | b2 | b3 | b4 | b5 | b6 | short2 | short3 | short4 | short5 | short6 | short7 | short8 | 65536,
-            (d10 + d9) * 0.5,
-            d11,
-            (d13 + d12) * 0.5,
-            (float)d14,
-            (float)d15,
-            l,
-            f3
+            (maxX + minX) * 0.5,
+            minY,
+            (maxZ + minZ) * 0.5,
+            (float)lengthX,
+            (float)lengthY,
+            hurtTime2,
+            headYaw
         );
     }
 

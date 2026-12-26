@@ -29,8 +29,8 @@ public class RenderDispatcherMixin {
             target = "Ljava/util/Iterator;next()Ljava/lang/Object;"
         )}
     )
-    private Object zelesta$markPatternBatch(Iterator<?> var1, Operation<Object> var2) {
-        Object object = var2.call(new Object[]{var1});
+    private Object zelesta$markPatternBatch(Iterator<?> iterator, Operation<Object> operation) {
+        Object object = operation.call(new Object[]{iterator});
         ShaderEspModelRenderer.setPatternBatchActive(object == this.queue.getBatchingQueues().get(1048576));
         return object;
     }
@@ -39,7 +39,7 @@ public class RenderDispatcherMixin {
         method = {"render"},
         at = {@At("RETURN")}
     )
-    private void zelesta$endPatternBatch(CallbackInfo var1) {
+    private void zelesta$endPatternBatch(CallbackInfo ci) {
         ShaderEspModelRenderer.setPatternBatchActive(false);
     }
 }

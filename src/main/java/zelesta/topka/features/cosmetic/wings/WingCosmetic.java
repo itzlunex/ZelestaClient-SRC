@@ -37,20 +37,20 @@ public final class WingCosmetic implements CosmeticItem {
         return CosmeticSlot.WINGS;
     }
 
-    private WingCosmetic(String var1, String var2, WingStyle var3) {
-        this.key = var1;
-        this.displayName = var2;
-        String s = "cosmetic/wings/" + var3.geometry;
+    private WingCosmetic(String text, String displayName, WingStyle wingStyle) {
+        this.key = text;
+        this.displayName = displayName;
+        String s = "cosmetic/wings/" + wingStyle.geometry;
         this.model = new CosmeticModel(
             s + ".geo.json",
-            var3.procedural == null ? () -> CosmeticResources.read(s + ".animation.json") : null,
-            var3.procedural,
-            CosmeticResources.id("textures/cosmetic/wings/" + var1 + ".png"),
-            var3 == WingStyle.WOTA ? TEXTURE_STRIP : TextureStrip.STATIC,
-            var3.scale,
+            wingStyle.procedural == null ? () -> CosmeticResources.read(s + ".animation.json") : null,
+            wingStyle.procedural,
+            CosmeticResources.id("textures/cosmetic/wings/" + text + ".png"),
+            wingStyle == WingStyle.WOTA ? TEXTURE_STRIP : TextureStrip.STATIC,
+            wingStyle.scale,
             0.0F,
-            var3.offsetY,
-            var3.offsetZ,
+            wingStyle.offsetY,
+            wingStyle.offsetZ,
             0.0F
         );
     }

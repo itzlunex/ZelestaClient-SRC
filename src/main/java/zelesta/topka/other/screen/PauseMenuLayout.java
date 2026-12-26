@@ -47,107 +47,107 @@ public final class PauseMenuLayout {
     );
     private final List<PauseMenuLayout.Data_bx> list = new ArrayList<>();
     private final float[] floatValues;
-    private final long longValue = Util.getMeasuringTimeNano();
-    private long longValue2 = this.longValue;
+    private final long measuringTimeNano = Util.getMeasuringTimeNano();
+    private long measuringTimeNano2 = this.measuringTimeNano;
     private float floatValue;
 
-    private PauseMenuLayout(Screen var1) {
-        for (Element element : var1.children()) {
-            if (element instanceof PressableWidget) {
-                PressableWidget pressablewidget = (PressableWidget)element;
-                String s = priv_wpq(pressablewidget);
-                Integer integer = MAP.get(s);
-                if (integer == null) {
-                    pressablewidget.visible = false;
+    private PauseMenuLayout(Screen screen) {
+        for (Element widget : screen.children()) {
+            if (widget instanceof PressableWidget) {
+                PressableWidget widget2 = (PressableWidget)widget;
+                String s = translationKey(widget2);
+                Integer icon = MAP.get(s);
+                if (icon == null) {
+                    widget2.visible = false;
                 } else {
-                    this.list.add(new PauseMenuLayout.Data_bx(pressablewidget, integer, "menu.returnToMenu".equals(s) || "menu.disconnect".equals(s)));
+                    this.list.add(new PauseMenuLayout.Data_bx(widget2, icon, "menu.returnToMenu".equals(s) || "menu.disconnect".equals(s)));
                 }
             }
         }
 
         this.floatValues = new float[this.list.size()];
-        this.priv_lpq(var1);
+        this.layoutButtons(screen);
     }
 
-    public static PauseMenuLayout of(Screen var0) {
-        return new PauseMenuLayout(var0);
+    public static PauseMenuLayout of(Screen screen) {
+        return new PauseMenuLayout(screen);
     }
 
-    private static String priv_wpq(PressableWidget var0) {
-        return var0.getMessage().getContent() instanceof TranslatableTextContent translatabletextcontent ? translatabletextcontent.getKey() : "";
+    private static String translationKey(PressableWidget widget) {
+        return widget.getMessage().getContent() instanceof TranslatableTextContent translatableTextContent ? translatableTextContent.getKey() : "";
     }
 
-    private void priv_lpq(Screen var1) {
-        int i = Math.max(1, (int)(((float)var1.width - 32.0F + 18.0F) / 58.0F));
+    private void layoutButtons(Screen screen) {
+        int i = Math.max(1, (int)(((float)screen.width - 32.0F + 18.0F) / 58.0F));
         int j = Math.max(1, (this.list.size() + i - 1) / i);
         int k = (this.list.size() + j - 1) / j;
         float f = (float)j * 40.0F + (float)(j - 1) * 30.0F;
-        float f1 = ((float)var1.height - f) / 2.0F;
+        float f1 = ((float)screen.height - f) / 2.0F;
         this.floatValue = f1 - 44.0F;
 
         for (int l = 0; l < this.list.size(); l++) {
             int i1 = l / k;
             int j1 = Math.min(k, this.list.size() - i1 * k);
             float f2 = (float)j1 * 40.0F + (float)(j1 - 1) * 18.0F;
-            float f3 = ((float)var1.width - f2) / 2.0F + (float)(l % k) * 58.0F;
+            float f3 = ((float)screen.width - f2) / 2.0F + (float)(l % k) * 58.0F;
             float f4 = f1 + (float)i1 * 70.0F;
-            PressableWidget pressablewidget = this.list.get(l).widget();
-            pressablewidget.setDimensionsAndPosition(40, 40, Math.round(f3), Math.round(f4));
+            PressableWidget pressableWidget = this.list.get(l).widget();
+            pressableWidget.setDimensionsAndPosition(40, 40, Math.round(f3), Math.round(f4));
         }
     }
 
-    public void render(Screen var1, DrawContext var2, int var3, int var4) {
-        long i = Util.getMeasuringTimeNano();
-        float f = MathHelper.clamp((float)(i - this.longValue2) / 1.0E9F, 0.0F, 0.1F);
-        this.longValue2 = i;
-        float f1 = MainMenuScreen.easeOut(MathHelper.clamp((float)(i - this.longValue) / 4.6E8F, 0.0F, 1.0F));
-        int j = ColorUtil.client();
-        MsdfFont msdffont = Fonts.textures();
+    public void render(Screen screen, DrawContext context, int var3, int var4) {
+        long measuringTimeNano = Util.getMeasuringTimeNano();
+        float clamped = MathHelper.clamp((float)(measuringTimeNano - this.measuringTimeNano2) / 1.0E9F, 0.0F, 0.1F);
+        this.measuringTimeNano2 = measuringTimeNano;
+        float alpha = MainMenuScreen.easeOut(MathHelper.clamp((float)(measuringTimeNano - this.measuringTimeNano) / 4.6E8F, 0.0F, 1.0F));
+        int client = ColorUtil.client();
+        MsdfFont textures = Fonts.textures();
         Render2D.beginGuiOverlay();
-        Draw.rect(0.0F, 0.0F, (float)var1.width, (float)var1.height, MainMenuScreen.fade(-1945630708, f1));
-        FONT.drawCentered(var1.getTitle().getString(), (float)var1.width / 2.0F, this.floatValue, 17.0F, MainMenuScreen.fade(-1, f1));
+        Draw.rect(0.0F, 0.0F, (float)screen.width, (float)screen.height, MainMenuScreen.fade(-1945630708, alpha));
+        FONT.drawCentered(screen.getTitle().getString(), (float)screen.width / 2.0F, this.floatValue, 17.0F, MainMenuScreen.fade(-1, alpha));
 
         for (int k = 0; k < this.list.size(); k++) {
-            PauseMenuLayout.Data_bx pausemenulayout$data_bx = this.list.get(k);
-            PressableWidget pressablewidget = pausemenulayout$data_bx.widget();
-            MainMenuScreen.Box mainmenuscreen$box = new MainMenuScreen.Box(
-                (float)pressablewidget.getX(),
-                (float)pressablewidget.getY(),
-                (float)pressablewidget.getWidth(),
-                (float)pressablewidget.getHeight()
+            PauseMenuLayout.Data_bx data = this.list.get(k);
+            PressableWidget pressableWidget = data.widget();
+            MainMenuScreen.Box box = new MainMenuScreen.Box(
+                (float)pressableWidget.getX(),
+                (float)pressableWidget.getY(),
+                (float)pressableWidget.getWidth(),
+                (float)pressableWidget.getHeight()
             );
-            boolean flag = pressablewidget.active && mainmenuscreen$box.contains((double)var3, (double)var4);
-            this.floatValues[k] = MainMenuScreen.approach(this.floatValues[k], flag ? 1.0F : 0.0F, f, 14.0F);
-            float f2 = this.floatValues[k];
-            int l = pausemenulayout$data_bx.exit() ? -38037 : j;
-            float f3 = f1 * (pressablewidget.active ? 1.0F : 0.4F);
-            float f4 = mainmenuscreen$box.w() / 2.0F;
-            float f5 = mainmenuscreen$box.x() + f4;
-            float f6 = mainmenuscreen$box.y() + f4;
-            float f7 = 1.0F + 0.06F * f2;
-            var2.getMatrices().pushMatrix();
-            var2.getMatrices().translate(f5, f6);
-            var2.getMatrices().scale(f7, f7);
-            var2.getMatrices().translate(-f5, -f6);
-            Corners corners = Corners.round(f4);
-            HudDraw.shadow(var2, mainmenuscreen$box.x(), mainmenuscreen$box.y(), mainmenuscreen$box.w(), mainmenuscreen$box.h(), corners, SHADOW, f3);
-            int i1 = ColorUtil.interpolateColor(-652995044, -434298839, f2);
-            HudDraw.fill(var2, mainmenuscreen$box.x(), mainmenuscreen$box.y(), mainmenuscreen$box.w(), mainmenuscreen$box.h(), corners, i1, i1, i1, i1, f3);
-            int j1 = ColorUtil.interpolateColor(536870911, ColorUtil.replAlpha(l, 0.7F), f2);
-            HudDraw.border(var2, mainmenuscreen$box.x(), mainmenuscreen$box.y(), mainmenuscreen$box.w(), mainmenuscreen$box.h(), corners, 1.0F, j1, f3);
-            int k1 = MainMenuScreen.fade(ColorUtil.interpolateColor(pausemenulayout$data_bx.exit() ? -29556 : -218103809, l, f2), f3);
-            if (msdffont != null) {
-                msdffont.drawIcon(var2, pausemenulayout$data_bx.icon(), f5, f6, 16.0F, k1);
+            boolean flag = pressableWidget.active && box.contains((double)var3, (double)var4);
+            this.floatValues[k] = MainMenuScreen.approach(this.floatValues[k], flag ? 1.0F : 0.0F, clamped, 14.0F);
+            float progress = this.floatValues[k];
+            int client2 = data.exit() ? -38037 : client;
+            float alpha2 = alpha * (pressableWidget.active ? 1.0F : 0.4F);
+            float radius = box.w() / 2.0F;
+            float x = box.x() + radius;
+            float y = box.y() + radius;
+            float f7 = 1.0F + 0.06F * progress;
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(x, y);
+            context.getMatrices().scale(f7, f7);
+            context.getMatrices().translate(-x, -y);
+            Corners corners = Corners.round(radius);
+            HudDraw.shadow(context, box.x(), box.y(), box.w(), box.h(), corners, SHADOW, alpha2);
+            int i1 = ColorUtil.interpolateColor(-652995044, -434298839, progress);
+            HudDraw.fill(context, box.x(), box.y(), box.w(), box.h(), corners, i1, i1, i1, i1, alpha2);
+            int color = ColorUtil.interpolateColor(536870911, ColorUtil.replAlpha(client2, 0.7F), progress);
+            HudDraw.border(context, box.x(), box.y(), box.w(), box.h(), corners, 1.0F, color, alpha2);
+            int to = MainMenuScreen.fade(ColorUtil.interpolateColor(data.exit() ? -29556 : -218103809, client2, progress), alpha2);
+            if (textures != null) {
+                textures.drawIcon(context, data.icon(), x, y, 16.0F, to);
             }
 
-            var2.getMatrices().popMatrix();
-            if (f2 > 0.01F) {
+            context.getMatrices().popMatrix();
+            if (progress > 0.01F) {
                 FONT_2.drawCentered(
-                    pressablewidget.getMessage().getString(),
-                    mainmenuscreen$box.x() + f4,
-                    mainmenuscreen$box.y() + mainmenuscreen$box.h() + 9.0F,
+                    pressableWidget.getMessage().getString(),
+                    box.x() + radius,
+                    box.y() + box.h() + 9.0F,
                     10.0F,
-                    MainMenuScreen.fade(ColorUtil.interpolateColor(-1, l, 0.6F), f3 * f2)
+                    MainMenuScreen.fade(ColorUtil.interpolateColor(-1, client2, 0.6F), alpha2 * progress)
                 );
             }
         }

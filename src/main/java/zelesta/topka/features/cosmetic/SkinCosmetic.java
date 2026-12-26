@@ -52,11 +52,11 @@ public final class SkinCosmetic implements CosmeticItem {
         return CosmeticSlot.SKINS;
     }
 
-    private SkinCosmetic(String var1, String var2, String[] var3) {
-        this.key = var1;
-        this.displayName = var2;
-        this.texts = var3;
-        this.texture = CosmeticResources.id("textures/cosmetic/skins/" + var1 + ".png");
+    private SkinCosmetic(String text, String displayName, String[] texts) {
+        this.key = text;
+        this.displayName = displayName;
+        this.texts = texts;
+        this.texture = CosmeticResources.id("textures/cosmetic/skins/" + text + ".png");
     }
 
     @Override
@@ -69,14 +69,14 @@ public final class SkinCosmetic implements CosmeticItem {
         return this.displayName;
     }
 
-    public static float[][] captureLimbs(PlayerEntityModel var0) {
+    public static float[][] captureLimbs(PlayerEntityModel contextModel) {
         return new float[][]{
-            priv_dbx(var0.head),
-            priv_dbx(var0.body),
-            priv_dbx(var0.leftArm),
-            priv_dbx(var0.rightArm),
-            priv_dbx(var0.leftLeg),
-            priv_dbx(var0.rightLeg)
+            anglesOf(contextModel.head),
+            anglesOf(contextModel.body),
+            anglesOf(contextModel.leftArm),
+            anglesOf(contextModel.rightArm),
+            anglesOf(contextModel.leftLeg),
+            anglesOf(contextModel.rightLeg)
         };
     }
 
@@ -84,14 +84,14 @@ public final class SkinCosmetic implements CosmeticItem {
         if (this.geoModel == null && !this.flag) {
             try {
                 this.geoModel = GeoParser.parse(CosmeticResources.read("cosmetic/skins/" + this.key + ".geo.json"));
-                String s = "cosmetic/skins/" + this.key + ".anim.json";
-                this.clips = CosmeticResources.exists(s) ? SkinClips.parse(CosmeticResources.read(s)) : null;
+                String text = "cosmetic/skins/" + this.key + ".anim.json";
+                this.clips = CosmeticResources.exists(text) ? SkinClips.parse(CosmeticResources.read(text)) : null;
                 this.skinPartFilter = SkinPartFilter.applies(this.geoModel) ? new SkinPartFilter() : null;
                 this.headBone = this.geoModel.bone(this.texts[0]);
                 this.headFit = this.headBone == null ? null : HeadFit.of(this.headBone);
-            } catch (RuntimeException var2) {
+            } catch (RuntimeException runtimeException) {
                 this.flag = true;
-                CosmeticResources.LOGGER.warn("Failed to load skin {}", this.key, var2);
+                CosmeticResources.LOGGER.warn("Failed to load skin {}", this.key, runtimeException);
             }
         }
 
@@ -102,30 +102,30 @@ public final class SkinCosmetic implements CosmeticItem {
         return this.clips;
     }
 
-    private static float[] priv_dbx(ModelPart var0) {
-        return new float[]{var0.pitch, var0.yaw, var0.roll};
+    private static float[] anglesOf(ModelPart modelPart) {
+        return new float[]{modelPart.pitch, modelPart.yaw, modelPart.roll};
     }
 
-    public void pose(GeoModel var1, float[][] var2, SkinPose var3, AbstractClientPlayerEntity var4) {
-        var1.resetToBasePose();
+    public void pose(GeoModel model, float[][] var2, SkinPose skinPose, AbstractClientPlayerEntity player) {
+        model.resetToBasePose();
         if (var2 != null) {
             for (int i = 0; i < this.texts.length; i++) {
-                GeoBone geobone = var1.bone(this.texts[i]);
-                if (geobone != null) {
-                    float[] afloat = var1.basePose(geobone);
-                    geobone.rotX = afloat[0] - var2[i][0];
-                    geobone.rotY = afloat[1] - var2[i][1];
-                    geobone.rotZ = afloat[2] + var2[i][2];
+                GeoBone root = model.bone(this.texts[i]);
+                if (root != null) {
+                    float[] afloat = model.basePose(root);
+                    root.rotX = afloat[0] - var2[i][0];
+                    root.rotY = afloat[1] - var2[i][1];
+                    root.rotZ = afloat[2] + var2[i][2];
                 }
             }
         }
 
         if (this.clips != null) {
-            var3.apply(var1, this.clips, var4);
+            skinPose.apply(model, this.clips, player);
         }
 
-        if (this.skinPartFilter != null && var4 != null) {
-            this.skinPartFilter.apply(var1, var4);
+        if (this.skinPartFilter != null && player != null) {
+            this.skinPartFilter.apply(model, player);
         }
     }
 

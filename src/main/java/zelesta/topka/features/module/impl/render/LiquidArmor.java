@@ -50,11 +50,11 @@ public class LiquidArmor extends Module {
     public final ColorSetting tint = new ColorSetting(this, "Tint", -3028993);
     public final BooleanSetting glow = new BooleanSetting(this, "Glow", false);
     public final NumberSetting glowStrength = new NumberSetting(this, "Glow strength", 0.8F, 0.0F, 3.0F, 0.05F)
-        .setVisible(() -> this.priv_aiz() && this.glow.getValue());
+        .setVisible(() -> this.isZelestaStyle() && this.glow.getValue());
     public final BooleanSetting outline = new BooleanSetting(this, "Outline", false);
     public final NumberSetting outlineWidth = new NumberSetting(this, "Outline width", 2.0F, 1.0F, 5.0F, 1.0F)
-        .setVisible(() -> this.priv_aiz() && this.outline.getValue());
-    private final Set<LivingEntityRenderState> set = Collections.newSetFromMap(new WeakHashMap<>());
+        .setVisible(() -> this.isZelestaStyle() && this.outline.getValue());
+    private final Set<LivingEntityRenderState> set12 = Collections.newSetFromMap(new WeakHashMap<>());
 
     public LiquidArmor() {
         instance = this;
@@ -69,13 +69,13 @@ public class LiquidArmor extends Module {
         return i << 24 | this.tint.getValue() & 16777215;
     }
 
-    private boolean priv_biz(LivingEntity var1) {
-        return var1 == mc.player
+    private boolean isTargetEnabled(LivingEntity living) {
+        return living == mc.player
             ? this.localPlayer.getValue()
-            : var1 instanceof PlayerEntity ? this.players.getValue() : (var1 instanceof Monster ? this.hostiles.getValue() : this.creatures.getValue());
+            : living instanceof PlayerEntity ? this.players.getValue() : (living instanceof Monster ? this.hostiles.getValue() : this.creatures.getValue());
     }
 
-    private boolean priv_aiz() {
+    private boolean isZelestaStyle() {
         return this.style.is("Zelesta");
     }
 
@@ -83,18 +83,18 @@ public class LiquidArmor extends Module {
         return this.style.is("BK Glass");
     }
 
-    public void trackWearer(LivingEntity var1, LivingEntityRenderState var2) {
+    public void trackWearer(LivingEntity living, LivingEntityRenderState livingEntityRenderState) {
         Chams chams = Chams.getInstance();
         if (this.isEnabled()
             && mc.world != null
             && mc.player != null
-            && var1.getEntityWorld() == mc.world
-            && var1.squaredDistanceTo(mc.player) <= (double)(this.range.getValue() * this.range.getValue())
-            && this.priv_biz(var1)
-            && (chams == null || !chams.isEnabled() || !chams.onArmor.getValue() || !Chams.isEspTarget(var1))) {
-            this.set.add(var2);
+            && living.getEntityWorld() == mc.world
+            && living.squaredDistanceTo(mc.player) <= (double)(this.range.getValue() * this.range.getValue())
+            && this.isTargetEnabled(living)
+            && (chams == null || !chams.isEnabled() || !chams.onArmor.getValue() || !Chams.isEspTarget(living))) {
+            this.set12.add(livingEntityRenderState);
         } else {
-            this.set.remove(var2);
+            this.set12.remove(livingEntityRenderState);
         }
     }
 
@@ -102,54 +102,54 @@ public class LiquidArmor extends Module {
         return ArmorGlassPipeline.packMaterial(this.refraction.getValue(), this.shine.getValue(), this.edges.getValue(), this.speed.getValue());
     }
 
-    public boolean applies(Object var1, ItemStack var2, LayerType var3) {
-        if (this.isEnabled() && this.set.contains(var1)) {
-            return var3 != LayerType.HUMANOID && var3 != LayerType.HUMANOID_LEGGINGS && var3 != LayerType.WINGS
+    public boolean applies(Object object, ItemStack stack, LayerType layerType) {
+        if (this.isEnabled() && this.set12.contains(object)) {
+            return layerType != LayerType.HUMANOID && layerType != LayerType.HUMANOID_LEGGINGS && layerType != LayerType.WINGS
                 ? false
-                : !this.netheriteOnly.getValue() || Registries.ITEM.getId(var2.getItem()).getPath().contains("netherite");
+                : !this.netheriteOnly.getValue() || Registries.ITEM.getId(stack.getItem()).getPath().contains("netherite");
         } else {
             return false;
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.set.clear();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.set12.clear();
     }
 
     public void onRender3D() {
-        Framebuffer framebuffer = ShaderEspArmorRenderer.armorFramebuffer();
-        Framebuffer framebuffer1 = mc.getFramebuffer();
-        if (framebuffer != null && framebuffer1 != null) {
-            FboRenderer fborenderer = FboRenderer.getInstance();
-            ShaderEspOutlinePipeline.Params shaderespoutlinepipeline$params = fborenderer.params;
-            shaderespoutlinepipeline$params.color = this.tint.getValue() | 0xFF000000;
-            shaderespoutlinepipeline$params.friendEnabled = false;
-            shaderespoutlinepipeline$params.opacity = 1.0F;
-            shaderespoutlinepipeline$params.saturation = 1.0F;
-            shaderespoutlinepipeline$params.glowEnabled = this.glow.getValue();
-            shaderespoutlinepipeline$params.glowRadius = 0.5F;
-            shaderespoutlinepipeline$params.glowStrength = this.glowStrength.getValue();
-            shaderespoutlinepipeline$params.glowFalloff = 1.2F;
-            shaderespoutlinepipeline$params.fillEnabled = true;
-            shaderespoutlinepipeline$params.fillOpacity = 1.0F;
-            shaderespoutlinepipeline$params.innerGlow = 0.0F;
-            shaderespoutlinepipeline$params.outlineEnabled = this.outline.getValue();
-            shaderespoutlinepipeline$params.outlineMode = 0;
-            shaderespoutlinepipeline$params.outlineWidth = this.outlineWidth.getValue().intValue();
-            shaderespoutlinepipeline$params.outlineStrength = 1.4F;
-            shaderespoutlinepipeline$params.outlineWhite = 0.35F;
-            shaderespoutlinepipeline$params.pulseEnabled = false;
-            shaderespoutlinepipeline$params.shimmerEnabled = false;
-            shaderespoutlinepipeline$params.patternView = framebuffer.getColorAttachmentView();
-            shaderespoutlinepipeline$params.maskFromAlpha = true;
-            fborenderer.renderFromFbo(framebuffer, framebuffer1.textureWidth, framebuffer1.textureHeight);
+        Framebuffer armorFramebuffer = ShaderEspArmorRenderer.armorFramebuffer();
+        Framebuffer framebuffer = mc.getFramebuffer();
+        if (armorFramebuffer != null && framebuffer != null) {
+            FboRenderer fboRenderer = FboRenderer.getInstance();
+            ShaderEspOutlinePipeline.Params params = fboRenderer.params;
+            params.color = this.tint.getValue() | 0xFF000000;
+            params.friendEnabled = false;
+            params.opacity = 1.0F;
+            params.saturation = 1.0F;
+            params.glowEnabled = this.glow.getValue();
+            params.glowRadius = 0.5F;
+            params.glowStrength = this.glowStrength.getValue();
+            params.glowFalloff = 1.2F;
+            params.fillEnabled = true;
+            params.fillOpacity = 1.0F;
+            params.innerGlow = 0.0F;
+            params.outlineEnabled = this.outline.getValue();
+            params.outlineMode = 0;
+            params.outlineWidth = this.outlineWidth.getValue().intValue();
+            params.outlineStrength = 1.4F;
+            params.outlineWhite = 0.35F;
+            params.pulseEnabled = false;
+            params.shimmerEnabled = false;
+            params.patternView = armorFramebuffer.getColorAttachmentView();
+            params.maskFromAlpha = true;
+            fboRenderer.renderFromFbo(armorFramebuffer, framebuffer.textureWidth, framebuffer.textureHeight);
         }
     }
 
     @Override
     public void onDisable() {
         super.onDisable();
-        this.set.clear();
+        this.set12.clear();
     }
 }

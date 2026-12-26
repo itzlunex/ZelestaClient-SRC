@@ -21,8 +21,8 @@ public class PolarRotation implements AuraRotation {
     private static final int INT_VALUE_2 = 400;
     private static final int INT_VALUE_3 = 11;
     private int intValue;
-    private float floatValue;
-    private float floatValue2;
+    private float yaw;
+    private float pitch;
     private boolean flag;
 
     @Override
@@ -53,7 +53,7 @@ public class PolarRotation implements AuraRotation {
         return MathHelper.clamp(var1, var0 - step, var0 + step);
     }
 
-    private float priv_veu(boolean var1, float var2) {
+    private float idleSway(boolean var1, float var2) {
         if (var1) {
             return ((float)Math.sin((double)mc.player.age) + var2) * 15.0F;
         } else {
@@ -65,41 +65,41 @@ public class PolarRotation implements AuraRotation {
     }
 
     @Override
-    public void onRotation(AttackAura var1, LivingEntity var2, Vec3d var3, boolean var4) {
-        ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-        float f = mc.player.getYaw();
+    public void onRotation(AttackAura attackAura, LivingEntity target, Vec3d predictedAimPoint, boolean isOutOfReach) {
+        ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+        float yaw = mc.player.getYaw();
         if (!this.flag) {
-            this.floatValue = f;
-            this.floatValue2 = mc.player.getPitch();
+            this.yaw = yaw;
+            this.pitch = mc.player.getPitch();
             this.flag = true;
         }
 
         this.intValue++;
-        float f1 = this.priv_veu(false, threadlocalrandom.nextFloat() * 0.2F - 0.1F) + this.floatValue2;
-        boolean flagx = var4 && mc.player.getEyePos().distanceTo(var2.getEyePos()) <= (double)(var1.range.getValue() + 0.3F);
-        float f2;
+        float pitch = this.idleSway(false, threadLocalRandom.nextFloat() * 0.2F - 0.1F) + this.pitch;
+        boolean flagx = isOutOfReach && mc.player.getEyePos().distanceTo(target.getEyePos()) <= (double)(attackAura.range.getValue() + 0.3F);
+        float yaw2;
         if (flagx) {
             this.intValue = 0;
-            f2 = f + MathHelper.clamp(MathHelper.wrapDegrees(var1.aimYaw - f), -95.0F, 95.0F);
-            f1 = var1.aimPitch;
-            this.floatValue = f2;
-            this.floatValue2 = f1;
+            yaw2 = yaw + MathHelper.clamp(MathHelper.wrapDegrees(attackAura.aimYaw - yaw), -95.0F, 95.0F);
+            pitch = attackAura.aimPitch;
+            this.yaw = yaw2;
+            this.pitch = pitch;
         } else {
             if (this.intValue > 8) {
-                float f4 = 25.0F + threadlocalrandom.nextFloat() * 20.0F;
-                float f3 = MathHelper.wrapDegrees(this.priv_veu(true, threadlocalrandom.nextFloat() * 0.2F - 0.1F) + Rotation.cameraYaw() - f);
-                AuraRotation.rotate(f + MathHelper.clamp(f3, -f4, f4), f1);
+                float f4 = 25.0F + threadLocalRandom.nextFloat() * 20.0F;
+                float f3 = MathHelper.wrapDegrees(this.idleSway(true, threadLocalRandom.nextFloat() * 0.2F - 0.1F) + Rotation.cameraYaw() - yaw);
+                AuraRotation.rotate(yaw + MathHelper.clamp(f3, -f4, f4), pitch);
                 return;
             }
 
-            f2 = this.priv_veu(true, threadlocalrandom.nextFloat() * 0.2F - 0.1F) + this.floatValue;
+            yaw2 = this.idleSway(true, threadLocalRandom.nextFloat() * 0.2F - 0.1F) + this.yaw;
         }
 
         int i = mc.player.age % 400;
         if (i < 11) {
-            f1 = -90.0F + (18.0F + threadlocalrandom.nextFloat() * 2.0F) * ((float)i / 10.0F) + (threadlocalrandom.nextFloat() * 2.0F - 1.0F);
+            pitch = -90.0F + (18.0F + threadLocalRandom.nextFloat() * 2.0F) * ((float)i / 10.0F) + (threadLocalRandom.nextFloat() * 2.0F - 1.0F);
         }
 
-        AuraRotation.rotate(f2, f1);
+        AuraRotation.rotate(yaw2, pitch);
     }
 }

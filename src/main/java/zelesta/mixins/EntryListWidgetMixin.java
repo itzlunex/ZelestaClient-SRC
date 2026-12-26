@@ -15,8 +15,8 @@ import zelesta.topka.other.screen.GlassWidgets;
 @Environment(EnvType.CLIENT)
 @Mixin({EntryListWidget.class})
 public abstract class EntryListWidgetMixin extends ContainerWidget {
-    protected EntryListWidgetMixin(int var1, int var2, int var3, int var4, Text var5) {
-        super(var1, var2, var3, var4, var5);
+    protected EntryListWidgetMixin(int var1, int var2, int var3, int var4, Text text) {
+        super(var1, var2, var3, var4, text);
     }
 
     @Inject(
@@ -25,10 +25,10 @@ public abstract class EntryListWidgetMixin extends ContainerWidget {
         cancellable = true,
         require = 1
     )
-    private void zelesta$drawGlassList(DrawContext var1, CallbackInfo var2) {
+    private void zelesta$drawGlassList(DrawContext context, CallbackInfo ci) {
         if (GlassWidgets.enabled()) {
             GlassWidgets.panel(
-                var1,
+                context,
                 (float)(this.getX() + 4),
                 (float)(this.getY() + 2),
                 (float)(this.getWidth() - 8),
@@ -36,7 +36,7 @@ public abstract class EntryListWidgetMixin extends ContainerWidget {
                 0.0F,
                 true
             );
-            var2.cancel();
+            ci.cancel();
         }
     }
 
@@ -46,9 +46,9 @@ public abstract class EntryListWidgetMixin extends ContainerWidget {
         cancellable = true,
         require = 1
     )
-    private void zelesta$hideSeparators(DrawContext var1, CallbackInfo var2) {
+    private void zelesta$hideSeparators(DrawContext context, CallbackInfo ci) {
         if (GlassWidgets.enabled()) {
-            var2.cancel();
+            ci.cancel();
         }
     }
 }

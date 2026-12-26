@@ -16,7 +16,7 @@ import zelesta.topka.other.manager.event_impl.UpdateEvent;
 @Environment(EnvType.CLIENT)
 public class Avoid extends Module {
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null
             && mc.world != null
             && !mc.player.isSpectator()

@@ -26,15 +26,15 @@ import zelesta.topka.features.module.impl.render.Removals;
 
 @Environment(EnvType.CLIENT)
 public final class GlassHotbarModule extends HudModule {
-    private static final float FLOAT_VALUE = 20.0F;
-    private static final float FLOAT_VALUE_2 = 2.5F;
-    private static final float FLOAT_VALUE_3 = 2.0F;
+    private static final float FLOAT_VALUE_3 = 20.0F;
+    private static final float FLOAT_VALUE_4 = 2.5F;
+    private static final float FLOAT_VALUE_5 = 2.0F;
     private static final int INT_VALUE = 1711276032;
     private static final int INT_VALUE_2 = -12394377;
     private final HudBooleanSetting stretch = this.add(new HudBooleanSetting("stretch", true));
     private final HudBooleanSetting accent = this.add(new HudBooleanSetting("accent", true));
-    private final Spring spring = new Spring(0.0, 0.26, 0.74);
-    private boolean flag;
+    private final Spring spring3 = new Spring(0.0, 0.26, 0.74);
+    private boolean flag3;
 
     public GlassHotbarModule() {
         super("glass_hotbar", Category.HUD, false);
@@ -45,72 +45,72 @@ public final class GlassHotbarModule extends HudModule {
         return 58412;
     }
 
-    public void renderBackground(DrawContext var1, PlayerEntity var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (!minecraftclient.options.hudHidden) {
-            boolean flagx = PieceStyle.isLiquidGlass();
-            float f = (float)var1.getScaledWindowWidth() / 2.0F;
-            float f1 = (float)(var1.getScaledWindowHeight() - 22);
-            float f2 = f - 91.0F;
-            float f3 = 182.0F;
-            float f4 = 22.0F;
-            ItemStack itemstack = var2.getOffHandStack();
-            float f5 = var2.getMainArm().getOpposite() == Arm.LEFT ? f2 - 29.0F : f2 + f3 + 7.0F;
+    public void renderBackground(DrawContext context, PlayerEntity player) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!client.options.hudHidden) {
+            boolean isLiquidGlass = PieceStyle.isLiquidGlass();
+            float halfScaledWindowWidth = (float)context.getScaledWindowWidth() / 2.0F;
+            float y = (float)(context.getScaledWindowHeight() - 22);
+            float x = halfScaledWindowWidth - 91.0F;
+            float width = 182.0F;
+            float height = 22.0F;
+            ItemStack offHandStack = player.getOffHandStack();
+            float x2 = player.getMainArm().getOpposite() == Arm.LEFT ? x - 29.0F : x + width + 7.0F;
             Corners corners = Corners.themed(10.0F);
-            if (flagx) {
-                Corners corners1 = Corners.round(8.0F);
-                GaussianBlur.request(var1, f2, f1, f3, f4, corners1);
-                if (!itemstack.isEmpty()) {
-                    GaussianBlur.request(var1, f5, f1, 22.0F, f4, corners1);
+            if (isLiquidGlass) {
+                Corners corners2 = Corners.round(8.0F);
+                GaussianBlur.request(context, x, y, width, height, corners2);
+                if (!offHandStack.isEmpty()) {
+                    GaussianBlur.request(context, x2, y, 22.0F, height, corners2);
                 }
             } else {
                 Backdrop.handleEvents();
-                GlassMaterial glassmaterial1 = Paint.glass().copy();
-                glassmaterial1.bevel = 7.0F;
+                GlassMaterial glass = Paint.glass().copy();
+                glass.bevel = 7.0F;
                 Shadow shadow = new Shadow(1342177280, 7.0F, 0.0F, 0.0F, 2.0F);
-                HudDraw.shadow(var1, f2, f1 + 1.5F, f3, f4, corners, shadow, 1.0F);
-                ShapeBatch.renderPreparedDraws(var1, f2, f1, f3, f4, corners, glassmaterial1, 1.0F);
-                if (!itemstack.isEmpty()) {
-                    HudDraw.shadow(var1, f5, f1 + 1.5F, 22.0F, f4, corners, shadow, 1.0F);
-                    ShapeBatch.renderPreparedDraws(var1, f5, f1, 22.0F, f4, corners, glassmaterial1, 1.0F);
+                HudDraw.shadow(context, x, y + 1.5F, width, height, corners, shadow, 1.0F);
+                ShapeBatch.renderPreparedDraws(context, x, y, width, height, corners, glass, 1.0F);
+                if (!offHandStack.isEmpty()) {
+                    HudDraw.shadow(context, x2, y + 1.5F, 22.0F, height, corners, shadow, 1.0F);
+                    ShapeBatch.renderPreparedDraws(context, x2, y, 22.0F, height, corners, glass, 1.0F);
                 }
             }
 
-            if (!Removals.hides("Experience bar") && minecraftclient.interactionManager != null && minecraftclient.interactionManager.hasExperienceBar()) {
-                float f11 = f1 - 2.0F - 2.5F;
-                float f12 = f3 - 4.0F;
-                HudDraw.fill(var1, f2 + 2.0F, f11, f12, 2.5F, Corners.round(1.25F), Gradient.solid(1711276032), 1.0F);
-                float f6 = f12 * Math.clamp(var2.experienceProgress, 0.0F, 1.0F);
-                if (f6 > 0.0F) {
-                    HudDraw.fill(var1, f2 + 2.0F, f11, f6, 2.5F, Corners.round(1.25F), Gradient.solid(-12394377), 1.0F);
+            if (!Removals.hides("Experience bar") && client.interactionManager != null && client.interactionManager.hasExperienceBar()) {
+                float y2 = y - 2.0F - 2.5F;
+                float width2 = width - 4.0F;
+                HudDraw.fill(context, x + 2.0F, y2, width2, 2.5F, Corners.round(1.25F), Gradient.solid(1711276032), 1.0F);
+                float width3 = width2 * Math.clamp(player.experienceProgress, 0.0F, 1.0F);
+                if (width3 > 0.0F) {
+                    HudDraw.fill(context, x + 2.0F, y2, width3, 2.5F, Corners.round(1.25F), Gradient.solid(-12394377), 1.0F);
                 }
             }
 
-            int j = var2.getInventory().getSelectedSlot();
-            if (!this.flag) {
-                this.spring.snap((double)j);
-                this.flag = true;
+            int selectedSlot = player.getInventory().getSelectedSlot();
+            if (!this.flag3) {
+                this.spring3.snap((double)selectedSlot);
+                this.flag3 = true;
             }
 
-            float f13 = this.spring.setOwner((double)j).getFloat();
-            float f14 = this.stretch.isOn() ? Math.min(8.0F, (float)Math.abs(this.spring.velocity()) * 0.9F) : 0.0F;
-            float f7 = 20.0F + f14;
-            float f8 = 20.0F - f14 * 0.25F;
-            float f9 = f2 + 1.0F + f13 * 20.0F + (20.0F - f7) / 2.0F;
-            float f10 = f1 + 1.0F + (20.0F - f8) / 2.0F;
-            int i = Paint.accent();
-            Gradient gradient = Gradient.solid(this.accent.isOn() ? HudColors.withAlpha(i, 80) : 822083583);
-            if (flagx) {
-                HudDraw.fill(var1, f9, f10, f7, f8, Corners.themed(8.0F), gradient, 1.0F);
+            float f13 = this.spring3.setOwner((double)selectedSlot).getFloat();
+            float f14 = this.stretch.isOn() ? Math.min(8.0F, (float)Math.abs(this.spring3.velocity()) * 0.9F) : 0.0F;
+            float width2 = 20.0F + f14;
+            float height2 = 20.0F - f14 * 0.25F;
+            float x3 = x + 1.0F + f13 * 20.0F + (20.0F - width2) / 2.0F;
+            float y2 = y + 1.0F + (20.0F - height2) / 2.0F;
+            int accent = Paint.accent();
+            Gradient tint = Gradient.solid(this.accent.isOn() ? HudColors.withAlpha(accent, 80) : 822083583);
+            if (isLiquidGlass) {
+                HudDraw.fill(context, x3, y2, width2, height2, Corners.themed(8.0F), tint, 1.0F);
             } else {
-                GlassMaterial glassmaterial = GlassMaterial.lens();
-                glassmaterial.refraction = 5.0F;
-                glassmaterial.magnify = 1.12F;
-                glassmaterial.tint = gradient;
-                ShapeBatch.shapes().add(f9, f10, f7, f8, Corners.themed(8.0F)).refreshBackdrop().renderPreparedDraws(var1, glassmaterial, 0.0F, 1.0F);
+                GlassMaterial lens = GlassMaterial.lens();
+                lens.refraction = 5.0F;
+                lens.magnify = 1.12F;
+                lens.tint = tint;
+                ShapeBatch.shapes().add(x3, y2, width2, height2, Corners.themed(8.0F)).refreshBackdrop().renderPreparedDraws(context, lens, 0.0F, 1.0F);
             }
 
-            HudDraw.border(var1, f9, f10, f7, f8, Corners.themed(8.0F), 1.0F, this.accent.isOn() ? HudColors.lerp(i, -1, 0.3F) : -1325400065, 1.0F);
+            HudDraw.border(context, x3, y2, width2, height2, Corners.themed(8.0F), 1.0F, this.accent.isOn() ? HudColors.lerp(accent, -1, 0.3F) : -1325400065, 1.0F);
         }
     }
 }

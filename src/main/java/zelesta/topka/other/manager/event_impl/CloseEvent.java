@@ -18,8 +18,8 @@ public class CloseEvent extends CancellableEvent {
         return this.windowId;
     }
 
-    public CloseEvent(Screen var1, int var2) {
-        this.screen = var1;
-        this.windowId = var2;
+    public CloseEvent(Screen screen, int windowId) {
+        this.screen = screen;
+        this.windowId = windowId;
     }
 }

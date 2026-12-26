@@ -21,17 +21,17 @@ public final class SafetySettings implements IMinecraft {
     private final BooleanSetting pauseOnUse;
     private final BooleanSetting pauseMining;
 
-    public SafetySettings(Module var1, float var2) {
-        this.maxSelfDamage = new NumberSetting(var1, "Max self damage", var2, 0.0F, 36.0F, 0.5F);
-        this.keepHealth = new NumberSetting(var1, "Keep health", 1.0F, 0.0F, 20.0F, 0.5F);
-        this.protectFriends = new BooleanSetting(var1, "Protect friends", true);
-        this.maxFriendDamage = new NumberSetting(var1, "Max friend damage", 4.0F, 0.0F, 20.0F, 0.5F).setVisible(this.protectFriends::getValue);
-        this.pauseOnUse = new BooleanSetting(var1, "Pause on use", true);
-        this.pauseMining = new BooleanSetting(var1, "Pause mining", true);
+    public SafetySettings(Module parent, float red) {
+        this.maxSelfDamage = new NumberSetting(parent, "Max self damage", red, 0.0F, 36.0F, 0.5F);
+        this.keepHealth = new NumberSetting(parent, "Keep health", 1.0F, 0.0F, 20.0F, 0.5F);
+        this.protectFriends = new BooleanSetting(parent, "Protect friends", true);
+        this.maxFriendDamage = new NumberSetting(parent, "Max friend damage", 4.0F, 0.0F, 20.0F, 0.5F).setVisible(this.protectFriends::getValue);
+        this.pauseOnUse = new BooleanSetting(parent, "Pause on use", true);
+        this.pauseMining = new BooleanSetting(parent, "Pause mining", true);
     }
 
-    public boolean anchor(BlockPos var1) {
-        return ExplosionUtil.anchorsExplode(var1) && this.priv_kdf(var1.toCenterPos(), 5.0F, var1);
+    public boolean anchor(BlockPos blockPos) {
+        return ExplosionUtil.anchorsExplode(blockPos) && this.isExplosionSafe(blockPos.toCenterPos(), 5.0F, blockPos);
     }
 
     public boolean paused() {
@@ -46,22 +46,22 @@ public final class SafetySettings implements IMinecraft {
             || this.pauseMining.getValue() && mc.interactionManager.isBreakingBlock();
     }
 
-    private boolean priv_kdf(Vec3d var1, float var2, BlockPos var3) {
-        float f = ExplosionUtil.damage(var1, var2, mc.player, var3);
+    private boolean isExplosionSafe(Vec3d entityPos, float var2, BlockPos pos) {
+        float f = ExplosionUtil.damage(entityPos, var2, mc.player, pos);
         if (!ChargeDamage.acceptable(f, this.maxSelfDamage.getValue(), health(mc.player), this.keepHealth.getValue())) {
             return false;
         } else if (!this.protectFriends.getValue()) {
             return true;
         } else {
-            for (PlayerEntity playerentity : mc.world.getPlayers()) {
-                if (playerentity != mc.player
-                    && playerentity.isAlive()
-                    && !playerentity.isSpectator()
-                    && !playerentity.isCreative()
-                    && ExplosionUtil.inRange(var1, var2, playerentity)
-                    && Client.get().friendManager().isFriend(playerentity.getName().getString())) {
-                    float f1 = ExplosionUtil.damage(var1, var2, playerentity, var3);
-                    if (!ChargeDamage.acceptable(f1, this.maxFriendDamage.getValue(), health(playerentity), 0.0F)) {
+            for (PlayerEntity player : mc.world.getPlayers()) {
+                if (player != mc.player
+                    && player.isAlive()
+                    && !player.isSpectator()
+                    && !player.isCreative()
+                    && ExplosionUtil.inRange(entityPos, var2, player)
+                    && Client.get().friendManager().isFriend(player.getName().getString())) {
+                    float f1 = ExplosionUtil.damage(entityPos, var2, player, pos);
+                    if (!ChargeDamage.acceptable(f1, this.maxFriendDamage.getValue(), health(player), 0.0F)) {
                         return false;
                     }
                 }
@@ -71,11 +71,11 @@ public final class SafetySettings implements IMinecraft {
         }
     }
 
-    public static float health(PlayerEntity var0) {
-        return var0.getHealth() + var0.getAbsorptionAmount();
+    public static float health(PlayerEntity player) {
+        return player.getHealth() + player.getAbsorptionAmount();
     }
 
-    public boolean crystal(Vec3d var1) {
-        return this.priv_kdf(var1, 6.0F, null);
+    public boolean crystal(Vec3d entityPos) {
+        return this.isExplosionSafe(entityPos, 6.0F, null);
     }
 }

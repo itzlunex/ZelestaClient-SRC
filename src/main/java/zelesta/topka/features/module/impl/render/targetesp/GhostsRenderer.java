@@ -27,10 +27,10 @@ import zelesta.topka.other.utils.render.GlowSprites;
 @Environment(EnvType.CLIENT)
 public final class GhostsRenderer {
     public static final int MAX_GHOSTS = 6;
-    private static final RenderLayer RENDER_LAYER = priv_wmb("ghost_ring_solid", BlendFunction.TRANSLUCENT, DepthTestFunction.LEQUAL_DEPTH_TEST);
-    private static final RenderLayer RENDER_LAYER_2 = priv_wmb("ghost_ring_solid_through", BlendFunction.TRANSLUCENT, DepthTestFunction.NO_DEPTH_TEST);
-    private static final RenderLayer RENDER_LAYER_3 = priv_wmb("ghost_ring_light", BlendFunction.LIGHTNING, DepthTestFunction.LEQUAL_DEPTH_TEST);
-    private static final RenderLayer RENDER_LAYER_4 = priv_wmb("ghost_ring_light_through", BlendFunction.LIGHTNING, DepthTestFunction.NO_DEPTH_TEST);
+    private static final RenderLayer RENDER_LAYER = createRenderLayer("ghost_ring_solid", BlendFunction.TRANSLUCENT, DepthTestFunction.LEQUAL_DEPTH_TEST);
+    private static final RenderLayer RENDER_LAYER_2 = createRenderLayer("ghost_ring_solid_through", BlendFunction.TRANSLUCENT, DepthTestFunction.NO_DEPTH_TEST);
+    private static final RenderLayer RENDER_LAYER_3 = createRenderLayer("ghost_ring_light", BlendFunction.LIGHTNING, DepthTestFunction.LEQUAL_DEPTH_TEST);
+    private static final RenderLayer RENDER_LAYER_4 = createRenderLayer("ghost_ring_light_through", BlendFunction.LIGHTNING, DepthTestFunction.NO_DEPTH_TEST);
     private static final int INT_VALUE = 44;
     private static final float FLOAT_VALUE = 2.1F;
     private static final float FLOAT_VALUE_2 = 2.7F;
@@ -44,93 +44,93 @@ public final class GhostsRenderer {
     private final float[][] floatValues = new float[6][44];
     private final float[][] floatValues2 = new float[6][44];
     private final float[][] floatValues3 = new float[6][44];
-    private long longValue;
+    private long lastTime;
     private float floatValue;
     private float floatValue2;
-    private Vec3d vec3d;
-    private Vec3d vec3d2 = Vec3d.ZERO;
+    private Vec3d lerpedPos;
+    private Vec3d zero = Vec3d.ZERO;
 
     public void reset() {
-        this.longValue = 0L;
+        this.lastTime = 0L;
         this.floatValue = 0.0F;
         this.floatValue2 = 0.0F;
-        this.vec3d = null;
-        this.vec3d2 = Vec3d.ZERO;
+        this.lerpedPos = null;
+        this.zero = Vec3d.ZERO;
     }
 
     public void render(
-        MatrixStack var1,
-        Immediate var2,
-        LivingEntity var3,
+        MatrixStack matrixStack,
+        Immediate consumers,
+        LivingEntity target,
         boolean var4,
-        GhostsRenderer.Mode_sn var5,
-        int var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        float var11,
-        int var12,
-        int var13,
-        float var14,
-        float var15,
-        boolean var16
+        GhostsRenderer.Mode_sn loop,
+        int ghostRingCount,
+        float ghostRingRadius,
+        float orbitSpeed,
+        float ghostTrail,
+        float sizeGlowOFF,
+        float sizeGlow,
+        int primaryColor,
+        int primaryColor2,
+        float alpha,
+        float tickDelta,
+        boolean glowThroughWalls
     ) {
-        if (!(var14 <= 0.004F) && var3 != null) {
-            long i = Util.getMeasuringTimeMs();
-            float f = this.longValue == 0L ? 0.0F : Math.clamp((float)(i - this.longValue) / 1000.0F, 0.0F, 0.08F);
-            this.longValue = i;
-            this.floatValue = (this.floatValue + f * var8 * 2.1F) % (float) (Math.PI * 2);
-            this.floatValue2 = (this.floatValue2 + f * var8 * 2.7F) % 62.831856F;
-            Vec3d vec3dx = var3.getLerpedPos(var15);
-            this.priv_lmb(vec3dx, f);
+        if (!(alpha <= 0.004F) && target != null) {
+            long now = Util.getMeasuringTimeMs();
+            float clamped = this.lastTime == 0L ? 0.0F : Math.clamp((float)(now - this.lastTime) / 1000.0F, 0.0F, 0.08F);
+            this.lastTime = now;
+            this.floatValue = (this.floatValue + clamped * orbitSpeed * 2.1F) % (float) (Math.PI * 2);
+            this.floatValue2 = (this.floatValue2 + clamped * orbitSpeed * 2.7F) % 62.831856F;
+            Vec3d lerpedPos = target.getLerpedPos(tickDelta);
+            this.updateVelocity(lerpedPos, clamped);
             Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-            Vec3d vec3d1 = vec3dx.subtract(camera.getCameraPos());
-            float f1 = Math.max(0.4F, var3.getHeight());
-            float f2 = MathHelper.clamp(var3.getWidth() / 0.6F, 0.5F, 3.5F);
-            float f3 = var10 * MathHelper.clamp(MathHelper.sqrt(f1 / 1.8F), 0.6F, 1.8F);
-            float f4 = 0.74F * var7 * f2;
-            float f5 = Math.min(1.05F * var9, 3.7699115F);
-            int j = var5 == GhostsRenderer.Mode_sn.WEAVE ? 2 : MathHelper.clamp(var6, 1, 6);
+            Vec3d vec = lerpedPos.subtract(camera.getCameraPos());
+            float height = Math.max(0.4F, target.getHeight());
+            float clamped2 = MathHelper.clamp(target.getWidth() / 0.6F, 0.5F, 3.5F);
+            float f3 = sizeGlowOFF * MathHelper.clamp(MathHelper.sqrt(height / 1.8F), 0.6F, 1.8F);
+            float f4 = 0.74F * ghostRingRadius * clamped2;
+            float f5 = Math.min(1.05F * ghostTrail, 3.7699115F);
+            int ghostRingCount2 = loop == GhostsRenderer.Mode_sn.WEAVE ? 2 : MathHelper.clamp(ghostRingCount, 1, 6);
 
-            for (int k = 0; k < j; k++) {
-                this.priv_nmb(vec3d1, var5, k, (float)k * (float) (Math.PI * 2) / (float)j, f5, f1, f4 * 1.24F, var8);
+            for (int k = 0; k < ghostRingCount2; k++) {
+                this.updateTrail(vec, loop, k, (float)k * (float) (Math.PI * 2) / (float)ghostRingCount2, f5, height, f4 * 1.24F, orbitSpeed);
             }
 
             this.glowSprites.camera(camera);
-            Matrix4f matrix4f = var1.peek().getPositionMatrix();
+            Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
 
-            for (GhostsRenderer.Mode_sm ghostsrenderer$mode_sm : GhostsRenderer.Mode_sm.values()) {
-                VertexConsumer vertexconsumer = var2.getBuffer(
-                    ghostsrenderer$mode_sm == GhostsRenderer.Mode_sm.LIGHT
-                        ? (var16 ? RENDER_LAYER_4 : RENDER_LAYER_3)
-                        : (var16 ? RENDER_LAYER_2 : RENDER_LAYER)
+            for (GhostsRenderer.Mode_sm mode : GhostsRenderer.Mode_sm.values()) {
+                VertexConsumer buffer = consumers.getBuffer(
+                    mode == GhostsRenderer.Mode_sm.LIGHT
+                        ? (glowThroughWalls ? RENDER_LAYER_4 : RENDER_LAYER_3)
+                        : (glowThroughWalls ? RENDER_LAYER_2 : RENDER_LAYER)
                 );
                 if (var4) {
-                    this.priv_mmb(vertexconsumer, matrix4f, ghostsrenderer$mode_sm, vec3d1, f1, f4, 0.128F * f3, var12, var13, var14, var11);
+                    this.drawHalo(buffer, positionMatrix, mode, vec, height, f4, 0.128F * f3, primaryColor, primaryColor2, alpha, sizeGlow);
                 }
 
-                for (int l = 0; l < j; l++) {
-                    int i1 = GlowSprites.mix(var12, var13, 0.5F - 0.5F * MathHelper.cos((double)((float)l * (float) (Math.PI * 2) / (float)j)));
-                    this.priv_ymb(
-                        vertexconsumer,
-                        matrix4f,
-                        ghostsrenderer$mode_sm,
+                for (int l = 0; l < ghostRingCount2; l++) {
+                    int primaryColor3 = GlowSprites.mix(primaryColor, primaryColor2, 0.5F - 0.5F * MathHelper.cos((double)((float)l * (float) (Math.PI * 2) / (float)ghostRingCount2)));
+                    this.drawTrail(
+                        buffer,
+                        positionMatrix,
+                        mode,
                         this.floatValues[l],
                         this.floatValues2[l],
                         this.floatValues3[l],
                         0.13F * f3,
-                        i1,
-                        var14,
-                        var11
+                        primaryColor3,
+                        alpha,
+                        sizeGlow
                     );
                 }
             }
         }
     }
 
-    private void priv_ymb(
-        VertexConsumer var1, Matrix4f var2, GhostsRenderer.Mode_sm var3, float[] var4, float[] var5, float[] var6, float var7, int var8, float var9, float var10
+    private void drawTrail(
+        VertexConsumer buffer, Matrix4f positionMatrix, GhostsRenderer.Mode_sm mode, float[] var4, float[] var5, float[] var6, float var7, int primaryColor, float factor, float sizeGlow
     ) {
         for (int i = 43; i >= 0; i--) {
             int j = Math.max(0, i - 1);
@@ -142,87 +142,87 @@ public final class GhostsRenderer {
             float f4 = 1.0F - (float)i / 43.0F;
             float f5 = var7 * (0.16F + 0.84F * (float)Math.pow((double)f4, 0.72));
             float f6 = Math.min(1.0F, f4 * 1.7F) * (float)Math.pow((double)f4, 0.35);
-            this.priv_bbmb(var1, var2, var3, i, var4[i], var5[i], var6[i], priv_aamb(var4[i], var5[i], var6[i], f1, f2, f3), f5, var8, var9 * f6, var10);
+            this.drawTrailPoint(buffer, positionMatrix, mode, i, var4[i], var5[i], var6[i], stretchFactor(var4[i], var5[i], var6[i], f1, f2, f3), f5, primaryColor, factor * f6, sizeGlow);
         }
     }
 
-    private void priv_bbmb(
-        VertexConsumer var1,
-        Matrix4f var2,
-        GhostsRenderer.Mode_sm var3,
+    private void drawTrailPoint(
+        VertexConsumer buffer,
+        Matrix4f positionMatrix,
+        GhostsRenderer.Mode_sm mode,
         int var4,
         float var5,
         float var6,
         float var7,
         float var8,
         float var9,
-        int var10,
-        float var11,
-        float var12
+        int primaryColor,
+        float alpha,
+        float sizeGlow
     ) {
-        float f = var8 / (0.85F * var9) * var11;
+        float f = var8 / (0.85F * var9) * alpha;
         boolean flag = var4 % 3 == 0;
-        switch (var3) {
+        switch (mode) {
             case BODY:
                 if (flag) {
-                    this.priv_amc(var1, var2, var5, var6, var7, var9 * 4.6F, var10, 0.0F, 1.86F * var12 * f / 4.6F);
+                    this.drawCore(buffer, positionMatrix, var5, var6, var7, var9 * 4.6F, primaryColor, 0.0F, 1.86F * sizeGlow * f / 4.6F);
                 }
 
-                this.priv_amc(var1, var2, var5, var6, var7, var9 * 2.6F, var10, 0.0F, 1.9F * f / 2.6F);
+                this.drawCore(buffer, positionMatrix, var5, var6, var7, var9 * 2.6F, primaryColor, 0.0F, 1.9F * f / 2.6F);
                 break;
             case CORE:
-                this.priv_amc(var1, var2, var5, var6, var7, var9 * 1.7F, var10, 0.88F, 3.0F * f / 1.7F);
+                this.drawCore(buffer, positionMatrix, var5, var6, var7, var9 * 1.7F, primaryColor, 0.88F, 3.0F * f / 1.7F);
                 break;
             case LIGHT:
                 if (flag) {
-                    this.priv_amc(var1, var2, var5, var6, var7, var9 * 5.4F, var10, 0.0F, 0.39F * var12 * f / 5.4F);
+                    this.drawCore(buffer, positionMatrix, var5, var6, var7, var9 * 5.4F, primaryColor, 0.0F, 0.39F * sizeGlow * f / 5.4F);
                 }
 
-                this.priv_amc(var1, var2, var5, var6, var7, var9 * 2.4F, var10, 0.1F, 0.18F * f / 2.4F);
+                this.drawCore(buffer, positionMatrix, var5, var6, var7, var9 * 2.4F, primaryColor, 0.1F, 0.18F * f / 2.4F);
         }
     }
 
-    private void priv_amc(VertexConsumer var1, Matrix4f var2, float var3, float var4, float var5, float var6, int var7, float var8, float var9) {
-        this.glowSprites.sprite(var1, var2, var3, var4, var5, var6, GlowSprites.withAlpha(GlowSprites.mix(var7, -1, var8), var9));
+    private void drawCore(VertexConsumer buffer, Matrix4f positionMatrix, float var3, float var4, float var5, float var6, int primaryColor, float var8, float alpha) {
+        this.glowSprites.sprite(buffer, positionMatrix, var3, var4, var5, var6, GlowSprites.withAlpha(GlowSprites.mix(primaryColor, -1, var8), alpha));
     }
 
-    private static RenderLayer priv_wmb(String var0, BlendFunction var1, DepthTestFunction var2) {
-        RenderPipeline renderpipeline = RenderPipelines.register(
+    private static RenderLayer createRenderLayer(String text, BlendFunction translucent, DepthTestFunction noDepthTest) {
+        RenderPipeline renderPipeline = RenderPipelines.register(
             RenderPipeline.builder(new Snippet[]{RenderPipelines.POSITION_TEX_COLOR_SNIPPET})
-                .withLocation(Identifier.of("client", "pipeline/" + var0))
+                .withLocation(Identifier.of("client", "pipeline/" + text))
                 .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, DrawMode.QUADS)
                 .withCull(false)
-                .withDepthTestFunction(var2)
+                .withDepthTestFunction(noDepthTest)
                 .withDepthWrite(false)
-                .withBlend(var1)
+                .withBlend(translucent)
                 .build()
         );
         return RenderLayer.of(
-            "client_" + var0, RenderSetup.builder(renderpipeline).texture("Sampler0", GlowSprites.TEXTURE).expectedBufferSize(131072).build()
+            "client_" + text, RenderSetup.builder(renderPipeline).texture("Sampler0", GlowSprites.TEXTURE).expectedBufferSize(131072).build()
         );
     }
 
-    private void priv_lmb(Vec3d var1, float var2) {
-        if (this.vec3d == null || var1.squaredDistanceTo(this.vec3d) > 2.25) {
-            this.vec3d2 = Vec3d.ZERO;
+    private void updateVelocity(Vec3d lerpedPos, float var2) {
+        if (this.lerpedPos == null || lerpedPos.squaredDistanceTo(this.lerpedPos) > 2.25) {
+            this.zero = Vec3d.ZERO;
         } else if (var2 > 0.0F) {
-            Vec3d vec3dx = var1.subtract(this.vec3d).multiply(1.0 / (double)var2);
-            this.vec3d2 = this.vec3d2.lerp(vec3dx, 1.0 - Math.exp(-9.0 * (double)var2));
+            Vec3d vec = lerpedPos.subtract(this.lerpedPos).multiply(1.0 / (double)var2);
+            this.zero = this.zero.lerp(vec, 1.0 - Math.exp(-9.0 * (double)var2));
         }
 
-        this.vec3d = var1;
+        this.lerpedPos = lerpedPos;
     }
 
-    private void priv_nmb(Vec3d var1, GhostsRenderer.Mode_sn var2, int var3, float var4, float var5, float var6, float var7, float var8) {
+    private void updateTrail(Vec3d vec, GhostsRenderer.Mode_sn loop, int var3, float var4, float var5, float height, float var7, float orbitSpeed) {
         float f = 0.42F - var4 + this.floatValue2 * 0.1F;
-        float f1 = var5 / 43.0F / (2.7F * Math.max(0.2F, var8));
+        float f1 = var5 / 43.0F / (2.7F * Math.max(0.2F, orbitSpeed));
 
         for (int i = 0; i < 44; i++) {
             float f2 = this.floatValue2 - var5 * (float)i / 43.0F;
             float f3 = f2 + var4;
             float f4 = var7;
 
-            float f5 = switch (var2) {
+            float f5 = switch (loop) {
                 case SPIRAL -> 0.5F + 0.42F * MathHelper.sin((double)(f2 * 0.7F + var4));
                 case WEAVE -> {
                     float f6 = var3 == 0 ? 1.0F : -1.0F;
@@ -235,49 +235,49 @@ public final class GhostsRenderer {
                 }
             };
             float f7 = Math.min((float)i * f1, 0.35F) * 0.45F;
-            this.floatValues[var3][i] = (float)(var1.x + (double)(MathHelper.cos((double)f3) * f4) - this.vec3d2.x * (double)f7);
-            this.floatValues2[var3][i] = (float)(var1.y + (double)(var6 * f5) - this.vec3d2.y * (double)f7);
-            this.floatValues3[var3][i] = (float)(var1.z + (double)(MathHelper.sin((double)f3) * f4) - this.vec3d2.z * (double)f7);
+            this.floatValues[var3][i] = (float)(vec.x + (double)(MathHelper.cos((double)f3) * f4) - this.zero.x * (double)f7);
+            this.floatValues2[var3][i] = (float)(vec.y + (double)(height * f5) - this.zero.y * (double)f7);
+            this.floatValues3[var3][i] = (float)(vec.z + (double)(MathHelper.sin((double)f3) * f4) - this.zero.z * (double)f7);
         }
     }
 
-    private void priv_mmb(
-        VertexConsumer var1,
-        Matrix4f var2,
-        GhostsRenderer.Mode_sm var3,
-        Vec3d var4,
-        float var5,
+    private void drawHalo(
+        VertexConsumer buffer,
+        Matrix4f positionMatrix,
+        GhostsRenderer.Mode_sm mode,
+        Vec3d vec,
+        float height,
         float var6,
         float var7,
-        int var8,
-        int var9,
-        float var10,
-        float var11
+        int primaryColor,
+        int primaryColor2,
+        float factor,
+        float sizeGlow
     ) {
         float f = 0.5F - 0.5F * MathHelper.cos((double)this.floatValue);
-        float f1 = (float)var4.x;
-        float f2 = (float)var4.y + MathHelper.lerp(f, Math.min(var5 * 0.1F, 0.18F), var5 * 0.95F);
-        float f3 = (float)var4.z;
+        float x = (float)vec.x;
+        float f2 = (float)vec.y + MathHelper.lerp(f, Math.min(height * 0.1F, 0.18F), height * 0.95F);
+        float z = (float)vec.z;
         int i = MathHelper.ceil((float) (Math.PI * 2) * var6 / (var7 * 0.34F) / 3.0F) * 3;
         float f4 = (float) (Math.PI * 2) * var6 / (float)i;
 
         for (int j = 0; j < i; j++) {
             float f5 = (float)j * (float) (Math.PI * 2) / (float)i;
-            float f6 = MathHelper.cos((double)f5);
-            float f7 = MathHelper.sin((double)f5);
-            float f8 = f1 + f6 * var6;
-            float f9 = f3 + f7 * var6;
-            int k = GlowSprites.mix(var9, var8, 0.5F + 0.5F * f6);
-            this.priv_bbmb(var1, var2, var3, j, f8, f2, f9, priv_aamb(f8, f2, f9, -f7 * f4, 0.0F, f6 * f4), var7, k, var10, var11);
+            float cos = MathHelper.cos((double)f5);
+            float sin = MathHelper.sin((double)f5);
+            float f8 = x + cos * var6;
+            float f9 = z + sin * var6;
+            int primaryColor3 = GlowSprites.mix(primaryColor2, primaryColor, 0.5F + 0.5F * cos);
+            this.drawTrailPoint(buffer, positionMatrix, mode, j, f8, f2, f9, stretchFactor(f8, f2, f9, -sin * f4, 0.0F, cos * f4), var7, primaryColor3, factor, sizeGlow);
         }
     }
 
-    private static float priv_aamb(float var0, float var1, float var2, float var3, float var4, float var5) {
+    private static float stretchFactor(float var0, float var1, float var2, float var3, float var4, float var5) {
         float f = var3 * var3 + var4 * var4 + var5 * var5;
         float f1 = Math.max(1.0E-6F, var0 * var0 + var1 * var1 + var2 * var2);
         float f2 = var3 * var0 + var4 * var1 + var5 * var2;
-        float f3 = MathHelper.sqrt(Math.max(0.0F, f - f2 * f2 / f1));
-        return Math.max(f3, MathHelper.sqrt(f) * 0.4F);
+        float length = MathHelper.sqrt(Math.max(0.0F, f - f2 * f2 / f1));
+        return Math.max(length, MathHelper.sqrt(f) * 0.4F);
     }
 
     @Environment(EnvType.CLIENT)

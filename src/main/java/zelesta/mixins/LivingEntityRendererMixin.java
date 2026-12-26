@@ -23,8 +23,8 @@ public abstract class LivingEntityRendererMixin {
         method = {"updateRenderState"},
         at = {@At("TAIL")}
     )
-    private void zelesta$capturePatTarget(LivingEntity var1, LivingEntityRenderState var2, float var3, CallbackInfo var4) {
-        ((PatEntityState)var2).zelesta$setPatEntityId(var1.getId());
+    private void zelesta$capturePatTarget(LivingEntity living, LivingEntityRenderState livingEntityRenderState, float var3, CallbackInfo ci) {
+        ((PatEntityState)livingEntityRenderState).zelesta$setPatEntityId(living.getId());
     }
 
     @Inject(
@@ -35,10 +35,10 @@ public abstract class LivingEntityRendererMixin {
             shift = Shift.AFTER
         )}
     )
-    private void zelesta$squashPattedEntity(LivingEntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
-        float f = PatManager.INSTANCE.squash(((PatEntityState)var1).zelesta$getPatEntityId());
+    private void zelesta$squashPattedEntity(LivingEntityRenderState livingEntityRenderState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
+        float f = PatManager.INSTANCE.squash(((PatEntityState)livingEntityRenderState).zelesta$getPatEntityId());
         if (f != 1.0F) {
-            var2.scale(1.0F, f, 1.0F);
+            matrices.scale(1.0F, f, 1.0F);
         }
     }
 }

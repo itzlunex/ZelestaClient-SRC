@@ -61,28 +61,28 @@ public final class InventoryPresetManager {
     private final Random random = new Random();
     private String activeName;
     private boolean arranging;
-    private int intValue = -1;
-    private int intValue2 = -1;
+    private int syncId = -1;
+    private int slot2 = -1;
     private int intValue3;
     private int intValue4;
     private long longValue;
 
     public void init() {
-        this.priv_fod();
+        this.loadPresets();
         Client.eventHandler().subscribe(this);
     }
 
-    public void delete(InventoryPreset var1) {
-        if (var1 != null) {
-            this.map.remove(priv_yod(var1.name()));
-            if (this.activeName != null && this.activeName.equalsIgnoreCase(var1.name())) {
+    public void delete(InventoryPreset preset) {
+        if (preset != null) {
+            this.map.remove(normalizeName(preset.name()));
+            if (this.activeName != null && this.activeName.equalsIgnoreCase(preset.name())) {
                 this.deactivate();
             }
 
             try {
-                Files.deleteIfExists(this.priv_mod(var1.name()));
-            } catch (IOException var3) {
-                var3.printStackTrace();
+                Files.deleteIfExists(this.presetPath(preset.name()));
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
             }
         }
     }
@@ -91,15 +91,15 @@ public final class InventoryPresetManager {
         this.cancelArrange(false);
         this.activeName = null;
         this.intValue3 = 0;
-        this.priv_lod();
+        this.saveActiveName();
     }
 
-    public void activate(InventoryPreset var1) {
-        if (var1 != null) {
+    public void activate(InventoryPreset preset) {
+        if (preset != null) {
             this.cancelArrange(false);
-            this.activeName = var1.name();
+            this.activeName = preset.name();
             this.intValue3 = 0;
-            this.priv_lod();
+            this.saveActiveName();
         }
     }
 
@@ -111,11 +111,11 @@ public final class InventoryPresetManager {
         return this.map.values().stream().sorted(Comparator.comparingLong(InventoryPreset::createdAt).reversed()).toList();
     }
 
-    public static String cleanSearchName(String var0) {
-        if (var0 == null) {
+    public static String cleanSearchName(String text) {
+        if (text == null) {
             return "";
         } else {
-            String s = Formatting.strip(var0);
+            String s = Formatting.strip(text);
             if (s == null) {
                 return "";
             } else {
@@ -133,11 +133,11 @@ public final class InventoryPresetManager {
     }
 
     public boolean isComplete() {
-        InventoryPreset inventorypreset = this.activePreset().orElse(null);
-        if (inventorypreset != null && this.minecraftClient.player != null) {
-            for (int i = 0; i < 41; i++) {
-                InventoryPreset.Entry inventorypreset$entry = inventorypreset.slot(i);
-                if (!inventorypreset$entry.isEmpty() && !inventorypreset$entry.matches(this.currentStack(i))) {
+        InventoryPreset activePreset = this.activePreset().orElse(null);
+        if (activePreset != null && this.minecraftClient.player != null) {
+            for (int sourceSlot = 0; sourceSlot < 41; sourceSlot++) {
+                InventoryPreset.Entry entry = activePreset.slot(sourceSlot);
+                if (!entry.isEmpty() && !entry.matches(this.currentStack(sourceSlot))) {
                     return false;
                 }
             }
@@ -148,74 +148,74 @@ public final class InventoryPresetManager {
         }
     }
 
-    public static int logicalToScreenSlot(int var0) {
-        if (var0 >= 0 && var0 < 9) {
-            return 36 + var0;
-        } else if (var0 >= 9 && var0 < 36) {
-            return var0;
-        } else if (var0 >= 36 && var0 < 40) {
-            return 5 + (var0 - 36);
+    public static int logicalToScreenSlot(int sourceSlot) {
+        if (sourceSlot >= 0 && sourceSlot < 9) {
+            return 36 + sourceSlot;
+        } else if (sourceSlot >= 9 && sourceSlot < 36) {
+            return sourceSlot;
+        } else if (sourceSlot >= 36 && sourceSlot < 40) {
+            return 5 + (sourceSlot - 36);
         } else {
-            return var0 == 40 ? 45 : -1;
+            return sourceSlot == 40 ? 45 : -1;
         }
     }
 
-    public static int screenToLogicalSlot(int var0) {
-        if (var0 >= 36 && var0 <= 44) {
-            return var0 - 36;
-        } else if (var0 >= 9 && var0 <= 35) {
-            return var0;
-        } else if (var0 >= 5 && var0 <= 8) {
-            return 36 + (var0 - 5);
+    public static int screenToLogicalSlot(int id) {
+        if (id >= 36 && id <= 44) {
+            return id - 36;
+        } else if (id >= 9 && id <= 35) {
+            return id;
+        } else if (id >= 5 && id <= 8) {
+            return 36 + (id - 5);
         } else {
-            return var0 == 45 ? 40 : -1;
+            return id == 45 ? 40 : -1;
         }
     }
 
-    private int priv_vod(ItemStack var1) {
-        if (this.intValue2 >= 0 && this.intValue2 < this.minecraftClient.player.currentScreenHandler.slots.size() && this.priv_ood(this.intValue2, var1)) {
-            return this.intValue2;
+    private int findCursorTargetSlot(ItemStack cursorStack) {
+        if (this.slot2 >= 0 && this.slot2 < this.minecraftClient.player.currentScreenHandler.slots.size() && this.canReceive(this.slot2, cursorStack)) {
+            return this.slot2;
         } else {
-            for (int i = 0; i < 36; i++) {
-                int j = logicalToScreenSlot(i);
-                if (this.priv_ood(j, var1)) {
-                    return j;
+            for (int sourceSlot = 0; sourceSlot < 36; sourceSlot++) {
+                int slot = logicalToScreenSlot(sourceSlot);
+                if (this.canReceive(slot, cursorStack)) {
+                    return slot;
                 }
             }
 
-            int k = logicalToScreenSlot(40);
-            return this.priv_ood(k, var1) ? k : -1;
+            int slot = logicalToScreenSlot(40);
+            return this.canReceive(slot, cursorStack) ? slot : -1;
         }
     }
 
-    private boolean priv_kod(InventoryPreset var1, InventoryPreset.Entry var2, int var3, ItemStack var4) {
-        int i = logicalToScreenSlot(var3);
-        if (i < 0) {
+    private boolean canImproveSlot(InventoryPreset activePreset, InventoryPreset.Entry entry, int button, ItemStack stack) {
+        int slot = logicalToScreenSlot(button);
+        if (slot < 0) {
             return false;
-        } else if (var2.sameItem(var4)) {
-            int j1 = this.priv_zod(var1, var2, var3, false);
-            if (j1 < 0) {
+        } else if (entry.sameItem(stack)) {
+            int sourceSlot = this.findSourceSlot(activePreset, entry, button, false);
+            if (sourceSlot < 0) {
                 return false;
             } else {
-                ItemStack itemstack1 = this.currentStack(j1);
-                int k1 = logicalToScreenSlot(j1);
-                if (k1 < 0) {
+                ItemStack stack2 = this.currentStack(sourceSlot);
+                int slot2 = logicalToScreenSlot(sourceSlot);
+                if (slot2 < 0) {
                     return false;
-                } else if (!ItemStack.areItemsAndComponentsEqual(itemstack1, var4)) {
-                    return this.priv_dod(j1, var3, itemstack1, var4);
+                } else if (!ItemStack.areItemsAndComponentsEqual(stack2, stack)) {
+                    return this.queueSwap(sourceSlot, button, stack2, stack);
                 } else {
-                    int l = var2.count() - var4.getCount();
-                    if (itemstack1.getCount() > l) {
-                        return this.priv_rod(k1, i, itemstack1, var4, l);
+                    int l = entry.count() - stack.getCount();
+                    if (stack2.getCount() > l) {
+                        return this.queueSplit(slot2, slot, stack2, stack, l);
                     } else {
-                        this.intValue2 = k1;
-                        InventoryPresetManager.ExpectedCursor inventorypresetmanager$expectedcursor = InventoryPresetManager.ExpectedCursor.priv_xoc(itemstack1);
-                        InventoryPresetManager.ExpectedCursor inventorypresetmanager$expectedcursor1 = InventoryPresetManager.ExpectedCursor.priv_xoc(var4);
-                        this.priv_sod(k1, InventoryPresetManager.ExpectedCursor.EXPECTED_CURSOR, inventorypresetmanager$expectedcursor);
-                        this.priv_sod(i, inventorypresetmanager$expectedcursor, inventorypresetmanager$expectedcursor1);
-                        int i1 = Math.max(0, itemstack1.getCount() + var4.getCount() - var4.getMaxCount());
-                        if (i1 > 0) {
-                            this.priv_sod(k1, inventorypresetmanager$expectedcursor.priv_eoc(i1), InventoryPresetManager.ExpectedCursor.EXPECTED_CURSOR);
+                        this.slot2 = slot2;
+                        InventoryPresetManager.ExpectedCursor expectedHotbar = InventoryPresetManager.ExpectedCursor.fromStack(stack2);
+                        InventoryPresetManager.ExpectedCursor expectedHotbar2 = InventoryPresetManager.ExpectedCursor.fromStack(stack);
+                        this.queueLeftClick(slot2, InventoryPresetManager.ExpectedCursor.EXPECTED_HOTBAR, expectedHotbar);
+                        this.queueLeftClick(slot, expectedHotbar, expectedHotbar2);
+                        int count = Math.max(0, stack2.getCount() + stack.getCount() - stack.getMaxCount());
+                        if (count > 0) {
+                            this.queueLeftClick(slot2, expectedHotbar.withCount(count), InventoryPresetManager.ExpectedCursor.EXPECTED_HOTBAR);
                         }
 
                         return true;
@@ -223,70 +223,70 @@ public final class InventoryPresetManager {
                 }
             }
         } else {
-            int j = this.priv_zod(var1, var2, var3, true);
-            if (j < 0) {
-                j = this.priv_zod(var1, var2, var3, false);
+            int sourceSlot = this.findSourceSlot(activePreset, entry, button, true);
+            if (sourceSlot < 0) {
+                sourceSlot = this.findSourceSlot(activePreset, entry, button, false);
             }
 
-            if (j < 0) {
+            if (sourceSlot < 0) {
                 return false;
             } else {
-                int k = logicalToScreenSlot(j);
-                if (k < 0) {
+                int slot2 = logicalToScreenSlot(sourceSlot);
+                if (slot2 < 0) {
                     return false;
                 } else {
-                    ItemStack itemstack = this.currentStack(j);
-                    return var4.isEmpty() && itemstack.getCount() > var2.count()
-                        ? this.priv_rod(k, i, itemstack, var4, var2.count())
-                        : this.priv_dod(j, var3, itemstack, var4);
+                    ItemStack stack2 = this.currentStack(sourceSlot);
+                    return stack.isEmpty() && stack2.getCount() > entry.count()
+                        ? this.queueSplit(slot2, slot, stack2, stack, entry.count())
+                        : this.queueSwap(sourceSlot, button, stack2, stack);
                 }
             }
         }
     }
 
-    private void priv_pod(Path var1) {
-        try (BufferedReader bufferedreader = Files.newBufferedReader(var1, StandardCharsets.UTF_8)) {
-            JsonObject jsonobject = JsonParser.parseReader(bufferedreader).getAsJsonObject();
-            String s = jsonobject.has("name") ? jsonobject.get("name").getAsString() : var1.getFileName().toString();
-            long i = jsonobject.has("createdAt") ? jsonobject.get("createdAt").getAsLong() : 0L;
-            ArrayList arraylist = new ArrayList();
-            JsonArray jsonarray = jsonobject.getAsJsonArray("slots");
-            if (jsonarray != null) {
-                for (JsonElement jsonelement : jsonarray) {
-                    JsonObject jsonobject1 = jsonelement.getAsJsonObject();
-                    String s1 = jsonobject1.has("item") ? jsonobject1.get("item").getAsString() : "";
-                    int j = jsonobject1.has("count") ? jsonobject1.get("count").getAsInt() : 0;
-                    String s2 = jsonobject1.has("displayName") ? jsonobject1.get("displayName").getAsString() : "";
-                    String s3 = jsonobject1.has("potionSignature") ? jsonobject1.get("potionSignature").getAsString() : "";
-                    if (s3.isBlank() && InventoryPreset.Entry.canHavePotionContents(s1) && !s2.isBlank()) {
-                        s3 = "legacy-name:" + s2;
+    private void loadPreset(Path path) {
+        try (BufferedReader bufferedReader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            JsonObject reader = JsonParser.parseReader(bufferedReader).getAsJsonObject();
+            String name = reader.has("name") ? reader.get("name").getAsString() : path.getFileName().toString();
+            long createdAt = reader.has("createdAt") ? reader.get("createdAt").getAsLong() : 0L;
+            ArrayList list = new ArrayList();
+            JsonArray slots = reader.getAsJsonArray("slots");
+            if (slots != null) {
+                for (JsonElement slot : slots) {
+                    JsonObject slot2 = slot.getAsJsonObject();
+                    String item = slot2.has("item") ? slot2.get("item").getAsString() : "";
+                    int count = slot2.has("count") ? slot2.get("count").getAsInt() : 0;
+                    String displayName = slot2.has("displayName") ? slot2.get("displayName").getAsString() : "";
+                    String potionSignature = slot2.has("potionSignature") ? slot2.get("potionSignature").getAsString() : "";
+                    if (potionSignature.isBlank() && InventoryPreset.Entry.canHavePotionContents(item) && !displayName.isBlank()) {
+                        potionSignature = "legacy-name:" + displayName;
                     }
 
-                    String s4 = jsonobject1.has("potionData") ? jsonobject1.get("potionData").toString() : "";
-                    Identifier identifier = Identifier.tryParse(s1);
-                    arraylist.add(
-                        identifier != null && Registries.ITEM.containsId(identifier)
-                            ? new InventoryPreset.Entry(s1, j, s2, s3, s4)
+                    String potionData = slot2.has("potionData") ? slot2.get("potionData").toString() : "";
+                    Identifier id = Identifier.tryParse(item);
+                    list.add(
+                        id != null && Registries.ITEM.containsId(id)
+                            ? new InventoryPreset.Entry(item, count, displayName, potionSignature, potionData)
                             : InventoryPreset.Entry.EMPTY
                     );
                 }
             }
 
-            InventoryPreset inventorypreset = new InventoryPreset(s, i, arraylist);
-            this.map.put(priv_yod(s), inventorypreset);
-        } catch (Exception var20) {
-            var20.printStackTrace();
+            InventoryPreset inventoryPreset = new InventoryPreset(name, createdAt, list);
+            this.map.put(normalizeName(name), inventoryPreset);
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
     }
 
-    private int priv_zod(InventoryPreset var1, InventoryPreset.Entry var2, int var3, boolean var4) {
-        for (int i = 0; i < 41; i++) {
-            if (i != var3) {
-                ItemStack itemstack = this.currentStack(i);
-                if (var2.sameItem(itemstack) && (!var4 || itemstack.getCount() >= var2.count())) {
-                    InventoryPreset.Entry inventorypreset$entry = var1.slot(i);
-                    if (inventorypreset$entry.isEmpty() || !inventorypreset$entry.matches(itemstack)) {
-                        return i;
+    private int findSourceSlot(InventoryPreset activePreset, InventoryPreset.Entry entry, int sourceSlot, boolean var4) {
+        for (int sourceSlot2 = 0; sourceSlot2 < 41; sourceSlot2++) {
+            if (sourceSlot2 != sourceSlot) {
+                ItemStack stack = this.currentStack(sourceSlot2);
+                if (entry.sameItem(stack) && (!var4 || stack.getCount() >= entry.count())) {
+                    InventoryPreset.Entry entry2 = activePreset.slot(sourceSlot2);
+                    if (entry2.isEmpty() || !entry2.matches(stack)) {
+                        return sourceSlot2;
                     }
                 }
             }
@@ -295,31 +295,31 @@ public final class InventoryPresetManager {
         return -1;
     }
 
-    private boolean priv_dod(int var1, int var2, ItemStack var3, ItemStack var4) {
-        int i = logicalToScreenSlot(var1);
-        int j = logicalToScreenSlot(var2);
-        if (i >= 0 && j >= 0) {
-            this.intValue2 = -1;
-            InventoryPresetManager.ExpectedCursor inventorypresetmanager$expectedcursor = InventoryPresetManager.ExpectedCursor.priv_xoc(var3);
-            InventoryPresetManager.ExpectedCursor inventorypresetmanager$expectedcursor1 = InventoryPresetManager.ExpectedCursor.priv_xoc(var4);
-            if (var2 >= 0 && var2 < 9) {
-                this.priv_eod(i, var2, inventorypresetmanager$expectedcursor, inventorypresetmanager$expectedcursor1);
+    private boolean queueSwap(int sourceSlot, int sourceSlot2, ItemStack stack, ItemStack stack2) {
+        int slot = logicalToScreenSlot(sourceSlot);
+        int slot2 = logicalToScreenSlot(sourceSlot2);
+        if (slot >= 0 && slot2 >= 0) {
+            this.slot2 = -1;
+            InventoryPresetManager.ExpectedCursor expectedSlot = InventoryPresetManager.ExpectedCursor.fromStack(stack);
+            InventoryPresetManager.ExpectedCursor expectedSlot2 = InventoryPresetManager.ExpectedCursor.fromStack(stack2);
+            if (sourceSlot2 >= 0 && sourceSlot2 < 9) {
+                this.queueHotbarSwap(slot, sourceSlot2, expectedSlot, expectedSlot2);
                 return true;
-            } else if (var1 >= 0 && var1 < 9) {
-                this.priv_eod(j, var1, inventorypresetmanager$expectedcursor1, inventorypresetmanager$expectedcursor);
+            } else if (sourceSlot >= 0 && sourceSlot < 9) {
+                this.queueHotbarSwap(slot2, sourceSlot, expectedSlot2, expectedSlot);
                 return true;
             } else {
-                int k = this.priv_qod();
-                if (k < 0) {
+                int firstEmptyHotbarSlot = this.firstEmptyHotbarSlot();
+                if (firstEmptyHotbarSlot < 0) {
                     return false;
                 } else {
-                    int l = logicalToScreenSlot(k);
-                    InventoryPresetManager.ExpectedCursor inventorypresetmanager$expectedcursor2 = InventoryPresetManager.ExpectedCursor.priv_xoc(
-                        this.currentStack(k)
+                    int l = logicalToScreenSlot(firstEmptyHotbarSlot);
+                    InventoryPresetManager.ExpectedCursor expectedSlot3 = InventoryPresetManager.ExpectedCursor.fromStack(
+                        this.currentStack(firstEmptyHotbarSlot)
                     );
-                    this.priv_eod(i, k, inventorypresetmanager$expectedcursor, inventorypresetmanager$expectedcursor2);
-                    this.priv_eod(j, k, inventorypresetmanager$expectedcursor1, inventorypresetmanager$expectedcursor);
-                    this.priv_eod(i, k, inventorypresetmanager$expectedcursor2, inventorypresetmanager$expectedcursor1);
+                    this.queueHotbarSwap(slot, firstEmptyHotbarSlot, expectedSlot, expectedSlot3);
+                    this.queueHotbarSwap(slot2, firstEmptyHotbarSlot, expectedSlot2, expectedSlot);
+                    this.queueHotbarSwap(slot, firstEmptyHotbarSlot, expectedSlot3, expectedSlot2);
                     return true;
                 }
             }
@@ -328,40 +328,40 @@ public final class InventoryPresetManager {
         }
     }
 
-    private void priv_sod(int var1, InventoryPresetManager.ExpectedCursor var2, InventoryPresetManager.ExpectedCursor var3) {
-        this.priv_xod(var1, 0, var2, var3);
+    private void queueLeftClick(int slot, InventoryPresetManager.ExpectedCursor expectedHotbar, InventoryPresetManager.ExpectedCursor expectedHotbar2) {
+        this.queueClick(slot, 0, expectedHotbar, expectedHotbar2);
     }
 
-    private void priv_eod(int var1, int var2, InventoryPresetManager.ExpectedCursor var3, InventoryPresetManager.ExpectedCursor var4) {
+    private void queueHotbarSwap(int slot, int firstEmptyHotbarSlot, InventoryPresetManager.ExpectedCursor expectedSlot, InventoryPresetManager.ExpectedCursor expectedSlot2) {
         this.arrayDeque
-            .add(new InventoryPresetManager.Data_qr(var1, var2, SlotActionType.SWAP, InventoryPresetManager.ExpectedCursor.EXPECTED_CURSOR, var3, var4));
+            .add(new InventoryPresetManager.Data_qr(slot, firstEmptyHotbarSlot, SlotActionType.SWAP, InventoryPresetManager.ExpectedCursor.EXPECTED_HOTBAR, expectedSlot, expectedSlot2));
     }
 
-    private boolean priv_rod(int var1, int var2, ItemStack var3, ItemStack var4, int var5) {
-        if (var5 > 0 && !var3.isEmpty() && var3.getCount() > var5) {
-            if (!var4.isEmpty() && !ItemStack.areItemsAndComponentsEqual(var3, var4)) {
+    private boolean queueSplit(int slot, int slot2, ItemStack stack, ItemStack stack2, int var5) {
+        if (var5 > 0 && !stack.isEmpty() && stack.getCount() > var5) {
+            if (!stack2.isEmpty() && !ItemStack.areItemsAndComponentsEqual(stack, stack2)) {
                 return false;
-            } else if (var4.getCount() + var5 > var3.getMaxCount()) {
+            } else if (stack2.getCount() + var5 > stack.getMaxCount()) {
                 return false;
             } else {
-                this.intValue2 = var1;
-                InventoryPresetManager.ExpectedCursor inventorypresetmanager$expectedcursor = InventoryPresetManager.ExpectedCursor.priv_xoc(var3);
-                this.priv_sod(var1, InventoryPresetManager.ExpectedCursor.EXPECTED_CURSOR, inventorypresetmanager$expectedcursor);
+                this.slot2 = slot;
+                InventoryPresetManager.ExpectedCursor expectedHotbar = InventoryPresetManager.ExpectedCursor.fromStack(stack);
+                this.queueLeftClick(slot, InventoryPresetManager.ExpectedCursor.EXPECTED_HOTBAR, expectedHotbar);
 
                 for (int i = 0; i < var5; i++) {
-                    InventoryPresetManager.ExpectedCursor inventorypresetmanager$expectedcursor1 = inventorypresetmanager$expectedcursor.priv_eoc(
-                        var3.getCount() - i
+                    InventoryPresetManager.ExpectedCursor expectedCursor = expectedHotbar.withCount(
+                        stack.getCount() - i
                     );
-                    int j = var4.getCount() + i;
-                    InventoryPresetManager.ExpectedCursor inventorypresetmanager$expectedcursor2 = j == 0
-                        ? InventoryPresetManager.ExpectedCursor.EXPECTED_CURSOR
-                        : inventorypresetmanager$expectedcursor.priv_eoc(j);
-                    this.priv_xod(var2, 1, inventorypresetmanager$expectedcursor1, inventorypresetmanager$expectedcursor2);
+                    int count = stack2.getCount() + i;
+                    InventoryPresetManager.ExpectedCursor expectedSlot = count == 0
+                        ? InventoryPresetManager.ExpectedCursor.EXPECTED_HOTBAR
+                        : expectedHotbar.withCount(count);
+                    this.queueClick(slot2, 1, expectedCursor, expectedSlot);
                 }
 
-                int k = var3.getCount() - var5;
-                if (k > 0) {
-                    this.priv_sod(var1, inventorypresetmanager$expectedcursor.priv_eoc(k), InventoryPresetManager.ExpectedCursor.EXPECTED_CURSOR);
+                int count = stack.getCount() - var5;
+                if (count > 0) {
+                    this.queueLeftClick(slot, expectedHotbar.withCount(count), InventoryPresetManager.ExpectedCursor.EXPECTED_HOTBAR);
                 }
 
                 return true;
@@ -371,119 +371,119 @@ public final class InventoryPresetManager {
         }
     }
 
-    private boolean priv_hod(InventoryPreset var1, int var2) {
-        InventoryPreset.Entry inventorypreset$entry = var1.slot(var2);
-        ItemStack itemstack = this.currentStack(var2);
-        return !inventorypreset$entry.isEmpty() && !inventorypreset$entry.matches(itemstack) && this.priv_kod(var1, inventorypreset$entry, var2, itemstack);
+    private boolean needsRestore(InventoryPreset activePreset, int sourceSlot) {
+        InventoryPreset.Entry entry = activePreset.slot(sourceSlot);
+        ItemStack stack = this.currentStack(sourceSlot);
+        return !entry.isEmpty() && !entry.matches(stack) && this.canImproveSlot(activePreset, entry, sourceSlot, stack);
     }
 
-    private boolean priv_ood(int var1, ItemStack var2) {
-        if (var1 >= 0 && var1 < this.minecraftClient.player.currentScreenHandler.slots.size()) {
-            Slot slot = this.minecraftClient.player.currentScreenHandler.getSlot(var1);
-            if (!slot.canInsert(var2)) {
+    private boolean canReceive(int slot, ItemStack cursorStack) {
+        if (slot >= 0 && slot < this.minecraftClient.player.currentScreenHandler.slots.size()) {
+            Slot slot2 = this.minecraftClient.player.currentScreenHandler.getSlot(slot);
+            if (!slot2.canInsert(cursorStack)) {
                 return false;
             } else {
-                ItemStack itemstack = slot.getStack();
-                return itemstack.isEmpty()
-                    || ItemStack.areItemsAndComponentsEqual(itemstack, var2) && itemstack.getCount() + var2.getCount() <= itemstack.getMaxCount();
+                ItemStack stack = slot2.getStack();
+                return stack.isEmpty()
+                    || ItemStack.areItemsAndComponentsEqual(stack, cursorStack) && stack.getCount() + cursorStack.getCount() <= stack.getMaxCount();
             }
         } else {
             return false;
         }
     }
 
-    private int priv_qod() {
-        for (int i = 0; i < 9; i++) {
-            if (this.currentStack(i).isEmpty()) {
-                return i;
+    private int firstEmptyHotbarSlot() {
+        for (int sourceSlot = 0; sourceSlot < 9; sourceSlot++) {
+            if (this.currentStack(sourceSlot).isEmpty()) {
+                return sourceSlot;
             }
         }
 
         return 0;
     }
 
-    private void priv_xod(int var1, int var2, InventoryPresetManager.ExpectedCursor var3, InventoryPresetManager.ExpectedCursor var4) {
+    private void queueClick(int slot, int button, InventoryPresetManager.ExpectedCursor expectedCursor, InventoryPresetManager.ExpectedCursor expectedSlot) {
         this.arrayDeque
-            .add(new InventoryPresetManager.Data_qr(var1, var2, SlotActionType.PICKUP, var3, var4, InventoryPresetManager.ExpectedCursor.EXPECTED_CURSOR));
+            .add(new InventoryPresetManager.Data_qr(slot, button, SlotActionType.PICKUP, expectedCursor, expectedSlot, InventoryPresetManager.ExpectedCursor.EXPECTED_HOTBAR));
     }
 
-    public InventoryPresetManager.SlotState stateFor(int var1) {
-        InventoryPreset inventorypreset = this.activePreset().orElse(null);
-        if (inventorypreset == null) {
+    public InventoryPresetManager.SlotState stateFor(int sourceSlot) {
+        InventoryPreset activePreset = this.activePreset().orElse(null);
+        if (activePreset == null) {
             return InventoryPresetManager.SlotState.NONE;
         } else {
-            InventoryPreset.Entry inventorypreset$entry = inventorypreset.slot(var1);
-            if (inventorypreset$entry.isEmpty()) {
+            InventoryPreset.Entry entry = activePreset.slot(sourceSlot);
+            if (entry.isEmpty()) {
                 return InventoryPresetManager.SlotState.CORRECT;
-            } else if (inventorypreset$entry.matches(this.currentStack(var1))) {
+            } else if (entry.matches(this.currentStack(sourceSlot))) {
                 return InventoryPresetManager.SlotState.CORRECT;
             } else {
-                return this.priv_god(inventorypreset).containsKey(inventorypreset$entry.matchKey())
+                return this.missingItems(activePreset).containsKey(entry.matchKey())
                     ? InventoryPresetManager.SlotState.MISSING
                     : InventoryPresetManager.SlotState.WRONG_SLOT;
             }
         }
     }
 
-    private void priv_wod(InventoryPreset var1) {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("name", var1.name());
-        jsonobject.addProperty("createdAt", var1.createdAt());
-        JsonArray jsonarray = new JsonArray();
+    private void writePreset(InventoryPreset inventoryPreset) {
+        JsonObject json = new JsonObject();
+        json.addProperty("name", inventoryPreset.name());
+        json.addProperty("createdAt", inventoryPreset.createdAt());
+        JsonArray slots = new JsonArray();
 
-        for (InventoryPreset.Entry inventorypreset$entry : var1.slots()) {
-            JsonObject jsonobject1 = new JsonObject();
-            jsonobject1.addProperty("item", inventorypreset$entry.itemId());
-            jsonobject1.addProperty("count", inventorypreset$entry.count());
-            if (!inventorypreset$entry.displayName().isBlank()) {
-                jsonobject1.addProperty("displayName", inventorypreset$entry.displayName());
+        for (InventoryPreset.Entry slot : inventoryPreset.slots()) {
+            JsonObject json2 = new JsonObject();
+            json2.addProperty("item", slot.itemId());
+            json2.addProperty("count", slot.count());
+            if (!slot.displayName().isBlank()) {
+                json2.addProperty("displayName", slot.displayName());
             }
 
-            if (!inventorypreset$entry.potionSignature().isBlank()) {
-                jsonobject1.addProperty("potionSignature", inventorypreset$entry.potionSignature());
+            if (!slot.potionSignature().isBlank()) {
+                json2.addProperty("potionSignature", slot.potionSignature());
             }
 
-            if (!inventorypreset$entry.potionData().isBlank()) {
-                jsonobject1.add("potionData", JsonParser.parseString(inventorypreset$entry.potionData()));
+            if (!slot.potionData().isBlank()) {
+                json2.add("potionData", JsonParser.parseString(slot.potionData()));
             }
 
-            jsonarray.add(jsonobject1);
+            slots.add(json2);
         }
 
-        jsonobject.add("slots", jsonarray);
+        json.add("slots", slots);
 
         try {
             Files.createDirectories(PATH);
 
-            try (BufferedWriter bufferedwriter = Files.newBufferedWriter(
-                    this.priv_mod(var1.name()), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
+            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(
+                    this.presetPath(inventoryPreset.name()), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
                 )) {
-                GSON.toJson(jsonobject, bufferedwriter);
+                GSON.toJson(json, bufferedWriter);
             }
-        } catch (IOException var9) {
-            var9.printStackTrace();
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
         }
     }
 
-    private boolean priv_uod() {
+    private boolean executeNextAction() {
         if (this.minecraftClient.player != null && !this.minecraftClient.player.currentScreenHandler.getCursorStack().isEmpty()) {
-            ItemStack itemstack = this.minecraftClient.player.currentScreenHandler.getCursorStack();
-            int i = this.priv_vod(itemstack);
-            if (i < 0) {
+            ItemStack cursorStack = this.minecraftClient.player.currentScreenHandler.getCursorStack();
+            int cursorTargetSlot = this.findCursorTargetSlot(cursorStack);
+            if (cursorTargetSlot < 0) {
                 return false;
             } else {
                 this.arrayDeque
                     .add(
                         new InventoryPresetManager.Data_qr(
-                            i,
+                            cursorTargetSlot,
                             0,
                             SlotActionType.PICKUP,
-                            InventoryPresetManager.ExpectedCursor.priv_xoc(itemstack),
-                            InventoryPresetManager.ExpectedCursor.priv_xoc(this.minecraftClient.player.currentScreenHandler.getSlot(i).getStack()),
-                            InventoryPresetManager.ExpectedCursor.EXPECTED_CURSOR
+                            InventoryPresetManager.ExpectedCursor.fromStack(cursorStack),
+                            InventoryPresetManager.ExpectedCursor.fromStack(this.minecraftClient.player.currentScreenHandler.getSlot(cursorTargetSlot).getStack()),
+                            InventoryPresetManager.ExpectedCursor.EXPECTED_HOTBAR
                         )
                     );
-                this.intValue2 = -1;
+                this.slot2 = -1;
                 return true;
             }
         } else {
@@ -491,139 +491,139 @@ public final class InventoryPresetManager {
         }
     }
 
-    private static String priv_yod(String var0) {
-        return var0 == null ? "" : var0.toLowerCase(Locale.ROOT);
+    private static String normalizeName(String name) {
+        return name == null ? "" : name.toLowerCase(Locale.ROOT);
     }
 
-    private static String priv_nod(String var0) {
-        if (var0 == null) {
+    private static String sanitizeName(String text) {
+        if (text == null) {
             return "";
         } else {
-            String s = var0.replaceAll("[\\\\/:*?\"<>|]", "").replaceAll("\\s+", " ").trim();
+            String s = text.replaceAll("[\\\\/:*?\"<>|]", "").replaceAll("\\s+", " ").trim();
             return s.length() > 32 ? s.substring(0, 32).trim() : s;
         }
     }
 
-    private void priv_lod() {
+    private void saveActiveName() {
         try {
             Files.createDirectories(PATH);
             Files.writeString(
                 PATH_2, this.activeName == null ? "" : this.activeName, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
             );
-        } catch (IOException var2) {
-            var2.printStackTrace();
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
         }
     }
 
-    private Path priv_mod(String var1) {
+    private Path presetPath(String name) {
         Path path = PATH;
-        String s = priv_nod(var1).toLowerCase(Locale.ROOT).replace(' ', '_');
+        String s = sanitizeName(name).toLowerCase(Locale.ROOT).replace(' ', '_');
         return path.resolve(s + ".json");
     }
 
-    private Map<String, Integer> priv_god(InventoryPreset var1) {
-        LinkedHashMap<String, Integer> linkedhashmap = new LinkedHashMap<>();
-        HashMap<String, Integer> hashmap = new HashMap<>();
-        ArrayList<InventoryPreset.Entry> arraylist = new ArrayList<>();
+    private Map<String, Integer> missingItems(InventoryPreset activePreset) {
+        LinkedHashMap<String, Integer> map = new LinkedHashMap<>();
+        HashMap<String, Integer> map2 = new HashMap<>();
+        ArrayList<InventoryPreset.Entry> list = new ArrayList<>();
 
-        for (InventoryPreset.Entry inventorypreset$entry : var1.slots()) {
-            if (!inventorypreset$entry.isEmpty()) {
-                linkedhashmap.merge(inventorypreset$entry.matchKey(), Integer.valueOf(inventorypreset$entry.count()), Integer::sum);
-                if (arraylist.stream().noneMatch(var1x -> var1x.matchKey().equals(inventorypreset$entry.matchKey()))) {
-                    arraylist.add(inventorypreset$entry);
+        for (InventoryPreset.Entry slot : activePreset.slots()) {
+            if (!slot.isEmpty()) {
+                map.merge(slot.matchKey(), Integer.valueOf(slot.count()), Integer::sum);
+                if (list.stream().noneMatch(entry -> entry.matchKey().equals(slot.matchKey()))) {
+                    list.add(slot);
                 }
             }
         }
 
-        for (int j = 0; j < 41; j++) {
-            ItemStack itemstack1 = this.currentStack(j);
-            if (!itemstack1.isEmpty()) {
-                arraylist.stream()
-                    .filter(var1x -> var1x.sameItem(itemstack1))
+        for (int sourceSlot = 0; sourceSlot < 41; sourceSlot++) {
+            ItemStack stack = this.currentStack(sourceSlot);
+            if (!stack.isEmpty()) {
+                list.stream()
+                    .filter(entry -> entry.sameItem(stack))
                     .findFirst()
-                    .ifPresent(var2x -> hashmap.merge(var2x.matchKey(), itemstack1.getCount(), Integer::sum));
+                    .ifPresent(entry -> map2.merge(entry.matchKey(), stack.getCount(), Integer::sum));
             }
         }
 
         if (this.minecraftClient.player != null) {
-            ItemStack itemstack = this.minecraftClient.player.currentScreenHandler.getCursorStack();
-            if (!itemstack.isEmpty()) {
-                arraylist.stream()
-                    .filter(var1x -> var1x.sameItem(itemstack))
+            ItemStack cursorStack = this.minecraftClient.player.currentScreenHandler.getCursorStack();
+            if (!cursorStack.isEmpty()) {
+                list.stream()
+                    .filter(entry -> entry.sameItem(cursorStack))
                     .findFirst()
-                    .ifPresent(var2x -> hashmap.merge(var2x.matchKey(), itemstack.getCount(), Integer::sum));
+                    .ifPresent(entry -> map2.merge(entry.matchKey(), cursorStack.getCount(), Integer::sum));
             }
         }
 
-        LinkedHashMap linkedhashmap1 = new LinkedHashMap();
+        LinkedHashMap map3 = new LinkedHashMap();
 
-        for (Entry entry : linkedhashmap.entrySet()) {
-            int i = (Integer)entry.getValue() - hashmap.getOrDefault((String)entry.getKey(), 0);
+        for (Entry entry : map.entrySet()) {
+            int i = (Integer)entry.getValue() - map2.getOrDefault((String)entry.getKey(), 0);
             if (i > 0) {
-                linkedhashmap1.put((String)entry.getKey(), Integer.valueOf(i));
+                map3.put((String)entry.getKey(), Integer.valueOf(i));
             }
         }
 
-        return linkedhashmap1;
+        return map3;
     }
 
-    private void priv_iod() {
+    private void placeCursorStack() {
         if (this.minecraftClient.player != null
             && this.minecraftClient.interactionManager != null
             && this.minecraftClient.currentScreen instanceof InventoryScreen
             && !this.minecraftClient.player.currentScreenHandler.getCursorStack().isEmpty()) {
-            int i = this.priv_vod(this.minecraftClient.player.currentScreenHandler.getCursorStack());
-            if (i >= 0) {
+            int cursorTargetSlot = this.findCursorTargetSlot(this.minecraftClient.player.currentScreenHandler.getCursorStack());
+            if (cursorTargetSlot >= 0) {
                 this.minecraftClient
                     .interactionManager
-                    .clickSlot(this.minecraftClient.player.currentScreenHandler.syncId, i, 0, SlotActionType.PICKUP, this.minecraftClient.player);
+                    .clickSlot(this.minecraftClient.player.currentScreenHandler.syncId, cursorTargetSlot, 0, SlotActionType.PICKUP, this.minecraftClient.player);
             }
         }
     }
 
-    private void priv_fod() {
+    private void loadPresets() {
         this.map.clear();
 
         try {
             Files.createDirectories(PATH);
 
             try (Stream<Path> stream = Files.list(PATH)) {
-                stream.filter(var0 -> var0.getFileName().toString().endsWith(".json")).forEach(this::priv_pod);
+                stream.filter(path -> path.getFileName().toString().endsWith(".json")).forEach(this::loadPreset);
             }
 
             if (Files.exists(PATH_2)) {
-                String s = Files.readString(PATH_2, StandardCharsets.UTF_8).trim();
-                if (this.map.containsKey(priv_yod(s))) {
-                    this.activeName = this.map.get(priv_yod(s)).name();
+                String name = Files.readString(PATH_2, StandardCharsets.UTF_8).trim();
+                if (this.map.containsKey(normalizeName(name))) {
+                    this.activeName = this.map.get(normalizeName(name)).name();
                 }
             }
-        } catch (IOException var6) {
-            var6.printStackTrace();
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
         }
     }
 
-    private boolean priv_jod() {
-        InventoryPreset inventorypreset = this.activePreset().orElse(null);
-        if (inventorypreset == null) {
+    private boolean planNextMove() {
+        InventoryPreset activePreset = this.activePreset().orElse(null);
+        if (activePreset == null) {
             return false;
         } else {
-            for (int i = 36; i < 40; i++) {
-                if (this.priv_hod(inventorypreset, i)) {
+            for (int sourceSlot = 36; sourceSlot < 40; sourceSlot++) {
+                if (this.needsRestore(activePreset, sourceSlot)) {
                     return true;
                 }
             }
 
-            if (this.priv_hod(inventorypreset, 40)) {
+            if (this.needsRestore(activePreset, 40)) {
                 return true;
             } else {
-                for (int j = 0; j < 9; j++) {
-                    if (this.priv_hod(inventorypreset, j)) {
+                for (int sourceSlot = 0; sourceSlot < 9; sourceSlot++) {
+                    if (this.needsRestore(activePreset, sourceSlot)) {
                         return true;
                     }
                 }
 
-                for (int k = 9; k < 36; k++) {
-                    if (this.priv_hod(inventorypreset, k)) {
+                for (int sourceSlot = 9; sourceSlot < 36; sourceSlot++) {
+                    if (this.needsRestore(activePreset, sourceSlot)) {
                         return true;
                     }
                 }
@@ -634,45 +634,45 @@ public final class InventoryPresetManager {
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (this.activePreset().isPresent()
             && !this.arranging
             && this.minecraftClient.player != null
             && this.minecraftClient.player.currentScreenHandler.getCursorStack().isEmpty()
             && this.isComplete()) {
             this.activeName = null;
-            this.priv_lod();
+            this.saveActiveName();
         }
 
         if (this.arranging) {
             if (this.minecraftClient.player != null
                 && this.minecraftClient.interactionManager != null
                 && this.minecraftClient.currentScreen instanceof InventoryScreen
-                && this.minecraftClient.player.currentScreenHandler.syncId == this.intValue) {
+                && this.minecraftClient.player.currentScreenHandler.syncId == this.syncId) {
                 if (System.currentTimeMillis() >= this.longValue) {
                     if (this.arrayDeque.isEmpty() && !this.minecraftClient.player.currentScreenHandler.getCursorStack().isEmpty()) {
-                        if (!this.priv_uod()) {
+                        if (!this.executeNextAction()) {
                             this.longValue = System.currentTimeMillis() + 150L;
                         }
-                    } else if (!this.arrayDeque.isEmpty() || this.priv_jod()) {
-                        InventoryPresetManager.Data_qr inventorypresetmanager$data_qr = this.arrayDeque.peekFirst();
-                        if (inventorypresetmanager$data_qr != null) {
-                            if (inventorypresetmanager$data_qr.slot() >= 0
-                                && inventorypresetmanager$data_qr.slot() < this.minecraftClient.player.currentScreenHandler.slots.size()) {
-                                if (!inventorypresetmanager$data_qr.priv_joc(
+                    } else if (!this.arrayDeque.isEmpty() || this.planNextMove()) {
+                        InventoryPresetManager.Data_qr data = this.arrayDeque.peekFirst();
+                        if (data != null) {
+                            if (data.slot() >= 0
+                                && data.slot() < this.minecraftClient.player.currentScreenHandler.slots.size()) {
+                                if (!data.isSatisfied(
                                     this.minecraftClient.player.currentScreenHandler.getCursorStack(),
-                                    this.minecraftClient.player.currentScreenHandler.getSlot(inventorypresetmanager$data_qr.slot()).getStack(),
-                                    inventorypresetmanager$data_qr.actionType() == SlotActionType.SWAP
+                                    this.minecraftClient.player.currentScreenHandler.getSlot(data.slot()).getStack(),
+                                    data.actionType() == SlotActionType.SWAP
                                         ? this.minecraftClient
                                             .player
                                             .currentScreenHandler
-                                            .getSlot(logicalToScreenSlot(inventorypresetmanager$data_qr.button()))
+                                            .getSlot(logicalToScreenSlot(data.button()))
                                             .getStack()
                                         : ItemStack.EMPTY
                                 )) {
                                     this.arrayDeque.clear();
                                     if (!this.minecraftClient.player.currentScreenHandler.getCursorStack().isEmpty()) {
-                                        this.priv_uod();
+                                        this.executeNextAction();
                                     }
 
                                     this.longValue = System.currentTimeMillis() + 150L;
@@ -682,19 +682,19 @@ public final class InventoryPresetManager {
                                         .interactionManager
                                         .clickSlot(
                                             this.minecraftClient.player.currentScreenHandler.syncId,
-                                            inventorypresetmanager$data_qr.slot(),
-                                            inventorypresetmanager$data_qr.button(),
-                                            inventorypresetmanager$data_qr.actionType(),
+                                            data.slot(),
+                                            data.button(),
+                                            data.actionType(),
                                             this.minecraftClient.player
                                         );
                                     this.intValue4 = 0;
-                                    long i = inventorypresetmanager$data_qr.actionType() != SlotActionType.SWAP
-                                            && inventorypresetmanager$data_qr.button() != 1
+                                    long i = data.actionType() != SlotActionType.SWAP
+                                            && data.button() != 1
                                         ? 65L
                                         : 35L;
                                     this.longValue = System.currentTimeMillis() + i + (long)this.random.nextInt(31);
                                     if (this.arrayDeque.isEmpty() && this.minecraftClient.player.currentScreenHandler.getCursorStack().isEmpty()) {
-                                        this.intValue2 = -1;
+                                        this.slot2 = -1;
                                     }
                                 }
                             } else {
@@ -719,56 +719,56 @@ public final class InventoryPresetManager {
         }
     }
 
-    public ItemStack currentStack(int var1) {
+    public ItemStack currentStack(int sourceSlot) {
         if (this.minecraftClient.player == null) {
             return ItemStack.EMPTY;
-        } else if (var1 >= 0 && var1 < 36) {
-            return this.minecraftClient.player.getInventory().getStack(var1);
-        } else if (var1 >= 36 && var1 < 40) {
-            return this.minecraftClient.player.getEquippedStack(EQUIPMENT_SLOTS[var1 - 36]);
+        } else if (sourceSlot >= 0 && sourceSlot < 36) {
+            return this.minecraftClient.player.getInventory().getStack(sourceSlot);
+        } else if (sourceSlot >= 36 && sourceSlot < 40) {
+            return this.minecraftClient.player.getEquippedStack(EQUIPMENT_SLOTS[sourceSlot - 36]);
         } else {
-            return var1 == 40 ? this.minecraftClient.player.getOffHandStack() : ItemStack.EMPTY;
+            return sourceSlot == 40 ? this.minecraftClient.player.getOffHandStack() : ItemStack.EMPTY;
         }
     }
 
-    public InventoryPreset saveCurrent(String var1) {
+    public InventoryPreset saveCurrent(String text) {
         if (this.minecraftClient.player == null) {
             return null;
         } else {
-            String s = priv_nod(var1);
-            if (s.isBlank()) {
+            String name = sanitizeName(text);
+            if (name.isBlank()) {
                 return null;
             } else {
-                ArrayList arraylist = new ArrayList(41);
+                ArrayList list = new ArrayList(41);
 
                 for (int i = 0; i < 36; i++) {
-                    arraylist.add(InventoryPreset.Entry.fromStack(this.minecraftClient.player.getInventory().getStack(i)));
+                    list.add(InventoryPreset.Entry.fromStack(this.minecraftClient.player.getInventory().getStack(i)));
                 }
 
-                for (EquipmentSlot equipmentslot : EQUIPMENT_SLOTS) {
-                    arraylist.add(InventoryPreset.Entry.fromStack(this.minecraftClient.player.getEquippedStack(equipmentslot)));
+                for (EquipmentSlot equipmentSlot : EQUIPMENT_SLOTS) {
+                    list.add(InventoryPreset.Entry.fromStack(this.minecraftClient.player.getEquippedStack(equipmentSlot)));
                 }
 
-                arraylist.add(InventoryPreset.Entry.fromStack(this.minecraftClient.player.getOffHandStack()));
-                InventoryPreset inventorypreset = new InventoryPreset(s, System.currentTimeMillis(), arraylist);
-                this.map.put(priv_yod(s), inventorypreset);
-                this.priv_wod(inventorypreset);
-                return inventorypreset;
+                list.add(InventoryPreset.Entry.fromStack(this.minecraftClient.player.getOffHandStack()));
+                InventoryPreset inventoryPreset = new InventoryPreset(name, System.currentTimeMillis(), list);
+                this.map.put(normalizeName(name), inventoryPreset);
+                this.writePreset(inventoryPreset);
+                return inventoryPreset;
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.cancelArrange(false);
     }
 
-    public void searchAuction(InventoryPresetManager.MissingItem var1) {
-        if (this.minecraftClient.player != null && var1 != null) {
-            String s = cleanSearchName(var1.entry().displayName());
+    public void searchAuction(InventoryPresetManager.MissingItem missingItem) {
+        if (this.minecraftClient.player != null && missingItem != null) {
+            String s = cleanSearchName(missingItem.entry().displayName());
             if (s.isBlank()) {
-                ItemStack itemstack = var1.entry().toStack();
-                s = itemstack.isEmpty() ? var1.entry().itemId() : itemstack.getName().getString();
+                ItemStack stack = missingItem.entry().toStack();
+                s = stack.isEmpty() ? missingItem.entry().itemId() : stack.getName().getString();
             }
 
             s = cleanSearchName(s);
@@ -788,11 +788,11 @@ public final class InventoryPresetManager {
             ChatUtil.addChatMessage("Preset applying stopped");
         }
 
-        this.priv_iod();
+        this.placeCursorStack();
         this.arranging = false;
         this.arrayDeque.clear();
-        this.intValue = -1;
-        this.intValue2 = -1;
+        this.syncId = -1;
+        this.slot2 = -1;
         this.intValue4 = 0;
         this.longValue = 0L;
     }
@@ -806,16 +806,16 @@ public final class InventoryPresetManager {
         } else {
             this.arrayDeque.clear();
             this.arranging = true;
-            this.intValue = this.minecraftClient.player.currentScreenHandler.syncId;
-            this.intValue2 = -1;
+            this.syncId = this.minecraftClient.player.currentScreenHandler.syncId;
+            this.slot2 = -1;
             this.intValue4 = 0;
             this.longValue = 0L;
             return true;
         }
     }
 
-    public void scrollMissing(int var1, int var2, int var3) {
-        this.intValue3 = Math.max(0, Math.min(Math.max(0, var2 - var3), this.intValue3 + var1));
+    public void scrollMissing(int var1, int missingItemCount, int var3) {
+        this.intValue3 = Math.max(0, Math.min(Math.max(0, missingItemCount - var3), this.intValue3 + var1));
     }
 
     public boolean isArranging() {
@@ -823,27 +823,27 @@ public final class InventoryPresetManager {
     }
 
     public Optional<InventoryPreset> activePreset() {
-        return Optional.ofNullable(this.activeName == null ? null : this.map.get(priv_yod(this.activeName)));
+        return Optional.ofNullable(this.activeName == null ? null : this.map.get(normalizeName(this.activeName)));
     }
 
     public Map<String, InventoryPresetManager.MissingItem> missingItems() {
-        InventoryPreset inventorypreset = this.activePreset().orElse(null);
-        if (inventorypreset == null) {
+        InventoryPreset activePreset = this.activePreset().orElse(null);
+        if (activePreset == null) {
             return Map.of();
         } else {
-            Map<?, ?> mapx = this.priv_god(inventorypreset);
-            LinkedHashMap linkedhashmap = new LinkedHashMap();
+            Map<?, ?> map = this.missingItems(activePreset);
+            LinkedHashMap map2 = new LinkedHashMap();
 
-            for (Entry entry : mapx.entrySet()) {
-                InventoryPreset.Entry inventorypreset$entry = inventorypreset.slots()
+            for (Entry entry : map.entrySet()) {
+                InventoryPreset.Entry entry2 = activePreset.slots()
                     .stream()
-                    .filter(var1x -> var1x.matchKey().equals(entry.getKey()))
+                    .filter(entry3 -> entry3.matchKey().equals(entry.getKey()))
                     .findFirst()
                     .orElse(InventoryPreset.Entry.EMPTY);
-                linkedhashmap.put((String)entry.getKey(), new InventoryPresetManager.MissingItem(inventorypreset$entry, (Integer)entry.getValue()));
+                map2.put((String)entry.getKey(), new InventoryPresetManager.MissingItem(entry2, (Integer)entry.getValue()));
             }
 
-            return linkedhashmap;
+            return map2;
         }
     }
 
@@ -856,36 +856,36 @@ public final class InventoryPresetManager {
         InventoryPresetManager.ExpectedCursor expectedSlot,
         InventoryPresetManager.ExpectedCursor expectedHotbar
     ) {
-        private boolean priv_joc(ItemStack var1, ItemStack var2, ItemStack var3) {
-            return this.expectedCursor.priv_ioc(var1)
-                && this.expectedSlot.priv_ioc(var2)
-                && (this.actionType != SlotActionType.SWAP || this.expectedHotbar.priv_ioc(var3));
+        private boolean isSatisfied(ItemStack stack, ItemStack stack2, ItemStack stack3) {
+            return this.expectedCursor.matches(stack)
+                && this.expectedSlot.matches(stack2)
+                && (this.actionType != SlotActionType.SWAP || this.expectedHotbar.matches(stack3));
         }
     }
 
     @Environment(EnvType.CLIENT)
     private static record ExpectedCursor(String itemId, int count, String components, boolean empty) {
-        private static final InventoryPresetManager.ExpectedCursor EXPECTED_CURSOR = new InventoryPresetManager.ExpectedCursor("", 0, "", true);
+        private static final InventoryPresetManager.ExpectedCursor EXPECTED_HOTBAR = new InventoryPresetManager.ExpectedCursor("", 0, "", true);
 
-        private static InventoryPresetManager.ExpectedCursor priv_xoc(ItemStack var0) {
-            return var0 != null && !var0.isEmpty()
+        private static InventoryPresetManager.ExpectedCursor fromStack(ItemStack stack) {
+            return stack != null && !stack.isEmpty()
                 ? new InventoryPresetManager.ExpectedCursor(
-                    Registries.ITEM.getId(var0.getItem()).toString(), var0.getCount(), var0.getComponents().toString(), false
+                    Registries.ITEM.getId(stack.getItem()).toString(), stack.getCount(), stack.getComponents().toString(), false
                 )
-                : EXPECTED_CURSOR;
+                : EXPECTED_HOTBAR;
         }
 
-        private InventoryPresetManager.ExpectedCursor priv_eoc(int var1) {
-            return !this.empty && var1 > 0 ? new InventoryPresetManager.ExpectedCursor(this.itemId, var1, this.components, false) : EXPECTED_CURSOR;
+        private InventoryPresetManager.ExpectedCursor withCount(int count) {
+            return !this.empty && count > 0 ? new InventoryPresetManager.ExpectedCursor(this.itemId, count, this.components, false) : EXPECTED_HOTBAR;
         }
 
-        private boolean priv_ioc(ItemStack var1) {
+        private boolean matches(ItemStack stack) {
             if (this.empty) {
-                return var1 == null || var1.isEmpty();
+                return stack == null || stack.isEmpty();
             } else {
-                return var1 != null && !var1.isEmpty() && var1.getCount() == this.count
-                    ? this.itemId.equals(Registries.ITEM.getId(var1.getItem()).toString())
-                        && this.components.equals(var1.getComponents().toString())
+                return stack != null && !stack.isEmpty() && stack.getCount() == this.count
+                    ? this.itemId.equals(Registries.ITEM.getId(stack.getItem()).toString())
+                        && this.components.equals(stack.getComponents().toString())
                     : false;
             }
         }

@@ -16,8 +16,8 @@ public final class SettingsPanel {
     private final Spring spring2 = new Spring(0.0, 0.2, 1.0);
     private String text = "";
     private String text2 = "";
-    private float floatValue = Float.NaN;
-    private float floatValue2 = Float.NaN;
+    private float selectedMin = Float.NaN;
+    private float increment = Float.NaN;
     private String text3;
     private boolean focused;
     private boolean flag;
@@ -25,19 +25,19 @@ public final class SettingsPanel {
     private float floatValue3;
     private float floatValue4;
     private float floatValue5;
-    private float floatValue6;
+    private float height;
 
     public void cancel() {
         this.focused = false;
         this.flag2 = false;
     }
 
-    public void finish(DoubleConsumer var1) {
+    public void finish(DoubleConsumer doubleConsumer) {
         if (this.focused) {
             if (!this.flag) {
-                Double d0 = this.priv_qqw();
-                if (d0 != null) {
-                    var1.accept(d0);
+                Double input = this.parseInput();
+                if (input != null) {
+                    doubleConsumer.accept(input);
                 }
             }
 
@@ -45,71 +45,71 @@ public final class SettingsPanel {
         }
     }
 
-    public float render(float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, boolean var9) {
-        if (var2 != this.floatValue2) {
-            int i = var2 > 0.0F ? Math.max(0, new BigDecimal(Float.toString(var2)).stripTrailingZeros().scale()) : 3;
+    public float render(float selectedMin, float increment, float var3, float lastY, float x, float y, float a, float scale, boolean var9) {
+        if (increment != this.increment) {
+            int i = increment > 0.0F ? Math.max(0, new BigDecimal(Float.toString(increment)).stripTrailingZeros().scale()) : 3;
             this.text3 = "%." + i + "f";
-            this.floatValue2 = var2;
-            this.floatValue = Float.NaN;
+            this.increment = increment;
+            this.selectedMin = Float.NaN;
         }
 
-        if (var1 != this.floatValue) {
-            this.text = String.format(Locale.ROOT, this.text3, var1);
-            this.floatValue = var1;
+        if (selectedMin != this.selectedMin) {
+            this.text = String.format(Locale.ROOT, this.text3, selectedMin);
+            this.selectedMin = selectedMin;
         }
 
-        String s = this.focused ? this.text2 : this.text;
-        float f = 8.4F * var8;
-        float f1 = FontRegistry.sf_medium.getWidth(s, f);
-        float f2 = 3.0F * var8;
-        float f3 = 3.0F * var8;
-        this.floatValue6 = 11.0F * var8;
-        this.floatValue4 = var4 + 0.5F * var8;
-        this.floatValue5 = Math.max(f1, 5.0F * var8) + f2 + f3;
+        String text = this.focused ? this.text2 : this.text;
+        float size = 8.4F * scale;
+        float width = FontRegistry.sf_medium.getWidth(text, size);
+        float f2 = 3.0F * scale;
+        float f3 = 3.0F * scale;
+        this.height = 11.0F * scale;
+        this.floatValue4 = lastY + 0.5F * scale;
+        this.floatValue5 = Math.max(width, 5.0F * scale) + f2 + f3;
         this.floatValue3 = var3 + f3 - this.floatValue5;
-        boolean flagx = this.priv_dqw(var5, var6);
-        float f4 = Math.clamp(this.spring.setOwner(this.focused ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
-        float f5 = Math.clamp(this.spring2.setOwner(flagx && !this.focused ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
-        float f6 = var3 - f1;
-        if (f4 > 0.01F) {
-            float f7 = var3 - Math.max(f1, 5.0F * var8) - f2 * f4;
-            float f8 = var3 + f3 * f4;
-            int j = this.flag2 ? -38045 : 352321535;
-            ScrollBar.card(f7, this.floatValue4, f8 - f7, this.floatValue6, -1946157056, j, var8, var7 * f4);
-            if (this.focused && this.flag && f1 > 0.0F) {
+        boolean isInputHovered = this.isInputHovered(x, y);
+        float clamped = Math.clamp(this.spring.setOwner(this.focused ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
+        float clamped2 = Math.clamp(this.spring2.setOwner(isInputHovered && !this.focused ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
+        float x2 = var3 - width;
+        if (clamped > 0.01F) {
+            float x3 = var3 - Math.max(width, 5.0F * scale) - f2 * clamped;
+            float f8 = var3 + f3 * clamped;
+            int outline = this.flag2 ? -38045 : 352321535;
+            ScrollBar.card(x3, this.floatValue4, f8 - x3, this.height, -1946157056, outline, scale, a * clamped);
+            if (this.focused && this.flag && width > 0.0F) {
                 Draw.rect(
-                    f6 - 0.8F * var8,
-                    this.floatValue4 + 2.0F * var8,
-                    f1 + 1.6F * var8,
-                    this.floatValue6 - 4.0F * var8,
-                    ScrollBar.tint(1090519039, var7 * f4),
-                    1.5F * var8
+                    x2 - 0.8F * scale,
+                    this.floatValue4 + 2.0F * scale,
+                    width + 1.6F * scale,
+                    this.height - 4.0F * scale,
+                    ScrollBar.tint(1090519039, a * clamped),
+                    1.5F * scale
                 );
             } else if (this.focused && System.currentTimeMillis() % 1000L < 500L) {
-                Draw.rect(var3 + 0.5F * var8, this.floatValue4 + 2.2F * var8, 0.6F * var8, this.floatValue6 - 4.4F * var8, ScrollBar.tint(-1, var7 * f4));
+                Draw.rect(var3 + 0.5F * scale, this.floatValue4 + 2.2F * scale, 0.6F * scale, this.height - 4.4F * scale, ScrollBar.tint(-1, a * clamped));
             }
         }
 
-        int k = ScrollBar.tint(ScrollBar.mix(ScrollBar.mix(-1107296257, -1, f5), -1, f4), var7);
-        FontRegistry.sf_medium.draw(s, f6, ScrollBar.capY(FontRegistry.sf_medium, this.floatValue4 + this.floatValue6 / 2.0F, f), f, k);
-        if (f5 > 0.01F) {
-            Draw.rect(f6, this.floatValue4 + this.floatValue6 - 1.2F * var8, f1 * f5, 0.5F * var8, ScrollBar.tint(-1929379841, var7 * f5));
+        int color = ScrollBar.tint(ScrollBar.mix(ScrollBar.mix(-1107296257, -1, clamped2), -1, clamped), a);
+        FontRegistry.sf_medium.draw(text, x2, ScrollBar.capY(FontRegistry.sf_medium, this.floatValue4 + this.height / 2.0F, size), size, color);
+        if (clamped2 > 0.01F) {
+            Draw.rect(x2, this.floatValue4 + this.height - 1.2F * scale, width * clamped2, 0.5F * scale, ScrollBar.tint(-1929379841, a * clamped2));
         }
 
-        return var3 - Math.max(f1, 5.0F * var8) - f2 * f4;
+        return var3 - Math.max(width, 5.0F * scale) - f2 * clamped;
     }
 
-    public static float snap(double var0, float var2, float var3, float var4, float var5) {
-        double d0 = Math.clamp(var0, (double)var2, (double)var3);
-        if (var5 > 0.0F && d0 > (double)var2 && d0 < (double)var3) {
-            d0 = (double)var4 + (double)Math.round((d0 - (double)var4) / (double)var5) * (double)var5;
+    public static float snap(double minimum, float min, float var3, float min2, float increment) {
+        double minimum2 = Math.clamp(minimum, (double)min, (double)var3);
+        if (increment > 0.0F && minimum2 > (double)min && minimum2 < (double)var3) {
+            minimum2 = (double)min2 + (double)Math.round((minimum2 - (double)min2) / (double)increment) * (double)increment;
         }
 
-        return (float)Math.clamp(d0, (double)var2, (double)var3);
+        return (float)Math.clamp(minimum2, (double)min, (double)var3);
     }
 
-    public boolean click(float var1, float var2) {
-        if (!this.priv_dqw(var1, var2)) {
+    public boolean click(float x, float y) {
+        if (!this.isInputHovered(x, y)) {
             return false;
         } else if (this.focused) {
             return true;
@@ -148,7 +148,7 @@ public final class SettingsPanel {
         }
     }
 
-    public boolean keyPressed(int var1, DoubleConsumer var2) {
+    public boolean keyPressed(int var1, DoubleConsumer doubleConsumer) {
         if (!this.focused) {
             return false;
         } else {
@@ -166,27 +166,27 @@ public final class SettingsPanel {
                     this.flag2 = false;
                 }
             } else {
-                if (!this.flag && this.priv_qqw() == null) {
+                if (!this.flag && this.parseInput() == null) {
                     this.flag2 = true;
                     return true;
                 }
 
-                this.finish(var2);
+                this.finish(doubleConsumer);
             }
 
             return true;
         }
     }
 
-    private boolean priv_dqw(float var1, float var2) {
-        return this.floatValue5 > 0.0F && MathHelper2.isHovered(var1, var2, this.floatValue3, this.floatValue4, this.floatValue5, this.floatValue6);
+    private boolean isInputHovered(float x, float y) {
+        return this.floatValue5 > 0.0F && MathHelper2.isHovered(x, y, this.floatValue3, this.floatValue4, this.floatValue5, this.height);
     }
 
-    private Double priv_qqw() {
+    private Double parseInput() {
         try {
             double d0 = Double.parseDouble(this.text2);
             return Double.isFinite(d0) ? d0 : null;
-        } catch (NumberFormatException var3) {
+        } catch (NumberFormatException numberFormatException) {
             return null;
         }
     }

@@ -10,10 +10,10 @@ import zelesta.topka.other.utils.aura.AuraRaycast;
 
 @Environment(EnvType.CLIENT)
 public class SilentRotation implements AuraRotation {
-    public Rotation movementRotation(LivingEntity var1, double var2, boolean var4) {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = AuraRaycast.findAimPoint(var1, var1.getEntityPos(), var2, var4, Vec3d.ZERO);
-        return vec3d1 == null ? null : Rotation.between(vec3d, vec3d1);
+    public Rotation movementRotation(LivingEntity target, double aimDistance, boolean throughWalls) {
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d aimPoint = AuraRaycast.findAimPoint(target, target.getEntityPos(), aimDistance, throughWalls, Vec3d.ZERO);
+        return aimPoint == null ? null : Rotation.between(eyePos, aimPoint);
     }
 
     @Override
@@ -22,6 +22,6 @@ public class SilentRotation implements AuraRotation {
     }
 
     @Override
-    public void onRotation(AttackAura var1, LivingEntity var2, Vec3d var3, boolean var4) {
+    public void onRotation(AttackAura attackAura, LivingEntity target, Vec3d predictedAimPoint, boolean isOutOfReach) {
     }
 }

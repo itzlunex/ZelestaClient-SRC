@@ -60,8 +60,8 @@ public abstract class GuiRendererMixin {
         method = {"endBuffer"},
         at = {@At("HEAD")}
     )
-    private void minee$rememberMarkers(BufferBuilder var1, RenderPipeline var2, TextureSetup var3, @Nullable ScreenRect var4, CallbackInfo var5) {
-        GuiPrimitives.onRecordMesh(var2, this.preparations.size());
+    private void minee$rememberMarkers(BufferBuilder bufferBuilder, RenderPipeline renderPipeline, TextureSetup textureSetup, @Nullable ScreenRect screenRect, CallbackInfo ci) {
+        GuiPrimitives.onRecordMesh(renderPipeline, this.preparations.size());
     }
 
     @WrapOperation(
@@ -72,19 +72,19 @@ public abstract class GuiRendererMixin {
         )}
     )
     private void minee$drawAroundMarkers(
-        GuiRenderer var1,
-        Supplier<String> var2,
-        Framebuffer var3,
-        GpuBufferSlice var4,
-        GpuBufferSlice var5,
-        GpuBuffer var6,
-        IndexType var7,
+        GuiRenderer guiRenderer,
+        Supplier<String> supplier,
+        Framebuffer framebuffer,
+        GpuBufferSlice gpuBufferSlice,
+        GpuBufferSlice gpuBufferSlice2,
+        GpuBuffer gpuBuffer,
+        IndexType indexType,
         int var8,
         int var9,
-        Operation<Void> var10
+        Operation<Void> operation
     ) {
         if (!GuiPrimitives.hasRuns()) {
-            var10.call(new Object[]{var1, var2, var3, var4, var5, var6, var7, var8, var9});
+            operation.call(new Object[]{guiRenderer, supplier, framebuffer, gpuBufferSlice, gpuBufferSlice2, gpuBuffer, indexType, var8, var9});
         } else {
             int i = var8;
             GuiPrimitives.beginSharedPass(var8, var9);
@@ -94,16 +94,16 @@ public abstract class GuiRendererMixin {
                     List list = GuiPrimitives.runAt(j);
                     if (list != null) {
                         if (i < j) {
-                            var10.call(new Object[]{var1, var2, var3, var4, var5, var6, var7, i, j});
+                            operation.call(new Object[]{guiRenderer, supplier, framebuffer, gpuBufferSlice, gpuBufferSlice2, gpuBuffer, indexType, i, j});
                         }
 
-                        GuiPrimitives.run(list, var3);
+                        GuiPrimitives.run(list, framebuffer);
                         i = j + 1;
                     }
                 }
 
                 if (i < var9) {
-                    var10.call(new Object[]{var1, var2, var3, var4, var5, var6, var7, i, var9});
+                    operation.call(new Object[]{guiRenderer, supplier, framebuffer, gpuBufferSlice, gpuBufferSlice2, gpuBuffer, indexType, i, var9});
                 }
             } finally {
                 GuiPrimitives.endSharedPass();
@@ -120,9 +120,9 @@ public abstract class GuiRendererMixin {
         require = 1
     )
     private RenderPass minee$openSharedPass(
-        CommandEncoder var1, Supplier<String> var2, GpuTextureView var3, OptionalInt var4, GpuTextureView var5, OptionalDouble var6, Operation<RenderPass> var7
+        CommandEncoder commandEncoder, Supplier<String> supplier, GpuTextureView gpuTextureView, OptionalInt optionalInt, GpuTextureView gpuTextureView2, OptionalDouble optionalDouble, Operation<RenderPass> operation
     ) {
-        return GuiPrimitives.sharedPass(() -> (RenderPass)var7.call(new Object[]{var1, var2, var3, var4, var5, var6}));
+        return GuiPrimitives.sharedPass(() -> (RenderPass)operation.call(new Object[]{commandEncoder, supplier, gpuTextureView, optionalInt, gpuTextureView2, optionalDouble}));
     }
 
     @WrapWithCondition(
@@ -133,8 +133,8 @@ public abstract class GuiRendererMixin {
         )},
         require = 1
     )
-    private boolean minee$keepSharedPass(RenderPass var1) {
-        return !GuiPrimitives.isShared(var1);
+    private boolean minee$keepSharedPass(RenderPass renderPass) {
+        return !GuiPrimitives.isShared(renderPass);
     }
 
     @ModifyArgs(
@@ -144,18 +144,18 @@ public abstract class GuiRendererMixin {
             target = "Lnet/minecraft/client/gui/render/state/TexturedQuadGuiElementRenderState;<init>(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/texture/TextureSetup;Lorg/joml/Matrix3x2f;IIIIFFFFILnet/minecraft/client/gui/ScreenRect;Lnet/minecraft/client/gui/ScreenRect;)V"
         )
     )
-    private void minee$prepareHudItem(Args var1, @Local(argsOnly = true) ItemGuiElementRenderState var2) {
-        float f = ((Unnamed_Dj.Callback_az)(Object)var2).minee$alpha();
+    private void minee$prepareHudItem(Args args, @Local(argsOnly = true) ItemGuiElementRenderState itemGuiElementRenderState) {
+        float f = ((Unnamed_Dj.Callback_az)(Object)itemGuiElementRenderState).minee$alpha();
         if (!(f < 0.0F)) {
             if (f < 0.999F) {
-                var1.set(11, Unnamed_Dj.blitColor(f));
+                args.set(11, Unnamed_Dj.blitColor(f));
             }
 
-            Matrix3x2f matrix3x2f = var2.pose();
+            Matrix3x2f matrix3x2f = itemGuiElementRenderState.pose();
             if (Math.abs(matrix3x2f.m00() - 1.0F) > 0.001F || Math.abs(matrix3x2f.m11() - 1.0F) > 0.001F) {
-                TextureSetup texturesetup = (TextureSetup)var1.get(1);
-                var1.set(0, MINEE_HUD_ITEM);
-                var1.set(1, TextureSetup.of(texturesetup.texure0(), RenderSystem.getSamplerCache().get(FilterMode.LINEAR)));
+                TextureSetup textureSetup = (TextureSetup)args.get(1);
+                args.set(0, MINEE_HUD_ITEM);
+                args.set(1, TextureSetup.of(textureSetup.texure0(), RenderSystem.getSamplerCache().get(FilterMode.LINEAR)));
             }
         }
     }
@@ -164,7 +164,7 @@ public abstract class GuiRendererMixin {
         method = {"render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"},
         at = {@At("TAIL")}
     )
-    private void minee$frameDrawn(GpuBufferSlice var1, CallbackInfo var2) {
+    private void minee$frameDrawn(GpuBufferSlice gpuBufferSlice, CallbackInfo ci) {
         GuiPrimitives.onGuiRendered();
     }
 }

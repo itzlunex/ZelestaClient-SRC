@@ -60,89 +60,89 @@ public class Spider extends Module {
     private final NumberSetting radius = new NumberSetting(this, "Radius", 5.0F, 1.0F, 10.0F, 0.5F).setVisible(() -> this.modeSpider.is("Phantom Water"));
     private final BooleanSetting autoBucket = new BooleanSetting(this, "Auto bucket", true).setVisible(() -> this.modeSpider.is("Phantom Water"));
     private final BindSetting placeKey = new BindSetting(this, "Place key").setVisible(() -> this.modeSpider.is("Phantom Water"));
-    private static final int INT_VALUE = 45;
-    private static final int INT_VALUE_2 = -16728065;
-    private static final int[] INT_VALUES = new int[]{-16728065, -16728065, -16728065, -16728065};
-    private static final int INT_VALUE_3 = 63;
+    private static final int INT_VALUE_64 = 45;
+    private static final int INT_VALUE_65 = -16728065;
+    private static final int[] COLORS = new int[]{-16728065, -16728065, -16728065, -16728065};
+    private static final int INT_VALUE_66 = 63;
     private final CopyOnWriteArrayList<BlockPos> copyOnWriteArrayList = new CopyOnWriteArrayList<>();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(65536);
-    private boolean flag = false;
-    private final TimerUtil timerUtil = new TimerUtil();
-    private final TimerUtil timerUtil2 = new TimerUtil();
-    private final TimerUtil timerUtil3 = new TimerUtil();
-    private int intValue;
-    private boolean flag2;
+    private final BufferAllocator bufferAllocator7 = new BufferAllocator(65536);
+    private boolean flag85 = false;
+    private final TimerUtil timerUtil5 = new TimerUtil();
+    private final TimerUtil timerUtil6 = new TimerUtil();
+    private final TimerUtil timerUtil7 = new TimerUtil();
+    private int intValue73;
+    private boolean flag86;
 
-    private void priv_dfu() {
-        BlockPos blockpos = BlockPos.ofFloored(mc.player.getEntityPos());
-        boolean flagx = mc.world.getBlockState(blockpos.offset(Direction.EAST)).isOf(Blocks.SLIME_BLOCK)
-            || mc.world.getBlockState(blockpos.offset(Direction.WEST)).isOf(Blocks.SLIME_BLOCK)
-            || mc.world.getBlockState(blockpos.offset(Direction.SOUTH)).isOf(Blocks.SLIME_BLOCK)
-            || mc.world.getBlockState(blockpos.offset(Direction.NORTH)).isOf(Blocks.SLIME_BLOCK);
+    private void tickSlimeClimb() {
+        BlockPos pos = BlockPos.ofFloored(mc.player.getEntityPos());
+        boolean flagx = mc.world.getBlockState(pos.offset(Direction.EAST)).isOf(Blocks.SLIME_BLOCK)
+            || mc.world.getBlockState(pos.offset(Direction.WEST)).isOf(Blocks.SLIME_BLOCK)
+            || mc.world.getBlockState(pos.offset(Direction.SOUTH)).isOf(Blocks.SLIME_BLOCK)
+            || mc.world.getBlockState(pos.offset(Direction.NORTH)).isOf(Blocks.SLIME_BLOCK);
         if (flagx
             && !(mc.player.getVelocity().y <= -1.0)
-            && mc.crosshairTarget instanceof BlockHitResult blockhitresult
-            && blockhitresult.getType() == Type.BLOCK
-            && !mc.world.getBlockState(blockhitresult.getBlockPos()).isAir()) {
-            int j = InventoryUtil.getItemInHotBar(Items.SLIME_BLOCK);
-            if (j != -1) {
-                BlockHitResult blockhitresult1 = new BlockHitResult(blockhitresult.getPos(), blockhitresult.getSide(), blockhitresult.getBlockPos(), true);
-                int i = mc.player.getInventory().getSelectedSlot();
-                mc.player.getInventory().setSelectedSlot(j);
+            && mc.crosshairTarget instanceof BlockHitResult hit
+            && hit.getType() == Type.BLOCK
+            && !mc.world.getBlockState(hit.getBlockPos()).isAir()) {
+            int itemInHotBar = InventoryUtil.getItemInHotBar(Items.SLIME_BLOCK);
+            if (itemInHotBar != -1) {
+                BlockHitResult hit2 = new BlockHitResult(hit.getPos(), hit.getSide(), hit.getBlockPos(), true);
+                int selectedSlot = mc.player.getInventory().getSelectedSlot();
+                mc.player.getInventory().setSelectedSlot(itemInHotBar);
                 mc.interactionManager.syncSelectedSlot();
-                this.flag2 = true;
-                if (this.intValue >= 1) {
-                    mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult1);
+                this.flag86 = true;
+                if (this.intValue73 >= 1) {
+                    mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit2);
                     mc.player.setVelocity(mc.player.getVelocity().x, 0.62, mc.player.getVelocity().z);
                     mc.player.swingHand(Hand.MAIN_HAND);
-                    this.intValue = 0;
+                    this.intValue73 = 0;
                 } else {
-                    this.intValue++;
+                    this.intValue73++;
                 }
 
-                mc.player.getInventory().setSelectedSlot(i);
+                mc.player.getInventory().setSelectedSlot(selectedSlot);
                 mc.interactionManager.syncSelectedSlot();
             }
         }
     }
 
-    private void priv_kfu(MotionEvent var1) {
+    private void tickBlockClimb(MotionEvent motionEvent) {
         if (!mc.player.isOnGround()) {
-            int i = this.priv_zfu();
-            if (i != -1) {
+            int climbItemSlot = this.findClimbItemSlot();
+            if (climbItemSlot != -1) {
                 RotationComponent.update(new Rotation(mc.gameRenderer.getCamera().getYaw(), 62.0F), 255.0F, 255.0F, 0, 50);
-                if (mc.crosshairTarget instanceof BlockHitResult blockhitresult
-                    && blockhitresult.getType() == Type.BLOCK
-                    && !mc.world.getBlockState(blockhitresult.getBlockPos()).isReplaceable()) {
-                    long k = this.delayMs.getValue().longValue();
-                    if (this.timerUtil2.hasTimeElapsed(k)) {
-                        int j = mc.player.getInventory().getSelectedSlot();
-                        mc.player.getInventory().setSelectedSlot(i);
+                if (mc.crosshairTarget instanceof BlockHitResult hit
+                    && hit.getType() == Type.BLOCK
+                    && !mc.world.getBlockState(hit.getBlockPos()).isReplaceable()) {
+                    long delayMs = this.delayMs.getValue().longValue();
+                    if (this.timerUtil6.hasTimeElapsed(delayMs)) {
+                        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+                        mc.player.getInventory().setSelectedSlot(climbItemSlot);
                         mc.interactionManager.syncSelectedSlot();
-                        mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, blockhitresult);
+                        mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
                         mc.player.swingHand(Hand.MAIN_HAND);
-                        mc.player.getInventory().setSelectedSlot(j);
+                        mc.player.getInventory().setSelectedSlot(selectedSlot);
                         mc.interactionManager.syncSelectedSlot();
-                        this.timerUtil2.reset();
+                        this.timerUtil6.reset();
                     }
 
-                    if (this.timerUtil.finished(Math.max(80L, k + 20L))) {
-                        var1.ground(true);
+                    if (this.timerUtil5.finished(Math.max(80L, delayMs + 20L))) {
+                        motionEvent.ground(true);
                         mc.player.setOnGround(true);
                         mc.player.jump();
                         mc.player.fallDistance = 0.0;
-                        this.timerUtil.reset();
+                        this.timerUtil5.reset();
                     }
                 }
             }
         }
     }
 
-    private void priv_rfu() {
+    private void restoreBlocks() {
         if (mc.world != null) {
-            for (BlockPos blockpos : this.copyOnWriteArrayList) {
-                if (mc.world.getBlockState(blockpos).isOf(Blocks.WATER)) {
-                    mc.world.setBlockState(blockpos, Blocks.AIR.getDefaultState());
+            for (BlockPos pos : this.copyOnWriteArrayList) {
+                if (mc.world.getBlockState(pos).isOf(Blocks.WATER)) {
+                    mc.world.setBlockState(pos, Blocks.AIR.getDefaultState());
                 }
             }
         }
@@ -154,19 +154,19 @@ public class Spider extends Module {
         return mc.player.horizontalCollision;
     }
 
-    private int priv_zfu() {
+    private int findClimbItemSlot() {
         if (mc.player == null) {
             return -1;
         } else {
             int i = -1;
 
             for (int j = 0; j < 9; j++) {
-                ItemStack itemstack = mc.player.getInventory().getStack(j);
-                if (itemstack.isOf(Items.COPPER_TRAPDOOR) || itemstack.isOf(Items.LIGHTNING_ROD)) {
+                ItemStack stack = mc.player.getInventory().getStack(j);
+                if (stack.isOf(Items.COPPER_TRAPDOOR) || stack.isOf(Items.LIGHTNING_ROD)) {
                     return j;
                 }
 
-                if (i == -1 && itemstack.getItem() instanceof BlockItem) {
+                if (i == -1 && stack.getItem() instanceof BlockItem) {
                     i = j;
                 }
             }
@@ -176,10 +176,10 @@ public class Spider extends Module {
     }
 
     @Subscribe
-    public void onMotion(MotionEvent var1) {
+    public void onMotion(MotionEvent motionEvent) {
         if (mc.player != null && mc.world != null && this.hozColl()) {
-            String s = this.modeSpider.getValue();
-            switch (s) {
+            String modeSpider = this.modeSpider.getValue();
+            switch (modeSpider) {
                 case "Default":
                     if (!mc.player.isOnGround()) {
                         mc.player
@@ -192,13 +192,13 @@ public class Spider extends Module {
                     }
                     break;
                 case "Matrix":
-                    long j = this.delayMs.getValue().longValue();
-                    if (this.timerUtil.finished(j)) {
-                        var1.ground(true);
+                    long delayMs = this.delayMs.getValue().longValue();
+                    if (this.timerUtil5.finished(delayMs)) {
+                        motionEvent.ground(true);
                         mc.player.setOnGround(true);
                         mc.player.jump();
                         mc.player.fallDistance = 0.0;
-                        this.timerUtil.reset();
+                        this.timerUtil5.reset();
                     }
                     break;
                 case "Ground Pulse":
@@ -209,45 +209,45 @@ public class Spider extends Module {
                     }
                     break;
                 case "FunTime":
-                    long i = (long)MathHelper.clamp(320.0 / Math.max(0.5, (double)this.speed.getValue().floatValue()), 60.0, 480.0);
-                    if (this.timerUtil.finished(i)) {
-                        var1.ground(true);
+                    long clamped = (long)MathHelper.clamp(320.0 / Math.max(0.5, (double)this.speed.getValue().floatValue()), 60.0, 480.0);
+                    if (this.timerUtil5.finished(clamped)) {
+                        motionEvent.ground(true);
                         mc.player.setOnGround(true);
                         mc.player.verticalCollision = true;
                         mc.player.horizontalCollision = true;
                         mc.player.jump();
                         mc.player.fallDistance = 0.0;
-                        this.timerUtil.reset();
+                        this.timerUtil5.reset();
                     }
                     break;
                 case "Blocks":
-                    this.priv_kfu(var1);
+                    this.tickBlockClimb(motionEvent);
                     break;
                 case "Slime":
-                    this.priv_dfu();
+                    this.tickSlimeClimb();
                     break;
                 case "Water Bucket":
-                    if (mc.player.getMainHandStack().isOf(Items.WATER_BUCKET) && this.timerUtil3.finished(310L)) {
+                    if (mc.player.getMainHandStack().isOf(Items.WATER_BUCKET) && this.timerUtil7.finished(310L)) {
                         mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
                         mc.player.swingHand(Hand.MAIN_HAND);
                         mc.player.setVelocity(mc.player.getVelocity().x, 0.35, mc.player.getVelocity().z);
                         mc.player.fallDistance = 0.0;
-                        this.timerUtil3.reset();
+                        this.timerUtil7.reset();
                     }
             }
         }
     }
 
-    private void priv_qfu() {
-        if (mc.crosshairTarget instanceof BlockHitResult blockhitresult && blockhitresult.getType() == Type.BLOCK) {
-            float f = this.radius.getValue();
-            if (!(mc.player.squaredDistanceTo(blockhitresult.getBlockPos().toCenterPos()) > (double)(f * f))) {
-                BlockPos blockpos = blockhitresult.getBlockPos().offset(blockhitresult.getSide());
-                if (mc.world.getBlockState(blockpos).isAir()
-                    && !this.copyOnWriteArrayList.contains(blockpos)
+    private void tickPlaceClimb() {
+        if (mc.crosshairTarget instanceof BlockHitResult hit && hit.getType() == Type.BLOCK) {
+            float radius = this.radius.getValue();
+            if (!(mc.player.squaredDistanceTo(hit.getBlockPos().toCenterPos()) > (double)(radius * radius))) {
+                BlockPos pos = hit.getBlockPos().offset(hit.getSide());
+                if (mc.world.getBlockState(pos).isAir()
+                    && !this.copyOnWriteArrayList.contains(pos)
                     && mc.player.getMainHandStack().isOf(Items.WATER_BUCKET)) {
-                    mc.world.setBlockState(blockpos, Blocks.WATER.getDefaultState(), 3);
-                    this.copyOnWriteArrayList.add(blockpos);
+                    mc.world.setBlockState(pos, Blocks.WATER.getDefaultState(), 3);
+                    this.copyOnWriteArrayList.add(pos);
                     Notifications.send("Water placed", Notifications.Mode_nr.INFO, mc.player.getMainHandStack().copy(), 2000L);
                     if (this.autoBucket.getValue()
                         && !mc.player.getOffHandStack().isOf(Items.WATER_BUCKET)
@@ -263,64 +263,64 @@ public class Spider extends Module {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         this.copyOnWriteArrayList.clear();
-        this.flag = false;
-        this.flag2 = false;
-        this.intValue = 0;
-        this.bufferAllocator.clear();
+        this.flag85 = false;
+        this.flag86 = false;
+        this.intValue73 = 0;
+        this.bufferAllocator7.clear();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onRender(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null && !this.copyOnWriteArrayList.isEmpty() && this.modeSpider.is("Phantom Water")) {
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            Matrix4f matrix4f = var1.getMatrixStack().peek().getPositionMatrix();
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator7);
+            Matrix4f positionMatrix = renderEvent.getMatrixStack().peek().getPositionMatrix();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
 
-            for (BlockPos blockpos : this.copyOnWriteArrayList) {
+            for (BlockPos pos : this.copyOnWriteArrayList) {
                 EntityEsp.drawBoxOutline(
-                    immediate.getBuffer(EntityEsp.BOX_LINE_LAYER),
-                    matrix4f,
-                    (double)blockpos.getX() - vec3d.getX(),
-                    (double)blockpos.getY() - vec3d.getY(),
-                    (double)blockpos.getZ() - vec3d.getZ(),
-                    (double)(blockpos.getX() + 1) - vec3d.getX(),
-                    (double)(blockpos.getY() + 1) - vec3d.getY(),
-                    (double)(blockpos.getZ() + 1) - vec3d.getZ(),
-                    INT_VALUES,
+                    consumers.getBuffer(EntityEsp.BOX_LINE_LAYER),
+                    positionMatrix,
+                    (double)pos.getX() - cameraPos.getX(),
+                    (double)pos.getY() - cameraPos.getY(),
+                    (double)pos.getZ() - cameraPos.getZ(),
+                    (double)(pos.getX() + 1) - cameraPos.getX(),
+                    (double)(pos.getY() + 1) - cameraPos.getY(),
+                    (double)(pos.getZ() + 1) - cameraPos.getZ(),
+                    COLORS,
                     63,
                     1.0,
                     0.0
                 );
             }
 
-            immediate.draw();
+            consumers.draw();
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
-            if (this.flag2) {
+            if (this.flag86) {
                 mc.player.setPitch(60.0F);
-                this.flag2 = false;
+                this.flag86 = false;
             }
 
             if (!this.modeSpider.is("Phantom Water")) {
-                this.priv_rfu();
-                this.flag = false;
+                this.restoreBlocks();
+                this.flag85 = false;
             } else {
-                int i = this.placeKey.get();
-                boolean flagx = i > 0 && GLFW.glfwGetKey(mc.getWindow().getHandle(), i) == 1;
-                if (flagx && !this.flag) {
-                    this.priv_qfu();
+                int placeKey = this.placeKey.get();
+                boolean flagx = placeKey > 0 && GLFW.glfwGetKey(mc.getWindow().getHandle(), placeKey) == 1;
+                if (flagx && !this.flag85) {
+                    this.tickPlaceClimb();
                 }
 
-                this.flag = flagx;
+                this.flag85 = flagx;
 
-                for (BlockPos blockpos : this.copyOnWriteArrayList) {
-                    mc.world.setBlockState(blockpos, Blocks.WATER.getDefaultState(), 3);
+                for (BlockPos pos : this.copyOnWriteArrayList) {
+                    mc.world.setBlockState(pos, Blocks.WATER.getDefaultState(), 3);
                 }
             }
         }
@@ -328,10 +328,10 @@ public class Spider extends Module {
 
     @Override
     public void onDisable() {
-        this.priv_rfu();
-        this.flag = false;
-        this.flag2 = false;
-        this.intValue = 0;
+        this.restoreBlocks();
+        this.flag85 = false;
+        this.flag86 = false;
+        this.intValue73 = 0;
         super.onDisable();
     }
 }

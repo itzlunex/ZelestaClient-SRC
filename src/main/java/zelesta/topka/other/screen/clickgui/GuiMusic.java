@@ -16,13 +16,13 @@ public final class GuiMusic {
     private static final int INT_VALUE = 500;
     private static final int INT_VALUE_2 = 60;
     private static volatile Clip clip = null;
-    private static volatile float floatValue = 0.0F;
+    private static volatile float volume = 0.0F;
     private static volatile int intValue = 0;
 
     private GuiMusic() {
     }
 
-    public static void start(float var0) {
+    public static void start(float volume2) {
         synchronized (GuiMusic.class) {
             if (clip != null && clip.isRunning()) {
                 return;
@@ -32,43 +32,43 @@ public final class GuiMusic {
         }
 
         int i = intValue;
-        floatValue = var0;
+        volume = volume2;
         CompletableFuture.runAsync(() -> {
-            Clip clipx = null;
-            AudioInputStream audioinputstream = null;
+            Clip clip2 = null;
+            AudioInputStream audioInputStream = null;
 
             try {
                 try {
-                    InputStream inputstream = GuiMusic.class.getResourceAsStream("/assets/client/sound/gui/gui_bg.wav");
-                    if (inputstream == null) {
+                    InputStream resourceAsStream = GuiMusic.class.getResourceAsStream("/assets/client/sound/gui/gui_bg.wav");
+                    if (resourceAsStream == null) {
                         return;
                     }
 
-                    audioinputstream = AudioSystem.getAudioInputStream(new BufferedInputStream(inputstream));
-                    clipx = AudioSystem.getClip();
-                    clipx.open(audioinputstream);
+                    audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(resourceAsStream));
+                    clip2 = AudioSystem.getClip();
+                    clip2.open(audioInputStream);
                     synchronized (GuiMusic.class) {
                         if (i != intValue) {
-                            clipx.close();
+                            clip2.close();
                             return;
                         }
 
-                        clip = clipx;
+                        clip = clip2;
                     }
 
-                    priv_frc(clipx, 0.0F);
-                    clipx.loop(-1);
-                    clipx.start();
-                    priv_grc(clipx, var0);
-                } catch (Exception var19) {
-                    var19.printStackTrace();
+                    setVolume(clip2, 0.0F);
+                    clip2.loop(-1);
+                    clip2.start();
+                    fadeIn(clip2, volume2);
+                } catch (Exception exception) {
+                    exception.printStackTrace();
                 }
             } finally {
                 try {
-                    if (audioinputstream != null) {
-                        audioinputstream.close();
+                    if (audioInputStream != null) {
+                        audioInputStream.close();
                     }
-                } catch (Exception var17) {
+                } catch (Exception exception) {
                 }
             }
         });
@@ -77,43 +77,43 @@ public final class GuiMusic {
     public static void stop() {
         synchronized (GuiMusic.class) {
             intValue++;
-            Clip clipx = clip;
-            if (clipx != null) {
-                clipx.stop();
-                clipx.close();
+            Clip clip2 = clip;
+            if (clip2 != null) {
+                clip2.stop();
+                clip2.close();
                 clip = null;
             }
         }
     }
 
-    public static void setVolume(float var0) {
-        floatValue = var0;
-        Clip clipx = clip;
-        if (clipx != null && clipx.isOpen()) {
-            priv_frc(clipx, var0);
+    public static void setVolume(float volume2) {
+        volume = volume2;
+        Clip clip2 = clip;
+        if (clip2 != null && clip2.isOpen()) {
+            setVolume(clip2, volume2);
         }
     }
 
-    private static void priv_grc(Clip var0, float var1) throws InterruptedException {
+    private static void fadeIn(Clip clip, float volume) throws InterruptedException {
         long i = 8L;
 
-        for (int j = 1; j <= 60 && var0.isOpen(); j++) {
+        for (int j = 1; j <= 60 && clip.isOpen(); j++) {
             float f = (float)j / 60.0F;
             float f1 = 1.0F - (1.0F - f) * (1.0F - f);
-            priv_frc(var0, f1 * var1);
+            setVolume(clip, f1 * volume);
             Thread.sleep(i);
         }
 
-        if (var0.isOpen()) {
-            priv_frc(var0, var1);
+        if (clip.isOpen()) {
+            setVolume(clip, volume);
         }
     }
 
-    private static void priv_frc(Clip var0, float var1) {
-        if (var0.isControlSupported(Type.MASTER_GAIN)) {
-            FloatControl floatcontrol = (FloatControl)var0.getControl(Type.MASTER_GAIN);
-            float f = (float)(Math.log10(var1 <= 1.0E-4F ? 1.0E-4F : (double)var1) * 20.0);
-            floatcontrol.setValue(Math.max(floatcontrol.getMinimum(), Math.min(floatcontrol.getMaximum(), f)));
+    private static void setVolume(Clip clip, float volume) {
+        if (clip.isControlSupported(Type.MASTER_GAIN)) {
+            FloatControl control = (FloatControl)clip.getControl(Type.MASTER_GAIN);
+            float f = (float)(Math.log10(volume <= 1.0E-4F ? 1.0E-4F : (double)volume) * 20.0);
+            control.setValue(Math.max(control.getMinimum(), Math.min(control.getMaximum(), f)));
         }
     }
 }

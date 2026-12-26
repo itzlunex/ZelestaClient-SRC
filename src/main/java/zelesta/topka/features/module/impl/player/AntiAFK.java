@@ -28,9 +28,9 @@ import zelesta.topka.other.manager.event_impl.WorldLoadEvent;
 )
 @Environment(EnvType.CLIENT)
 public class AntiAFK extends Module {
-    private static final int INT_VALUE = 6;
-    private static final int INT_VALUE_2 = 2;
-    private static final int INT_VALUE_3 = 10;
+    private static final int INT_VALUE_67 = 6;
+    private static final int INT_VALUE_68 = 2;
+    private static final int INT_VALUE_69 = 10;
     private final MultiModeSetting actions = new MultiModeSetting(
         this,
         "Actions",
@@ -43,21 +43,21 @@ public class AntiAFK extends Module {
     private final NumberSetting idleSeconds = new NumberSetting(this, "Idle seconds", 30.0F, 5.0F, 300.0F, 5.0F);
     private final NumberSetting intervalSeconds = new NumberSetting(this, "Interval seconds", 10.0F, 2.0F, 60.0F, 1.0F);
     private AntiAFK.Mode_hk modeHk;
-    private int intValue;
-    private int intValue2;
-    private int intValue3;
-    private int intValue4;
-    private float floatValue;
-    private float floatValue2;
-    private float floatValue3;
-    private int intValue5;
+    private int intValue77;
+    private int intValue78;
+    private int intValue79;
+    private int intValue80;
+    private float floatValue10;
+    private float yaw9;
+    private float pitch6;
+    private int selectedSlot14;
 
     public static AntiAFK get() {
         return Modules.get(AntiAFK.class);
     }
 
-    private boolean priv_kga() {
-        KeyBinding[] akeybinding = new KeyBinding[]{
+    private boolean isMovementKeyPressed() {
+        KeyBinding[] keyBindings = new KeyBinding[]{
             mc.options.forwardKey,
             mc.options.backKey,
             mc.options.leftKey,
@@ -68,8 +68,8 @@ public class AntiAFK extends Module {
             mc.options.useKey
         };
 
-        for (KeyBinding keybinding : akeybinding) {
-            if (keybinding.isPressed()) {
+        for (KeyBinding keyBinding : keyBindings) {
+            if (keyBinding.isPressed()) {
                 return true;
             }
         }
@@ -77,157 +77,157 @@ public class AntiAFK extends Module {
         return false;
     }
 
-    private void priv_dga() {
+    private void rememberState() {
         if (mc.player != null) {
-            this.floatValue2 = mc.player.getYaw();
-            this.floatValue3 = mc.player.getPitch();
-            this.intValue5 = mc.player.getInventory().getSelectedSlot();
+            this.yaw9 = mc.player.getYaw();
+            this.pitch6 = mc.player.getPitch();
+            this.selectedSlot14 = mc.player.getInventory().getSelectedSlot();
         }
     }
 
-    private void priv_cga() {
-        ArrayList arraylist = new ArrayList();
+    private void startRandomAction() {
+        ArrayList list = new ArrayList();
         boolean flag = mc.player.isOnGround() && !mc.player.hasVehicle() && !mc.player.isTouchingWater() && !mc.player.isClimbing();
         if (this.actions.getValue("Jump") && flag) {
-            arraylist.add(AntiAFK.Mode_hk.JUMP);
+            list.add(AntiAFK.Mode_hk.JUMP);
         }
 
         if (this.actions.getValue("Sneak") && flag) {
-            arraylist.add(AntiAFK.Mode_hk.SNEAK);
+            list.add(AntiAFK.Mode_hk.SNEAK);
         }
 
         if (this.actions.getValue("Turn")) {
-            arraylist.add(AntiAFK.Mode_hk.TURN);
+            list.add(AntiAFK.Mode_hk.TURN);
         }
 
         if (this.actions.getValue("Swing")) {
-            arraylist.add(AntiAFK.Mode_hk.SWING);
+            list.add(AntiAFK.Mode_hk.SWING);
         }
 
         if (this.actions.getValue("Walk") && flag) {
-            arraylist.add(AntiAFK.Mode_hk.WALK);
+            list.add(AntiAFK.Mode_hk.WALK);
         }
 
-        if (!arraylist.isEmpty()) {
-            ThreadLocalRandom threadlocalrandom = ThreadLocalRandom.current();
-            this.modeHk = (AntiAFK.Mode_hk)arraylist.get(threadlocalrandom.nextInt(arraylist.size()));
-            this.intValue = 0;
+        if (!list.isEmpty()) {
+            ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+            this.modeHk = (AntiAFK.Mode_hk)list.get(threadLocalRandom.nextInt(list.size()));
+            this.intValue77 = 0;
 
-            this.intValue2 = switch (this.modeHk) {
+            this.intValue78 = switch (this.modeHk) {
                 case JUMP, SWING -> 2;
-                case SNEAK -> threadlocalrandom.nextInt(5, 21);
+                case SNEAK -> threadLocalRandom.nextInt(5, 21);
                 case TURN -> 10;
                 case WALK -> 18;
             };
             if (this.modeHk == AntiAFK.Mode_hk.TURN) {
-                this.floatValue = (float)(threadlocalrandom.nextDouble(15.0, 60.0) * (threadlocalrandom.nextBoolean() ? 1.0 : -1.0)) / 10.0F;
+                this.floatValue10 = (float)(threadLocalRandom.nextDouble(15.0, 60.0) * (threadLocalRandom.nextBoolean() ? 1.0 : -1.0)) / 10.0F;
             }
         }
     }
 
-    private void priv_qga() {
+    private void resetState() {
         this.modeHk = null;
-        this.intValue = 0;
-        this.intValue3 = 0;
-        this.intValue4 = 0;
+        this.intValue77 = 0;
+        this.intValue79 = 0;
+        this.intValue80 = 0;
     }
 
-    private void priv_tga() {
+    private void tickAction() {
         if (this.modeHk != null) {
-            this.intValue++;
-            if (this.intValue >= this.intValue2) {
+            this.intValue77++;
+            if (this.intValue77 >= this.intValue78) {
                 this.modeHk = null;
-                this.intValue4 = this.priv_jga();
+                this.intValue80 = this.nextInterval();
                 return;
             }
         } else {
-            if (this.intValue4 > 0) {
-                this.intValue4--;
+            if (this.intValue80 > 0) {
+                this.intValue80--;
                 return;
             }
 
-            this.priv_cga();
+            this.startRandomAction();
             if (this.modeHk == null) {
                 return;
             }
         }
 
         if (this.modeHk == AntiAFK.Mode_hk.TURN) {
-            mc.player.setYaw(mc.player.getYaw() + this.floatValue);
-        } else if (this.modeHk == AntiAFK.Mode_hk.SWING && this.intValue == 0) {
+            mc.player.setYaw(mc.player.getYaw() + this.floatValue10);
+        } else if (this.modeHk == AntiAFK.Mode_hk.SWING && this.intValue77 == 0) {
             mc.player.swingHand(Hand.MAIN_HAND);
         }
     }
 
     @Subscribe
-    public void onInput(InputEvent var1) {
+    public void onInput(InputEvent inputEvent) {
         if (mc.player != null && this.modeHk != null) {
-            if (this.priv_kga()) {
-                this.priv_qga();
+            if (this.isMovementKeyPressed()) {
+                this.resetState();
             } else {
                 switch (this.modeHk) {
                     case JUMP:
-                        var1.setJumping(this.intValue == 0);
+                        inputEvent.setJumping(this.intValue77 == 0);
                         break;
                     case SNEAK:
-                        var1.setSneaking(true);
+                        inputEvent.setSneaking(true);
                     case TURN:
                     case SWING:
                     default:
                         break;
                     case WALK:
-                        var1.setSneaking(true);
-                        boolean flag = this.intValue < 6;
-                        boolean flag1 = this.intValue >= 8 && this.intValue < 14;
-                        var1.setDirectional(flag, flag1, false, false);
+                        inputEvent.setSneaking(true);
+                        boolean flag = this.intValue77 < 6;
+                        boolean flag1 = this.intValue77 >= 8 && this.intValue77 < 14;
+                        inputEvent.setDirectional(flag, flag1, false, false);
                 }
             }
         }
     }
 
-    private boolean priv_hga() {
+    private boolean hasPlayerActed() {
         return !(mc.currentScreen instanceof ChatScreen) && !(mc.currentScreen instanceof HandledScreen)
-            ? this.priv_kga()
-                || Math.abs(MathHelper.wrapDegrees(mc.player.getYaw() - this.floatValue2)) > 0.01F
-                || Math.abs(mc.player.getPitch() - this.floatValue3) > 0.01F
-                || mc.player.getInventory().getSelectedSlot() != this.intValue5
+            ? this.isMovementKeyPressed()
+                || Math.abs(MathHelper.wrapDegrees(mc.player.getYaw() - this.yaw9)) > 0.01F
+                || Math.abs(mc.player.getPitch() - this.pitch6) > 0.01F
+                || mc.player.getInventory().getSelectedSlot() != this.selectedSlot14
             : true;
     }
 
-    private int priv_jga() {
+    private int nextInterval() {
         int i = (int)(this.intervalSeconds.getValue() * 20.0F);
         return ThreadLocalRandom.current().nextInt(i / 2, i * 3 / 2 + 1);
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.priv_qga();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.resetState();
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.player.isAlive()) {
-            if (this.priv_hga()) {
-                this.priv_qga();
-            } else if ((float)(++this.intValue3) >= this.idleSeconds.getValue() * 20.0F) {
-                this.priv_tga();
+            if (this.hasPlayerActed()) {
+                this.resetState();
+            } else if ((float)(++this.intValue79) >= this.idleSeconds.getValue() * 20.0F) {
+                this.tickAction();
             }
 
-            this.priv_dga();
+            this.rememberState();
         } else {
-            this.priv_qga();
+            this.resetState();
         }
     }
 
     @Override
     public void onDisable() {
-        this.priv_qga();
+        this.resetState();
     }
 
     @Override
     public void onEnable() {
-        this.priv_qga();
-        this.priv_dga();
+        this.resetState();
+        this.rememberState();
     }
 
     @Environment(EnvType.CLIENT)

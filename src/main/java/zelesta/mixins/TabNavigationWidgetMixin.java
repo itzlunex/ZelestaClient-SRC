@@ -25,9 +25,9 @@ public abstract class TabNavigationWidgetMixin {
         )}
     )
     private void zelesta$hideMenuSeparator(
-        DrawContext var1,
-        RenderPipeline var2,
-        Identifier var3,
+        DrawContext context,
+        RenderPipeline renderPipeline,
+        Identifier id,
         int var4,
         int var5,
         float var6,
@@ -36,10 +36,10 @@ public abstract class TabNavigationWidgetMixin {
         int var9,
         int var10,
         int var11,
-        Operation<Void> var12
+        Operation<Void> operation
     ) {
         if (!VanillaScreenRestyle.styled()) {
-            var12.call(new Object[]{var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11});
+            operation.call(new Object[]{context, renderPipeline, id, var4, var5, var6, var7, var8, var9, var10, var11});
         }
     }
 }

@@ -26,7 +26,7 @@ public final class SoundsModule extends HudModule {
         this.toggles = this.add(new HudNumberSetting("toggles", 100.0, 0.0, 100.0, 5.0, "zelesta.unit.percent"));
         this.notifications = this.add(new HudNumberSetting("notifications", 45.0, 0.0, 100.0, 5.0, "zelesta.unit.percent"));
         this.character = this.add(new HudNumberSetting("character", 100.0, 0.0, 100.0, 5.0, "zelesta.unit.percent"));
-        this.preview = this.add(new HudButtonSetting("preview", 57660, SoundsModule::priv_cu));
+        this.preview = this.add(new HudButtonSetting("preview", 57660, SoundsModule::playPreviewSounds));
     }
 
     @Override
@@ -34,24 +34,24 @@ public final class SoundsModule extends HudModule {
         return 57771;
     }
 
-    private static void priv_cu() {
+    private static void playPreviewSounds() {
         UiSounds.play(UiSounds.Mode_b.TAB);
         UiSounds.play(UiSounds.Mode_b.TOGGLE_ON);
         UiSounds.play(UiSounds.Mode_b.NOTIFY);
     }
 
-    public float volume(UiSounds.Category var1) {
+    public float volume(UiSounds.Category menu) {
         if (!this.isEnabled()) {
             return 0.0F;
         } else {
-            HudNumberSetting hudnumbersetting = switch (var1) {
+            HudNumberSetting hudNumberSetting = switch (menu) {
                 case MENU -> this.menu;
                 case HOVER -> this.hover;
                 case TOGGLES -> this.toggles;
                 case NOTIFICATIONS -> this.notifications;
                 case CHARACTER -> this.character;
             };
-            return this.master.floatValue() / 100.0F * hudnumbersetting.floatValue() / 100.0F;
+            return this.master.floatValue() / 100.0F * hudNumberSetting.floatValue() / 100.0F;
         }
     }
 }

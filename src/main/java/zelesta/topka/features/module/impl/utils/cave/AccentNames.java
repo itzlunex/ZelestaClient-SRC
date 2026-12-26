@@ -19,18 +19,18 @@ public final class AccentNames {
     private AccentNames() {
     }
 
-    public static int[] of(String var0) {
-        return MAP.computeIfAbsent(var0, AccentNames::priv_ond);
+    public static int[] of(String colours) {
+        return MAP.computeIfAbsent(colours, AccentNames::paletteFor);
     }
 
-    private static int[] priv_ond(String var0) {
-        if (var0.equals("Depth")) {
+    private static int[] paletteFor(String text) {
+        if (text.equals("Depth")) {
             return INT_VALUES_2;
         } else {
             int[] aint = INT_VALUES[0];
 
             for (int i = 0; i < INT_VALUES.length; i++) {
-                if (NAMES[i].equals(var0)) {
+                if (NAMES[i].equals(text)) {
                     aint = INT_VALUES[i];
                 }
             }

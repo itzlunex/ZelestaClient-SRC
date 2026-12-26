@@ -18,96 +18,96 @@ public final class GeoRenderer {
     private float floatValue2;
     private float floatValue3;
     private float floatValue4;
-    private float floatValue5;
-    private float floatValue6;
+    private float vScale;
+    private float vOffset;
 
-    public void applyBoneChain(MatrixStack var1, GeoBone var2) {
-        if (var2.parent != null) {
-            this.applyBoneChain(var1, var2.parent);
+    public void applyBoneChain(MatrixStack matrices, GeoBone parent) {
+        if (parent.parent != null) {
+            this.applyBoneChain(matrices, parent.parent);
         }
 
-        this.priv_aabt(var1, var2);
+        this.applyBoneTransform(matrices, parent);
     }
 
-    public void render(GeoModel var1, Entry var2, VertexConsumer var3, int var4, float var5, float var6, float var7, float var8, float var9, float var10) {
-        this.vertexConsumer = var3;
+    public void render(GeoModel model, Entry entry, VertexConsumer consumer, int var4, float var5, float var6, float var7, float var8, float vScale, float vOffset) {
+        this.vertexConsumer = consumer;
         this.intValue = var4;
         this.floatValue = var5;
         this.floatValue2 = var6;
         this.floatValue3 = var7;
         this.floatValue4 = var8;
-        this.floatValue5 = var9;
-        this.floatValue6 = var10;
+        this.vScale = vScale;
+        this.vOffset = vOffset;
         this.matrixStack.loadIdentity();
-        this.matrixStack.peek().copy(var2);
+        this.matrixStack.peek().copy(entry);
 
-        for (GeoBone geobone : var1.roots) {
-            this.priv_bbbt(geobone);
+        for (GeoBone root : model.roots) {
+            this.renderBone(root);
         }
 
         this.vertexConsumer = null;
     }
 
-    public void render(GeoModel var1, Entry var2, VertexConsumer var3, int var4, float var5, float var6, float var7, float var8) {
-        this.render(var1, var2, var3, var4, var5, var6, var7, var8, 1.0F, 0.0F);
+    public void render(GeoModel model, Entry entry, VertexConsumer consumer, int var4, float var5, float var6, float var7, float flashAmount) {
+        this.render(model, entry, consumer, var4, var5, var6, var7, flashAmount, 1.0F, 0.0F);
     }
 
-    private void priv_bbbt(GeoBone var1) {
-        if (!var1.hidden) {
+    private void renderBone(GeoBone parent) {
+        if (!parent.hidden) {
             this.matrixStack.push();
-            this.priv_aabt(this.matrixStack, var1);
+            this.applyBoneTransform(this.matrixStack, parent);
 
-            for (GeoCube geocube : var1.cubes) {
-                this.priv_abu(geocube);
+            for (GeoCube cube : parent.cubes) {
+                this.renderCube(cube);
             }
 
-            for (GeoBone geobone : var1.children) {
-                this.priv_bbbt(geobone);
+            for (GeoBone root : parent.children) {
+                this.renderBone(root);
             }
 
             this.matrixStack.pop();
         }
     }
 
-    private void priv_aabt(MatrixStack var1, GeoBone var2) {
-        var1.translate(-var2.offsetX / 16.0F, var2.offsetY / 16.0F, var2.offsetZ / 16.0F);
-        var1.translate(var2.pivotX / 16.0F, var2.pivotY / 16.0F, var2.pivotZ / 16.0F);
-        this.priv_bbu(var1, var2.rotX, var2.rotY, var2.rotZ);
-        var1.scale(var2.scaleX, var2.scaleY, var2.scaleZ);
-        var1.translate(-var2.pivotX / 16.0F, -var2.pivotY / 16.0F, -var2.pivotZ / 16.0F);
+    private void applyBoneTransform(MatrixStack matrices, GeoBone root) {
+        matrices.translate(-root.offsetX / 16.0F, root.offsetY / 16.0F, root.offsetZ / 16.0F);
+        matrices.translate(root.pivotX / 16.0F, root.pivotY / 16.0F, root.pivotZ / 16.0F);
+        this.applyRotation(matrices, root.rotX, root.rotY, root.rotZ);
+        matrices.scale(root.scaleX, root.scaleY, root.scaleZ);
+        matrices.translate(-root.pivotX / 16.0F, -root.pivotY / 16.0F, -root.pivotZ / 16.0F);
     }
 
-    private void priv_bbu(MatrixStack var1, float var2, float var3, float var4) {
-        if (var4 != 0.0F) {
-            var1.multiply(this.quaternionf.rotationZ(var4));
+    private void applyRotation(MatrixStack matrices, float rotX, float rotY, float rotZ) {
+        if (rotZ != 0.0F) {
+            matrices.multiply(this.quaternionf.rotationZ(rotZ));
         }
 
-        if (var3 != 0.0F) {
-            var1.multiply(this.quaternionf.rotationY(var3));
+        if (rotY != 0.0F) {
+            matrices.multiply(this.quaternionf.rotationY(rotY));
         }
 
-        if (var2 != 0.0F) {
-            var1.multiply(this.quaternionf.rotationX(var2));
+        if (rotX != 0.0F) {
+            matrices.multiply(this.quaternionf.rotationX(rotX));
         }
     }
 
-    private void priv_abu(GeoCube var1) {
+    private void renderCube(GeoCube cube) {
         this.matrixStack.push();
-        this.matrixStack.translate(var1.pivotX / 16.0F, var1.pivotY / 16.0F, var1.pivotZ / 16.0F);
-        this.priv_bbu(this.matrixStack, var1.rotX, var1.rotY, var1.rotZ);
-        this.matrixStack.translate(-var1.pivotX / 16.0F, -var1.pivotY / 16.0F, -var1.pivotZ / 16.0F);
+        this.matrixStack.translate(cube.pivotX / 16.0F, cube.pivotY / 16.0F, cube.pivotZ / 16.0F);
+        this.applyRotation(this.matrixStack, cube.rotX, cube.rotY, cube.rotZ);
+        this.matrixStack.translate(-cube.pivotX / 16.0F, -cube.pivotY / 16.0F, -cube.pivotZ / 16.0F);
         Entry entry = this.matrixStack.peek();
 
-        for (GeoQuad geoquad : var1.quads) {
-            float f = var1.faceNormalX(geoquad);
-            float f1 = var1.faceNormalY(geoquad);
-            float f2 = var1.faceNormalZ(geoquad);
+        for (GeoQuad quad : cube.quads) {
+            float f = cube.faceNormalX(quad);
+            float f1 = cube.faceNormalY(quad);
+            float f2 = cube.faceNormalZ(quad);
 
             for (int i = 0; i < 4; i++) {
                 this.vertexConsumer
-                    .vertex(entry, geoquad.positions[i * 3], geoquad.positions[i * 3 + 1], geoquad.positions[i * 3 + 2])
+                    .vertex(entry, quad.positions[i * 3], quad.positions[i * 3 + 1], quad.positions[i * 3 + 2])
                     .color(this.floatValue, this.floatValue2, this.floatValue3, this.floatValue4)
-                    .texture(geoquad.u[i], geoquad.v[i] * this.floatValue5 + this.floatValue6)
+                    .texture(quad.u[i], quad.v[i] * this.vScale + this.vOffset)
                     .overlay(OverlayTexture.DEFAULT_UV)
                     .light(this.intValue)
                     .normal(entry, f, f1, f2);

@@ -46,33 +46,33 @@ public class ClickEffect extends Module {
     public final NumberSetting rainbowSpeed = new NumberSetting(this, "Rainbow speed", 1.0F, 0.1F, 4.0F, 0.1F).setVisible(() -> this.mode.is("Rainbow"));
     public final BooleanSetting showAutoTrap = new BooleanSetting(this, "Show AutoTrap", false);
     public final BooleanSetting showAutoWeb = new BooleanSetting(this, "Show AutoWeb", false);
-    private long longValue = -1L;
+    private long lastTime27 = -1L;
 
     public static ClickEffect get() {
         return Modules.get(ClickEffect.class);
     }
 
     @Subscribe
-    public void onInteractBlock(InteractBlockEvent var1) {
-        Module module = CrystalUtil.currentPlacer();
-        boolean flag = module == AutoTrap.get() && !this.showAutoTrap.getValue();
-        boolean flag1 = module == AutoWeb.get() && !this.showAutoWeb.getValue();
+    public void onInteractBlock(InteractBlockEvent interactBlockEvent) {
+        Module currentPlacer = CrystalUtil.currentPlacer();
+        boolean flag = currentPlacer == AutoTrap.get() && !this.showAutoTrap.getValue();
+        boolean flag1 = currentPlacer == AutoWeb.get() && !this.showAutoWeb.getValue();
         if (!flag && !flag1) {
-            this.longValue = System.currentTimeMillis();
+            this.lastTime27 = System.currentTimeMillis();
         }
     }
 
     @Subscribe
-    public void onUseItem(UseItemEvent var1) {
-        if (var1.getType() == -1) {
-            this.longValue = System.currentTimeMillis();
+    public void onUseItem(UseItemEvent useItemEvent) {
+        if (useItemEvent.getType() == -1) {
+            this.lastTime27 = System.currentTimeMillis();
         }
     }
 
-    private int priv_bbho() {
-        String s = this.mode.getValue();
+    private int currentColor() {
+        String mode = this.mode.getValue();
 
-        return switch (s) {
+        return switch (mode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
             default -> ColorUtil.getClientColor1(1);
@@ -80,57 +80,57 @@ public class ClickEffect extends Module {
     }
 
     @Subscribe
-    public void onPress(ScreenMouseClickEvent var1) {
-        if (var1.getButton() == 0 && var1.getAction() == 1) {
-            this.longValue = System.currentTimeMillis();
+    public void onPress(ScreenMouseClickEvent screenMouseClickEvent) {
+        if (screenMouseClickEvent.getButton() == 0 && screenMouseClickEvent.getAction() == 1) {
+            this.lastTime27 = System.currentTimeMillis();
         }
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
-        if (this.effect.is("Pulse") && this.longValue >= 0L && mc.player != null) {
-            long i = System.currentTimeMillis() - this.longValue;
-            float f = this.duration.getValue();
-            if ((float)i >= f) {
-                this.longValue = -1L;
+    public void onDisplay(DisplayEvent displayEvent) {
+        if (this.effect.is("Pulse") && this.lastTime27 >= 0L && mc.player != null) {
+            long elapsed = System.currentTimeMillis() - this.lastTime27;
+            float duration = this.duration.getValue();
+            if ((float)elapsed >= duration) {
+                this.lastTime27 = -1L;
             } else {
-                float f1 = (float)i / f;
-                float f2 = this.size.getValue() * f1;
+                float f1 = (float)elapsed / duration;
+                float w = this.size.getValue() * f1;
                 float f3 = (1.0F - f1) * (this.strength.getValue() / 100.0F);
                 if (!(f3 <= 0.01F)) {
-                    float f4 = (float)mc.getWindow().getScaledWidth() / 2.0F - f2 / 2.0F;
-                    float f5 = (float)mc.getWindow().getScaledHeight() / 2.0F - f2 / 2.0F;
-                    Unnamed_Ddm.Inner_fn.rect(f4, f5, f2, f2, this.priv_bbho() & 16777215 | (int)(f3 * 255.0F) << 24, f2 / 2.0F);
+                    float x = (float)mc.getWindow().getScaledWidth() / 2.0F - w / 2.0F;
+                    float y = (float)mc.getWindow().getScaledHeight() / 2.0F - w / 2.0F;
+                    Unnamed_Ddm.Inner_fn.rect(x, y, w, w, this.currentColor() & 16777215 | (int)(f3 * 255.0F) << 24, w / 2.0F);
                 }
             }
         }
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
-        if (this.effect.is("Blur Circle") && this.longValue >= 0L && mc.player != null) {
-            long i = System.currentTimeMillis() - this.longValue;
-            float f = this.duration.getValue();
-            if ((float)i >= f) {
-                this.longValue = -1L;
+    public void onRender3D(RenderEvent renderEvent) {
+        if (this.effect.is("Blur Circle") && this.lastTime27 >= 0L && mc.player != null) {
+            long elapsed = System.currentTimeMillis() - this.lastTime27;
+            float duration = this.duration.getValue();
+            if ((float)elapsed >= duration) {
+                this.lastTime27 = -1L;
             } else {
                 Framebuffer framebuffer = mc.getFramebuffer();
-                float f1 = (float)mc.getWindow().getScaleFactor();
+                float scaleFactor = (float)mc.getWindow().getScaleFactor();
                 List list = JumpWavesRenderer.screenRings(
                     (float)framebuffer.textureWidth * 0.5F,
                     (float)framebuffer.textureHeight * 0.5F,
-                    this.size.getValue() * 0.5F * f1,
-                    this.ringWidth.getValue() * f1,
-                    (float)i / f,
+                    this.size.getValue() * 0.5F * scaleFactor,
+                    this.ringWidth.getValue() * scaleFactor,
+                    (float)elapsed / duration,
                     this.glass.animation.getIndex()
                 );
-                JumpWavesRenderer.renderScreen(list, this.glass.look(this.priv_bbho()));
+                JumpWavesRenderer.renderScreen(list, this.glass.look(this.currentColor()));
             }
         }
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
-        this.longValue = System.currentTimeMillis();
+    public void onAttack(AttackEvent attackEvent) {
+        this.lastTime27 = System.currentTimeMillis();
     }
 }

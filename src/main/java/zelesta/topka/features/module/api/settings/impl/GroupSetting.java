@@ -17,16 +17,16 @@ public class GroupSetting extends Setting<String> {
     public Animation expandAnimation = new DecelerateAnimation(300, 1.0);
     public boolean opened = true;
 
-    public GroupSetting(Module var1, String var2, Setting<?>... var3) {
-        super(var1, var2, "");
+    public GroupSetting(Module parent, String name, Setting<?>... settings) {
+        super(parent, name, "");
 
-        for (Setting setting : var3) {
+        for (Setting setting : settings) {
             setting.setGroupParent(this);
             this.children.add(setting);
-            var1.getSettings().remove(setting);
+            parent.getSettings().remove(setting);
         }
 
-        var1.getSettings().addAll(this.children);
+        parent.getSettings().addAll(this.children);
     }
 
     public List<Setting<?>> getChildren() {
@@ -37,12 +37,12 @@ public class GroupSetting extends Setting<String> {
         return this.expandAnimation;
     }
 
-    public GroupSetting onSetVisible(Runnable var1) {
-        return (GroupSetting)super.onSetVisible(var1);
+    public GroupSetting onSetVisible(Runnable onSetVisible) {
+        return (GroupSetting)super.onSetVisible(onSetVisible);
     }
 
-    public GroupSetting setVisible(Supplier<Boolean> var1) {
-        return (GroupSetting)super.setVisible(var1);
+    public GroupSetting setVisible(Supplier<Boolean> visible) {
+        return (GroupSetting)super.setVisible(visible);
     }
 
     public float expandAnim() {
@@ -50,7 +50,7 @@ public class GroupSetting extends Setting<String> {
         return this.expandAnimation.getOutput();
     }
 
-    public GroupSetting onAction(Runnable var1) {
-        return (GroupSetting)super.onAction(var1);
+    public GroupSetting onAction(Runnable onAction) {
+        return (GroupSetting)super.onAction(onAction);
     }
 }

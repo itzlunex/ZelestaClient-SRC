@@ -11,30 +11,30 @@ public record ChunkRect(int minX, int minZ, int maxX, int maxZ) {
     private static final double DOUBLE_VALUE = 2.0;
     private static final double DOUBLE_VALUE_2 = 2.9E7;
 
-    public static ChunkRect here(MinecraftClient var0) {
-        if (var0.world == null) {
+    public static ChunkRect here(MinecraftClient client) {
+        if (client.world == null) {
             return null;
         } else {
-            WorldBorder worldborder = var0.world.getWorldBorder();
-            double d0 = worldborder.getSize();
-            return d0 >= 2.9E7
+            WorldBorder worldBorder = client.world.getWorldBorder();
+            double size = worldBorder.getSize();
+            return size >= 2.9E7
                 ? null
                 : new ChunkRect(
-                    (int)Math.floor(worldborder.getBoundWest()),
-                    (int)Math.floor(worldborder.getBoundNorth()),
-                    (int)Math.ceil(worldborder.getBoundEast()),
-                    (int)Math.ceil(worldborder.getBoundSouth())
+                    (int)Math.floor(worldBorder.getBoundWest()),
+                    (int)Math.floor(worldBorder.getBoundNorth()),
+                    (int)Math.ceil(worldBorder.getBoundEast()),
+                    (int)Math.ceil(worldBorder.getBoundSouth())
                 );
         }
     }
 
-    public SearchedArea.Clip clip(SearchedArea.Clip var1) {
+    public SearchedArea.Clip clip(SearchedArea.Clip clip) {
         byte b0 = 2;
-        int i = Math.max(var1.minX(), this.minX + b0);
-        int j = Math.max(var1.minZ(), this.minZ + b0);
-        int k = Math.min(var1.maxX(), this.maxX - 1 - b0);
-        int l = Math.min(var1.maxZ(), this.maxZ - 1 - b0);
-        return i <= k && j <= l ? new SearchedArea.Clip(i, j, k, l) : null;
+        int minX = Math.max(clip.minX(), this.minX + b0);
+        int minZ = Math.max(clip.minZ(), this.minZ + b0);
+        int maxX = Math.min(clip.maxX(), this.maxX - 1 - b0);
+        int maxZ = Math.min(clip.maxZ(), this.maxZ - 1 - b0);
+        return minX <= maxX && minZ <= maxZ ? new SearchedArea.Clip(minX, minZ, maxX, maxZ) : null;
     }
 
     public boolean shut(int var1, int var2) {

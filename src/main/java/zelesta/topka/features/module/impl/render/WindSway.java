@@ -55,16 +55,16 @@ public class WindSway extends Module {
     public void onDisable() {
         tagging = false;
         WindParamsBinder.reset();
-        this.priv_gkl();
+        this.reloadRenderer();
     }
 
     @Override
     public void onEnable() {
         tagging = true;
-        this.priv_gkl();
+        this.reloadRenderer();
     }
 
-    private void priv_gkl() {
+    private void reloadRenderer() {
         if (mc.worldRenderer != null && mc.world != null) {
             mc.worldRenderer.reload();
         }

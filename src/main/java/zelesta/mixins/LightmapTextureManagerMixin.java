@@ -28,14 +28,14 @@ public class LightmapTextureManagerMixin {
         if (Client.get() == null) {
             return f;
         } else {
-            FullBright fullbright = Client.get().moduleManager().get(FullBright.class);
-            if (fullbright != null && fullbright.isEnabled()) {
-                if (fullbright.visionMode.is("Gamma")) {
-                    return fullbright.gammaLevel.getValue();
+            FullBright fullBright = Client.get().moduleManager().get(FullBright.class);
+            if (fullBright != null && fullBright.isEnabled()) {
+                if (fullBright.visionMode.is("Gamma")) {
+                    return fullBright.gammaLevel.getValue();
                 }
 
-                if (fullbright.visionMode.is("Boost")) {
-                    return Math.max(f, fullbright.boostLevel.getValue() * 10.0F);
+                if (fullBright.visionMode.is("Boost")) {
+                    return Math.max(f, fullBright.boostLevel.getValue() * 10.0F);
                 }
             }
 
@@ -48,9 +48,9 @@ public class LightmapTextureManagerMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void removeDarknessEffect(CallbackInfoReturnable<Float> var1) {
+    private void removeDarknessEffect(CallbackInfoReturnable<Float> cir) {
         if (Removals.hides("Blindness and darkness")) {
-            var1.setReturnValue(0.0F);
+            cir.setReturnValue(0.0F);
         }
     }
 }

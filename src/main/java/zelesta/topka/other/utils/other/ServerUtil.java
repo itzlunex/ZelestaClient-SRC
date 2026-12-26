@@ -40,30 +40,30 @@ public final class ServerUtil implements IMinecraft {
     }
 
     public static void tick() {
-        anarchy = priv_vrb();
-        server = priv_urb();
-        pvpEnd = priv_grb();
-        if (priv_orb()) {
+        anarchy = anarchyNumber();
+        server = serverBrand();
+        pvpEnd = isPvpTimerShown();
+        if (isPvpBossBarShown()) {
             START_TIMER.reset();
         }
     }
 
-    private static int priv_vrb() {
+    private static int anarchyNumber() {
         Scoreboard scoreboard = mc.world.getScoreboard();
-        ScoreboardObjective scoreboardobjective = scoreboard.getObjectiveForSlot(ScoreboardDisplaySlot.SIDEBAR);
-        String s = server;
-        switch (s) {
+        ScoreboardObjective objectiveForSlot = scoreboard.getObjectiveForSlot(ScoreboardDisplaySlot.SIDEBAR);
+        String server2 = server;
+        switch (server2) {
             case "FunTime":
-                if (scoreboardobjective != null) {
-                    String[] astring = scoreboardobjective.getDisplayName().getString().split("-");
+                if (objectiveForSlot != null) {
+                    String[] astring = objectiveForSlot.getDisplayName().getString().split("-");
                     if (astring.length > 1) {
                         return Integer.parseInt(astring[1]);
                     }
                 }
                 break;
             case "HolyWorld":
-                for (ScoreboardEntry scoreboardentry : scoreboard.getScoreboardEntries(scoreboardobjective)) {
-                    String s1 = Team.decorateName(scoreboard.getScoreHolderTeam(scoreboardentry.owner()), scoreboardentry.name()).getString();
+                for (ScoreboardEntry scoreboardEntry : scoreboard.getScoreboardEntries(objectiveForSlot)) {
+                    String s1 = Team.decorateName(scoreboard.getScoreHolderTeam(scoreboardEntry.owner()), scoreboardEntry.name()).getString();
                     if (!s1.isEmpty()) {
                         String s2 = StringUtils.substringBetween(s1, "#", " -◆-");
                         if (s2 != null && !s2.isEmpty()) {
@@ -83,16 +83,16 @@ public final class ServerUtil implements IMinecraft {
         return pvpEnd;
     }
 
-    private static String priv_urb() {
+    private static String serverBrand() {
         if (!nullCheck() && mc.getNetworkHandler() != null && mc.getNetworkHandler().getServerInfo() != null && mc.getNetworkHandler().getBrand() != null) {
-            String s = mc.getNetworkHandler().getServerInfo().address.toLowerCase();
-            String s1 = mc.getNetworkHandler().getBrand().toLowerCase();
-            if (s1.contains("botfilter")) {
+            String address = mc.getNetworkHandler().getServerInfo().address.toLowerCase();
+            String brand = mc.getNetworkHandler().getBrand().toLowerCase();
+            if (brand.contains("botfilter")) {
                 return "FunTime";
-            } else if (s1.contains("§6spooky§ccore")) {
+            } else if (brand.contains("§6spooky§ccore")) {
                 return "SpookyTime";
-            } else if (!s1.contains("holyworld") && !s1.contains("vk.com/idwok")) {
-                return s.contains("reallyworld") ? "ReallyWorld" : s;
+            } else if (!brand.contains("holyworld") && !brand.contains("vk.com/idwok")) {
+                return address.contains("reallyworld") ? "ReallyWorld" : address;
             } else {
                 return "HolyWorld";
             }
@@ -101,37 +101,37 @@ public final class ServerUtil implements IMinecraft {
         }
     }
 
-    private static boolean priv_grb() {
+    private static boolean isPvpTimerShown() {
         return mc.inGameHud
             .getBossBarHud()
             .bossBars
             .values()
             .stream()
-            .map(var0 -> var0.getName().getString().toLowerCase())
-            .anyMatch(var0 -> (var0.contains("pvp") || var0.contains("пвп")) && (var0.contains("0") || var0.contains("1")));
+            .map(clientBossBar -> clientBossBar.getName().getString().toLowerCase())
+            .anyMatch(text -> (text.contains("pvp") || text.contains("пвп")) && (text.contains("0") || text.contains("1")));
     }
 
     public static boolean isFunTime() {
         return server.equals("FunTime");
     }
 
-    public static void packet(PacketEvent var0) {
-        Packet var10000 = var0.getPacket();
-        Objects.requireNonNull(var10000);
-        Object var1 = var10000;
-        switch (var1) {
-            case WorldTimeUpdateS2CPacket worldtimeupdates2cpacket:
-                long i = System.nanoTime();
+    public static void packet(PacketEvent packetEvent) {
+        Packet packet = packetEvent.getPacket();
+        Objects.requireNonNull(packet);
+        Object packet2 = packet;
+        switch (packet2) {
+            case WorldTimeUpdateS2CPacket worldTimeUpdateS2CPacket:
+                long timestamp2 = System.nanoTime();
                 if (timestamp == 0L) {
-                    timestamp = i;
+                    timestamp = timestamp2;
                     return;
                 } else {
-                    long j = i - timestamp;
-                    timestamp = i;
-                    if (j <= 0L) {
+                    long deltaTimestamp = timestamp2 - timestamp;
+                    timestamp = timestamp2;
+                    if (deltaTimestamp <= 0L) {
                         return;
                     } else {
-                        float f = 2.0E10F / (float)j;
+                        float f = 2.0E10F / (float)deltaTimestamp;
                         TPS = MathHelper.clamp(f, 0.0F, 100.0F);
                     }
                 }
@@ -153,14 +153,14 @@ public final class ServerUtil implements IMinecraft {
         return anarchy;
     }
 
-    private static boolean priv_orb() {
+    private static boolean isPvpBossBarShown() {
         return mc.inGameHud
             .getBossBarHud()
             .bossBars
             .values()
             .stream()
-            .map(var0 -> var0.getName().getString().toLowerCase())
-            .anyMatch(var0 -> var0.contains("pvp") || var0.contains("пвп"));
+            .map(clientBossBar -> clientBossBar.getName().getString().toLowerCase())
+            .anyMatch(text -> text.contains("pvp") || text.contains("пвп"));
     }
 
     public static String getWorldType() {

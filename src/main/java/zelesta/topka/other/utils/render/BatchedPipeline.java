@@ -24,10 +24,10 @@ public abstract class BatchedPipeline implements Batch2D.Owner {
     private final int intValue3;
     private GpuBuffer[] gpuBuffers;
     private int intValue4 = 0;
-    private GpuBuffer gpuBuffer;
+    private GpuBuffer buffer2;
     private ByteBuffer byteBuffer;
     private boolean flag = false;
-    private int intValue5 = 0;
+    private int count2 = 0;
     private int intValue6 = 0;
     private int intValue7 = 0;
     private final ArrayList<BatchedPipeline.Data_kc> arrayList = new ArrayList<>();
@@ -40,8 +40,8 @@ public abstract class BatchedPipeline implements Batch2D.Owner {
     }
 
     @Override
-    public final void drawBatch(RenderPass var1) {
-        this.drawSegment(var1, this.arrayList.size() - this.intValue6);
+    public final void drawBatch(RenderPass renderPass) {
+        this.drawSegment(renderPass, this.arrayList.size() - this.intValue6);
         this.discardBatch();
     }
 
@@ -50,28 +50,28 @@ public abstract class BatchedPipeline implements Batch2D.Owner {
         return true;
     }
 
-    public BatchedPipeline(String var1, RenderPipeline var2, String var3, int var4, int var5, int var6) {
-        this.text = var1;
-        this.renderPipeline = var2;
-        this.text2 = var3;
+    public BatchedPipeline(String text, RenderPipeline renderPipeline, String text2, int var4, int var5, int var6) {
+        this.text = text;
+        this.renderPipeline = renderPipeline;
+        this.text2 = text2;
         this.intValue = var4;
         this.intValue2 = 16 + var4 * var5;
         this.intValue3 = var6;
     }
 
     public final void flush() {
-        if (this.intValue5 != 0 || !this.arrayList.isEmpty()) {
+        if (this.count2 != 0 || !this.arrayList.isEmpty()) {
             Batch2D.drawImmediate(this);
         }
     }
 
     public void close() {
-        this.intValue5 = 0;
+        this.count2 = 0;
         this.discardBatch();
         if (this.gpuBuffers != null) {
-            for (GpuBuffer gpubuffer : this.gpuBuffers) {
-                if (gpubuffer != null) {
-                    gpubuffer.close();
+            for (GpuBuffer gpuBuffer : this.gpuBuffers) {
+                if (gpuBuffer != null) {
+                    gpuBuffer.close();
                 }
             }
 
@@ -79,9 +79,9 @@ public abstract class BatchedPipeline implements Batch2D.Owner {
         }
 
         this.intValue4 = 0;
-        if (this.gpuBuffer != null) {
-            this.gpuBuffer.close();
-            this.gpuBuffer = null;
+        if (this.buffer2 != null) {
+            this.buffer2.close();
+            this.buffer2 = null;
         }
 
         if (this.byteBuffer != null) {
@@ -98,22 +98,22 @@ public abstract class BatchedPipeline implements Batch2D.Owner {
     }
 
     @Override
-    public final void drawSegment(RenderPass var1, int var2) {
+    public final void drawSegment(RenderPass pass, int var2) {
         if (var2 > 0) {
-            var1.setPipeline(this.renderPipeline);
-            var1.setVertexBuffer(0, this.gpuBuffer);
+            pass.setPipeline(this.renderPipeline);
+            pass.setVertexBuffer(0, this.buffer2);
 
             for (int i = this.intValue6 + var2; this.intValue6 < i; this.intValue6++) {
-                BatchedPipeline.Data_kc batchedpipeline$data_kc = this.arrayList.get(this.intValue6);
-                var1.setUniform(this.text2, batchedpipeline$data_kc.buffer());
-                var1.draw(0, batchedpipeline$data_kc.count() * 6);
+                BatchedPipeline.Data_kc data = this.arrayList.get(this.intValue6);
+                pass.setUniform(this.text2, data.buffer());
+                pass.draw(0, data.count() * 6);
             }
         }
     }
 
     @Override
-    public final void uploadBatch(CommandEncoder var1) {
-        this.priv_wss();
+    public final void uploadBatch(CommandEncoder commandEncoder) {
+        this.flushBatch();
     }
 
     @Override
@@ -125,28 +125,28 @@ public abstract class BatchedPipeline implements Batch2D.Owner {
 
     @Override
     public final int takeSegment() {
-        this.priv_wss();
+        this.flushBatch();
         int i = this.arrayList.size() - this.intValue7;
         this.intValue7 = this.arrayList.size();
         return i;
     }
 
-    private void priv_fss() {
+    private void ensureInitialized() {
         if (!this.flag) {
             this.byteBuffer = MemoryUtil.memAlloc(this.intValue2);
-            ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-            bytebuffer.putInt(0);
-            bytebuffer.flip();
-            this.gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:" + this.text + "_dummy_vertex", 32, bytebuffer);
-            MemoryUtil.memFree(bytebuffer);
+            ByteBuffer buffer = MemoryUtil.memAlloc(4);
+            buffer.putInt(0);
+            buffer.flip();
+            this.buffer2 = RenderSystem.getDevice().createBuffer(() -> "client:" + this.text + "_dummy_vertex", 32, buffer);
+            MemoryUtil.memFree(buffer);
             this.gpuBuffers = new GpuBuffer[this.intValue3];
             this.flag = true;
         }
     }
 
     public final ByteBuffer beginItem() {
-        this.priv_fss();
-        if (this.intValue5 == 0) {
+        this.ensureInitialized();
+        if (this.count2 == 0) {
             this.byteBuffer.clear();
             this.byteBuffer.position(16);
         }
@@ -155,14 +155,14 @@ public abstract class BatchedPipeline implements Batch2D.Owner {
     }
 
     public final void endItem() {
-        this.intValue5++;
+        this.count2++;
         if (Batch2D.isEnabled()) {
             Batch2D.register(this);
-            if (this.intValue5 >= this.intValue) {
+            if (this.count2 >= this.intValue) {
                 if (this.arrayList.size() >= this.intValue3 - 1) {
                     Batch2D.flushPending();
                 } else {
-                    this.priv_wss();
+                    this.flushBatch();
                 }
             }
         } else {
@@ -170,36 +170,36 @@ public abstract class BatchedPipeline implements Batch2D.Owner {
         }
     }
 
-    private GpuBuffer priv_pss() {
-        GpuBuffer gpubuffer = this.gpuBuffers[this.intValue4];
-        if (gpubuffer == null) {
+    private GpuBuffer nextUniformBuffer() {
+        GpuBuffer gpuBuffer = this.gpuBuffers[this.intValue4];
+        if (gpuBuffer == null) {
             int i = this.intValue4;
-            gpubuffer = RenderSystem.getDevice().createBuffer(() -> "client:" + this.text + "_uniform_" + i, 136, (long)this.intValue2);
-            this.gpuBuffers[this.intValue4] = gpubuffer;
+            gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:" + this.text + "_uniform_" + i, 136, (long)this.intValue2);
+            this.gpuBuffers[this.intValue4] = gpuBuffer;
         }
 
         this.intValue4 = (this.intValue4 + 1) % this.intValue3;
-        return gpubuffer;
+        return gpuBuffer;
     }
 
-    private void priv_wss() {
-        if (this.intValue5 != 0) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            float f = (float)minecraftclient.getWindow().getFramebufferWidth() / 2.0F;
-            float f1 = (float)minecraftclient.getWindow().getFramebufferHeight() / 2.0F;
+    private void flushBatch() {
+        if (this.count2 != 0) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            float halfFramebufferWidth = (float)client.getWindow().getFramebufferWidth() / 2.0F;
+            float halfFramebufferHeight = (float)client.getWindow().getFramebufferHeight() / 2.0F;
             int i = this.byteBuffer.position();
             this.byteBuffer.position(0);
-            this.byteBuffer.putFloat(f);
-            this.byteBuffer.putFloat(f1);
+            this.byteBuffer.putFloat(halfFramebufferWidth);
+            this.byteBuffer.putFloat(halfFramebufferHeight);
             this.byteBuffer.putFloat(2.0F);
             this.byteBuffer.putFloat(0.0F);
             this.byteBuffer.position(0);
             this.byteBuffer.limit(i);
-            GpuBuffer gpubuffer = this.priv_pss();
-            RenderSystem.getDevice().createCommandEncoder().writeToBuffer(gpubuffer.slice(0L, (long)this.byteBuffer.remaining()), this.byteBuffer);
+            GpuBuffer buffer = this.nextUniformBuffer();
+            RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(0L, (long)this.byteBuffer.remaining()), this.byteBuffer);
             this.byteBuffer.limit(this.byteBuffer.capacity());
-            this.arrayList.add(new BatchedPipeline.Data_kc(gpubuffer, this.intValue5));
-            this.intValue5 = 0;
+            this.arrayList.add(new BatchedPipeline.Data_kc(buffer, this.count2));
+            this.count2 = 0;
         }
     }
 

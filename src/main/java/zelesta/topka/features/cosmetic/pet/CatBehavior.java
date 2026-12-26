@@ -24,23 +24,23 @@ public class CatBehavior extends PetBehavior {
     private final AngleTracker angleTracker10 = this.channel(false);
     private final AngleTracker angleTracker11 = this.channel(false);
     private final AngleTracker angleTracker12 = this.channel(false);
-    private float floatValue;
-    private float floatValue2;
-    private float floatValue3;
-    private float floatValue4;
-    private float floatValue5;
-    private float floatValue6;
-    private float floatValue7;
-    private float floatValue8;
-    private float floatValue9;
-    private float floatValue10;
+    private float target;
+    private float target2;
+    private float target3;
+    private float target4;
+    private float target5;
+    private float target6;
+    private float target7;
+    private float target8;
+    private float target9;
+    private float target10;
     private CatBehavior.Mode_nm state = CatBehavior.Mode_nm.FOLLOW;
-    private Vec3d vec3d;
-    private Vec3d vec3d2 = Vec3d.ZERO;
-    private long longValue;
+    private Vec3d pos2;
+    private Vec3d zero = Vec3d.ZERO;
+    private long lastTime;
     private long longValue2;
     private long longValue3;
-    private long longValue4;
+    private long lastTime2;
     private float floatValue11 = 1.0F;
     private boolean flag;
     private long longValue5;
@@ -50,20 +50,20 @@ public class CatBehavior extends PetBehavior {
     @Override
     public void reset() {
         super.reset();
-        this.priv_mlq();
+        this.returnToFollow();
         this.longValue5 = System.currentTimeMillis() + 6000L + this.random.nextLong(8000L);
     }
 
-    public void trigger(CatBehavior.Mode_nm var1) {
-        this.priv_xlr(var1, this.priv_slr(var1));
+    public void trigger(CatBehavior.Mode_nm state) {
+        this.enterState(state, this.durationOf(state));
     }
 
     public CatBehavior.Mode_nm getState() {
         return this.state;
     }
 
-    public float getArch(float var1) {
-        return this.angleTracker4.get(var1);
+    public float getArch(float tickDelta) {
+        return this.angleTracker4.get(tickDelta);
     }
 
     public boolean consumeMeow() {
@@ -72,96 +72,96 @@ public class CatBehavior extends PetBehavior {
         return flagx;
     }
 
-    public float getWrap(float var1) {
-        return this.angleTracker9.get(var1);
+    public float getWrap(float tickDelta) {
+        return this.angleTracker9.get(tickDelta);
     }
 
-    public float getMouth(float var1) {
-        return this.angleTracker8.get(var1);
+    public float getMouth(float tickDelta) {
+        return this.angleTracker8.get(tickDelta);
     }
 
-    public float getGroom(float var1) {
-        return this.angleTracker6.get(var1);
+    public float getGroom(float tickDelta) {
+        return this.angleTracker6.get(tickDelta);
     }
 
-    public float getCrouch(float var1) {
-        return this.angleTracker5.get(var1);
+    public float getCrouch(float tickDelta) {
+        return this.angleTracker5.get(tickDelta);
     }
 
-    public float getBliss(float var1) {
-        return this.angleTracker7.get(var1);
+    public float getBliss(float tickDelta) {
+        return this.angleTracker7.get(tickDelta);
     }
 
-    public float getLoaf(float var1) {
-        return this.angleTracker2.get(var1);
+    public float getLoaf(float tickDelta) {
+        return this.angleTracker2.get(tickDelta);
     }
 
-    public float getTailWag(float var1) {
-        return this.angleTracker12.get(var1);
+    public float getTailWag(float tickDelta) {
+        return this.angleTracker12.get(tickDelta);
     }
 
-    public float getPuff(float var1) {
-        return this.angleTracker10.get(var1);
+    public float getPuff(float tickDelta) {
+        return this.angleTracker10.get(tickDelta);
     }
 
-    public float getWiggle(float var1) {
-        return this.angleTracker11.get(var1);
+    public float getWiggle(float tickDelta) {
+        return this.angleTracker11.get(tickDelta);
     }
 
-    public float getStretch(float var1) {
-        return this.angleTracker3.get(var1);
+    public float getStretch(float tickDelta) {
+        return this.angleTracker3.get(tickDelta);
     }
 
-    private void priv_bblq(AnimatedPet var1, Vec3d var2, long var3) {
-        this.priv_aalq();
-        if (this.idleRollDue(var1, var3)) {
-            this.priv_rlr(var1, var2);
+    private void tickFollow(AnimatedPet animatedPet, Vec3d entityPos, long now) {
+        this.clearTargets();
+        if (this.idleRollDue(animatedPet, now)) {
+            this.startRandomIdle(animatedPet, entityPos);
             if (this.state != CatBehavior.Mode_nm.FOLLOW) {
                 return;
             }
         }
 
-        this.steer(this.followVelocity(var1, var2), 0.14);
+        this.steer(this.followVelocity(animatedPet, entityPos), 0.14);
         this.faceMotionOrPlayer();
     }
 
-    private void priv_alr(long var1) {
-        this.priv_aalq();
+    private void tickStretch(long now) {
+        this.clearTargets();
         this.steer(Vec3d.ZERO, 0.3);
-        float f = this.priv_elr(var1);
+        float f = this.stateProgress(now);
         if (f < 0.58F) {
-            this.floatValue3 = 1.0F;
+            this.target3 = 1.0F;
             if (f > 0.2F) {
                 this.angleTracker8.set(Math.max(this.angleTracker8.get(), 0.9F));
             }
         } else if (f < 0.85F) {
-            this.floatValue4 = 1.0F;
+            this.target4 = 1.0F;
         }
 
         this.holdHead(f < 0.58F ? 14.0F : 0.0F, 0.12F);
-        this.priv_ilr(var1 >= this.longValue2, var1);
+        this.returnToFollowIf(now >= this.longValue2, now);
     }
 
-    private void priv_blr(Vec3d var1, long var2) {
-        this.priv_aalq();
-        this.floatValue = 1.0F;
-        this.floatValue8 = 1.0F;
+    private void tickSit(Vec3d pos, long now) {
+        this.clearTargets();
+        this.target = 1.0F;
+        this.target8 = 1.0F;
         this.steer(Vec3d.ZERO, 0.3);
-        this.faceTowards(var1);
-        this.priv_ilr(var2 >= this.longValue2, var2);
+        this.faceTowards(pos);
+        this.returnToFollowIf(now >= this.longValue2, now);
     }
 
-    private void priv_tlr(long var1) {
-        this.priv_aalq();
-        this.floatValue = 1.0F;
-        this.floatValue6 = 1.0F;
+    private void tickGroom(long now) {
+        this.clearTargets();
+        this.target = 1.0F;
+        this.target6 = 1.0F;
         this.steer(Vec3d.ZERO, 0.3);
         this.holdHead(34.0F, 0.12F);
-        this.priv_ilr(var1 >= this.longValue2, var1);
+        this.returnToFollowIf(now >= this.longValue2, now);
     }
 
-    private long priv_slr(CatBehavior.Mode_nm var1) {
-        return switch (var1) {
+    private long durationOf(CatBehavior.Mode_nm state) {
+        return switch (state) {
             case FOLLOW -> 0L;
             case STRETCH -> 3800L;
             case SIT -> 6000L + this.random.nextLong(4000L);
@@ -175,76 +175,76 @@ public class CatBehavior extends PetBehavior {
         };
     }
 
-    private void priv_jlr(long var1) {
-        this.priv_aalq();
-        this.floatValue8 = 1.0F;
-        this.floatValue9 = 0.6F;
+    private void tickChaseTail(long now) {
+        this.clearTargets();
+        this.target8 = 1.0F;
+        this.target9 = 0.6F;
         this.steer(Vec3d.ZERO, 0.3);
         this.bodyYaw.set(this.bodyYaw.get() + 11.0F * this.floatValue11);
         this.headYaw.approach(55.0F * this.floatValue11, 0.2F);
         this.headPitch.approach(18.0F, 0.2F);
-        this.priv_ilr(var1 >= this.longValue2, var1);
+        this.returnToFollowIf(now >= this.longValue2, now);
     }
 
-    private void priv_clr(long var1) {
-        this.priv_aalq();
-        this.floatValue2 = 1.0F;
-        this.floatValue8 = 1.0F;
-        this.floatValue7 = 1.0F;
+    private void tickSleep(long now) {
+        this.clearTargets();
+        this.target2 = 1.0F;
+        this.target8 = 1.0F;
+        this.target7 = 1.0F;
         this.steer(Vec3d.ZERO, 0.3);
         this.holdHead(38.0F, 0.08F);
-        this.priv_ilr(var1 >= this.longValue2, var1);
+        this.returnToFollowIf(now >= this.longValue2, now);
     }
 
-    private void priv_hlr(long var1) {
-        this.priv_aalq();
+    private void tickPounce(long now) {
+        this.clearTargets();
         if (this.longValue3 == 0L) {
-            this.floatValue5 = 1.0F;
-            this.floatValue10 = 1.0F;
+            this.target5 = 1.0F;
+            this.target10 = 1.0F;
             this.steer(Vec3d.ZERO, 0.3);
-            this.faceTowards(this.pos.add(this.vec3d2));
-            if (var1 >= this.longValue2) {
-                this.longValue3 = var1 + 700L;
-                this.smoothVel = new Vec3d(this.vec3d2.x * 0.36, 0.0, this.vec3d2.z * 0.36);
+            this.faceTowards(this.pos.add(this.zero));
+            if (now >= this.longValue2) {
+                this.longValue3 = now + 700L;
+                this.smoothVel = new Vec3d(this.zero.x * 0.36, 0.0, this.zero.z * 0.36);
                 this.startJump();
             }
         } else {
-            this.floatValue9 = 0.3F;
+            this.target9 = 0.3F;
             this.steer(Vec3d.ZERO, 0.12);
             this.faceMotion();
-            this.priv_ilr(var1 >= this.longValue3, var1);
+            this.returnToFollowIf(now >= this.longValue3, now);
         }
     }
 
-    private void priv_qlr(Vec3d var1, long var2) {
-        this.priv_aalq();
-        this.floatValue = 1.0F;
-        this.floatValue8 = 0.6F;
-        this.floatValue7 = 1.0F;
+    private void tickPurr(Vec3d pos, long now) {
+        this.clearTargets();
+        this.target = 1.0F;
+        this.target8 = 0.6F;
+        this.target7 = 1.0F;
         this.steer(Vec3d.ZERO, 0.3);
-        this.faceTowards(var1);
+        this.faceTowards(pos);
         this.holdHead(-16.0F, 0.1F);
-        this.priv_ilr(var2 >= this.longValue2, var2);
+        this.returnToFollowIf(now >= this.longValue2, now);
     }
 
-    private void priv_ilr(boolean var1, long var2) {
+    private void returnToFollowIf(boolean var1, long now) {
         if (var1) {
-            this.priv_xlr(CatBehavior.Mode_nm.FOLLOW, 0L);
-            this.settle(var2);
+            this.enterState(CatBehavior.Mode_nm.FOLLOW, 0L);
+            this.settle(now);
         }
     }
 
-    private void priv_zlr(List<CatBehavior.Mode_nm> var1, AnimatedPet var2, String var3, CatBehavior.Mode_nm var4) {
-        if (var2.catBehaviors.getValue(var3)) {
-            var1.add(var4);
+    private void addIfEnabled(List<CatBehavior.Mode_nm> list, AnimatedPet animatedPet, String label, CatBehavior.Mode_nm mode) {
+        if (animatedPet.catBehaviors.getValue(label)) {
+            list.add(mode);
         }
     }
 
-    private float priv_elr(long var1) {
-        return Math.min(1.0F, (float)(var1 - this.longValue) / (float)(this.longValue2 - this.longValue));
+    private float stateProgress(long now) {
+        return Math.min(1.0F, (float)(now - this.lastTime) / (float)(this.longValue2 - this.lastTime));
     }
 
-    private boolean priv_nlq(long var1) {
+    private boolean shouldCloseEyes(long now) {
         if (this.state == CatBehavior.Mode_nm.PURR) {
             return true;
         } else {
@@ -252,168 +252,168 @@ public class CatBehavior extends PetBehavior {
                 || this.state == CatBehavior.Mode_nm.SIT
                 || this.state == CatBehavior.Mode_nm.GROOM
                 || this.state == CatBehavior.Mode_nm.MEOW;
-            if (flagx && var1 >= this.longValue6) {
-                this.longValue7 = var1 + 1400L + this.random.nextLong(2200L);
+            if (flagx && now >= this.longValue6) {
+                this.longValue7 = now + 1400L + this.random.nextLong(2200L);
                 this.longValue6 = this.longValue7 + 4000L + this.random.nextLong(8000L);
             }
 
-            return flagx && var1 < this.longValue7;
+            return flagx && now < this.longValue7;
         }
     }
 
-    private void priv_klr(Vec3d var1, long var2) {
-        this.priv_aalq();
+    private void tickMeow(Vec3d pos, long now) {
+        this.clearTargets();
         this.steer(Vec3d.ZERO, 0.3);
-        this.faceTowards(var1);
+        this.faceTowards(pos);
         this.holdHead(-14.0F, 0.2F);
-        if (var2 >= this.longValue4) {
-            this.longValue4 = var2 + 1100L + this.random.nextLong(500L);
+        if (now >= this.lastTime2) {
+            this.lastTime2 = now + 1100L + this.random.nextLong(500L);
             this.angleTracker8.set(1.0F);
             this.flag = true;
         }
 
-        this.priv_ilr(var2 >= this.longValue2, var2);
+        this.returnToFollowIf(now >= this.longValue2, now);
     }
 
-    private void priv_rlr(AnimatedPet var1, Vec3d var2) {
-        ArrayList arraylist = new ArrayList();
-        this.priv_zlr(arraylist, var1, "Stretch", CatBehavior.Mode_nm.STRETCH);
-        this.priv_zlr(arraylist, var1, "Sit", CatBehavior.Mode_nm.SIT);
-        this.priv_zlr(arraylist, var1, "Groom", CatBehavior.Mode_nm.GROOM);
-        this.priv_zlr(arraylist, var1, "Sleep", CatBehavior.Mode_nm.SLEEP);
-        this.priv_zlr(arraylist, var1, "Chase tail", CatBehavior.Mode_nm.CHASE_TAIL);
-        this.priv_zlr(arraylist, var1, "Pounce", CatBehavior.Mode_nm.POUNCE);
-        this.priv_zlr(arraylist, var1, "Meow", CatBehavior.Mode_nm.MEOW);
-        this.priv_zlr(arraylist, var1, "Zoomies", CatBehavior.Mode_nm.ZOOM);
-        if (!arraylist.isEmpty()) {
-            CatBehavior.Mode_nm catbehavior$mode_nm = (CatBehavior.Mode_nm)arraylist.get(this.random.nextInt(arraylist.size()));
-            this.priv_xlr(catbehavior$mode_nm, this.priv_slr(catbehavior$mode_nm));
+    private void startRandomIdle(AnimatedPet animatedPet, Vec3d entityPos) {
+        ArrayList list = new ArrayList();
+        this.addIfEnabled(list, animatedPet, "Stretch", CatBehavior.Mode_nm.STRETCH);
+        this.addIfEnabled(list, animatedPet, "Sit", CatBehavior.Mode_nm.SIT);
+        this.addIfEnabled(list, animatedPet, "Groom", CatBehavior.Mode_nm.GROOM);
+        this.addIfEnabled(list, animatedPet, "Sleep", CatBehavior.Mode_nm.SLEEP);
+        this.addIfEnabled(list, animatedPet, "Chase tail", CatBehavior.Mode_nm.CHASE_TAIL);
+        this.addIfEnabled(list, animatedPet, "Pounce", CatBehavior.Mode_nm.POUNCE);
+        this.addIfEnabled(list, animatedPet, "Meow", CatBehavior.Mode_nm.MEOW);
+        this.addIfEnabled(list, animatedPet, "Zoomies", CatBehavior.Mode_nm.ZOOM);
+        if (!list.isEmpty()) {
+            CatBehavior.Mode_nm state = (CatBehavior.Mode_nm)list.get(this.random.nextInt(list.size()));
+            this.enterState(state, this.durationOf(state));
         }
     }
 
-    private void priv_dlr(AnimatedPet var1, Vec3d var2, long var3) {
-        this.priv_aalq();
-        this.floatValue9 = 1.0F;
-        if (this.vec3d == null || this.pos.distanceTo(this.vec3d) < 0.8) {
-            this.vec3d = this.openSpotNear(var2, 3.0 + this.random.nextDouble() * 3.0);
+    private void tickZoomies(AnimatedPet animatedPet, Vec3d pos, long now) {
+        this.clearTargets();
+        this.target9 = 1.0F;
+        if (this.pos2 == null || this.pos.distanceTo(this.pos2) < 0.8) {
+            this.pos2 = this.openSpotNear(pos, 3.0 + this.random.nextDouble() * 3.0);
         }
 
-        this.steer(this.heading(this.vec3d, this.moveSpeed(var1, 8.0) * 1.7), 0.22);
+        this.steer(this.heading(this.pos2, this.moveSpeed(animatedPet, 8.0) * 1.7), 0.22);
         this.faceMotion();
-        this.priv_ilr(var3 >= this.longValue2, var3);
+        this.returnToFollowIf(now >= this.longValue2, now);
     }
 
     public boolean isPurring() {
         return this.state == CatBehavior.Mode_nm.PURR || this.state == CatBehavior.Mode_nm.SLEEP;
     }
 
-    private void priv_aalq() {
-        this.floatValue = 0.0F;
-        this.floatValue2 = 0.0F;
-        this.floatValue3 = 0.0F;
-        this.floatValue4 = 0.0F;
-        this.floatValue5 = 0.0F;
-        this.floatValue6 = 0.0F;
-        this.floatValue7 = 0.0F;
-        this.floatValue8 = 0.0F;
-        this.floatValue9 = 0.0F;
-        this.floatValue10 = 0.0F;
+    private void clearTargets() {
+        this.target = 0.0F;
+        this.target2 = 0.0F;
+        this.target3 = 0.0F;
+        this.target4 = 0.0F;
+        this.target5 = 0.0F;
+        this.target6 = 0.0F;
+        this.target7 = 0.0F;
+        this.target8 = 0.0F;
+        this.target9 = 0.0F;
+        this.target10 = 0.0F;
     }
 
-    private void priv_mlq() {
+    private void returnToFollow() {
         this.state = CatBehavior.Mode_nm.FOLLOW;
-        this.vec3d = null;
+        this.pos2 = null;
         this.longValue3 = 0L;
-        this.priv_aalq();
+        this.clearTargets();
     }
 
-    private void priv_xlr(CatBehavior.Mode_nm var1, long var2) {
-        long i = System.currentTimeMillis();
-        this.state = var1;
-        this.longValue = i;
-        this.longValue2 = var2 > 0L ? i + var2 : Long.MAX_VALUE;
-        this.vec3d = null;
+    private void enterState(CatBehavior.Mode_nm state, long var2) {
+        long lastTime = System.currentTimeMillis();
+        this.state = state;
+        this.lastTime = lastTime;
+        this.longValue2 = var2 > 0L ? lastTime + var2 : Long.MAX_VALUE;
+        this.pos2 = null;
         this.longValue3 = 0L;
-        if (var1 == CatBehavior.Mode_nm.CHASE_TAIL) {
+        if (state == CatBehavior.Mode_nm.CHASE_TAIL) {
             this.floatValue11 = this.random.nextBoolean() ? 1.0F : -1.0F;
         }
 
-        if (var1 == CatBehavior.Mode_nm.POUNCE) {
+        if (state == CatBehavior.Mode_nm.POUNCE) {
             float f = this.random.nextFloat() * (float) (Math.PI * 2);
-            this.vec3d2 = new Vec3d(Math.cos((double)f), 0.0, Math.sin((double)f));
+            this.zero = new Vec3d(Math.cos((double)f), 0.0, Math.sin((double)f));
         }
 
-        if (var1 == CatBehavior.Mode_nm.MEOW) {
-            this.longValue4 = i;
+        if (state == CatBehavior.Mode_nm.MEOW) {
+            this.lastTime2 = lastTime;
         }
 
-        if (var1 == CatBehavior.Mode_nm.FOLLOW) {
-            this.priv_aalq();
+        if (state == CatBehavior.Mode_nm.FOLLOW) {
+            this.clearTargets();
         }
     }
 
-    private void priv_ylq(AnimatedPet var1, long var2) {
+    private void tryMeow(AnimatedPet animatedPet, long now) {
         boolean flagx = this.state == CatBehavior.Mode_nm.FOLLOW || this.state == CatBehavior.Mode_nm.SIT;
-        if (flagx && var2 >= this.longValue5 && var1.catBehaviors.getValue("Meow")) {
+        if (flagx && now >= this.longValue5 && animatedPet.catBehaviors.getValue("Meow")) {
             this.angleTracker8.set(1.0F);
             this.flag = true;
-            this.longValue5 = var2 + 15000L + this.random.nextLong(25000L);
+            this.longValue5 = now + 15000L + this.random.nextLong(25000L);
         }
     }
 
     @Override
-    public void behave(AnimatedPet var1, Vec3d var2, long var3) {
-        if (this.updateAttack(var1, var2, var3)) {
-            this.priv_aalq();
-            this.floatValue9 = 1.0F;
-            this.floatValue5 = this.getAttackPhase() == PetBehavior.AttackPhase.CHASE ? 0.35F : 0.0F;
+    public void behave(AnimatedPet animatedPet, Vec3d pos, long now) {
+        if (this.updateAttack(animatedPet, pos, now)) {
+            this.clearTargets();
+            this.target9 = 1.0F;
+            this.target5 = this.getAttackPhase() == PetBehavior.AttackPhase.CHASE ? 0.35F : 0.0F;
             this.angleTracker8.set(Math.max(this.angleTracker8.get(), 0.7F));
         } else {
-            this.priv_ylq(var1, var3);
+            this.tryMeow(animatedPet, now);
             switch (this.state) {
                 case FOLLOW:
-                    this.priv_bblq(var1, var2, var3);
+                    this.tickFollow(animatedPet, pos, now);
                     break;
                 case STRETCH:
-                    this.priv_alr(var3);
+                    this.tickStretch(now);
                     break;
                 case SIT:
-                    this.priv_blr(var2, var3);
+                    this.tickSit(pos, now);
                     break;
                 case GROOM:
-                    this.priv_tlr(var3);
+                    this.tickGroom(now);
                     break;
                 case SLEEP:
-                    this.priv_clr(var3);
+                    this.tickSleep(now);
                     break;
                 case CHASE_TAIL:
-                    this.priv_jlr(var3);
+                    this.tickChaseTail(now);
                     break;
                 case POUNCE:
-                    this.priv_hlr(var3);
+                    this.tickPounce(now);
                     break;
                 case MEOW:
-                    this.priv_klr(var2, var3);
+                    this.tickMeow(pos, now);
                     break;
                 case ZOOM:
-                    this.priv_dlr(var1, var2, var3);
+                    this.tickZoomies(animatedPet, pos, now);
                     break;
                 case PURR:
-                    this.priv_qlr(var2, var3);
+                    this.tickPurr(pos, now);
             }
         }
 
-        this.angleTracker.approach(this.floatValue, 0.12F);
-        this.angleTracker2.approach(this.floatValue2, 0.08F);
-        this.angleTracker3.approach(this.floatValue3, 0.1F);
-        this.angleTracker4.approach(this.floatValue4, 0.14F);
-        this.angleTracker5.approach(this.floatValue5, 0.16F);
-        this.angleTracker6.approach(this.floatValue6, 0.14F);
-        this.angleTracker7.approach(this.floatValue7, 0.14F);
-        this.angleTracker9.approach(this.floatValue8, 0.08F);
-        this.angleTracker10.approach(this.floatValue9, 0.14F);
-        this.angleTracker11.approach(this.floatValue10, 0.2F);
-        this.angleTracker12.approach(this.priv_nlq(var3) ? 1.0F : 0.0F, 0.15F);
+        this.angleTracker.approach(this.target, 0.12F);
+        this.angleTracker2.approach(this.target2, 0.08F);
+        this.angleTracker3.approach(this.target3, 0.1F);
+        this.angleTracker4.approach(this.target4, 0.14F);
+        this.angleTracker5.approach(this.target5, 0.16F);
+        this.angleTracker6.approach(this.target6, 0.14F);
+        this.angleTracker7.approach(this.target7, 0.14F);
+        this.angleTracker9.approach(this.target8, 0.08F);
+        this.angleTracker10.approach(this.target9, 0.14F);
+        this.angleTracker11.approach(this.target10, 0.2F);
+        this.angleTracker12.approach(this.shouldCloseEyes(now) ? 1.0F : 0.0F, 0.15F);
         this.angleTracker8.set(this.angleTracker8.get() * 0.8F);
     }
 
@@ -429,19 +429,19 @@ public class CatBehavior extends PetBehavior {
             && this.state != CatBehavior.Mode_nm.GROOM) {
             return false;
         } else {
-            this.priv_xlr(CatBehavior.Mode_nm.PURR, 5000L);
+            this.enterState(CatBehavior.Mode_nm.PURR, 5000L);
             return true;
         }
     }
 
     @Override
     public void onTeleport() {
-        this.priv_mlq();
+        this.returnToFollow();
     }
 
     @Override
     public void onEngage() {
-        this.priv_mlq();
+        this.returnToFollow();
     }
 
     @Override
@@ -449,8 +449,8 @@ public class CatBehavior extends PetBehavior {
         return LATCH_SHAPE;
     }
 
-    public float getSit(float var1) {
-        return this.angleTracker.get(var1);
+    public float getSit(float tickDelta) {
+        return this.angleTracker.get(tickDelta);
     }
 
     @Environment(EnvType.CLIENT)

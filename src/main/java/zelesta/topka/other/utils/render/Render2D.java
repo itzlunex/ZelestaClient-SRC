@@ -49,7 +49,7 @@ public class Render2D {
         SceneSnapshot.close();
     }
 
-    private void priv_xsi() {
+    private void ensureFontsLoaded() {
         if (!this.flag) {
             this.flag = true;
             this.fontRenderer.loadAllFonts(FontRegistry.getRegistry());
@@ -69,46 +69,46 @@ public class Render2D {
         MirageGlassPipeline.flush();
     }
 
-    public static void glass(DrawContext var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9) {
-        glass(var1, var2, var3, var4, var5, var6, var7, var8, 0.0F, 0.0F, 0.0F, var9);
+    public static void glass(DrawContext context, float lastX, float var2, float var3, float var4, float var5, float var6, float alpha, float var8, float tintAlpha) {
+        glass(lastX, var2, var3, var4, var5, var6, alpha, var8, 0.0F, 0.0F, 0.0F, tintAlpha);
     }
 
-    public static void glass(float var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        glass(var0, var1, var2, var3, var4, var5, var6, var7, 0.0F, 0.0F, 0.0F, var8);
+    public static void glass(float lastX, float var1, float var2, float var3, float var4, float var5, float alpha, float var7, float tintAlpha) {
+        glass(lastX, var1, var2, var3, var4, var5, alpha, var7, 0.0F, 0.0F, 0.0F, tintAlpha);
     }
 
     public static void glass(
-        float var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, float var10, float var11
+        float x, float var1, float var2, float var3, float halfWidth, float var5, float alpha, float var7, float red, float green, float blue, float tintAlpha
     ) {
-        if (!(var6 <= 0.001F) && !(var2 <= 0.0F) && !(var3 <= 0.0F)) {
+        if (!(alpha <= 0.001F) && !(var2 <= 0.0F) && !(var3 <= 0.0F)) {
             float f = UiScale.get();
-            int i = Math.round(var0 * f);
-            int j = Math.round(var1 * f);
-            int k = Math.max(1, Math.round(var2 * f));
-            int l = Math.max(1, Math.round(var3 * f));
-            float f1 = Math.min(var4 * f, (float)Math.min(k, l) / 2.0F);
+            int x2 = Math.round(x * f);
+            int y = Math.round(var1 * f);
+            int width = Math.max(1, Math.round(var2 * f));
+            int height = Math.max(1, Math.round(var3 * f));
+            float radius = Math.min(halfWidth * f, (float)Math.min(width, height) / 2.0F);
             GlassBlurRenderer.requestOverlayGlass(
-                (float)i, (float)j, (float)k, (float)l, f1, (var5 > 0.0F ? var5 : 40.0F) * f, var6, var7 * f, var8, var9, var10, var11
+                (float)x2, (float)y, (float)width, (float)height, radius, (var5 > 0.0F ? var5 : 40.0F) * f, alpha, var7 * f, red, green, blue, tintAlpha
             );
         }
     }
 
     public static void glass(
-        DrawContext var0,
-        float var1,
+        DrawContext context,
+        float lastX,
         float var2,
         float var3,
         float var4,
         float var5,
         float var6,
-        float var7,
+        float alpha,
         float var8,
-        float var9,
-        float var10,
-        float var11,
-        float var12
+        float red,
+        float green,
+        float blue,
+        float tintAlpha
     ) {
-        glass(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12);
+        glass(lastX, var2, var3, var4, var5, var6, alpha, var8, red, green, blue, tintAlpha);
     }
 
     public static void endOverlay() {
@@ -118,11 +118,11 @@ public class Render2D {
         inOverlayMode = false;
     }
 
-    public static void drawSprite(Sprite var0, float var1, float var2, float var3, float var4, int var5, boolean var6) {
-        if (var0 != null && var3 != 0.0F && var4 != 0.0F) {
-            float f = var6 ? 1.0F : 0.0F;
+    public static void drawSprite(Sprite spriteForStack, float x, float y, float width, float width2, int color, boolean var6) {
+        if (spriteForStack != null && width != 0.0F && width2 != 0.0F) {
+            float alpha = var6 ? 1.0F : 0.0F;
             Unnamed_Ddm.Inner_et.texture(
-                var0.getAtlasId(), var1, var2, var3, var4, var0.getMinU(), var0.getMinV(), var0.getMaxU(), var0.getMaxV(), var5, f, 0.0F
+                spriteForStack.getAtlasId(), x, y, width, width2, spriteForStack.getMinU(), spriteForStack.getMinV(), spriteForStack.getMaxU(), spriteForStack.getMaxV(), color, alpha, 0.0F
             );
         }
     }
@@ -160,7 +160,7 @@ public class Render2D {
     }
 
     public FontRenderer getFontRenderer() {
-        this.priv_xsi();
+        this.ensureFontsLoaded();
         return this.fontRenderer;
     }
 

@@ -20,11 +20,11 @@ public abstract class WorldBorderMixin {
         at = {@At("HEAD")},
         cancellable = true
     )
-    private void zelesta$noBorderPush(Entity var1, Box var2, CallbackInfoReturnable<Boolean> var3) {
-        if (var1 == MinecraftClient.getInstance().player) {
-            NoPush nopush = NoPush.get();
-            if (nopush != null && nopush.isEnabled() && nopush.worldBorder.getValue()) {
-                var3.setReturnValue(false);
+    private void zelesta$noBorderPush(Entity entity, Box box, CallbackInfoReturnable<Boolean> cir) {
+        if (entity == MinecraftClient.getInstance().player) {
+            NoPush noPush = NoPush.get();
+            if (noPush != null && noPush.isEnabled() && noPush.worldBorder.getValue()) {
+                cir.setReturnValue(false);
             }
         }
     }

@@ -23,8 +23,8 @@ public class SectionRenderStateMixin {
         at = {@At("HEAD")},
         require = 0
     )
-    private void zelesta$windFrame(BlockRenderLayerGroup var1, GpuSampler var2, CallbackInfo var3) {
-        if (var1 == BlockRenderLayerGroup.OPAQUE) {
+    private void zelesta$windFrame(BlockRenderLayerGroup blockRenderLayerGroup, GpuSampler gpuSampler, CallbackInfo ci) {
+        if (blockRenderLayerGroup == BlockRenderLayerGroup.OPAQUE) {
             WindParamsBinder.beginFrame();
         }
     }
@@ -37,11 +37,11 @@ public class SectionRenderStateMixin {
         )},
         require = 0
     )
-    private void zelesta$windPipeline(RenderPass var1, RenderPipeline var2, Operation<Void> var3) {
-        RenderPipeline renderpipeline = WindParamsBinder.substitute(var2);
-        var3.call(new Object[]{var1, renderpipeline});
-        if (renderpipeline != var2) {
-            WindParamsBinder.bind(var1);
+    private void zelesta$windPipeline(RenderPass renderPass, RenderPipeline renderPipeline, Operation<Void> operation) {
+        RenderPipeline renderPipeline2 = WindParamsBinder.substitute(renderPipeline);
+        operation.call(new Object[]{renderPass, renderPipeline2});
+        if (renderPipeline2 != renderPipeline) {
+            WindParamsBinder.bind(renderPass);
         }
     }
 }

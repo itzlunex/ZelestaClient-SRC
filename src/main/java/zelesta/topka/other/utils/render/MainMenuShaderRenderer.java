@@ -115,97 +115,97 @@ public class MainMenuShaderRenderer {
     private final float[] floatValues = new float[INT_VALUE_3 * 4];
     private final Identifier[] identifiers = new Identifier[TEXTS.length];
     private ByteBuffer byteBuffer;
-    private GpuBuffer gpuBuffer;
-    private GpuBuffer gpuBuffer2;
-    private GpuBuffer gpuBuffer3;
+    private GpuBuffer uniformBuffer;
+    private GpuBuffer uniformBuffer2;
+    private GpuBuffer buffer;
     private SimpleFramebuffer simpleFramebuffer;
-    private GpuTextureView gpuTextureView;
+    private GpuTextureView glTextureView;
 
-    private static float priv_qse(float var0) {
-        float f = Math.clamp(var0, 0.0F, 1.0F);
-        return f * f * (3.0F - 2.0F * f);
+    private static float smoothStep(float var0) {
+        float clamped = Math.clamp(var0, 0.0F, 1.0F);
+        return clamped * clamped * (3.0F - 2.0F * clamped);
     }
 
-    private GpuBuffer priv_sse(String var1) {
-        return RenderSystem.getDevice().createBuffer(() -> var1, 136, (long)(this.floatValues.length * 4));
+    private GpuBuffer createUniformBuffer(String text) {
+        return RenderSystem.getDevice().createBuffer(() -> text, 136, (long)(this.floatValues.length * 4));
     }
 
-    private static float priv_ese(float var0, float var1) {
-        float f = priv_xse(var0 * 0.1031F);
-        float f1 = priv_xse(var1 * 0.1031F);
+    private static float hash(float var0, float var1) {
+        float f = fract(var0 * 0.1031F);
+        float f1 = fract(var1 * 0.1031F);
         float f2 = f * (f1 + 33.33F) + f1 * (f + 33.33F) + f * (f + 33.33F);
-        return priv_xse((f + f2 + f1 + f2) * (f + f2));
+        return fract((f + f2 + f1 + f2) * (f + f2));
     }
 
-    private static float priv_xse(float var0) {
+    private static float fract(float var0) {
         return var0 - (float)Math.floor((double)var0);
     }
 
-    private void priv_zse() {
+    private void ensureBuffers() {
         if (this.byteBuffer == null) {
             this.byteBuffer = MemoryUtil.memAlloc(this.floatValues.length * 4);
-            this.gpuBuffer = this.priv_sse("client:main_menu_world_terrain");
-            this.gpuBuffer2 = this.priv_sse("client:main_menu_world_composite");
-            ByteBuffer bytebuffer = MemoryUtil.memAlloc(4);
-            bytebuffer.putInt(0).flip();
-            this.gpuBuffer3 = RenderSystem.getDevice().createBuffer(() -> "client:main_menu_world_vertex", 32, bytebuffer);
-            MemoryUtil.memFree(bytebuffer);
+            this.uniformBuffer = this.createUniformBuffer("client:main_menu_world_terrain");
+            this.uniformBuffer2 = this.createUniformBuffer("client:main_menu_world_composite");
+            ByteBuffer buffer = MemoryUtil.memAlloc(4);
+            buffer.putInt(0).flip();
+            this.buffer = RenderSystem.getDevice().createBuffer(() -> "client:main_menu_world_vertex", 32, buffer);
+            MemoryUtil.memFree(buffer);
         }
     }
 
-    private void priv_rse(
-        GpuBuffer var1,
-        GpuTextureView var2,
-        GpuTextureView var3,
-        GpuSampler var4,
-        GpuTextureView var5,
-        GpuSampler var6,
-        GpuTextureView var7,
-        GpuSampler var8
+    private void drawPass(
+        GpuBuffer uniformBuffer,
+        GpuTextureView colorAttachmentView,
+        GpuTextureView glTextureView,
+        GpuSampler gpuSampler,
+        GpuTextureView glTextureView2,
+        GpuSampler gpuSampler2,
+        GpuTextureView glTextureView3,
+        GpuSampler gpuSampler3
     ) {
         this.byteBuffer.clear();
         this.byteBuffer.asFloatBuffer().put(this.floatValues);
-        CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-        commandencoder.writeToBuffer(var1.slice(), this.byteBuffer);
-        GpuBufferSlice gpubufferslice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
-        RenderPass renderpass = commandencoder.createRenderPass(() -> "client:main_menu_world", var2, OptionalInt.empty());
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        commandEncoder.writeToBuffer(uniformBuffer.slice(), this.byteBuffer);
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), VECTOR4F, VECTOR3F, MATRIX4F);
+        RenderPass renderPass = commandEncoder.createRenderPass(() -> "client:main_menu_world", colorAttachmentView, OptionalInt.empty());
 
         try {
-            renderpass.setPipeline(RENDER_PIPELINE);
-            renderpass.setVertexBuffer(0, this.gpuBuffer3);
-            renderpass.bindTexture("Sampler0", var3, var4);
-            renderpass.bindTexture("Sampler1", var5, var6);
-            renderpass.bindTexture("Sampler2", var7, var8);
-            RenderSystem.bindDefaultUniforms(renderpass);
-            renderpass.setUniform("DynamicTransforms", gpubufferslice);
-            renderpass.setUniform("MainMenuWorldData", var1);
-            renderpass.draw(0, 6);
-        } catch (Throwable var15) {
-            if (renderpass != null) {
+            renderPass.setPipeline(RENDER_PIPELINE);
+            renderPass.setVertexBuffer(0, this.buffer);
+            renderPass.bindTexture("Sampler0", glTextureView, gpuSampler);
+            renderPass.bindTexture("Sampler1", glTextureView2, gpuSampler2);
+            renderPass.bindTexture("Sampler2", glTextureView3, gpuSampler3);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.setUniform("MainMenuWorldData", uniformBuffer);
+            renderPass.draw(0, 6);
+        } catch (Throwable throwable) {
+            if (renderPass != null) {
                 try {
-                    renderpass.close();
-                } catch (Throwable var14) {
-                    var15.addSuppressed(var14);
+                    renderPass.close();
+                } catch (Throwable throwable2) {
+                    throwable.addSuppressed(throwable2);
                 }
             }
 
-            throw var15;
+            throw throwable;
         }
 
-        if (renderpass != null) {
-            renderpass.close();
+        if (renderPass != null) {
+            renderPass.close();
         }
     }
 
-    private static float priv_ise(float var0, float var1) {
+    private static float noise(float var0, float var1) {
         float f = (float)Math.floor((double)var0);
         float f1 = (float)Math.floor((double)var1);
         float f2 = var0 - f;
         float f3 = var1 - f1;
         float f4 = f2 * f2 * (3.0F - 2.0F * f2);
         float f5 = f3 * f3 * (3.0F - 2.0F * f3);
-        float f6 = priv_ese(f, f1) + (priv_ese(f + 1.0F, f1) - priv_ese(f, f1)) * f4;
-        float f7 = priv_ese(f, f1 + 1.0F) + (priv_ese(f + 1.0F, f1 + 1.0F) - priv_ese(f, f1 + 1.0F)) * f4;
+        float f6 = hash(f, f1) + (hash(f + 1.0F, f1) - hash(f, f1)) * f4;
+        float f7 = hash(f, f1 + 1.0F) + (hash(f + 1.0F, f1 + 1.0F) - hash(f, f1 + 1.0F)) * f4;
         return f6 + (f7 - f6) * f5;
     }
 
@@ -215,19 +215,19 @@ public class MainMenuShaderRenderer {
         }
     }
 
-    public void set(int var1, float var2, float var3, float var4, float var5) {
+    public void set(int var1, float x, float y, float z, float var5) {
         int i = var1 * 4;
-        this.floatValues[i] = var2;
-        this.floatValues[i + 1] = var3;
-        this.floatValues[i + 2] = var4;
+        this.floatValues[i] = x;
+        this.floatValues[i + 1] = y;
+        this.floatValues[i + 2] = z;
         this.floatValues[i + 3] = var5;
     }
 
     public void close() {
         if (this.byteBuffer != null) {
-            this.gpuBuffer.close();
-            this.gpuBuffer2.close();
-            this.gpuBuffer3.close();
+            this.uniformBuffer.close();
+            this.uniformBuffer2.close();
+            this.buffer.close();
             MemoryUtil.memFree(this.byteBuffer);
             this.byteBuffer = null;
             if (this.simpleFramebuffer != null) {
@@ -237,52 +237,52 @@ public class MainMenuShaderRenderer {
         }
     }
 
-    public void render(float var1, boolean var2, float var3, GpuTextureView var4) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        Framebuffer framebuffer = minecraftclient.getFramebuffer();
-        SpriteAtlasTexture spriteatlastexture = minecraftclient.getAtlasManager().getAtlasTexture(Atlases.BLOCKS);
-        if (framebuffer != null && spriteatlastexture != null) {
+    public void render(float var1, boolean var2, float var3, GpuTextureView gpuTextureView) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        Framebuffer framebuffer = client.getFramebuffer();
+        SpriteAtlasTexture atlasTexture = client.getAtlasManager().getAtlasTexture(Atlases.BLOCKS);
+        if (framebuffer != null && atlasTexture != null) {
             Batch2D.flushPending();
-            this.priv_zse();
-            int i = framebuffer.textureWidth;
-            int j = framebuffer.textureHeight;
-            int k = Math.max(1, Math.round((float)i * var1));
-            int l = Math.max(1, Math.round((float)j * var1));
-            GpuTextureView gputextureview = spriteatlastexture.getGlTextureView();
-            boolean flag = var2 || gputextureview != this.gpuTextureView;
+            this.ensureBuffers();
+            int textureWidth = framebuffer.textureWidth;
+            int textureHeight = framebuffer.textureHeight;
+            int x = Math.max(1, Math.round((float)textureWidth * var1));
+            int y = Math.max(1, Math.round((float)textureHeight * var1));
+            GpuTextureView glTextureView = atlasTexture.getGlTextureView();
+            boolean flag = var2 || glTextureView != this.glTextureView;
             if (this.simpleFramebuffer == null) {
-                this.simpleFramebuffer = new SimpleFramebuffer("client_main_menu_world", k, l, false);
+                this.simpleFramebuffer = new SimpleFramebuffer("client_main_menu_world", x, y, false);
                 flag = true;
-            } else if (this.simpleFramebuffer.textureWidth != k || this.simpleFramebuffer.textureHeight != l) {
-                this.simpleFramebuffer.resize(k, l);
+            } else if (this.simpleFramebuffer.textureWidth != x || this.simpleFramebuffer.textureHeight != y) {
+                this.simpleFramebuffer.resize(x, y);
                 flag = true;
             }
 
-            GpuSampler gpusampler = RenderSystem.getSamplerCache().get(FilterMode.NEAREST, true);
+            GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.NEAREST, true);
             if (flag) {
                 for (int i1 = 0; i1 < this.identifiers.length; i1++) {
-                    Sprite sprite = spriteatlastexture.getSprite(this.identifiers[i1]);
+                    Sprite sprite = atlasTexture.getSprite(this.identifiers[i1]);
                     this.set(39 + i1, sprite.getMinU(), sprite.getMinV(), sprite.getMaxU(), sprite.getMaxV());
                 }
 
-                this.gpuTextureView = gputextureview;
-                this.set(0, (float)k, (float)l, 0.0F, var3);
+                this.glTextureView = glTextureView;
+                this.set(0, (float)x, (float)y, 0.0F, var3);
                 this.set(88, 0.0F, 0.0F, 0.0F, 0.0F);
-                this.priv_rse(
-                    this.gpuBuffer, this.simpleFramebuffer.getColorAttachmentView(), gputextureview, gpusampler, gputextureview, gpusampler, gputextureview, gpusampler
+                this.drawPass(
+                    this.uniformBuffer, this.simpleFramebuffer.getColorAttachmentView(), glTextureView, gpuSampler, glTextureView, gpuSampler, glTextureView, gpuSampler
                 );
             }
 
-            this.set(0, (float)i, (float)j, (float)(Util.getMeasuringTimeMs() % 3600000L) / 1000.0F, var3);
+            this.set(0, (float)textureWidth, (float)textureHeight, (float)(Util.getMeasuringTimeMs() % 3600000L) / 1000.0F, var3);
             this.set(88, 1.0F, 0.0F, 0.0F, 0.0F);
-            this.priv_rse(
-                this.gpuBuffer2,
+            this.drawPass(
+                this.uniformBuffer2,
                 framebuffer.getColorAttachmentView(),
-                gputextureview,
-                gpusampler,
+                glTextureView,
+                gpuSampler,
                 this.simpleFramebuffer.getColorAttachmentView(),
                 RenderSystem.getSamplerCache().get(FilterMode.LINEAR),
-                var4 != null && !var4.isClosed() ? var4 : gputextureview,
+                gpuTextureView != null && !gpuTextureView.isClosed() ? gpuTextureView : glTextureView,
                 RenderSystem.getSamplerCache().get(FilterMode.NEAREST)
             );
         }
@@ -307,32 +307,32 @@ public class MainMenuShaderRenderer {
         public final float water;
         public final boolean mesa;
 
-        public float ground(float var1, float var2, MainMenuShaderRenderer.Stage var3) {
-            float f = (float)Math.floor((double)var1) + 0.5F;
-            float f1 = (float)Math.floor((double)var2) + 0.5F;
-            float f2 = Math.max(Math.abs(f - var3.x()) - var3.halfSpan() - 1.0F, 0.0F);
-            float f3 = Math.max(Math.abs(f1 - var3.z()) - 3.0F, 0.0F);
-            float f4 = 1.0F - MainMenuShaderRenderer.priv_qse((float)Math.sqrt((double)(f2 * f2 + f3 * f3)) / 10.0F);
-            float f5 = this.blockHeight(var1, var2);
-            return (float)Math.floor((double)(f5 + (var3.height() - f5) * f4 + 0.5F)) + 1.0F;
+        public float ground(float x, float z, MainMenuShaderRenderer.Stage stage) {
+            float f = (float)Math.floor((double)x) + 0.5F;
+            float f1 = (float)Math.floor((double)z) + 0.5F;
+            float f2 = Math.max(Math.abs(f - stage.x()) - stage.halfSpan() - 1.0F, 0.0F);
+            float f3 = Math.max(Math.abs(f1 - stage.z()) - 3.0F, 0.0F);
+            float f4 = 1.0F - MainMenuShaderRenderer.smoothStep((float)Math.sqrt((double)(f2 * f2 + f3 * f3)) / 10.0F);
+            float f5 = this.blockHeight(x, z);
+            return (float)Math.floor((double)(f5 + (stage.height() - f5) * f4 + 0.5F)) + 1.0F;
         }
 
-        private Biome(String var3, float var4, float var5, float var6, boolean var7) {
-            this.label = var3;
-            this.base = var4;
-            this.amp = var5;
-            this.water = var6;
-            this.mesa = var7;
+        private Biome(String label, float base, float amp, float water, boolean mesa) {
+            this.label = label;
+            this.base = base;
+            this.amp = amp;
+            this.water = water;
+            this.mesa = mesa;
         }
 
-        public float blockHeight(float var1, float var2) {
-            float f = (float)Math.floor((double)var1);
-            float f1 = (float)Math.floor((double)var2);
-            float f2 = MainMenuShaderRenderer.priv_qse((-f1 - 18.0F) / 16.0F);
-            float f3 = MainMenuShaderRenderer.priv_ise(f * 0.035F, f1 * 0.035F) * 0.7F
-                + MainMenuShaderRenderer.priv_ise(f * 0.09F + 17.0F, f1 * 0.09F + 17.0F) * 0.3F;
+        public float blockHeight(float x, float z) {
+            float x2 = (float)Math.floor((double)x);
+            float z2 = (float)Math.floor((double)z);
+            float f2 = MainMenuShaderRenderer.smoothStep((-z2 - 18.0F) / 16.0F);
+            float f3 = MainMenuShaderRenderer.noise(x2 * 0.035F, z2 * 0.035F) * 0.7F
+                + MainMenuShaderRenderer.noise(x2 * 0.09F + 17.0F, z2 * 0.09F + 17.0F) * 0.3F;
             return this.mesa
-                ? (float)Math.floor((double)(this.base + (MainMenuShaderRenderer.priv_qse((f3 - 0.42F) / 0.08F) * this.amp + (f3 - 0.5F) * 4.0F) * 0.55F * f2))
+                ? (float)Math.floor((double)(this.base + (MainMenuShaderRenderer.smoothStep((f3 - 0.42F) / 0.08F) * this.amp + (f3 - 0.5F) * 4.0F) * 0.55F * f2))
                 : (float)Math.floor((double)(this.base + (f3 - 0.5F) * 2.0F * this.amp * 0.55F * f2));
         }
 
@@ -340,12 +340,12 @@ public class MainMenuShaderRenderer {
             return this.water + 1.0F;
         }
 
-        public float stageHeight(float var1, float var2) {
-            return Math.max(this.blockHeight(var1, var2), this.water + 1.0F);
+        public float stageHeight(float x, float z) {
+            return Math.max(this.blockHeight(x, z), this.water + 1.0F);
         }
 
-        public float surface(float var1, float var2, MainMenuShaderRenderer.Stage var3) {
-            return Math.max(this.ground(var1, var2, var3), this.waterTop());
+        public float surface(float x, float z, MainMenuShaderRenderer.Stage stage) {
+            return Math.max(this.ground(x, z, stage), this.waterTop());
         }
     }
 

@@ -108,10 +108,10 @@ public final class OmnitrixRenderer {
     private OmnitrixRenderer() {
     }
 
-    private static void priv_wce(
-        Entry var0,
-        VertexConsumer var1,
-        OmnitrixRenderer.Inner_nt var2,
+    private static void putDoubleSidedQuad(
+        Entry entry,
+        VertexConsumer consumer,
+        OmnitrixRenderer.Inner_nt inner,
         float var3,
         float var4,
         float var5,
@@ -128,13 +128,13 @@ public final class OmnitrixRenderer {
         float var16,
         float var17
     ) {
-        priv_mce(var0, var1, var2, var3, var4, var5, 0.5F, 0.5F, var15, var16, var17);
-        priv_mce(var0, var1, var2, var6, var7, var8, 0.5F, 0.5F, var15, var16, var17);
-        priv_mce(var0, var1, var2, var9, var10, var11, 0.5F, 0.5F, var15, var16, var17);
-        priv_mce(var0, var1, var2, var12, var13, var14, 0.5F, 0.5F, var15, var16, var17);
+        putVertex(entry, consumer, inner, var3, var4, var5, 0.5F, 0.5F, var15, var16, var17);
+        putVertex(entry, consumer, inner, var6, var7, var8, 0.5F, 0.5F, var15, var16, var17);
+        putVertex(entry, consumer, inner, var9, var10, var11, 0.5F, 0.5F, var15, var16, var17);
+        putVertex(entry, consumer, inner, var12, var13, var14, 0.5F, 0.5F, var15, var16, var17);
     }
 
-    private void priv_sce() {
+    private void updateBeamOrigin() {
         this.vector3f4.set(0.0F, 0.15F, 0.40625F);
         this.matrix4f.transformPosition(this.vector3f4);
         this.vector3f4.y += 0.17F;
@@ -144,26 +144,26 @@ public final class OmnitrixRenderer {
         this.vector3f6.add(this.vector3f5);
     }
 
-    private void priv_rce(float var1, float var2) {
+    private void applyDial(float dialAngle, float pressProgress) {
         if (this.geoBone != null) {
-            this.geoBone.rotX = -var1 * (float) (Math.PI / 180.0);
-            this.geoBone.offsetX = var2 * -0.45F;
+            this.geoBone.rotX = -dialAngle * (float) (Math.PI / 180.0);
+            this.geoBone.offsetX = pressProgress * -0.45F;
         }
     }
 
-    private void priv_hce(float var1) {
+    private void updateBeamDirection(float openAmount) {
         this.vector3f
             .set(
-                priv_bbce(FLOAT_VALUES_3[0], FLOAT_VALUES_4[0], var1),
-                priv_bbce(FLOAT_VALUES_3[1], FLOAT_VALUES_4[1], var1),
-                priv_bbce(FLOAT_VALUES_3[2], FLOAT_VALUES_4[2], var1)
+                lerp(FLOAT_VALUES_3[0], FLOAT_VALUES_4[0], openAmount),
+                lerp(FLOAT_VALUES_3[1], FLOAT_VALUES_4[1], openAmount),
+                lerp(FLOAT_VALUES_3[2], FLOAT_VALUES_4[2], openAmount)
             )
             .normalize();
         this.vector3f2
             .set(
-                priv_bbce(FLOAT_VALUES_5[0], FLOAT_VALUES_6[0], var1),
-                priv_bbce(FLOAT_VALUES_5[1], FLOAT_VALUES_6[1], var1),
-                priv_bbce(FLOAT_VALUES_5[2], FLOAT_VALUES_6[2], var1)
+                lerp(FLOAT_VALUES_5[0], FLOAT_VALUES_6[0], openAmount),
+                lerp(FLOAT_VALUES_5[1], FLOAT_VALUES_6[1], openAmount),
+                lerp(FLOAT_VALUES_5[2], FLOAT_VALUES_6[2], openAmount)
             );
         float f = this.vector3f.dot(this.vector3f2);
         this.vector3f2.sub(this.vector3f.x * f, this.vector3f.y * f, this.vector3f.z * f).normalize();
@@ -189,40 +189,40 @@ public final class OmnitrixRenderer {
             );
     }
 
-    private void priv_dce(OmnitrixState var1, MatrixStack var2, OrderedRenderCommandQueue var3, int var4, int var5) {
-        GeoModel geomodel = this.priv_qce();
-        if (geomodel != null) {
-            priv_zce(this.floatValues3, var4, 0.5F, 0.5F);
-            priv_zce(this.floatValues4, var4, 0.0F, 1.25F);
-            float f = var1.dialAngle();
-            float f1 = var1.pressProgress();
+    private void renderWatch(OmnitrixState omnitrixState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int visualColor, int var5) {
+        GeoModel model = this.loadModel();
+        if (model != null) {
+            brighten(this.floatValues3, visualColor, 0.5F, 0.5F);
+            brighten(this.floatValues4, visualColor, 0.0F, 1.25F);
+            float dialAngle = omnitrixState.dialAngle();
+            float pressProgress = omnitrixState.pressProgress();
             float[] afloat = (float[])this.floatValues3.clone();
             float[] afloat1 = (float[])this.floatValues4.clone();
-            var2.push();
-            var2.translate(0.0F, 0.15F, 0.0F);
-            var2.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
-            var2.translate(0.375F, -0.953125F, 0.0F);
-            var3.submitCustom(var2, RenderLayers.entityTranslucent(IDENTIFIER), (var6x, var7x) -> {
-                this.priv_rce(f, f1);
-                this.geoRenderer.render(geomodel, var6x, var7x, var5, afloat[0], afloat[1], afloat[2], afloat[3]);
+            matrices.push();
+            matrices.translate(0.0F, 0.15F, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
+            matrices.translate(0.375F, -0.953125F, 0.0F);
+            orderedRenderCommandQueue.submitCustom(matrices, RenderLayers.entityTranslucent(IDENTIFIER), (entry, consumer) -> {
+                this.applyDial(dialAngle, pressProgress);
+                this.geoRenderer.render(model, entry, consumer, var5, afloat[0], afloat[1], afloat[2], afloat[3]);
             });
-            var2.push();
-            var2.translate(-0.0625F, 0.0F, 0.0F);
-            var3.submitCustom(var2, RenderLayers.entityTranslucentEmissive(IDENTIFIER_2), (var5x, var6x) -> {
-                this.priv_rce(f, f1);
-                this.geoRenderer.render(geomodel, var5x, var6x, 15728880, afloat1[0], afloat1[1], afloat1[2], afloat1[3]);
+            matrices.push();
+            matrices.translate(-0.0625F, 0.0F, 0.0F);
+            orderedRenderCommandQueue.submitCustom(matrices, RenderLayers.entityTranslucentEmissive(IDENTIFIER_2), (entry, consumer) -> {
+                this.applyDial(dialAngle, pressProgress);
+                this.geoRenderer.render(model, entry, consumer, 15728880, afloat1[0], afloat1[1], afloat1[2], afloat1[3]);
             });
-            var2.pop();
-            var2.pop();
+            matrices.pop();
+            matrices.pop();
         }
     }
 
-    private static float priv_nce(int var0) {
-        return (float)(var0 >> 16 & 0xFF) / 255.0F;
+    private static float red(int visualColor) {
+        return (float)(visualColor >> 16 & 0xFF) / 255.0F;
     }
 
-    private static void priv_fce(
-        Entry var0, VertexConsumer var1, OmnitrixRenderer.Inner_nt var2, float var3, float var4, float var5, float var6, float var7, float var8
+    private static void putBox(
+        Entry entry, VertexConsumer consumer, OmnitrixRenderer.Inner_nt inner, float var3, float var4, float var5, float var6, float var7, float var8
     ) {
         float f = var3 - var6;
         float f1 = var3 + var6;
@@ -230,147 +230,147 @@ public final class OmnitrixRenderer {
         float f3 = var4 + var7;
         float f4 = var5 - var8;
         float f5 = var5 + var8;
-        priv_wce(var0, var1, var2, f, f2, f5, f1, f2, f5, f1, f3, f5, f, f3, f5, 0.0F, 0.0F, 1.0F);
-        priv_wce(var0, var1, var2, f1, f2, f4, f, f2, f4, f, f3, f4, f1, f3, f4, 0.0F, 0.0F, -1.0F);
-        priv_wce(var0, var1, var2, f1, f2, f5, f1, f2, f4, f1, f3, f4, f1, f3, f5, 1.0F, 0.0F, 0.0F);
-        priv_wce(var0, var1, var2, f, f2, f4, f, f2, f5, f, f3, f5, f, f3, f4, -1.0F, 0.0F, 0.0F);
-        priv_wce(var0, var1, var2, f, f3, f5, f1, f3, f5, f1, f3, f4, f, f3, f4, 0.0F, 1.0F, 0.0F);
-        priv_wce(var0, var1, var2, f, f2, f4, f1, f2, f4, f1, f2, f5, f, f2, f5, 0.0F, -1.0F, 0.0F);
+        putDoubleSidedQuad(entry, consumer, inner, f, f2, f5, f1, f2, f5, f1, f3, f5, f, f3, f5, 0.0F, 0.0F, 1.0F);
+        putDoubleSidedQuad(entry, consumer, inner, f1, f2, f4, f, f2, f4, f, f3, f4, f1, f3, f4, 0.0F, 0.0F, -1.0F);
+        putDoubleSidedQuad(entry, consumer, inner, f1, f2, f5, f1, f2, f4, f1, f3, f4, f1, f3, f5, 1.0F, 0.0F, 0.0F);
+        putDoubleSidedQuad(entry, consumer, inner, f, f2, f4, f, f2, f5, f, f3, f5, f, f3, f4, -1.0F, 0.0F, 0.0F);
+        putDoubleSidedQuad(entry, consumer, inner, f, f3, f5, f1, f3, f5, f1, f3, f4, f, f3, f4, 0.0F, 1.0F, 0.0F);
+        putDoubleSidedQuad(entry, consumer, inner, f, f2, f4, f1, f2, f4, f1, f2, f5, f, f2, f5, 0.0F, -1.0F, 0.0F);
     }
 
-    private static void priv_kce(AbstractClientPlayerEntity var0, MatrixStack var1, OrderedRenderCommandQueue var2, int var3) {
-        PlayerEntityRenderer playerentityrenderer = MinecraftClient.getInstance().getEntityRenderDispatcher().getPlayerRenderer(var0);
-        if (playerentityrenderer != null) {
-            var1.push();
-            var1.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
-            var1.translate(-0.375F, -0.625F, 0.0F);
-            playerentityrenderer.renderLeftArm(var1, var2, var3, var0.getSkin().body().texturePath(), var0.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE));
-            var1.pop();
+    private static void submitOnArm(AbstractClientPlayerEntity player, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var3) {
+        PlayerEntityRenderer playerRenderer = MinecraftClient.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
+        if (playerRenderer != null) {
+            matrices.push();
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
+            matrices.translate(-0.375F, -0.625F, 0.0F);
+            playerRenderer.renderLeftArm(matrices, orderedRenderCommandQueue, var3, player.getSkin().body().texturePath(), player.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE));
+            matrices.pop();
         }
     }
 
-    private void priv_uce(OmnitrixState var1, MatrixStack var2, OrderedRenderCommandQueue var3, int var4, float var5, float var6) {
-        float f = var1.swapProgress();
-        float f1 = Math.min(0.78F * var5 * f * f * (1.0F - var6), 1.0F);
-        if (!(f1 <= 0.0F)) {
-            float f2 = (float)(Util.getMeasuringTimeMs() % 7999L) * 0.045F + (1.0F - f) * 150.0F * (float)var1.spinDirection();
-            var2.push();
-            var2.translate(this.vector3f4.x, this.vector3f4.y, this.vector3f4.z);
-            var2.translate(0.0F, (1.0F - f) * 0.1F, var6 * 0.55F);
-            var2.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f2));
-            SkinCosmetic skincosmetic = var1.selectedSkin();
-            if (skincosmetic == null) {
-                this.priv_vce(var2, var3, var4, f1);
+    private void submitHologram(OmnitrixState omnitrixState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int visualColor, float openAmount, float chargeProgress) {
+        float swapProgress = omnitrixState.swapProgress();
+        float flashAmount = Math.min(0.78F * openAmount * swapProgress * swapProgress * (1.0F - chargeProgress), 1.0F);
+        if (!(flashAmount <= 0.0F)) {
+            float f2 = (float)(Util.getMeasuringTimeMs() % 7999L) * 0.045F + (1.0F - swapProgress) * 150.0F * (float)omnitrixState.spinDirection();
+            matrices.push();
+            matrices.translate(this.vector3f4.x, this.vector3f4.y, this.vector3f4.z);
+            matrices.translate(0.0F, (1.0F - swapProgress) * 0.1F, chargeProgress * 0.55F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f2));
+            SkinCosmetic selectedSkin = omnitrixState.selectedSkin();
+            if (selectedSkin == null) {
+                this.submitGlow(matrices, orderedRenderCommandQueue, visualColor, flashAmount);
             } else {
-                GeoModel geomodel = skincosmetic.model();
-                if (geomodel != null) {
-                    float f3 = 0.145F * (1.0F + var6 * 2.6F);
-                    var2.scale(f3, f3, f3);
-                    var3.submitCustom(var2, RenderLayers.entityTranslucentEmissive(skincosmetic.texture), (var3x, var4x) -> {
-                        geomodel.resetToBasePose();
-                        this.geoRenderer.render(geomodel, var3x, var4x, 15728880, 1.0F, 1.0F, 1.0F, f1);
+                GeoModel model = selectedSkin.model();
+                if (model != null) {
+                    float f3 = 0.145F * (1.0F + chargeProgress * 2.6F);
+                    matrices.scale(f3, f3, f3);
+                    orderedRenderCommandQueue.submitCustom(matrices, RenderLayers.entityTranslucentEmissive(selectedSkin.texture), (entry, consumer) -> {
+                        model.resetToBasePose();
+                        this.geoRenderer.render(model, entry, consumer, 15728880, 1.0F, 1.0F, 1.0F, flashAmount);
                     });
                 }
             }
 
-            var2.pop();
+            matrices.pop();
         }
     }
 
-    private void priv_ice(MatrixStack var1, OrderedRenderCommandQueue var2, int var3, float var4) {
-        if (!(var4 <= 0.0F) && !(var4 >= 1.0F)) {
-            float f = priv_bbce(0.05F, 1.15F, var4);
-            float f1 = 0.85F * (float)Math.pow((double)(1.0F - var4), 2.4F);
+    private void submitShockwave(MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int visualColor, float openAmount) {
+        if (!(openAmount <= 0.0F) && !(openAmount >= 1.0F)) {
+            float f = lerp(0.05F, 1.15F, openAmount);
+            float flashAmount = 0.85F * (float)Math.pow((double)(1.0F - openAmount), 2.4F);
             this.innerNt4
-                .override(Math.min(priv_nce(var3) * 1.25F, 1.0F), Math.min(priv_yce(var3) * 1.25F, 1.0F), Math.min(priv_aace(var3) * 1.25F, 1.0F), f1, 15728880);
-            var1.push();
-            var1.translate(this.vector3f6.x, this.vector3f6.y, this.vector3f6.z);
-            var2.submitCustom(var1, RenderLayers.entityTranslucentEmissive(IDENTIFIER_4), (var2x, var3x) -> priv_lce(var2x, var3x, this.innerNt4, f, f * 0.72F));
-            var1.pop();
+                .override(Math.min(red(visualColor) * 1.25F, 1.0F), Math.min(green(visualColor) * 1.25F, 1.0F), Math.min(blue(visualColor) * 1.25F, 1.0F), flashAmount, 15728880);
+            matrices.push();
+            matrices.translate(this.vector3f6.x, this.vector3f6.y, this.vector3f6.z);
+            orderedRenderCommandQueue.submitCustom(matrices, RenderLayers.entityTranslucentEmissive(IDENTIFIER_4), (entry, consumer) -> putBeam(entry, consumer, this.innerNt4, f, f * 0.72F));
+            matrices.pop();
         }
     }
 
-    private static void priv_lce(Entry var0, VertexConsumer var1, OmnitrixRenderer.Inner_nt var2, float var3, float var4) {
-        priv_mce(var0, var1, var2, -var3, -var4, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F);
-        priv_mce(var0, var1, var2, var3, -var4, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F);
-        priv_mce(var0, var1, var2, var3, var4, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F);
-        priv_mce(var0, var1, var2, -var3, var4, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F);
+    private static void putBeam(Entry entry, VertexConsumer consumer, OmnitrixRenderer.Inner_nt inner, float var3, float var4) {
+        putVertex(entry, consumer, inner, -var3, -var4, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F);
+        putVertex(entry, consumer, inner, var3, -var4, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F);
+        putVertex(entry, consumer, inner, var3, var4, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F);
+        putVertex(entry, consumer, inner, -var3, var4, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F);
     }
 
-    private void priv_oce(OmnitrixState var1, MatrixStack var2, OrderedRenderCommandQueue var3, int var4) {
-        float f = var1.flashAmount();
-        if (!(f <= 0.0F)) {
+    private void submitFlash(OmnitrixState omnitrixState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int visualColor) {
+        float flashAmount = omnitrixState.flashAmount();
+        if (!(flashAmount <= 0.0F)) {
             this.innerNt5
                 .override(
-                    MathHelper.lerp(0.65F, priv_nce(var4), 1.0F),
-                    MathHelper.lerp(0.65F, priv_yce(var4), 1.0F),
-                    MathHelper.lerp(0.65F, priv_aace(var4), 1.0F),
-                    f,
+                    MathHelper.lerp(0.65F, red(visualColor), 1.0F),
+                    MathHelper.lerp(0.65F, green(visualColor), 1.0F),
+                    MathHelper.lerp(0.65F, blue(visualColor), 1.0F),
+                    flashAmount,
                     15728880
                 );
-            var2.push();
-            var2.translate(0.0F, 0.0F, -0.09F);
-            var3.submitCustom(
-                var2,
+            matrices.push();
+            matrices.translate(0.0F, 0.0F, -0.09F);
+            orderedRenderCommandQueue.submitCustom(
+                matrices,
                 RenderLayers.entityTranslucentEmissive(IDENTIFIER_3),
-                (var1x, var2x) -> priv_wce(
-                        var1x, var2x, this.innerNt5, -0.9F, -0.9F, 0.0F, 0.9F, -0.9F, 0.0F, 0.9F, 0.9F, 0.0F, -0.9F, 0.9F, 0.0F, 0.0F, 0.0F, 1.0F
+                (entry, consumer) -> putDoubleSidedQuad(
+                        entry, consumer, this.innerNt5, -0.9F, -0.9F, 0.0F, 0.9F, -0.9F, 0.0F, 0.9F, 0.9F, 0.0F, -0.9F, 0.9F, 0.0F, 0.0F, 0.0F, 1.0F
                     )
             );
-            var2.pop();
+            matrices.pop();
         }
     }
 
-    private GeoModel priv_qce() {
+    private GeoModel loadModel() {
         if (this.geoModel == null && !this.flag) {
             try {
                 this.geoModel = GeoParser.parse(CosmeticResources.read("cosmetic/watch/omnitrix.geo.json"));
                 this.geoBone = this.geoModel.bone("dial");
-            } catch (RuntimeException var2) {
+            } catch (RuntimeException runtimeException) {
                 this.flag = true;
-                CosmeticResources.LOGGER.warn("Failed to load watch model", var2);
+                CosmeticResources.LOGGER.warn("Failed to load watch model", runtimeException);
             }
         }
 
         return this.geoModel;
     }
 
-    private static void priv_pce(Entry var0, VertexConsumer var1, OmnitrixRenderer.Inner_nt var2, float[] var3, float var4, float var5, float var6) {
-        priv_wce(
-            var0, var1, var2, var3[0], var3[1], var3[2], var3[3], var3[4], var3[5], var3[6], var3[7], var3[8], var3[9], var3[10], var3[11], var4, var5, var6
+    private static void putPrism(Entry entry, VertexConsumer consumer, OmnitrixRenderer.Inner_nt inner, float[] var3, float var4, float var5, float var6) {
+        putDoubleSidedQuad(
+            entry, consumer, inner, var3[0], var3[1], var3[2], var3[3], var3[4], var3[5], var3[6], var3[7], var3[8], var3[9], var3[10], var3[11], var4, var5, var6
         );
-        priv_wce(
-            var0, var1, var2, var3[9], var3[10], var3[11], var3[6], var3[7], var3[8], var3[3], var3[4], var3[5], var3[0], var3[1], var3[2], -var4, -var5, -var6
+        putDoubleSidedQuad(
+            entry, consumer, inner, var3[9], var3[10], var3[11], var3[6], var3[7], var3[8], var3[3], var3[4], var3[5], var3[0], var3[1], var3[2], -var4, -var5, -var6
         );
     }
 
-    private void priv_xce(MatrixStack var1, OrderedRenderCommandQueue var2, int var3, float var4) {
+    private void submitBeam(MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int visualColor, float var4) {
         this.vector3f4.sub(this.vector3f6, this.vector3f7);
         this.vector3f7.cross(this.vector3f6, this.vector3f8);
         if (!(this.vector3f8.lengthSquared() <= 0.0F)) {
             this.vector3f8.normalize();
-            float f = Math.min(priv_nce(var3) * 1.35F, 1.0F);
-            float f1 = Math.min(priv_yce(var3) * 1.35F, 1.0F);
-            float f2 = Math.min(priv_aace(var3) * 1.35F, 1.0F);
+            float f = Math.min(red(visualColor) * 1.35F, 1.0F);
+            float f1 = Math.min(green(visualColor) * 1.35F, 1.0F);
+            float f2 = Math.min(blue(visualColor) * 1.35F, 1.0F);
             this.innerNt2.override(f, f1, f2, 0.2F * var4, 15728880);
-            this.priv_ece(this.floatValues, 0.012F, 0.055F);
-            var2.submitCustom(
-                var1, RenderLayers.entityTranslucentEmissive(IDENTIFIER_3), (var1x, var2x) -> priv_pce(var1x, var2x, this.innerNt2, this.floatValues, 0.0F, 0.0F, 1.0F)
+            this.computeQuadCorners(this.floatValues, 0.012F, 0.055F);
+            orderedRenderCommandQueue.submitCustom(
+                matrices, RenderLayers.entityTranslucentEmissive(IDENTIFIER_3), (entry, consumer) -> putPrism(entry, consumer, this.innerNt2, this.floatValues, 0.0F, 0.0F, 1.0F)
             );
             this.innerNt3.override(f, f1, f2, 0.38F * var4, 15728880);
-            this.priv_ece(this.floatValues2, 0.0053999997F, 0.02475F);
-            var2.submitCustom(
-                var1, RenderLayers.entityTranslucentEmissive(IDENTIFIER_3), (var1x, var2x) -> priv_pce(var1x, var2x, this.innerNt3, this.floatValues2, 0.0F, 0.0F, 1.0F)
+            this.computeQuadCorners(this.floatValues2, 0.0053999997F, 0.02475F);
+            orderedRenderCommandQueue.submitCustom(
+                matrices, RenderLayers.entityTranslucentEmissive(IDENTIFIER_3), (entry, consumer) -> putPrism(entry, consumer, this.innerNt3, this.floatValues2, 0.0F, 0.0F, 1.0F)
             );
         }
     }
 
-    private static float priv_yce(int var0) {
-        return (float)(var0 >> 8 & 0xFF) / 255.0F;
+    private static float green(int visualColor) {
+        return (float)(visualColor >> 8 & 0xFF) / 255.0F;
     }
 
-    private static void priv_gce(Entry var0, VertexConsumer var1, OmnitrixRenderer.Inner_nt var2) {
-        var2.select(2);
+    private static void putStarField(Entry entry, VertexConsumer consumer, OmnitrixRenderer.Inner_nt inner) {
+        inner.select(2);
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 4; j++) {
@@ -382,25 +382,25 @@ public final class OmnitrixRenderer {
                 float f5 = i == 0 ? 1.15F : 0.14F;
                 float f6 = i == 1 ? 1.15F : 0.14F;
                 float f7 = i == 2 ? 1.15F : 0.14F;
-                priv_fce(var0, var1, var2, f2 * 0.0625F, f3 * 0.0625F, f4 * 0.0625F, f5 * 0.0625F, f6 * 0.0625F, f7 * 0.0625F);
+                putBox(entry, consumer, inner, f2 * 0.0625F, f3 * 0.0625F, f4 * 0.0625F, f5 * 0.0625F, f6 * 0.0625F, f7 * 0.0625F);
             }
         }
     }
 
-    private void priv_vce(MatrixStack var1, OrderedRenderCommandQueue var2, int var3, float var4) {
-        this.innerNt.configure(var3, var4, 15728880);
-        var1.push();
-        var1.translate(0.0F, 0.14F, 0.0F);
-        var1.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.0F));
-        var1.scale(0.115F, 0.115F, 0.115F);
-        var2.submitCustom(var1, RenderLayers.entityTranslucentEmissive(IDENTIFIER_3), (var1x, var2x) -> priv_gce(var1x, var2x, this.innerNt));
-        var1.pop();
+    private void submitGlow(MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int visualColor, float flashAmount) {
+        this.innerNt.configure(visualColor, flashAmount, 15728880);
+        matrices.push();
+        matrices.translate(0.0F, 0.14F, 0.0F);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.0F));
+        matrices.scale(0.115F, 0.115F, 0.115F);
+        orderedRenderCommandQueue.submitCustom(matrices, RenderLayers.entityTranslucentEmissive(IDENTIFIER_3), (entry, consumer) -> putStarField(entry, consumer, this.innerNt));
+        matrices.pop();
     }
 
-    private static void priv_mce(
-        Entry var0,
-        VertexConsumer var1,
-        OmnitrixRenderer.Inner_nt var2,
+    private static void putVertex(
+        Entry entry,
+        VertexConsumer consumer,
+        OmnitrixRenderer.Inner_nt inner,
         float var3,
         float var4,
         float var5,
@@ -410,25 +410,25 @@ public final class OmnitrixRenderer {
         float var9,
         float var10
     ) {
-        var1.vertex(var0, var3, var4, var5)
-            .color(var2.red(), var2.green(), var2.blue(), var2.alpha())
+        consumer.vertex(entry, var3, var4, var5)
+            .color(inner.red(), inner.green(), inner.blue(), inner.alpha())
             .texture(var6, var7)
             .overlay(OverlayTexture.DEFAULT_UV)
-            .light(var2.light())
-            .normal(var0, var8, var9, var10);
+            .light(inner.light())
+            .normal(entry, var8, var9, var10);
     }
 
-    private static float priv_bbce(float var0, float var1, float var2) {
-        return var0 + (var1 - var0) * var2;
+    private static float lerp(float var0, float var1, float openAmount) {
+        return var0 + (var1 - var0) * openAmount;
     }
 
-    private static void priv_zce(float[] var0, int var1, float var2, float var3) {
-        var0[0] = Math.min(var2 + priv_nce(var1) * var3, 1.0F);
-        var0[1] = Math.min(var2 + priv_yce(var1) * var3, 1.0F);
-        var0[2] = Math.min(var2 + priv_aace(var1) * var3, 1.0F);
+    private static void brighten(float[] var0, int visualColor, float var2, float var3) {
+        var0[0] = Math.min(var2 + red(visualColor) * var3, 1.0F);
+        var0[1] = Math.min(var2 + green(visualColor) * var3, 1.0F);
+        var0[2] = Math.min(var2 + blue(visualColor) * var3, 1.0F);
     }
 
-    private void priv_ece(float[] var1, float var2, float var3) {
+    private void computeQuadCorners(float[] var1, float var2, float var3) {
         var1[0] = this.vector3f6.x - this.vector3f8.x * var2;
         var1[1] = this.vector3f6.y - this.vector3f8.y * var2;
         var1[2] = this.vector3f6.z - this.vector3f8.z * var2;
@@ -443,40 +443,40 @@ public final class OmnitrixRenderer {
         var1[11] = this.vector3f4.z - this.vector3f8.z * var3;
     }
 
-    public boolean render(AbstractClientPlayerEntity var1, MatrixStack var2, OrderedRenderCommandQueue var3, int var4) {
-        OmnitrixState omnitrixstate = OmnitrixState.INSTANCE;
-        omnitrixstate.advance();
-        float f = omnitrixstate.openAmount();
-        if (f <= 0.0F) {
+    public boolean render(AbstractClientPlayerEntity player, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int var4) {
+        OmnitrixState omnitrixState = OmnitrixState.INSTANCE;
+        omnitrixState.advance();
+        float openAmount = omnitrixState.openAmount();
+        if (openAmount <= 0.0F) {
             return false;
         } else {
-            int i = GlassTheme.getVisualColor();
-            this.priv_hce(f);
-            float f1 = omnitrixstate.chargeProgress();
-            float f2 = omnitrixstate.pressProgress() - f1;
+            int visualColor = GlassTheme.getVisualColor();
+            this.updateBeamDirection(openAmount);
+            float chargeProgress = omnitrixState.chargeProgress();
+            float f2 = omnitrixState.pressProgress() - chargeProgress;
             this.vector3f5
                 .set(
-                    priv_bbce(FLOAT_VALUES[0], FLOAT_VALUES_2[0], f),
-                    priv_bbce(FLOAT_VALUES[1], FLOAT_VALUES_2[1], f) - f2 * 0.03F,
-                    priv_bbce(FLOAT_VALUES[2], FLOAT_VALUES_2[2], f) + f2 * 0.05F
+                    lerp(FLOAT_VALUES[0], FLOAT_VALUES_2[0], openAmount),
+                    lerp(FLOAT_VALUES[1], FLOAT_VALUES_2[1], openAmount) - f2 * 0.03F,
+                    lerp(FLOAT_VALUES[2], FLOAT_VALUES_2[2], openAmount) + f2 * 0.05F
                 );
-            var2.push();
-            var2.translate(this.vector3f5.x, this.vector3f5.y, this.vector3f5.z);
-            var2.multiplyPositionMatrix(this.matrix4f);
-            priv_kce(var1, var2, var3, var4);
-            this.priv_dce(omnitrixstate, var2, var3, i, var4);
-            var2.pop();
-            this.priv_sce();
-            this.priv_xce(var2, var3, i, f * (1.0F - f1));
-            this.priv_uce(omnitrixstate, var2, var3, i, f, f1);
-            this.priv_ice(var2, var3, i, f1);
-            this.priv_oce(omnitrixstate, var2, var3, i);
+            matrices.push();
+            matrices.translate(this.vector3f5.x, this.vector3f5.y, this.vector3f5.z);
+            matrices.multiplyPositionMatrix(this.matrix4f);
+            submitOnArm(player, matrices, orderedRenderCommandQueue, var4);
+            this.renderWatch(omnitrixState, matrices, orderedRenderCommandQueue, visualColor, var4);
+            matrices.pop();
+            this.updateBeamOrigin();
+            this.submitBeam(matrices, orderedRenderCommandQueue, visualColor, openAmount * (1.0F - chargeProgress));
+            this.submitHologram(omnitrixState, matrices, orderedRenderCommandQueue, visualColor, openAmount, chargeProgress);
+            this.submitShockwave(matrices, orderedRenderCommandQueue, visualColor, chargeProgress);
+            this.submitFlash(omnitrixState, matrices, orderedRenderCommandQueue, visualColor);
             return true;
         }
     }
 
-    private static float priv_aace(int var0) {
-        return (float)(var0 & 0xFF) / 255.0F;
+    private static float blue(int visualColor) {
+        return (float)(visualColor & 0xFF) / 255.0F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -484,83 +484,83 @@ public final class OmnitrixRenderer {
         public static final int SHELL = 0;
         public static final int RIM = 1;
         public static final int GLOW = 2;
-        private static final float FLOAT_VALUE = 0.055F;
-        private static final float FLOAT_VALUE_2 = 0.13F;
-        private static final float FLOAT_VALUE_3 = 0.1F;
-        private static final float FLOAT_VALUE_4 = 0.62F;
-        private static final float FLOAT_VALUE_5 = 0.28F;
-        private static final float FLOAT_VALUE_6 = 1.0F;
-        private final float[][] floatValues = new float[3][4];
+        private static final float FLOAT_VALUE_40 = 0.055F;
+        private static final float FLOAT_VALUE_41 = 0.13F;
+        private static final float FLOAT_VALUE_42 = 0.1F;
+        private static final float FLOAT_VALUE_43 = 0.62F;
+        private static final float FLOAT_VALUE_44 = 0.28F;
+        private static final float FLOAT_VALUE_45 = 1.0F;
+        private final float[][] floatValues5 = new float[3][4];
         private final int[] intValues = new int[3];
-        private final float[] floatValues2 = new float[4];
-        private float[] floatValues3 = this.floatValues[0];
+        private final float[] floatValues6 = new float[4];
+        private float[] floatValues7 = this.floatValues5[0];
         private int light;
 
         public int light() {
             return this.light;
         }
 
-        public void override(float var1, float var2, float var3, float var4, int var5) {
-            priv_ecb(this.floatValues2, var1, var2, var3, var4);
-            this.floatValues3 = this.floatValues2;
-            this.light = var5;
+        public void override(float var1, float var2, float var3, float flashAmount, int light) {
+            setColor(this.floatValues6, var1, var2, var3, flashAmount);
+            this.floatValues7 = this.floatValues6;
+            this.light = light;
         }
 
         public float red() {
-            return this.floatValues3[0];
+            return this.floatValues7[0];
         }
 
-        public void configure(int var1, float var2, int var3) {
-            priv_ecb(
-                this.floatValues[0],
-                0.055F + OmnitrixRenderer.priv_nce(var1) * 0.13F,
-                0.055F + OmnitrixRenderer.priv_yce(var1) * 0.13F,
-                0.055F + OmnitrixRenderer.priv_aace(var1) * 0.13F,
-                var2
+        public void configure(int visualColor, float flashAmount, int light) {
+            setColor(
+                this.floatValues5[0],
+                0.055F + OmnitrixRenderer.red(visualColor) * 0.13F,
+                0.055F + OmnitrixRenderer.green(visualColor) * 0.13F,
+                0.055F + OmnitrixRenderer.blue(visualColor) * 0.13F,
+                flashAmount
             );
-            priv_ecb(
-                this.floatValues[1],
-                0.1F + OmnitrixRenderer.priv_nce(var1) * 0.62F,
-                0.1F + OmnitrixRenderer.priv_yce(var1) * 0.62F,
-                0.1F + OmnitrixRenderer.priv_aace(var1) * 0.62F,
-                var2
+            setColor(
+                this.floatValues5[1],
+                0.1F + OmnitrixRenderer.red(visualColor) * 0.62F,
+                0.1F + OmnitrixRenderer.green(visualColor) * 0.62F,
+                0.1F + OmnitrixRenderer.blue(visualColor) * 0.62F,
+                flashAmount
             );
-            priv_ecb(
-                this.floatValues[2],
-                0.28F + OmnitrixRenderer.priv_nce(var1) * 1.0F,
-                0.28F + OmnitrixRenderer.priv_yce(var1) * 1.0F,
-                0.28F + OmnitrixRenderer.priv_aace(var1) * 1.0F,
-                var2
+            setColor(
+                this.floatValues5[2],
+                0.28F + OmnitrixRenderer.red(visualColor) * 1.0F,
+                0.28F + OmnitrixRenderer.green(visualColor) * 1.0F,
+                0.28F + OmnitrixRenderer.blue(visualColor) * 1.0F,
+                flashAmount
             );
-            this.intValues[0] = var3;
-            this.intValues[1] = var3;
+            this.intValues[0] = light;
+            this.intValues[1] = light;
             this.intValues[2] = 15728880;
-            this.floatValues3 = this.floatValues[0];
-            this.light = var3;
+            this.floatValues7 = this.floatValues5[0];
+            this.light = light;
         }
 
         public float alpha() {
-            return this.floatValues3[3];
+            return this.floatValues7[3];
         }
 
         public float green() {
-            return this.floatValues3[1];
+            return this.floatValues7[1];
         }
 
         public float blue() {
-            return this.floatValues3[2];
+            return this.floatValues7[2];
         }
 
         public void select(int var1) {
-            this.floatValues3 = this.floatValues[var1];
+            this.floatValues7 = this.floatValues5[var1];
             this.light = this.intValues[var1];
         }
 
-        private static void priv_ecb(float[] var0, float var1, float var2, float var3, float var4) {
+        private static void setColor(float[] var0, float var1, float var2, float var3, float flashAmount) {
             var0[0] = Math.min(var1, 1.0F);
             var0[1] = Math.min(var2, 1.0F);
             var0[2] = Math.min(var3, 1.0F);
-            var0[3] = var4;
+            var0[3] = flashAmount;
         }
     }
 }

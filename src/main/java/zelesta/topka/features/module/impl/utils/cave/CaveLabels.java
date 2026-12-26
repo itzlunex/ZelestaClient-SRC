@@ -25,12 +25,12 @@ public final class CaveLabels {
         return ((var2 << 4 | var0) << 1) + (var1 >> 6);
     }
 
-    public CaveLabels(int var1, int var2, int var3, boolean var4) {
+    public CaveLabels(int cx, int cz, int base, boolean var4) {
         this.shaft = var4 ? new long[512] : LONG_VALUES;
         this.hall = var4 ? new long[512] : LONG_VALUES;
-        this.cx = var1;
-        this.cz = var2;
-        this.base = var3;
+        this.cx = cx;
+        this.cz = cz;
+        this.base = base;
     }
 
     public static void clear(long[] var0, int var1, int var2, int var3) {

@@ -25,8 +25,8 @@ import zelesta.topka.other.manager.event_impl.UpdateEvent;
 )
 @Environment(EnvType.CLIENT)
 public class AutoClicker extends Module {
-    private static final int INT_VALUE = 3;
-    private static final long LONG_VALUE = 250000000L;
+    private static final int INT_VALUE_206 = 3;
+    private static final long LONG_VALUE_65 = 250000000L;
     private final ModeSetting button = new ModeSetting(this, "Button", "Left", "Right", "Both");
     private final ModeSetting activation = new ModeSetting(this, "Activation", "Hold mouse", "Always", "Hold bind");
     private final BindSetting leftClickBind = new BindSetting(this, "Left click bind", -1, true)
@@ -38,91 +38,91 @@ public class AutoClicker extends Module {
     private final NumberSetting randomize = new NumberSetting(this, "Randomize %", 15.0F, 0.0F, 50.0F, 1.0F);
     private final BooleanSetting onlyCharged = new BooleanSetting(this, "Only charged", false).setVisible(() -> !this.button.is("Right"));
     private final BooleanSetting breakBlocks = new BooleanSetting(this, "Break blocks", true).setVisible(() -> !this.button.is("Right"));
-    private long longValue;
-    private long longValue2;
+    private long longValue35;
+    private long longValue36;
 
     public static AutoClicker get() {
         return Modules.get(AutoClicker.class);
     }
 
-    private boolean priv_xml() {
-        String s = this.activation.getValue();
+    private boolean shouldRightClick() {
+        String activation = this.activation.getValue();
 
-        boolean flag = switch (s) {
+        boolean flag = switch (activation) {
             case "Always" -> true;
-            case "Hold bind" -> this.priv_iml(this.leftClickBind.get());
+            case "Hold bind" -> this.isBindPressed(this.leftClickBind.get());
             default -> mc.options.attackKey.isPressed();
         };
         return !flag ? false : !this.breakBlocks.getValue() || mc.crosshairTarget == null || mc.crosshairTarget.getType() != Type.BLOCK;
     }
 
-    private long priv_vml(float var1) {
-        double d0 = 1.0E9 / (double)Math.max(1.0F, var1);
+    private long nextInterval(float rightCPS) {
+        double d0 = 1.0E9 / (double)Math.max(1.0F, rightCPS);
         double d1 = (double)this.randomize.getValue().floatValue() / 100.0;
         double d2 = d1 <= 0.0 ? 1.0 : 1.0 + ThreadLocalRandom.current().nextDouble(-d1, d1);
         return (long)(d0 * d2);
     }
 
-    private boolean priv_iml(int var1) {
-        if (var1 == -1) {
+    private boolean isBindPressed(int rightClickBind) {
+        if (rightClickBind == -1) {
             return false;
         } else {
-            return var1 >= 0 && var1 <= 7
-                ? GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), var1) == 1
-                : InputUtil.isKeyPressed(mc.getWindow(), var1);
+            return rightClickBind >= 0 && rightClickBind <= 7
+                ? GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), rightClickBind) == 1
+                : InputUtil.isKeyPressed(mc.getWindow(), rightClickBind);
         }
     }
 
-    private static long priv_uml(long var0, long var2) {
-        return var0 != 0L && var2 - var0 <= 250000000L ? var0 : var2;
+    private static long clampSchedule(long var0, long now) {
+        return var0 != 0L && now - var0 <= 250000000L ? var0 : now;
     }
 
-    private boolean priv_eml() {
-        String s = this.activation.getValue();
+    private boolean shouldLeftClick() {
+        String activation = this.activation.getValue();
 
-        return switch (s) {
+        return switch (activation) {
             case "Always" -> true;
-            case "Hold bind" -> this.priv_iml(this.rightClickBind.get());
+            case "Hold bind" -> this.isBindPressed(this.rightClickBind.get());
             default -> mc.options.useKey.isPressed();
         };
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && mc.currentScreen == null) {
-            long i = System.nanoTime();
+            long now = System.nanoTime();
             MinecraftClientAccessor mdd = (MinecraftClientAccessor)mc;
-            if (!this.button.is("Right") && this.priv_xml()) {
-                this.longValue = priv_uml(this.longValue, i);
+            if (!this.button.is("Right") && this.shouldRightClick()) {
+                this.longValue35 = clampSchedule(this.longValue35, now);
 
-                for (int j = 0; i >= this.longValue && j < 3 && (!this.onlyCharged.getValue() || !(mc.player.getAttackCooldownProgress(0.0F) < 0.9F)); j++) {
+                for (int j = 0; now >= this.longValue35 && j < 3 && (!this.onlyCharged.getValue() || !(mc.player.getAttackCooldownProgress(0.0F) < 0.9F)); j++) {
                     mdd.zelesta$doAttack();
-                    this.longValue = this.longValue + this.priv_vml(this.leftCPS.getValue());
+                    this.longValue35 = this.longValue35 + this.nextInterval(this.leftCPS.getValue());
                 }
             } else {
-                this.longValue = 0L;
+                this.longValue35 = 0L;
             }
 
-            if (!this.button.is("Left") && this.priv_eml()) {
-                this.longValue2 = priv_uml(this.longValue2, i);
+            if (!this.button.is("Left") && this.shouldLeftClick()) {
+                this.longValue36 = clampSchedule(this.longValue36, now);
 
-                for (int k = 0; i >= this.longValue2 && k < 3; k++) {
+                for (int k = 0; now >= this.longValue36 && k < 3; k++) {
                     mdd.zelesta$doItemUse();
-                    this.longValue2 = this.longValue2 + this.priv_vml(this.rightCPS.getValue());
+                    this.longValue36 = this.longValue36 + this.nextInterval(this.rightCPS.getValue());
                 }
             } else {
-                this.longValue2 = 0L;
+                this.longValue36 = 0L;
             }
         } else {
-            this.longValue = 0L;
-            this.longValue2 = 0L;
+            this.longValue35 = 0L;
+            this.longValue36 = 0L;
         }
     }
 
     @Override
     public void onDisable() {
-        this.longValue = 0L;
-        this.longValue2 = 0L;
+        this.longValue35 = 0L;
+        this.longValue36 = 0L;
         super.onDisable();
     }
 }

@@ -11,19 +11,19 @@ import zelesta.topka.features.cosmetic.geo.GeoQuad;
 public record HeadFit(float centerX, float topY, float centerZ, float scale) {
     private static final float FLOAT_VALUE = 0.5F;
 
-    public static HeadFit of(GeoBone var0) {
+    public static HeadFit of(GeoBone headBone) {
         float[] afloat = null;
         float f = 0.0F;
-        ArrayDeque arraydeque = new ArrayDeque();
-        arraydeque.add(var0);
+        ArrayDeque arrayDeque = new ArrayDeque();
+        arrayDeque.add(headBone);
 
-        while (!arraydeque.isEmpty()) {
-            GeoBone geobone = (GeoBone)arraydeque.poll();
-            arraydeque.addAll(geobone.children);
+        while (!arrayDeque.isEmpty()) {
+            GeoBone geoBone = (GeoBone)arrayDeque.poll();
+            arrayDeque.addAll(geoBone.children);
 
-            for (GeoCube geocube : geobone.cubes) {
-                if (geocube.quads.length != 0) {
-                    float[] afloat1 = priv_mbw(geocube);
+            for (GeoCube cube : geoBone.cubes) {
+                if (cube.quads.length != 0) {
+                    float[] afloat1 = cubeBounds(cube);
                     float f1 = (afloat1[3] - afloat1[0]) * (afloat1[4] - afloat1[1]) * (afloat1[5] - afloat1[2]);
                     if (f1 > f) {
                         afloat = afloat1;
@@ -41,14 +41,14 @@ public record HeadFit(float centerX, float topY, float centerZ, float scale) {
         }
     }
 
-    private static float[] priv_mbw(GeoCube var0) {
+    private static float[] cubeBounds(GeoCube cube) {
         float[] afloat = new float[]{Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
 
-        for (GeoQuad geoquad : var0.quads) {
-            for (int b0 = 0; b0 < geoquad.positions.length; b0 += 3) {
+        for (GeoQuad quad : cube.quads) {
+            for (int b0 = 0; b0 < quad.positions.length; b0 += 3) {
                 for (int i = 0; i < 3; i++) {
-                    afloat[i] = Math.min(afloat[i], geoquad.positions[b0 + i]);
-                    afloat[i + 3] = Math.max(afloat[i + 3], geoquad.positions[b0 + i]);
+                    afloat[i] = Math.min(afloat[i], quad.positions[b0 + i]);
+                    afloat[i + 3] = Math.max(afloat[i + 3], quad.positions[b0 + i]);
                 }
             }
         }

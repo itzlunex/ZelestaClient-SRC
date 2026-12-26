@@ -35,11 +35,11 @@ public abstract class ScreenMixin5 {
         method = {"init()V"},
         at = {@At("TAIL")}
     )
-    private void zelesta$initProxyButton(CallbackInfo var1) {
-        if ((Object)this instanceof MultiplayerScreen multiplayerscreen) {
+    private void zelesta$initProxyButton(CallbackInfo ci) {
+        if ((Object)this instanceof MultiplayerScreen multiplayerScreen) {
             this.addDrawableChild(
                 ButtonWidget.builder(
-                        Text.literal(zelesta$proxyLabel()), var1x -> MinecraftClient.getInstance().setScreen(new ProxyManagerScreen(multiplayerscreen))
+                        Text.literal(zelesta$proxyLabel()), buttonWidget -> MinecraftClient.getInstance().setScreen(new ProxyManagerScreen(multiplayerScreen))
                     )
                     .dimensions(5, 5, 130, 20)
                     .build()
@@ -51,14 +51,14 @@ public abstract class ScreenMixin5 {
         method = {"init()V"},
         at = {@At("TAIL")}
     )
-    private void zelesta$initPresetButton(CallbackInfo var1) {
+    private void zelesta$initPresetButton(CallbackInfo ci) {
         if ((Object)this instanceof InventoryScreen) {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (minecraftclient != null) {
-                HandledScreenAccessor HandledScreenAccessor = (HandledScreenAccessor)(Object)this;
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client != null) {
+                HandledScreenAccessor handledScreenAccessor = (HandledScreenAccessor)(Object)this;
                 this.addDrawableChild(
-                    ButtonWidget.builder(Text.empty(), var2x -> minecraftclient.setScreen(new InventoryPresetScreen((Screen)(Object)this)))
-                        .dimensions(HandledScreenAccessor.getScreenX() + 151, HandledScreenAccessor.getScreenY() - 20, 18, 18)
+                    ButtonWidget.builder(Text.empty(), buttonWidget -> client.setScreen(new InventoryPresetScreen((Screen)(Object)this)))
+                        .dimensions(handledScreenAccessor.getScreenX() + 151, handledScreenAccessor.getScreenY() - 20, 18, 18)
                         .build()
                 );
             }
@@ -70,12 +70,12 @@ public abstract class ScreenMixin5 {
         if (Client.get() == null) {
             return "Proxy: none";
         } else {
-            Proxy proxy = Client.get().proxyManager().getActive();
-            if (proxy == null) {
+            Proxy active = Client.get().proxyManager().getActive();
+            if (active == null) {
                 return "Proxy: none";
             } else {
-                String s = proxy.label();
-                return "Proxy: " + (s.length() > 16 ? s.substring(0, 15) + "…" : s);
+                String label = active.label();
+                return "Proxy: " + (label.length() > 16 ? label.substring(0, 15) + "…" : label);
             }
         }
     }

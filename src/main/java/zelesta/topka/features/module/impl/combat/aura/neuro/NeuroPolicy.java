@@ -10,8 +10,8 @@ public final class NeuroPolicy {
     private static final float FLOAT_VALUE = 0.5F;
     private static final float FLOAT_VALUE_2 = 0.95F;
     private static final float FLOAT_VALUE_3 = 0.35F;
-    private final Fqwa fqwa;
-    private final Lkbt.Wdn wdn;
+    private final Fqwa brain;
+    private final Lkbt.Wdn shape;
     private final NeuroGraph neuroGraph = new NeuroGraph(false);
     private final float[][] floatValues;
     private final float[] floatValues2;
@@ -21,22 +21,22 @@ public final class NeuroPolicy {
     private final float[] floatValues6 = new float[18];
     private final float[] floatValues7;
     private final float[] floatValues8 = new float[3];
-    private final float[] floatValues9;
+    private final float[] inputs;
     private final int[] intValues;
     private boolean flag = true;
-    private int intValue;
+    private int count;
 
-    public NeuroPolicy(Fqwa var1) {
-        this.fqwa = var1;
-        this.wdn = var1.shape();
-        this.floatValues = new float[3][this.wdn.embed()];
-        this.floatValues2 = new float[this.wdn.hidden()];
-        this.floatValues3 = new float[this.wdn.hidden()];
-        this.floatValues4 = new float[this.wdn.window()][this.wdn.hidden()];
-        this.floatValues5 = new float[this.wdn.window()][this.wdn.hidden()];
-        this.floatValues7 = new float[this.wdn.hidden()];
-        this.floatValues9 = new float[this.wdn.features()];
-        this.intValues = new int[]{this.wdn.features(), this.wdn.embed(), this.wdn.hidden(), this.wdn.heads(), this.wdn.window()};
+    public NeuroPolicy(Fqwa brain) {
+        this.brain = brain;
+        this.shape = brain.shape();
+        this.floatValues = new float[3][this.shape.embed()];
+        this.floatValues2 = new float[this.shape.hidden()];
+        this.floatValues3 = new float[this.shape.hidden()];
+        this.floatValues4 = new float[this.shape.window()][this.shape.hidden()];
+        this.floatValues5 = new float[this.shape.window()][this.shape.hidden()];
+        this.floatValues7 = new float[this.shape.hidden()];
+        this.inputs = new float[this.shape.features()];
+        this.intValues = new int[]{this.shape.features(), this.shape.embed(), this.shape.hidden(), this.shape.heads(), this.shape.window()};
     }
 
     public void reset() {
@@ -46,7 +46,7 @@ public final class NeuroPolicy {
 
         Arrays.fill(this.floatValues2, 0.0F);
         Arrays.fill(this.floatValues3, 0.0F);
-        this.intValue = 0;
+        this.count = 0;
     }
 
     public float step(int var1, int var2, float var3) {
@@ -57,41 +57,41 @@ public final class NeuroPolicy {
         return this.floatValues6[3 + 2 * var1 + var2];
     }
 
-    private void priv_sem(float[] var1) {
-        NeuroGraph neurograph = this.neuroGraph;
-        neurograph.clear();
-        NeuroGraph.Output[] aneurograph$output = Lkbt.bind(neurograph, this.wdn, this.fqwa.parameters(), null);
-        Lkbt.Start lkbt$start = new Lkbt.Start(this.wdn.window());
+    private void forwardSlow(float[] policyInputs) {
+        NeuroGraph neuroGraph = this.neuroGraph;
+        neuroGraph.clear();
+        NeuroGraph.Output[] outputs = Lkbt.bind(neuroGraph, this.shape, this.brain.parameters(), null);
+        Lkbt.Start start = new Lkbt.Start(this.shape.window());
 
         for (int i = 0; i < this.floatValues.length; i++) {
-            lkbt$start.history[i] = neurograph.constant(this.floatValues[i], 1, this.wdn.embed());
+            start.history[i] = neuroGraph.constant(this.floatValues[i], 1, this.shape.embed());
         }
 
-        lkbt$start.recurrent = neurograph.constant(this.floatValues2, 1, this.wdn.hidden());
-        lkbt$start.state = neurograph.constant(this.floatValues3, 1, this.wdn.hidden());
+        start.recurrent = neuroGraph.constant(this.floatValues2, 1, this.shape.hidden());
+        start.state = neuroGraph.constant(this.floatValues3, 1, this.shape.hidden());
 
-        for (int k = 0; k < this.intValue; k++) {
-            lkbt$start.push(neurograph.constant(this.floatValues4[k], 1, this.wdn.hidden()), neurograph.constant(this.floatValues5[k], 1, this.wdn.hidden()));
+        for (int k = 0; k < this.count; k++) {
+            start.push(neuroGraph.constant(this.floatValues4[k], 1, this.shape.hidden()), neuroGraph.constant(this.floatValues5[k], 1, this.shape.hidden()));
         }
 
-        NeuroGraph.Output neurograph$output = neurograph.input(1, this.wdn.features());
-        this.fqwa.scaler().applyInto(var1, 0, neurograph$output.value, 0);
-        Lkbt.Step lkbt$step = Lkbt.step(neurograph, this.wdn, aneurograph$output, neurograph$output, lkbt$start);
+        NeuroGraph.Output recurrent = neuroGraph.input(1, this.shape.features());
+        this.brain.scaler().applyInto(policyInputs, 0, recurrent.value, 0);
+        Lkbt.Step step = Lkbt.step(neuroGraph, this.shape, outputs, recurrent, start);
 
         for (int j = 0; j < this.floatValues.length; j++) {
-            System.arraycopy(lkbt$start.history[j].value, 0, this.floatValues[j], 0, this.wdn.embed());
+            System.arraycopy(start.history[j].value, 0, this.floatValues[j], 0, this.shape.embed());
         }
 
-        System.arraycopy(lkbt$start.recurrent.value, 0, this.floatValues2, 0, this.wdn.hidden());
-        System.arraycopy(lkbt$start.state.value, 0, this.floatValues3, 0, this.wdn.hidden());
-        this.intValue = lkbt$start.count;
+        System.arraycopy(start.recurrent.value, 0, this.floatValues2, 0, this.shape.hidden());
+        System.arraycopy(start.state.value, 0, this.floatValues3, 0, this.shape.hidden());
+        this.count = start.count;
 
-        for (int l = 0; l < this.intValue; l++) {
-            System.arraycopy(lkbt$start.keys[l].value, 0, this.floatValues4[l], 0, this.wdn.hidden());
-            System.arraycopy(lkbt$start.values[l].value, 0, this.floatValues5[l], 0, this.wdn.hidden());
+        for (int l = 0; l < this.count; l++) {
+            System.arraycopy(start.keys[l].value, 0, this.floatValues4[l], 0, this.shape.hidden());
+            System.arraycopy(start.values[l].value, 0, this.floatValues5[l], 0, this.shape.hidden());
         }
 
-        System.arraycopy(lkbt$step.output().value, 0, this.floatValues6, 0, 18);
+        System.arraycopy(step.output().value, 0, this.floatValues6, 0, 18);
     }
 
     public float aimHeight() {
@@ -102,17 +102,17 @@ public final class NeuroPolicy {
         return Math.clamp(this.floatValues6[9 + 2 * var1 + var2], -5.0F, 1.5F);
     }
 
-    private void priv_zem(float[] var1) {
-        this.fqwa.scaler().applyInto(var1, 0, this.floatValues9, 0);
-        this.intValue = NeuroNative.step(
+    private void forwardNative(float[] inputs) {
+        this.brain.scaler().applyInto(inputs, 0, this.inputs, 0);
+        this.count = NeuroNative.step(
             this.intValues,
-            this.floatValues9,
+            this.inputs,
             this.floatValues,
             this.floatValues2,
             this.floatValues3,
             this.floatValues4,
             this.floatValues5,
-            this.intValue,
+            this.count,
             this.floatValues6,
             this.floatValues7
         );
@@ -122,28 +122,28 @@ public final class NeuroPolicy {
         return Math.clamp(this.floatValues6[15], -0.35F, 0.35F);
     }
 
-    public void observe(float[] var1) {
+    public void observe(float[] policyInputs) {
         if (this.flag) {
             try {
-                this.priv_zem(var1);
-            } catch (UnsatisfiedLinkError | IllegalArgumentException var5) {
+                this.forwardNative(policyInputs);
+            } catch (UnsatisfiedLinkError | IllegalArgumentException throwable) {
                 this.flag = false;
-                this.priv_sem(var1);
+                this.forwardSlow(policyInputs);
             }
         } else {
-            this.priv_sem(var1);
+            this.forwardSlow(policyInputs);
         }
 
-        float f = Float.NEGATIVE_INFINITY;
+        float negativeInfinity = Float.NEGATIVE_INFINITY;
 
         for (int i = 0; i < 3; i++) {
-            f = Math.max(f, this.floatValues6[i]);
+            negativeInfinity = Math.max(negativeInfinity, this.floatValues6[i]);
         }
 
         float f1 = 0.0F;
 
         for (int j = 0; j < 3; j++) {
-            this.floatValues8[j] = (float)Math.exp((double)(this.floatValues6[j] - f));
+            this.floatValues8[j] = (float)Math.exp((double)(this.floatValues6[j] - negativeInfinity));
             f1 += this.floatValues8[j];
         }
 
@@ -156,8 +156,8 @@ public final class NeuroPolicy {
         return NeuroGraph.sigmoid(this.floatValues6[17]);
     }
 
-    public int sampleComponent(Random var1) {
-        float f = var1.nextFloat();
+    public int sampleComponent(Random random) {
+        float f = random.nextFloat();
 
         for (int i = 0; i < 2; i++) {
             f -= this.floatValues8[i];

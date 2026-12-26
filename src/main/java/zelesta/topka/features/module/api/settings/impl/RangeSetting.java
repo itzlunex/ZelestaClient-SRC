@@ -15,32 +15,32 @@ public class RangeSetting extends Setting<float[]> {
     public float increment;
     public int selectedDot;
     private final List<Float> markers = new ArrayList<>();
-    private float[] floatValues;
+    private float[] floatValues2;
 
-    public RangeSetting(Module var1, String var2, float var3, float var4, float var5, float var6, float var7) {
-        super(var1, var2, new float[]{var3, var4});
-        this.min = var5;
-        this.max = var6;
-        this.increment = var7;
-        this.set(var3, var4);
+    public RangeSetting(Module parent, String name, float selectedMin, float selectedMax, float min, float max, float increment) {
+        super(parent, name, new float[]{selectedMin, selectedMax});
+        this.min = min;
+        this.max = max;
+        this.increment = increment;
+        this.set(selectedMin, selectedMax);
     }
 
     public float[] getValue() {
-        if (this.floatValues == null) {
-            this.floatValues = (float[])super.getValue();
+        if (this.floatValues2 == null) {
+            this.floatValues2 = (float[])super.getValue();
         }
 
-        return this.floatValues;
+        return this.floatValues2;
     }
 
-    public RangeSetting set(float var1, float var2) {
-        return this.set(new float[]{var1, var2});
+    public RangeSetting set(float selectedMin, float selectedMax) {
+        return this.set(new float[]{selectedMin, selectedMax});
     }
 
     public RangeSetting set(float[] var1) {
-        RangeSetting rangesetting = (RangeSetting)super.set(this.priv_uch(var1));
-        this.floatValues = (float[])super.getValue();
-        return rangesetting;
+        RangeSetting rangeSetting = (RangeSetting)super.set(this.clampRange(var1));
+        this.floatValues2 = (float[])super.getValue();
+        return rangeSetting;
     }
 
     public RangeSetting withMarkers(float... var1) {
@@ -51,21 +51,21 @@ public class RangeSetting extends Setting<float[]> {
         return this;
     }
 
-    public RangeSetting onSetVisible(Runnable var1) {
-        return (RangeSetting)super.onSetVisible(var1);
+    public RangeSetting onSetVisible(Runnable onSetVisible) {
+        return (RangeSetting)super.onSetVisible(onSetVisible);
     }
 
     public List<Float> getMarkers() {
         return this.markers;
     }
 
-    public RangeSetting setVisible(Supplier<Boolean> var1) {
-        return (RangeSetting)super.setVisible(var1);
+    public RangeSetting setVisible(Supplier<Boolean> visible) {
+        return (RangeSetting)super.setVisible(visible);
     }
 
-    private float[] priv_uch(float[] var1) {
-        float f = Float.isNaN(var1[0]) ? this.min : Math.clamp(var1[0], this.min, this.max);
-        float f1 = Float.isNaN(var1[1]) ? this.max : Math.clamp(var1[1], this.min, this.max);
+    private float[] clampRange(float[] red) {
+        float f = Float.isNaN(red[0]) ? this.min : Math.clamp(red[0], this.min, this.max);
+        float f1 = Float.isNaN(red[1]) ? this.max : Math.clamp(red[1], this.min, this.max);
         return new float[]{Math.min(f, f1), Math.max(f, f1)};
     }
 
@@ -77,10 +77,10 @@ public class RangeSetting extends Setting<float[]> {
         return this.getValue()[0];
     }
 
-    public RangeSetting onAction(Runnable var1) {
+    public RangeSetting onAction(Runnable onAction) {
         return (RangeSetting)super.onAction(() -> {
-            var1.run();
-            this.floatValues = (float[])super.getValue();
+            onAction.run();
+            this.floatValues2 = (float[])super.getValue();
         });
     }
 }

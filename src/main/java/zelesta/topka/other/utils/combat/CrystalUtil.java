@@ -50,51 +50,51 @@ public class CrystalUtil implements IMinecraft {
     private static final int INT_VALUE = 20;
     private static Module currentPlacer;
 
-    public static boolean place(BlockHitResult var0, int var1, boolean var2, Module var3) {
+    public static boolean place(BlockHitResult hit, int slot, boolean swing, Module currentPlacer) {
         boolean[] aboolean = new boolean[1];
-        withPlacer(var3, () -> aboolean[0] = place(var0, var1, var2));
+        withPlacer(currentPlacer, () -> aboolean[0] = place(hit, slot, swing));
         return aboolean[0];
     }
 
-    public static boolean place(BlockHitResult var0, int var1, boolean var2) {
-        if (mc.player != null && mc.interactionManager != null && var1 != -1 && !AutoTotem.get().isSwapping()) {
-            int i = mc.player.getInventory().getSelectedSlot();
-            boolean flag = i != var1;
+    public static boolean place(BlockHitResult hit, int slot, boolean swing) {
+        if (mc.player != null && mc.interactionManager != null && slot != -1 && !AutoTotem.get().isSwapping()) {
+            int selectedSlot = mc.player.getInventory().getSelectedSlot();
+            boolean flag = selectedSlot != slot;
             if (flag) {
-                mc.player.getInventory().setSelectedSlot(var1);
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(var1));
+                mc.player.getInventory().setSelectedSlot(slot);
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(slot));
             }
 
-            ActionResult actionresult = mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, var0);
-            boolean flag1 = actionresult.isAccepted();
-            if (flag1 && var2) {
+            ActionResult actionResult = mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
+            boolean isAccepted = actionResult.isAccepted();
+            if (isAccepted && swing) {
                 mc.player.swingHand(Hand.MAIN_HAND);
             }
 
             if (flag) {
-                mc.player.getInventory().setSelectedSlot(i);
-                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
+                mc.player.getInventory().setSelectedSlot(selectedSlot);
+                mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(selectedSlot));
             }
 
-            return flag1;
+            return isAccepted;
         } else {
             return false;
         }
     }
 
-    public static boolean attackBlockingCrystals(List<BlockPos> var0) {
+    public static boolean attackBlockingCrystals(List<BlockPos> list) {
         if (mc.player == null) {
             return false;
         } else {
-            for (BlockPos blockpos : var0) {
-                EndCrystalEntity endcrystalentity = mc.world
-                    .getOtherEntities(null, new Box(blockpos), var0x -> var0x instanceof EndCrystalEntity)
+            for (BlockPos pos : list) {
+                EndCrystalEntity endCrystalEntity = mc.world
+                    .getOtherEntities(null, new Box(pos), entity -> entity instanceof EndCrystalEntity)
                     .stream()
-                    .map(var0x -> (EndCrystalEntity)var0x)
+                    .map(entity -> (EndCrystalEntity)entity)
                     .findFirst()
                     .orElse(null);
-                if (endcrystalentity != null) {
-                    mc.player.networkHandler.sendPacket(PlayerInteractEntityC2SPacket.attack(endcrystalentity, mc.player.isSneaking()));
+                if (endCrystalEntity != null) {
+                    mc.player.networkHandler.sendPacket(PlayerInteractEntityC2SPacket.attack(endCrystalEntity, mc.player.isSneaking()));
                     mc.player.networkHandler.sendPacket(new HandSwingC2SPacket(Hand.MAIN_HAND));
                     return true;
                 }
@@ -110,117 +110,117 @@ public class CrystalUtil implements IMinecraft {
 
     public static PlayerEntity findTarget(float var0) {
         if (mc.player != null && mc.world != null) {
-            PlayerEntity playerentity = null;
-            double d0 = (double)(var0 * var0);
+            PlayerEntity player = null;
+            double squaredDistance = (double)(var0 * var0);
 
-            for (PlayerEntity playerentity1 : mc.world.getPlayers()) {
-                if (playerentity1 != mc.player
-                    && !playerentity1.isSpectator()
-                    && playerentity1.isAlive()
-                    && !Client.get().friendManager().isFriend(playerentity1.getName().getString())) {
-                    double d1 = playerentity1.squaredDistanceTo(mc.player);
-                    if (d1 < d0) {
-                        d0 = d1;
-                        playerentity = playerentity1;
+            for (PlayerEntity player2 : mc.world.getPlayers()) {
+                if (player2 != mc.player
+                    && !player2.isSpectator()
+                    && player2.isAlive()
+                    && !Client.get().friendManager().isFriend(player2.getName().getString())) {
+                    double squaredDistance2 = player2.squaredDistanceTo(mc.player);
+                    if (squaredDistance2 < squaredDistance) {
+                        squaredDistance = squaredDistance2;
+                        player = player2;
                     }
                 }
             }
 
-            return playerentity;
+            return player;
         } else {
             return null;
         }
     }
 
-    public static boolean canPlaceAt(BlockPos var0) {
-        if (mc.world != null && mc.world.isInBuildLimit(var0)) {
-            BlockState blockstate = mc.world.getBlockState(var0);
-            return !blockstate.isAir() && !blockstate.isReplaceable()
+    public static boolean canPlaceAt(BlockPos pos) {
+        if (mc.world != null && mc.world.isInBuildLimit(pos)) {
+            BlockState blockState = mc.world.getBlockState(pos);
+            return !blockState.isAir() && !blockState.isReplaceable()
                 ? false
                 : mc.world
-                    .getOtherEntities(null, new Box(var0), var0x -> !var0x.isSpectator() && (var0x instanceof LivingEntity || var0x instanceof EndCrystalEntity))
+                    .getOtherEntities(null, new Box(pos), entity -> !entity.isSpectator() && (entity instanceof LivingEntity || entity instanceof EndCrystalEntity))
                     .isEmpty();
         } else {
             return false;
         }
     }
 
-    public static float[] anglesTo(Vec3d var0) {
-        Vec3d vec3d = var0.subtract(mc.player.getEyePos());
-        float f = (float)Math.toDegrees(Math.atan2(vec3d.z, vec3d.x)) - 90.0F;
-        float f1 = (float)MathHelper.clamp(-Math.toDegrees(Math.atan2(vec3d.y, Math.hypot(vec3d.x, vec3d.z))), -90.0, 90.0);
-        return new float[]{MathHelper.wrapDegrees(f), f1};
+    public static float[] anglesTo(Vec3d pos) {
+        Vec3d vec = pos.subtract(mc.player.getEyePos());
+        float f = (float)Math.toDegrees(Math.atan2(vec.z, vec.x)) - 90.0F;
+        float clamped = (float)MathHelper.clamp(-Math.toDegrees(Math.atan2(vec.y, Math.hypot(vec.x, vec.z))), -90.0, 90.0);
+        return new float[]{MathHelper.wrapDegrees(f), clamped};
     }
 
-    private static boolean priv_bbrg(BlockPos var0, Direction var1, Vec3d var2) {
-        return switch (var1) {
-            case UP -> var2.y >= (double)(var0.getY() + 1) - 0.0311;
-            case DOWN -> var2.y <= (double)var0.getY() + 0.0311;
-            case NORTH -> var2.z <= (double)var0.getZ() + 0.0311;
-            case SOUTH -> var2.z >= (double)(var0.getZ() + 1) - 0.0311;
-            case WEST -> var2.x <= (double)var0.getX() + 0.0311;
-            case EAST -> var2.x >= (double)(var0.getX() + 1) - 0.0311;
+    private static boolean isFaceVisible(BlockPos enemyAnchor, Direction direction, Vec3d eyePos) {
+        return switch (direction) {
+            case UP -> eyePos.y >= (double)(enemyAnchor.getY() + 1) - 0.0311;
+            case DOWN -> eyePos.y <= (double)enemyAnchor.getY() + 0.0311;
+            case NORTH -> eyePos.z <= (double)enemyAnchor.getZ() + 0.0311;
+            case SOUTH -> eyePos.z >= (double)(enemyAnchor.getZ() + 1) - 0.0311;
+            case WEST -> eyePos.x <= (double)enemyAnchor.getX() + 0.0311;
+            case EAST -> eyePos.x >= (double)(enemyAnchor.getX() + 1) - 0.0311;
             default -> throw new MatchException(null, null);
         };
     }
 
-    public static Vec3d faceCenter(BlockPos var0, Direction var1) {
-        Vec3d vec3d = Vec3d.ofCenter(var0);
-        return vec3d.add((double)var1.getOffsetX() * 0.5, (double)var1.getOffsetY() * 0.5, (double)var1.getOffsetZ() * 0.5);
+    public static Vec3d faceCenter(BlockPos enemyAnchor, Direction direction) {
+        Vec3d vec = Vec3d.ofCenter(enemyAnchor);
+        return vec.add((double)direction.getOffsetX() * 0.5, (double)direction.getOffsetY() * 0.5, (double)direction.getOffsetZ() * 0.5);
     }
 
-    private static boolean priv_yrg(BlockPos var0, Direction var1) {
-        BlockState blockstate = mc.world.getBlockState(var0.offset(var1));
-        return blockstate.isAir() || blockstate.isReplaceable();
+    private static boolean isFaceOpen(BlockPos enemyAnchor, Direction direction) {
+        BlockState blockState = mc.world.getBlockState(enemyAnchor.offset(direction));
+        return blockState.isAir() || blockState.isReplaceable();
     }
 
-    public static boolean aimInTick(BlockHitResult var0) {
-        aimAt(var0.getPos());
-        return rayHitsBlock(var0.getBlockPos(), mc.player.getYaw(), mc.player.getPitch());
+    public static boolean aimInTick(BlockHitResult hit) {
+        aimAt(hit.getPos());
+        return rayHitsBlock(hit.getBlockPos(), mc.player.getYaw(), mc.player.getPitch());
     }
 
-    public static void withPlacer(Module var0, Runnable var1) {
-        currentPlacer = var0;
+    public static void withPlacer(Module currentPlacer2, Runnable action) {
+        currentPlacer = currentPlacer2;
 
         try {
-            var1.run();
+            action.run();
         } finally {
             currentPlacer = null;
         }
     }
 
     public static void sendSneak(boolean var0) {
-        PlayerInput playerinput = mc.player.input.playerInput;
+        PlayerInput playerInput = mc.player.input.playerInput;
         mc.player
             .networkHandler
             .sendPacket(
                 new PlayerInputC2SPacket(
                     new PlayerInput(
-                        playerinput.forward(),
-                        playerinput.backward(),
-                        playerinput.left(),
-                        playerinput.right(),
-                        playerinput.jump(),
+                        playerInput.forward(),
+                        playerInput.backward(),
+                        playerInput.left(),
+                        playerInput.right(),
+                        playerInput.jump(),
                         var0,
-                        playerinput.sprint()
+                        playerInput.sprint()
                     )
                 )
             );
     }
 
-    public static void aimAt(Vec3d var0) {
+    public static void aimAt(Vec3d pos) {
         if (mc.player != null) {
-            aimAngles(anglesTo(var0));
+            aimAngles(anglesTo(pos));
         }
     }
 
-    public static BlockHitResult buildInteractHit(BlockPos var0) {
+    public static BlockHitResult buildInteractHit(BlockPos enemyAnchor) {
         if (mc.player != null && mc.world != null) {
-            Vec3d vec3d = mc.player.getEyePos();
+            Vec3d eyePos = mc.player.getEyePos();
 
             for (Direction direction : DIRECTIONS) {
-                if (priv_bbrg(var0, direction, vec3d) && priv_yrg(var0, direction)) {
-                    return new BlockHitResult(faceCenter(var0, direction), direction, var0, false);
+                if (isFaceVisible(enemyAnchor, direction, eyePos) && isFaceOpen(enemyAnchor, direction)) {
+                    return new BlockHitResult(faceCenter(enemyAnchor, direction), direction, enemyAnchor, false);
                 }
             }
 
@@ -230,15 +230,15 @@ public class CrystalUtil implements IMinecraft {
         }
     }
 
-    public static BlockHitResult buildPlacementHit(BlockPos var0) {
+    public static BlockHitResult buildPlacementHit(BlockPos pos) {
         if (mc.player != null && mc.world != null) {
-            Vec3d vec3d = mc.player.getEyePos();
+            Vec3d eyePos = mc.player.getEyePos();
 
             for (Direction direction : DIRECTIONS) {
-                BlockPos blockpos = var0.offset(direction.getOpposite());
-                BlockState blockstate = mc.world.getBlockState(blockpos);
-                if (!blockstate.isAir() && !priv_aarg(blockstate.getBlock()) && priv_bbrg(blockpos, direction, vec3d)) {
-                    return new BlockHitResult(faceCenter(blockpos, direction), direction, blockpos, false);
+                BlockPos enemyAnchor = pos.offset(direction.getOpposite());
+                BlockState blockState = mc.world.getBlockState(enemyAnchor);
+                if (!blockState.isAir() && !isExplosiveBlock(blockState.getBlock()) && isFaceVisible(enemyAnchor, direction, eyePos)) {
+                    return new BlockHitResult(faceCenter(enemyAnchor, direction), direction, enemyAnchor, false);
                 }
             }
 
@@ -248,37 +248,37 @@ public class CrystalUtil implements IMinecraft {
         }
     }
 
-    public static boolean verifySentRotation(BlockHitResult var0) {
+    public static boolean verifySentRotation(BlockHitResult ceilingHit) {
         if (mc.player != null && mc.world != null) {
-            double d0 = var0.getPos().distanceTo(mc.player.getEyePos());
-            if (d0 < 0.1) {
+            double distance = ceilingHit.getPos().distanceTo(mc.player.getEyePos());
+            if (distance < 0.1) {
                 return false;
             } else {
-                BlockHitResult blockhitresult = sentRaycast(d0 + 1.0);
-                return blockhitresult.getType() == Type.BLOCK
-                    && blockhitresult.getBlockPos().equals(var0.getBlockPos())
-                    && blockhitresult.getSide() == var0.getSide();
+                BlockHitResult hit = sentRaycast(distance + 1.0);
+                return hit.getType() == Type.BLOCK
+                    && hit.getBlockPos().equals(ceilingHit.getBlockPos())
+                    && hit.getSide() == ceilingHit.getSide();
             }
         } else {
             return false;
         }
     }
 
-    public static boolean rayHitsBlock(BlockPos var0, float var1, float var2) {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = vec3d.add(Vec3d.fromPolar(var2, var1).multiply(mc.player.getBlockInteractionRange() + 1.0));
-        return new Box(var0).raycast(vec3d, vec3d1).isPresent();
+    public static boolean rayHitsBlock(BlockPos blockPos, float var1, float var2) {
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d vec = eyePos.add(Vec3d.fromPolar(var2, var1).multiply(mc.player.getBlockInteractionRange() + 1.0));
+        return new Box(blockPos).raycast(eyePos, vec).isPresent();
     }
 
-    public static boolean sentLookHits(BlockPos var0) {
-        return rayHitsBlock(var0, mc.player.lastYawClient, mc.player.lastPitchClient);
+    public static boolean sentLookHits(BlockPos blockPos) {
+        return rayHitsBlock(blockPos, mc.player.lastYawClient, mc.player.lastPitchClient);
     }
 
-    public static float[] snappedAnglesTo(Vec3d var0) {
-        float[] afloat = anglesTo(var0);
+    public static float[] snappedAnglesTo(Vec3d pos) {
+        float[] afloat = anglesTo(pos);
         float f = mc.player.getYaw() + GcdUtil.getSensitivity(MathHelper.wrapDegrees(afloat[0] - mc.player.getYaw()));
-        float f1 = MathHelper.clamp(mc.player.getPitch() + GcdUtil.getSensitivity(afloat[1] - mc.player.getPitch()), -90.0F, 90.0F);
-        return new float[]{f, f1};
+        float clamped = MathHelper.clamp(mc.player.getPitch() + GcdUtil.getSensitivity(afloat[1] - mc.player.getPitch()), -90.0F, 90.0F);
+        return new float[]{f, clamped};
     }
 
     public static Module currentPlacer() {
@@ -286,9 +286,9 @@ public class CrystalUtil implements IMinecraft {
     }
 
     public static int detonateSlot() {
-        int i = mc.player.getInventory().getSelectedSlot();
-        if (!(mc.player.getInventory().getStack(i).getItem() instanceof BlockItem)) {
-            return i;
+        int selectedSlot = mc.player.getInventory().getSelectedSlot();
+        if (!(mc.player.getInventory().getStack(selectedSlot).getItem() instanceof BlockItem)) {
+            return selectedSlot;
         } else {
             for (int j = 0; j < 9; j++) {
                 if (!(mc.player.getInventory().getStack(j).getItem() instanceof BlockItem)) {
@@ -301,70 +301,70 @@ public class CrystalUtil implements IMinecraft {
     }
 
     public static BlockHitResult sentRaycast(double var0) {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = vec3d.add(Vec3d.fromPolar(mc.player.lastPitchClient, mc.player.lastYawClient).multiply(var0));
-        return mc.world.raycast(new RaycastContext(vec3d, vec3d1, ShapeType.OUTLINE, FluidHandling.NONE, mc.player));
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d vec = eyePos.add(Vec3d.fromPolar(mc.player.lastPitchClient, mc.player.lastYawClient).multiply(var0));
+        return mc.world.raycast(new RaycastContext(eyePos, vec, ShapeType.OUTLINE, FluidHandling.NONE, mc.player));
     }
 
     public static boolean placementRotating() {
         return RotationComponent.isRotating() && RotationComponent.currentPriority == 20;
     }
 
-    public static BlockHitResult blastShieldHit(BlockPos var0, Vec3d var1, Predicate<BlockPos> var2) {
+    public static BlockHitResult blastShieldHit(BlockPos pos, Vec3d entityPos, Predicate<BlockPos> predicate) {
         if (mc.player != null && mc.world != null) {
-            ArrayList<Vec3d> arraylist = new ArrayList<>();
+            ArrayList<Vec3d> list = new ArrayList<>();
 
-            for (Vec3d vec3d : ExplosionUtil.samplePoints(mc.player)) {
-                if (ExplosionUtil.reaches(vec3d, var1, var0, mc.player)) {
-                    arraylist.add(vec3d);
+            for (Vec3d vec : ExplosionUtil.samplePoints(mc.player)) {
+                if (ExplosionUtil.reaches(vec, entityPos, pos, mc.player)) {
+                    list.add(vec);
                 }
             }
 
-            if (arraylist.isEmpty()) {
+            if (list.isEmpty()) {
                 return null;
             } else {
-                BlockPos blockpos2 = mc.player.getBlockPos();
-                BlockPos blockpos3 = new BlockPos(
-                    Math.min(var0.getX(), blockpos2.getX()) - 1,
-                    Math.min(var0.getY(), blockpos2.getY()) - 1,
-                    Math.min(var0.getZ(), blockpos2.getZ()) - 1
+                BlockPos blockPos = mc.player.getBlockPos();
+                BlockPos pos2 = new BlockPos(
+                    Math.min(pos.getX(), blockPos.getX()) - 1,
+                    Math.min(pos.getY(), blockPos.getY()) - 1,
+                    Math.min(pos.getZ(), blockPos.getZ()) - 1
                 );
-                BlockPos blockpos = new BlockPos(
-                    Math.max(var0.getX(), blockpos2.getX()) + 1,
-                    Math.max(var0.getY(), blockpos2.getY() + 1) + 1,
-                    Math.max(var0.getZ(), blockpos2.getZ()) + 1
+                BlockPos pos3 = new BlockPos(
+                    Math.max(pos.getX(), blockPos.getX()) + 1,
+                    Math.max(pos.getY(), blockPos.getY() + 1) + 1,
+                    Math.max(pos.getZ(), blockPos.getZ()) + 1
                 );
-                ArrayList<CrystalUtil.Data_hv> arraylist1 = new ArrayList<>();
+                ArrayList<CrystalUtil.Data_hv> list2 = new ArrayList<>();
 
-                for (BlockPos blockpos1 : BlockPos.iterate(blockpos3, blockpos)) {
-                    if (!blockpos1.equals(var0) && !blockpos1.equals(var0.up()) && var2.test(blockpos1)) {
-                        Box box = new Box(blockpos1);
-                        int i = 0;
+                for (BlockPos pos4 : BlockPos.iterate(pos2, pos3)) {
+                    if (!pos4.equals(pos) && !pos4.equals(pos.up()) && predicate.test(pos4)) {
+                        Box box = new Box(pos4);
+                        int covered = 0;
 
-                        for (Vec3d vec3d1 : arraylist) {
-                            if (box.raycast(vec3d1, var1).isPresent()) {
-                                i++;
+                        for (Vec3d vec : list) {
+                            if (box.raycast(vec, entityPos).isPresent()) {
+                                covered++;
                             }
                         }
 
-                        if (i > 0) {
-                            arraylist1.add(new CrystalUtil.Data_hv(blockpos1.toImmutable(), i, blockpos1.getSquaredDistance(var0)));
+                        if (covered > 0) {
+                            list2.add(new CrystalUtil.Data_hv(pos4.toImmutable(), covered, pos4.getSquaredDistance(pos)));
                         }
                     }
                 }
 
-                arraylist1.sort(
-                    Comparator.<CrystalUtil.Data_hv>comparingInt(var0x -> -var0x.covered())
-                        .thenComparingInt(var0x -> var0x.pos().getY())
+                list2.sort(
+                    Comparator.<CrystalUtil.Data_hv>comparingInt(data -> -data.covered())
+                        .thenComparingInt(data -> data.pos().getY())
                         .thenComparingDouble(CrystalUtil.Data_hv::distance)
                 );
                 double d0 = mc.player.getBlockInteractionRange() * mc.player.getBlockInteractionRange();
 
-                for (CrystalUtil.Data_hv crystalutil$data_hv : arraylist1) {
-                    if (canPlaceAt(crystalutil$data_hv.pos())) {
-                        BlockHitResult blockhitresult = buildPlacementHit(crystalutil$data_hv.pos());
-                        if (blockhitresult != null && mc.player.getEyePos().squaredDistanceTo(blockhitresult.getPos()) <= d0) {
-                            return blockhitresult;
+                for (CrystalUtil.Data_hv data : list2) {
+                    if (canPlaceAt(data.pos())) {
+                        BlockHitResult placementHit = buildPlacementHit(data.pos());
+                        if (placementHit != null && mc.player.getEyePos().squaredDistanceTo(placementHit.getPos()) <= d0) {
+                            return placementHit;
                         }
                     }
                 }
@@ -376,19 +376,19 @@ public class CrystalUtil implements IMinecraft {
         }
     }
 
-    public static BlockHitResult blastShieldHit(BlockPos var0, Predicate<BlockPos> var1) {
-        return blastShieldHit(var0, var0.toCenterPos(), var1);
+    public static BlockHitResult blastShieldHit(BlockPos blockPos, Predicate<BlockPos> predicate) {
+        return blastShieldHit(blockPos, blockPos.toCenterPos(), predicate);
     }
 
-    public static int findHotbarSlot(Item... var0) {
+    public static int findHotbarSlot(Item... items) {
         if (mc.player == null) {
             return -1;
         } else {
             for (int i = 0; i < 9; i++) {
-                ItemStack itemstack = mc.player.getInventory().getStack(i);
-                if (!itemstack.isEmpty()) {
-                    for (Item item : var0) {
-                        if (itemstack.getItem() == item) {
+                ItemStack stack = mc.player.getInventory().getStack(i);
+                if (!stack.isEmpty()) {
+                    for (Item item : items) {
+                        if (stack.getItem() == item) {
                             return i;
                         }
                     }
@@ -399,8 +399,8 @@ public class CrystalUtil implements IMinecraft {
         }
     }
 
-    private static boolean priv_aarg(Block var0) {
-        return var0 instanceof RespawnAnchorBlock || var0 instanceof BedBlock;
+    private static boolean isExplosiveBlock(Block block) {
+        return block instanceof RespawnAnchorBlock || block instanceof BedBlock;
     }
 
     @Environment(EnvType.CLIENT)

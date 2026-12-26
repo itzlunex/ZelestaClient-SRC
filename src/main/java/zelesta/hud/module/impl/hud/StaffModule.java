@@ -19,9 +19,9 @@ import zelesta.hud.hud.PieceStyle;
 
 @Environment(EnvType.CLIENT)
 public final class StaffModule extends HudElement {
-    private static final float FLOAT_VALUE = 106.0F;
-    private final PieceLayout pieceLayout;
-    private static final List<String> LIST = List.of(
+    private static final float FLOAT_VALUE_90 = 106.0F;
+    private final PieceLayout pieceLayout12;
+    private static final List<String> LIST_2 = List.of(
         "admin",
         "mod",
         "owner",
@@ -40,12 +40,12 @@ public final class StaffModule extends HudElement {
         "разраб",
         "ютуб"
     );
-    private List<StaffModule.Data_ep> list = List.of();
-    private long longValue = 0L;
+    private List<StaffModule.Data_ep> list7 = List.of();
+    private long lastTime13 = 0L;
 
     public StaffModule() {
         super("staff", false, HudAnchor.TOP_RIGHT, -8.0F, 8.0F);
-        this.pieceLayout = this.pieces()
+        this.pieceLayout12 = this.pieces()
             .header(PieceLayout.HeaderSide.TOP)
             .icon(PieceLayout.IconSide.LEFT)
             .swap()
@@ -62,100 +62,100 @@ public final class StaffModule extends HudElement {
     }
 
     @Override
-    public void render(HudContext var1, float var2, float var3) {
-        List listx = this.priv_gaj(var1);
-        if (!listx.isEmpty() || var1 != null && var1.preview) {
-            PieceStyle.panel(var1.penalizedPathLength, var1, 0.0F, 0.0F, "Staff", 57814, this.priv_faj(listx), this.priv_waj(listx), 106.0F, this.pieceLayout);
+    public void render(HudContext context, float innerWidth, float contentHeight) {
+        List list = this.collectStaff(context);
+        if (!list.isEmpty() || context != null && context.preview) {
+            PieceStyle.panel(context.penalizedPathLength, context, 0.0F, 0.0F, "Staff", 57814, this.buildCells(list), this.orderedRowIds(list), 106.0F, this.pieceLayout12);
         }
     }
 
     @Override
-    public Measure measure(HudContext var1) {
-        List listx = this.priv_gaj(var1);
-        return listx.isEmpty() && (var1 == null || !var1.preview)
+    public Measure measure(HudContext context) {
+        List list = this.collectStaff(context);
+        return list.isEmpty() && (context == null || !context.preview)
             ? new Measure(0.0F, 0.0F)
-            : PieceStyle.panel(null, var1, 0.0F, 0.0F, "Staff", 57814, this.priv_faj(listx), this.priv_waj(listx), 106.0F, this.pieceLayout);
+            : PieceStyle.panel(null, context, 0.0F, 0.0F, "Staff", 57814, this.buildCells(list), this.orderedRowIds(list), 106.0F, this.pieceLayout12);
     }
 
-    private List<StaffModule.Data_ep> priv_paj(List<StaffModule.Data_ep> var1) {
-        ArrayList<String> arraylist = new ArrayList<>(var1.size());
+    private List<StaffModule.Data_ep> sortByRowOrder(List<StaffModule.Data_ep> list) {
+        ArrayList<String> list2 = new ArrayList<>(list.size());
 
-        for (StaffModule.Data_ep staffmodule$data_ep : var1) {
-            arraylist.add(staffmodule$data_ep.name());
+        for (StaffModule.Data_ep data : list) {
+            list2.add(data.name());
         }
 
-        ArrayList arraylist1 = new ArrayList(var1.size());
+        ArrayList list3 = new ArrayList(list.size());
 
-        for (String s : this.pieceLayout.rowOrder(arraylist)) {
-            for (StaffModule.Data_ep staffmodule$data_ep1 : var1) {
-                if (staffmodule$data_ep1.name().equals(s)) {
-                    arraylist1.add(staffmodule$data_ep1);
+        for (String s : this.pieceLayout12.rowOrder(list2)) {
+            for (StaffModule.Data_ep data : list) {
+                if (data.name().equals(s)) {
+                    list3.add(data);
                     break;
                 }
             }
         }
 
-        return arraylist1;
+        return list3;
     }
 
-    private List<StaffModule.Data_ep> priv_gaj(HudContext var1) {
-        long i = System.currentTimeMillis();
-        if (i - this.longValue < 350L) {
-            return this.list;
+    private List<StaffModule.Data_ep> collectStaff(HudContext context) {
+        long now = System.currentTimeMillis();
+        if (now - this.lastTime13 < 350L) {
+            return this.list7;
         } else {
-            this.longValue = i;
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            ArrayList arraylist = new ArrayList();
-            if (minecraftclient.getNetworkHandler() != null) {
-                for (PlayerListEntry playerlistentry : minecraftclient.getNetworkHandler().getPlayerList()) {
-                    String s = playerlistentry.getProfile().name();
-                    if (s != null && !s.isEmpty()) {
-                        boolean flag = priv_oaj(s);
-                        if (!flag && playerlistentry.getDisplayName() != null) {
-                            flag = priv_oaj(playerlistentry.getDisplayName().getString());
+            this.lastTime13 = now;
+            MinecraftClient client = MinecraftClient.getInstance();
+            ArrayList list = new ArrayList();
+            if (client.getNetworkHandler() != null) {
+                for (PlayerListEntry playerListEntry : client.getNetworkHandler().getPlayerList()) {
+                    String name = playerListEntry.getProfile().name();
+                    if (name != null && !name.isEmpty()) {
+                        boolean isStaffName = isStaffName(name);
+                        if (!isStaffName && playerListEntry.getDisplayName() != null) {
+                            isStaffName = isStaffName(playerListEntry.getDisplayName().getString());
                         }
 
-                        Team team = playerlistentry.getScoreboardTeam();
-                        if (!flag && team != null) {
-                            flag = priv_oaj(team.getPrefix().getString()) || priv_oaj(team.getSuffix().getString());
+                        Team scoreboardTeam = playerListEntry.getScoreboardTeam();
+                        if (!isStaffName && scoreboardTeam != null) {
+                            isStaffName = isStaffName(scoreboardTeam.getPrefix().getString()) || isStaffName(scoreboardTeam.getSuffix().getString());
                         }
 
-                        if (flag) {
-                            Identifier identifier = playerlistentry.getSkinTextures().body().texturePath();
-                            arraylist.add(new StaffModule.Data_ep(s, identifier));
+                        if (isStaffName) {
+                            Identifier skin = playerListEntry.getSkinTextures().body().texturePath();
+                            list.add(new StaffModule.Data_ep(name, skin));
                         }
                     }
                 }
             }
 
-            if (arraylist.isEmpty() && var1 != null && var1.preview) {
-                Identifier identifier1 = minecraftclient.player != null
-                    ? minecraftclient.player.getSkin().body().texturePath()
+            if (list.isEmpty() && context != null && context.preview) {
+                Identifier skin = client.player != null
+                    ? client.player.getSkin().body().texturePath()
                     : DefaultSkinHelper.getTexture();
-                arraylist.add(new StaffModule.Data_ep("Admin", identifier1));
-                arraylist.add(new StaffModule.Data_ep("Moderator", DefaultSkinHelper.getTexture()));
+                list.add(new StaffModule.Data_ep("Admin", skin));
+                list.add(new StaffModule.Data_ep("Moderator", DefaultSkinHelper.getTexture()));
             }
 
-            this.list = arraylist;
-            return arraylist;
+            this.list7 = list;
+            return list;
         }
     }
 
-    private List<String> priv_waj(List<StaffModule.Data_ep> var1) {
-        ArrayList<String> arraylist = new ArrayList<>(var1.size());
+    private List<String> orderedRowIds(List<StaffModule.Data_ep> list) {
+        ArrayList<String> list2 = new ArrayList<>(list.size());
 
-        for (StaffModule.Data_ep staffmodule$data_ep : this.priv_paj(var1)) {
-            arraylist.add(staffmodule$data_ep.name());
+        for (StaffModule.Data_ep data : this.sortByRowOrder(list)) {
+            list2.add(data.name());
         }
 
-        return arraylist;
+        return list2;
     }
 
-    private static boolean priv_oaj(String var0) {
-        String s = var0.toLowerCase(Locale.ROOT);
+    private static boolean isStaffName(String name) {
+        String name2 = name.toLowerCase(Locale.ROOT);
 
-        for (String s1 : LIST) {
-            if (s.contains(s1)) {
+        for (String s1 : LIST_2) {
+            if (name2.contains(s1)) {
                 return true;
             }
         }
@@ -163,31 +163,31 @@ public final class StaffModule extends HudElement {
         return false;
     }
 
-    private List<List<PieceStyle.Cell>> priv_faj(List<StaffModule.Data_ep> var1) {
-        ArrayList arraylist = new ArrayList();
-        int i = PieceStyle.chipFill();
-        int j = PieceStyle.txtColor();
+    private List<List<PieceStyle.Cell>> buildCells(List<StaffModule.Data_ep> list) {
+        ArrayList list2 = new ArrayList();
+        int chipFill = PieceStyle.chipFill();
+        int txtColor = PieceStyle.txtColor();
 
-        for (StaffModule.Data_ep staffmodule$data_ep : this.priv_paj(var1)) {
-            PieceStyle.Cell piecestyle$cell = PieceStyle.iconCell(PieceStyle.Icon.playerSkin(staffmodule$data_ep.skin()));
-            PieceStyle.Cell piecestyle$cell1 = new PieceStyle.Cell();
-            piecestyle$cell1.fill = i;
-            piecestyle$cell1.text = PieceStyle.clip(staffmodule$data_ep.name(), 11);
-            piecestyle$cell1.fontSize = 15.0F;
-            piecestyle$cell1.fit = true;
-            if (this.pieceLayout.joinedLeft(1, 2)) {
-                piecestyle$cell1.padL = 1.0F;
+        for (StaffModule.Data_ep data : this.sortByRowOrder(list)) {
+            PieceStyle.Cell cell = PieceStyle.iconCell(PieceStyle.Icon.playerSkin(data.skin()));
+            PieceStyle.Cell cell2 = new PieceStyle.Cell();
+            cell2.fill = chipFill;
+            cell2.text = PieceStyle.clip(data.name(), 11);
+            cell2.fontSize = 15.0F;
+            cell2.fit = true;
+            if (this.pieceLayout12.joinedLeft(1, 2)) {
+                cell2.padL = 1.0F;
             }
 
-            if (this.pieceLayout.joinedRight(1, 2)) {
-                piecestyle$cell1.padR = 1.0F;
+            if (this.pieceLayout12.joinedRight(1, 2)) {
+                cell2.padR = 1.0F;
             }
 
-            piecestyle$cell1.color = j;
-            arraylist.add(List.of(piecestyle$cell, piecestyle$cell1));
+            cell2.color = txtColor;
+            list2.add(List.of(cell, cell2));
         }
 
-        return arraylist;
+        return list2;
     }
 
     @Override
@@ -196,8 +196,8 @@ public final class StaffModule extends HudElement {
     }
 
     @Override
-    public boolean hasEnoughInfo(HudContext var1) {
-        return var1 != null && var1.preview || !this.priv_gaj(var1).isEmpty();
+    public boolean hasEnoughInfo(HudContext context) {
+        return context != null && context.preview || !this.collectStaff(context).isEmpty();
     }
 
     @Environment(EnvType.CLIENT)

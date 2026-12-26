@@ -15,17 +15,17 @@ import zelesta.topka.features.module.impl.render.WindSway;
 public final class WindParamsBinder {
     private static final int INT_VALUE = 16;
     private static final double DOUBLE_VALUE = 3600.0;
-    private static GpuBuffer gpuBuffer;
+    private static GpuBuffer buffer;
     private static ByteBuffer byteBuffer;
     private static boolean flag;
     private static boolean flag2;
     private static boolean flag3;
-    private static long longValue;
+    private static long lastTime;
     private static double doubleValue;
 
     public static void beginFrame() {
-        WindSway windsway = WindSway.get();
-        if (!flag2 && windsway != null && windsway.isEnabled()) {
+        WindSway windSway = WindSway.get();
+        if (!flag2 && windSway != null && windSway.isEnabled()) {
             try {
                 if (!flag) {
                     flag = true;
@@ -37,31 +37,31 @@ public final class WindParamsBinder {
                     }
                 }
 
-                if (gpuBuffer == null || gpuBuffer.isClosed()) {
-                    gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "client:wind_params", 136, 16L);
+                if (buffer == null || buffer.isClosed()) {
+                    buffer = RenderSystem.getDevice().createBuffer(() -> "client:wind_params", 136, 16L);
                     byteBuffer = MemoryUtil.memAlloc(16);
                 }
 
-                long i = System.nanoTime();
-                float f = longValue == 0L ? 0.016F : Math.min((float)(i - longValue) * 1.0E-9F, 0.1F);
-                longValue = i;
-                doubleValue = (doubleValue + (double)f * (0.25 + (double)windsway.speed.getValue().floatValue() * 1.5)) % 3600.0;
+                long now = System.nanoTime();
+                float f = lastTime == 0L ? 0.016F : Math.min((float)(now - lastTime) * 1.0E-9F, 0.1F);
+                lastTime = now;
+                doubleValue = (doubleValue + (double)f * (0.25 + (double)windSway.speed.getValue().floatValue() * 1.5)) % 3600.0;
                 byteBuffer.clear();
                 byteBuffer.putFloat((float)doubleValue);
-                byteBuffer.putFloat(windsway.grass.getValue());
-                byteBuffer.putFloat(windsway.leaves.getValue());
-                byteBuffer.putFloat(windsway.gusts.getValue() ? 1.0F : 0.0F);
+                byteBuffer.putFloat(windSway.grass.getValue());
+                byteBuffer.putFloat(windSway.leaves.getValue());
+                byteBuffer.putFloat(windSway.gusts.getValue() ? 1.0F : 0.0F);
                 byteBuffer.flip();
-                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(gpuBuffer.slice(), byteBuffer);
+                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(), byteBuffer);
                 flag3 = true;
-            } catch (RuntimeException var4) {
+            } catch (RuntimeException runtimeException) {
                 flag2 = true;
                 flag3 = false;
                 reset();
             }
         } else {
             flag3 = false;
-            longValue = 0L;
+            lastTime = 0L;
         }
     }
 
@@ -70,10 +70,10 @@ public final class WindParamsBinder {
 
     public static void reset() {
         flag3 = false;
-        longValue = 0L;
-        if (gpuBuffer != null) {
-            gpuBuffer.close();
-            gpuBuffer = null;
+        lastTime = 0L;
+        if (buffer != null) {
+            buffer.close();
+            buffer = null;
         }
 
         if (byteBuffer != null) {
@@ -82,19 +82,19 @@ public final class WindParamsBinder {
         }
     }
 
-    public static void bind(RenderPass var0) {
-        if (gpuBuffer != null && !gpuBuffer.isClosed()) {
-            var0.setUniform("WindParams", gpuBuffer);
+    public static void bind(RenderPass renderPass) {
+        if (buffer != null && !buffer.isClosed()) {
+            renderPass.setUniform("WindParams", buffer);
         }
     }
 
-    public static RenderPipeline substitute(RenderPipeline var0) {
-        if (!flag3 || gpuBuffer == null || gpuBuffer.isClosed()) {
-            return var0;
-        } else if (var0 == RenderPipelines.SOLID_TERRAIN) {
+    public static RenderPipeline substitute(RenderPipeline renderPipeline) {
+        if (!flag3 || buffer == null || buffer.isClosed()) {
+            return renderPipeline;
+        } else if (renderPipeline == RenderPipelines.SOLID_TERRAIN) {
             return WindSway.SOLID_PIPELINE;
         } else {
-            return var0 == RenderPipelines.CUTOUT_TERRAIN ? WindSway.CUTOUT_PIPELINE : var0;
+            return renderPipeline == RenderPipelines.CUTOUT_TERRAIN ? WindSway.CUTOUT_PIPELINE : renderPipeline;
         }
     }
 }

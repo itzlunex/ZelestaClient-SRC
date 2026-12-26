@@ -35,52 +35,52 @@ public abstract class ItemStackMixin {
         at = {@At("RETURN")},
         cancellable = true
     )
-    private void appendUnitPrice(TooltipContext var1, PlayerEntity var2, TooltipType var3, CallbackInfoReturnable<List<Text>> var4) {
+    private void appendUnitPrice(TooltipContext tooltipContext, PlayerEntity player, TooltipType tooltipType, CallbackInfoReturnable<List<Text>> cir) {
         try {
-            MinecraftClient minecraftclient = MinecraftClient.getInstance();
-            if (!(minecraftclient.currentScreen instanceof GenericContainerScreen)) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (!(client.currentScreen instanceof GenericContainerScreen)) {
                 return;
             }
 
-            ItemStack itemstack = (ItemStack)(Object)this;
-            if (itemstack.isEmpty() || itemstack.getCount() <= 1) {
+            ItemStack stack = (ItemStack)(Object)this;
+            if (stack.isEmpty() || stack.getCount() <= 1) {
                 return;
             }
 
-            int i = parsePriceFromLore(itemstack);
-            if (i <= 0) {
+            int priceFromLore = parsePriceFromLore(stack);
+            if (priceFromLore <= 0) {
                 return;
             }
 
-            int j = i / itemstack.getCount();
+            int j = priceFromLore / stack.getCount();
             if (j <= 0) {
                 j = 1;
             }
 
-            ArrayList arraylist = new ArrayList((Collection)var4.getReturnValue());
-            int k = findPriceLineIndex(arraylist);
-            MutableText mutabletext = Text.literal("")
+            ArrayList list = new ArrayList((Collection)cir.getReturnValue());
+            int priceLineIndex = findPriceLineIndex(list);
+            MutableText text = Text.literal("")
                 .append(Text.literal("$ ").formatted(Formatting.DARK_GREEN))
                 .append(Text.literal("Per 1 pc: ").formatted(Formatting.WHITE))
                 .append(Text.literal(formatPrice(j)).formatted(Formatting.GREEN));
-            if (k >= 0 && k + 1 <= arraylist.size()) {
-                arraylist.add(k + 1, mutabletext);
+            if (priceLineIndex >= 0 && priceLineIndex + 1 <= list.size()) {
+                list.add(priceLineIndex + 1, text);
             } else {
-                arraylist.add(mutabletext);
+                list.add(text);
             }
 
-            var4.setReturnValue(arraylist);
-        } catch (Exception var12) {
+            cir.setReturnValue(list);
+        } catch (Exception exception) {
         }
     }
 
     @Unique
-    private static int parsePriceFromLore(ItemStack var0) {
-        LoreComponent lorecomponent = (LoreComponent)var0.get(DataComponentTypes.LORE);
-        if (lorecomponent == null) {
+    private static int parsePriceFromLore(ItemStack stack) {
+        LoreComponent loreComponent = (LoreComponent)stack.get(DataComponentTypes.LORE);
+        if (loreComponent == null) {
             return 0;
         } else {
-            for (Text text : lorecomponent.lines()) {
+            for (Text text : loreComponent.lines()) {
                 String s = Formatting.strip(text.getString());
                 if (s != null) {
                     Matcher matcher = PRICE_PATTERN.matcher(s);
@@ -88,7 +88,7 @@ public abstract class ItemStackMixin {
                         try {
                             String s1 = matcher.group(1).replaceAll("[,\\s\\.]", "");
                             return Integer.parseInt(s1);
-                        } catch (NumberFormatException var7) {
+                        } catch (NumberFormatException numberFormatException) {
                         }
                     }
                 }
@@ -99,9 +99,9 @@ public abstract class ItemStackMixin {
     }
 
     @Unique
-    private static int findPriceLineIndex(List<Text> var0) {
-        for (int i = 0; i < var0.size(); i++) {
-            String s = Formatting.strip(var0.get(i).getString());
+    private static int findPriceLineIndex(List<Text> list) {
+        for (int i = 0; i < list.size(); i++) {
+            String s = Formatting.strip(list.get(i).getString());
             if (s != null) {
                 Matcher matcher = PRICE_PATTERN.matcher(s);
                 if (matcher.find()) {
@@ -121,16 +121,16 @@ public abstract class ItemStackMixin {
     @Unique
     private static String formatPrice(int var0) {
         String s = String.valueOf(var0);
-        StringBuilder stringbuilder = new StringBuilder();
+        StringBuilder builder = new StringBuilder();
 
         for (int i = 0; i < s.length(); i++) {
             if (i > 0 && (s.length() - i) % 3 == 0) {
-                stringbuilder.append('.');
+                builder.append('.');
             }
 
-            stringbuilder.append(s.charAt(i));
+            builder.append(s.charAt(i));
         }
 
-        return stringbuilder.toString();
+        return builder.toString();
     }
 }

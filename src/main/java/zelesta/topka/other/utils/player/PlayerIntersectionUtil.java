@@ -32,27 +32,27 @@ public final class PlayerIntersectionUtil implements IMinecraft {
             || mc.player.getAbilities().flying;
     }
 
-    public static boolean isBox(Box var0, Predicate<BlockPos> var1) {
-        return BlockPos.stream(var0).anyMatch(var1);
+    public static boolean isBox(Box box, Predicate<BlockPos> predicate) {
+        return BlockPos.stream(box).anyMatch(predicate);
     }
 
-    public static void attackEntity(Entity var0) {
-        mc.interactionManager.attackEntity(mc.player, var0);
+    public static void attackEntity(Entity entity) {
+        mc.interactionManager.attackEntity(mc.player, entity);
         mc.player.swingHand(Hand.MAIN_HAND);
         intValue++;
     }
 
-    public static boolean canChangeIntoPose(EntityPose var0) {
+    public static boolean canChangeIntoPose(EntityPose standing) {
         return mc.player
             .getEntityWorld()
-            .isSpaceEmpty(mc.player, mc.player.getDimensions(var0).getBoxAt(mc.player.getEntityPos()).contract(1.0E-7));
+            .isSpaceEmpty(mc.player, mc.player.getDimensions(standing).getBoxAt(mc.player.getEntityPos()).contract(1.0E-7));
     }
 
-    public static boolean isBoxInBlock(Box var0, Block var1) {
-        return isBox(var0, var1xx -> mc.world.getBlockState(var1xx).getBlock().equals(var1));
+    public static boolean isBoxInBlock(Box box, Block cobweb) {
+        return isBox(box, pos -> mc.world.getBlockState(pos).getBlock().equals(cobweb));
     }
 
-    public static boolean isPlayerInBlock(Block var0) {
-        return isBoxInBlock(mc.player.getBoundingBox().expand(-0.001), var0);
+    public static boolean isPlayerInBlock(Block cobweb) {
+        return isBoxInBlock(mc.player.getBoundingBox().expand(-0.001), cobweb);
     }
 }

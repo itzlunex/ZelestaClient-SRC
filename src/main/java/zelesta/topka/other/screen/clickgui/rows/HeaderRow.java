@@ -11,45 +11,45 @@ import zelesta.topka.other.utils.render.font.FontRegistry;
 
 @Environment(EnvType.CLIENT)
 public final class HeaderRow extends SettingRow {
-    private final BooleanSetting booleanSetting;
-    private final Spring spring;
-    private final Spring spring2 = new Spring(0.0, 0.2, 1.0);
+    private final BooleanSetting setting6;
+    private final Spring spring7;
+    private final Spring spring8 = new Spring(0.0, 0.2, 1.0);
 
-    public HeaderRow(BooleanSetting var1) {
-        super(var1);
-        this.booleanSetting = var1;
-        this.spring = ScrollBar.switchSpring(var1.getValue());
+    public HeaderRow(BooleanSetting setting) {
+        super(setting);
+        this.setting6 = setting;
+        this.spring7 = ScrollBar.switchSpring(setting.getValue());
     }
 
     @Override
-    public float render(float var1, float var2, float var3, float var4, float var5, float var6, float var7, boolean var8) {
-        this.lastX = var1;
-        this.lastY = var2;
-        this.lastWidth = var3;
-        this.lastHeight = 18.8F * var7;
-        boolean flag = MathHelper2.isHovered(var4, var5, var1, var2, var3, this.lastHeight);
-        float f = Math.clamp(this.spring2.setOwner(flag ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
-        float f1 = this.spring.setOwner(this.booleanSetting.getValue() ? 1.0 : 0.0).getFloat();
-        float f2 = var2 + this.lastHeight / 2.0F;
-        float f3 = 10.5F * var7;
-        ScrollBar.checkbox(var1 + var3 - f3, f2 - f3 / 2.0F, f3, f1, f, var7, var6);
+    public float render(float x, float lastY, float lastWidth, float x2, float y, float a, float scale, boolean var8) {
+        this.lastX = x;
+        this.lastY = lastY;
+        this.lastWidth = lastWidth;
+        this.lastHeight = 18.8F * scale;
+        boolean flag = MathHelper2.isHovered(x2, y, x, lastY, lastWidth, this.lastHeight);
+        float clamped = Math.clamp(this.spring8.setOwner(flag ? 1.0 : 0.0).getFloat(), 0.0F, 1.0F);
+        float progress = this.spring7.setOwner(this.setting6.getValue() ? 1.0 : 0.0).getFloat();
+        float centerY = lastY + this.lastHeight / 2.0F;
+        float width = 10.5F * scale;
+        ScrollBar.checkbox(x + lastWidth - width, centerY - width / 2.0F, width, progress, clamped, scale, a);
         ScrollBar.label(
             FontRegistry.sf_medium,
-            this.booleanSetting.getName(),
-            var1,
-            f2,
-            8.6F * var7,
-            var3 - f3 - 6.0F * var7,
-            ScrollBar.tint(ScrollBar.mix(-1107296257, -1, Math.max(f, Math.clamp(f1, 0.0F, 1.0F))), var6)
+            this.setting6.getName(),
+            x,
+            centerY,
+            8.6F * scale,
+            lastWidth - width - 6.0F * scale,
+            ScrollBar.tint(ScrollBar.mix(-1107296257, -1, Math.max(clamped, Math.clamp(progress, 0.0F, 1.0F))), a)
         );
         return this.lastHeight;
     }
 
     @Override
-    public boolean mouseClicked(float var1, float var2, int var3, float var4) {
-        if (var3 == 0 && MathHelper2.isHovered(var1, var2, this.lastX, this.lastY, this.lastWidth, this.lastHeight)) {
-            this.booleanSetting.set(!this.booleanSetting.getValue());
-            UiSoundPlayer.toggle(this.booleanSetting.getValue());
+    public boolean mouseClicked(float x, float y, int var3, float scale) {
+        if (var3 == 0 && MathHelper2.isHovered(x, y, this.lastX, this.lastY, this.lastWidth, this.lastHeight)) {
+            this.setting6.set(!this.setting6.getValue());
+            UiSoundPlayer.toggle(this.setting6.getValue());
             return true;
         } else {
             return false;

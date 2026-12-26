@@ -18,8 +18,8 @@ public class DisplayEvent extends Event {
         return this.partialTicks;
     }
 
-    public DisplayEvent(DrawContext var1, float var2) {
-        this.drawContext = var1;
-        this.partialTicks = var2;
+    public DisplayEvent(DrawContext drawContext, float partialTicks) {
+        this.drawContext = drawContext;
+        this.partialTicks = partialTicks;
     }
 }

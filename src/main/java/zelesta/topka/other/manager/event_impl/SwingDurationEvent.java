@@ -12,7 +12,7 @@ public class SwingDurationEvent extends CancellableEvent {
         return this.animation;
     }
 
-    public void setAnimation(float var1) {
-        this.animation = var1;
+    public void setAnimation(float animation) {
+        this.animation = animation;
     }
 }

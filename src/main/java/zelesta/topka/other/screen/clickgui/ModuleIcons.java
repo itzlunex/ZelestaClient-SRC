@@ -12,12 +12,12 @@ public final class ModuleIcons {
     private ModuleIcons() {
     }
 
-    public static String group(Module var0) {
-        String s = var0.getName().toLowerCase(Locale.ROOT);
+    public static String group(Module module) {
+        String name = module.getName().toLowerCase(Locale.ROOT);
 
-        return switch (var0.getCategory()) {
+        return switch (module.getCategory()) {
             case COMBAT -> {
-                switch (s) {
+                switch (name) {
                     case "aimassist":
                     case "attackaura":
                     case "triggerbot":
@@ -69,7 +69,7 @@ public final class ModuleIcons {
                 }
             }
             case MOVEMENT -> {
-                switch (s) {
+                switch (name) {
                     case "autowalk":
                     case "movefix":
                     case "noslow":
@@ -110,7 +110,7 @@ public final class ModuleIcons {
                 }
             }
             case PLAYER -> {
-                switch (s) {
+                switch (name) {
                     case "autoarmor":
                     case "autotool":
                     case "chestswap":
@@ -146,9 +146,9 @@ public final class ModuleIcons {
                         yield "Automation";
                 }
             }
-            case RENDER -> priv_bqm(var0);
+            case RENDER -> iconFor(module);
             case OTHER -> {
-                switch (s) {
+                switch (name) {
                     case "antihunger":
                     case "antykostka":
                     case "antikostka":
@@ -183,8 +183,8 @@ public final class ModuleIcons {
         };
     }
 
-    public static List<String> order(Category var0) {
-        return switch (var0) {
+    public static List<String> order(Category render) {
+        return switch (render) {
             case COMBAT -> List.of("Melee", "Equipment", "Crystals", "Traps", "Projectiles", "Movement", "Utility");
             case MOVEMENT -> List.of("Ground", "Flight", "Jumps", "Terrain", "Utility");
             case PLAYER -> List.of("Inventory", "Blocks", "Session", "Controls", "Automation");
@@ -193,8 +193,8 @@ public final class ModuleIcons {
         };
     }
 
-    public static String categoryIcon(Category var0) {
-        return switch (var0) {
+    public static String categoryIcon(Category category) {
+        return switch (category) {
             case COMBAT -> "A";
             case MOVEMENT -> "B";
             case PLAYER -> "C";
@@ -203,8 +203,8 @@ public final class ModuleIcons {
         };
     }
 
-    public static String groupIcon(String var0, Module var1) {
-        return switch (var0) {
+    public static String groupIcon(String text, Module module) {
+        return switch (text) {
             case "Melee" -> "#48";
             case "Equipment" -> "#18";
             case "Crystals" -> "#19";
@@ -221,7 +221,7 @@ public final class ModuleIcons {
             case "Automation" -> "#28";
             case "ESP" -> "#3";
             case "Markers" -> "#13";
-            case "World" -> var1.getCategory() == Category.OTHER ? "#29" : "#4";
+            case "World" -> module.getCategory() == Category.OTHER ? "#29" : "#4";
             case "Effects" -> "#8";
             case "View" -> "#9";
             case "Lighting" -> "#12";
@@ -236,10 +236,10 @@ public final class ModuleIcons {
         };
     }
 
-    private static String priv_bqm(Module var0) {
-        String s = var0.getBigName();
+    private static String iconFor(Module module) {
+        String bigName = module.getBigName();
 
-        return switch (s) {
+        return switch (bigName) {
             case "Entity Esp", "Arrows", "Chams", "Ghosted", "Name Tag", "See Invisibles", "Target Esp", "Tracers" -> "ESP";
             case "Block ESP", "Block Highlight", "Storage Tracker", "Logout Spots", "Waypoints", "TNT Timer" -> "Markers";
             case "Custom Fog", "Shader Sky", "Storm Effects", "Wet World", "Wind Sway", "Raindrops", "Chunk Animator" -> "World";

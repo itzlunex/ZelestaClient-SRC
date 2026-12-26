@@ -60,8 +60,8 @@ import zelesta.topka.other.utils.render.ColorUtil;
 )
 @Environment(EnvType.CLIENT)
 public class Hitboxes extends Module {
-    private static final float FLOAT_VALUE = 64.0F;
-    private static final float FLOAT_VALUE_2 = 3.0F;
+    private static final float FLOAT_VALUE_77 = 64.0F;
+    private static final float FLOAT_VALUE_78 = 3.0F;
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = new EquipmentSlot[]{
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
@@ -87,27 +87,27 @@ public class Hitboxes extends Module {
         .setVisible(() -> this.mode.is("Snap5msCrazy"));
     public final NumberSetting snapPitchSpeed = new NumberSetting(this, "Snap pitch speed", 60.0F, 5.0F, 180.0F, 5.0F)
         .setVisible(() -> this.mode.is("Snap5msCrazy"));
-    private final BufferAllocator bufferAllocator = new BufferAllocator(32768);
-    private final BufferAllocator bufferAllocator2 = new BufferAllocator(32768);
-    private LivingEntity livingEntity;
+    private final BufferAllocator bufferAllocator22 = new BufferAllocator(32768);
+    private final BufferAllocator bufferAllocator23 = new BufferAllocator(32768);
+    private LivingEntity target5;
 
-    public boolean matches(LivingEntity var1) {
-        if (var1 == null || var1.isDead()) {
+    public boolean matches(LivingEntity target) {
+        if (target == null || target.isDead()) {
             return false;
-        } else if (var1 == mc.player) {
+        } else if (target == mc.player) {
             return this.self.getValue();
-        } else if (var1 instanceof PlayerEntity playerentity) {
-            if (Client.get().friendManager().isFriend(playerentity.getName().getString())) {
+        } else if (target instanceof PlayerEntity player) {
+            if (Client.get().friendManager().isFriend(player.getName().getString())) {
                 return this.friends.getValue();
-            } else if (var1.isInvisible()) {
+            } else if (target.isInvisible()) {
                 return this.invisibles.getValue();
             } else {
-                return !this.priv_kdp(playerentity) ? this.players.getValue() : this.nakedPlayers.getValue() || this.players.getValue();
+                return !this.isNaked(player) ? this.players.getValue() : this.nakedPlayers.getValue() || this.players.getValue();
             }
-        } else if (var1.isInvisible()) {
+        } else if (target.isInvisible()) {
             return this.invisibles.getValue();
-        } else if (!(var1 instanceof Monster) && !(var1 instanceof SlimeEntity) && !(var1 instanceof VillagerEntity)) {
-            return this.priv_hdp(var1) ? this.animals.getValue() : false;
+        } else if (!(target instanceof Monster) && !(target instanceof SlimeEntity) && !(target instanceof VillagerEntity)) {
+            return this.isPassiveMob(target) ? this.animals.getValue() : false;
         } else {
             return this.mobs.getValue();
         }
@@ -117,56 +117,56 @@ public class Hitboxes extends Module {
         return Modules.get(Hitboxes.class);
     }
 
-    private boolean priv_rdp(LivingEntity var1) {
-        Vec3d vec3d = mc.player.getEyePos();
-        Vec3d vec3d1 = vec3d.add(RayTraceUtil.getVectorForRotation(mc.player.getPitch(), mc.player.getYaw()).multiply(3.0));
-        return var1.getBoundingBox().raycast(vec3d, vec3d1).isPresent();
+    private boolean canSeeTarget(LivingEntity target) {
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d vec = eyePos.add(RayTraceUtil.getVectorForRotation(mc.player.getPitch(), mc.player.getYaw()).multiply(3.0));
+        return target.getBoundingBox().raycast(eyePos, vec).isPresent();
     }
 
-    private int priv_ddp() {
-        String s = this.colorMode.getValue();
+    private int currentColor() {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.customColor.getValue();
             default -> ColorUtil.getClientColor1(1);
         };
     }
 
-    private boolean priv_qdp(LivingEntity var1) {
-        if (mc.crosshairTarget instanceof EntityHitResult entityhitresult && entityhitresult.getEntity() == var1) {
+    private boolean isUnderCrosshair(LivingEntity target) {
+        if (mc.crosshairTarget instanceof EntityHitResult entityHit && entityHit.getEntity() == target) {
             return true;
         }
 
         return false;
     }
 
-    private boolean priv_sdp() {
-        AttackAura attackaura = AttackAura.get();
-        return attackaura != null && attackaura.isEnabled() && AttackAura.target != null;
+    private boolean isAuraActive() {
+        AttackAura attackAura = AttackAura.get();
+        return attackAura != null && attackAura.isEnabled() && AttackAura.target != null;
     }
 
-    private void priv_edp(LivingEntity var1) {
+    private void attackTarget(LivingEntity target) {
         float[] afloat = new float[]{3.0F, 0.0F, 3.0F};
-        if (ShieldBreaker.shouldAttack(var1, true, true, true, 0L, afloat)) {
-            Runnable[] arunnable = ShieldBreaker.hitShieldBreakTaskForUse(var1, true);
-            Runnable[] arunnable1 = ShieldBreaker.skipSilentSprintingTaskForUse(true);
-            Runnable runnable = () -> {
-                arunnable1[0].run();
-                arunnable[0].run();
+        if (ShieldBreaker.shouldAttack(target, true, true, true, 0L, afloat)) {
+            Runnable[] actions = ShieldBreaker.hitShieldBreakTaskForUse(target, true);
+            Runnable[] actions2 = ShieldBreaker.skipSilentSprintingTaskForUse(true);
+            Runnable action = () -> {
+                actions2[0].run();
+                actions[0].run();
             };
-            Runnable runnable1 = () -> {
-                arunnable[1].run();
-                arunnable1[1].run();
+            Runnable action2 = () -> {
+                actions[1].run();
+                actions2[1].run();
             };
-            ShieldBreaker.useEntity(var1, runnable, runnable1, Hand.MAIN_HAND, false);
-            this.livingEntity = null;
+            ShieldBreaker.useEntity(target, action, action2, Hand.MAIN_HAND, false);
+            this.target5 = null;
         }
     }
 
-    private boolean priv_kdp(PlayerEntity var1) {
-        for (EquipmentSlot equipmentslot : EQUIPMENT_SLOTS) {
-            if (!var1.getEquippedStack(equipmentslot).isEmpty()) {
+    private boolean isNaked(PlayerEntity player) {
+        for (EquipmentSlot equipmentSlot : EQUIPMENT_SLOTS) {
+            if (!player.getEquippedStack(equipmentSlot).isEmpty()) {
                 return false;
             }
         }
@@ -174,142 +174,142 @@ public class Hitboxes extends Module {
         return true;
     }
 
-    private void priv_xdp(float var1, float var2) {
-        float f = this.snapYawSpeed.getValue();
-        float f1 = this.snapPitchSpeed.getValue();
-        float f2 = MathHelper.wrapDegrees(var1 - mc.player.getYaw());
+    private void rotateTowards(float angle, float var2) {
+        float snapYawSpeed = this.snapYawSpeed.getValue();
+        float snapPitchSpeed = this.snapPitchSpeed.getValue();
+        float f2 = MathHelper.wrapDegrees(angle - mc.player.getYaw());
         float f3 = var2 - mc.player.getPitch();
-        float f4 = MathHelper.clamp(Math.abs(f2), 0.4F, f);
-        float f5 = MathHelper.clamp(Math.abs(f3), 0.4F, f1);
-        float f6 = mc.player.getYaw() + MathHelper.clamp(f2, -f4, f4);
-        float f7 = MathHelper.clamp(mc.player.getPitch() + MathHelper.clamp(f3, -f5, f5), -90.0F, 90.0F);
-        float f8 = GcdUtil.getGCDValue();
-        f6 -= (f6 - mc.player.getYaw()) % f8;
-        f7 -= (f7 - mc.player.getPitch()) % f8;
+        float clamped = MathHelper.clamp(Math.abs(f2), 0.4F, snapYawSpeed);
+        float clamped2 = MathHelper.clamp(Math.abs(f3), 0.4F, snapPitchSpeed);
+        float yaw = mc.player.getYaw() + MathHelper.clamp(f2, -clamped, clamped);
+        float clamped3 = MathHelper.clamp(mc.player.getPitch() + MathHelper.clamp(f3, -clamped2, clamped2), -90.0F, 90.0F);
+        float gcdValue = GcdUtil.getGCDValue();
+        yaw -= (yaw - mc.player.getYaw()) % gcdValue;
+        clamped3 -= (clamped3 - mc.player.getPitch()) % gcdValue;
         RotationComponent.update(
-            new Rotation(f6, f7), f, Math.max(f1, f5), (float)MathHelper2.randomInt(90, 180), (float)MathHelper2.randomInt(90, 180), 2, 15, false
+            new Rotation(yaw, clamped3), snapYawSpeed, Math.max(snapPitchSpeed, clamped2), (float)MathHelper2.randomInt(90, 180), (float)MathHelper2.randomInt(90, 180), 2, 15, false
         );
     }
 
-    private boolean priv_zdp(LivingEntity var1) {
-        return var1 != mc.player && var1.isAlive() && !var1.isRemoved() && this.matches(var1) && RotationMathUtil.getStrictDistance(var1) <= 3.0;
+    private boolean isAttackable(LivingEntity target) {
+        return target != mc.player && target.isAlive() && !target.isRemoved() && this.matches(target) && RotationMathUtil.getStrictDistance(target) <= 3.0;
     }
 
-    private boolean priv_hdp(Entity var1) {
-        return var1 instanceof AnimalEntity
-            || var1 instanceof FishEntity
-            || var1 instanceof SquidEntity
-            || var1 instanceof GlowSquidEntity
-            || var1 instanceof DolphinEntity
-            || var1 instanceof TurtleEntity
-            || var1 instanceof AxolotlEntity;
-    }
-
-    @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.livingEntity = null;
+    private boolean isPassiveMob(Entity target) {
+        return target instanceof AnimalEntity
+            || target instanceof FishEntity
+            || target instanceof SquidEntity
+            || target instanceof GlowSquidEntity
+            || target instanceof DolphinEntity
+            || target instanceof TurtleEntity
+            || target instanceof AxolotlEntity;
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.target5 = null;
+    }
+
+    @Subscribe
+    public void onRender(RenderEvent renderEvent) {
         if (mc.player != null && mc.world != null) {
-            float f = this.isHitboxExpanded() ? this.size.getValue() : 0.0F;
-            float f1 = var1.getTickDelta();
-            Vec3d vec3d = mc.gameRenderer.getCamera().getCameraPos();
-            MatrixStack matrixstack = var1.getMatrixStack();
-            Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
-            Immediate immediate = VertexConsumerProvider.immediate(this.bufferAllocator);
-            Immediate immediate1 = VertexConsumerProvider.immediate(this.bufferAllocator2);
-            int i = this.priv_ddp();
-            int j = (int)(this.opacity.getValue() * 2.55F);
+            float size = this.isHitboxExpanded() ? this.size.getValue() : 0.0F;
+            float tickDelta = renderEvent.getTickDelta();
+            Vec3d cameraPos = mc.gameRenderer.getCamera().getCameraPos();
+            MatrixStack matrixStack = renderEvent.getMatrixStack();
+            Matrix4f matrix = matrixStack.peek().getPositionMatrix();
+            Immediate consumers = VertexConsumerProvider.immediate(this.bufferAllocator22);
+            Immediate consumers2 = VertexConsumerProvider.immediate(this.bufferAllocator23);
+            int currentColor = this.currentColor();
+            int alpha = (int)(this.opacity.getValue() * 2.55F);
             boolean flag = false;
-            ArrayList<Entity> arraylist = new ArrayList<>();
+            ArrayList<Entity> list = new ArrayList<>();
 
             for (Entity entity : mc.world.getEntities()) {
-                arraylist.add(entity);
+                list.add(entity);
             }
 
-            if (this.self.getValue() && mc.player != null && !arraylist.contains(mc.player)) {
-                arraylist.add(mc.player);
+            if (this.self.getValue() && mc.player != null && !list.contains(mc.player)) {
+                list.add(mc.player);
             }
 
-            for (Entity entity1 : arraylist) {
-                if (entity1 instanceof LivingEntity) {
-                    LivingEntity livingentity = (LivingEntity)entity1;
-                    if (this.matches(livingentity)) {
-                        float f2 = mc.player.distanceTo(entity1);
-                        if (!(f2 > 64.0F)) {
-                            Vec3d vec3d1 = new Vec3d(
-                                MathHelper.lerp((double)f1, entity1.lastRenderX, entity1.getX()) - entity1.getX(),
-                                MathHelper.lerp((double)f1, entity1.lastRenderY, entity1.getY()) - entity1.getY(),
-                                MathHelper.lerp((double)f1, entity1.lastRenderZ, entity1.getZ()) - entity1.getZ()
+            for (Entity target : list) {
+                if (target instanceof LivingEntity) {
+                    LivingEntity target2 = (LivingEntity)target;
+                    if (this.matches(target2)) {
+                        float distance = mc.player.distanceTo(target);
+                        if (!(distance > 64.0F)) {
+                            Vec3d vec = new Vec3d(
+                                MathHelper.lerp((double)tickDelta, target.lastRenderX, target.getX()) - target.getX(),
+                                MathHelper.lerp((double)tickDelta, target.lastRenderY, target.getY()) - target.getY(),
+                                MathHelper.lerp((double)tickDelta, target.lastRenderZ, target.getZ()) - target.getZ()
                             );
-                            Box box = entity1.getBoundingBox().offset(vec3d1).expand((double)f);
+                            Box box = target.getBoundingBox().offset(vec).expand((double)size);
                             boolean flag1 = this.drawMode.is("Fill") || this.drawMode.is("Both");
                             boolean flag2 = this.drawMode.is("Outline") || this.drawMode.is("Both");
                             if (flag1) {
                                 EntityEsp.drawBoxFill(
-                                    immediate.getBuffer(EntityEsp.BOX_FILL_LAYER),
-                                    matrix4f,
-                                    box.minX - vec3d.x,
-                                    box.minY - vec3d.y,
-                                    box.minZ - vec3d.z,
-                                    box.maxX - vec3d.x,
-                                    box.maxY - vec3d.y,
-                                    box.maxZ - vec3d.z,
-                                    new int[]{i, i, i, i},
-                                    j / 3
+                                    consumers.getBuffer(EntityEsp.BOX_FILL_LAYER),
+                                    matrix,
+                                    box.minX - cameraPos.x,
+                                    box.minY - cameraPos.y,
+                                    box.minZ - cameraPos.z,
+                                    box.maxX - cameraPos.x,
+                                    box.maxY - cameraPos.y,
+                                    box.maxZ - cameraPos.z,
+                                    new int[]{currentColor, currentColor, currentColor, currentColor},
+                                    alpha / 3
                                 );
                             }
 
                             if (flag2) {
                                 EntityEsp.drawBoxOutline(
-                                    immediate1.getBuffer(EntityEsp.BOX_LINE_LAYER),
-                                    matrix4f,
-                                    box.minX - vec3d.x,
-                                    box.minY - vec3d.y,
-                                    box.minZ - vec3d.z,
-                                    box.maxX - vec3d.x,
-                                    box.maxY - vec3d.y,
-                                    box.maxZ - vec3d.z,
-                                    new int[]{i, i, i, i},
-                                    j,
+                                    consumers2.getBuffer(EntityEsp.BOX_LINE_LAYER),
+                                    matrix,
+                                    box.minX - cameraPos.x,
+                                    box.minY - cameraPos.y,
+                                    box.minZ - cameraPos.z,
+                                    box.maxX - cameraPos.x,
+                                    box.maxY - cameraPos.y,
+                                    box.maxZ - cameraPos.z,
+                                    new int[]{currentColor, currentColor, currentColor, currentColor},
+                                    alpha,
                                     1000000.0,
                                     0.0
                                 );
                             }
 
                             if (this.eyesLine.getValue()) {
-                                float f3 = (float)(
-                                    box.minY - vec3d.y + (double)(livingentity.getStandingEyeHeight() * (livingentity.isBaby() ? 0.5F : 1.0F))
+                                float y2 = (float)(
+                                    box.minY - cameraPos.y + (double)(target2.getStandingEyeHeight() * (target2.isBaby() ? 0.5F : 1.0F))
                                 );
-                                VertexConsumer vertexconsumer = immediate1.getBuffer(EntityEsp.BOX_LINE_LAYER);
-                                int k = ColorUtil.replAlpha(i, j);
+                                VertexConsumer buffer = consumers2.getBuffer(EntityEsp.BOX_LINE_LAYER);
+                                int startColor = ColorUtil.replAlpha(currentColor, alpha);
                                 EntityEsp.drawDashedLineSegment(
-                                    vertexconsumer,
-                                    matrix4f,
-                                    box.minX - vec3d.x,
-                                    (double)f3,
-                                    box.minZ - vec3d.z,
-                                    box.maxX - vec3d.x,
-                                    (double)f3,
-                                    box.minZ - vec3d.z,
-                                    k,
-                                    k,
+                                    buffer,
+                                    matrix,
+                                    box.minX - cameraPos.x,
+                                    (double)y2,
+                                    box.minZ - cameraPos.z,
+                                    box.maxX - cameraPos.x,
+                                    (double)y2,
+                                    box.minZ - cameraPos.z,
+                                    startColor,
+                                    startColor,
                                     1000000.0,
                                     0.0
                                 );
                                 EntityEsp.drawDashedLineSegment(
-                                    vertexconsumer,
-                                    matrix4f,
-                                    box.minX - vec3d.x,
-                                    (double)f3,
-                                    box.maxZ - vec3d.z,
-                                    box.maxX - vec3d.x,
-                                    (double)f3,
-                                    box.maxZ - vec3d.z,
-                                    k,
-                                    k,
+                                    buffer,
+                                    matrix,
+                                    box.minX - cameraPos.x,
+                                    (double)y2,
+                                    box.maxZ - cameraPos.z,
+                                    box.maxX - cameraPos.x,
+                                    (double)y2,
+                                    box.maxZ - cameraPos.z,
+                                    startColor,
+                                    startColor,
                                     1000000.0,
                                     0.0
                                 );
@@ -322,50 +322,50 @@ public class Hitboxes extends Module {
             }
 
             if (flag) {
-                immediate.draw();
-                immediate1.draw();
+                consumers.draw();
+                consumers2.draw();
             }
         }
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null) {
-            LivingEntity livingentity = this.livingEntity;
-            if (livingentity != null) {
-                if (this.mode.is("Snap5msCrazy") && this.priv_zdp(livingentity)) {
-                    Vec3d vec3d = mc.player.getEyePos();
-                    Vec3d vec3d1 = RotationMathUtil.findAimPoint(livingentity, 3.0, false);
-                    Vec3d vec3d2 = vec3d1 == Vec3d.ZERO
-                        ? vec3d.add(RotationMathUtil.getVector3(livingentity))
-                        : vec3d.add(vec3d1);
-                    Vec3d vec3d3 = vec3d2.subtract(vec3d);
-                    float f = (float)Math.toDegrees(Math.atan2(-vec3d3.x, vec3d3.z));
-                    float f1 = (float)MathHelper.clamp(
-                        -Math.toDegrees(Math.atan2(vec3d3.y, Math.hypot(vec3d3.x, vec3d3.z))), -90.0, 90.0
+            LivingEntity target = this.target5;
+            if (target != null) {
+                if (this.mode.is("Snap5msCrazy") && this.isAttackable(target)) {
+                    Vec3d eyePos = mc.player.getEyePos();
+                    Vec3d aimPoint = RotationMathUtil.findAimPoint(target, 3.0, false);
+                    Vec3d vec = aimPoint == Vec3d.ZERO
+                        ? eyePos.add(RotationMathUtil.getVector3(target))
+                        : eyePos.add(aimPoint);
+                    Vec3d vec2 = vec.subtract(eyePos);
+                    float angle = (float)Math.toDegrees(Math.atan2(-vec2.x, vec2.z));
+                    float clamped = (float)MathHelper.clamp(
+                        -Math.toDegrees(Math.atan2(vec2.y, Math.hypot(vec2.x, vec2.z))), -90.0, 90.0
                     );
-                    this.priv_xdp(f, f1);
-                    this.priv_edp(livingentity);
+                    this.rotateTowards(angle, clamped);
+                    this.attackTarget(target);
                 } else {
-                    this.livingEntity = null;
+                    this.target5 = null;
                 }
             }
         }
     }
 
     @Subscribe
-    public void onAttack(AttackEvent var1) {
+    public void onAttack(AttackEvent attackEvent) {
         if (this.mode.is("Snap5msCrazy")
             && mc.player != null
             && mc.world != null
-            && var1.getTarget() instanceof LivingEntity livingentity
-            && livingentity != mc.player
-            && this.priv_qdp(livingentity)
-            && this.matches(livingentity)
-            && !this.priv_rdp(livingentity)) {
-            var1.cancel();
-            if (!this.priv_sdp() && RotationMathUtil.getStrictDistance(livingentity) <= 3.0) {
-                this.livingEntity = livingentity;
+            && attackEvent.getTarget() instanceof LivingEntity target
+            && target != mc.player
+            && this.isUnderCrosshair(target)
+            && this.matches(target)
+            && !this.canSeeTarget(target)) {
+            attackEvent.cancel();
+            if (!this.isAuraActive() && RotationMathUtil.getStrictDistance(target) <= 3.0) {
+                this.target5 = target;
             }
         }
     }
@@ -373,7 +373,7 @@ public class Hitboxes extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.livingEntity = null;
+        this.target5 = null;
     }
 
     public boolean isHitboxExpanded() {

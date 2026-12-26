@@ -15,7 +15,7 @@ public final class MathHelper2 implements IMinecraft {
     private static final double[] DOUBLE_VALUES = new double[65536];
     private static float[] floatValues;
     private static float[] floatValues2;
-    private static long longValue = 0L;
+    private static long lastTime = 0L;
     public static double PI2 = Math.PI * 2;
     private static final Random RANDOM = new Random();
     public static final Matrix4f lastProjMat = new Matrix4f();
@@ -46,19 +46,19 @@ public final class MathHelper2 implements IMinecraft {
         return (float)Math.round(var0 * f) / f;
     }
 
-    public static float round(float var0, float var1) {
-        return (float)Math.round(var0 / var1) * var1;
+    public static float round(float var0, float increment) {
+        return (float)Math.round(var0 / increment) * increment;
     }
 
-    public static double clamp(double var0, double var2, double var4) {
-        return Math.max(var2, Math.min(var4, var0));
+    public static double clamp(double var0, double min, double max) {
+        return Math.max(min, Math.min(max, var0));
     }
 
-    public static float clamp(float var0, float var1, float var2) {
-        if (var0 < var1) {
-            return var1;
+    public static float clamp(float ifAbsent, float min, float max) {
+        if (ifAbsent < min) {
+            return min;
         } else {
-            return var0 > var2 ? var2 : var0;
+            return ifAbsent > max ? max : ifAbsent;
         }
     }
 
@@ -139,8 +139,8 @@ public final class MathHelper2 implements IMinecraft {
         return var1 + (var0 - var1) * (float)Math.exp((double)(-var2));
     }
 
-    private static void priv_srb(double var0, double var2) {
-        if (var2 < var0) {
+    private static void checkRange(double min, double max) {
+        if (max < min) {
             throw new IllegalArgumentException("max cannot be less than min.");
         }
     }
@@ -157,9 +157,9 @@ public final class MathHelper2 implements IMinecraft {
         return (float)(var0 + (var2 - var0) * var4);
     }
 
-    public static Vec3d interpolate(Vec3d var0, Vec3d var1) {
+    public static Vec3d interpolate(Vec3d vec, Vec3d vec2) {
         return new Vec3d(
-            interpolate(var0.x, var1.x), interpolate(var0.y, var1.y), interpolate(var0.z, var1.z)
+            interpolate(vec.x, vec2.x), interpolate(vec.y, vec2.y), interpolate(vec.z, vec2.z)
         );
     }
 
@@ -187,8 +187,8 @@ public final class MathHelper2 implements IMinecraft {
         double d0 = (var0 + var2) * 0.5;
         double d1 = (var2 - var0) / 6.0;
         double d2 = RANDOM.nextGaussian() * d1;
-        double d3 = Math.sin((double)System.currentTimeMillis() / var4);
-        double d4 = d0 + d2 * d3;
+        double sin = Math.sin((double)System.currentTimeMillis() / var4);
+        double d4 = d0 + d2 * sin;
         return (float)Math.max(var0, Math.min(var2, d4));
     }
 
@@ -207,10 +207,10 @@ public final class MathHelper2 implements IMinecraft {
         return var0 > 1.0 ? 1.0 : (var0 < 0.0 ? 0.0 : var0);
     }
 
-    public static Float parseFloatOrNull(String var0) {
+    public static Float parseFloatOrNull(String text) {
         try {
-            return Float.parseFloat(var0.replace(',', '.'));
-        } catch (NumberFormatException var2) {
+            return Float.parseFloat(text.replace(',', '.'));
+        } catch (NumberFormatException numberFormatException) {
             return null;
         }
     }
@@ -219,11 +219,11 @@ public final class MathHelper2 implements IMinecraft {
         return (double)mc.getWindow().getScaleFactor();
     }
 
-    public static float randomGaussian(double var0, double var2) {
-        double d0 = (var0 + var2) * 0.5;
-        double d1 = (var2 - var0) / 6.0;
+    public static float randomGaussian(double legitDelayMin, double var2) {
+        double d0 = (legitDelayMin + var2) * 0.5;
+        double d1 = (var2 - legitDelayMin) / 6.0;
         double d2 = d0 + RANDOM.nextGaussian() * d1;
-        return (float)Math.max(var0, Math.min(var2, d2));
+        return (float)Math.max(legitDelayMin, Math.min(var2, d2));
     }
 
     public static float normalizeAngle(float var0) {
@@ -240,10 +240,10 @@ public final class MathHelper2 implements IMinecraft {
             floatValues2 = new float[]{randomValue(var0, var1)};
         }
 
-        long i = System.currentTimeMillis();
-        if ((double)(i - longValue) > 250.0 + Math.random() * 300.0) {
+        long now = System.currentTimeMillis();
+        if ((double)(now - lastTime) > 250.0 + Math.random() * 300.0) {
             floatValues2[0] = randomValue(var0, var1);
-            longValue = i;
+            lastTime = now;
         }
 
         floatValues[0] = floatValues[0] + (floatValues2[0] - floatValues[0]) * var2;
@@ -272,26 +272,26 @@ public final class MathHelper2 implements IMinecraft {
         return var1 + var0 * (var2 - var1);
     }
 
-    public static double lerp(double var0, double var2, double var4) {
-        return var2 + var0 * (var4 - var2);
+    public static double lerp(double tickProgress, double var2, double var4) {
+        return var2 + tickProgress * (var4 - var2);
     }
 
     public static float randomLerp(float var0, float var1) {
         return Interpolator.lerp(var1, var0, (double)new SecureRandom().nextFloat());
     }
 
-    public static boolean isHovered(float var0, float var1, float var2, float var3, float var4, float var5) {
-        return var0 > var2 && var0 < var2 + var4 && var1 > var3 && var1 < var3 + var5;
+    public static boolean isHovered(float mouseX, float mouseY, float x, float y, float width, float height) {
+        return mouseX > x && mouseX < x + width && mouseY > y && mouseY < y + height;
     }
 
-    public static float randomValue(float var0, float var1) {
-        priv_srb((double)var0, (double)var1);
-        return var0 + ThreadLocalRandom.current().nextFloat() * (var1 - var0);
+    public static float randomValue(float min, float max) {
+        checkRange((double)min, (double)max);
+        return min + ThreadLocalRandom.current().nextFloat() * (max - min);
     }
 
-    public static double randomValue(double var0, double var2) {
-        priv_srb(var0, var2);
-        return var0 + ThreadLocalRandom.current().nextDouble() * (var2 - var0);
+    public static double randomValue(double min, double max) {
+        checkRange(min, max);
+        return min + ThreadLocalRandom.current().nextDouble() * (max - min);
     }
 
     static {

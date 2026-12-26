@@ -15,15 +15,15 @@ public record Account(boolean microsoft, String name, UUID uuid, String refreshT
         return this.microsoft && !this.accessToken.isBlank() && System.currentTimeMillis() < this.accessExpiresAt - 60000L;
     }
 
-    public static UUID offlineUuid(String var0) {
-        return UUID.nameUUIDFromBytes(("OfflinePlayer:" + var0).getBytes(StandardCharsets.UTF_8));
+    public static UUID offlineUuid(String name) {
+        return UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
     }
 
-    public static Account offline(String var0) {
-        return new Account(false, var0, offlineUuid(var0), "", "", 0L, "", false);
+    public static Account offline(String name) {
+        return new Account(false, name, offlineUuid(name), "", "", 0L, "", false);
     }
 
-    public boolean sameAs(Account var1) {
-        return var1 != null && this.microsoft == var1.microsoft && this.uuid.equals(var1.uuid);
+    public boolean sameAs(Account account) {
+        return account != null && this.microsoft == account.microsoft && this.uuid.equals(account.uuid);
     }
 }

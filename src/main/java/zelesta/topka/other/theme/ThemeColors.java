@@ -22,9 +22,9 @@ public final class ThemeColors {
     private ThemeColors() {
     }
 
-    public static void setMode(ThemeColors.Mode var0) {
-        if (var0 != null) {
-            mode = var0;
+    public static void setMode(ThemeColors.Mode mode2) {
+        if (mode2 != null) {
+            mode = mode2;
         }
     }
 
@@ -40,57 +40,57 @@ public final class ThemeColors {
         return accentAt(0L);
     }
 
-    public static void fromJson(JsonObject var0) {
-        if (var0 != null) {
-            JsonElement jsonelement = priv_lqx(var0, "Mode", "mode");
-            if (jsonelement != null) {
-                setMode(ThemeColors.Mode.parse(jsonelement.getAsString()));
+    public static void fromJson(JsonObject themeState) {
+        if (themeState != null) {
+            JsonElement jsonElement = firstPresent(themeState, "Mode", "mode");
+            if (jsonElement != null) {
+                setMode(ThemeColors.Mode.parse(jsonElement.getAsString()));
             }
 
-            JsonElement jsonelement1 = priv_lqx(var0, "Color 1", "color1");
-            if (jsonelement1 != null) {
-                color1 = ColorUtil.parseColor(jsonelement1);
+            JsonElement jsonElement2 = firstPresent(themeState, "Color 1", "color1");
+            if (jsonElement2 != null) {
+                color1 = ColorUtil.parseColor(jsonElement2);
             }
 
-            JsonElement jsonelement2 = priv_lqx(var0, "Color 2", "color2");
-            if (jsonelement2 != null) {
-                color2 = ColorUtil.parseColor(jsonelement2);
+            JsonElement jsonElement3 = firstPresent(themeState, "Color 2", "color2");
+            if (jsonElement3 != null) {
+                color2 = ColorUtil.parseColor(jsonElement3);
             }
 
-            JsonElement jsonelement3 = priv_lqx(var0, "Speed", "speed");
-            if (jsonelement3 != null) {
-                setSpeed(jsonelement3.getAsFloat());
+            JsonElement jsonElement4 = firstPresent(themeState, "Speed", "speed");
+            if (jsonElement4 != null) {
+                setSpeed(jsonElement4.getAsFloat());
             }
 
-            JsonElement jsonelement4 = priv_lqx(var0, "Flow", "flow");
-            if (jsonelement4 != null) {
-                setFlow(ThemeColors.Flow.parse(jsonelement4.getAsString()));
+            JsonElement jsonElement5 = firstPresent(themeState, "Flow", "flow");
+            if (jsonElement5 != null) {
+                setFlow(ThemeColors.Flow.parse(jsonElement5.getAsString()));
             }
         }
     }
 
     public static JsonObject toJson() {
-        JsonObject jsonobject = new JsonObject();
-        jsonobject.addProperty("Mode", mode.display);
-        jsonobject.addProperty("Color 1", ColorUtil.hex(color1));
-        jsonobject.addProperty("Color 2", ColorUtil.hex(color2));
-        jsonobject.addProperty("Speed", speed);
-        jsonobject.addProperty("Flow", flow.display);
-        return jsonobject;
+        JsonObject json = new JsonObject();
+        json.addProperty("Mode", mode.display);
+        json.addProperty("Color 1", ColorUtil.hex(color1));
+        json.addProperty("Color 2", ColorUtil.hex(color2));
+        json.addProperty("Speed", speed);
+        json.addProperty("Flow", flow.display);
+        return json;
     }
 
     public static boolean staticGradient() {
         return mode == ThemeColors.Mode.TWO_COLORS && flow == ThemeColors.Flow.STATIC;
     }
 
-    public static void applyPreset(Theme var0) {
-        if (var0 != null) {
-            if (var0 == Theme.RAINBOW) {
+    public static void applyPreset(Theme theme) {
+        if (theme != null) {
+            if (theme == Theme.RAINBOW) {
                 mode = ThemeColors.Mode.RAINBOW;
             } else {
                 mode = ThemeColors.Mode.ONE_COLOR;
-                color1 = var0.getClient();
-                switch (var0) {
+                color1 = theme.getClient();
+                switch (theme) {
                     case NIGHT:
                         color2 = -6255617;
                         break;
@@ -114,7 +114,7 @@ public final class ThemeColors {
     }
 
     public static int visualAccentAt(long var0) {
-        return priv_wqx(var0, ThemeColors.Flow.SHIFTING);
+        return colorAt(var0, ThemeColors.Flow.SHIFTING);
     }
 
     public static int getColor2() {
@@ -129,21 +129,21 @@ public final class ThemeColors {
         return speed;
     }
 
-    public static void setColor1(int var0) {
-        color1 = var0;
+    public static void setColor1(int color2) {
+        color1 = color2;
     }
 
-    public static void setColor2(int var0) {
-        color2 = var0;
+    public static void setColor2(int color3) {
+        color2 = color3;
     }
 
-    private static int priv_wqx(long var0, ThemeColors.Flow var2) {
+    private static int colorAt(long var0, ThemeColors.Flow shifting) {
         if (mode == ThemeColors.Mode.RAINBOW) {
             return ColorUtil.getGlobalRainbow(1.0F, var0);
         } else if (mode == ThemeColors.Mode.TWO_COLORS) {
             int i = (int)(18.0F / speed);
             int j = (int)(var0 / (long)Math.max(1, i));
-            if (var2 == ThemeColors.Flow.STATIC) {
+            if (shifting == ThemeColors.Flow.STATIC) {
                 int k = Math.floorMod(j, 360);
                 k = (k >= 180 ? 360 - k : k) * 2;
                 return ColorUtil.interpolateColor(color1, color2, (float)k / 360.0F, false);
@@ -155,8 +155,8 @@ public final class ThemeColors {
         }
     }
 
-    public static void setSpeed(float var0) {
-        speed = Math.max(0.2F, Math.min(var0, 3.0F));
+    public static void setSpeed(float speed2) {
+        speed = Math.max(0.2F, Math.min(speed2, 3.0F));
     }
 
     public static int secondary() {
@@ -167,22 +167,22 @@ public final class ThemeColors {
         };
     }
 
-    private static JsonElement priv_lqx(JsonObject var0, String var1, String var2) {
-        if (var0.has(var1)) {
-            return var0.get(var1);
+    private static JsonElement firstPresent(JsonObject themeState, String text, String text2) {
+        if (themeState.has(text)) {
+            return themeState.get(text);
         } else {
-            return var0.has(var2) ? var0.get(var2) : null;
+            return themeState.has(text2) ? themeState.get(text2) : null;
         }
     }
 
-    public static void setFlow(ThemeColors.Flow var0) {
-        if (var0 != null) {
-            flow = var0;
+    public static void setFlow(ThemeColors.Flow flow2) {
+        if (flow2 != null) {
+            flow = flow2;
         }
     }
 
     public static int accentAt(long var0) {
-        return priv_wqx(var0, flow);
+        return colorAt(var0, flow);
     }
 
     public static ThemeColors.Flow getFlow() {
@@ -196,19 +196,19 @@ public final class ThemeColors {
 
         public final String display;
 
-        private Flow(String var3) {
-            this.display = var3;
+        private Flow(String display) {
+            this.display = display;
         }
 
-        public static ThemeColors.Flow parse(String var0) {
-            if (var0 == null) {
+        public static ThemeColors.Flow parse(String text) {
+            if (text == null) {
                 return null;
             } else {
-                String s = var0.trim();
+                String s = text.trim();
 
-                for (ThemeColors.Flow themecolors$flow : values()) {
-                    if (themecolors$flow.name().equalsIgnoreCase(s) || themecolors$flow.display.equalsIgnoreCase(s)) {
-                        return themecolors$flow;
+                for (ThemeColors.Flow flow : values()) {
+                    if (flow.name().equalsIgnoreCase(s) || flow.display.equalsIgnoreCase(s)) {
+                        return flow;
                     }
                 }
 
@@ -225,26 +225,26 @@ public final class ThemeColors {
 
         public final String display;
 
-        private Mode(String var3) {
-            this.display = var3;
+        private Mode(String display) {
+            this.display = display;
         }
 
-        public static ThemeColors.Mode parse(String var0) {
-            if (var0 == null) {
+        public static ThemeColors.Mode parse(String mode) {
+            if (mode == null) {
                 return null;
             } else {
-                String s = var0.trim();
+                String mode2 = mode.trim();
 
-                for (ThemeColors.Mode themecolors$mode : values()) {
-                    if (themecolors$mode.name().equalsIgnoreCase(s) || themecolors$mode.display.equalsIgnoreCase(s)) {
-                        return themecolors$mode;
+                for (ThemeColors.Mode mode3 : values()) {
+                    if (mode3.name().equalsIgnoreCase(mode2) || mode3.display.equalsIgnoreCase(mode2)) {
+                        return mode3;
                     }
                 }
 
-                return !s.equalsIgnoreCase("THREE_COLORS")
-                        && !s.equalsIgnoreCase("FOUR_COLORS")
-                        && !s.equalsIgnoreCase("3 Colors")
-                        && !s.equalsIgnoreCase("4 Colors")
+                return !mode2.equalsIgnoreCase("THREE_COLORS")
+                        && !mode2.equalsIgnoreCase("FOUR_COLORS")
+                        && !mode2.equalsIgnoreCase("3 Colors")
+                        && !mode2.equalsIgnoreCase("4 Colors")
                     ? null
                     : TWO_COLORS;
             }

@@ -44,12 +44,12 @@ public class CustomFog extends Module {
     public final NumberSetting rainbowSpeed = new NumberSetting(this, "Rainbow speed", 1.0F, 0.1F, 4.0F, 0.1F).setVisible(() -> this.colorMode.is("Rainbow"));
     public final ColorSetting fogColor = new ColorSetting(this, "Fog color", -8351489).setVisible(() -> this.colorMode.is("Custom"));
     public final ColorSetting fogColor2 = new ColorSetting(this, "Fog color 2", -4664065).setVisible(() -> this.colorMode.is("Custom") && this.liquid());
-    private static final long LONG_VALUE = System.currentTimeMillis();
+    private static final long LAST_TIME = System.currentTimeMillis();
     private final FogPostPipeline fogPostPipeline = new FogPostPipeline();
-    private final float[] floatValues = new float[44];
+    private final float[] floatValues3 = new float[44];
     private final Matrix4f matrix4f = new Matrix4f();
     private final Vector4f lastFogColor = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
-    private float floatValue = 1.0F;
+    private float floatValue15 = 1.0F;
 
     public float domeZenith() {
         return 0.55F + 0.4F * this.skyFog.getValue();
@@ -63,12 +63,12 @@ public class CustomFog extends Module {
         return !this.haze();
     }
 
-    public Vector4f applyToVanilla(Vector4f var1) {
-        int i = this.getResolvedFogColor();
-        float f = 0.299F * var1.x + 0.587F * var1.y + 0.114F * var1.z;
-        this.floatValue = Math.max(0.08F, Math.min(1.0F, f / 0.6F));
-        float f1 = this.followDaylight.getValue() ? this.floatValue : 1.0F;
-        this.lastFogColor.set((float)(i >> 16 & 0xFF) / 255.0F * f1, (float)(i >> 8 & 0xFF) / 255.0F * f1, (float)(i & 0xFF) / 255.0F * f1, var1.w);
+    public Vector4f applyToVanilla(Vector4f vector4f) {
+        int resolvedFogColor = this.getResolvedFogColor();
+        float f = 0.299F * vector4f.x + 0.587F * vector4f.y + 0.114F * vector4f.z;
+        this.floatValue15 = Math.max(0.08F, Math.min(1.0F, f / 0.6F));
+        float f1 = this.followDaylight.getValue() ? this.floatValue15 : 1.0F;
+        this.lastFogColor.set((float)(resolvedFogColor >> 16 & 0xFF) / 255.0F * f1, (float)(resolvedFogColor >> 8 & 0xFF) / 255.0F * f1, (float)(resolvedFogColor & 0xFF) / 255.0F * f1, vector4f.w);
         return new Vector4f(this.lastFogColor);
     }
 
@@ -88,39 +88,39 @@ public class CustomFog extends Module {
         return this.style.is("Haze");
     }
 
-    public float fogStart(float var1, float var2) {
-        return Math.min(this.startDistance.getValue(), var2 - 1.0F) * (var1 / var2);
+    public float fogStart(float distance, float distance2) {
+        return Math.min(this.startDistance.getValue(), distance2 - 1.0F) * (distance / distance2);
     }
 
-    public float skyEnd(float var1) {
-        return var1 * (float)Math.pow(4.0, 1.0 - 2.0 * (double)this.skyFog.getValue().floatValue());
+    public float skyEnd(float distance) {
+        return distance * (float)Math.pow(4.0, 1.0 - 2.0 * (double)this.skyFog.getValue().floatValue());
     }
 
-    private float priv_wig() {
+    private float daylightFactor() {
         double d0 = (double)(mc.world.getTimeOfDay() % 24000L) / 24000.0 * Math.PI * 2.0;
         return (float)Math.clamp(0.55 + 0.45 * Math.sin(d0), 0.12, 1.0);
     }
 
-    private int priv_mig() {
-        String s = this.colorMode.getValue();
+    private int currentColor() {
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue(), 1500L);
             case "Custom" -> this.fogColor2.getValue();
             default -> ColorUtil.interpolateColor(GlassTheme.getVisualColor(), -1, 0.45F);
         };
     }
 
-    private void priv_lig(int var1, int var2, float var3) {
-        this.floatValues[var1] = (float)(var2 >> 16 & 0xFF) / 255.0F * var3;
-        this.floatValues[var1 + 1] = (float)(var2 >> 8 & 0xFF) / 255.0F * var3;
-        this.floatValues[var1 + 2] = (float)(var2 & 0xFF) / 255.0F * var3;
+    private void storeColor(int var1, int resolvedFogColor, float daylightFactor) {
+        this.floatValues3[var1] = (float)(resolvedFogColor >> 16 & 0xFF) / 255.0F * daylightFactor;
+        this.floatValues3[var1 + 1] = (float)(resolvedFogColor >> 8 & 0xFF) / 255.0F * daylightFactor;
+        this.floatValues3[var1 + 2] = (float)(resolvedFogColor & 0xFF) / 255.0F * daylightFactor;
     }
 
     public int getResolvedFogColor() {
-        String s = this.colorMode.getValue();
+        String colorMode = this.colorMode.getValue();
 
-        return switch (s) {
+        return switch (colorMode) {
             case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
             case "Custom" -> this.fogColor.getValue();
             default -> GlassTheme.getVisualColor();
@@ -128,39 +128,39 @@ public class CustomFog extends Module {
     }
 
     @Subscribe
-    public void onRender3D(RenderEvent var1) {
+    public void onRender3D(RenderEvent renderEvent) {
         if (this.post() && mc.world != null && mc.getFramebuffer() != null) {
             Camera camera = mc.gameRenderer.getCamera();
             if (camera.getSubmersionType() == CameraSubmersionType.NONE) {
                 Framebuffer framebuffer = mc.getFramebuffer();
-                Matrix4f matrix4fx = var1.getProjectionMatrix();
-                this.matrix4f.rotation(camera.getRotation()).get(this.floatValues);
-                float f = this.followDaylight.getValue() ? this.priv_wig() : 1.0F;
+                Matrix4f projectionMatrix = renderEvent.getProjectionMatrix();
+                this.matrix4f.rotation(camera.getRotation()).get(this.floatValues3);
+                float daylightFactor = this.followDaylight.getValue() ? this.daylightFactor() : 1.0F;
                 float f1 = Math.max(192.0F, (float)((Integer)mc.options.getViewDistance().getValue() + 1) * 16.0F);
                 float f2 = Math.min(this.startDistance.getValue(), this.distance.getValue() - 1.0F);
-                this.floatValues[16] = (float)framebuffer.textureWidth;
-                this.floatValues[17] = (float)framebuffer.textureHeight;
-                this.floatValues[18] = (float)((System.currentTimeMillis() - LONG_VALUE) % 3600000L) / 1000.0F;
-                this.floatValues[19] = this.liquid() ? 1.0F : 0.0F;
-                this.floatValues[20] = 1.0F / matrix4fx.m00();
-                this.floatValues[21] = 1.0F / matrix4fx.m11();
-                this.floatValues[22] = matrix4fx.m22();
-                this.floatValues[23] = matrix4fx.m32();
-                this.floatValues[24] = Math.max(0.0F, f2);
-                this.floatValues[25] = Math.max(f2 + 1.0F, this.distance.getValue());
-                this.floatValues[26] = 0.0F;
-                this.floatValues[27] = f1;
-                this.floatValues[28] = this.affectSky.getValue() ? this.skyFog.getValue() : 0.0F;
-                this.floatValues[29] = this.tint.getValue();
-                this.floatValues[30] = this.refraction.getValue();
-                this.floatValues[31] = this.shine.getValue();
-                this.priv_lig(32, this.getResolvedFogColor(), f);
-                this.floatValues[35] = this.liquidFlow.getValue();
-                this.priv_lig(36, this.priv_mig(), f);
-                this.floatValues[39] = this.liquidScale.getValue();
-                this.floatValues[40] = 0.35F;
-                this.floatValues[41] = 0.55F;
-                this.fogPostPipeline.apply(framebuffer, this.floatValues, this.blurStrength.getValue());
+                this.floatValues3[16] = (float)framebuffer.textureWidth;
+                this.floatValues3[17] = (float)framebuffer.textureHeight;
+                this.floatValues3[18] = (float)((System.currentTimeMillis() - LAST_TIME) % 3600000L) / 1000.0F;
+                this.floatValues3[19] = this.liquid() ? 1.0F : 0.0F;
+                this.floatValues3[20] = 1.0F / projectionMatrix.m00();
+                this.floatValues3[21] = 1.0F / projectionMatrix.m11();
+                this.floatValues3[22] = projectionMatrix.m22();
+                this.floatValues3[23] = projectionMatrix.m32();
+                this.floatValues3[24] = Math.max(0.0F, f2);
+                this.floatValues3[25] = Math.max(f2 + 1.0F, this.distance.getValue());
+                this.floatValues3[26] = 0.0F;
+                this.floatValues3[27] = f1;
+                this.floatValues3[28] = this.affectSky.getValue() ? this.skyFog.getValue() : 0.0F;
+                this.floatValues3[29] = this.tint.getValue();
+                this.floatValues3[30] = this.refraction.getValue();
+                this.floatValues3[31] = this.shine.getValue();
+                this.storeColor(32, this.getResolvedFogColor(), daylightFactor);
+                this.floatValues3[35] = this.liquidFlow.getValue();
+                this.storeColor(36, this.currentColor(), daylightFactor);
+                this.floatValues3[39] = this.liquidScale.getValue();
+                this.floatValues3[40] = 0.35F;
+                this.floatValues3[41] = 0.55F;
+                this.fogPostPipeline.apply(framebuffer, this.floatValues3, this.blurStrength.getValue());
             }
         }
     }

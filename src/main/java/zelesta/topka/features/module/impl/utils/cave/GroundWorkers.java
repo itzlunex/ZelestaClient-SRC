@@ -16,24 +16,24 @@ public final class GroundWorkers {
     private volatile boolean flag;
     private volatile boolean flag2;
 
-    public GroundWorkers(Runnable var1) {
-        this.runnable = var1;
+    public GroundWorkers(Runnable action) {
+        this.runnable = action;
     }
 
     public GroundWorkers.Data_lu next() {
         return this.concurrentLinkedQueue.poll();
     }
 
-    public void make(SeedGround var1, int var2, int var3) {
-        this.linkedBlockingQueue.add(new GroundWorkers.Data_ku(var1, var2, var3));
+    public void make(SeedGround world, int cx, int cz) {
+        this.linkedBlockingQueue.add(new GroundWorkers.Data_ku(world, cx, cz));
     }
 
     public void start() {
         for (int i = 0; i < CREW; i++) {
-            Thread[] athread = this.threads;
-            Runnable runnablex = this::priv_end;
+            Thread[] threads = this.threads;
+            Runnable action = this::runWorker;
             int j = i + 1;
-            athread[i] = new Thread(runnablex, "Zelesta Cave Analyzer ground " + j);
+            threads[i] = new Thread(action, "Zelesta Cave Analyzer ground " + j);
             this.threads[i].setDaemon(true);
             this.threads[i].setPriority(1);
             this.threads[i].start();
@@ -55,32 +55,32 @@ public final class GroundWorkers {
         this.linkedBlockingQueue.clear();
     }
 
-    private void priv_end() {
+    private void runWorker() {
         while (!this.flag) {
-            GroundWorkers.Data_ku groundworkers$data_ku;
+            GroundWorkers.Data_ku data;
             try {
-                groundworkers$data_ku = this.linkedBlockingQueue.take();
-            } catch (InterruptedException var6) {
+                data = this.linkedBlockingQueue.take();
+            } catch (InterruptedException interruptedException) {
                 return;
             }
 
-            long i = System.nanoTime();
-            CaveLabels cavelabels = null;
+            long now = System.nanoTime();
+            CaveLabels ground = null;
 
             try {
-                cavelabels = groundworkers$data_ku.world.ground(groundworkers$data_ku.cx, groundworkers$data_ku.cz);
-            } catch (Throwable var7) {
+                ground = data.world.ground(data.cx, data.cz);
+            } catch (Throwable throwable) {
                 if (!this.flag2) {
                     this.flag2 = true;
                     CaveLog.LOGGER
-                        .error("Cave Analyzer could not make the ground of chunk {} {}", new Object[]{groundworkers$data_ku.cx, groundworkers$data_ku.cz, var7});
+                        .error("Cave Analyzer could not make the ground of chunk {} {}", new Object[]{data.cx, data.cz, throwable});
                 }
             }
 
             this.concurrentLinkedQueue
                 .add(
                     new GroundWorkers.Data_lu(
-                        groundworkers$data_ku.world, groundworkers$data_ku.cx, groundworkers$data_ku.cz, cavelabels, System.nanoTime() - i
+                        data.world, data.cx, data.cz, ground, System.nanoTime() - now
                     )
                 );
             this.runnable.run();

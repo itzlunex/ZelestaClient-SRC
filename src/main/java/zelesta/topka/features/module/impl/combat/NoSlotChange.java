@@ -37,21 +37,21 @@ public class NoSlotChange extends Module {
         BooleanSetting.of("Shards", false)
     );
 
-    private boolean priv_cdt(ItemStack var1) {
-        if (this.dropProtection.getValue("Elytra") && var1.isOf(Items.ELYTRA)) {
+    private boolean isProtectedItem(ItemStack cursorStack) {
+        if (this.dropProtection.getValue("Elytra") && cursorStack.isOf(Items.ELYTRA)) {
             return true;
-        } else if (this.dropProtection.getValue("Chestplate") && this.priv_jdt(var1)) {
+        } else if (this.dropProtection.getValue("Chestplate") && this.isArmor(cursorStack)) {
             return true;
         } else {
-            return this.dropProtection.getValue("Orb") && var1.getItem() instanceof PlayerHeadItem
+            return this.dropProtection.getValue("Orb") && cursorStack.getItem() instanceof PlayerHeadItem
                 ? true
-                : this.dropProtection.getValue("Shards") && var1.contains(DataComponentTypes.CUSTOM_MODEL_DATA);
+                : this.dropProtection.getValue("Shards") && cursorStack.contains(DataComponentTypes.CUSTOM_MODEL_DATA);
         }
     }
 
-    private boolean priv_hdt(Item var1) {
+    private boolean hasItem(Item item) {
         for (int i = 0; i < mc.player.getInventory().size(); i++) {
-            if (mc.player.getInventory().getStack(i).getItem() == var1) {
+            if (mc.player.getInventory().getStack(i).getItem() == item) {
                 return true;
             }
         }
@@ -59,12 +59,12 @@ public class NoSlotChange extends Module {
         return false;
     }
 
-    private boolean priv_jdt(ItemStack var1) {
-        EquippableComponent equippablecomponent = (EquippableComponent)var1.get(DataComponentTypes.EQUIPPABLE);
-        return equippablecomponent != null && equippablecomponent.slot() == EquipmentSlot.CHEST;
+    private boolean isArmor(ItemStack cursorStack) {
+        EquippableComponent equippableComponent = (EquippableComponent)cursorStack.get(DataComponentTypes.EQUIPPABLE);
+        return equippableComponent != null && equippableComponent.slot() == EquipmentSlot.CHEST;
     }
 
-    private int priv_kdt() {
+    private int findEmptySlot() {
         for (int i = 0; i < 36; i++) {
             if (mc.player.getInventory().getStack(i).isEmpty()) {
                 return i < 9 ? i + 36 : i;
@@ -75,22 +75,22 @@ public class NoSlotChange extends Module {
     }
 
     @Subscribe
-    public void onUpdate(UpdateEvent var1) {
+    public void onUpdate(UpdateEvent updateEvent) {
         if (mc.player != null && mc.world != null && (mc.currentScreen == null || mc.currentScreen instanceof InventoryScreen)) {
-            ItemStack itemstack = mc.player.currentScreenHandler.getCursorStack();
-            if (!itemstack.isEmpty() && this.priv_cdt(itemstack) && !this.priv_hdt(itemstack.getItem())) {
-                int i = this.priv_kdt();
-                if (i != -1) {
-                    mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, i, 0, SlotActionType.PICKUP, mc.player);
+            ItemStack cursorStack = mc.player.currentScreenHandler.getCursorStack();
+            if (!cursorStack.isEmpty() && this.isProtectedItem(cursorStack) && !this.hasItem(cursorStack.getItem())) {
+                int emptySlot = this.findEmptySlot();
+                if (emptySlot != -1) {
+                    mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, emptySlot, 0, SlotActionType.PICKUP, mc.player);
                 }
             }
         }
     }
 
     @Subscribe
-    public void onEvent(PacketEvent var1) {
-        if (var1.getPacket() instanceof UpdateSelectedSlotS2CPacket) {
-            var1.setCancelled(true);
+    public void onEvent(PacketEvent packetEvent) {
+        if (packetEvent.getPacket() instanceof UpdateSelectedSlotS2CPacket) {
+            packetEvent.setCancelled(true);
         }
     }
 }

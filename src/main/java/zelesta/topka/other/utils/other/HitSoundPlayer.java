@@ -22,48 +22,48 @@ import net.minecraft.sound.SoundCategory;
 public class HitSoundPlayer {
     private static final CopyOnWriteArrayList<Clip> COPY_ON_WRITE_ARRAY_LIST = new CopyOnWriteArrayList<>();
 
-    public static void playHitSound(String var0, float var1, float var2) {
-        MinecraftClient minecraftclient = MinecraftClient.getInstance();
-        if (minecraftclient.player != null && minecraftclient.world != null) {
-            minecraftclient.world
+    public static void playHitSound(String text, float var1, float pitch) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && client.world != null) {
+            client.world
                 .playSound(
-                    minecraftclient.player,
-                    minecraftclient.player.getBlockPos(),
-                    SoundEvent.of(Identifier.of("client", "hits/" + var0)),
+                    client.player,
+                    client.player.getBlockPos(),
+                    SoundEvent.of(Identifier.of("client", "hits/" + text)),
                     SoundCategory.MASTER,
                     var1,
-                    var2
+                    pitch
                 );
         }
     }
 
-    public static void playSound_wav(String var0, float var1, float var2) {
+    public static void playSound_wav(String file, float soundVolume, float pitch) {
         CompletableFuture.runAsync(() -> {
             try {
-                priv_urd();
-                String s = "/assets/client/sound/" + var0 + ".wav";
-                InputStream inputstream = HitSoundPlayer.class.getResourceAsStream(s);
-                if (inputstream == null) {
+                removeClosedClips();
+                String s = "/assets/client/sound/" + file + ".wav";
+                InputStream resourceAsStream = HitSoundPlayer.class.getResourceAsStream(s);
+                if (resourceAsStream == null) {
                     return;
                 }
 
-                try (AudioInputStream audioinputstream = AudioSystem.getAudioInputStream(new BufferedInputStream(inputstream))) {
+                try (AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(resourceAsStream))) {
                     Clip clip = AudioSystem.getClip();
-                    if (Math.abs(var2 - 1.0F) < 0.001F) {
-                        clip.open(audioinputstream);
+                    if (Math.abs(pitch - 1.0F) < 0.001F) {
+                        clip.open(audioInputStream);
                     } else {
-                        priv_ird(clip, audioinputstream, var2);
+                        openClip(clip, audioInputStream, pitch);
                     }
 
                     if (clip.isControlSupported(Type.MASTER_GAIN)) {
-                        FloatControl floatcontrol = (FloatControl)clip.getControl(Type.MASTER_GAIN);
-                        float f = Math.max(0.0F, Math.min(1.0F, var1));
-                        float f1 = (float)(Math.log10(f <= 0.0F ? 1.0E-4 : (double)f) * 20.0);
-                        floatcontrol.setValue(f1);
+                        FloatControl control = (FloatControl)clip.getControl(Type.MASTER_GAIN);
+                        float soundVolume2 = Math.max(0.0F, Math.min(1.0F, soundVolume));
+                        float f1 = (float)(Math.log10(soundVolume2 <= 0.0F ? 1.0E-4 : (double)soundVolume2) * 20.0);
+                        control.setValue(f1);
                     }
 
-                    clip.addLineListener(var1xx -> {
-                        if (var1xx.getType() == javax.sound.sampled.LineEvent.Type.STOP) {
+                    clip.addLineListener(lineEvent -> {
+                        if (lineEvent.getType() == javax.sound.sampled.LineEvent.Type.STOP) {
                             clip.close();
                             COPY_ON_WRITE_ARRAY_LIST.remove(clip);
                         }
@@ -71,18 +71,18 @@ public class HitSoundPlayer {
                     COPY_ON_WRITE_ARRAY_LIST.add(clip);
                     clip.start();
                 }
-            } catch (Exception var12) {
-                var12.printStackTrace();
+            } catch (Exception exception) {
+                exception.printStackTrace();
             }
         });
     }
 
-    public static void playSound_wav(String var0, float var1) {
-        playSound_wav(var0, var1, 1.0F);
+    public static void playSound_wav(String file, float volume) {
+        playSound_wav(file, volume, 1.0F);
     }
 
-    public static String hitFile(String var0) {
-        return switch (var0) {
+    public static String hitFile(String sound) {
+        return switch (sound) {
             case "Bonk" -> "bonk";
             case "Bonk 2" -> "bonk2";
             case "Oplata" -> "oplata";
@@ -94,63 +94,63 @@ public class HitSoundPlayer {
         };
     }
 
-    public static long durationMs(String var0) {
+    public static long durationMs(String text) {
         try {
             long var6;
-            try (InputStream inputstream = HitSoundPlayer.class.getResourceAsStream("/assets/client/sound/" + var0 + ".wav")) {
-                if (inputstream == null) {
+            try (InputStream resourceAsStream = HitSoundPlayer.class.getResourceAsStream("/assets/client/sound/" + text + ".wav")) {
+                if (resourceAsStream == null) {
                     return 0L;
                 }
 
-                try (AudioInputStream audioinputstream = AudioSystem.getAudioInputStream(new BufferedInputStream(inputstream))) {
-                    AudioFormat audioformat = audioinputstream.getFormat();
-                    long i = audioinputstream.getFrameLength();
-                    var6 = i > 0L && !(audioformat.getFrameRate() <= 0.0F) ? (long)((double)i * 1000.0 / (double)audioformat.getFrameRate()) : 0L;
+                try (AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(resourceAsStream))) {
+                    AudioFormat format = audioInputStream.getFormat();
+                    long frameLength = audioInputStream.getFrameLength();
+                    var6 = frameLength > 0L && !(format.getFrameRate() <= 0.0F) ? (long)((double)frameLength * 1000.0 / (double)format.getFrameRate()) : 0L;
                 }
             }
 
             return var6;
-        } catch (Exception var12) {
+        } catch (Exception exception) {
             return 0L;
         }
     }
 
-    private static void priv_ird(Clip var0, AudioInputStream var1, float var2) throws Exception {
-        float f = Math.max(0.5F, Math.min(2.0F, var2));
-        AudioInputStream audioinputstream = var1;
-        AudioFormat audioformat = var1.getFormat();
-        if (audioformat.getEncoding() != Encoding.PCM_SIGNED) {
-            audioinputstream = AudioSystem.getAudioInputStream(Encoding.PCM_SIGNED, var1);
-            audioformat = audioinputstream.getFormat();
+    private static void openClip(Clip clip, AudioInputStream audioInputStream, float pitch) throws Exception {
+        float pitch2 = Math.max(0.5F, Math.min(2.0F, pitch));
+        AudioInputStream audioInputStream2 = audioInputStream;
+        AudioFormat format = audioInputStream.getFormat();
+        if (format.getEncoding() != Encoding.PCM_SIGNED) {
+            audioInputStream2 = AudioSystem.getAudioInputStream(Encoding.PCM_SIGNED, audioInputStream);
+            format = audioInputStream2.getFormat();
         }
 
-        byte[] abyte = audioinputstream.readAllBytes();
-        if (audioinputstream != var1) {
-            audioinputstream.close();
+        byte[] allBytes = audioInputStream2.readAllBytes();
+        if (audioInputStream2 != audioInputStream) {
+            audioInputStream2.close();
         }
 
-        int i = audioformat.getFrameSize();
-        if (i <= 0) {
-            var0.open(audioformat, abyte, 0, abyte.length);
+        int frameSize = format.getFrameSize();
+        if (frameSize <= 0) {
+            clip.open(format, allBytes, 0, allBytes.length);
         } else {
-            int j = abyte.length / i;
-            int k = (int)((float)j / f);
+            int j = allBytes.length / frameSize;
+            int k = (int)((float)j / pitch2);
             if (k <= 0) {
-                var0.open(audioformat, abyte, 0, abyte.length);
+                clip.open(format, allBytes, 0, allBytes.length);
             } else {
-                byte[] abyte1 = new byte[k * i];
+                byte[] abyte1 = new byte[k * frameSize];
 
                 for (int l = 0; l < k; l++) {
-                    int i1 = Math.min(j - 1, (int)((float)l * f));
-                    System.arraycopy(abyte, i1 * i, abyte1, l * i, i);
+                    int i1 = Math.min(j - 1, (int)((float)l * pitch2));
+                    System.arraycopy(allBytes, i1 * frameSize, abyte1, l * frameSize, frameSize);
                 }
 
-                var0.open(audioformat, abyte1, 0, abyte1.length);
+                clip.open(format, abyte1, 0, abyte1.length);
             }
         }
     }
 
-    private static void priv_urd() {
-        COPY_ON_WRITE_ARRAY_LIST.removeIf(var0 -> !var0.isOpen());
+    private static void removeClosedClips() {
+        COPY_ON_WRITE_ARRAY_LIST.removeIf(clip -> !clip.isOpen());
     }
 }

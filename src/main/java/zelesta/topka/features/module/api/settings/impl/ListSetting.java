@@ -13,14 +13,14 @@ import zelesta.topka.other.utils.animation.DecelerateAnimation;
 public class ListSetting extends Setting<String> {
     public List<String> values;
     private String text;
-    public Animation animation = new DecelerateAnimation(300, 1.0);
+    public Animation animation6 = new DecelerateAnimation(300, 1.0);
     public boolean opened;
 
-    public ListSetting(Module var1, String var2, String... var3) {
-        super(var1, var2, var3[0]);
-        this.values = List.of(var3);
-        this.set(var3[0]);
-        this.text = var3[0];
+    public ListSetting(Module parent, String name, String... texts) {
+        super(parent, name, texts[0]);
+        this.values = List.of(texts);
+        this.set(texts[0]);
+        this.text = texts[0];
     }
 
     public String getValue() {
@@ -31,14 +31,14 @@ public class ListSetting extends Setting<String> {
         return this.text;
     }
 
-    public ListSetting set(String var1) {
-        ListSetting listsetting = (ListSetting)super.set(var1);
+    public ListSetting set(String text) {
+        ListSetting listSetting = (ListSetting)super.set(text);
         this.text = (String)super.getValue();
-        return listsetting;
+        return listSetting;
     }
 
-    public boolean is(String var1) {
-        return this.getValue().equalsIgnoreCase(var1) && this.getVisible().get();
+    public boolean is(String text) {
+        return this.getValue().equalsIgnoreCase(text) && this.getVisible().get();
     }
 
     public int getIndex() {
@@ -55,17 +55,17 @@ public class ListSetting extends Setting<String> {
         return 0;
     }
 
-    public ListSetting onSetVisible(Runnable var1) {
-        return (ListSetting)super.onSetVisible(var1);
+    public ListSetting onSetVisible(Runnable onSetVisible) {
+        return (ListSetting)super.onSetVisible(onSetVisible);
     }
 
-    public ListSetting setVisible(Supplier<Boolean> var1) {
-        return (ListSetting)super.setVisible(var1);
+    public ListSetting setVisible(Supplier<Boolean> visible) {
+        return (ListSetting)super.setVisible(visible);
     }
 
-    public ListSetting onAction(Runnable var1) {
+    public ListSetting onAction(Runnable onAction) {
         return (ListSetting)super.onAction(() -> {
-            var1.run();
+            onAction.run();
             this.text = (String)super.getValue();
         });
     }

@@ -13,40 +13,40 @@ public class NumberSetting extends Setting<Float> {
     public float min;
     public float max;
     public float increment;
-    private Float floatValue;
+    private Float red4;
     private float floatValue2 = Float.NaN;
-    public Animation animation = new DecelerateAnimation(300, 1.0);
-    public Animation animation2 = new DecelerateAnimation(300, 1.0);
-    public Animation animation3 = new DecelerateAnimation(300, 1.0);
+    public Animation animation10 = new DecelerateAnimation(300, 1.0);
+    public Animation animation11 = new DecelerateAnimation(300, 1.0);
+    public Animation animation12 = new DecelerateAnimation(300, 1.0);
 
-    public NumberSetting(Module var1, String var2, float var3, float var4, float var5, float var6) {
-        super(var1, var2, var3);
-        this.min = var4;
-        this.max = var5;
-        this.increment = var6;
-        this.floatValue = var3;
+    public NumberSetting(Module module, String name, float cachedValue, float min, float max, float increment) {
+        super(module, name, cachedValue);
+        this.min = min;
+        this.max = max;
+        this.increment = increment;
+        this.red4 = cachedValue;
     }
 
     public Float getValue() {
-        if (this.floatValue == null) {
-            this.floatValue = (Float)super.getValue();
+        if (this.red4 == null) {
+            this.red4 = (Float)super.getValue();
         }
 
-        return this.floatValue;
+        return this.red4;
     }
 
-    public NumberSetting set(Float var1) {
+    public NumberSetting set(Float increment) {
         if (!Float.isNaN(this.floatValue2)) {
-            if (Float.isNaN(var1)) {
+            if (Float.isNaN(increment)) {
                 return this;
             }
 
-            var1 = Math.clamp(var1, this.min, this.manualMax());
+            increment = Math.clamp(increment, this.min, this.manualMax());
         }
 
-        NumberSetting numbersetting = (NumberSetting)super.set(var1);
-        this.floatValue = (Float)super.getValue();
-        return numbersetting;
+        NumberSetting numberSetting = (NumberSetting)super.set(increment);
+        this.red4 = (Float)super.getValue();
+        return numberSetting;
     }
 
     public NumberSetting withManualMax(float var1) {
@@ -58,24 +58,24 @@ public class NumberSetting extends Setting<Float> {
         }
     }
 
-    public NumberSetting onSetVisible(Runnable var1) {
-        return (NumberSetting)super.onSetVisible(var1);
+    public NumberSetting onSetVisible(Runnable onSetVisible) {
+        return (NumberSetting)super.onSetVisible(onSetVisible);
     }
 
-    public NumberSetting setVisible(Supplier<Boolean> var1) {
-        return (NumberSetting)super.setVisible(var1);
+    public NumberSetting setVisible(Supplier<Boolean> visible) {
+        return (NumberSetting)super.setVisible(visible);
     }
 
-    public NumberSetting onAction(Runnable var1) {
+    public NumberSetting onAction(Runnable onAction) {
         return (NumberSetting)super.onAction(() -> {
-            var1.run();
-            this.floatValue = (Float)super.getValue();
+            onAction.run();
+            this.red4 = (Float)super.getValue();
         });
     }
 
-    public void setBounded(float var1) {
-        if (!Float.isNaN(var1)) {
-            this.set(Math.clamp(var1, this.min, this.manualMax()));
+    public void setBounded(float bounded) {
+        if (!Float.isNaN(bounded)) {
+            this.set(Math.clamp(bounded, this.min, this.manualMax()));
         }
     }
 

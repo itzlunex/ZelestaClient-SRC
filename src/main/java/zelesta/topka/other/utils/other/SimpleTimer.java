@@ -5,17 +5,17 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SimpleTimer {
-    private long longValue = System.currentTimeMillis();
+    private long lastTime = System.currentTimeMillis();
 
     public void reset() {
-        this.longValue = System.currentTimeMillis();
+        this.lastTime = System.currentTimeMillis();
     }
 
     public boolean hasTimePassed(long var1) {
-        return System.currentTimeMillis() - this.longValue >= var1;
+        return System.currentTimeMillis() - this.lastTime >= var1;
     }
 
     public long getPassedTime() {
-        return System.currentTimeMillis() - this.longValue;
+        return System.currentTimeMillis() - this.lastTime;
     }
 }

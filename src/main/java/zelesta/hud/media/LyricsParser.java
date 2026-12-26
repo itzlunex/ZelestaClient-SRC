@@ -12,72 +12,72 @@ public final class LyricsParser {
     private LyricsParser() {
     }
 
-    public static List<MediaTracker.Line> parse(String var0) {
-        if (var0 != null && !var0.isBlank()) {
-            ArrayList arraylist = new ArrayList();
-            LyricsParser.Inner_ce lyricsparser$inner_ce = null;
-            LyricsParser.Word lyricsparser$word = null;
+    public static List<MediaTracker.Line> parse(String text) {
+        if (text != null && !text.isBlank()) {
+            ArrayList list = new ArrayList();
+            LyricsParser.Inner_ce inner = null;
+            LyricsParser.Word word = null;
             boolean flag = false;
             boolean flag1 = false;
-            int i = -1;
-            int j = -1;
-            int k = -1;
+            int deltaLength = -1;
+            int deltaLength2 = -1;
+            int deltaLength3 = -1;
 
-            for (String s : var0.split("\n")) {
+            for (String s : text.split("\n")) {
                 String s1 = s.stripTrailing();
                 if (!s1.isBlank() && !s1.stripLeading().startsWith("#")) {
-                    int l = s1.length() - s1.stripLeading().length();
-                    if (k >= 0) {
-                        if (l > k) {
+                    int deltaLength4 = s1.length() - s1.stripLeading().length();
+                    if (deltaLength3 >= 0) {
+                        if (deltaLength4 > deltaLength3) {
                             continue;
                         }
 
-                        k = -1;
+                        deltaLength3 = -1;
                     }
 
-                    String s2 = s1.substring(l);
-                    if (l == 0 && !s2.startsWith("- ")) {
+                    String s2 = s1.substring(deltaLength4);
+                    if (deltaLength4 == 0 && !s2.startsWith("- ")) {
                         flag = s2.equals("lines:");
                         flag1 = false;
-                        if (priv_aaao(s2)) {
-                            k = 0;
+                        if (isBlockScalar(s2)) {
+                            deltaLength3 = 0;
                         }
                     } else if (flag) {
                         boolean flag2 = s2.startsWith("- ");
-                        if (!flag2 || i >= 0 && l != i) {
-                            if (flag2 && flag1 && lyricsparser$inner_ce != null && (j < 0 || l == j)) {
-                                j = l;
-                                lyricsparser$word = new LyricsParser.Word();
-                                lyricsparser$inner_ce.words.add(lyricsparser$word);
+                        if (!flag2 || deltaLength >= 0 && deltaLength4 != deltaLength) {
+                            if (flag2 && flag1 && inner != null && (deltaLength2 < 0 || deltaLength4 == deltaLength2)) {
+                                deltaLength2 = deltaLength4;
+                                word = new LyricsParser.Word();
+                                inner.words.add(word);
                                 s2 = s2.substring(2);
-                                l += 2;
+                                deltaLength4 += 2;
                             }
                         } else {
-                            i = l;
-                            lyricsparser$inner_ce = new LyricsParser.Inner_ce();
-                            arraylist.add(lyricsparser$inner_ce);
-                            lyricsparser$word = null;
+                            deltaLength = deltaLength4;
+                            inner = new LyricsParser.Inner_ce();
+                            list.add(inner);
+                            word = null;
                             flag1 = false;
                             s2 = s2.substring(2);
-                            l += 2;
+                            deltaLength4 += 2;
                         }
 
-                        if (lyricsparser$inner_ce != null) {
-                            int i1 = s2.indexOf(58);
-                            if (i1 > 0) {
-                                String s3 = s2.substring(0, i1).trim();
-                                String s4 = s2.substring(i1 + 1).trim();
-                                if (priv_aaao(s2)) {
-                                    k = l;
+                        if (inner != null) {
+                            int index = s2.indexOf(58);
+                            if (index > 0) {
+                                String s3 = s2.substring(0, index).trim();
+                                String s4 = s2.substring(index + 1).trim();
+                                if (isBlockScalar(s2)) {
+                                    deltaLength3 = deltaLength4;
                                 } else {
-                                    boolean flag3 = flag1 && lyricsparser$word != null && l >= j + 2;
+                                    boolean flag3 = flag1 && word != null && deltaLength4 >= deltaLength2 + 2;
                                     if (s3.equals("words")) {
                                         flag1 = true;
-                                        lyricsparser$word = null;
+                                        word = null;
                                     } else if (flag3) {
-                                        priv_aap(lyricsparser$word, s3, s4);
+                                        assignWordField(word, s3, s4);
                                     } else {
-                                        priv_bbao(lyricsparser$inner_ce, s3, s4);
+                                        assignLineField(inner, s3, s4);
                                     }
                                 }
                             }
@@ -86,145 +86,145 @@ public final class LyricsParser {
                 }
             }
 
-            return priv_jap(arraylist);
+            return buildLines(list);
         } else {
             return List.of();
         }
     }
 
-    private static void priv_bbao(LyricsParser.Inner_ce var0, String var1, String var2) {
-        switch (var1) {
+    private static void assignLineField(LyricsParser.Inner_ce inner, String text, String text2) {
+        switch (text) {
             case "text":
-                var0.text = priv_tap(var2);
+                inner.text = unquote(text2);
                 break;
             case "start_ms":
-                var0.startMs = priv_bap(var2);
+                inner.startMs = parseLongOrInvalid(text2);
                 break;
             case "end_ms":
-                var0.endMs = priv_bap(var2);
+                inner.endMs = parseLongOrInvalid(text2);
         }
     }
 
-    private static void priv_aap(LyricsParser.Word var0, String var1, String var2) {
-        switch (var1) {
+    private static void assignWordField(LyricsParser.Word word, String text, String text2) {
+        switch (text) {
             case "text":
-                var0.text = priv_tap(var2);
+                word.text = unquote(text2);
                 break;
             case "start_ms":
-                var0.startMs = priv_bap(var2);
+                word.startMs = parseLongOrInvalid(text2);
                 break;
             case "end_ms":
-                var0.endMs = priv_bap(var2);
+                word.endMs = parseLongOrInvalid(text2);
         }
     }
 
-    private static boolean priv_aaao(String var0) {
-        int i = var0.indexOf(58);
-        if (i <= 0) {
+    private static boolean isBlockScalar(String text) {
+        int index = text.indexOf(58);
+        if (index <= 0) {
             return false;
         } else {
-            String s = var0.substring(i + 1).trim();
+            String s = text.substring(index + 1).trim();
             return s.startsWith("|") || s.startsWith(">");
         }
     }
 
-    private static List<MediaTracker.Line> priv_jap(List<LyricsParser.Inner_ce> var0) {
-        ArrayList arraylist = new ArrayList(var0.size());
+    private static List<MediaTracker.Line> buildLines(List<LyricsParser.Inner_ce> list) {
+        ArrayList list2 = new ArrayList(list.size());
 
-        for (int i = 0; i < var0.size(); i++) {
-            LyricsParser.Inner_ce lyricsparser$inner_ce = var0.get(i);
-            if (lyricsparser$inner_ce.startMs >= 0L) {
-                long j = i + 1 < var0.size() ? var0.get(i + 1).startMs : -1L;
-                long k = lyricsparser$inner_ce.endMs > lyricsparser$inner_ce.startMs
-                    ? lyricsparser$inner_ce.endMs
-                    : (j > lyricsparser$inner_ce.startMs ? j : lyricsparser$inner_ce.startMs + 4500L);
-                String s = MediaTracker.sanitizeLyricText(lyricsparser$inner_ce.text);
-                if (s.isEmpty()) {
-                    arraylist.add(
-                        new MediaTracker.Line(lyricsparser$inner_ce.startMs, k, MediaTracker.cueLabel(lyricsparser$inner_ce.text), new String[0], true)
+        for (int i = 0; i < list.size(); i++) {
+            LyricsParser.Inner_ce inner = list.get(i);
+            if (inner.startMs >= 0L) {
+                long startMs = i + 1 < list.size() ? list.get(i + 1).startMs : -1L;
+                long endMs = inner.endMs > inner.startMs
+                    ? inner.endMs
+                    : (startMs > inner.startMs ? startMs : inner.startMs + 4500L);
+                String text = MediaTracker.sanitizeLyricText(inner.text);
+                if (text.isEmpty()) {
+                    list2.add(
+                        new MediaTracker.Line(inner.startMs, endMs, MediaTracker.cueLabel(inner.text), new String[0], true)
                     );
                 } else {
-                    arraylist.add(priv_hap(lyricsparser$inner_ce, k, s));
+                    list2.add(buildLine(inner, endMs, text));
                 }
             }
         }
 
-        return arraylist;
+        return list2;
     }
 
-    private static String priv_tap(String var0) {
-        if (var0.length() >= 2 && var0.startsWith("'") && var0.endsWith("'")) {
-            return var0.substring(1, var0.length() - 1).replace("''", "'");
+    private static String unquote(String text) {
+        if (text.length() >= 2 && text.startsWith("'") && text.endsWith("'")) {
+            return text.substring(1, text.length() - 1).replace("''", "'");
         } else {
-            return var0.length() >= 2 && var0.startsWith("\"") && var0.endsWith("\"") ? priv_cap(var0.substring(1, var0.length() - 1)) : var0;
+            return text.length() >= 2 && text.startsWith("\"") && text.endsWith("\"") ? unescape(text.substring(1, text.length() - 1)) : text;
         }
     }
 
-    private static long priv_bap(String var0) {
+    private static long parseLongOrInvalid(String text) {
         try {
-            return Long.parseLong(var0);
-        } catch (NumberFormatException var2) {
+            return Long.parseLong(text);
+        } catch (NumberFormatException numberFormatException) {
             return -1L;
         }
     }
 
-    private static String priv_cap(String var0) {
-        StringBuilder stringbuilder = new StringBuilder(var0.length());
+    private static String unescape(String text) {
+        StringBuilder builder = new StringBuilder(text.length());
 
-        for (int i = 0; i < var0.length(); i++) {
-            char c0 = var0.charAt(i);
-            if (c0 == '\\' && i + 1 < var0.length()) {
-                char c1 = var0.charAt(++i);
+        for (int i = 0; i < text.length(); i++) {
+            char c0 = text.charAt(i);
+            if (c0 == '\\' && i + 1 < text.length()) {
+                char c1 = text.charAt(++i);
                 switch (c1) {
                     case 'n':
-                        stringbuilder.append('\n');
+                        builder.append('\n');
                         break;
                     case 't':
-                        stringbuilder.append('\t');
+                        builder.append('\t');
                         break;
                     case 'u':
-                        if (i + 4 < var0.length()) {
-                            stringbuilder.append((char)Integer.parseInt(var0.substring(i + 1, i + 5), 16));
+                        if (i + 4 < text.length()) {
+                            builder.append((char)Integer.parseInt(text.substring(i + 1, i + 5), 16));
                             i += 4;
                         }
                         break;
                     default:
-                        stringbuilder.append(c1);
+                        builder.append(c1);
                 }
             } else {
-                stringbuilder.append(c0);
+                builder.append(c0);
             }
         }
 
-        return stringbuilder.toString();
+        return builder.toString();
     }
 
-    private static MediaTracker.Line priv_hap(LyricsParser.Inner_ce var0, long var1, String var3) {
-        ArrayList arraylist = new ArrayList(var0.words.size());
+    private static MediaTracker.Line buildLine(LyricsParser.Inner_ce inner, long endMs, String text) {
+        ArrayList list = new ArrayList(inner.words.size());
 
-        for (LyricsParser.Word lyricsparser$word : var0.words) {
-            if (lyricsparser$word.startMs >= 0L && lyricsparser$word.text != null && !lyricsparser$word.text.isBlank()) {
-                arraylist.add(lyricsparser$word);
+        for (LyricsParser.Word word : inner.words) {
+            if (word.startMs >= 0L && word.text != null && !word.text.isBlank()) {
+                list.add(word);
             }
         }
 
-        if (arraylist.isEmpty()) {
-            return new MediaTracker.Line(var0.startMs, var1, var3, var3.split("\\s+"), false);
+        if (list.isEmpty()) {
+            return new MediaTracker.Line(inner.startMs, endMs, text, text.split("\\s+"), false);
         } else {
-            int k = arraylist.size();
-            String[] astring = new String[k];
-            long[] along = new long[k];
-            long[] along1 = new long[k];
+            int k = list.size();
+            String[] words = new String[k];
+            long[] wordStartMs = new long[k];
+            long[] wordEndMs = new long[k];
 
             for (int i = 0; i < k; i++) {
-                LyricsParser.Word lyricsparser$word1 = (LyricsParser.Word)arraylist.get(i);
-                long j = i + 1 < k ? ((LyricsParser.Word)arraylist.get(i + 1)).startMs : var1;
-                astring[i] = lyricsparser$word1.text.trim();
-                along[i] = lyricsparser$word1.startMs;
-                along1[i] = lyricsparser$word1.endMs > lyricsparser$word1.startMs ? lyricsparser$word1.endMs : Math.max(lyricsparser$word1.startMs + 1L, j);
+                LyricsParser.Word word = (LyricsParser.Word)list.get(i);
+                long j = i + 1 < k ? ((LyricsParser.Word)list.get(i + 1)).startMs : endMs;
+                words[i] = word.text.trim();
+                wordStartMs[i] = word.startMs;
+                wordEndMs[i] = word.endMs > word.startMs ? word.endMs : Math.max(word.startMs + 1L, j);
             }
 
-            return new MediaTracker.Line(var0.startMs, var1, var3, astring, false, along, along1);
+            return new MediaTracker.Line(inner.startMs, endMs, text, words, false, wordStartMs, wordEndMs);
         }
     }
 

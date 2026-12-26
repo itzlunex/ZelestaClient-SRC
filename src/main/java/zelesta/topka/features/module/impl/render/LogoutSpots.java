@@ -57,18 +57,18 @@ public class LogoutSpots extends Module {
     public final BooleanSetting autoDelete = new BooleanSetting(this, "Auto delete", false);
     public final NumberSetting deleteAfter = new NumberSetting(this, "Delete after", 60.0F, 5.0F, 600.0F, 5.0F).setVisible(this.autoDelete::getValue);
     public final NumberSetting fontSize = new NumberSetting(this, "Font size", 8.0F, 5.0F, 14.0F, 0.5F);
-    private final Map<UUID, LogoutSpots.Inner_it> map = new ConcurrentHashMap<>();
-    private final BufferAllocator bufferAllocator = new BufferAllocator(32768);
+    private final Map<UUID, LogoutSpots.Inner_it> map31 = new ConcurrentHashMap<>();
+    private final BufferAllocator bufferAllocator32 = new BufferAllocator(32768);
 
     public static LogoutSpots get() {
         return Modules.get(LogoutSpots.class);
     }
 
-    private PlayerEntity priv_jiz(UUID var1) {
+    private PlayerEntity findPlayer(UUID uuid) {
         if (mc.world != null && mc.player != null) {
-            for (PlayerEntity playerentity : mc.world.getPlayers()) {
-                if (playerentity != mc.player && playerentity.getUuid().equals(var1)) {
-                    return playerentity;
+            for (PlayerEntity player : mc.world.getPlayers()) {
+                if (player != mc.player && player.getUuid().equals(uuid)) {
+                    return player;
                 }
             }
 
@@ -78,14 +78,14 @@ public class LogoutSpots extends Module {
         }
     }
 
-    private boolean priv_hiz(String var1) {
-        return Client.get().friendManager().isFriend(var1);
+    private boolean isFriend(String name) {
+        return Client.get().friendManager().isFriend(name);
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (mc.world != null && mc.player != null) {
-            Iterator iterator = this.map.entrySet().iterator();
+            Iterator iterator = this.map31.entrySet().iterator();
 
             while (iterator.hasNext()) {
                 Entry entry = (Entry)iterator.next();
@@ -93,8 +93,8 @@ public class LogoutSpots extends Module {
                     && (float)(System.currentTimeMillis() - ((LogoutSpots.Inner_it)entry.getValue()).time) > this.deleteAfter.getValue() * 1000.0F) {
                     iterator.remove();
                 } else {
-                    for (PlayerEntity playerentity : mc.world.getPlayers()) {
-                        if (playerentity.getUuid().equals(entry.getKey())) {
+                    for (PlayerEntity player : mc.world.getPlayers()) {
+                        if (player.getUuid().equals(entry.getKey())) {
                             iterator.remove();
                             break;
                         }
@@ -105,56 +105,56 @@ public class LogoutSpots extends Module {
     }
 
     @Subscribe
-    public void onPacket(PacketEvent var1) {
-        if (!var1.isSend() && var1.getPacket() instanceof PlayerRemoveS2CPacket playerremoves2cpacket) {
-            for (UUID uuid : playerremoves2cpacket.profileIds()) {
-                PlayerEntity playerentity = this.priv_jiz(uuid);
-                if (playerentity != null) {
-                    this.map.put(uuid, new LogoutSpots.Inner_it(playerentity.getName().getString(), playerentity.getEntityPos()));
+    public void onPacket(PacketEvent packetEvent) {
+        if (!packetEvent.isSend() && packetEvent.getPacket() instanceof PlayerRemoveS2CPacket playerRemoveS2CPacket) {
+            for (UUID uuid : playerRemoveS2CPacket.profileIds()) {
+                PlayerEntity player = this.findPlayer(uuid);
+                if (player != null) {
+                    this.map31.put(uuid, new LogoutSpots.Inner_it(player.getName().getString(), player.getEntityPos()));
                 }
             }
         }
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
-        this.map.clear();
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
+        this.map31.clear();
     }
 
     @Subscribe
-    public void onRender(RenderEvent var1) {
-        if (this.box.getValue() && !this.map.isEmpty() && mc.player != null && mc.world != null && (this.fill.getValue() || this.outline.getValue())) {
-            String s = this.colorMode.getValue();
+    public void onRender(RenderEvent renderEvent) {
+        if (this.box.getValue() && !this.map31.isEmpty() && mc.player != null && mc.world != null && (this.fill.getValue() || this.outline.getValue())) {
+            String colorMode = this.colorMode.getValue();
 
-            int i = switch (s) {
+            int currentColor = switch (colorMode) {
                 case "Rainbow" -> ColorUtil.getGlobalRainbow(this.rainbowSpeed.getValue());
                 case "Custom" -> this.customColor.getValue();
                 default -> ColorUtil.getClientColor1(1);
             };
-            ArrayList arraylist = new ArrayList();
-            ArrayList arraylist1 = new ArrayList();
+            ArrayList list = new ArrayList();
+            ArrayList list2 = new ArrayList();
 
-            for (LogoutSpots.Inner_it logoutspots$inner_it : this.map.values()) {
+            for (LogoutSpots.Inner_it inner : this.map31.values()) {
                 Box boxx = new Box(
-                    logoutspots$inner_it.pos.x - 0.3,
-                    logoutspots$inner_it.pos.y,
-                    logoutspots$inner_it.pos.z - 0.3,
-                    logoutspots$inner_it.pos.x + 0.3,
-                    logoutspots$inner_it.pos.y + 1.9,
-                    logoutspots$inner_it.pos.z + 0.3
+                    inner.pos.x - 0.3,
+                    inner.pos.y,
+                    inner.pos.z - 0.3,
+                    inner.pos.x + 0.3,
+                    inner.pos.y + 1.9,
+                    inner.pos.z + 0.3
                 );
-                if (this.priv_hiz(logoutspots$inner_it.name)) {
-                    arraylist1.add(boxx);
+                if (this.isFriend(inner.name)) {
+                    list2.add(boxx);
                 } else {
-                    arraylist.add(boxx);
+                    list.add(boxx);
                 }
             }
 
             BoxPipeline.draw(
-                var1,
-                this.bufferAllocator,
-                arraylist,
-                i,
+                renderEvent,
+                this.bufferAllocator32,
+                list,
+                currentColor,
                 this.fill.getValue(),
                 this.outline.getValue(),
                 this.glow.getValue(),
@@ -163,11 +163,11 @@ public class LogoutSpots extends Module {
                 60,
                 200
             );
-            if (!arraylist1.isEmpty()) {
+            if (!list2.isEmpty()) {
                 BoxPipeline.draw(
-                    var1,
-                    this.bufferAllocator,
-                    arraylist1,
+                    renderEvent,
+                    this.bufferAllocator32,
+                    list2,
                     ColorUtil.getColor(85, 255, 85, 255),
                     this.fill.getValue(),
                     this.outline.getValue(),
@@ -182,20 +182,20 @@ public class LogoutSpots extends Module {
     }
 
     @Subscribe
-    public void onDisplay(DisplayEvent var1) {
-        if (this.labels.getValue() && !this.map.isEmpty() && mc.player != null && mc.world != null) {
-            float f = this.fontSize.getValue();
+    public void onDisplay(DisplayEvent displayEvent) {
+        if (this.labels.getValue() && !this.map31.isEmpty() && mc.player != null && mc.world != null) {
+            float fontSize = this.fontSize.getValue();
 
-            for (LogoutSpots.Inner_it logoutspots$inner_it : this.map.values()) {
-                Vec3d vec3d = MathUtil.worldSpaceToScreenSpace(logoutspots$inner_it.pos.add(0.0, 2.1, 0.0));
-                if (!(vec3d.z <= 0.0) && !(vec3d.z >= 1.0)) {
-                    String s = "Logout | " + logoutspots$inner_it.name;
-                    float f1 = FontRegistry.sf_medium.getWidth(s, f) + 8.0F;
-                    float f2 = (float)vec3d.x - f1 / 2.0F;
-                    float f3 = (float)vec3d.y - f;
-                    int i = this.priv_hiz(logoutspots$inner_it.name) ? ColorUtil.getColor(40, 120, 40, 150) : ColorUtil.getColor(0, 0, 0, 130);
-                    Unnamed_Ddm.Inner_fn.rect(f2, f3, f1, f + 5.0F, i, 2.0F);
-                    FontRegistry.sf_medium.draw(s, f2 + 4.0F, f3 + 2.5F, f, ColorUtil.getColor(255, 255, 255, 255));
+            for (LogoutSpots.Inner_it inner : this.map31.values()) {
+                Vec3d vec = MathUtil.worldSpaceToScreenSpace(inner.pos.add(0.0, 2.1, 0.0));
+                if (!(vec.z <= 0.0) && !(vec.z >= 1.0)) {
+                    String text = "Logout | " + inner.name;
+                    float w = FontRegistry.sf_medium.getWidth(text, fontSize) + 8.0F;
+                    float x = (float)vec.x - w / 2.0F;
+                    float y = (float)vec.y - fontSize;
+                    int color = this.isFriend(inner.name) ? ColorUtil.getColor(40, 120, 40, 150) : ColorUtil.getColor(0, 0, 0, 130);
+                    Unnamed_Ddm.Inner_fn.rect(x, y, w, fontSize + 5.0F, color, 2.0F);
+                    FontRegistry.sf_medium.draw(text, x + 4.0F, y + 2.5F, fontSize, ColorUtil.getColor(255, 255, 255, 255));
                 }
             }
         }
@@ -204,7 +204,7 @@ public class LogoutSpots extends Module {
     @Override
     public void onDisable() {
         super.onDisable();
-        this.map.clear();
+        this.map31.clear();
     }
 
     @Environment(EnvType.CLIENT)
@@ -213,9 +213,9 @@ public class LogoutSpots extends Module {
         public final Vec3d pos;
         public final long time;
 
-        public Inner_it(String var1, Vec3d var2) {
-            this.name = var1;
-            this.pos = var2;
+        public Inner_it(String name, Vec3d pos) {
+            this.name = name;
+            this.pos = pos;
             this.time = System.currentTimeMillis();
         }
     }

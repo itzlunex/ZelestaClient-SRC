@@ -29,16 +29,16 @@ public class SectionBuilderMixin2 {
         require = 0
     )
     private void zelesta$tagWindVertices(
-        BlockRenderManager var1,
-        BlockState var2,
-        BlockPos var3,
-        BlockRenderView var4,
-        MatrixStack var5,
-        VertexConsumer var6,
+        BlockRenderManager blockRenderManager,
+        BlockState blockState,
+        BlockPos blockPos,
+        BlockRenderView blockView,
+        MatrixStack matrices,
+        VertexConsumer consumer,
         boolean var7,
-        List<BlockModelPart> var8,
-        Operation<Void> var9
+        List<BlockModelPart> list,
+        Operation<Void> operation
     ) {
-        var9.call(new Object[]{var1, var2, var3, var4, var5, Unnamed_Dee.wrap(var6, var2, var3, var4), var7, var8});
+        operation.call(new Object[]{blockRenderManager, blockState, blockPos, blockView, matrices, Unnamed_Dee.wrap(consumer, blockState, blockPos, blockView), var7, list});
     }
 }

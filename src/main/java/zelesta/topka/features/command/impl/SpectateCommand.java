@@ -21,9 +21,9 @@ import zelesta.topka.other.utils.player.BlockBreaker;
 
 @Environment(EnvType.CLIENT)
 public class SpectateCommand extends Command implements IMinecraft {
-    private static final List<String> LIST = List.of("off", "next", "prev", "info");
-    private static final int INT_VALUE = 2;
-    private boolean flag = true;
+    private static final List<String> LIST_6 = List.of("off", "next", "prev", "info");
+    private static final int INT_VALUE_3 = 2;
+    private boolean isTerrainLoaded = true;
 
     public SpectateCommand() {
         super("spec", ".spec [nick|id|off|next|prev|info]", "Possess an entity (client side only)");
@@ -31,10 +31,10 @@ public class SpectateCommand extends Command implements IMinecraft {
     }
 
     @Override
-    public void execute(String[] var1) {
+    public void execute(String[] texts) {
         if (mc.player != null && mc.world != null) {
-            if (var1.length != 0) {
-                String s1 = var1[0].toLowerCase(Locale.ROOT);
+            if (texts.length != 0) {
+                String s1 = texts[0].toLowerCase(Locale.ROOT);
                 switch (s1) {
                     case "off":
                     case "stop":
@@ -44,33 +44,33 @@ public class SpectateCommand extends Command implements IMinecraft {
                             return;
                         }
 
-                        this.priv_qbh();
+                        this.stopSpectating();
                         break;
                     case "next":
-                        this.priv_zbh(1);
+                        this.listTargets(1);
                         break;
                     case "prev":
-                        this.priv_zbh(-1);
+                        this.listTargets(-1);
                         break;
                     case "info":
-                        this.priv_dbh();
+                        this.showStatus();
                         break;
                     default:
-                        Entity entity1 = this.priv_rbh(var1[0]);
-                        if (entity1 == null) {
-                            String s = var1[0];
+                        Entity target = this.findTarget(texts[0]);
+                        if (target == null) {
+                            String s = texts[0];
                             ChatUtil.addChatMessage("§cNot found: §r" + s);
                             return;
                         }
 
-                        this.priv_hbh(entity1);
+                        this.spectate(target);
                 }
             } else if (BlockBreaker.isActive()) {
-                this.priv_qbh();
+                this.stopSpectating();
             } else {
-                Entity entity = mc.targetedEntity;
-                if (entity != null && entity != mc.player) {
-                    this.priv_hbh(entity);
+                Entity targetedEntity = mc.targetedEntity;
+                if (targetedEntity != null && targetedEntity != mc.player) {
+                    this.spectate(targetedEntity);
                 } else {
                     ChatUtil.addChatMessage("§7Look at an entity or specify a nick: §f.spec <nick>");
                 }
@@ -79,72 +79,72 @@ public class SpectateCommand extends Command implements IMinecraft {
     }
 
     @Override
-    public List<String> getSuggestions(String var1) {
-        String s = var1.toLowerCase(Locale.ROOT);
+    public List<String> getSuggestions(String text) {
+        String s = text.toLowerCase(Locale.ROOT);
         Stream<String> stream = mc.world == null
             ? Stream.empty()
-            : mc.world.getPlayers().stream().filter(var0 -> var0 != mc.player).map(var0 -> var0.getName().getString());
-        return Stream.concat(stream, LIST.stream()).filter(var1x -> var1x.toLowerCase(Locale.ROOT).startsWith(s)).distinct().collect(Collectors.toList());
+            : mc.world.getPlayers().stream().filter(player -> player != mc.player).map(player -> player.getName().getString());
+        return Stream.concat(stream, LIST_6.stream()).filter(text2 -> text2.toLowerCase(Locale.ROOT).startsWith(s)).distinct().collect(Collectors.toList());
     }
 
     @Subscribe
-    public void onTick(TickEvent var1) {
+    public void onTick(TickEvent tickEvent) {
         if (BlockBreaker.validate()) {
             ChatUtil.addChatMessage("§7Target lost, camera returned");
-            this.flag = true;
+            this.isTerrainLoaded = true;
         } else if (BlockBreaker.isActive()) {
-            boolean flagx = BlockBreaker.isTerrainLoaded(BlockBreaker.getTarget());
-            if (flagx != this.flag) {
+            boolean isTerrainLoaded = BlockBreaker.isTerrainLoaded(BlockBreaker.getTarget());
+            if (isTerrainLoaded != this.isTerrainLoaded) {
                 ChatUtil.addChatMessage(
-                    flagx ? "§aTerrain around the target has loaded" : "§eTerrain around the target is not loaded, the server does not send those chunks"
+                    isTerrainLoaded ? "§aTerrain around the target has loaded" : "§eTerrain around the target is not loaded, the server does not send those chunks"
                 );
-                this.flag = flagx;
+                this.isTerrainLoaded = isTerrainLoaded;
             }
         }
     }
 
-    private void priv_hbh(Entity var1) {
-        if (var1 == mc.player) {
+    private void spectate(Entity target) {
+        if (target == mc.player) {
             ChatUtil.addChatMessage("§7No point in possessing yourself");
-        } else if (!BlockBreaker.start(var1)) {
+        } else if (!BlockBreaker.start(target)) {
             ChatUtil.addChatMessage("§cFailed to possess");
         } else {
-            this.flag = BlockBreaker.isTerrainLoaded(var1);
-            String s2 = var1.getName().getString();
-            int k = var1.getId();
-            int l = (int)Math.sqrt(mc.player.squaredDistanceTo(var1));
-            String s1 = this.priv_kbh(var1);
-            ChatUtil.addChatMessage("§7Possessed §f" + s2 + " §8[" + k + "]§7, §f" + l + " §7blocks §8| §7terrain: " + s1);
-            if (!this.flag) {
+            this.isTerrainLoaded = BlockBreaker.isTerrainLoaded(target);
+            String s2 = target.getName().getString();
+            int id = target.getId();
+            int length = (int)Math.sqrt(mc.player.squaredDistanceTo(target));
+            String s1 = this.chunkInfo(target);
+            ChatUtil.addChatMessage("§7Possessed §f" + s2 + " §8[" + id + "]§7, §f" + length + " §7blocks §8| §7terrain: " + s1);
+            if (!this.isTerrainLoaded) {
                 ChatUtil.addChatMessage("§7The server does not send chunks at that point, they cannot be loaded from the client");
             }
         }
     }
 
-    private void priv_zbh(int var1) {
-        ArrayList arraylist = new ArrayList(
+    private void listTargets(int var1) {
+        ArrayList list = new ArrayList(
             mc.world
                 .getPlayers()
                 .stream()
-                .filter(var0 -> var0 != mc.player)
-                .sorted(Comparator.comparingDouble(var0 -> var0.squaredDistanceTo(mc.player)))
+                .filter(player -> player != mc.player)
+                .sorted(Comparator.comparingDouble(player -> player.squaredDistanceTo(mc.player)))
                 .collect(Collectors.toList())
         );
-        if (arraylist.isEmpty()) {
+        if (list.isEmpty()) {
             ChatUtil.addChatMessage("§7Nobody nearby");
         } else {
-            int i = arraylist.indexOf(BlockBreaker.getTarget());
-            int j = i < 0 ? (var1 > 0 ? 0 : arraylist.size() - 1) : Math.floorMod(i + var1, arraylist.size());
-            this.priv_hbh((Entity)arraylist.get(j));
+            int index = list.indexOf(BlockBreaker.getTarget());
+            int j = index < 0 ? (var1 > 0 ? 0 : list.size() - 1) : Math.floorMod(index + var1, list.size());
+            this.spectate((Entity)list.get(j));
         }
     }
 
-    private void priv_qbh() {
-        Entity entity = BlockBreaker.getTarget();
+    private void stopSpectating() {
+        Entity target = BlockBreaker.getTarget();
         BlockBreaker.stop();
         String s2;
-        if (entity != null) {
-            String s = entity.getName().getString();
+        if (target != null) {
+            String s = target.getName().getString();
             s2 = " from §f" + s;
         } else {
             s2 = "";
@@ -153,56 +153,56 @@ public class SpectateCommand extends Command implements IMinecraft {
         ChatUtil.addChatMessage("§7Camera returned" + s2);
     }
 
-    private String priv_kbh(Entity var1) {
+    private String chunkInfo(Entity target) {
         int i = BlockBreaker.chunksInSquare(2);
-        int j = BlockBreaker.loadedChunksAround(var1, 2);
+        int j = BlockBreaker.loadedChunksAround(target, 2);
         String s = j == i ? "§a" : (j == 0 ? "§c" : "§e");
         return s + j + "§7/§f" + i + " §7chunks";
     }
 
-    private void priv_dbh() {
-        Entity entity = BlockBreaker.getTarget();
-        if (entity == null) {
+    private void showStatus() {
+        Entity target = BlockBreaker.getTarget();
+        if (target == null) {
             ChatUtil.addChatMessage("§7You are not spectating anyone");
         } else {
-            String s2 = entity.getName().getString();
-            int i = entity.getId();
-            ChatUtil.addChatMessage("§7Target: §f" + s2 + " §8[" + i + "]");
-            int i1 = (int)Math.sqrt(mc.player.squaredDistanceTo(entity));
-            String s1 = this.priv_kbh(entity);
-            ChatUtil.addChatMessage("§7Distance: §f" + i1 + " §8| §7terrain: " + s1);
-            int j1 = mc.world.getChunkManager().getLoadedChunkCount();
-            int l = (int)mc.worldRenderer.getViewDistance();
-            ChatUtil.addChatMessage("§7Total client-side chunks: §f" + j1 + " §8| §7render: §f" + l);
+            String s2 = target.getName().getString();
+            int id = target.getId();
+            ChatUtil.addChatMessage("§7Target: §f" + s2 + " §8[" + id + "]");
+            int length = (int)Math.sqrt(mc.player.squaredDistanceTo(target));
+            String s1 = this.chunkInfo(target);
+            ChatUtil.addChatMessage("§7Distance: §f" + length + " §8| §7terrain: " + s1);
+            int loadedChunkCount = mc.world.getChunkManager().getLoadedChunkCount();
+            int viewDistance = (int)mc.worldRenderer.getViewDistance();
+            ChatUtil.addChatMessage("§7Total client-side chunks: §f" + loadedChunkCount + " §8| §7render: §f" + viewDistance);
         }
     }
 
-    private Entity priv_rbh(String var1) {
-        String s = var1.toLowerCase(Locale.ROOT);
+    private Entity findTarget(String text) {
+        String s = text.toLowerCase(Locale.ROOT);
 
-        for (AbstractClientPlayerEntity abstractclientplayerentity : mc.world.getPlayers()) {
-            if (abstractclientplayerentity != mc.player && abstractclientplayerentity.getName().getString().equalsIgnoreCase(var1)) {
-                return abstractclientplayerentity;
+        for (AbstractClientPlayerEntity player : mc.world.getPlayers()) {
+            if (player != mc.player && player.getName().getString().equalsIgnoreCase(text)) {
+                return player;
             }
         }
 
-        for (AbstractClientPlayerEntity abstractclientplayerentity1 : mc.world.getPlayers()) {
-            if (abstractclientplayerentity1 != mc.player && abstractclientplayerentity1.getName().getString().toLowerCase(Locale.ROOT).startsWith(s)) {
-                return abstractclientplayerentity1;
+        for (AbstractClientPlayerEntity player : mc.world.getPlayers()) {
+            if (player != mc.player && player.getName().getString().toLowerCase(Locale.ROOT).startsWith(s)) {
+                return player;
             }
         }
 
         try {
-            Entity entity = mc.world.getEntityById(Integer.parseInt(var1));
-            if (entity != null && entity != mc.player) {
-                return entity;
+            Entity entityById = mc.world.getEntityById(Integer.parseInt(text));
+            if (entityById != null && entityById != mc.player) {
+                return entityById;
             }
-        } catch (NumberFormatException var5) {
+        } catch (NumberFormatException numberFormatException) {
         }
 
-        for (Entity entity1 : mc.world.getEntities()) {
-            if (entity1 != mc.player && entity1.getName().getString().toLowerCase(Locale.ROOT).startsWith(s)) {
-                return entity1;
+        for (Entity entity : mc.world.getEntities()) {
+            if (entity != mc.player && entity.getName().getString().toLowerCase(Locale.ROOT).startsWith(s)) {
+                return entity;
             }
         }
 
@@ -210,8 +210,8 @@ public class SpectateCommand extends Command implements IMinecraft {
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent var1) {
+    public void onWorldLoad(WorldLoadEvent worldLoadEvent) {
         BlockBreaker.reset();
-        this.flag = true;
+        this.isTerrainLoaded = true;
     }
 }

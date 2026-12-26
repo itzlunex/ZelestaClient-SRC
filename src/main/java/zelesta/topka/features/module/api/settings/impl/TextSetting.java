@@ -8,48 +8,48 @@ import zelesta.topka.features.module.api.settings.Setting;
 
 @Environment(EnvType.CLIENT)
 public class TextSetting extends Setting<Boolean> {
-    private Boolean booleanValue;
+    private Boolean red5;
 
-    public TextSetting(String var1, Boolean var2) {
-        super(var1, var2);
-        this.booleanValue = var2;
+    public TextSetting(String name, Boolean cachedValue) {
+        super(name, cachedValue);
+        this.red5 = cachedValue;
     }
 
-    public TextSetting(Module var1, String var2, Boolean var3) {
-        super(var1, var2, var3);
-        this.booleanValue = var3;
+    public TextSetting(Module parent, String name, Boolean cachedValue) {
+        super(parent, name, cachedValue);
+        this.red5 = cachedValue;
     }
 
     public Boolean getValue() {
-        if (this.booleanValue == null) {
-            this.booleanValue = (Boolean)super.getValue();
+        if (this.red5 == null) {
+            this.red5 = (Boolean)super.getValue();
         }
 
-        return this.booleanValue && this.getVisible().get();
+        return this.red5 && this.getVisible().get();
     }
 
-    public static TextSetting of(String var0, Boolean var1) {
-        return new TextSetting(var0, var1);
+    public static TextSetting of(String name, Boolean red) {
+        return new TextSetting(name, red);
     }
 
     public TextSetting set(Boolean var1) {
-        TextSetting textsetting = (TextSetting)super.set(var1);
-        this.booleanValue = (Boolean)super.getValue() && this.getVisible().get();
-        return textsetting;
+        TextSetting textSetting = (TextSetting)super.set(var1);
+        this.red5 = (Boolean)super.getValue() && this.getVisible().get();
+        return textSetting;
     }
 
-    public BooleanSetting onSetVisible(Runnable var1) {
-        return (BooleanSetting)super.onSetVisible(var1);
+    public BooleanSetting onSetVisible(Runnable onSetVisible) {
+        return (BooleanSetting)super.onSetVisible(onSetVisible);
     }
 
-    public TextSetting setVisible(Supplier<Boolean> var1) {
-        return (TextSetting)super.setVisible(var1);
+    public TextSetting setVisible(Supplier<Boolean> visible) {
+        return (TextSetting)super.setVisible(visible);
     }
 
-    public TextSetting onAction(Runnable var1) {
+    public TextSetting onAction(Runnable onAction) {
         return (TextSetting)super.onAction(() -> {
-            var1.run();
-            this.booleanValue = (Boolean)super.getValue() && this.getVisible().get();
+            onAction.run();
+            this.red5 = (Boolean)super.getValue() && this.getVisible().get();
         });
     }
 }
