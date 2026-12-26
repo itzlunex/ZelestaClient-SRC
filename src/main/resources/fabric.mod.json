@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "zelesta",
+  "version": "1.0",
+  "name": "Zelesta Client",
+  "description": "Minecraft Modification",
+  "authors": [
+    "@jajoczek",
+    "@5f3p",
+    "Luxe project"
+  ],
+  "contact": {
+    "homepage": "",
+    "issues": ""
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "zelesta.engine.Client"
+    ]
+  },
+  "mixins": [
+    "mixin.json",
+    "minee.mixins.json"
+  ],
+  "accessWidener": "client.accesswidener",
+  "depends": {
+    "fabricloader": "\u003e\u003d0.18.4",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": "\u003e\u003d21"
+  },
+  "icon": "assets/zelesta/icon.png"
+}

@@ -1,0 +1,15 @@
+package zelesta.mixins;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.SoundSystem;
+import net.minecraft.client.sound.SoundManager;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+@Environment(EnvType.CLIENT)
+@Mixin({SoundManager.class})
+public interface SoundManagerAccessor {
+    @Accessor("soundSystem")
+    SoundSystem getSoundSystem();
+}

@@ -1,0 +1,164 @@
+package zelesta.mixins;
+
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import java.util.WeakHashMap;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
+import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
+import net.minecraft.client.render.RenderLayers;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.util.Identifier;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer.CrumblingOverlayCommand;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import zelesta.topka.features.cosmetic.CosmeticFeatureRenderer;
+import zelesta.topka.features.module.impl.render.BabyMod;
+import zelesta.topka.features.module.impl.render.LiquidArmor;
+import zelesta.topka.features.module.impl.render.SeeInvisibles;
+
+@Environment(EnvType.CLIENT)
+@Mixin({LivingEntityRenderer.class})
+public abstract class LivingEntityRendererMixin2 {
+    @Unique
+    private static final java.util.Map<LivingEntityRenderState, Float> zelesta$ghostAlpha = new WeakHashMap<>();
+    @Unique
+    private boolean zelesta$babyScaleApplied;
+
+    @Shadow
+    protected abstract Identifier getTexture(LivingEntityRenderState var1);
+
+    @Inject(
+        method = {"updateRenderState"},
+        at = {@At("TAIL")}
+    )
+    private void zelesta$revealInvisible(LivingEntity var1, LivingEntityRenderState var2, float var3, CallbackInfo var4) {
+        SeeInvisibles seeinvisibles = SeeInvisibles.get();
+        boolean flag = var1 instanceof PlayerEntity || seeinvisibles != null && seeinvisibles.armorStands.getValue() && var1 instanceof ArmorStandEntity;
+        if (seeinvisibles != null && seeinvisibles.isEnabled() && flag && var1 != MinecraftClient.getInstance().player && var1.isInvisible()) {
+            float f = seeinvisibles.alpha.getValue();
+            if (f >= 1.0F) {
+                zelesta$ghostAlpha.remove(var2);
+            } else {
+                zelesta$ghostAlpha.put(var2, f);
+            }
+
+            var2.invisible = false;
+        } else {
+            zelesta$ghostAlpha.remove(var2);
+        }
+    }
+
+    @Inject(
+        method = {"updateRenderState"},
+        at = {@At("TAIL")},
+        require = 1
+    )
+    private void zelesta$trackArmorWearer(LivingEntity var1, LivingEntityRenderState var2, float var3, CallbackInfo var4) {
+        LiquidArmor liquidarmor = LiquidArmor.getInstance();
+        if (liquidarmor != null && liquidarmor.isEnabled()) {
+            liquidarmor.trackWearer(var1, var2);
+        }
+    }
+
+    @Inject(
+        method = {"getRenderLayer"},
+        at = {@At("HEAD")},
+        cancellable = true
+    )
+    private void zelesta$ghostLayer(LivingEntityRenderState var1, boolean var2, boolean var3, boolean var4, CallbackInfoReturnable<RenderLayer> var5) {
+        Float f = zelesta$ghostAlpha.get(var1);
+        if (f != null) {
+            var5.setReturnValue((RenderLayer)RenderLayers.ITEM_ENTITY_TRANSLUCENT_CULL.apply(this.getTexture(var1)));
+        }
+    }
+
+    @Inject(
+        method = {"getMixColor"},
+        at = {@At("TAIL")},
+        cancellable = true
+    )
+    private void zelesta$ghostColor(LivingEntityRenderState var1, CallbackInfoReturnable<Integer> var2) {
+        Float f = zelesta$ghostAlpha.get(var1);
+        if (f != null) {
+            int i = Math.round(f * 255.0F) & 0xFF;
+            var2.setReturnValue((Integer)var2.getReturnValue() & 16777215 | i << 24);
+        }
+    }
+
+    @Inject(
+        method = {"render"},
+        at = {@At("HEAD")}
+    )
+    private void zelesta$babyScaleStart(LivingEntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
+        boolean var10000;
+        label28: {
+            MinecraftClient minecraftclient = MinecraftClient.getInstance();
+            if (minecraftclient.player != null
+                && var1 instanceof PlayerEntityRenderState playerentityrenderstate
+                && playerentityrenderstate.id == minecraftclient.player.getId()) {
+                var10000 = true;
+                break label28;
+            }
+
+            var10000 = false;
+        }
+
+        boolean flag = var10000;
+        float f = var1 instanceof PlayerEntityRenderState ? BabyMod.scaleFor(flag) : 1.0F;
+        this.zelesta$babyScaleApplied = f != 1.0F;
+        if (this.zelesta$babyScaleApplied) {
+            var2.push();
+            var2.scale(f, f, f);
+        }
+    }
+
+    @Inject(
+        method = {"render"},
+        at = {@At("RETURN")}
+    )
+    private void zelesta$babyScaleEnd(LivingEntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
+        if (this.zelesta$babyScaleApplied) {
+            var2.pop();
+            this.zelesta$babyScaleApplied = false;
+        }
+    }
+
+    @WrapWithCondition(
+        method = {"render"},
+        at = {@At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/RenderLayer;IIILnet/minecraft/client/texture/Sprite;ILnet/minecraft/client/render/command/ModelCommandRenderer$CrumblingOverlayCommand;)V"
+        )}
+    )
+    private boolean zelesta$hideBodyUnderCosmeticSkin(
+        OrderedRenderCommandQueue var1,
+        Model<?> var2,
+        Object var3,
+        MatrixStack var4,
+        RenderLayer var5,
+        int var6,
+        int var7,
+        int var8,
+        Sprite var9,
+        int var10,
+        CrumblingOverlayCommand var11
+    ) {
+        return !CosmeticFeatureRenderer.hidesVanillaModel(var3);
+    }
+}

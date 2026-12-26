@@ -1,0 +1,26 @@
+package zelesta.mixins;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.state.BipedEntityRenderState;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
+import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import zelesta.topka.features.module.impl.render.Emotes;
+
+@Environment(EnvType.CLIENT)
+@Mixin({BipedEntityModel.class})
+public class BipedEntityModelMixin {
+    @Inject(
+        method = {"setAngles"},
+        at = {@At("TAIL")}
+    )
+    private void zelesta$onArmorAnglesPosed(BipedEntityRenderState var1, CallbackInfo var2) {
+        if (!((Object)this instanceof PlayerEntityModel)) {
+            Emotes.onModelPosed(var1, (BipedEntityModel<?>)(Object)this);
+        }
+    }
+}

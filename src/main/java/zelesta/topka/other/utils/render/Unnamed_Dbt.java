@@ -1,0 +1,16 @@
+package zelesta.topka.other.utils.render;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.CLIENT)
+public final class Unnamed_Dbt {
+    private long longValue;
+
+    public float step(float var1, float var2, float var3) {
+        long i = System.nanoTime();
+        float f = this.longValue == 0L ? 0.016F : Math.clamp((float)(i - this.longValue) / 1.0E9F, 0.001F, 0.1F);
+        this.longValue = i;
+        return var1 + (var2 - var1) * (1.0F - (float)Math.exp((double)(-var3 * f)));
+    }
+}

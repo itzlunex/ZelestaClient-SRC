@@ -1,0 +1,30 @@
+package zelesta.mixins;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.text.StyleSpriteSource;
+import net.minecraft.util.Identifier;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.text.StyleSpriteSource.Font;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import zelesta.topka.other.screen.MenuFrame;
+
+@Environment(EnvType.CLIENT)
+@Mixin({TextRenderer.class})
+public abstract class TextRendererMixin {
+    @Unique
+    private static final StyleSpriteSource MENU_FONT = new Font(Identifier.of("zelesta", "sf_menu"));
+
+    @ModifyVariable(
+        method = {"getGlyphs"},
+        at = @At("HEAD"),
+        argsOnly = true,
+        require = 1
+    )
+    private StyleSpriteSource zelesta$menuFont(StyleSpriteSource var1) {
+        return StyleSpriteSource.DEFAULT.equals(var1) && MenuFrame.menuText() ? MENU_FONT : var1;
+    }
+}

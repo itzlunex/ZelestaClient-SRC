@@ -1,0 +1,30 @@
+package zelesta.mixins;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.state.LightningEntityRenderState;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.render.entity.LightningEntityRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import zelesta.topka.features.module.impl.render.StormEffects;
+
+@Environment(EnvType.CLIENT)
+@Mixin({LightningEntityRenderer.class})
+public class LightningEntityRendererMixin {
+    @Inject(
+        method = {"render"},
+        at = {@At("HEAD")},
+        cancellable = true,
+        require = 1
+    )
+    private void zelesta$hideVanillaBolt(LightningEntityRenderState var1, MatrixStack var2, OrderedRenderCommandQueue var3, CameraRenderState var4, CallbackInfo var5) {
+        if (StormEffects.hidesVanilla()) {
+            var5.cancel();
+        }
+    }
+}
